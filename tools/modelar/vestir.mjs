@@ -44,20 +44,30 @@ export function malhaDoMovel(movel) {
   return { vertices, faces };
 }
 
+/* a luz de cada canto de face, com a normal somada às das vizinhas que dobram menos de 50 graus: o sombreado macio do jogo */
+function luzDosCantos({ vertices: V, faces }) {
+  const n = faces.map(([a, b, c]) => { const [p, q, r] = [V[a], V[b], V[c]]; const u = q.map((v, e) => v - p[e]); const w = r.map((v, e) => v - p[e]); return [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; });
+  const m = n.map((v) => Math.hypot(...v) || 1); const em = V.map(() => []); faces.forEach((f, i) => f.forEach((k) => em[k].push(i)));
+  return faces.map((f, i) => f.map((k) => {
+    const s = [0, 0, 0]; for (const j of em[k]) if ((n[i][0] * n[j][0] + n[i][1] * n[j][1] + n[i][2] * n[j][2]) / m[i] / m[j] > 0.64) for (let e = 0; e < 3; e += 1) s[e] += n[j][e];
+    return 0.6 + 0.44 * Math.max(0, (-0.39 * s[0] + 0.74 * s[1] + 0.54 * s[2]) / (Math.hypot(...s) || 1));
+  }));
+}
+
 /* desenha as malhas em câmera ortográfica, com luz de cima e da esquerda; devolve RGB de 8 bits */
 function desenhar(malhas, { giro, queda, lado }) {
   const S = 2; const L = lado * S; const [cg, sg, cq, sq] = [Math.cos(giro), Math.sin(giro), Math.cos(queda), Math.sin(queda)];
   const ver = ([x, y, z]) => { const f = x * sg + z * cg; return [x * cg - z * sg, y * cq - f * sq, f * cq + y * sq]; };
   const V = malhas.map((m) => m.vertices.map(ver)); const lim = [0, 1].map((e) => [Math.min(...V.flat().map((p) => p[e])), Math.max(...V.flat().map((p) => p[e]))]);
   const k = 0.92 * L / Math.max(...lim.map(([a, b]) => b - a)); const cor = new Float64Array(L * L * 3).fill(232); const fundo = new Float64Array(L * L).fill(-Infinity);
-  malhas.forEach((m, i) => m.faces.forEach((f) => {
+  const luzes = malhas.map(luzDosCantos);
+  malhas.forEach((m, i) => m.faces.forEach((f, indice) => {
     const [a, b, c] = f.map((q) => { const p = V[i][q]; return [(p[0] - (lim[0][0] + lim[0][1]) / 2) * k + L / 2, L / 2 - (p[1] - (lim[1][0] + lim[1][1]) / 2) * k, p[2]]; });
     const area = (b[0] - a[0]) * (c[1] - a[1]) - (c[0] - a[0]) * (b[1] - a[1]); if (area >= -1e-9) return;
-    const [p, q, r] = f.map((v) => m.vertices[v]); const u = q.map((v, e) => v - p[e]); const w = r.map((v, e) => v - p[e]);
-    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]]; const luz = 0.6 + 0.44 * Math.max(0, (-0.39 * n[0] + 0.74 * n[1] + 0.54 * n[2]) / (Math.hypot(...n) || 1));
+    const [la, lb, lc] = luzes[i][indice];
     for (let y = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]))); y <= Math.min(L - 1, Math.max(a[1], b[1], c[1])); y += 1) for (let x = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]))); x <= Math.min(L - 1, Math.max(a[0], b[0], c[0])); x += 1) {
       const s = ((b[0] - x) * (c[1] - y) - (c[0] - x) * (b[1] - y)) / area; const t = ((c[0] - x) * (a[1] - y) - (a[0] - x) * (c[1] - y)) / area; if (s < 0 || t < 0 || s + t > 1) continue;
-      const d = s * a[2] + t * b[2] + (1 - s - t) * c[2]; const o = y * L + x; if (d > fundo[o]) { fundo[o] = d; for (let e = 0; e < 3; e += 1) cor[o * 3 + e] = Math.min(255, m.cor[e] * luz); }
+      const d = s * a[2] + t * b[2] + (1 - s - t) * c[2]; const o = y * L + x; if (d > fundo[o]) { fundo[o] = d; const luz = s * la + t * lb + (1 - s - t) * lc; for (let e = 0; e < 3; e += 1) cor[o * 3 + e] = Math.min(255, m.cor[e] * luz); }
     }
   }));
   const saida = Buffer.alloc(lado * lado * 3);
@@ -66,9 +76,9 @@ function desenhar(malhas, { giro, queda, lado }) {
 }
 
 /** A imagem PNG de duas vistas lado a lado: de cima, em três quartos, e quase de lado. */
-export function imagemDoPano(pano, movel, lado = 640) {
+export function imagemDoPano(pano, movel, lado = 640, camaras = [{ giro: -0.6, queda: 0.5 }, { giro: -1.3, queda: 0.17 }]) {
   const malhas = [{ ...movel, cor: [170, 132, 92] }, { ...pano, cor: [112, 178, 160] }];
-  const vistas = [{ giro: -0.6, queda: 0.5 }, { giro: -1.3, queda: 0.17 }].map((v) => desenhar(malhas, { ...v, lado }));
+  const vistas = camaras.map((v) => desenhar(malhas, { ...v, lado }));
   const linhas = Buffer.alloc(lado * (1 + lado * 6)); for (let y = 0; y < lado; y += 1) vistas.forEach((v, i) => v.copy(linhas, y * (1 + lado * 6) + 1 + i * lado * 3, y * lado * 3, (y + 1) * lado * 3));
   const bloco = (tipo, dados) => { const t = Buffer.concat([Buffer.from(tipo, 'latin1'), dados]); const n = Buffer.alloc(4); n.writeUInt32BE(dados.length); const c = Buffer.alloc(4); c.writeUInt32BE(crc32(t)); return Buffer.concat([n, t, c]); };
   const cab = Buffer.alloc(13); cab.writeUInt32BE(lado * 2, 0); cab.writeUInt32BE(lado, 4); cab.set([8, 2, 0, 0, 0], 8);

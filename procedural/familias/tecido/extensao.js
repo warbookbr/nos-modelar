@@ -1,4 +1,5 @@
-/* extensao.js — a operação `panoQueCai`, que a família traz: solta o pano sobre o móvel (`vestir.js`) e emite a malha fechada, em metro.
+/* extensao.js — a operação `panoQueCai`, que a família traz: solta o pano sobre o móvel (`vestir.js`), ou
+   o pendura, dobra ou enrola pela conta (`formas.js`), e emite a malha fechada, em metro.
    A malha sai pronta porque nenhuma composição de valores fixos descreve a queda. Função pura. */
 import { FORMATO_EXTENSAO_NATIVA } from '../../nucleo/extensoes.js';
 import { criarContratoUsoOperacao } from '../../nucleo/uso-operacoes.js';
@@ -16,9 +17,9 @@ export const MANIFESTO = Object.freeze({
     id: 'mecanifica.operacao.panoQueCai', nome: NOME_DA_OPERACAO, versao: '1.0.0', categoria: 'extensao',
     artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1'] }, efeitos: ['cria-geometria'], identidade: 'cria-por-passo',
     uso: criarContratoUsoOperacao(NOME_DA_OPERACAO, {
-      intencao: 'Soltar um pano sobre um móvel reto ou de encosto erguido e emitir a malha dele já caída, fechada e com espessura.',
+      intencao: 'Soltar um pano sobre um móvel reto ou de encosto erguido, ou pendurá-lo em argolas, dobrá-lo ou enrolá-lo, e emitir a malha pronta, fechada e com espessura.',
       campos: {
-        ...Object.fromEntries(Object.entries(LIDO.parametros).map(([nome, p]) => [nome, [p.tipo === 'inteiro' ? 'inteiro' : 'escalar', `Parâmetro '${nome}' da família tecido, em ${p.unidade}, de ${p.minimo} a ${p.maximo}; padrão ${p.padrao}.`]])),
+        ...Object.fromEntries(Object.entries(LIDO.parametros).map(([nome, p]) => [nome, p.tipo === 'escolha' ? ['texto', `Opção '${nome}': ${p.opcoes.join(', ')}; padrão '${p.padrao}'.`] : [p.tipo === 'inteiro' ? 'inteiro' : 'escalar', `Parâmetro '${nome}' da família tecido, em ${p.unidade}, de ${p.minimo} a ${p.maximo}; padrão ${p.padrao}.`]])),
       },
       obrigatorios: [],
       passos: [['panoQueCai', { largura: 1000, comprimento: 800, altura: 750 }]],
@@ -30,7 +31,7 @@ export const MANIFESTO = Object.freeze({
 });
 
 export function implementar(contexto, brutos = {}) {
-  const { vertices, faces } = tecido(conferirParametros(LIDO, Object.fromEntries(Object.entries(brutos).map(([n, v]) => [n, contexto.numero(v)]))));
+  const { vertices, faces } = tecido(conferirParametros(LIDO, Object.fromEntries(Object.entries(brutos).map(([n, v]) => [n, LIDO.parametros[n]?.tipo === 'escolha' ? v : contexto.numero(v)]))));
   vertices.forEach((p, k) => contexto.emitirVertice(k, p.map((c) => c / 1000)));
   faces.forEach((f, i) => contexto.emitirFace(i, [...f]));
 }

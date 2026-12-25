@@ -1,5 +1,6 @@
 /* pedido.js — dos parâmetros da família (`familia.json`) ao pedido do `vestir`, em milímetro. O móvel fica com o fundo em z = 0 e a frente em
    +z; o encosto erguido gira em torno do fim dele, onde uma curva de 130 mm para cada lado o liga à parte plana. */
+import { dobrar, enrolar, pender } from './formas.js';
 import { vestir } from './vestir.js';
 
 export const CURVA_DO_ENCOSTO = 130;
@@ -21,10 +22,18 @@ export function pedidoDoTecido(p) {
   };
 }
 
-/* a mesma chamada aparece várias vezes no mesmo processo (a peça, as medidas, a exportação); a queda é a parte cara */
+const MODOS = {
+  cair: { faz: (p) => vestir(pedidoDoTecido(p)), usa: ['largura', 'comprimento', 'altura', 'grosso', 'comprimentoDoEncosto', 'anguloDoEncosto', 'lados', 'tras', 'frente', 'espessura', 'sobra', 'dobras', 'triangulos', 'vaoLateral', 'vaoNaFrente', 'chao'] },
+  pender: { faz: pender, usa: ['larguraEmCima', 'larguraEmbaixo', 'alturaDaCortina', 'argolas', 'franzido', 'caimento', 'alturaDaFaixa', 'espessura', 'triangulos'] },
+  dobrar: { faz: dobrar, usa: ['larguraDobrada', 'profundidadeDobrada', 'alturaDobrada', 'vezesAoMeio', 'triangulos'] },
+  enrolar: { faz: enrolar, usa: ['comprimentoDoRolo', 'diametroDoRolo', 'voltas', 'triangulos'] },
+};
+
+/** O pano do `modo`, pelos parâmetros que o modo usa. A mesma chamada aparece várias vezes no mesmo processo (a peça, as medidas, a
+    exportação) e a queda é a parte cara, por isso o último feito fica guardado, só pelos parâmetros do modo. */
 const guardados = new Map();
 export function tecido(p) {
-  const chave = JSON.stringify(Object.keys(p).sort().map((n) => [n, p[n]]));
-  if (!guardados.has(chave)) { if (guardados.size >= 16) guardados.delete(guardados.keys().next().value); guardados.set(chave, vestir(pedidoDoTecido(p))); }
+  const { faz, usa } = MODOS[p.modo]; const pedido = Object.fromEntries(usa.map((n) => [n, p[n]])); const chave = JSON.stringify([p.modo, pedido]);
+  if (!guardados.has(chave)) { if (guardados.size >= 16) guardados.delete(guardados.keys().next().value); guardados.set(chave, faz(pedido)); }
   return guardados.get(chave);
 }

@@ -9,7 +9,7 @@ const nomes = Object.keys(contrato.parametros);
 
 export const COMPOSICOES = Object.freeze([Object.freeze({
   formato: FORMATO_COMPOSICAO_PROCEDURAL, id: ID_DO_PANO, versao: '1.0.0',
-  parametros: { ...Object.fromEntries(nomes.map((n) => [n, { tipo: contrato.parametros[n].tipo }])), semente: { tipo: 'vetor3' }, direcao: { tipo: 'vetor3' } },
+  parametros: { ...Object.fromEntries(nomes.map((n) => [n, { tipo: contrato.parametros[n].tipo === 'escolha' ? 'texto' : contrato.parametros[n].tipo }])), semente: { tipo: 'vetor3' }, direcao: { tipo: 'vetor3' } },
   artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1', 'mecanifica.parte@1'] },
   nos: [
     { id: 'pano', operacao: NOME_DA_OPERACAO, argumentos: Object.fromEntries(nomes.map((n) => [n, { parametro: n }])) },

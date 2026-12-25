@@ -13,3 +13,7 @@
 | a origem declarada pela operação acha a parte do pano na receita | `parte` por `origem` | recusada: o núcleo só conhece as origens das operações dele | descartada: a parte sai por um raio a meio milímetro da maior face |
 | afastar o pano até 5 mm quando a quina do móvel passa por ele | os extremos da família | as recusas por quina foram de sete medidas para nenhuma | ficou |
 | o lençol cai por cima do cobertor com folga maior | folga de 1 a 24 mm | de 57 a 356 pares cruzados, ou o pano não para | descartada: o lençol termina onde o cobertor começa, com 0 cruzamento |
+| a prega de quatro pontos com a mesma fundura serve para a cortina | desenho com luz lisa | parece telha ondulada | descartada: prega de seis pontos, diferente da vizinha, mais larga embaixo |
+| a mesma largura de tecido em toda altura dá a cortina junta em cima | fundura achada por busca em cada fileira | prega funda no alto e rasa na barra, sem esticar | ficou |
+| a toalha dobrada como uma fita só, com o lombo na frente | 140 triângulos | quatro camadas à vista e nenhum cruzamento | ficou |
+| a espiral do rolo com o raio de fora igual a meio diâmetro dá o diâmetro pedido | rolo de 118 mm, 2 voltas | saiu com 107 mm, visto pelo teste | corrigida: o corte cresce até a maior medida ser a pedida |

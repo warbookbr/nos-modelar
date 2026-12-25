@@ -15,11 +15,15 @@ function fechada({ faces }) {
 }
 const volume = ({ vertices: V, faces }) => faces.reduce((s, [a, b, c]) => s + (V[a][0] * (V[b][1] * V[c][2] - V[b][2] * V[c][1]) - V[a][1] * (V[b][0] * V[c][2] - V[b][2] * V[c][0]) + V[a][2] * (V[b][0] * V[c][1] - V[b][1] * V[c][0])) / 6, 0);
 
+/** A conferência que vale para todo modo: fechada, para fora, sem se cruzar e dentro do teto. */
+export function conferirMalha(r, teto) {
+  expect(fechada(r)).toBe(true); expect(volume(r)).toBeGreaterThan(0); expect(facesQueSeAtravessam(r)).toEqual([]); expect(r.faces.length).toBeLessThanOrEqual(teto);
+}
+
 export function conferirForma(nome, impressao = null) {
   it(`${nome}: fechado, para fora, sem cruzar, fora do móvel${impressao ? ' e com os mesmos bits em qualquer máquina' : ''}`, () => {
     const pedido = pronto(nome); const r = vestir(pedido);
-    expect(fechada(r)).toBe(true); expect(volume(r)).toBeGreaterThan(0); expect(facesQueSeAtravessam(r)).toEqual([]);
-    expect(r.faces.length).toBeLessThanOrEqual(pedido.triangulos ?? NIVEIS.medio.triangulos); expect(r.medidas.dentroMm).toBeLessThanOrEqual(1);
+    conferirMalha(r, pedido.triangulos ?? NIVEIS.medio.triangulos); expect(r.medidas.dentroMm).toBeLessThanOrEqual(1);
     if (pedido.movel.parede) expect(Math.max(...r.vertices.map((v) => Math.abs(v[0])))).toBeLessThanOrEqual(pedido.movel.parede + 0.5);
     if (impressao) expect(createHash('sha256').update(JSON.stringify({ vertices: r.vertices, faces: r.faces })).digest('hex')).toBe(impressao);
   });

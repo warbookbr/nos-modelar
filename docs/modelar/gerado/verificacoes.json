@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 877,
+  "verificacoes": 878,
   "gates": 46,
-  "testes": 831,
-  "completas": 100,
+  "testes": 832,
+  "completas": 101,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1285,6 +1285,23 @@
     "camada": "lento",
     "segundos": 35.7,
     "origem": "62b4e19ab 2026-10-12"
+   }
+  },
+  {
+   "id": "procedural/familias/tecido/formas.test",
+   "caminho": "procedural/familias/tecido/formas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pano pendurado ou dobrado com a malha aberta, virada para dentro ou cruzada, fora da medida pedida, com o tecido esticado entre",
+    "escopo": [
+     "procedural/familias/tecido/formas.js"
+    ],
+    "camada": "rapido",
+    "teto": "8",
+    "origem": "fatias 3 e 4 do plano de tecido, 2026-12-25",
+    "prova": "procedural/familias/tecido/formas.test.mjs"
    }
   },
   {
