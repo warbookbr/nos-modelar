@@ -22,3 +22,5 @@ Em mm, com z contado da ponta da frente da lataria e sem os para-choques, que so
 | fim do vão | 2.560 | 3.330 | 3.080 |
 | capota recolhida | não tem | 3.230 a 3.640 | 2.990 a 3.380 |
 | barra | 2.400 | não tem | 2.230 |
+
+Diante deles, a pessoa respondeu: "sim, aprovo os três desenhos e pode construir, só precisa melhorar o volante, painel, marcha etc" (por: brigsd, 2026-12-25). A forma por fora fica a do desenho; o interior do desenho não serve de alvo e ganha volante, painel, console, marcha e freio de mão com volume próprio.

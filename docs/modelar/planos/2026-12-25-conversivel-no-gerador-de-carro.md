@@ -26,13 +26,13 @@ Uma forma a mais na família que já existe: **CONSTRUIR O MÍNIMO**. A lataria 
 
 - a escolha da pessoa sobre a forma, em desenho de lado e de cima;
 - a forma, os perfis escolhidos, as recusas próprias e o teste;
-- um interior simples: bancos, painel, volante e piso;
+- um interior que se lê de perto, como a pessoa pediu ("só precisa melhorar o volante, painel, marcha etc"): volante com aro, raios, miolo e coluna; painel com volume, quadro de instrumentos diante do motorista e saídas de ar; console central com alavanca de marcha e freio de mão; bancos com assento, encosto e apoio de cabeça; forro das portas e piso;
 - a skill do carro, que passa a cobrir o conversível.
 
 ## Excluído
 
 - capota levantada ou que se move, portas que abrem e vidros laterais;
-- instrumentos, pedais, cintos e console;
+- ponteiros e números dos instrumentos, pedais, cintos e espelhos;
 - vidro transparente, salvo se a pessoa o pedir;
 - mudança no núcleo e nos perfis aprovados.
 
