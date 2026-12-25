@@ -26,3 +26,19 @@ Diante da primeira versão, a pessoa escreveu: "a coluna frontal esta muito gros
 Sobre a segunda versão: "a coluna entre janelas esta pendendo mais para a janela de traz (tem mais lataria/ esta desigual)" (por: brigsd, 2026-12-25). A linha da porta tinha 50 mm de chapa até o vidro da frente e 100 até a janela fixa. Passou a ter 50 de cada lado, como a coluna entre as duas portas já tinha. A tabela e a imagem são as da terceira versão.
 
 Sobre a terceira: "sim, aprovo os três desenhos e pode construir" (por: brigsd, 2026-12-25).
+
+## Os modelos
+
+A família ganhou a opção `suv` e os perfis `suv` (A), `suv-longo` (B) e `suv-curto` (C). Os comprimentos não foram comprimidos como na picape: o total de cada um foi escolhido para a lataria sair com a medida do desenho.
+
+| | `suv` | `suv-longo` | `suv-curto` |
+|---|---|---|---|
+| comprimento, largura e altura, em mm | 4.560, 1.820 e 1.700 | 4.920, 1.880 e 1.780 | 3.990, 1.760 e 1.780 |
+| triângulos | 1.808 | 1.828 | 1.588 |
+| maior desvio das posições da tabela, em mm | 4,4 | 4,6 | 3,1 |
+
+De lado: [suv](suv-lateral.png), [suv-longo](suv-longo-lateral.png), [suv-curto](suv-curto-lateral.png). De frente: [suv](suv-frente.png), [suv-longo](suv-longo-frente.png), [suv-curto](suv-curto-frente.png). De trás: [suv](suv-tras.png), [suv-longo](suv-longo-tras.png), [suv-curto](suv-curto-tras.png). Contra o desenho, na mesma escala: [suv](suv-desenho-e-modelo.png), [suv-longo](suv-longo-desenho-e-modelo.png), [suv-curto](suv-curto-desenho-e-modelo.png).
+
+O que difere do desenho vem das regras que os irmãos já seguem: as pontas dos para-choques param antes do arco e são mais curtas, os para-choques saem um pouco menos no `suv-curto`, os faróis e as lanternas têm outra altura e largura, e o capô chega ao para-brisa cerca de 20 mm mais alto.
+
+As três correções da pessoa são conferidas em `suv.test.mjs`, nos três perfis, em dez tamanhos e nos extremos de faixa, cada uma com defeito plantado: a coluna da frente de 75 mais 55 mm com lados paralelos, a traseira sem sobra e a linha da porta no centro da coluna. O hatch e a perua continuam com a sobra.
