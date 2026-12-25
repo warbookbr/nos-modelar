@@ -5,7 +5,7 @@
    (docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md), com o padrão e o ponto médio no carro de
    base aprovado. O padrão das escolhas é, desde 2026-12-22, o do carro de base que a pessoa aceitou (a `TABELA` da receita dele), de
    modo que a chamada só com o perfil dá o carro que ela viu; as opções que eram o padrão antes seguem por nome. O ombro do arco e o perfil da traseira listam só as opções que já têm forma
-   construída ('nenhum', e 'tres-volumes', 'hatch', 'perua' e 'picape'); cada opção da ficha entra no contrato quando tiver forma, e a restrição
+   construída ('nenhum', e 'tres-volumes', 'hatch', 'perua', 'picape' e 'suv'); cada opção da ficha entra no contrato quando tiver forma, e a restrição
    `pneu-dentro-da-lataria`, que só vale para o arco atual, volta a ter `quando` nesse dia. Quatro restrições são de 2026-12-23.
    As da estufa medem o pé do vidro traseiro onde o esqueleto o põe, na altura do pé da estufa (0,166667 da cintura à borda do
    teto, mais a queda de 0,007299 da soleira à cintura), contra o alto da
@@ -25,7 +25,11 @@
    frações dela: a porta acaba a 0,710244 e a 0,562795 da cabine, com o joelho a 0,110837 e a 0,118882 do caminho. A janela fixa deixa atrás dela
    0,171894 do caminho da parede à porta; a porta de trás da dupla vai a 0,061358 dele no alto e, embaixo, a 1,4118 raio do arco à frente do
    eixo. O teto plano curto demais e o canto do teto de três faces não têm versão na picape: as recusas da caçamba e da janela da porta chegam
-   antes, numa busca pelas faixas inteiras. A terceira escolha, `ombro`, é o ombro da cintura na seção de
+   antes, numa busca pelas faixas inteiras. O SUV (2026-12-25) tem dez: a da porta
+   contra o arco da frente e a da traseira, do pé na face de trás ao fim do teto, valem nas três opções de `portas`, e as da janela da
+   frente, da porta de trás e da janela fixa, uma por opção, com as frações de `PORTAS_DO_SUV`. Nas contas, 0,924706 é a face de trás, 0,86454
+   é 0,906207 menos 0,041667, 130 é a coluna da frente (75 mais 55 mm) e 1,15 é o círculo da porta de trás. As do teto curto e do canto do teto
+   não têm versão nele, pelo mesmo motivo da picape. A terceira escolha, `ombro`, é o ombro da cintura na seção de
    frente (os vincos no pé das janelas e nas bordas do capô e do porta-malas), com três formas construídas ('duplo', o da
    prancha, 'simples' e 'reto'), pedida pela pessoa em 2026-12-20 para escolher olhando as três. `teto` e `portaMalas` (a tampa com a
    quebra, sem ela ou no pé da estufa, da rodada 4 do carro de base) são escolhas do mesmo modo, e

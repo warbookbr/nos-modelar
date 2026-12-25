@@ -51,6 +51,9 @@ export const VIDROS = Object.freeze([
   ...JANELAS.flatMap((j) => Object.keys(LADOS).map((l) => `janela${maiuscula(j)}${l}`)),
   'paraBrisa', 'vidroTraseiro',
 ]);
+/** A janela fixa do SUV, atrás da última porta, e todos os vidros que um carro da família pode ter, na ordem. */
+export const JANELAS_FIXAS = Object.freeze(Object.keys(LADOS).map((l) => `janelaFixa${l}`));
+export const TODOS_OS_VIDROS = Object.freeze([...VIDROS.slice(0, -2), ...JANELAS_FIXAS, ...VIDROS.slice(-2)]);
 
 const naAltura = ([xa, ya], [xb, yb], y) => xa + ((xb - xa) * (y - ya)) / (yb - ya);
 
@@ -200,8 +203,8 @@ export function vistasDosVidros(E, tecnica = TECNICA_DO_VIDRO, { recuo = RECUO }
   const { vidro, recorte } = tiras(tecnica, recuo);
   const vidros = {};
   const recortes = {};
-  /* a picape de cabine simples não tem a janela de trás */
-  for (const janela of JANELAS.filter((j) => E.janelas[j])) for (const [lado, sx] of Object.entries(LADOS)) {
+  /* a picape de cabine simples não tem a janela de trás, e só o SUV tem a fixa */
+  for (const janela of [...JANELAS, 'fixa'].filter((j) => E.janelas[j])) for (const [lado, sx] of Object.entries(LADOS)) {
     const nome = `janela${maiuscula(janela)}${lado}`;
     vidros[nome] = vistasDaJanela(E, E.janelas[janela], sx, ...vidro, nome);
     if (recorte) recortes[nome] = vistasDaJanela(E, E.janelas[janela], sx, ...recorte, `recorte${maiuscula(nome)}`);

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3039 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3041 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -141,7 +141,7 @@
 
 ## .claude/skills/modelar-carro-low-poly/
 
-- `SKILL.md` — Faz sedã, hatch, perua ou picape low poly novos pelo gerador de carros, sem prancha nem receita à mão, com uma rodada de crítica. Use para esses carros no es…
+- `SKILL.md` — Faz sedã, hatch, perua, picape ou SUV low poly novos pelo gerador de carros, sem prancha nem receita à mão, com uma rodada de crítica. Use para esses carros …
 
 ## .claude/skills/objeto-de-estudo/
 
@@ -910,6 +910,10 @@
 - `alvo.md` — Alvo do suporte-tubo
 - `receita.js` — suporte-tubo — suporte em L de chapa grossa que prende um tubo de 30 mm a uma parede.
 
+## docs/modelar/banco-de-provas/suv-lowpoly-2026-12-25/
+
+- `TENTATIVAS.md` — Tentativas: o SUV low poly
+
 ## docs/modelar/banco-de-provas/tecido-2026-12-24/
 
 - `README.md` — Tecido: a linha de base dos panos feitos à mão
@@ -1508,6 +1512,7 @@
 - `solido.js` — solido.js — o sólido do carro low poly de base: cada camada de `camadas.js` é uma chamada de `solidoPelasVistas` (o ajudante do núcleo), a carroceria é a uni…
 - `solido.test.mjs` — O sólido do carro da prancha pela família carro-lowpoly, com as opções de antes ditas por nome, em camadas pelo ajudante `solidoPelasVistas`: o contrato tem …
 - `sondas.test.mjs` — O carro low poly em todas as sondas da aprovação por perfis (o ponto médio, a varredura, os cinco perfis e a escala deles), com as opções de antes (as do pad…
+- `suv.test.mjs` — O SUV (`perfilDaTraseira: 'suv'`) nos três perfis que a pessoa aprovou por desenho: a malha fechada em até 2.000 triângulos, cada posição de lado contra o de…
 - `teto.test.mjs` — O teto do carro low poly, a escolha `teto` do contrato: `tres-faces` é o carro da prancha, com as rampas do pico às bordas dos vidros e o canto cortado pelo …
 - `topo-dos-vidros.test.mjs` — O alto do para-brisa e o do vidro traseiro do carro low poly, as escolhas `topoDoParaBrisa` e `topoDoVidroTraseiro` do contrato, pedidas pela pessoa em 2026-…
 - `vidros.js` — vidros.js — a camada 4 do carro low poly, os vidros: as vistas, na entrada de `solidoPelasVistas` (procedural/nucleo/lacos-pelas-vistas.js), de cada vidro e,…

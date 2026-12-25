@@ -15,7 +15,7 @@ import { manifoldCarregada, erroDaCargaDaManifold } from '../../nucleo/manifold.
 import { sha256Hex } from '../../nucleo/sha256.js';
 import { camadasDaFamilia } from './camadas.js';
 import { vistasDaCacamba } from './cacamba.js';
-import { RECUO, TECNICA_DO_VIDRO, VIDROS, vistasDosVidros } from './vidros.js';
+import { RECUO, TECNICA_DO_VIDRO, TODOS_OS_VIDROS, vistasDosVidros } from './vidros.js';
 import { rodaComAro } from './roda.js';
 import { vistasDosDetalhes } from './detalhes.js';
 
@@ -410,7 +410,7 @@ export function solidoDoCarro(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVid
   const { esqueleto, camadas: vistas, internas, rodas: vistasDasRodas } = camadasDaFamilia(parametros);
   const camadas = Object.fromEntries(Object.entries(vistas).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
   const { vidros: vistasDosVidro, recortes } = vistasDosVidros(esqueleto, vidro, { recuo: recuoDoVidro });
-  const vidros = Object.fromEntries(VIDROS.filter((nome) => vistasDosVidro[nome]).map((nome) => [nome, solidoPelasVistas(vistasDosVidro[nome])]));
+  const vidros = Object.fromEntries(TODOS_OS_VIDROS.filter((nome) => vistasDosVidro[nome]).map((nome) => [nome, solidoPelasVistas(vistasDosVidro[nome])]));
   const vistasDosDetalhe = vistasDosDetalhes(esqueleto, vistas);
   const carroceria = unir(
     wasm,
