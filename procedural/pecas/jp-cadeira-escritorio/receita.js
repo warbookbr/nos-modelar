@@ -1,105 +1,174 @@
-/* jp-cadeira-escritorio — cadeira de escritório com base em cruz, quatro rodízios, assento e encosto estofados.
+/* jp-cadeira-escritorio — cadeira de escritório simples com assento e encosto cheios e base de cinco pés.
  *
- * O encosto fica no lado -z e o assento olha para +z.
- * Referencial: y para cima, x para a direita de quem olha de frente, a frente em +z. Origem: centro da base; y para cima. Medidas em milímetro na TABELA. */
-export const TABELA = { largura: 400, profundidade: 400, altura: 900, rodizio: 28, assento_y: 420, assento_altura: 80, encosto_y: 570, encosto_espessura: 62 };
-
-export function derivar(T) {
-  const h = T.largura / 2, r = T.rodizio, ya = 2 * r, ys = T.assento_y, zh = -h + 24;
-  const c = (nome, material, x0, x1, ya, yb, z0, z1, chanfro) => ({ nome, material, x0, x1, y0: ya, y1: yb, z0, z1, chanfro });
-  const cil = (nome, material, eixo, raio, altura, lados, em) => ({ nome, material, eixo, raio, altura, lados, em, forma: 'cilindro' });
-  const lista = [
-    c('cubo', 'metal-escuro', -42, 42, ya - 6, ya + 50, -42, 42, 8),
-    cil('coluna', 'metal-escuro', 'y', 26, ys - 24 - ya - 50, 10, [0, ya + 50, 0]),
-    c('prato', 'metal-escuro', -110, 110, ys - 24, ys, -110, 110),
-    c('assento', 'tecido-azul', -h + 5, h - 5, ys, ys + T.assento_altura, zh + 10, h, 26),
-    c('suporte', 'metal-escuro', -35, 35, ys - 24, ys, -h, -110),
-    c('haste', 'metal-escuro', -35, 35, ys, T.encosto_y + 170, -h, zh),
-    c('encosto', 'tecido-azul', -h + 15, h - 15, T.encosto_y, T.altura, zh, zh + T.encosto_espessura, 24),
-  ];
-  for (const [nome, sx, sz] of [['Esq', -1, 0], ['Dir', 1, 0], ['Tras', 0, -1], ['Frente', 0, 1]]) {
-    const faixa = (s) => (s ? [Math.min(s * 42, s * (h - 4)), Math.max(s * 42, s * (h - 4))] : [-20, 20]);
-    const [x0, x1] = faixa(sx), [z0, z1] = faixa(sz);
-    lista.push(c(`braco${nome}`, 'metal-escuro', x0, x1, ya, ya + 32, z0, z1));
-    /* A roda gira no sentido do braço, com o eixo atravessado a ele. */
-    lista.push(cil(`rodizio${nome}`, 'preto', sx ? 'z' : 'x', r, 36, 12, sx ? [sx * (h - r), r, -18] : [-18, r, sz * (h - r)]));
-  }
-  return lista;
-}
-
+ * Gerada por ferramentas/pecas_macias.py do jogo; mude lá. Medidas em mm; frente em +z. */
+import { gaiolaVarrida } from '../../nucleo/gaiola-varrida.js';
 const m = (mm) => mm / 1000;
+const lista = [];
 
-/** Os PASSOS em metro: a forma, a `parte` e o `material` de cada sólido. */
-export function gerarPassos(T) {
-  const passos = [];
-  derivar(T).forEach((c, i) => {
-    const id = i + 1;
-    let op = 'cubo';
-    if (c.raio) {
-      op = 'cilindro';
-      passos.push([op, { origemId: id, eixo: c.eixo, raio: m(c.raio), altura: m(c.altura), lados: c.lados, em: c.em.map(m) }]);
-    } else {
-      const caixa = { origemId: id, larg: m(c.x1 - c.x0), alt: m(c.y1 - c.y0), prof: m(c.z1 - c.z0), em: [m((c.x0 + c.x1) / 2), m(c.y0), m((c.z0 + c.z1) / 2)] };
-      if (c.chanfro) { op = 'chamferBox'; caixa.chanfro = m(c.chanfro); }
-      passos.push([op, caixa]);
-    }
-    const sel = c.raio ? { alias: c.nome } : { origem: { op, id } };
-    passos.push(['parte', { nome: c.nome, sel }], ['material', { sel, usa: c.material }]);
-  });
-  return passos;
+/** Tubo redondo pelo caminho `pts`, com raio de curva `dobra` nos cantos; `fechado` dá uma argola. */
+function tubo(nome, material, pts, raio, { lados = 5, dobra = 0, fechado = false, u = [1, 0, 0] } = {}) {
+  const secao = Array.from({ length: lados }, (_, i) => { const w = 2 * Math.PI * (i + 0.5) / lados; return [raio * Math.cos(w), raio * Math.sin(w)]; });
+  const G = gaiolaVarrida({ nome, trilho: { pontos: pts, ...(dobra ? { raios: dobra } : {}), ...(fechado ? { fechado: true } : {}) }, quadro: { u, modo: 'acompanha' }, secao, fechada: true, ...(fechado ? {} : { tampas: true }), estacoes: { passo: 2000, graus: 45, flecha: 12 } });
+  lista.push({ nome, material, liso: 80, pontos: G.pontos, faces: G.faces, vincos: G.vincos ?? [] });
 }
 
-/* O cilindro tem três origens: a lateral e as duas tampas. */
-export const ALIASES = derivar(TABELA).map((c, i) => [c, i + 1]).filter(([c]) => c.raio)
-  .map(([c, id]) => [c.nome, { unir: [{ origem: { op: 'cilindro', id } }, { origem: { op: 'cilindro', id, tampa: 'fundo' } }, { origem: { op: 'cilindro', id, tampa: 'topo' } }] }]);
+/** Argola no plano yz (roda de frente para x). */
+function argola(nome, material, x, y, z, R, raio, n, lados = 5) {
+  const pontos = {}, faces = [], id = (i, k) => `${nome}_${(i + n) % n}_${(k + lados) % lados}`;
+  for (let i = 0; i < n; i++) for (let k = 0; k < lados; k++) { const a = 2 * Math.PI * i / n, w = 2 * Math.PI * k / lados, r = R + raio * Math.cos(w); pontos[id(i, k)] = [x + raio * Math.sin(w), y + r * Math.sin(a), z + r * Math.cos(a)].map(m); faces.push([id(i, k), id(i + 1, k), id(i + 1, k + 1), id(i, k + 1)]); }
+  lista.push({ nome, material, liso: 80, pontos, faces, vincos: [] });
+}
 
-/** Forma de cada parte em palavras, com o material e a medida em milímetro. */
-const descreve = (c) => c.raio
-  ? `cilindro de ${c.material}, raio ${Math.round(c.raio)} e comprimento ${Math.round(c.altura)} mm`
-  : `caixa de ${c.material}, ${Math.round(c.x1 - c.x0)} x ${Math.round(c.y1 - c.y0)} x ${Math.round(c.z1 - c.z0)} mm`;
+/** Argola deitada, no plano xz. */
+function argolaDeitada(nome, material, x, y, z, R, raio, n, lados = 5) {
+  const pontos = {}, faces = [], id = (i, k) => `${nome}_${(i + n) % n}_${(k + lados) % lados}`;
+  for (let i = 0; i < n; i++) for (let k = 0; k < lados; k++) { const a = 2 * Math.PI * i / n, w = 2 * Math.PI * k / lados, r = R + raio * Math.cos(w); pontos[id(i, k)] = [x + r * Math.cos(a), y + raio * Math.sin(w), z + r * Math.sin(a)].map(m); faces.push([id(i, k), id(i + 1, k), id(i + 1, k + 1), id(i, k + 1)]); }
+  lista.push({ nome, material, liso: 80, pontos, faces, vincos: [] });
+}
 
-/* Encostos previstos: que parte apoia em qual, e por quê. Encosto fora desta lista, ou parte que entra em outra, reprova. */
-const APOIOS = [
-  [/^(cubo)$/, /^(coluna|braco\w+)$/, 'a coluna e os braços nascem no cubo da base'],
-  [/^(braco\w+)$/, /^(rodizio\w+)$/, 'o braço assenta no rodízio'],
-  [/^(prato)$/, /^(coluna|assento|suporte)$/, 'o prato une a coluna ao assento'],
-  [/^(suporte)$/, /^(haste|assento)$/, 'o suporte segura a haste do encosto'],
-  [/^(haste)$/, /^(encosto)$/, 'o encosto prende na haste'],
-];
-const limites = (c) => {
-  if (!c.raio) return [[c.x0, c.x1], [c.y0, c.y1], [c.z0, c.z1]];
-  const [x, y, z] = c.em, r = c.raio;
-  const L = c.altura;
-  return { x: [[x, x + L], [y - r, y + r], [z - r, z + r]], y: [[x - r, x + r], [y, y + L], [z - r, z + r]], z: [[x - r, x + r], [y - r, y + r], [z, z + L]] }[c.eixo];
-};
-/** Encostam sem se atravessar: num eixo a sobra é zero, nos outros não há vão. */
-const encostam = (a, b) => {
-  const A = limites(a), B = limites(b);
-  const sobra = A.map((l, i) => Math.min(l[1], B[i][1]) - Math.max(l[0], B[i][0]));
-  return sobra.every((s) => s > -0.01) && sobra.some((s) => s < 0.01);
-};
-const CONTATOS = derivar(TABELA).flatMap((a, i, todas) => todas.slice(i + 1).flatMap((b) => {
-  const regra = APOIOS.find(([p, q]) => (p.test(a.nome) && q.test(b.nome)) || (p.test(b.nome) && q.test(a.nome)));
-  return regra && encostam(a, b) ? [{ par: [a.nome, b.nome], motivo: regra[2] }] : [];
-}));
+/** Almofada de contorno arredondado: anéis [recuo da borda, altura], de baixo para cima; `mapa(u, v, h)` põe cada ponto no lugar e dá a curva.
+ *  `grupos`: { material: [primeiro anel, último anel] }, quando ela tem mais de um. */
+function coxim(nome, material, a, b, aneis, mapa, { n = 20, e = 5, grupos = null } = {}) {
+  const pontos = {}, faces = [], pot = (c) => Math.sign(c) * Math.abs(c) ** (2 / e);
+  aneis.forEach(([d, h], j) => { for (let i = 0; i < n; i++) { const w = 2 * Math.PI * (i + 0.5) / n; pontos[`${nome}_${j}_${i}`] = mapa((a - d) * pot(Math.cos(w)), (b - d) * pot(Math.sin(w)), h).map(m); } });
+  pontos[`${nome}_ini`] = mapa(0, 0, aneis[0][1]).map(m); pontos[`${nome}_fim`] = mapa(0, 0, aneis.at(-1)[1]).map(m);
+  for (let i = 0; i < n; i++) { const s = (i + 1) % n, q = (j, k) => `${nome}_${j}_${k}`; faces.push([q(0, i), q(0, s), `${nome}_ini`]); for (let j = 0; j + 1 < aneis.length; j++) faces.push([q(j, i), q(j + 1, i), q(j + 1, s), q(j, s)]); const z = aneis.length - 1; faces.push([q(z, s), q(z, i), `${nome}_fim`]); }
+  const g = grupos && Object.entries(grupos).map(([mat, [p, q]]) => ({ nome: mat, pontos: [...Array.from({ length: q - p + 1 }, (_, k) => Array.from({ length: n }, (_, i) => `${nome}_${p + k}_${i}`)).flat(), ...(p === 0 ? [`${nome}_ini`] : []), ...(q === aneis.length - 1 ? [`${nome}_fim`] : [])] }));
+  lista.push({ nome, material, liso: 80, pontos, faces, vincos: [], grupos: g });
+}
+
+/** As faces olham para fora: decide pelo sinal do volume. */
+function virar(M) {
+  let vol = 0;
+  for (const f of M.faces) for (let i = 1; i + 1 < f.length; i++) { const [a, b, c] = [f[0], f[i], f[i + 1]].map((k) => M.pontos[k]); vol += a[0] * (b[1] * c[2] - b[2] * c[1]) + a[1] * (b[2] * c[0] - b[0] * c[2]) + a[2] * (b[0] * c[1] - b[1] * c[0]); }
+  return vol < 0 ? { ...M, faces: M.faces.map((f) => [...f].reverse()) } : M;
+}
+
+/** Caixa de cantos retos ou chanfrados (`chanfro` em mm): móvel, chapa, tela. Tela e adesivo: 3 mm de espessura, encostados na frente da parte. */
+function caixa(nome, material, x0, x1, y0, y1, z0, z1, chanfro = 0) {
+  const f = chanfro, pontos = {}, faces = [], X = [x0, x1], Y = [y0, y1], Z = [z0, z1], s = [1, -1], id = (...i) => `${nome}_${i.join('')}`;
+  if (!f) {
+    for (const i of [0, 1]) for (const j of [0, 1]) for (const k of [0, 1]) pontos[id(i, j, k)] = [X[i], Y[j], Z[k]].map(m);
+    faces.push([id(0, 0, 0), id(0, 0, 1), id(0, 1, 1), id(0, 1, 0)], [id(1, 0, 0), id(1, 1, 0), id(1, 1, 1), id(1, 0, 1)], [id(0, 0, 0), id(1, 0, 0), id(1, 0, 1), id(0, 0, 1)], [id(0, 1, 0), id(0, 1, 1), id(1, 1, 1), id(1, 1, 0)], [id(0, 0, 0), id(0, 1, 0), id(1, 1, 0), id(1, 0, 0)], [id(0, 0, 1), id(1, 0, 1), id(1, 1, 1), id(0, 1, 1)]);
+  } else {
+    /* cada canto vira três pontos, um por face */
+    const p = (i, j, k, e) => id(i, j, k, 'xyz'[e]);
+    for (const i of [0, 1]) for (const j of [0, 1]) for (const k of [0, 1]) for (const e of [0, 1, 2]) pontos[p(i, j, k, e)] = [X[i] + (e === 0 ? 0 : f * s[i]), Y[j] + (e === 1 ? 0 : f * s[j]), Z[k] + (e === 2 ? 0 : f * s[k])].map(m);
+    const quad = (e, a) => { const v = [[0, 0], [1, 0], [1, 1], [0, 1]].map(([b, c]) => { const q = [0, 0, 0]; q[e] = a; q[(e + 1) % 3] = b; q[(e + 2) % 3] = c; return p(...q, e); }); return a ? v : v.reverse(); };
+    for (const e of [0, 1, 2]) for (const a of [0, 1]) faces.push(quad(e, a));
+    for (const e of [0, 1, 2]) { const u = (e + 1) % 3, w = (e + 2) % 3; for (const b of [0, 1]) for (const c of [0, 1]) { const q = (a) => { const r = [0, 0, 0]; r[e] = a; r[u] = b; r[w] = c; return r; }; const v = [p(...q(0), u), p(...q(1), u), p(...q(1), w), p(...q(0), w)]; faces.push((b + c) % 2 ? v : v.reverse()); } }
+    for (const i of [0, 1]) for (const j of [0, 1]) for (const k of [0, 1]) { const v = [0, 1, 2].map((e) => p(i, j, k, e)); faces.push((i + j + k) % 2 ? v : v.reverse()); }
+  }
+  lista.push({ nome, material, liso: 20, pontos, faces, vincos: [] });
+}
+
+/** Forma redonda em pé: `perfil` é [raio, altura] de baixo para cima, no eixo que passa por (x, z). */
+function torno(nome, material, perfil, x, z, n = 12) {
+  const pontos = {}, faces = [], q = (j, i) => `${nome}_${j}_${(i + n) % n}`, fim = perfil.length - 1;
+  perfil.forEach(([r, y], j) => { for (let i = 0; i < n; i++) { const w = 2 * Math.PI * i / n, R = Math.max(r, 0.5); pontos[q(j, i)] = [x + R * Math.sin(w), y, z + R * Math.cos(w)].map(m); } });
+  for (let j = 0; j < fim; j++) for (let i = 0; i < n; i++) faces.push([q(j, i), q(j, i + 1), q(j + 1, i + 1), q(j + 1, i)]);
+  faces.push(Array.from({ length: n }, (_, i) => q(0, n - 1 - i)), Array.from({ length: n }, (_, i) => q(fim, i)));
+  lista.push({ nome, material, liso: 50, pontos, faces, vincos: [] });
+}
+
+/** Almofada solta ou travesseiro: duas metades de pano costuradas na borda, cheias no meio, com quinas em ponta e lados puxados para dentro.
+ *  `a`, `b`: meia largura e meia profundidade; `alto`: grossura no meio; `mapa(u, v, h)` põe no lugar (veja `deitada` e `encostada`). `botao`: quanto o meio afunda; `cheia`: menor = mais gorda perto da borda. */
+function fofo(nome, material, a, b, alto, mapa, { n = 6, puxa = 0.09, baixo = 0.32, botao = 0, cheia = 0.42 } = {}) {
+  const pontos = {}, faces = [], borda = (i, k) => i === 0 || k === 0 || i === n || k === n;
+  const id = (l, i, k) => `${nome}_${borda(i, k) ? 'c' : l}_${i}_${k}`, s = (i) => Math.sin(Math.PI / 2 * (2 * i / n - 1));
+  for (let i = 0; i <= n; i++) for (let k = 0; k <= n; k++) for (const l of borda(i, k) || (2 * i === n && 2 * k === n) ? ['s', 'i'] : ['s']) {
+    const p = s(i), q = s(k), f = ((1 - p * p) * (1 - q * q)) ** cheia * (1 - (2 * i === n && 2 * k === n ? botao : 0));
+    pontos[id(l, i, k)] = mapa(a * p * (1 - puxa * (1 - q * q) * p * p), b * q * (1 - puxa * (1 - p * p) * q * q), alto * (l === 's' ? baixo + (1 - baixo) * f : baixo * (1 - f))).map(m);
+  }
+  for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) { faces.push([id('s', i, k), id('s', i, k + 1), id('s', i + 1, k + 1), id('s', i + 1, k)]); }
+  /* o lado de baixo não aparece: um leque do meio até a costura */
+  const volta = [...Array.from({ length: n }, (_, i) => [i, 0]), ...Array.from({ length: n }, (_, k) => [n, k]), ...Array.from({ length: n }, (_, i) => [n - i, n]), ...Array.from({ length: n }, (_, k) => [0, n - k])];
+  volta.forEach(([i, k], j) => { const [x, z] = volta[(j + 1) % volta.length]; faces.push([id('i', n / 2, n / 2), id('c', i, k), id('c', x, z)]); });
+  lista.push({ nome, material, liso: 100, pontos, faces, vincos: [] });
+}
+/** Lugar da almofada deitada: meio em (x, z), assentada em y; `giro` em graus. */
+const deitada = (x, y, z, giro = 0) => { const c = Math.cos(giro * Math.PI / 180), s = Math.sin(giro * Math.PI / 180); return (u, v, h) => [x + c * u + s * v, y + h, z - s * u + c * v]; };
+/** Lugar da almofada em pé, tombada para trás `graus`: o pé de trás em (y, z), a meia altura `b`. */
+const encostada = (x, y, z, b, graus = 14, rola = 0) => { const c = Math.cos(graus * Math.PI / 180), s = Math.sin(graus * Math.PI / 180), C = Math.cos(rola * Math.PI / 180), S = Math.sin(rola * Math.PI / 180); return (u, v, h) => { const U = C * u + S * v, V = C * v - S * u + b; return [x + U, y + c * V + s * h, z - s * V + c * h]; }; };
+
+/** Gomo estofado dentro da caixa dada: borda redonda e face abaulada, virada para `face` ('y' em cima, 'z' na frente, 'x' ou '-x' de lado). `onda`: ondulação do pano, em mm. */
+function gomo(nome, material, x0, x1, y0, y1, z0, z1, { raio = 40, estufa = 14, n = 14, e = 6, face = 'y', onda = 0 } = {}) {
+  const M = { y: [x0, x1, z0, z1, y0, y1], z: [x0, x1, y0, y1, z0, z1], x: [z0, z1, y0, y1, x0, x1], '-x': [z0, z1, y0, y1, x1, x0] }[face];
+  const [u0, u1, v0, v1, h0, h1] = M, a = (u1 - u0) / 2, b = (v1 - v0) / 2, S = Math.sign(h1 - h0), H = Math.abs(h1 - h0) - estufa - onda, r = Math.min(raio, H * 0.55);
+  coxim(nome, material, a, b, [[r * 0.25, 0], [0, H - r * 0.75], [r * 0.3, H - r * 0.22], [r * 1.15, H]], (u, v, h) => {
+    const k = Math.max(0, (h - H * 0.5) / (H * 0.5)), t = h + k * (estufa * (1 - (u / a) ** 2) * (1 - (v / b) ** 2) + onda * (0.5 + 0.5 * Math.sin(u / 95 + 1) * Math.sin(v / 140)));
+    const q = [(u0 + u1) / 2 + u, (v0 + v1) / 2 + v, h0 + S * t];
+    return face === 'y' ? [q[0], q[2], q[1]] : face === 'z' ? q : [q[2], q[1], q[0]];
+  }, { n, e });
+}
+
+/** Placa de contorno livre (um lado só, sem furo) estendida de `de` a `ate` no eixo `eixo`: 'x' usa pontos [z, y]; 'z' usa [x, y]. */
+function chapa(nome, material, contorno, de, ate, eixo) {
+  const pontos = {}, faces = [], n = contorno.length, id = (i, k) => `${nome}_${(i + n) % n}_${k}`;
+  contorno.forEach(([p, y], i) => [de, ate].forEach((d, k) => { pontos[id(i, k)] = (eixo === 'x' ? [d, y, p] : [p, y, d]).map(m); }));
+  for (let i = 0; i < n; i++) faces.push([id(i, 0), id(i + 1, 0), id(i + 1, 1), id(i, 1)]);
+  faces.push(contorno.map((_, i) => id(n - 1 - i, 0)), contorno.map((_, i) => id(i, 1)));
+  lista.push({ nome, material, liso: 20, pontos, faces, vincos: [] });
+}
+
+export const TABELA = { largura: 400, profundidade: 400, altura: 900 };
+
+function montar(T) {
+  const { largura: L, profundidade: D, altura: A } = T, h = L / 2, c = caixa;
+  torno('cubo', 'metal-escuro', [[42, 50], [42, 80], [28, 104]], 0, 0, 10); torno('coluna', 'metal-escuro', [[24, 96], [24, 404]], 0, 0, 10); c('prato', 'metal-escuro', -110, 110, 396, 422, -110, 110, 6);
+  for (let i = 0; i < 5; i++) { const w = 2 * Math.PI * i / 5, s = Math.sin(w), k = Math.cos(w); tubo(`pe${i}`, 'metal-escuro', [[34 * s, 72, 34 * k], [172 * s, 58, 172 * k]], 12, { lados: 4, u: [k, 0, -s] }); torno(`roda${i}`, 'preto', [[14, 0], [24, 12], [24, 40], [12, 54]], 172 * s, 172 * k, 8); }
+  gomo('assento', 'tecido-azul', -h + 2, h - 2, 416, 512, -h + 34, h, { raio: 44, estufa: 16, n: 12, e: 5 }); tubo('haste', 'metal-escuro', [[0, 409, -100], [0, 409, -186], [0, 700, -186]], 15, { dobra: 40, lados: 6 });
+  gomo('encosto', 'tecido-azul', -h + 12, h - 12, 566, A, -h + 22, -h + 100, { raio: 40, estufa: 16, n: 12, e: 5, face: 'z' });
+}
+export function derivar(T) { lista.length = 0; montar(T); return lista.map(virar); }
+
+export function gerarPassos(T) {
+  return derivar(T).flatMap((M, i) => {
+    const id = i + 1, sel = { origem: { op: 'subdivisao', id } };
+    return [
+      ['subdivisao', { origemId: id, vertices: Object.keys(M.pontos), faces: M.faces, niveis: 0, liso: M.liso, ...(M.vincos.length ? { vincos: M.vincos } : {}), ...(M.grupos ? { grupos: M.grupos } : {}) }],
+      ['parte', { nome: M.nome, sel }],
+      ...(M.grupos ? M.grupos.map((g) => ['material', { sel: { origem: { op: 'subdivisao', id, parte: g.nome } }, usa: g.nome }]) : [['material', { sel, usa: M.material }]]),
+    ];
+  });
+}
+
+/* Encaixes de propósito: a ponta de uma parte entra na outra, escondida. */
+const CONTATOS = [
+  ['assento', 'haste', 31, 'o estofado prende na cadeira'],
+  ['assento', 'prato', 28, 'o estofado prende na cadeira'],
+  ['coluna', 'cubo', 28, 'as madeiras da cadeira se encaixam'],
+  ['coluna', 'prato', 28, 'as madeiras da cadeira se encaixam'],
+  ['cubo', 'pe0', 28, 'as madeiras da cadeira se encaixam'],
+  ['cubo', 'pe1', 28, 'as madeiras da cadeira se encaixam'],
+  ['cubo', 'pe2', 28, 'as madeiras da cadeira se encaixam'],
+  ['cubo', 'pe3', 28, 'as madeiras da cadeira se encaixam'],
+  ['cubo', 'pe4', 28, 'as madeiras da cadeira se encaixam'],
+  ['encosto', 'haste', 31, 'o estofado prende na cadeira'],
+  ['haste', 'prato', 28, 'as madeiras da cadeira se encaixam'],
+  ['pe0', 'roda0', 28, 'as madeiras da cadeira se encaixam'],
+  ['pe1', 'roda1', 28, 'as madeiras da cadeira se encaixam'],
+  ['pe2', 'roda2', 28, 'as madeiras da cadeira se encaixam'],
+  ['pe3', 'roda3', 28, 'as madeiras da cadeira se encaixam'],
+  ['pe4', 'roda4', 28, 'as madeiras da cadeira se encaixam'],
+].map(([a, b, mm, motivo]) => ({ par: [a, b], motivo, penetracaoMaxima: m(mm) }));
 
 const receita = {
-  meta: { nome: 'jp-cadeira-escritorio', desc: 'cadeira de escritório com base em cruz, quatro rodízios, assento e encosto estofados' },
+  meta: { nome: 'jp-cadeira-escritorio', desc: 'cadeira de escritório simples com assento e encosto cheios e base de cinco pés' },
   PARAMS: TABELA,
-  ALIASES,
   MATERIAIS: {
-    'tecido-azul': { tipo: 'liso', cor: '#5B7FA6' },
-    'metal-escuro': { tipo: 'liso', cor: '#4A4440' },
     'preto': { tipo: 'liso', cor: '#2E2C2B' },
+    'metal-escuro': { tipo: 'liso', cor: '#4A4440' },
+    'tecido-azul': { tipo: 'liso', cor: '#5B7FA6' },
   },
-  TOPO: { origem: 'centro da base; y para cima', frenteDaPeca: '+z' },
+  TOPO: { origem: 'centro do chão; y para cima', frenteDaPeca: '+z', ...Object.assign({}, ...derivar(TABELA).map((M) => M.pontos)) },
   PLANO: {
     categoria: 'moveis',
-    objeto: 'cadeira de escritório com base em cruz, quatro rodízios, assento e encosto estofados',
+    objeto: 'cadeira de escritório simples com assento e encosto cheios e base de cinco pés',
     referencias: ['referencias/alvo.md'],
-    escala: { medida: 'altura', milimetros: 900 },
-    partes: derivar(TABELA).map((c) => ({ nome: c.nome, forma: descreve(c), tecnica: c.raio ? 'cilindro' : c.chanfro ? 'chamferBox' : 'cubo' })),
-    criteriosDeReprovacao: ['parte que atravessa outra', 'texto, número ou marca em qualquer face', 'mais de cinco cores na mesma peça'],
+    escala: { medida: 'altura', milimetros: TABELA.altura },
+    partes: derivar(TABELA).map(({ nome, grupos }) => ({ nome, forma: grupos ? 'estofado de dois materiais com borda arredondada' : 'tubo ou estofado de borda arredondada', tecnica: 'subdivisao' })),
+    criteriosDeReprovacao: ['estofado de quina viva', 'tubo solto da armação', 'texto, número ou marca em qualquer face'],
   },
   contatos: CONTATOS,
   get PASSOS() { return gerarPassos(this.PARAMS); },
