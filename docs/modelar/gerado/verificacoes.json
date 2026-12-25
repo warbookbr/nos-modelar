@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 875,
+  "verificacoes": 876,
   "gates": 46,
-  "testes": 829,
-  "completas": 98,
+  "testes": 830,
+  "completas": 99,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -784,6 +784,28 @@
     "teto": "40",
     "origem": "a quebra da tampa e a cunha da estufa sobre o porta-malas da rodada 4 do carro de base, como opções para a pessoa, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/porta-malas.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/restricoes.test",
+   "caminho": "procedural/familias/carro-lowpoly/restricoes.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "recusa de restrição sem o valor que serve ou com um valor que não serve, ou restrição que deixa de ser inalcançável",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/composicoes.js",
+     "procedural/familias/carro-lowpoly/derivar.js",
+     "procedural/familias/carro-lowpoly/extensao.js",
+     "procedural/familias/carro-lowpoly/familia.json",
+     "procedural/familias/carro-lowpoly/index.js",
+     "procedural/familias/index.js"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "fatia 3 do plano 2 do carro low poly, a família no registro, 2026-12-19",
+    "prova": "procedural/familias/carro-lowpoly/restricoes.test.mjs"
    }
   },
   {
