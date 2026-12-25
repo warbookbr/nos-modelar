@@ -1,0 +1,52 @@
+{
+  "formato": "mecanifica.familia@1",
+  "id": "tecido",
+  "versao": "1.0.0",
+  "nivel": "componente",
+  "aprovacao": "por-perfis",
+  "parametros": {
+    "largura": { "tipo": "numero", "unidade": "mm", "padrao": 1000, "minimo": 400, "maximo": 2000, "medio": 900 },
+    "comprimento": { "tipo": "numero", "unidade": "mm", "padrao": 800, "minimo": 300, "maximo": 2200, "medio": 1200 },
+    "altura": { "tipo": "numero", "unidade": "mm", "padrao": 750, "minimo": 400, "maximo": 1100, "medio": 600 },
+    "grosso": { "tipo": "numero", "unidade": "mm", "padrao": 30, "minimo": 20, "maximo": 250, "medio": 100 },
+    "comprimentoDoEncosto": { "tipo": "numero", "unidade": "mm", "padrao": 0, "minimo": 0, "maximo": 900, "medio": 0 },
+    "anguloDoEncosto": { "tipo": "numero", "unidade": "graus", "padrao": 0, "minimo": 0, "maximo": 60, "medio": 0 },
+    "lados": { "tipo": "numero", "unidade": "mm", "padrao": 250, "minimo": 90, "maximo": 400, "medio": 150 },
+    "tras": { "tipo": "numero", "unidade": "mm", "padrao": 250, "minimo": -1200, "maximo": 400, "medio": 60 },
+    "frente": { "tipo": "numero", "unidade": "mm", "padrao": 250, "minimo": -1000, "maximo": 400, "medio": 60 },
+    "espessura": { "tipo": "numero", "unidade": "mm", "padrao": 6, "minimo": 2, "maximo": 12, "medio": 6 },
+    "sobra": { "tipo": "numero", "unidade": "razao", "padrao": 0.1, "minimo": 0, "maximo": 0.15, "medio": 0.08 },
+    "dobras": { "tipo": "inteiro", "unidade": "contagem", "padrao": 3, "minimo": 0, "maximo": 6, "medio": 3 },
+    "triangulos": { "tipo": "inteiro", "unidade": "contagem", "padrao": 600, "minimo": 350, "maximo": 1500, "medio": 600 },
+    "vaoLateral": { "tipo": "numero", "unidade": "mm", "padrao": 0, "minimo": 0, "maximo": 300, "medio": 0 },
+    "vaoNaFrente": { "tipo": "numero", "unidade": "mm", "padrao": 0, "minimo": 0, "maximo": 300, "medio": 0 },
+    "chao": { "tipo": "numero", "unidade": "mm", "padrao": 0, "minimo": 0, "maximo": 470, "medio": 0 }
+  },
+  "restricoes": [
+    { "id": "chao-abaixo-do-movel", "expressao": "altura - grosso >= chao", "motivo": "o chão, onde o pano para de descer, fica acima do fundo do tampo ou do colchão; baixe o chão, suba o móvel ou afine o tampo", "ajustar": [ "chao", "altura", "grosso" ] },
+    { "id": "encosto-cabe-no-movel", "expressao": "comprimento - comprimentoDoEncosto >= 200", "motivo": "sobra menos de 200 mm de móvel plano depois do encosto; encurte o encosto ou alongue o móvel", "ajustar": [ "comprimentoDoEncosto", "comprimento" ] },
+    { "id": "encosto-com-curva", "expressao": "min(comprimentoDoEncosto, 1) * (260 - comprimentoDoEncosto) <= 0", "motivo": "o encosto precisa de ao menos 260 mm, o dobro da curva de 130 mm que o liga à parte plana; alongue o encosto, ou ponha zero para o móvel reto", "ajustar": [ "comprimentoDoEncosto" ] },
+    { "id": "pano-de-ao-menos-300", "expressao": "comprimento + tras + frente >= 300", "motivo": "o pano fica com menos de 300 mm entre as pontas de trás e da frente; aumente tras ou frente", "ajustar": [ "tras", "frente", "comprimento" ] },
+    {"id": "pano-nao-chega-ao-chao", "expressao": "altura - max(max(lados, max(tras, frente)), 1.5 * min(lados, max(tras, frente))) >= chao", "motivo": "o pano, com a ponta do canto, chega ao chão, e a queda só trata pano que pende livre; diminua lados, tras ou frente, ou suba o móvel", "ajustar": ["lados", "tras", "frente", "altura", "chao"]}
+  ],
+  "portas": [],
+  "ferramentas": ["tecido"],
+  "perguntas": { "caimento": [ "O pano parece pousado no móvel, com a parte de cima lisa e as beiras caídas pelo peso?", "As dobras são poucas e largas, sem ruga fina nem ponta espetada para fora?" ], "contato": [ "O móvel fica todo por baixo do pano, sem quina aparecendo por cima dele?" ] },
+  "perfis": {
+    "toalha-de-mesa": {
+      "descricao": "toalha que passa 250 mm de cada lado de uma mesa",
+      "motivo": "o caso simples, com as quatro pontas soltas",
+      "parametros": { "largura": 1000, "comprimento": 800, "altura": 750, "grosso": 30, "lados": 250, "tras": 250, "frente": 250 }
+    },
+    "cobertor-do-leito": {
+      "descricao": "cobertor da cintura aos pés de um leito de hospital de encosto erguido, entre as grades",
+      "motivo": "a forma que a pessoa aprovou em 2026-12-25",
+      "parametros": { "largura": 830, "comprimento": 1900, "altura": 600, "grosso": 130, "comprimentoDoEncosto": 770, "anguloDoEncosto": 38, "vaoLateral": 37, "vaoNaFrente": 42, "chao": 462, "lados": 122, "tras": -950, "frente": -12, "espessura": 8, "dobras": 4 }
+    },
+    "lencol-na-dobra": {
+      "descricao": "faixa do lençol sobre a dobra do mesmo leito, que termina onde o cobertor começa",
+      "motivo": "o pano que acompanha a curva do encosto",
+      "parametros": { "largura": 830, "comprimento": 1900, "altura": 600, "grosso": 130, "comprimentoDoEncosto": 770, "anguloDoEncosto": 38, "vaoLateral": 37, "vaoNaFrente": 42, "chao": 462, "lados": 110, "tras": -560, "frente": -965, "espessura": 4, "dobras": 2, "sobra": 0.05, "triangulos": 400 }
+    }
+  }
+}

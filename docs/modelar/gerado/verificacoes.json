@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 876,
+  "verificacoes": 877,
   "gates": 46,
-  "testes": 830,
-  "completas": 99,
+  "testes": 831,
+  "completas": 100,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1285,6 +1285,28 @@
     "camada": "lento",
     "segundos": 35.7,
     "origem": "62b4e19ab 2026-10-12"
+   }
+  },
+  {
+   "id": "procedural/familias/tecido/receita.test",
+   "caminho": "procedural/familias/tecido/receita.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pano que não chega à receita, parte sem face ou trocada, unidade errada, panos do mesmo leito que se cruzam, ou perfil da família",
+    "escopo": [
+     "procedural/familias/tecido/composicoes.js",
+     "procedural/familias/tecido/derivar.js",
+     "procedural/familias/tecido/extensao.js",
+     "procedural/familias/tecido/familia.json",
+     "procedural/familias/tecido/index.js",
+     "procedural/familias/tecido/pedido.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "fatia 2 do plano de tecido, a família na receita, 2026-12-25",
+    "prova": "procedural/familias/tecido/receita.test.mjs"
    }
   },
   {

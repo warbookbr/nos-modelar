@@ -10,3 +10,6 @@
 | viés e dobra duros seguram a forma | maciez de 2e-8 e 4e-6 | o cobertor arqueia e sai da cama, porque o pano não cisalha | descartada: 4e-5 e 2e-4 |
 | mais sobra na barra dá dobras maiores | sobra de 20% no cobertor | as pontas da cabeceira levantam do colchão | descartada: a dobra se mede sem a sobra, e o fio encolhe com pouca força |
 | afinar o pano só onde a dobra aperta tira o cruzamento da espessura | toalha de mesa, 6 mm | de 4 a 16 pares cruzados para 0 | ficou |
+| a origem declarada pela operação acha a parte do pano na receita | `parte` por `origem` | recusada: o núcleo só conhece as origens das operações dele | descartada: a parte sai por um raio a meio milímetro da maior face |
+| afastar o pano até 5 mm quando a quina do móvel passa por ele | os extremos da família | as recusas por quina foram de sete medidas para nenhuma | ficou |
+| o lençol cai por cima do cobertor com folga maior | folga de 1 a 24 mm | de 57 a 356 pares cruzados, ou o pano não para | descartada: o lençol termina onde o cobertor começa, com 0 cruzamento |

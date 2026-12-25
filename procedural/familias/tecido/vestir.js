@@ -8,7 +8,7 @@
    `nivel`: `simples`, `medio` ou `detalhado`; `triangulos` troca o teto do nível.
 
    Quando as dobras pedidas fazem o pano cruzar com ele mesmo ou não o deixam parar, tenta de novo com menos sobra e diz em `ajustes` o
-   que mudou; quando as dobras não cabem no teto de triângulos, põe as que cabem e diz também. As outras recusas passam como vieram. */
+   que mudou; quando as dobras não cabem no teto de triângulos, põe as que cabem e diz também. Quando uma quina do móvel passa pelo pano, afasta o pano até 5 mm. As outras recusas passam como vieram. */
 import { ErroDaQueda, comprimentoDaLinha, panoQueCai } from './queda.js';
 
 export const NIVEIS = Object.freeze({
@@ -18,6 +18,7 @@ export const NIVEIS = Object.freeze({
 });
 const CAMPOS = { pedido: ['movel', 'pano', 'nivel', 'triangulos'], movel: ['largura', 'comprimento', 'altura', 'grosso', 'perfil', 'parede', 'fundo', 'chao'], pano: ['lados', 'tras', 'frente', 'espessura', 'sobra', 'dobras'] };
 const REDUCOES = [1, 0.7, 0.4, 0.15];
+const FOLGA_MAXIMA = 5;
 
 function conferir(nome, objeto) {
   if (!objeto || typeof objeto !== 'object') throw new ErroDaQueda(`falta ${nome}`);
@@ -37,17 +38,20 @@ export function vestir(pedido) {
   numero('pano.lados', lados, 1); numero('pano.espessura', espessura, 0.5); numero('pano.sobra', sobra, 0); numero('pano.dobras', dobras, 0);
   const apoio = { perfil, grosso: numero('movel.grosso', movel.grosso ?? 30, 1), meiaLargura, parede: movel.parede ?? null, fundo: movel.fundo ?? null, chao: movel.chao ?? null };
   const base = { apoio, inicio: -tras, fim: comprimentoDaLinha(perfil) + frente, queda: lados, espessura, dobras, teto: numero('triangulos', pedido.triangulos ?? N.triangulos, 20), faixas: N.faixas };
-  let ultima = null; let cabem = dobras; const ajustes = [];
-  try { return { ...panoQueCai({ ...base, sobra }), ajustes }; } catch (erro) {
-    if (!(erro instanceof ErroDaQueda) || !['teto', 'atravessadas', 'repouso'].includes(erro.limite) || (erro.limite === 'teto' && erro.dobrasQueCabem < 1)) throw erro;
-    if (erro.limite === 'teto') { cabem = erro.dobrasQueCabem; ajustes.push(`as dobras desceram de ${dobras} para ${cabem}, que é o que cabe em ${base.teto} triângulos`); }
-    ultima = erro;
-  }
-  for (const r of cabem === dobras ? (sobra ? REDUCOES.slice(1) : []) : (sobra ? REDUCOES : [1])) {
+  let folga = 1; let cabem = dobras; let r = 0; let primeira = null; const ajustes = [];
+  for (;;) {
     try {
-      const saida = panoQueCai({ ...base, dobras: cabem, sobra: sobra * r });
-      return { ...saida, ajustes: r === 1 ? ajustes : [...ajustes, `a sobra desceu de ${sobra} para ${+(sobra * r).toFixed(4)}: com mais, ${ultima.message.replace('tecido: ', '')}`] };
-    } catch (erro) { if (!(erro instanceof ErroDaQueda) || !['atravessadas', 'repouso'].includes(erro.limite)) throw erro; ultima = erro; }
+      const saida = panoQueCai({ ...base, dobras: cabem, sobra: sobra * REDUCOES[r], folga });
+      if (r) ajustes.push(`a sobra desceu de ${sobra} para ${+(sobra * REDUCOES[r]).toFixed(4)}: com mais, ${primeira}`);
+      if (folga > 1) ajustes.push(`o pano ficou a ${folga} mm do móvel no lugar de 1, para nenhuma quina passar por ele`);
+      return { ...saida, ajustes };
+    } catch (erro) {
+      if (!(erro instanceof ErroDaQueda)) throw erro;
+      if (erro.limite === 'teto' && cabem === dobras && erro.dobrasQueCabem >= 1) {
+        cabem = erro.dobrasQueCabem; ajustes.push(`as dobras desceram de ${dobras} para ${cabem}, que é o que cabe em ${base.teto} triângulos`);
+      } else if (erro.limite === 'dentro' && folga < FOLGA_MAXIMA) folga += 2;
+      else if (['atravessadas', 'repouso'].includes(erro.limite) && sobra && r + 1 < REDUCOES.length) { r += 1; primeira ??= erro.message.replace('tecido: ', ''); }
+      else throw erro;
+    }
   }
-  throw ultima;
 }

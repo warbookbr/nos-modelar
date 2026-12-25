@@ -1,0 +1,201 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "tecido",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-12-25",
+    "pontos": {
+      "medio": {
+        "parametros": {
+          "altura": 600,
+          "anguloDoEncosto": 0,
+          "chao": 0,
+          "comprimento": 1200,
+          "comprimentoDoEncosto": 0,
+          "dobras": 3,
+          "espessura": 6,
+          "frente": 60,
+          "grosso": 100,
+          "lados": 150,
+          "largura": 900,
+          "sobra": 0.08,
+          "tras": 60,
+          "triangulos": 600,
+          "vaoLateral": 0,
+          "vaoNaFrente": 0
+        },
+        "hash": "sha256:dd33db7a1e26e6a1bd0aae2af9e4bc2ff3ef57f7952a4324cfc0526ef3936cfc",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 32,
+      "recusasDeclaradas": [
+        {
+          "ponto": "chao=470",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "comprimentoDoEncosto=900",
+          "restricao": "encosto-cabe-no-movel"
+        },
+        {
+          "ponto": "frente=-1000",
+          "restricao": "pano-de-ao-menos-300"
+        },
+        {
+          "ponto": "tras=-1200",
+          "restricao": "pano-de-ao-menos-300"
+        }
+      ]
+    },
+    "portas": [],
+    "perfis": {
+      "cobertor-do-leito": {
+        "parametros": {
+          "altura": 600,
+          "anguloDoEncosto": 38,
+          "chao": 462,
+          "comprimento": 1900,
+          "comprimentoDoEncosto": 770,
+          "dobras": 4,
+          "espessura": 8,
+          "frente": -12,
+          "grosso": 130,
+          "lados": 122,
+          "largura": 830,
+          "sobra": 0.1,
+          "tras": -950,
+          "triangulos": 600,
+          "vaoLateral": 37,
+          "vaoNaFrente": 42
+        },
+        "hash": "sha256:3b9dfe837989eed230f193eacfca6dca596917717063cd1694c9122c5e3a4d7f",
+        "medidas": []
+      },
+      "lencol-na-dobra": {
+        "parametros": {
+          "altura": 600,
+          "anguloDoEncosto": 38,
+          "chao": 462,
+          "comprimento": 1900,
+          "comprimentoDoEncosto": 770,
+          "dobras": 2,
+          "espessura": 4,
+          "frente": -965,
+          "grosso": 130,
+          "lados": 110,
+          "largura": 830,
+          "sobra": 0.05,
+          "tras": -560,
+          "triangulos": 400,
+          "vaoLateral": 37,
+          "vaoNaFrente": 42
+        },
+        "hash": "sha256:a9a566a03240c5f8ddaff9b77530b26b225206bc286be7d79ca133c3814d4ad0",
+        "medidas": []
+      },
+      "toalha-de-mesa": {
+        "parametros": {
+          "altura": 750,
+          "anguloDoEncosto": 0,
+          "chao": 0,
+          "comprimento": 800,
+          "comprimentoDoEncosto": 0,
+          "dobras": 3,
+          "espessura": 6,
+          "frente": 250,
+          "grosso": 30,
+          "lados": 250,
+          "largura": 1000,
+          "sobra": 0.1,
+          "tras": 250,
+          "triangulos": 600,
+          "vaoLateral": 0,
+          "vaoNaFrente": 0
+        },
+        "hash": "sha256:889fcf7c825664977b79b3749cfae23b7773baa091219546b506fcaf8d2bdd7b",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 96,
+      "recusasDeclaradas": [
+        {
+          "ponto": "cobertor-do-leito: altura=400",
+          "restricao": "chao-abaixo-do-movel"
+        },
+        {
+          "ponto": "cobertor-do-leito: comprimento=300",
+          "restricao": "encosto-cabe-no-movel"
+        },
+        {
+          "ponto": "cobertor-do-leito: frente=-1000",
+          "restricao": "pano-de-ao-menos-300"
+        },
+        {
+          "ponto": "cobertor-do-leito: frente=400",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "cobertor-do-leito: grosso=250",
+          "restricao": "chao-abaixo-do-movel"
+        },
+        {
+          "ponto": "cobertor-do-leito: lados=400",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "cobertor-do-leito: tras=400",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "lencol-na-dobra: altura=400",
+          "restricao": "chao-abaixo-do-movel"
+        },
+        {
+          "ponto": "lencol-na-dobra: comprimento=300",
+          "restricao": "encosto-cabe-no-movel"
+        },
+        {
+          "ponto": "lencol-na-dobra: frente=400",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "lencol-na-dobra: grosso=250",
+          "restricao": "chao-abaixo-do-movel"
+        },
+        {
+          "ponto": "lencol-na-dobra: lados=400",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "lencol-na-dobra: tras=-1200",
+          "restricao": "pano-de-ao-menos-300"
+        },
+        {
+          "ponto": "lencol-na-dobra: tras=400",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "toalha-de-mesa: chao=470",
+          "restricao": "pano-nao-chega-ao-chao"
+        },
+        {
+          "ponto": "toalha-de-mesa: comprimentoDoEncosto=900",
+          "restricao": "encosto-cabe-no-movel"
+        },
+        {
+          "ponto": "toalha-de-mesa: frente=-1000",
+          "restricao": "pano-de-ao-menos-300"
+        },
+        {
+          "ponto": "toalha-de-mesa: tras=-1200",
+          "restricao": "pano-de-ao-menos-300"
+        }
+      ]
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}
