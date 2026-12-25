@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3019 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3023 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -543,6 +543,12 @@
 ## docs/modelar/banco-de-provas/familias-de-desenho-2026-10-14/prova/familia/
 
 - `NOTAS.md` — A carcaça da descrição pela família de desenho
+
+## docs/modelar/banco-de-provas/familias-do-jogo-2026-12-25/
+
+- `README.md` — Famílias de objetos do jogo: linha de base
+- `TENTATIVAS.md` — Tentativas
+- `medir.mjs` — medir.mjs — a linha de base das famílias do jogo: tamanho, triângulos e partes do móvel de cada peça, sem o que está em cima dele. Uso: node <este arquivo> <…
 
 ## docs/modelar/banco-de-provas/ferramenta-de-material-2026-12-17/
 
@@ -1085,6 +1091,7 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
+- `2026-12-25-familias-do-jogo.md` — Famílias de objetos do jogo: estofado, cama, mesa, balcão e porta
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
