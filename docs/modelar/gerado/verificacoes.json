@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 879,
+  "verificacoes": 883,
   "gates": 46,
-  "testes": 833,
-  "completas": 102,
+  "testes": 837,
+  "completas": 106,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -630,8 +630,8 @@
      "procedural/familias/carro-lowpoly/index.js",
      "procedural/familias/index.js"
     ],
-    "camada": "rapido",
-    "teto": "10",
+    "camada": "lento",
+    "teto": "40",
     "origem": "fatia 3 do plano 2 do carro low poly, a família no registro, 2026-12-19",
     "prova": "procedural/familias/carro-lowpoly/familia.test.mjs"
    }
@@ -763,6 +763,46 @@
    }
   },
   {
+   "id": "procedural/familias/carro-lowpoly/picape-cabines.test",
+   "caminho": "procedural/familias/carro-lowpoly/picape-cabines.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "caçamba tampada, sem piso ou furada pelo arco da roda, volume que não chega à parede na dupla, parede em pé ou caída, posição",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/cacamba.js",
+     "procedural/familias/carro-lowpoly/detalhes.js",
+     "procedural/familias/carro-lowpoly/familia.json"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "as cabines B e C do desenho que a pessoa aprovou, 2026-12-24",
+    "prova": "procedural/familias/carro-lowpoly/picape-cabines.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/picape.test",
+   "caminho": "procedural/familias/carro-lowpoly/picape.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "caçamba tampada, sem piso ou furada pelo arco da roda, parede da cabine deitada, linha da porta fora da inclinação do",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/cacamba.js",
+     "procedural/familias/carro-lowpoly/detalhes.js",
+     "procedural/familias/carro-lowpoly/familia.json"
+    ],
+    "camada": "lento",
+    "teto": "40",
+    "origem": "a pessoa aprovou por desenho a picape de cabine simples com a parede de trás em pé, 2026-12-24",
+    "prova": "procedural/familias/carro-lowpoly/picape.test.mjs"
+   }
+  },
+  {
    "id": "procedural/familias/carro-lowpoly/porta-malas.test",
    "caminho": "procedural/familias/carro-lowpoly/porta-malas.test.mjs",
    "tipo": "teste",
@@ -787,25 +827,22 @@
    }
   },
   {
-   "id": "procedural/familias/carro-lowpoly/restricoes.test",
-   "caminho": "procedural/familias/carro-lowpoly/restricoes.test.mjs",
+   "id": "procedural/familias/carro-lowpoly/roda.test",
+   "caminho": "procedural/familias/carro-lowpoly/roda.test.mjs",
    "tipo": "teste",
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "recusa de restrição sem o valor que serve ou com um valor que não serve, ou restrição que deixa de ser inalcançável",
+    "defeito": "roda aberta ou do avesso, anel fora do perfil do desenho, face de fora ou chão deslocados, aro pintado no lado de dentro da roda",
     "escopo": [
-     "procedural/familias/carro-lowpoly/composicoes.js",
-     "procedural/familias/carro-lowpoly/derivar.js",
-     "procedural/familias/carro-lowpoly/extensao.js",
-     "procedural/familias/carro-lowpoly/familia.json",
+     "procedural/familias/carro-lowpoly/roda.js",
      "procedural/familias/carro-lowpoly/index.js",
-     "procedural/familias/index.js"
+     "procedural/pecas/carro-lowpoly-base/receita.js"
     ],
-    "camada": "rapido",
-    "teto": "10",
-    "origem": "fatia 3 do plano 2 do carro low poly, a família no registro, 2026-12-19",
-    "prova": "procedural/familias/carro-lowpoly/restricoes.test.mjs"
+    "camada": "lento",
+    "teto": "30",
+    "origem": "a pessoa escolheu a roda de número 3 e o piso mais escuro, 2026-12-24",
+    "prova": "procedural/familias/carro-lowpoly/roda.test.mjs"
    }
   },
   {
@@ -1328,7 +1365,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "pano que não chega à receita, parte sem face ou trocada, unidade errada, panos do mesmo leito que se cruzam, ou perfil da família",
+    "defeito": "pano que não chega à receita, parte sem face ou trocada, unidade errada, panos do mesmo leito que se cruzam, pano facetado no .glb,",
     "escopo": [
      "procedural/familias/tecido/composicoes.js",
      "procedural/familias/tecido/derivar.js",
@@ -3712,6 +3749,23 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "d3036f73a 2026-10-11"
+   }
+  },
+  {
+   "id": "src/autoria/conferencias-de-cena/conferencias-de-cena.test",
+   "caminho": "src/autoria/conferencias-de-cena/conferencias-de-cena.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça que cobre outra na tela, pisos no mesmo plano, peça na faixa livre, apoio que não acontece e peça dentro de outra, aprovados sem aviso",
+    "escopo": [
+     "src/autoria/conferencias-de-cena/"
+    ],
+    "camada": "rapido",
+    "teto": "6",
+    "origem": "cinco defeitos que a pessoa viu na imagem de uma cena montada e nenhuma medida de peça acusava, plano do encaixe com giro e das conferências de cena, 2026-12-24",
+    "prova": "src/autoria/conferencias-de-cena/conferencias-de-cena.test.mjs, caso \"o defeito plantado é acusado só pela conferência dele, com peça e medida\""
    }
   },
   {
@@ -8265,6 +8319,24 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "b1f22c610 2026-10-28"
+   }
+  },
+  {
+   "id": "tools/modelar/conferir-cena.test",
+   "caminho": "tools/modelar/conferir-cena.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "comando que aprova a cena com defeito, que lê a caixa errada do GLB ou que confunde declaração ilegível com cena aprovada",
+    "escopo": [
+     "tools/modelar/conferir-cena.mjs",
+     "docs/modelar/banco-de-provas/conferencias-de-cena-2026-12-24/exemplo.json"
+    ],
+    "camada": "rapido",
+    "teto": "6",
+    "origem": "plano do encaixe com giro e das conferências de cena, 2026-12-24",
+    "prova": "tools/modelar/conferir-cena.test.mjs, caso \"a peça por GLB entra na faixa livre e o comando sai com 1, com a regra, a peça e a medida\""
    }
   },
   {

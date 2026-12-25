@@ -5,7 +5,7 @@
    que diz o que ele emite: 'carroceria' (a união das camadas), 'rodas' (as quatro rodas, já nos centros do esqueleto), 'vidros'
    (as quatro janelas, o para-brisa e o vidro traseiro, `vidros.js`), 'paraChoques' (os dois para-choques, com o `paraChoque` no `peca`)
    ou 'frestas' (as tiras rentes das frestas das portas, com a `fresta` na `linha`), 'farois' e 'grade' (com os `farois`), 'lanternas' (com as
-   `lanternas`) e 'calotas' (com o `aro` na `calota`), os da camada de detalhes (`detalhes.js`). As peças saem do mesmo `solidoDoCarro` (`solido.js`), em metro, com um triângulo por face. O que não vier sai do carro de base, e o que
+   `lanternas`), os da camada de detalhes (`detalhes.js`). As peças saem do mesmo `solidoDoCarro` (`solido.js`), em metro, com um triângulo por face. O que não vier sai do carro de base, e o que
    o contrato recusa é recusado aqui também, com a mensagem de `conferirParametros`. Função pura: o último sólido fica guardado pela
    chave dos parâmetros, porque a composição chama a operação duas vezes seguidas com os mesmos. Não grava malha. */
 import { FORMATO_EXTENSAO_NATIVA } from '../../nucleo/extensoes.js';
@@ -16,7 +16,7 @@ import contrato from './familia.json' with { type: 'json' };
 import { solidoDoCarro } from './solido.js';
 
 export const NOME_DA_OPERACAO = 'carroLowpoly';
-export const PECAS = Object.freeze(['carroceria', 'rodas', 'vidros', 'paraChoques', 'frestas', 'farois', 'grade', 'lanternas', 'calotas']);
+export const PECAS = Object.freeze(['carroceria', 'rodas', 'vidros', 'paraChoques', 'frestas', 'farois', 'grade', 'lanternas']);
 const MM = 1000;
 const LIDO = lerFamilia(contrato);
 
@@ -32,7 +32,7 @@ export const MANIFESTO = Object.freeze({
     categoria: 'extensao', artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1'] },
     efeitos: ['cria-geometria'], identidade: 'cria-por-passo',
     uso: criarContratoUsoOperacao(NOME_DA_OPERACAO, {
-      intencao: 'Emitir a carroceria, as quatro rodas, os seis vidros, os para-choques, as frestas, os faróis, a grade, as lanternas ou as calotas do carro low poly da família carro-lowpoly, pelos parâmetros do contrato da família.',
+      intencao: 'Emitir a carroceria, as quatro rodas, os seis vidros, os para-choques, as frestas, os faróis, a grade ou as lanternas do carro low poly da família carro-lowpoly, pelos parâmetros do contrato da família.',
       campos: {
         peca: ['texto', `O que o passo emite: ${PECAS.join(' ou ')}.`],
         ...Object.fromEntries(Object.entries(LIDO.parametros).map(([nome, p]) => [nome, [tipoDoCampo(p), descricaoDoCampo(nome, p)]])),
@@ -42,8 +42,8 @@ export const MANIFESTO = Object.freeze({
       precondicoes: ['Os parâmetros passam pelo contrato da família: faixa, opção e restrições.'],
       limites: [
         'A malha sai em triângulos, em metro, com o eixo y para cima, z para a frente e x para o lado; a carroceria é um sólido fechado só, e cada roda, cada vidro, cada para-choque e as frestas de cada lado outro.',
-        'Os para-choques só existem com o paraChoque no peca, as frestas só com a fresta na linha, os faróis e a grade só com os farois, as lanternas só com as lanternas e as calotas só com o aro na calota: fora disso a peça sai vazia.',
-        'Chame pela família (chamar ou instanciaDeFamilia), que nomeia as partes carroceria, rodas, vidros, paraChoques, frestas, farois, grade, lanternas e calotas.',
+        'Os para-choques só existem com o paraChoque no peca, as frestas só com a fresta na linha, os faróis e a grade só com os farois e as lanternas só com as lanternas: fora disso a peça sai vazia.',
+        'Chame pela família (chamar ou instanciaDeFamilia), que nomeia as partes carroceria, rodas, vidros, paraChoques, frestas, farois, grade e lanternas. O aro de cada roda são faces dela, que arosDasRodas seleciona.',
       ],
       diagnosticos: [{ quando: 'parâmetro fora da faixa, opção sem forma ou restrição violada', acao: 'a mensagem diz o parâmetro, a faixa ou o valor que serve' }],
     }),

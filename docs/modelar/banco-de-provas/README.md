@@ -40,6 +40,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Chapa plana sem subdivisão a mais: a medida da fatia 1](chapa-plana-2026-11-30/README.md) — `chapa-plana-2026-11-30`
 - [Comparar com a referência: a linha de base dos comandos repetidos e onde a prancha é montada](comparar-com-a-referencia-2026-11-16/README.md) — `comparar-com-a-referencia-2026-11-16`
 - [Componentes eletrônicos (2026-11-16): provas do gate de saída e limitações conhecidas](componentes-eletronicos-2026-11-16/README.md) — `componentes-eletronicos-2026-11-16`
+- [Conferências de cena: as medidas](conferencias-de-cena-2026-12-24/README.md) — `conferencias-de-cena-2026-12-24`
 - [Banco de provas — conformação na chapa e sobreposição 3D (2026-11-20)](conformacao-e-sobreposicao-3d-2026-11-20/README.md) — `conformacao-e-sobreposicao-3d-2026-11-20`
 - [Correção de superfície: chapas de prova, linha de base, corte com simetria, alisamento e emenda declarada](correcao-de-superficie-2026-11-16/README.md) — `correcao-de-superficie-2026-11-16`
 - [Corrente e esteira: roda dentada, corrente de rolos e esteira de sapatas](corrente-e-esteira-2026-11-24/README.md) — `corrente-e-esteira-2026-11-24`
@@ -106,6 +107,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [Tentativas das peças do jogo](pecas-do-jogo-2026-12-10/fatia3/TENTATIVAS.md) — `pecas-do-jogo-2026-12-10/fatia3`
 - [Perna estreita: as provas](perna-estreita-2026-11-27/README.md) — `perna-estreita-2026-11-27`
 - [Tentativas: a perua no gerador de carro low poly](perua-lowpoly-2026-12-23/TENTATIVAS.md) — `perua-lowpoly-2026-12-23`
+- [Tentativas: a picape low poly](picape-lowpoly-2026-12-24/TENTATIVAS.md) — `picape-lowpoly-2026-12-24`
 - [Ponte com a mecatrônica: a ficha do braço e o pedido de prova](ponte-mecatronica-2026-11-23/README.md) — `ponte-mecatronica-2026-11-23`
 - [Linha de base da porta de entrada dos agentes, 2026-11-05](porta-de-entrada-2026-11-05/README.md) — `porta-de-entrada-2026-11-05`
 - [Banco de provas — ferramentas de prancha para IA (2026-11-20)](prancha-apoio-ia-2026-11-20/README.md) — `prancha-apoio-ia-2026-11-20`

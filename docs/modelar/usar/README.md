@@ -56,4 +56,4 @@ se aquele parâmetro está ligado em algo. `npm run parametros`.
 
 [`MEDIDAS-AVULSAS.md`](MEDIDAS-AVULSAS.md) diz quando usar cada ferramenta de medida que nenhum outro documento de uso apresenta: as da montagem, as da superfície de chapa e as que comparam o modelo com a imagem de referência.
 
-[`EXPORTACAO.md`](EXPORTACAO.md) reúne os quatro formatos de saída (STEP, OBJ, glTF e ficha do objeto), com o comando de cada um e quando ele serve.
+[`EXPORTACAO.md`](EXPORTACAO.md) reúne os quatro formatos de saída (STEP, OBJ, glTF e ficha do objeto), com o comando de cada um e quando ele serve. Várias peças postas numa cena se conferem por [`CONFERENCIAS-DE-CENA.md`](CONFERENCIAS-DE-CENA.md).

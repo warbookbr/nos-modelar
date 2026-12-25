@@ -16,6 +16,10 @@ No serviço local, foco `incidente` testa o alvo contra toda a raiz; foco `inter
 
 Para uma montagem v5 construída por etapas, que ainda não está publicada, `npm run etapas -- <montagem.json> --auditar` resolve as etapas que já têm geometria e roda a mesma auditoria de interseções, com a profundidade de cada invasão, mais o apoio no chão quando a montagem declara `apoioNoChao`; o formato, as saídas e os limites estão em [`AUDITORIA-DA-MONTAGEM.md`](../../../../docs/modelar/usar/AUDITORIA-DA-MONTAGEM.md).
 
+## Peças soltas postas numa cena
+
+Para peças exportadas e postas lado a lado, sem montagem persistida, `npm run conferir:cena -- <cena.json>` acusa o que só a imagem do conjunto mostra: peça que tapa outra na câmera, pisos no mesmo plano, faixa livre ocupada, apoio que não acontece e peça dentro de outra. Ele mede por caixa girada; o contato exato continua na auditoria acima. O formato e um exemplo estão em [conferências de cena](../../../../docs/modelar/usar/CONFERENCIAS-DE-CENA.md).
+
 ## Poses
 
 Para comparar poses, prefira alterações compactas endereçadas pelo id da instância e pelo campo inteiro `pose.rotacao`/`pose.deslocamento`. Audite cada estado separadamente.

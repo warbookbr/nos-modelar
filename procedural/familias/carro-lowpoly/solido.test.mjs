@@ -76,8 +76,8 @@ describe('contrato da família carro-lowpoly', () => {
     for (const [nome, p] of Object.entries(CONTRATO_LIDO.parametros)) {
       for (const valor of p.tipo === 'escolha' ? p.opcoes : [p.minimo, p.maximo]) {
         let s;
-        /* o hatch e a perua partem do perfil deles: sobre o carro de base, a restrição do vidro longe da face de trás os recusa */
-        try { s = carroDeAntes({ ...(['hatch', 'perua'].includes(valor) ? { perfil: valor } : {}), [nome]: valor }); } catch (erro) {
+        /* o hatch, a perua e a picape partem do perfil deles: sobre o carro de base, a restrição do vidro longe da face de trás os recusa */
+        try { s = carroDeAntes({ ...(['hatch', 'perua', 'picape'].includes(valor) ? { perfil: valor } : {}), [nome]: valor }); } catch (erro) {
           expect(erro, `${nome}=${valor}`).toBeInstanceOf(ErroChamadaDeFamilia);
           expect(CONTRATO_LIDO.restricoes.map((r) => r.id), `${nome}=${valor}`).toContain(erro.restricao);
           recusas.push(`${nome}=${valor}`);
@@ -421,7 +421,7 @@ describe('o arco da roda na vista de lado', () => {
     for (const perfil of [null, ...Object.keys(CONTRATO_LIDO.perfis)]) {
       const sp = carroDeAntes(perfil ? { perfil } : {});
       const c = sp.carroceria;
-      const bolsoes = bolsoesDasRodas(sp.esqueleto.A);
+      const bolsoes = bolsoesDasRodas(sp.esqueleto.A, sp.esqueleto.cacamba);
       const pelaRegra = c.triangulos.map((t) => noBolsao(centro(c, t), bolsoes));
       const peloNome = c.faceDoTriangulo.map((f) => c.faces[f].nomes.some((n) => BOLSAO.test(n)));
       expect(pelaRegra, perfil ?? 'base').toEqual(peloNome);

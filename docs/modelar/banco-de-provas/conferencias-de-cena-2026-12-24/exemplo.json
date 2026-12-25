@@ -1,0 +1,20 @@
+{
+  "formato": "mecanifica.cena-declarada",
+  "versao": 1,
+  "nota": "duas placas de chão, dois blocos e uma peça pequena apoiada num deles, com um corredor livre na frente",
+  "camera": { "elevacao": 45, "azimute": 45 },
+  "pecas": [
+    { "id": "placa-esquerda", "grupos": ["placa"], "caixa": { "min": [-2, 0, -2], "max": [2, 0.05, 2] }, "posicao": [0, 0, 0], "topoDoPiso": 0.05 },
+    { "id": "placa-direita", "grupos": ["placa"], "caixa": { "min": [-1, 0, -2], "max": [1, 0.08, 2] }, "posicao": [2.5, 0, 0], "topoDoPiso": 0.08 },
+    { "id": "bloco-1", "grupos": ["bloco"], "caixa": { "min": [-0.5, 0, -0.5], "max": [0.5, 0.5, 0.5] }, "posicao": [-1, 0.05, -1] },
+    { "id": "bloco-2", "grupos": ["bloco"], "caixa": { "min": [-0.5, 0, -0.5], "max": [0.5, 0.5, 0.5] }, "posicao": [0.6, 0.05, -1], "giro": 45 },
+    { "id": "pequena", "caixa": { "min": [-0.2, 0, -0.2], "max": [0.2, 0.3, 0.2] }, "posicao": [-1, 0.55, -1], "giro": 30 }
+  ],
+  "tela": [{ "nome": "a peça pequena à vista", "cobre": ["bloco"], "alvos": ["pequena"], "fracaoMaxima": 0.25 }],
+  "faixas": [{ "nome": "corredor", "centro": [0, 1], "tamanho": [4, 0.8], "altura": [0.1, 2.1] }],
+  "apoios": [{ "peca": "pequena", "sobre": "bloco-1" }, { "peca": "placa-esquerda", "altura": 0 }],
+  "cruzamentos": [
+    { "nome": "peças separadas", "exceto": ["placa"] },
+    { "nome": "blocos sobre as placas", "entre": ["bloco"], "com": ["placa"] }
+  ]
+}

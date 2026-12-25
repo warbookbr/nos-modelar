@@ -5,7 +5,7 @@
    (docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/FICHA-DO-MOTOR.md), com o padrão e o ponto médio no carro de
    base aprovado. O padrão das escolhas é, desde 2026-12-22, o do carro de base que a pessoa aceitou (a `TABELA` da receita dele), de
    modo que a chamada só com o perfil dá o carro que ela viu; as opções que eram o padrão antes seguem por nome. O ombro do arco e o perfil da traseira listam só as opções que já têm forma
-   construída ('nenhum', e 'tres-volumes', 'hatch' e 'perua'); cada opção da ficha entra no contrato quando tiver forma, e a restrição
+   construída ('nenhum', e 'tres-volumes', 'hatch', 'perua' e 'picape'); cada opção da ficha entra no contrato quando tiver forma, e a restrição
    `pneu-dentro-da-lataria`, que só vale para o arco atual, volta a ter `quando` nesse dia. Quatro restrições são de 2026-12-23.
    As da estufa medem o pé do vidro traseiro onde o esqueleto o põe, na altura do pé da estufa (0,166667 da cintura à borda do
    teto, mais a queda de 0,007299 da soleira à cintura), contra o alto da
@@ -16,7 +16,16 @@
    (`TIRA_ANTES_DO_ARCO`, `contornos.js`), e por isso o arco entra nelas com 1,145 + `folgaDoArco`. A perua (2026-12-23) tem a dela, com a coluna do meio em 0,445424 no lugar de 0,489074 e o joelho a 0,07633 do caminho até ela, no lugar de 0,069598, outra para a linha de
    trás da porta contra o arco traseiro e a da coluna de trás, que mede a janela onde o esqueleto a põe: 0,111221 do caminho do vidro à
    coluna do meio, no alto da janela. No hatch e na perua, a do vidro deitado é a tangente de 42 graus vezes a altura do pé do vidro à
-   borda do teto (0,900404 × 0,833333 = 0,750337): os perfis têm 30 e 37,8 graus, e a 49 a perua parecia de traseira caída. A terceira escolha, `ombro`, é o ombro da cintura na seção de
+   borda do teto (0,900404 × 0,833333 = 0,750337): os perfis têm 30 e 37,8 graus, e a 49 a perua parecia de traseira caída. A picape (2026-12-24)
+   tem cinco, que leem a parede da cabine no fim do teto (0,958333 da altura do pé do para-brisa à borda do teto) e as medidas da caçamba (`CACAMBA`, `contornos.js`):
+   o piso a 0,462647 da soleira à cintura, ou 20 mm acima do para-choque de trás (0,618785 da cauda), a capa de 40 mm sobre o arco, a
+   borda de dentro da tampa a 0,8845 do balanço de trás mais a parede de 70, e a porta com o fim a 0,918531 da cabine e o joelho a 0,1141
+   do caminho até ele (0,0588423 e 0,104804). As da borda e do piso valem nas três cabines, e as outras três, na
+   `simples`. Na `estendida` e na `dupla`, a parede é a reta do fim do teto ao pé do `fimDaEstufa`, lida como o vidro do hatch, e cada uma tem as
+   frações dela: a porta acaba a 0,710244 e a 0,562795 da cabine, com o joelho a 0,110837 e a 0,118882 do caminho. A janela fixa deixa atrás dela
+   0,171894 do caminho da parede à porta; a porta de trás da dupla vai a 0,061358 dele no alto e, embaixo, a 1,4118 raio do arco à frente do
+   eixo. O teto plano curto demais e o canto do teto de três faces não têm versão na picape: as recusas da caçamba e da janela da porta chegam
+   antes, numa busca pelas faixas inteiras. A terceira escolha, `ombro`, é o ombro da cintura na seção de
    frente (os vincos no pé das janelas e nas bordas do capô e do porta-malas), com três formas construídas ('duplo', o da
    prancha, 'simples' e 'reto'), pedida pela pessoa em 2026-12-20 para escolher olhando as três. `teto` e `portaMalas` (a tampa com a
    quebra, sem ela ou no pé da estufa, da rodada 4 do carro de base) são escolhas do mesmo modo, e

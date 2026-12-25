@@ -4,9 +4,9 @@
    cada vidro, a do raio que vem de fora (`DIRECAO_DO_VIDRO`): a 10 m do lado, no meio da caixa da janela, ou a 10 m de
    altura, na linha de centro e no meio da reta do vidro (com o alto `nas-janelas`, no meio da parte dela que o vidro cobre). A composição
    é a da combinação dos detalhes à parte (`idDaComposicao`), com as sementes deles: cada luz pelo raio que vem da ponta, no meio da parte
-   dela na face, e cada calota pelo raio que vem do lado, no centro da roda. */
+   dela na face. */
 import { esqueletoDaFamilia, yDoAltoDoVidro } from './contornos.js';
-import { DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
+import { carroceriaDoEsqueleto, DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, DIRECAO_DO_VIDRO_EM_PE, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
 import { LADOS } from './vidros.js';
 
 const m = (mm) => mm / 1000;
@@ -22,7 +22,9 @@ export function derivar(parametros) {
     const [x, z] = centros[roda];
     return [sementeDaRoda(roda), [m(x), BAIXO, m(z + A.R / 10)]];
   }));
-  for (const [vidro, dir] of Object.entries(DIRECAO_DO_VIDRO)) {
+  const carroceria = carroceriaDoEsqueleto(E);
+  for (const vidro of carroceria.vidros) {
+    const dir = DIRECAO_DO_VIDRO[vidro];
     const lado = Object.keys(LADOS).find((l) => vidro.endsWith(l));
     if (lado) {
       const janela = E.janelas[vidro.includes('Dianteira') ? 'dianteira' : 'traseira'];
@@ -32,7 +34,10 @@ export function derivar(parametros) {
       /* com o alto nas janelas ou no corte das portas, o meio vai do pé à reta do vidro na altura em que o vidro acaba */
       const yAlto = yDoAltoDoVidro(E, topo);
       const zAlto = yAlto === null ? alto[0] : pe[0] + ((alto[0] - pe[0]) * (yAlto - pe[1])) / (alto[1] - pe[1]);
-      sementes[sementeDoVidro(vidro)] = [0, FORA, m((pe[0] + zAlto) / 2)];
+      /* na picape o raio vem de trás, no meio da altura do vidro */
+      sementes[sementeDoVidro(vidro)] = vidro === 'vidroTraseiro' && carroceria.vidroPorTras
+        ? [0, m((pe[1] + (yAlto ?? alto[1])) / 2), -DIRECAO_DO_VIDRO_EM_PE[2] * FORA]
+        : [0, FORA, m((pe[0] + zAlto) / 2)];
     }
   }
   /* os detalhes à parte: cada para-choque pelo raio que vem da ponta, na linha de centro e no meio da altura dele; as frestas de cada lado
@@ -46,6 +51,15 @@ export function derivar(parametros) {
   if (frestas) {
     const [fundo, joelho] = [E.portas.dianteira.at(-1), E.portas.dianteira[0]];
     for (const lado of LADOS_DAS_FRESTAS) sementes[sementeDaFresta(lado)] = [-DIRECAO_DA_FRESTA[lado][0] * FORA, m(E.yFundoDaPorta), m((fundo[0] + joelho[0]) / 2)];
+    /* as linhas da picape: a da cabine pelo raio do lado, na lateral reta, e a da tampa pelo que vem de trás, na face em pé */
+    if (E.cacamba) {
+      const { linhaDaCabine: [peDaLinha], linhaDaTampa } = E.cacamba;
+      const yDoOmbro = linhaDaTampa.pts[1][1];
+      for (const [lado, sx] of Object.entries(LADOS)) {
+        sementes[sementeDaFresta(`DaCabine${lado}`)] = [sx * FORA, m((peDaLinha[1] + yDoOmbro) / 2), m(peDaLinha[0])];
+        sementes[sementeDaFresta(`DaTampa${lado}`)] = [m(sx * linhaDaTampa.x), m((linhaDaTampa.pts[0][1] + yDoOmbro) / 2), -FORA];
+      }
+    }
   }
   /* as luzes, cada peça pelo raio que vem da ponta, no meio dela na face e nas alturas; a do lado direito no x espelhado */
   for (const luz of Object.values(E.luzes)) {
@@ -59,12 +73,6 @@ export function derivar(parametros) {
       sementes[sementeDaLuz(`${peca.nome}Dir`)] = [m(-x), y, z];
     }
   }
-  /* as calotas, cada uma pelo raio que vem do lado da roda, no centro dela */
-  const calotas = E.aro === 'calota';
-  if (calotas) for (const roda of RODAS) {
-    const [x, z] = centros[roda];
-    sementes[sementeDaLuz(`calota${roda[0].toUpperCase()}${roda.slice(1)}`)] = [Math.sign(x) * FORA, m(A.R), m(z)];
-  }
-  const detalhes = { paraChoques, frestas, farois: Boolean(E.luzes.frente), lanternas: Boolean(E.luzes.traseira), calotas };
-  return { composicao: idDaComposicao(detalhes), argumentos: { ...parametros, ...sementes } };
+  const detalhes = { paraChoques, frestas, farois: Boolean(E.luzes.frente), lanternas: Boolean(E.luzes.traseira) };
+  return { composicao: idDaComposicao(detalhes, carroceria), argumentos: { ...parametros, ...sementes } };
 }

@@ -125,7 +125,9 @@ describe('o teto do carro low poly', () => {
        a altura do vidro traseiro; com o teto curto demais, fora da faixa, ela recusa, e no tres-faces é dispensada */
     const restricao = CONTRATO.restricoes.find((r) => r.id === 'teto-plano-de-ao-menos-150');
     const escolhas = escolhasDaFamilia(CONTRATO_LIDO);
-    for (const perfil of PERFIS) {
+    /* na picape as recusas da janela da porta e da caçamba chegam antes, e a restrição é dispensada nas três cabines */
+    for (const perfil of PERFIS.filter((x) => x.startsWith('picape'))) expect(avaliarRestricao(restricao, parametrosDeAntes({ perfil, teto: 'plano' }), { escolhas }).dispensada, perfil).toBe(true);
+    for (const perfil of PERFIS.filter((x) => !x.startsWith('picape'))) {
       const valores = parametrosDeAntes({ perfil, teto: 'plano' });
       const { A, topoD, topoT } = carroDeAntes({ perfil, teto: 'plano' }).esqueleto;
       const r = avaliarRestricao(restricao, valores, { escolhas });

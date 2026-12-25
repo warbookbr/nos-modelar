@@ -21,7 +21,7 @@ const AQUI = dirname(fileURLToPath(import.meta.url));
 export const REPO = resolve(AQUI, '../..');
 
 const USO = 'Uso: npm run exportar:gltf -- <peça> [--saida <arquivo>] [--ambiente estudio|ceu] [--articulacoes <arquivo.json>] [--cabos <arquivo.json>]\n'
-  + '       [--paleta=<arquivo.json>] [--orcamento=<triangulos>,<kb>] [--frente=+z|-z|+x|-x] [--origem=chao] [--camadas=<teto>] [--vista-obliqua=<elev>,<az>] [--manifesto=<arquivo.json>] [--sem-normais] [--ajuda]\n'
+  + '       [--paleta=<arquivo.json>] [--orcamento=<triangulos>,<kb>] [--frente=+z|-z|+x|-x] [--origem=chao] [--camadas=<teto>] [--vista-obliqua=<elev>,<az>] [--manifesto=<arquivo.json>] [--sem-normais[=quebras]] [--ajuda]\n'
   + '  <peça>               nome ou caminho da receita (o mesmo que a bancada aceita), ou a montagem: o objeto com montagem.json\n'
   + '                       (braco-robotico) ou o caminho do .json; sai um nó por instância, na pose de repouso da montagem\n'
   + '  --saida <arquivo>    destino do .glb (padrão: exportacoes/gltf/<peça>.glb); sobrescreve o que houver\n'
@@ -39,7 +39,8 @@ const USO = 'Uso: npm run exportar:gltf -- <peça> [--saida <arquivo>] [--ambien
   + '  --camadas=<teto>     conta as peças transparentes que cada reta atravessa, numa grade de 50 mm sobre a pegada, na vertical e na vista oblíqua;\n'
   + '                       recusa quando passa do teto, dizendo a direção, a contagem e o ponto; a contagem sai no diagnóstico (camadasTransparentes)\n'
   + '  --vista-obliqua=<e>,<a> elevação e azimute em graus da vista oblíqua da contagem (padrão 45,45); só vale com --camadas\n'
-  + '  --sem-normais        grava sem o atributo NORMAL, para destino que calcula a normal na hora (flatShading); os cantos de mesma posição viram um vértice e o índice sai em 16 bits quando cabe\n'
+  + '  --sem-normais        grava sem o atributo NORMAL, para destino que calcula a normal na hora (flatShading); os cantos de mesma posição viram um vértice e o índice sai em 16 bits quando cabe;\n'
+  + '                       com =quebras, o canto só se junta ao vizinho de mesma normal, para o destino recalcular a normal suave (computeVertexNormals) com as quebras das faces sólidas\n'
   + '  --manifesto=<arq>    acrescenta ou troca a entrada da peça (peça, receita, commit, triângulos, KB, cores, partes, âncoras) no manifesto, que guarda as peças em ordem de nome\n'
   + `  Âncoras: cada ponto de TOPO chamado ancora-<uso> ou ancora-<uso>-<n> sai como nó vazio de mesmo nome, com a posição e a frente da peça (${COMO_DECLARAR_ANCORA})\n`
   + '  --ajuda              mostra este texto\n';
@@ -59,8 +60,9 @@ export function parseArgs(args = process.argv.slice(2)) {
     else if (arg === '--ambiente') { opcoes.ambiente = valor(i, arg); i += 1; } else if (arg.startsWith('--ambiente=')) opcoes.ambiente = arg.slice('--ambiente='.length);
     else if (arg === '--ajuda') opcoes.ajuda = true;
     else if (arg === '--sem-normais') opcoes.semNormais = true;
+    else if (arg === '--sem-normais=quebras') opcoes.semNormais = 'quebras';
     else if (arg.startsWith('--vista-obliqua=')) opcoes.vistaObliqua = arg.slice('--vista-obliqua='.length);
-    else if (arg.startsWith('--sem-normais=')) throw new Error(`--sem-normais não leva valor: recebido '${arg}'. Conserto: escreva só --sem-normais.\n${USO}`);
+    else if (arg.startsWith('--sem-normais=')) throw new Error(`--sem-normais aceita só o valor 'quebras': recebido '${arg}'. Conserto: escreva --sem-normais ou --sem-normais=quebras.\n${USO}`);
     else if (/^--(paleta|orcamento|frente|origem|camadas|vista-obliqua|manifesto)$/.test(arg)) throw new Error(`${arg} leva '=': recebido '${arg}'; esperado ${arg}=<valor>. Conserto: escreva ${arg}=<valor>, sem espaço.\n${USO}`);
     else if (/^--(paleta|orcamento|frente|origem|camadas|manifesto)=/.test(arg)) {
       const [nome, ...resto] = arg.slice(2).split('=');

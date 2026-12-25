@@ -75,7 +75,7 @@ As ferramentas que não existem ou existem em parte, na mesma ordem, com o que j
 - engrenagens (`parcial`, 26 objetos): família `engrenagem`: a reta de dente evolvente pelo perfil de referência tipo A da ISO 53 (de 17 a 200 dentes, módulo de 0,5 a 10) e a catraca de dente de serra, com cubo, furo e a porta do eixo; família `cremalheira`: a cremalheira reta do mesmo perfil, até 60 dentes; e o par engrenado e o pinhão sobre a cremalheira, com a distância entre centros, a folga entre flancos e a fase (`parDeEngrenagens` e `pinhaoECremalheira` em `engrenamento.js`); a helicoidal, a cônica e o sem-fim não.
 - molas (`parcial`, 26 objetos): família `mola`: compressão de pontas encostadas, tração com gancho em cada ponta e torção com braços retos, por fio, diâmetro externo, comprimento livre e espiras; ponta retificada, gancho de outros tipos e mola montada entre dois pontos não.
 - rosca (`parcial`, 26 objetos): a rosca externa do parafuso da família `fixador`: o filete de perfil trapezoidal varrido pela `helice` do `friso` sobre o núcleo no diâmetro menor, cosmética (sólido à parte, `rosca` 1) ou fundida num corpo só que passa no STEP (`rosca` 2, cerca de 1 s por parafuso); rosca interna e rosca fina não.
-- tecido e estofado (`parcial`, 26 objetos): `procedural/familias/tecido/` solta um pano sobre cama, mesa ou banco, pela família na receita ou pelo `npm run vestir`; almofada, costura, pressão, vela e rede não.
+- tecido e estofado (`parcial`, 26 objetos): `procedural/familias/tecido/` solta um pano sobre cama, mesa ou banco e faz cortina, toalha dobrada e enrolada, pela família na receita; `npm run vestir` mostra e confere o apoio; almofada, costura, pressão, vela e rede não.
 - móvel modular (`parcial`, 23 objetos): família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, e família `cadeira`, com cinco perfis; mesa e sofá não.
 - fixadores normalizados (`parcial`, 21 objetos): família `fixador`: parafuso de cabeça sextavada, allen ou abaulada, porca sextavada e arruela lisa, de M3 a M24 pela tabela ISO de rosca grossa; rebite, pino, porca de outros tipos e normas além da ISO métrica não.
 - relevo funcional (`parcial`, 21 objetos): núcleo: displace com ruído; padrão regular não existe.
@@ -204,7 +204,7 @@ Faz rosca macho ou fêmea métrica, trapezoidal ou de tampa, em qualquer cilindr
 
 ### tecido e estofado (`tecido`)
 
-Faz almofada inflada com costura, lona esticada, vela e rede a partir de contorno e pressão. Parâmetros: contorno, espessura, pressão, costuras, pontos de amarra. Referências: Blender: Cloth e pressão; Marvelous Designer (conceito). Aqui: parcial, `procedural/familias/tecido/` solta um pano sobre cama, mesa ou banco, pela família na receita ou pelo `npm run vestir`; almofada, costura, pressão, vela e rede não. Atende 26 objetos em 11 famílias.
+Faz almofada inflada com costura, lona esticada, vela e rede a partir de contorno e pressão. Parâmetros: contorno, espessura, pressão, costuras, pontos de amarra. Referências: Blender: Cloth e pressão; Marvelous Designer (conceito). Aqui: parcial, `procedural/familias/tecido/` solta um pano sobre cama, mesa ou banco e faz cortina, toalha dobrada e enrolada, pela família na receita; `npm run vestir` mostra e confere o apoio; almofada, costura, pressão, vela e rede não. Atende 26 objetos em 11 famílias.
 
 ### móvel modular (`movel`)
 

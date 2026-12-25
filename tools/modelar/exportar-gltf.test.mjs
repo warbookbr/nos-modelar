@@ -8,11 +8,12 @@ import { join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { exportarGltf, lerGlb } from '../../modulos/exportador-gltf/src/index.js';
 import {
-  atualizarManifesto, conferirOrcamento, conferirPaleta, deslocamentoParaOChao, lerOrcamento, lerPaleta, transladar,
+  ancorasDoTopo, atualizarManifesto, conferirOrcamento, conferirPaleta, deslocamentoParaOChao, lerOrcamento, lerPaleta, nosDasAncoras, transladar,
 } from '../../modulos/exportador-gltf/src/conferencia.js';
 import {
   camadasNaReta, conferirCamadasTransparentes, direcaoDaVista, lerTetoDeCamadas, lerVistaObliqua, triangulosTransparentes,
 } from '../../modulos/exportador-gltf/src/conferencia.js';
+import caixa from '../fixtures/jogo/caixa-de-prova/receita.js';
 import transparente, { TABELA as TABELA_TRANSP, gerarPassos as passosTransp } from '../fixtures/material-transparente/receita.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { carregarReceita } from './exportar-obj.mjs';
@@ -314,9 +315,21 @@ describe('--sem-normais', () => {
     expect(ler(com.caminhoSaida).json.meshes[0].primitives[0].attributes.NORMAL).toBeDefined();
   });
 
-  it('não leva valor e não vale para montagem', async () => {
+  it('com =quebras só junta cantos de mesma normal: a quebra da face sólida fica, sem o atributo', async () => {
+    const com = await exportar({}, 'q1');
+    const junta = await exportar({ semNormais: true }, 'q2');
+    const quebras = await exportar({ semNormais: 'quebras' }, 'q3');
+    for (const malha of ler(quebras.caminhoSaida).json.meshes) for (const prim of malha.primitives) expect(Object.keys(prim.attributes)).toEqual(['POSITION']);
+    expect(quebras.diagnostico.vertices).toBe(com.diagnostico.vertices);
+    expect(quebras.diagnostico.vertices).toBeGreaterThan(junta.diagnostico.vertices);
+    expect(quebras.diagnostico.triangulos).toBe(com.diagnostico.triangulos);
+    expect(quebras.tamanhoBytes).toBeLessThan(com.tamanhoBytes);
+  });
+
+  it('só aceita o valor quebras e não vale para montagem', async () => {
     expect(parseArgs(['p', '--sem-normais']).semNormais).toBe(true);
-    expect(() => parseArgs(['p', '--sem-normais=sim'])).toThrow('não leva valor');
+    expect(parseArgs(['p', '--sem-normais=quebras']).semNormais).toBe('quebras');
+    expect(() => parseArgs(['p', '--sem-normais=sim'])).toThrow("aceita só o valor 'quebras'");
     expect(await recusado(() => exportarArquivoGltf({ peca: 'braco-robotico', semNormais: true }))).toContain('--sem-normais');
   });
 });
@@ -400,4 +413,43 @@ describe('--camadas: o teto de camadas transparentes sobrepostas', () => {
     expect(parseArgs(['x', '--camadas=2', '--vista-obliqua=30,10'])).toMatchObject({ camadas: '2', vistaObliqua: '30,10' });
     await expect(exportarArquivoGltf({ peca: 'tools/fixtures/material-transparente/receita.js', saida, vistaObliqua: '45,45' })).rejects.toThrow('só vale com --camadas');
   }, 60000);
+});
+
+describe('o giro da âncora', () => {
+  /* o ângulo em y que um nó dá ao +z local, lido do quaternio gravado; positivo leva +z a +x */
+  const grausDoNo = ({ rotation: [x, y, z, w] }) => {
+    expect([x, z]).toEqual([0, 0]);
+    expect(Math.hypot(y, w)).toBeCloseTo(1, 8);
+    return (Math.atan2(2 * w * y, 1 - 2 * y * y) * 180) / Math.PI;
+  };
+  const erro = (a, b) => Math.abs(((((a - b) % 360) + 540) % 360) - 180);
+
+  it('sai certo nas quatro direções e em ângulos quebrados, somado ao giro da peça, com erro de até 0,001 grau', () => {
+    for (const giro of [0, 90, 180, 270, 37.25, -12.3, 359.999, 725.5]) {
+      for (const quartos of [0, 1, 2, 3]) {
+        const [no] = nosDasAncoras(ancorasDoTopo({ 'ancora-uso-1': [1, 2, 3, giro] }), { quartos, frente: '+z' });
+        expect(erro(grausDoNo(no), giro + 90 * quartos), `giro ${giro}, ${quartos} quartos`).toBeLessThanOrEqual(0.001);
+        expect(erro(no.extras.rotY, giro + 90 * quartos)).toBeLessThanOrEqual(1e-6);
+        expect(no.extras.rotY).toBeGreaterThanOrEqual(0);
+        expect(no.extras.rotY).toBeLessThan(360);
+      }
+    }
+  });
+
+  it('chega ao arquivo: a receita com o quarto número grava o nó girado com a peça, e a âncora sem ele continua com a frente da peça', () => {
+    const { neutro, entrada } = executarReceita({ ...caixa, TOPO: { ...caixa.TOPO, 'ancora-lado': [0.1, 0.1, 0, 37.25] } });
+    const vazios = nosDasAncoras(ancorasDoTopo(entrada.TOPO), { quartos: 1, frente: '+x' });
+    const nos = lerGlb(exportarGltf({ nome: 'com-giro', neutro, materiais: caixa.MATERIAIS, arvore: { vazios } }).bytes).json.nodes;
+    const lado = nos.find((n) => n.name === 'ancora-lado');
+    expect(erro(grausDoNo(lado), 127.25)).toBeLessThanOrEqual(0.001);
+    expect(lado.extras).toEqual({ ancora: true, frente: '+x', rotY: 127.25 });
+    const tampa = nos.find((n) => n.name === 'ancora-tampa-01');
+    expect(tampa.extras).toEqual({ ancora: true, frente: '+x' });
+    expect(erro(grausDoNo(tampa), 90)).toBeLessThanOrEqual(0.001);
+  });
+
+  it('recusa cinco números e giro que não é número, dizendo o recebido e como declarar', () => {
+    expect(() => ancorasDoTopo({ 'ancora-x': [0, 0, 0, 0, 0] })).toThrow(/ancora-x: recebido \[0,0,0,0,0\].*quarto número.*Conserto/);
+    expect(() => ancorasDoTopo({ 'ancora-x': [0, 0, 0, '90'] })).toThrow(/quarto número/);
+  });
 });
