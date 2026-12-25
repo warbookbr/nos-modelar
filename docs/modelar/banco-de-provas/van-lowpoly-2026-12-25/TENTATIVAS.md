@@ -22,4 +22,4 @@ Em mm, com z contado da ponta da frente da lataria e sem os para-choques, que so
 | divisa das portas e fim da de trás | 2.330 e 3.330 | 1.980 e 3.130 | 1.980 e 3.130 |
 | janelas de cada lado | três | só a da frente | três |
 
-Falta a escolha da pessoa.
+Diante deles, a pessoa respondeu: "sim, aprovo os três desenhos e pode construir" (por: brigsd, 2026-12-25).
