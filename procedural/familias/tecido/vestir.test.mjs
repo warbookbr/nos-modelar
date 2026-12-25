@@ -11,7 +11,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { distanciaAoApoio, facesQueSeAtravessam, panoQueCai, prepararApoio } from './queda.js';
-import { conferirForma } from './conferir-forma.js';
+import { conferirForma } from './conferir-forma.mjs';
 import { vestir } from './vestir.js';
 
 const pronto = (nome) => JSON.parse(readFileSync(new URL(`../../../tools/fixtures/tecido/${nome}.json`, import.meta.url), 'utf8'));

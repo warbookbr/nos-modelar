@@ -1,4 +1,4 @@
-/* conferir-forma.js — a conferência de um pano pronto, usada pelos testes da família: malha fechada, para fora, sem cruzar, fora do móvel,
+/* conferir-forma.mjs — a conferência de um pano pronto, usada pelos testes da família: malha fechada, para fora, sem cruzar, fora do móvel,
    dentro do teto e, quando há impressão, os mesmos bits. A impressão foi tirada no Windows e o CI a confere no Linux. */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
