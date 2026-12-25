@@ -22,7 +22,7 @@ diz o commit onde está; não governa trabalho novo.
 
 ## Estado atual
 
-- Planos ativos: <!-- planos-ativos:inicio -->[Exportar a receita para o nos, com a lista de pendências para a IA](planos/2026-12-21-exportar-receita-para-o-nos.md) e [Famílias de objetos do jogo: estofado, cama, mesa, balcão e porta](planos/2026-12-25-familias-do-jogo.md).<!-- planos-ativos:fim -->
+- Planos ativos: <!-- planos-ativos:inicio -->[Exportar a receita para o nos, com a lista de pendências para a IA](planos/2026-12-21-exportar-receita-para-o-nos.md), [Famílias de objetos do jogo: estofado, cama, mesa, balcão e porta](planos/2026-12-25-familias-do-jogo.md) e [O gerador de carro low poly faz van](planos/2026-12-25-van-no-gerador-de-carro.md).<!-- planos-ativos:fim -->
 - Encerrados recentes: [abertura em qualquer direção](./decisoes/PLANOS-ENCERRADOS.md), [limites do sólido por laços](./decisoes/PLANOS-ENCERRADOS.md), [esboço pelo núcleo](./decisoes/PLANOS-ENCERRADOS.md) e [sólido por laços](./decisoes/PLANOS-ENCERRADOS.md); os outros na [crônica](./decisoes/PLANOS-ENCERRADOS.md).
 - A [exportação CAD/STEP modular](./decisoes/PLANOS-ENCERRADOS.md)
   entregou `modulos/exportador-cad/`, `modulos/exportador-obj/` e as CLIs

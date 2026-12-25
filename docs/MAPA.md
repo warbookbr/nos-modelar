@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3023 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3025 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -947,6 +947,10 @@
 
 - `README.md` — Tubulação com conexões
 
+## docs/modelar/banco-de-provas/van-lowpoly-2026-12-25/
+
+- `TENTATIVAS.md` — Tentativas: a van low poly
+
 ## docs/modelar/banco-de-provas/vistas-e-corte-2026-12-14/
 
 - `README.md` — Vistas de revisão e corte por plano — as medidas
@@ -1092,6 +1096,7 @@
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
 - `2026-12-25-familias-do-jogo.md` — Famílias de objetos do jogo: estofado, cama, mesa, balcão e porta
+- `2026-12-25-van-no-gerador-de-carro.md` — O gerador de carro low poly faz van
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
