@@ -53,3 +53,9 @@ O total passa dos 2.000 dos irmãos. Diante das imagens, a pessoa respondeu: "si
 | O encosto do banco de trás fica onde o desenho o pôs | o arco da roda de trás, com a chapa de 35 mm | o encosto cairia dentro do arco | 57 a 70 mm à frente do desenho |
 
 A lição está na família: o interior é um conjunto de corpos com posição derivada, e a conferência dele é de contato e de volume comum entre os corpos, que vale para qualquer cabine aberta.
+
+## A prova com um agente novo
+
+Pedido um conversível de quatro lugares de 4.650 por 1.800 por 1.400 mm, um agente novo, só com a ficha e a skill, [fez a peça](prova-conversivel-medio.png) com as três medidas exatas e 2.528 triângulos, na primeira chamada do gerador e sem recusa. O crítico deu nota 8 numa rodada e leu um conversível de duas portas e quatro lugares, sem defeito estrutural. Apontou o capô sem fresta, que os irmãos também não têm, o vidro opaco, que o plano exclui, e o sulco de baixo da porta perto da quina da soleira. A peça é prova e fica fora do acervo, no commit 774894fa1. Nesse tamanho sobram 2 faces finas na carroceria, à altura do pé do para-brisa; o caso é o do backlog, que a van já tinha.
+
+A prova mostrou três falhas da instrução, corrigidas. O gerador dizia "portas: quatro" num carro de duas, e o agente copiou o erro para o texto da peça: os três perfis passam a dizer duas, sem mudar a malha. A medida acusava furo a mais na carroceria e no volante sem dizer onde declará-lo: a mensagem passa a trazer o campo e a sintaxe. A skill não avisava das duas portas nem dos contatos e furos do interior, e passa a avisar.

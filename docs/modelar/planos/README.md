@@ -6,7 +6,6 @@
 
 1. [Exportar a receita para o nos, com a lista de pendências para a IA](2026-12-21-exportar-receita-para-o-nos.md). Território: o módulo e a ferramenta do exportador de receita, a cópia assinada do contrato do `nos` e o banco de provas; a pasta do carro de base só na fatia 5.
 2. [Famílias de objetos do jogo: estofado, cama, mesa, balcão e porta](2026-12-25-familias-do-jogo.md). Território: as cinco famílias, os critérios delas, a fixture, o cadastro de ferramentas por objeto e o banco de provas.
-3. [O gerador de carro low poly faz conversível](2026-12-25-conversivel-no-gerador-de-carro.md). Território: `procedural/familias/carro-lowpoly/` e a skill do carro.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 

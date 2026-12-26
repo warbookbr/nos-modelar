@@ -1997,6 +1997,7 @@
       "motivo": "o conversível comprido do desenho aprovado, com banco atrás e a capota recolhida",
       "parametros": {
         "perfilDaTraseira": "conversivel",
+        "portas": "duas",
         "comprimento": 4508,
         "largura": 1740,
         "altura": 1370,
@@ -2018,6 +2019,7 @@
       "motivo": "o de dois lugares do desenho aprovado, curto e baixo, com a barra atrás dos bancos",
       "parametros": {
         "perfilDaTraseira": "conversivel",
+        "portas": "duas",
         "lugares": "dois",
         "comprimento": 3935,
         "largura": 1660,
@@ -2040,6 +2042,7 @@
       "motivo": "o conversível curto do desenho aprovado, com a barra no meio e a capota recolhida",
       "parametros": {
         "perfilDaTraseira": "conversivel",
+        "portas": "duas",
         "lugares": "quatro-com-barra",
         "comprimento": 3981,
         "largura": 1650,

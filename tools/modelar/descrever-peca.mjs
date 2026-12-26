@@ -964,7 +964,7 @@ export async function descreverPecaReutilizavel({
           .map(({ parte, forma, erros }) => `    ${parte}${forma ? ` (${forma})` : ''}: `
             + erros.map((e) => `${e.campo} esperado ${e.esperado}, medido ${e.medido}`).join('; '))
           .join('\n')
-        + '\n';
+        + '\n    Confira na imagem se o medido é o que a peça pede. Se é, declare em `formas`, na receita: `<parte>: { furos: <n>, corpos: <n> }`, com o motivo em comentário; se não é, corrija a geometria.\n';
       falhou = true;
     }
     if (formas.indecidiveis.length) {
