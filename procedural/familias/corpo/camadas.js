@@ -168,5 +168,5 @@ export const FICHAS = Object.freeze({
   'pessoa-1': curta('pessoa-1', 'Pessoa 1', 'sem-aprovacao', 'pessoa-1'),
   'pessoa-2': curta('pessoa-2', 'Pessoa 2', 'sem-aprovacao', 'pessoa-2'),
   'zumbi-a': curta('zumbi-a', 'Zumbi A', 'sem-aprovacao', 'do-zumbi-a', 'zumbi-a'),
-  'zumbi-b': curta('zumbi-b', 'Zumbi B', 'sem-aprovacao', 'do-zumbi-b', 'zumbi'),
+  'zumbi-b': curta('zumbi-b', 'Zumbi B', 'aprovada', 'do-zumbi-b', 'zumbi'),
 });

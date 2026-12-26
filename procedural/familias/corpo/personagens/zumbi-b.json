@@ -286,7 +286,7 @@
     }
   },
   "cores": "sha256:8a5768d3c74ae06d527f99868ecae023980405c49acf80d891eda449010711a3",
-  "forma": "sem-aprovacao",
+  "forma": "aprovada",
   "formato": "modelar.humanoide@1",
   "id": "zumbi-b",
   "malha": {
