@@ -955,5 +955,51 @@
     }
   },
   "critico": null,
-  "pessoa": null
+  "pessoa": {
+    "data": "2026-12-26",
+    "aprovou": true,
+    "prancha": "docs/modelar/banco-de-provas/armario-estante-e-cadeira-2026-12-25/estante-prancha.png",
+    "perfis": {
+      "estante": {
+        "hash": "sha256:562d3ceee6a0ed9804746ae39fca4acbf197956d4da2f2798beb236de531d16b"
+      },
+      "estante-alta-de-sete-niveis": {
+        "hash": "sha256:8af7d334020afcca3fbc999ff4063c6c42999c7dea4ae88ca8dd13bcc03c68ca"
+      },
+      "estante-baixa-de-dois-niveis": {
+        "hash": "sha256:93e922db419cbb7b2e4580e727a424fdbd9f24137dcfb2ea9f468e5aaa6618b1"
+      },
+      "estante-de-garrafas": {
+        "hash": "sha256:ff45d732bec1269aa706028566075bc8bc8805ea9a09484e5b04bf513d4fffec"
+      },
+      "estante-de-lencois": {
+        "hash": "sha256:b80afb216ff169e996c12b4a76da20683763c7c06d9b6ab64c17739357767389"
+      },
+      "estante-de-paes": {
+        "hash": "sha256:816a75455b6e5d5f276fc49e04e5d9b2a39ffc8be1d031517380908f4c47f14d"
+      },
+      "estante-moderna": {
+        "hash": "sha256:69ea534646f6eb2f7825eaea2e8a18ddc25069870ddc63c281d6a3454db01a9a"
+      },
+      "expositor-em-degraus-de-montantes": {
+        "hash": "sha256:e037b13f7174c1bbce44c59ce881da8fbd8f57d4933f2cff9e8418753254f4f0"
+      },
+      "prateleira": {
+        "hash": "sha256:5d2a1a955767b36a926f8809fd3e9ec89304328ddcf57e3d96f4fb51bc182cfe"
+      },
+      "prateleira-baixa": {
+        "hash": "sha256:16cfe712986cb853d511bc14d285e4aaddc3c2025e1e06aeee4461122494c39a"
+      },
+      "prateleira-de-conservas": {
+        "hash": "sha256:9c74c4f4334f492e6ec37da448c4ba249f7479e9b3645d78f999c600632ef751"
+      },
+      "prateleira-de-metal": {
+        "hash": "sha256:eda7a78c7e05639f044d5f4f132739fe0a6ac06ac4c1ce1840ee2910ef7d8a6f"
+      },
+      "prateleira-larga-de-seis-niveis": {
+        "hash": "sha256:f809384651e5bf5be703091daceff0bb15f0f68cb00c708f4472b9d89c49cd94"
+      }
+    },
+    "observacao": "a pessoa viu a prancha, com cada peça do jogo ao lado da nova e as variantes, e a captura de uma amostra na Unity: \"Aprovo as formas\" (por: Tiago, 2026-12-26)."
+  }
 }

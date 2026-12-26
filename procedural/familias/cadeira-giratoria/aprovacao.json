@@ -366,5 +366,30 @@
     }
   },
   "critico": null,
-  "pessoa": null
+  "pessoa": {
+    "data": "2026-12-26",
+    "aprovou": true,
+    "prancha": "docs/modelar/banco-de-provas/armario-estante-e-cadeira-2026-12-25/cadeira-giratoria-prancha.png",
+    "perfis": {
+      "banqueta": {
+        "hash": "sha256:45c4b903fb37db92aabe97f6a0469d0d337468f4e080433d2e17a4389df4c47d"
+      },
+      "cadeira-alta-de-balcao": {
+        "hash": "sha256:eaa68f47ae10e587bf983d6827d7ee4847e3bc93788ace76ad7fe36a6076eb39"
+      },
+      "cadeira-escritorio": {
+        "hash": "sha256:074d2fd47a1a9cdd3f256021a8590b8dcea2433d0fe333629e73aefe589e51c6"
+      },
+      "cadeira-executiva": {
+        "hash": "sha256:7c25eff4e65f39b6ac03692d4350fe60c23a0b5c7c980d2a2f7445793d79e58a"
+      },
+      "cadeira-giratoria": {
+        "hash": "sha256:5d22b9acddbe7678e922c6a95918c17580013bd2448457829d81e892a2e58da5"
+      },
+      "mocho-com-rodizios": {
+        "hash": "sha256:60edc0a4fcca841fe285958c5522ba4b2abfa62eec42f56521586f9cfbfd9f46"
+      }
+    },
+    "observacao": "a pessoa viu a prancha, com cada peça do jogo ao lado da nova e as variantes, e a captura de uma amostra na Unity: \"Aprovo as formas\" (por: Tiago, 2026-12-26)."
+  }
 }

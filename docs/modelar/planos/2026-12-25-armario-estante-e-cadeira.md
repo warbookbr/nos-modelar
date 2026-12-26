@@ -1,6 +1,6 @@
 # Armário, estante e cadeira do jogo
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -100,8 +100,10 @@ Fatias 2 a 5, em 2026-12-25, por quatro agentes em paralelo: 33 das 38 peças sa
 - `cadeira-giratoria`: 4 peças e 2 variantes, com 21 parâmetros ([prancha](../banco-de-provas/armario-estante-e-cadeira-2026-12-25/cadeira-giratoria-prancha.png)). Os rodízios de duas delas flutuam 3,3 mm no jogo, e aqui tocam o chão;
 - `cadeira`: 2 peças e 2 variantes, com 24 parâmetros ([prancha](../banco-de-provas/armario-estante-e-cadeira-2026-12-25/cadeira-prancha.png)). Os 5 perfis que já existiam geram o mesmo hash.
 
-As quatro passaram na aprovação mecânica. Faltam o teste na Unity e a pessoa aprovar as formas.
+As quatro passaram na aprovação mecânica. Fatia 6, em 2026-12-26: 16 peças entraram na Unity numa cena de teste, apoiadas no chão, com o sombreado e os tons das do jogo. O vidro do armário de remédios não pôde ser avaliado ali, porque a transparência vem da montagem da cidade, e a câmera em movimento não foi testada. As formas foram aprovadas pela pessoa: "Aprovo as formas" (por: Tiago, 2026-12-26). Os 5 perfis antigos da `cadeira` não estavam na prancha e seguem sem aprovação da pessoa. O guia de peças low poly e o cadastro de ferramentas citam as quatro famílias.
 
 ## Fechamento
 
-Preencher somente ao concluir ou cancelar.
+Concluído em 2026-12-26. Das 38 peças da tabela, 33 saem por perfil, contra a meta de 30, com as medidas a no máximo 3,3 mm, no máximo 105% dos triângulos e todos os tons iguais, e as quatro famílias trazem 11 variantes. O conteúdo dos móveis não faz parte delas: antes de trocar uma peça no jogo, livros, remédios, caixas e televisão precisam virar peças separadas. A troca é decisão da pessoa, tomada lá. A leva seguinte recomendada, esse conteúdo, foi ao backlog.
+
+Devolução ao Cérebro: `docs/modelar/guias/modelar-pecas-low-poly.md`, a seção do móvel e da porta por família.

@@ -1371,5 +1371,75 @@
     }
   },
   "critico": null,
-  "pessoa": null
+  "pessoa": {
+    "data": "2026-12-26",
+    "aprovou": true,
+    "prancha": "docs/modelar/banco-de-provas/armario-estante-e-cadeira-2026-12-25/armario-prancha.png",
+    "perfis": {
+      "aparador-moderno": {
+        "hash": "sha256:65b39cf6a4566780c7fd82e6a0b24be7dd50d375c7a0f49e7e424e0fcc9c32e8"
+      },
+      "armario-alto": {
+        "hash": "sha256:ab6181b2f57a7c10839c5daca40f885f5f25e58979bea52db61d76f599959b85"
+      },
+      "armario-de-oito-portas": {
+        "hash": "sha256:e022358db9cfe029525eda3d639097668966d269c65b05112fe7ec6e36c446f4"
+      },
+      "armario-de-tres-faixas": {
+        "hash": "sha256:3b0ee078977aa169456bd76311173a6daf5c0ab05d46933f337ebf332425c6fc"
+      },
+      "armario-remedios": {
+        "hash": "sha256:73647211daa47095ee519c7cd2fbdb2222ce73bee7045b3c1761f185565f048b"
+      },
+      "armarios": {
+        "hash": "sha256:947e1a234562dbae0f96c3194ce5db6ba15a1d3cc024e95d83aedcc47b70583c"
+      },
+      "arquivo": {
+        "hash": "sha256:1fb76c9ffcd97eeb0d8c664e9019f068a7e43357ff1f9468c09600df6ffba679"
+      },
+      "arquivo-moderno": {
+        "hash": "sha256:07e6e182a57b68c2f2b169f60caf18c223a6aea546004ecc0f62e0a81485b7fe"
+      },
+      "comoda-de-pes": {
+        "hash": "sha256:ee3306f6f2c7ffc6ef00b47d29b4a5b9df22d8bd30a58a186078658065fde5a6"
+      },
+      "criado": {
+        "hash": "sha256:238a9d6644d3d20be359f4d48c5c6eb301ab36d388eba87aac3bd73af314481f"
+      },
+      "criado-hospital": {
+        "hash": "sha256:e497e760600000ce00823376f877f96d7d658db462d75313e6ffc4994fbf81d9"
+      },
+      "criado-moderno": {
+        "hash": "sha256:a9c1846345a4806a61884aa25e47b66293808c767dc1f39371419402ffdfccdb"
+      },
+      "estante-executiva": {
+        "hash": "sha256:2b1b801a84a70527542a0e3c609dfd897dd71b665c0ede2fa772305e6f64cf80"
+      },
+      "gavetas-cofre": {
+        "hash": "sha256:a3b7b06112767025c650ba0554ef245be986ccc500b069a0c3d2e28cef605598"
+      },
+      "gavetas-frias": {
+        "hash": "sha256:b636827c6dfdd78bda7cd92406532b575e2543dfacf7c0a59b6df8e0744e55eb"
+      },
+      "gaveteiro-parafusos": {
+        "hash": "sha256:b91da2e0811629f5a08b67419e2fd1462dde10c6e7e401b5e35bc8a605102ab1"
+      },
+      "guarda-roupa": {
+        "hash": "sha256:93bf4753bab9fbac34992a6df1acc97f73f9abf6383fe19e0a80acd40250b72a"
+      },
+      "guarda-roupa-moderno": {
+        "hash": "sha256:e0675faf909593179b076a7525f39216eb61c13b2c0f6ba12be70e3431c14b72"
+      },
+      "guarda-roupa-pequeno": {
+        "hash": "sha256:c76b4a9ce9c3af06333db86853e06c640b43467dd08c3f897bb500892feb39ef"
+      },
+      "rack-moderno": {
+        "hash": "sha256:9141696dd7d5bebbb734c65ebf7dc216985999a57520900624ed2cf7957d88c2"
+      },
+      "sapateira": {
+        "hash": "sha256:aeecc167c86669f7b325488eb42dc20df7ebb7ecc58bc8559bb4a3596c1df489"
+      }
+    },
+    "observacao": "a pessoa viu a prancha, com cada peça do jogo ao lado da nova e as variantes, e a captura de uma amostra na Unity: \"Aprovo as formas\" (por: Tiago, 2026-12-26)."
+  }
 }

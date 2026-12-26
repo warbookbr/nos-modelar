@@ -681,5 +681,24 @@
     }
   },
   "critico": null,
-  "pessoa": null
+  "pessoa": {
+    "data": "2026-12-26",
+    "aprovou": true,
+    "prancha": "docs/modelar/banco-de-provas/armario-estante-e-cadeira-2026-12-25/cadeira-prancha.png",
+    "perfis": {
+      "cadeira-alta-almofadada": {
+        "hash": "sha256:6255d6658f01c9d59a562d5846424997a28e49e1582076e3bb968ac391579f82"
+      },
+      "cadeira-com-almofada": {
+        "hash": "sha256:d20b0326e7c5e9f7f1deaa0d462dc95eb1a30a4e09db12273db2bbffca680bf5"
+      },
+      "cadeira-de-cafe": {
+        "hash": "sha256:2cb23229665cbd900dcf65ec2d4bf1f10d09fb2e1971c474da08d1eb258d4b93"
+      },
+      "cadeira-pequena": {
+        "hash": "sha256:39abacdc2a7cd4b1a241553ba58db2e32af64d8c8182149219407d470d0290fb"
+      }
+    },
+    "observacao": "a pessoa viu a prancha, com cada peça do jogo ao lado da nova e as variantes, e a captura de uma amostra na Unity: \"Aprovo as formas\" (por: Tiago, 2026-12-26)."
+  }
 }
