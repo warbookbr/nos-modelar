@@ -63,7 +63,7 @@ export function inclinacoes(s) {
     return graus(...lados.sort((p, q) => Math.hypot(q[1][0] - q[0][0], q[1][1] - q[0][1]) - Math.hypot(p[1][0] - p[0][0], p[1][1] - p[0][1]))[0]);
   };
   const janela = s.vidros.janelaDianteiraEsq.projecoes.lado[0];
-  const [, joelho, alto, altoDeTras, fundoDeTras] = s.esqueleto.portas.dianteira;
+  const [joelho, alto, altoDeTras, fundoDeTras] = s.esqueleto.portas.dianteira.slice(-4);
   const parede = s.carroceria.faces.filter((f) => f.intersecao === 'estufa' && f.nomes.some((n) => /vidroTraseiro/.test(n))).flatMap((f) => f.triangulos.flatMap((t) => s.carroceria.triangulos[t].map((k) => s.carroceria.vertices[k])));
   const pe = parede.reduce((m, q) => (q[1] < m[1] ? q : m));
   const topo = parede.reduce((m, q) => (q[1] > m[1] ? q : m));
