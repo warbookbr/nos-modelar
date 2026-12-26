@@ -1,5 +1,7 @@
 /* perfis.js — os corpos, como dados dos tubos de `tubos.js`, em milímetro, sobre o esqueleto `palito-humanoide` de 1,80 m. A roupa é cor e volume do próprio corpo:
    cada junta que dobra muito tem um anel de cada lado, a cerca de um terço do raio; a barra da manga e a da calça são dois anéis no mesmo lugar, o de fora mais largo. */
+import { ESQUELETO_DO_CORPO } from './esqueleto.js';
+
 const s = (osso, em, largura, frente, tras, resto = {}) => ({ osso, em, largura, frente, tras, ...resto });
 
 function tronco() {
@@ -34,11 +36,11 @@ function tronco() {
 }
 function braco() {
   return {
-    id: 'braco', lados: 12, espelha: true, raiz: 'torax', ossos: ['ombro.E', 'braco.E', 'antebraco.E', 'mao.E'], ponta: [690, 950, 0], frente: [0, 0, 1], lado: [1, 0, 0], incha: 3,
+    id: 'braco', suaviza: 0, transicoes: { 'antebraco.E': 0.6 }, lados: 12, espelha: true, raiz: 'torax', ossos: ['ombro.E', 'braco.E', 'antebraco.E', 'mao.E'], ponta: [690, 950, 0], frente: [0, 0, 1], lado: [1, 0, 0], incha: 3,
     inicio: { janela: { tubo: 'tronco', aneis: ['axila', 'alto-do-ombro'], lados: [2, 6] } },
     secoes: [
-      s('braco.E', 0.02, 50, 57, 59, { desloca: [-3, 0], pesos: { 'ombro.E': 0.6, 'braco.E': 0.4 }, zona: 'camisa' }),
-      s('braco.E', 0.27, 54, 56, 58, { zona: 'camisa' }),
+      s('braco.E', 0.02, 50, 57, 59, { desloca: [-3, 0], pesos: { 'meio-braco.E': 1 }, zona: 'camisa' }),
+      s('braco.E', 0.27, 54, 56, 58, { pesos: { 'braco.E': 1 }, zona: 'camisa' }),
       s('braco.E', 0.5, 53, 53, 54, { zona: 'camisa' }),
       s('braco.E', 0.505, 44, 45, 46, { zona: 'pele' }),
       s('braco.E', 0.8, 39, 41, 41, { zona: 'pele' }),
@@ -62,7 +64,7 @@ const polegar = () => ({
 function perna() {
   const Z = [0, 0, 1];
   return {
-    id: 'perna', lados: 12, espelha: true, raiz: 'quadril', ossos: ['coxa.E', 'canela.E', 'pe.E'], ponta: [95, 30, 195], frente: [0, 0, 1], lado: [1, 0, 0], incha: 4, rigidoInteiro: ['pe.E'],
+    id: 'perna', transicoes: { 'canela.E': 0.6 }, lados: 12, espelha: true, raiz: 'quadril', ossos: ['coxa.E', 'canela.E', 'pe.E'], ponta: [95, 30, 195], frente: [0, 0, 1], lado: [1, 0, 0], incha: 4, rigidoInteiro: ['pe.E'],
     inicio: { metade: { tubo: 'tronco' } },
     secoes: [
       s('coxa.E', 0.16, 75, 86, 100, { tomba: -34, zona: 'calca' }),
@@ -92,7 +94,7 @@ const comAjustes = (tubo, { muda = {}, escala = [], ...resto }) => ({
 });
 
 const NEUTRO = {
-  suaviza: 1,
+  esqueleto: ESQUELETO_DO_CORPO, suaviza: 1,
   tubos: [tronco(), braco(), polegar(), perna()],
   relevos: [
     { em: [30, 1716, 97], raio: 22, move: [0, 0, -11], espelha: true },
@@ -106,7 +108,7 @@ const NEUTRO = {
 /* Magro e torto: costela aberta sobre a barriga funda, pescoço fino com a cabeça à frente, membros finos com junta grossa e mão comprida. O esqueleto é o mesmo e
    simétrico; o torto está nos relevos sem par (um ombro caído, a escápula do outro lado saltada, o queixo para o lado) e nas manchas. */
 const ZUMBI = {
-  suaviza: 1,
+  esqueleto: ESQUELETO_DO_CORPO, suaviza: 1,
   tubos: [
     comAjustes(tronco(), {
       escala: [{ de: 0, ate: 3, vezes: 0.93 }, { de: 10, ate: 13, vezes: 0.82 }],

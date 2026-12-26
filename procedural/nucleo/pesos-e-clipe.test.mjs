@@ -10,7 +10,7 @@ prova: cada operação com a forma certa e a errada, e uma tabela de clipes ruin
 --- */
 import { describe, expect, it } from 'vitest';
 import { nucleo, neutroCanonico } from './nucleo.js';
-import { deformarNoInstante, montarAnimar, poseDoClipe, validarClipe } from './animacao.js';
+import { comAuxiliares, deformarNoInstante, giroDoAuxiliar, montarAnimar, poseDoClipe, validarClipe } from './animacao.js';
 
 const ESQ = {
   id: 'dois',
@@ -37,6 +37,25 @@ describe('vértice sem peso em malha com ossos', () => {
 
   it('o passo que cria vértice e não leva peso é pego no fim', () => {
     expect(() => roda([cubo, pesar('a', todos), ['cubo', { id: 1000, origemId: 31, lado: 1 }]])).toThrow(/8 de 16 vértices/);
+  });
+});
+
+describe('osso auxiliar', () => {
+  const aux = (muda = {}, osso = {}) => ({ ...ESQ, ossos: [...ESQ.ossos, { nome: 'meio', pai: 'a', pivo: [0, 1, 0], auxiliar: { de: 'b.E', eixo: [0, 1, 0], giro: 0.5, torcao: 0.25, ...muda }, ...osso }] });
+  const giro = (eixo, graus) => { const m = graus * Math.PI / 360; return [...eixo.map((c) => c * Math.sin(m)), Math.cos(m)]; };
+  const clipe = (q, extra = []) => ({ formato: 'modelar.clipe@1', id: 'c', esqueleto: 'dois', duracao: 1, repete: false, velocidade: [0, 0, 0], fase: {}, contatos: [], eventos: [], comanda: null, saiDe: null, voltaA: null, deslocamento: [],
+    canais: [{ osso: 'b.E', caminho: 'rotacao', interpolacao: 'linear', tempos: [0, 1], valores: [[0, 0, 0, 1], q.map((x) => Math.round(x * 1e6) / 1e6)] }, ...extra] });
+
+  it('leva a fração da dobra e a da torção, separadas', () => {
+    const perto = (a, b) => a.forEach((x, k) => expect(x).toBeCloseTo(b[k], 6));
+    perto(giroDoAuxiliar(aux().ossos[3].auxiliar, giro([1, 0, 0], 80)), giro([1, 0, 0], 40)); perto(giroDoAuxiliar(aux().ossos[3].auxiliar, giro([0, 1, 0], 80)), giro([0, 1, 0], 20));
+    const c = comAuxiliares(clipe(giro([0, 1, 0], 80)), aux()); expect(c.canais).toHaveLength(2); expect(c.canais[1].osso).toBe('meio'); perto(c.canais[1].valores.at(-1), giro([0, 1, 0], 20));
+    const semAux = clipe(giro([1, 0, 0], 80)); expect(comAuxiliares(semAux, ESQ)).toBe(semAux);
+  });
+  it('recusa o auxiliar mal declarado, o canal nele e o salto', () => {
+    expect(() => roda([cubo, pesar('meio', todos)], aux())).not.toThrow();
+    for (const [e, diz] of [[aux({ de: 'x' }), /'de' precisa ser um osso comum/], [aux({ eixo: [0, 2, 0] }), /comprimento 1/], [aux({ giro: 2 }), /'giro' precisa/], [aux({ cor: 1 }), /'cor'/], [aux({}, { pivo: [0, 2, 0] }), /o pai e o pivô de 'b.E'/]]) expect(() => roda([cubo, pesar('meio', todos)], e)).toThrow(diz);
+    const canal = { osso: 'meio', caminho: 'rotacao', interpolacao: 'linear', tempos: [0, 1], valores: [[0, 0, 0, 1], [0, 0, 0, 1]] }; expect(() => poseDoClipe(aux(), clipe(giro([1, 0, 0], 80), [canal]), 0.5)).toThrow(/"meio" é auxiliar/);
   });
 });
 

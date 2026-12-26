@@ -196,6 +196,85 @@ function slerp(a, b, u) {
   return q.map((c) => c / m);
 }
 
+/* ----------------------------------------------------------------------------
+   OSSO AUXILIAR. Leva só parte do giro de outro osso, para a pele em volta de uma junta que gira muito não estrangular. É dado do corpo,
+   em ESQUELETO: `{ nome, pai, pivo, auxiliar: { de, eixo, giro, torcao } }`, com o pai e o pivô de `de`. O giro de `de` se separa na torção
+   em volta de `eixo` (unitário, no repouso) e na dobra, que é o resto, e o auxiliar leva `torcao` de uma e `giro` da outra, de 0 a 1.
+   O clipe não o cita: o canal dele se calcula do canal de `de`, na exportação e em toda leitura do clipe. */
+export function conferirAuxiliares(ossos) {
+  const nome = new Map(ossos.map((o) => [o.nome, o]));
+  for (const o of ossos) {
+    if (o.auxiliar == null) continue;
+    const nao = (m) => { throw new Error(`oficina: osso auxiliar '${o.nome}': ${m}`); };
+    const { de, eixo, giro, torcao, ...resto } = o.auxiliar;
+    if (Object.keys(resto).length) nao(`campo desconhecido '${Object.keys(resto)[0]}' em auxiliar`);
+    const d = nome.get(de);
+    if (!d || d === o || d.auxiliar) nao(`'de' precisa ser um osso comum do esqueleto, e veio '${de}'`);
+    if (d.pai !== o.pai || o.pivo.some((x, i) => Math.abs(x - d.pivo[i]) > 1e-9)) nao(`precisa ter o pai e o pivô de '${de}'`);
+    if (!Array.isArray(eixo) || eixo.length !== 3 || !(Math.abs(Math.hypot(...eixo) - 1) < 1e-6)) nao("'eixo' precisa ser um vetor de comprimento 1");
+    for (const [k, v] of [['giro', giro], ['torcao', torcao]]) if (!Number.isFinite(v) || v < 0 || v > 1) nao(`'${k}' precisa ser um número de 0 a 1, e veio ${v}`);
+  }
+  return ossos;
+}
+const quatVezes = (a, b) => [a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1], a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+  a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3], a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2]];
+/* a fração `f` do giro, pelo ângulo do próprio quaternion: com w negativo ele passa de 180 graus */
+function parteDoGiro(q, f) {
+  const n = Math.hypot(q[0], q[1], q[2]);
+  if (n < 1e-12) return [0, 0, 0, 1];
+  const a = f * Math.atan2(n, q[3]), k = Math.sin(a) / n;
+  return [q[0] * k, q[1] * k, q[2] * k, Math.cos(a)];
+}
+/** O giro do osso auxiliar, do giro `q` do osso de que ele é parte. O sinal de `q` conta: a trilha contínua dá um auxiliar contínuo. */
+export function giroDoAuxiliar({ eixo, giro, torcao }, q) {
+  const p = q[0] * eixo[0] + q[1] * eixo[1] + q[2] * eixo[2], n = Math.hypot(p, q[3]);
+  /* a dobra de 180 graus não tem torção definida: fica toda na dobra */
+  const t = n < 1e-9 ? [0, 0, 0, 1] : [eixo[0] * p / n, eixo[1] * p / n, eixo[2] * p / n, q[3] / n];
+  const dobra = quatVezes(q, [-t[0], -t[1], -t[2], t[3]]);
+  return quatVezes(parteDoGiro(dobra, giro), parteDoGiro(t, torcao));
+}
+const PASSO_DO_AUXILIAR = 5, SALTO_DO_AUXILIAR = 45;
+/** O clipe com os canais dos ossos auxiliares do esqueleto. Sem auxiliar, ou sem canal no osso de que ele é parte, é o mesmo clipe. */
+export function comAuxiliares(clipe, esqueleto) {
+  const seis = (v) => Math.round(v * 1e6) / 1e6 + 0;
+  const novos = [];
+  for (const o of esqueleto.ossos) {
+    if (o.auxiliar == null) continue;
+    if (clipe.canais.some((c) => c.osso === o.nome)) throw new Error(`clipe "${clipe.id}": o osso "${o.nome}" é auxiliar de "${o.auxiliar.de}" e não aceita canal`);
+    const c = clipe.canais.find((x) => x.osso === o.auxiliar.de && x.caminho === 'rotacao');
+    const anda = clipe.canais.find((x) => x.osso === o.auxiliar.de && x.caminho === 'translacao');
+    if (anda) novos.push({ ...anda, osso: o.nome });
+    if (!c) continue;
+    const sinal = c.valores[0][3] < 0 ? -1 : 1, tempos = [], valores = [];
+    const por = (t, q) => {
+      let v = giroDoAuxiliar(o.auxiliar, q.map((x) => x * sinal)).map(seis);
+      const antes = valores[valores.length - 1];
+      const cos = antes ? antes.reduce((s, x, k) => s + x * v[k], 0) : 1;
+      if (cos < 0) v = v.map((x) => 0 - x);
+      if (c.interpolacao !== 'degrau' && Math.abs(cos) < Math.cos(SALTO_DO_AUXILIAR * Math.PI / 360)) throw new Error(`clipe "${clipe.id}": em ${t} s o osso auxiliar "${o.nome}" salta mais de ${SALTO_DO_AUXILIAR} graus, porque "${c.osso}" passa perto de dobrar 180 graus`);
+      tempos.push(t); valores.push(v);
+    };
+    c.tempos.forEach((t, k) => {
+      if (k && c.interpolacao !== 'degrau') {
+        const a = c.valores[k - 1], b = c.valores[k], de = c.tempos[k - 1];
+        const graus = 360 / Math.PI * Math.acos(Math.min(1, Math.abs(a.reduce((s, x, j) => s + x * b[j], 0))));
+        const partes = Math.max(1, Math.ceil(graus / PASSO_DO_AUXILIAR));
+        for (let j = 1; j < partes; j++) {
+          const meio = seis(de + (t - de) * j / partes);
+          if (Math.fround(meio) > Math.fround(tempos[tempos.length - 1]) && Math.fround(meio) < Math.fround(t)) por(meio, slerp(a, b, (meio - de) / (t - de)));
+        }
+      }
+      por(t, c.valores[k]);
+    });
+    if (clipe.repete) {
+      if (valores[0].some((x, k) => Math.abs(x - valores[valores.length - 1][k]) > 2e-6)) throw new Error(`clipe "${clipe.id}": o osso auxiliar "${o.nome}" não fecha o ciclo`);
+      valores[valores.length - 1] = [...valores[0]];
+    }
+    novos.push({ osso: o.nome, caminho: 'rotacao', interpolacao: c.interpolacao, tempos, valores });
+  }
+  return novos.length ? { ...clipe, canais: [...clipe.canais, ...novos] } : clipe;
+}
+
 function amostrarCanal(c, t) {
   const { tempos, valores } = c;
   const n = tempos.length;
@@ -221,6 +300,7 @@ function mQuat([x, y, z, w]) {
  *  Fora de [0, duracao], o clipe que repete dá a volta e o que não repete fica na ponta. `esqueleto` = { ossos: [{nome, pai, pivo}] }. */
 export function poseDoClipe(esqueleto, clipe, t) {
   validarClipe(clipe, esqueleto);
+  clipe = comAuxiliares(clipe, esqueleto);
   const d = clipe.duracao;
   const tempo = clipe.repete ? (t < 0 || t > d ? ((t % d) + d) % d : t) : Math.min(Math.max(t, 0), d);
   const ossos = esqueleto.ossos;

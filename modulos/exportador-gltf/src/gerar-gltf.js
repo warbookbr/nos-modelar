@@ -242,13 +242,13 @@ function separarRelevoComposto(lotes) {
 }
 
 /**
- * @param {{nome?: string, neutro: object, materiais?: object, ambiente?: 'estudio'|'ceu', esqueleto?: object, clipes?: object[]}} opcoes
+ * @param {{nome?: string, neutro: object, materiais?: object, ambiente?: 'estudio'|'ceu', esqueleto?: object, clipes?: object[], ossosPorVertice?: number}} opcoes
  * @returns {{json: object, bin: Uint8Array, bytes: Uint8Array, diagnostico: object, movimentos?: object}}
  */
 /* `semNormais`: o destino calcula a normal na hora (flatShading), então o arquivo sai sem o atributo NORMAL, os cantos de mesma posição
    (e uv) viram um vértice só e o índice sai em 16 bits quando cabe; com `semNormais: 'quebras'` o canto só se junta ao de mesma normal, para o
    destino recalcular a normal suave com computeVertexNormals e manter a quebra das faces sólidas; sem a opção a saída é a de sempre, byte a byte. */
-export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'estudio', poses = null, arvore = null, semNormais = false, esqueleto = null, clipes = null }) {
+export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'estudio', poses = null, arvore = null, semNormais = false, esqueleto = null, clipes = null, ossosPorVertice = null }) {
   if (!AMBIENTES.includes(ambiente)) {
     throw new ErroExportacaoGltf('ambiente-invalido', `Ambiente '${ambiente}' desconhecido. Aceitos: ${AMBIENTES.join(', ')}.`, { ambiente });
   }
@@ -257,7 +257,8 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
   const catalogo = normalizarMateriais(materiais);
   if (clipes && !esqueleto) throw new ErroExportacaoGltf('clipe-invalido', "'clipes' precisa de 'esqueleto'.");
   if (esqueleto && (poses || arvore)) throw new ErroExportacaoGltf('pele-com-montagem', 'A malha com pele fica fora de transformação: `esqueleto` não vale com poses nem com hierarquia de montagem.');
-  const pele = esqueleto ? prepararPele(neutro, esqueleto, new Set(malha.faces.flatMap((f) => f.triangulos.flat())), ErroExportacaoGltf) : null;
+  if (ossosPorVertice !== null && !esqueleto) throw new ErroExportacaoGltf('teto-invalido', "'ossosPorVertice' precisa de 'esqueleto'.");
+  const pele = esqueleto ? prepararPele(neutro, esqueleto, new Set(malha.faces.flatMap((f) => f.triangulos.flat())), ErroExportacaoGltf, ossosPorVertice) : null;
   const originais = [...neutro.F.entries()].map(([mapId, f]) => ({ ...f, id: f?.id ?? mapId }));
   const porId = new Map(originais.map((f) => [f.id, f]));
   const faces = malha.faces
@@ -515,14 +516,18 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
   if (extensoes.size) json.extensionsUsed = [...extensoes].sort();
 
   const bytes = escreverGlb(json, bin);
-  const avisos = !pele && neutro.pesos?.size ? ['a peça tem pesos de ossos e saiu sem `esqueleto`: o arquivo não leva ossos, pele nem animação'] : null;
+  const avisos = [
+    ...(!pele && neutro.pesos?.size ? ['a peça tem pesos de ossos e saiu sem `esqueleto`: o arquivo não leva ossos, pele nem animação'] : []),
+    ...(neutro.avisos ?? []).filter((a) => a.ref === 'pesosSemEsqueleto').map((a) => `passo ${a.passo} (${a.op}): ${a.texto}`),
+    ...(pele?.cortados.length ? [`${pele.cortados.length} vértices têm peso em mais de 4 ossos e saíram só com os 4 maiores (ex.: vértice ${pele.cortados[0]})`] : []),
+  ];
   return {
     json,
     bin,
     bytes,
     ...(clipes ? { movimentos: movimentosDoGlb(clipes) } : {}),
     diagnostico: {
-      ...(avisos ? { avisos } : {}),
+      ...(avisos.length ? { avisos } : {}),
       nome,
       ambiente,
       unidade: 'm',

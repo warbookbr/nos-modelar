@@ -24,6 +24,7 @@ import { implementar as implementarBarras } from '../../procedural/extensoes/est
 import { MANIFESTO as MANIFESTO_CASCA } from '../../procedural/extensoes/casca/manifesto.js';
 import { implementar as implementarCasca } from '../../procedural/extensoes/casca/implementacao.js';
 import { FAMILIAS, chamar, criarRegistroDeFamilias, extensoesTrazidasPelasFamilias } from '../../procedural/familias/index.js';
+import { expandirChamadasDeComposicao } from '../../procedural/nucleo/composicoes.js';
 import { REGISTRO_DA_RECEITA, entradaDaReceita, executarReceita, validarReceita } from './executar-receita.js';
 
 function receitaContada() {
@@ -86,7 +87,9 @@ describe('executar-receita: as operações das famílias no registro da receita'
 
   it('toda família com extensão executa pelo registro da receita, sem órfão e com face, e o registro sem elas recusa', () => {
     for (const familia of comExtensao) {
-      const { neutro } = executarReceita(receitaDa(familia), { registroComposicoes });
+      const receita = receitaDa(familia), { passos } = expandirChamadasDeComposicao(registroComposicoes, receita.CHAMADAS_COMPOSICOES);
+      receita.MATERIAIS = Object.fromEntries(passos.filter(([op, a]) => op === 'material' && a?.usa).map(([, a]) => [a.usa, { cor: '#888888' }]));
+      const { neutro } = executarReceita(receita, { registroComposicoes });
       expect(neutro.orfaos ?? [], familia.contrato.id).toEqual([]);
       expect(neutro.F.size, familia.contrato.id).toBeGreaterThan(0);
     }

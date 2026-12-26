@@ -3,7 +3,7 @@
    modulos/movimento/FORMATO.md). O repouso é a identidade no pivô: o nó do osso só tem translação, a do pivô menos a do pai.
    Puro: sem disco, relógio nem acaso. */
 import { createHash } from 'node:crypto';
-import { influenciasDoVertice, validarClipe } from '../../../procedural/nucleo/animacao.js';
+import { comAuxiliares, conferirAuxiliares, influenciasDoVertice, validarClipe } from '../../../procedural/nucleo/animacao.js';
 
 export const FORMATO_DOS_MOVIMENTOS = 'modelar.movimentos-do-glb@1';
 const arredonda = (v) => Math.round(v * 1e6) / 1e6 + 0;
@@ -14,7 +14,8 @@ const emOrdem = (v) => (Array.isArray(v) ? v.map(emOrdem)
 export const hashDoClipe = (clipe) => createHash('sha256').update(JSON.stringify(emOrdem(clipe))).digest('hex');
 
 /** Confere o esqueleto e os pesos da malha; devolve as influências por vértice e o que os nós e a pele precisam. */
-export function prepararPele(neutro, esqueleto, usados, Erro) {
+export function prepararPele(neutro, esqueleto, usados, Erro, teto = null) {
+  if (teto !== null && ![1, 2, 3, 4].includes(teto)) throw new Erro('teto-invalido', `'ossosPorVertice' precisa ser 1, 2, 3 ou 4, e veio ${teto}.`);
   const nao = (codigo, m, detalhes = {}) => { throw new Erro(codigo, m, detalhes); };
   const ossos = esqueleto?.ossos;
   if (!Array.isArray(ossos) || !ossos.length) nao('esqueleto-invalido', "O esqueleto precisa de 'ossos', uma lista.");
@@ -36,16 +37,21 @@ export function prepararPele(neutro, esqueleto, usados, Erro) {
       visto.add(c.nome);
     }
   }
+  try { conferirAuxiliares(ossos.map((o, i) => ({ ...o, pai: o.pai ?? null, pivo: pivos[i] }))); } catch (e) { nao('esqueleto-invalido', e.message); }
   const influencias = new Map();
   const sem = [];
+  const cortados = [];
   for (const id of [...usados].sort((a, b) => a - b)) {
     const pesos = neutro.pesos?.get(id);
     for (const nome of pesos?.keys() ?? []) if (!idx.has(nome)) nao('osso-ausente', `O vértice ${id} tem peso no osso '${nome}', que o esqueleto dado não tem.`, { vertice: id, osso: nome });
+    const quantos = [...(pesos?.values() ?? [])].filter((w) => w > 0).length;
+    if (teto !== null && quantos > teto) nao('ossos-demais', `O vértice ${id} tem peso em ${quantos} ossos, e o teto pedido é ${teto}; pese-o em menos ossos ou suba 'ossosPorVertice'.`, { vertice: id, ossos: quantos, teto });
+    if (quantos > 4) cortados.push(id);
     const inf = influenciasDoVertice(pesos, idx);
     if (!(inf.w[0] > 0)) sem.push(id); else influencias.set(id, inf);
   }
   if (sem.length) nao('vertice-sem-peso', `${sem.length} de ${usados.size} vértices não têm peso (ex.: vértice ${sem[0]}).`, { quantos: sem.length, exemplo: sem[0] });
-  return { ossos, idx, pivos, influencias };
+  return { ossos, idx, pivos, influencias, cortados };
 }
 
 /** O repouso de cada osso em relação ao pai. */
@@ -121,7 +127,9 @@ export function animacoesDe(clipes, esqueleto, pele, juntas, acessor, Erro) {
     const samplers = [];
     const channels = [];
     const entradas = new Map();
-    for (const canal of clipe.canais) {
+    let completo;
+    try { completo = comAuxiliares(clipe, esqueleto); } catch (e) { throw new Erro('clipe-invalido', e.message, { clipe: clipe.id }); }
+    for (const canal of completo.canais) {
       const c = canal.caminho === 'rotacao' && canal.interpolacao !== 'degrau' ? { ...canal, ...adensarRotacao(canal.tempos, canal.valores) } : canal;
       const chave = c.tempos.join(' ');
       if (!temposSobem(c.tempos)) throw new Erro('clipe-invalido', `No clipe '${clipe.id}', os tempos de '${c.osso}' empatam em precisão simples.`, { clipe: clipe.id });

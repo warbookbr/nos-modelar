@@ -13,4 +13,8 @@ export const POSES_EXTREMAS = [
   { id: 'quadril-90', titulo: 'Coxa levantada', vista: 'tres', giros: { 'coxa.E': { flexao: -90 }, 'canela.E': { flexao: 80 } } },
   { id: 'tronco-torcido', titulo: 'Tronco torcido', vista: 'tres', giros: { lombar: { torcao: 20 }, torax: { torcao: 35 }, pescoco: { torcao: 25 } } },
   { id: 'tronco-dobrado', titulo: 'Tronco dobrado', vista: 'lado', giros: { quadril: { flexao: 0 }, lombar: { flexao: 45 }, torax: { flexao: 35 }, pescoco: { flexao: 20 } } },
+  { id: 'punho-dobrado', titulo: 'Punho dobrado', vista: 'frente', giros: { 'mao.E': { flexao: 80 }, 'mao.D': { flexao: -75 } } },
+  { id: 'pe-esticado', titulo: 'Pé esticado', vista: 'lado', giros: dosDois({ pe: { flexao: 60 } }) },
+  { id: 'braco-torcido', titulo: 'Braço torcido', vista: 'frente', giros: dosDois({ braco: { torcao: 90 } }) },
+  { id: 'braco-190', titulo: 'Braços para trás da cabeça', vista: 'lado', giros: dosDois({ braco: { flexao: 190 } }) },
 ];

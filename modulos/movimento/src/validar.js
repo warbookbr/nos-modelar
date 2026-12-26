@@ -1,5 +1,5 @@
 /* validar.js — a recusa do esqueleto, do movimento e do clipe (../FORMATO.md), com o caminho do campo e o nome que não existe. */
-import { validarClipe } from '../../../procedural/nucleo/animacao.js';
+import { conferirAuxiliares, validarClipe } from '../../../procedural/nucleo/animacao.js';
 import { cruz, escalar, tamanho } from './vetor.js';
 
 export const FORMATO_ESQUELETO = 'modelar.esqueleto@1';
@@ -49,7 +49,7 @@ export function validarEsqueleto(e) {
   let raizes = 0;
   for (const o of e.ossos) {
     const onde = `osso "${o?.nome}"`;
-    campos(o, onde, ['nome', 'pai', 'pivo', 'par', 'eixos', 'limites'], ['nome', 'pai', 'pivo']);
+    campos(o, onde, ['nome', 'pai', 'pivo', 'par', 'eixos', 'limites', 'auxiliar'], ['nome', 'pai', 'pivo']);
     texto(o.nome, `${onde}.nome`);
     if (vistos.has(o.nome)) recusar(`${onde} aparece duas vezes`);
     if (o.pai === null) raizes++;
@@ -78,6 +78,7 @@ export function validarEsqueleto(e) {
     vistos.set(o.nome, o);
   }
   if (raizes !== 1) recusar(`o esqueleto deve ter uma raiz; tem ${raizes}`);
+  try { conferirAuxiliares(e.ossos); } catch (erro) { recusar(erro.message); }
   const ossos = new Set(vistos.keys());
   for (const o of e.ossos) {
     if (o.par === undefined) continue;

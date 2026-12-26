@@ -10,7 +10,7 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 const $ = (id) => document.getElementById(id);
 const DADOS = JSON.parse($('dados').textContent);
 const QUADRO = 1 / 30, PAUSA_NO_FIM = 0.9, META_DO_CHAO = 6;
-const PARTES = { quadril: 'bacia', lombar: 'cintura', torax: 'peito', pescoco: 'pescoço', cabeca: 'cabeça', ombro: 'ombro', braco: 'braço', antebraco: 'antebraço', mao: 'mão', coxa: 'coxa', canela: 'canela', pe: 'pé' };
+const PARTES = { quadril: 'bacia', lombar: 'cintura', torax: 'peito', pescoco: 'pescoço', cabeca: 'cabeça', ombro: 'ombro', 'meio-braco': 'ombro', braco: 'braço', antebraco: 'antebraço', mao: 'mão', coxa: 'coxa', canela: 'canela', pe: 'pé' };
 const VISTAS = { frente: ['frente', 0, 0.08], lado: ['lado', -Math.PI / 2, 0.08], tres: ['três quartos', -Math.PI / 4, 0.22], costas: ['costas', Math.PI * 0.85, 0.15] };
 const lado = (osso) => (osso.endsWith('.E') ? ', lado esquerdo dele' : osso.endsWith('.D') ? ', lado direito dele' : '');
 const parte = (osso) => (PARTES[osso.replace(/\.[ED]$/, '')] ?? osso) + lado(osso);
@@ -170,6 +170,7 @@ let pedido = 0;
 async function escolher(item, corpo = estado.corpo) {
   const vez = ++pedido, gltf = await abrirCorpo(corpo);
   if (vez !== pedido) return;
+  estado.foco = null; $('piores').value = '';
   if (item !== estado.item) Object.assign(estado, { qual: 'todas', posicao: 0, voltas: 0, fim: 0 });
   if (item !== estado.item && item.vista) Object.assign(estado, { rumo: VISTAS[item.vista][1], altura: VISTAS[item.vista][2], zoom: 1 });
   Object.assign(estado, { item, corpo, vendo: null });
@@ -207,6 +208,14 @@ const opcao = (texto, valor) => botao(texto, estado.escolhas[chaveDoItem()] === 
   if (estado.escolhas[k] === valor) delete estado.escolhas[k]; else estado.escolhas[k] = valor;
   guardar(); mostrar();
 });
+for (const p of DADOS.piores) $('piores').append(new Option(`${p.titulo}, em ${segundos(p.instante)}`, p.id));
+$('piores').onchange = async (e) => {
+  const p = DADOS.piores.find((x) => x.id === e.target.value); if (!p) return;
+  await escolher(ITENS.find((x) => x.id === p.item), 'zumbi');
+  Object.assign(estado, { qual: p.letra, posicao: p.posicao, voltas: 0, zoom: 2.2, rumo: p.ossos[0].endsWith('.D') ? VISTAS.tres[1] : -VISTAS.tres[1], altura: VISTAS.tres[2] });
+  parar(); const c = visiveis()[0]; atualizar(c); estado.foco = meioDosOssos(c, p.ossos); mostrar(); $('piores').value = p.id;
+};
+function meioDosOssos(c, nomes) { const l = nomes.map((n) => c.ossos.get(n).getWorldPosition(new Vector3()).toArray()); return [0, 1, 2].map((e) => l.reduce((s, p) => s + p[e], 0) / l.length); }
 async function verMarca(m) {
   const [corpo, id] = m.chave.split('/');
   await escolher(ITENS.find((x) => x.id === id), corpo);
@@ -313,7 +322,7 @@ window.fotografar = async (fotos, { colunas, largura, altura }) => {
     const item = ITENS.find((x) => x.id === f.item) ?? { variantes: [{ letra: 'A', postura: {}, duracao: 1, velocidade: 0 }] };
     const cena = montarCena(await abrirCorpo(f.corpo), item.variantes.find((v) => v.letra === (f.letra ?? 'A')));
     Object.assign(estado, { rumo: f.rumo, altura: f.altura ?? 0.08, zoom: f.zoom ?? 1, foco: f.foco ?? null });
-    porNoTempo(cena, (f.t ?? 0) * cena.variante.duracao); cena.riscos.position.z = -((cena.t * cena.variante.velocidade) % 1);
+    porNoTempo(cena, (f.t ?? 0) * cena.variante.duracao); if (f.osso) estado.foco = meioDosOssos(cena, [f.osso]); cena.riscos.position.z = -((cena.t * cena.variante.velocidade) % 1);
     porCamera(largura / altura, [cena.caixa]); desenhista.render(cena.cena, camera);
     const x = (i % colunas) * largura, y = Math.floor(i / colunas) * altura;
     c2.drawImage(tela, x, y, largura, altura); c2.strokeStyle = '#fff'; c2.strokeRect(x, y, largura, altura);

@@ -148,6 +148,21 @@ describe('exportador glTF: pele e clipes', () => {
     expect(hashDoClipe({ ...andando, duracao: 1.3 })).not.toBe(r.movimentos.clipes[0].sha256);
   });
 
+  it('o osso auxiliar sai com a trilha calculada, igual à do núcleo, e o clipe dado não muda', () => {
+    const neutro = corpoSintetico(1500); const de = neutro.esqueleto.ossos.find((o) => o.nome === 'braco.D');
+    const ossos = [...neutro.esqueleto.ossos, { nome: 'meio-braco.D', pai: de.pai, pivo: de.pivo, auxiliar: { de: 'braco.D', eixo: [0, -1, 0], giro: 0.5, torcao: 0.5 } }];
+    neutro.esqueleto = { ...neutro.esqueleto, ossos, idx: new Map(ossos.map((o, i) => [o.nome, i])) }; for (const [id, m] of neutro.pesos) if (m.get('braco.D') === 0.5) neutro.pesos.set(id, new Map([['meio-braco.D', 1]]));
+    const clipes = clipesSinteticos(); const r = exportarGltf({ neutro, esqueleto: neutro.esqueleto, clipes }); expect(clipes).toEqual(clipesSinteticos()); expect(r.movimentos.clipes[1].sha256).toBe(hashDoClipe(clipesSinteticos()[1]));
+    for (const f of [0.13, 0.42, 0.77]) { const d = desvio(r, neutro, clipes[1], f * clipes[1].duracao); expect(d.ossos).toBeLessThan(1e-5); expect(d.vertices).toBeLessThan(2e-5); }
+  });
+
+  it('o teto de ossos por vértice recusa o que passa dele, e o corte para 4 avisa', () => {
+    const com = (n, extra = {}) => { const neutro = corpoSintetico(1500); neutro.pesos.set(7, new Map(neutro.esqueleto.ossos.slice(0, n).map((o) => [o.nome, 1 / n]))); return exportarGltf({ neutro, esqueleto: neutro.esqueleto, ...extra }); };
+    expect(com(2, { ossosPorVertice: 2 }).diagnostico.avisos).toBeUndefined(); expect(() => com(3, { ossosPorVertice: 2 })).toThrow(/vértice 7 tem peso em 3 ossos, e o teto pedido é 2/);
+    expect(com(4).diagnostico.avisos).toBeUndefined(); expect(com(5).diagnostico.avisos).toEqual([expect.stringMatching(/^1 vértices têm peso em mais de 4 ossos.*vértice 7/)]);
+    expect(() => com(2, { ossosPorVertice: 9 })).toThrow(/1, 2, 3 ou 4/); expect(() => exportarGltf({ neutro: corpoSintetico(1500), ossosPorVertice: 2 })).toThrow(/precisa de 'esqueleto'/);
+  });
+
   it('duas gerações dão os mesmos bytes', () => {
     expect(Buffer.from(exportar().r.bytes).equals(Buffer.from(exportar().r.bytes))).toBe(true);
   });

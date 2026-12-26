@@ -143,8 +143,10 @@ const copiar = (valor) => JSON.parse(JSON.stringify(valor));
  * `procedural/nucleo/extensoes.js`): a operação que gera a forma que nenhuma composição de valores fixos descreve, como o sólido
  * cuja malha muda de topologia com os parâmetros. O registro de famílias e a aprovação as registram ao lado das nativas, e as
  * composições da família as citam pelo nome da operação. A família sem extensões sai sem o campo.
+ *
+ * `esqueleto`, opcional, é o ESQUELETO que a receita declara ao chamar uma família de malha com ossos; a aprovação executa com ele.
  */
-export function definirFamilia({ contrato, composicoes, derivar, extensoes }, opcoes = {}) {
+export function definirFamilia({ contrato, composicoes, derivar, extensoes, esqueleto }, opcoes = {}) {
   const lido = lerFamilia(contrato, opcoes);
   const recusar = (campo, valor, aceito) => { throw new ErroFamilia({ familia: lido.id, campo, valor, aceito }); };
   if (!Array.isArray(composicoes) || !composicoes.length) recusar('composicoes', composicoes, 'lista com ao menos uma composição procedural da família');
@@ -165,8 +167,10 @@ export function definirFamilia({ contrato, composicoes, derivar, extensoes }, op
       nomes.add(nome);
     }
   }
+  /* o ESQUELETO da receita que chama a família: com ele, a aprovação executa a malha com os pesos, e o hash os vê */
+  if (esqueleto !== undefined && !(plano(esqueleto) && Array.isArray(esqueleto.ossos) && esqueleto.ossos.length)) recusar('esqueleto', esqueleto, 'ESQUELETO { ossos: [...] } da receita que chama a família; omita o campo se a malha não tem ossos');
   return Object.freeze({
-    contrato: lido, composicoes: Object.freeze([...composicoes]), derivar, ...(extensoes ? { extensoes: Object.freeze([...extensoes]) } : {}),
+    contrato: lido, composicoes: Object.freeze([...composicoes]), derivar, ...(extensoes ? { extensoes: Object.freeze([...extensoes]) } : {}), ...(esqueleto ? { esqueleto } : {}),
   });
 }
 

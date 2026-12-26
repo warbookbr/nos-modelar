@@ -12,7 +12,10 @@
  *   ambiente: 'estudio' (padrão) ou 'ceu'; sai em scenes[0].extras.ambiente, porque o glTF não leva luz de ambiente.
  *   esqueleto: opcional; o ESQUELETO resolvido (neutro.esqueleto) ou um modelar.esqueleto@1 com pivôs numéricos. Todo vértice precisa
  *     de peso. Saem os ossos em árvore de nós, a pele, JOINTS_0 e WEIGHTS_0 (até 4, somando 1); não vale com montagem.
+ *     O osso com `auxiliar` ganha a trilha dele, calculada do osso de que é parte.
  *   clipes: opcional, só com esqueleto; lista de modelar.clipe@1 (modulos/movimento/FORMATO.md), uma animação por clipe, LINEAR ou STEP.
+ *   ossosPorVertice: opcional, só com esqueleto; o teto de 1 a 4 ossos com peso num vértice, e o que passa dele é recusado. Sem a opção,
+ *     o vértice com mais de 4 sai com os 4 maiores, e diagnostico.avisos diz quantos foram.
  * devolve: { bytes, json, bin, extensao: '.glb', mime: 'model/gltf-binary', diagnostico }; a mesma entrada dá os mesmos bytes. Com
  *   clipes vem também `movimentos`, o conteúdo do <nome>.movimentos.json que acompanha o .glb. Peça com pesos sem `esqueleto`
  *   sai parada, e diagnostico.avisos diz isso.

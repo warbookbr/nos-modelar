@@ -40,6 +40,7 @@
   #pequeno { display: none; }
   @media (max-width: 600px) { #pequeno { display: block; } #palco { height: 42vh; min-height: 260px; } }
   [hidden] { display: none !important; }
+  #piores { font: inherit; padding: 8px; min-height: 44px; width: 100%; max-width: 480px; min-width: 0; border: 1px solid var(--linha); border-radius: 8px; background: #fff; }
   #poses { flex-wrap: wrap; overflow: visible; }
 </style>
 </head>
@@ -50,6 +51,7 @@
   <div class="fila"><div class="grupo" id="corpos"><span>Corpo</span></div></div>
   <div class="fila" id="movimentos" role="group" aria-label="Movimentos"></div>
   <div class="fila" id="poses" role="group" aria-label="Poses extremas"></div>
+  <div class="fila"><label class="grupo"><span>Piores instantes</span> <select id="piores"><option value="">escolha um</option></select></label></div>
   <div id="palco"><canvas aria-label="Corpo em movimento"></canvas></div>
   <p class="fraco" id="pequeno">Para ver um corpo só, maior, use os botões "só a A", "só a B" ou "só a C".</p>
   <div class="fila" id="controles">

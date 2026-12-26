@@ -1,4 +1,5 @@
 /* biblioteca.mjs — o corpo exportado com os movimentos do zumbi, para a página, as imagens e a linha de comando. */
+import contrato from '../../procedural/familias/corpo/familia.json' with { type: 'json' };
 import { exportarGltf } from '../../modulos/exportador-gltf/src/index.js';
 import { receitaDoCorpo } from '../../procedural/familias/corpo/receita.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
@@ -15,5 +16,5 @@ export const clipesDoZumbi = () => resolver(escolher(DO_ZUMBI));
 export function exportarCorpo(perfil, resolvidas) {
   const receita = receitaDoCorpo({ perfil }); const { neutro } = executarReceita(receita);
   if (neutro.orfaos?.length) throw new Error(`corpo: a receita de ${perfil} recusou um passo: ${JSON.stringify(neutro.orfaos[0])}`);
-  return { neutro, ...exportarGltf({ nome: `corpo-${perfil}`, neutro, materiais: receita.MATERIAIS, esqueleto: receita.ESQUELETO, clipes: resolvidas.map((r) => r.clipe) }) };
+  return { neutro, ...exportarGltf({ nome: `corpo-${perfil}`, neutro, materiais: receita.MATERIAIS, esqueleto: receita.ESQUELETO, ossosPorVertice: contrato.parametros.ossosPorVertice.padrao, clipes: resolvidas.map((r) => r.clipe) }) };
 }

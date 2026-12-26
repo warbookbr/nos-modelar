@@ -11,13 +11,17 @@
 
    O começo do ramo: `{ janela: { tubo, aneis: [marca, marca], lados: [de, ate] } }` abre um vão retangular na parede do outro tubo, e o contorno do vão é o primeiro
    anel do ramo; `{ metade: { tubo } }` usa metade do anel de baixo de um tubo cujo `inicio` é `{ divide: { meio, desce } }`. Sem um nem outro, a ponta é tampada.
+   `suaviza` no tubo troca, na costura dele, o do perfil. O perfil declara em `esqueleto` o esqueleto para que foi medido, e outro é recusado.
    A quantidade de lados do ramo tem de ser a de pontos do contorno: assim a costura é ponto a ponto, só de quadriláteros, sem face sobrando nem faltando. */
+import { conferirPele } from './medidas.js';
 import { cruz, deMatriz, escalar, girar, menos, perpendicular, soma, tamanho, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
 
 export class ErroDosTubos extends Error { constructor(m) { super(`corpo: ${m}`); this.name = 'ErroDosTubos'; } }
 const nao = (m) => { throw new ErroDosTubos(m); };
 const degrau = (u) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };
 const espelhado = (p) => [p[0] === 0 ? 0 : -p[0], p[1], p[2]];
+/* quatro casas, passando por sete: o valor que cai em cima do meio não muda com o último bit do seno */
+const quatroCasas = (c) => Math.round(Math.round(c * 1e7) / 1e3) / 1e4 + 0;
 const misturar = (a, b, u) => a + (b - a) * u;
 
 /* o menor giro que leva uma direção a outra */
@@ -28,6 +32,34 @@ function giroEntre(a, b) {
   return deMatriz([[t * x * x + c, t * x * y - s * z, t * x * z + s * y], [t * x * y + s * z, t * y * y + c, t * y * z - s * x], [t * x * z - s * y, t * y * z + s * x, t * z * z + c]]);
 }
 
+/* o que se recusa antes de fazer qualquer vértice, com o que consertar */
+function conferirPerfil(perfil, esqueleto) {
+  const dado = new Map((esqueleto?.ossos ?? []).map((o) => [o.nome, o])); const quer = perfil?.esqueleto;
+  if (!quer?.ossos) nao('o perfil não diz em `esqueleto` para que esqueleto foi medido');
+  if (quer.id !== esqueleto.id) nao(`o perfil é do esqueleto '${quer.id}', e veio '${esqueleto.id}'; faça um perfil para ele`);
+  const difere = quer.ossos.find((o) => !dado.has(o.nome) || dado.get(o.nome).pivo.some((x, e) => Math.abs(x - o.pivo[e]) > 1e-6));
+  if (difere) nao(`o osso '${difere.nome}' não está no lugar em que o perfil foi medido (${difere.pivo.join(' ')}); use o esqueleto do perfil, ou meça outro perfil`);
+  if (!Array.isArray(perfil.tubos) || !perfil.tubos.length) nao('o perfil não tem tubos');
+  const vistos = new Map();
+  for (const t of perfil.tubos) {
+    const onde = `o tubo '${t.id}'`; if (vistos.has(t.id)) nao(`${onde} aparece duas vezes`);
+    if (!Number.isInteger(t.lados) || t.lados < 3) nao(`${onde} tem ${t.lados} lados; use um inteiro de 3 para cima`);
+    for (const n of [...t.ossos, ...(t.raiz ? [t.raiz] : [])]) if (!dado.has(n)) nao(`${onde} cita o osso '${n}', que o esqueleto não tem`);
+    const liga = t.inicio?.janela ?? t.inicio?.metade;
+    if (liga && !vistos.has(liga.tubo)) nao(`${onde} sai do tubo '${liga.tubo}', que ${perfil.tubos.some((q) => q.id === liga.tubo) ? 'vem depois dele; troque a ordem' : 'não existe'}`);
+    if (t.inicio?.janela) { const [a, b] = t.inicio.janela.lados; if (!(Number.isInteger(a) && Number.isInteger(b) && a < b && b - a < vistos.get(liga.tubo).lados)) nao(`${onde}: a janela vai do lado ${a} ao ${b}; use dois inteiros, o menor antes`); }
+    if (!t.secoes?.length) nao(`${onde} não tem seções`);
+    t.secoes.forEach((s, k) => {
+      const q = `a seção ${k} do tubo '${t.id}'`;
+      for (const c of ['largura', 'frente', 'tras']) if (!(c === 'tras' && s.tras === undefined) && !(Number.isFinite(s[c]) && s[c] > 0)) nao(`${q} tem ${c} ${s[c]}; use um número maior que zero, em milímetro`);
+      if (!Number.isFinite(s.em)) nao(`${q} não diz em que fração do osso está (em: ${s.em})`);
+      if (typeof s.zona !== 'string' || !s.zona) nao(`${q} não tem zona; dê o nome da faixa de aparência`);
+      for (const [n, w] of Object.entries(s.pesos ?? {})) if (!dado.has(n) || !(Number.isFinite(w) && w > 0)) nao(`${q} dá peso ${w} ao osso '${n}'; use ossos do esqueleto e pesos maiores que zero`);
+    });
+    vistos.set(t.id, t);
+  }
+}
+
 /* o tubo com o eixo medido: onde cada osso começa, ao longo do eixo, e cada seção no lugar */
 function prepararTubo(tubo, ossos) {
   const pivo = (n) => { const o = ossos.get(n); if (!o) nao(`o tubo '${tubo.id}' cita o osso '${n}', que o esqueleto não tem`); return vezes(o.pivo, 1000); };
@@ -35,6 +67,7 @@ function prepararTubo(tubo, ossos) {
   for (let i = 1; i < P.length; i += 1) L.push(L[i - 1] + tamanho(menos(P[i], P[i - 1])));
   const dir = P.slice(1).map((p, i) => unitario(menos(p, P[i])));
   const primeira = tubo.ossos.indexOf(tubo.secoes[0].osso); const e0 = dir[Math.max(0, primeira)];
+  if (tamanho(cruz(tubo.frente, e0)) < 1e-3 * tamanho(tubo.frente)) nao(`a frente do tubo '${tubo.id}' está ao longo do eixo dele; use uma direção para o lado`);
   const frente0 = perpendicular(tubo.frente, e0); const sinal = escalar(cruz(frente0, e0), tubo.lado) >= 0 ? 1 : -1;
   const secoes = tubo.secoes.map((s, k) => {
     const j = tubo.ossos.indexOf(s.osso); if (j < 0) nao(`a seção ${k} do tubo '${tubo.id}' cita o osso '${s.osso}', que não é da cadeia dele`);
@@ -80,7 +113,7 @@ function pesosEm(T, onde, transicao) {
 /** Os `maximo` maiores pesos, com quatro casas e soma 1. O empate fica com o osso que vem antes no esqueleto. */
 export function limitarPesos(p, maximo, ordem) {
   const l = [...p].filter(([, w]) => w > 1e-6).sort((a, b) => (Math.abs(b[1] - a[1]) > 1e-9 ? b[1] - a[1] : ordem.get(a[0]) - ordem.get(b[0]))).slice(0, maximo);
-  const total = l.reduce((s, [, w]) => s + w, 0); const q = l.map(([n, w]) => [n, Math.round(w / total * 1e4)]).filter(([, w]) => w > 0);
+  const total = l.reduce((s, [, w]) => s + w, 0); const q = l.map(([n, w]) => [n, Math.round(quatroCasas(w / total) * 1e4)]).filter(([, w]) => w > 0);
   q[0][1] += 1e4 - q.reduce((s, [, w]) => s + w, 0); return new Map(q.map(([n, w]) => [n, w / 1e4]));
 }
 
@@ -139,6 +172,8 @@ function empurrar(M, relevos) {
  * `ossosPorVertice` é o teto, e `suaviza` quantas passadas misturam os pesos em volta de cada costura.
  */
 export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertice = 2, suaviza = perfil.suaviza ?? 3 } = {}) {
+  conferirPerfil(perfil, esqueleto); if (!Number.isInteger(ossosPorVertice) || ossosPorVertice < 1 || ossosPorVertice > 4) nao(`ossosPorVertice é ${ossosPorVertice}; use um inteiro de 1 a 4`);
+  if (!(Number.isFinite(transicao) && transicao > 0)) nao(`transicao é ${transicao}; use um número maior que zero, em raios da junta`);
   const ossos = new Map(esqueleto.ossos.map((o) => [o.nome, o])); const ordem = new Map(esqueleto.ossos.map((o, i) => [o.nome, i]));
   const M = new Malha(); const prontos = new Map(); const costuras = []; const aneis = [];
   const tubos = comOsPares(perfil.tubos).map((t) => prepararTubo(t, ossos));
@@ -162,7 +197,7 @@ export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertic
         contorno = metade.outra ? [...Array.from({ length: m + 1 }, (_, k) => A[(m + k) % A.length]), ...pai.meio] : [...A.slice(0, m + 1), ...[...pai.meio].reverse()];
       }
       if (contorno.length !== n) nao(`o tubo '${T.id}' tem ${n} lados, e o contorno de que ele sai tem ${contorno.length} pontos; use ${contorno.length} lados ou mude a janela`);
-      primeiro = alinhar(M, contorno, anelDe(T, T.secoes[0], n).pontos.map(lugar)); costuras.push(primeiro); aneis.push({ tubo: T.id, costura: true, s: T.secoes[0].s, osso: nome(T.raiz ?? T.ossos[0]), vs: primeiro });
+      primeiro = alinhar(M, contorno, anelDe(T, T.secoes[0], n).pontos.map(lugar)); costuras.push({ vs: primeiro, passadas: T.suaviza ?? suaviza }); aneis.push({ tubo: T.id, costura: true, s: T.secoes[0].s, osso: nome(T.raiz ?? T.ossos[0]), vs: primeiro });
     }
     const meus = T.secoes.map(novo); prontos.set(T.id, { T, aneis: meus });
     const vaos = tubos.filter((q) => q.inicio?.janela?.tubo === T.id).map(({ inicio: { janela } }) => ({ i: janela.aneis.map((m) => T.secoes.findIndex((s) => s.marca === m)), l: janela.lados }));
@@ -174,6 +209,7 @@ export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertic
         const p = (k + 1) % n; M.quadro(ordemDaFace(T, [A[k], A[p], B[p], B[k]]), zonaDe(i, k), null, virado(T) !== (k < n / 2));
       }
     };
+    if (T.inicio?.janela && !(prontos.get(T.inicio.janela.tubo).T.secoes.findIndex((s) => s.marca === T.inicio.janela.aneis[0]) < prontos.get(T.inicio.janela.tubo).T.secoes.findIndex((s) => s.marca === T.inicio.janela.aneis[1]))) nao(`a janela do tubo '${T.id}' vai de '${T.inicio.janela.aneis.join("' a '")}'; ponha primeiro a marca que vem antes no eixo`);
     if (primeiro) faixa(primeiro, meus[0], -1);
     for (let i = 0; i + 1 < meus.length; i += 1) faixa(meus[i], meus[i + 1], i);
     const divide = T.inicio?.divide;
@@ -185,8 +221,8 @@ export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertic
     tampar(M, T, meus.at(-1), true, zonaDe(meus.length - 1, 0), null, T.incha ?? 0);
   }
   empurrar(M, perfil.relevos ?? []);
-  suavizarCosturas(M, costuras, suaviza);
-  return compactar(M, aneis, (w) => limitarPesos(w, ossosPorVertice, ordem));
+  for (const passadas of [...new Set(costuras.map((c) => c.passadas))].sort((a, b) => a - b)) suavizarCosturas(M, costuras.filter((c) => c.passadas === passadas).map((c) => c.vs), passadas);
+  const pronta = compactar(M, aneis, (w) => limitarPesos(w, ossosPorVertice, ordem)); conferirPele(pronta, esqueleto); return pronta;
 }
 
 /* mistura os pesos dos vértices a até duas arestas de cada costura com os dos vizinhos, um número fixo de vezes */
@@ -206,7 +242,7 @@ function suavizarCosturas(M, costuras, passadas) {
 /* só os vértices que alguma face usa, na ordem em que nasceram */
 function compactar(M, aneis, acabar) {
   const usados = new Set(M.F.flatMap((f) => f.vs)); const novo = new Map(); const vertices = []; const pesos = [];
-  M.V.forEach((p, v) => { if (usados.has(v)) { novo.set(v, vertices.length); vertices.push(p.map((c) => Math.round(c * 1e4) / 1e4 + 0)); pesos.push(acabar(M.pesos[v])); } });
+  M.V.forEach((p, v) => { if (usados.has(v)) { novo.set(v, vertices.length); vertices.push(p.map(quatroCasas)); pesos.push(acabar(M.pesos[v])); } });
   return { vertices, pesos, faces: M.F.map((f) => f.vs.map((v) => novo.get(v))), zonas: M.F.map((f) => f.zona), ossosDasFaces: M.F.map((f) => f.osso), aneis: aneis.filter((a) => a.vs.every((v) => novo.has(v))).map((a) => ({ ...a, vs: a.vs.map((v) => novo.get(v)) })) };
 }
 
@@ -215,6 +251,7 @@ function compactar(M, aneis, acabar) {
  * dobrada não abrir vão. Sem costura: as peças só se encostam. `ladosRigidos` e `aneisRigidos` são o teto de lados e de anéis de cada uma.
  */
 export function corpoRigido(perfil, esqueleto, { ladosRigidos = 8, aneisRigidos = 4 } = {}) {
+  conferirPerfil(perfil, esqueleto);
   const ossos = new Map(esqueleto.ossos.map((o) => [o.nome, o])); const M = new Malha(); const par = (n) => ossos.get(n)?.par ?? n;
   for (const T of comOsPares(perfil.tubos).map((t) => prepararTubo(t, ossos))) {
     const lados = Math.min(T.lados, ladosRigidos); const nome = T.reflexo ? par : (x) => x; const lugar = T.reflexo ? espelhado : (p) => p; const solto = T.ossos.length === 1;
@@ -232,5 +269,5 @@ export function corpoRigido(perfil, esqueleto, { ladosRigidos = 8, aneisRigidos 
       for (const [A, fim, z] of [[vs[0], false, zona(a)], [vs.at(-1), true, zona(b)]]) for (let k = 1; k + 1 < lados; k += 1) M.face(ordemDaFace(T, fim ? [A[0], A[k], A[k + 1]] : [A[0], A[k + 1], A[k]]), z, nome(osso));
     });
   }
-  return compactar(M, [], (w) => w);
+  const pronta = compactar(M, [], (w) => w); conferirPele(pronta, esqueleto, { encaixes: true }); return pronta;
 }

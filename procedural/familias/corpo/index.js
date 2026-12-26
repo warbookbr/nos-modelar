@@ -2,8 +2,9 @@
 import contrato from './familia.json' with { type: 'json' };
 import { definirFamilia } from '../../../src/autoria/chamar-familia.js';
 import { COMPOSICOES } from './composicoes.js';
+import { ESQUELETO_DO_CORPO } from './corpo.js';
 import { derivar } from './derivar.js';
 import { EXTENSAO } from './extensao.js';
 
-export { ESQUELETO_DO_CORPO } from './corpo.js';
-export const CORPO = definirFamilia({ contrato, composicoes: COMPOSICOES, derivar, extensoes: [EXTENSAO] });
+export { ESQUELETO_DO_CORPO };
+export const CORPO = definirFamilia({ contrato, composicoes: COMPOSICOES, derivar, extensoes: [EXTENSAO], esqueleto: ESQUELETO_DO_CORPO });

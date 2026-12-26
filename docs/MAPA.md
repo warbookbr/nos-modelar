@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3271 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3274 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1189,6 +1189,7 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
+- `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
 
 ## docs/modelar/usar/
 
@@ -1678,8 +1679,10 @@
 - `corpo.js` — corpo.js — dos parâmetros da família à malha: o corpo contínuo no nível 1 e o de partes rígidas no nível 0, em milímetro, com o chão em y = 0 e a frente em +z.
 - `corpo.test.mjs` — A família `corpo`: a malha dos dois corpos nos dois níveis, os pesos, o .glb com movimento e as medidas da deformação, num corpo certo e em corpos com defeit…
 - `derivar.js` — derivar.js — a chamada da composição do corpo: os parâmetros vão como vieram, e a operação da família faz a malha.
+- `esqueleto.js` — esqueleto.js — o esqueleto dos corpos da família: o `HUMANOIDE` dos movimentos, com o mesmo nome, porque os clipes são dele, e um osso auxiliar em cada ombro…
 - `extensao.js` — extensao.js — a operação `corpoDeTubos`, que a família traz: emite o corpo em metro, com os pesos de cada vértice, e publica as zonas de aparência como orige…
 - `index.js` — index.js — a família `corpo`: o corpo com ossos e pesos, contínuo ou em partes rígidas. A receita que a chama declara `ESQUELETO: ESQUELETO_DO_CORPO`.
+- `limites.js` — limites.js — os pisos da deformação, por pose e por clipe, em fração do repouso. Abaixo deles a junta estrangula à vista; acima, a forma ainda é da pessoa. A…
 - `medidas.js` — medidas.js — o que a pele faz quando os ossos giram: volume e seção de cada junta contra o repouso, triângulo que vira ou some, malha que se atravessa longe …
 - `perfis.js` — perfis.js — os corpos, como dados dos tubos de `tubos.js`, em milímetro, sobre o esqueleto `palito-humanoide` de 1,80 m. A roupa é cor e volume do próprio co…
 - `poses-extremas.js` — poses-extremas.js — as poses em que as juntas de um corpo humanoide são medidas e vistas: graus nos eixos nomeados de cada osso do esqueleto. O repouso tem o…

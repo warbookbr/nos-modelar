@@ -28,6 +28,7 @@ describe('validação', () => {
     ['par que não volta', (e) => { delete e.ossos[4].par; }, '"coxa.D"'],
     ['osso inexistente na cadeia', (e) => { e.cadeias['perna.E'].ossos[2] = 'casco'; }, '"casco"'],
     ['cadeia inexistente no apoio', (e) => { e.apoios['pe.E'].cadeia = 'braco'; }, '"braco"'],
+    ['auxiliar de osso inexistente', (e) => { e.ossos[1].auxiliar = { de: 'asa', eixo: [0, 1, 0], giro: 0.5, torcao: 0.5 }; }, "'asa'"],
     ['limite de eixo inexistente', (e) => { e.ossos[1].limites.giro = [0, 1]; }, '"giro"'],
   ])('esqueleto: recusa %s com o nome', (_, mudar, nome) => {
     expect(() => validarEsqueleto(com(CORPO, mudar))).toThrow(nome);

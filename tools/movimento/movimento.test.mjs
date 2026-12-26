@@ -3,7 +3,7 @@
  * defeito: movimento da biblioteca fora dos limites do plano, página que pede arquivo de fora, comando que aceita nome errado
  * escopo: [tools/movimento/, procedural/movimentos/, modulos/movimento/]
  * camada: rapido
- * teto: 12
+ * teto: 20
  * origem: plano de corpo com ossos e movimento, fatia 2, 2026-12-26
  * prova: tools/movimento/movimento.test.mjs, caso "nenhum clipe passa dos limites que recusam"
  * --- */

@@ -12,7 +12,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:559336e0932413ddc67b016c528c9af591a03e672682b944897bd823ae3542cc",
+        "hash": "sha256:38580f117d9b209b20b85e080e214d2b8d65b669bbe370a412f5c8a0d3c3d1a7",
         "medidas": []
       }
     },
@@ -29,7 +29,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:559336e0932413ddc67b016c528c9af591a03e672682b944897bd823ae3542cc",
+        "hash": "sha256:38580f117d9b209b20b85e080e214d2b8d65b669bbe370a412f5c8a0d3c3d1a7",
         "medidas": []
       },
       "neutro-rigido": {
@@ -39,7 +39,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:4848d0bf8baf6e9190954cd432bd22f1c66db88caa384449d1ff3ca53a0ea320",
+        "hash": "sha256:f72bf9e4570236445146ffd23efd1b3d2d742559718e67c875a0d52602ec8a6c",
         "medidas": []
       },
       "zumbi": {
@@ -49,7 +49,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:15366a4c7c8b17fad75381619df925e8b67afd0be65668adb6adc02f39203ff4",
+        "hash": "sha256:aa8e1ae9336bb4f06458a956c36d10390c231b1e3a44b881d85b87a7040d4a38",
         "medidas": []
       },
       "zumbi-rigido": {
@@ -59,7 +59,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:a85366bd3d39b6c28e4361def6d52bda8a1115b1974df4c805dbbc4faaf20f60",
+        "hash": "sha256:56288398a6689bd5508975cee47893d4c08ffd9b9afb672d85c36bfc9d99bdb3",
         "medidas": []
       }
     },

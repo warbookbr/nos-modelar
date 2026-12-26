@@ -10,6 +10,7 @@
    renumera e os passos pendurados viram órfãos que GRITAM, nunca corrompem.
    O modo explícito `lados:{desvio}` põe o raio na derivação da contagem: nele,
    mudar raio PODE renumerar, por contrato, para conservar a tolerância. */
+import { conferirAuxiliares } from './animacao.js';
 import { criarResolverNumerico, distanciaDeEdicao, ErroDeResolucao, nomesProximos } from './expressoes.js';
 import { TIPO_MALHA_POLIGONAL, artefatoDaMalha, criarEstadoDeProcedencia, procedenciaCanonica, registrarProcedencia } from './artefatos.js';
 import { criarRegistroOperacoes } from './registro.js';
@@ -435,6 +436,7 @@ function resolverEsqueleto(ESQUELETO, vec) {
     nome: o.nome,
     pai: o.pai != null ? o.pai : null,
     pivo: o.pivo != null ? vec(o.pivo) : [0, 0, 0],   // dimensional (pode citar PARAM), como os outros pontos
+    ...(o.auxiliar != null ? { auxiliar: o.auxiliar } : {}),
   }));
   if (ossos.length > TETO_OSSOS) throw new Error(`oficina: esqueleto com ${ossos.length} ossos excede o teto de ${TETO_OSSOS} (limite de uniformes do VS skinado)`);
   const nomes = new Set();
@@ -451,6 +453,7 @@ function resolverEsqueleto(ESQUELETO, vec) {
       cur = ossos[idx.get(cur.pai)];
     }
   }
+  conferirAuxiliares(ossos);
   /* `par`: o osso do outro lado, que o `espelha` em x usa para trocar o peso; vale nas duas direções */
   const par = new Map();
   for (const o of ESQUELETO.ossos || []) {
@@ -588,11 +591,11 @@ function comPassoNoErro(i, op, args, corpo) {
    `consumirFace` tira da malha, na publicação, uma face lida (ela entra em `consumidas`, como no `furo` e nas booleanas,
    e o vértice que nenhuma face usa mais sai); `declararOrigem` publica a origem estrutural do resultado. Face emitida
    pode herdar cor, material, parte, liso e sólido de uma face lida (`herda`). O vértice emitido pode levar `pesos`, pares
-   [osso, peso]: valem como um `pesar` do mesmo passo, e a peça sem ESQUELETO não tem onde guardá-los e os ignora. */
+   [osso, peso], conferidos sempre: valem como um `pesar` do mesmo passo, e na peça sem ESQUELETO saem descartados, com aviso. */
 function contextoNativo(st, i, { leitura = false, op = null } = {}) {
   const vertices = new Map(), faces = new Map();
   const lidosV = new Map(), lidasF = new Map(), herancas = new Map(), consumir = new Set(), pesados = new Map();
-  let origem = null;
+  let origem = null, pesosSemOsso = 0;
   /* ids do bloco do passo e, dali em diante, a faixa estendida (`idDoPasso`): extensão que emite mais de BLOCO vértices ou faces continua posicional */
   const local = (id, tipo) => { if (!Number.isSafeInteger(id) || id < 0 || id >= BLOCO + FAIXA_ESTENDIDA) throw new Error(`${tipo} local precisa ser inteiro entre 0 e ${BLOCO + FAIXA_ESTENDIDA - 1}`); return id; };
   const refExistente = (v) => v !== null && typeof v === 'object' && Object.hasOwn(v, 'existente');
@@ -601,6 +604,17 @@ function contextoNativo(st, i, { leitura = false, op = null } = {}) {
   const contexto = {
     numero: (valor) => st.num(valor), vetor: (valor) => st.vec(valor),
     limiteDeIds: BLOCO,
+    /* a extensão que mediu a malha para um esqueleto recusa outro: os ossos dela, em metro, no mesmo lugar e com o mesmo auxiliar. Sem ESQUELETO, nada a conferir */
+    conferirEsqueleto(ossos) {
+      if (!st.esqueleto) return; const tem = new Map(st.esqueleto.ossos.map((o) => [o.nome, o]));
+      for (const o of ossos) {
+        const e = tem.get(o.nome); if (!e) throw new Error(`o ESQUELETO da peça não tem o osso '${o.nome}'`);
+        if (e.pai !== (o.pai ?? null) || e.pivo.some((x, k) => Math.abs(x - o.pivo[k]) > 1e-6)) throw new Error(`o osso '${o.nome}' do ESQUELETO está em ${e.pivo.join(' ')}, filho de '${e.pai}', e a malha foi feita para ${o.pivo.join(' ')}, filho de '${o.pai ?? null}'`);
+        if (JSON.stringify(e.auxiliar ?? null) !== JSON.stringify(o.auxiliar ?? null)) throw new Error(`o osso '${o.nome}' do ESQUELETO tem outro 'auxiliar' que o da malha`);
+      }
+    },
+    /* os grupos com nome livre da extensão que não tem contrato próprio: citam-se por { op: 'gruposDaExtensao', id, grupo } */
+    declararGrupos(origemId, grupos) { contexto.declararOrigem(origemId, grupos); origem.op = 'gruposDaExtensao'; },
     declararOrigem(origemId, grupos) {
       if (origem) throw new Error('a origem do passo já foi declarada');
       if (!Number.isSafeInteger(origemId) || origemId < 0) throw new Error('origemId precisa ser inteiro não-negativo');
@@ -612,14 +626,18 @@ function contextoNativo(st, i, { leitura = false, op = null } = {}) {
     },
     emitirVertice(id, ponto, { pesos = null } = {}) {
       id = local(id, 'vértice'); if (vertices.has(id)) throw new Error(`vértice local ${id} duplicado`);
-      if (pesos !== null && st.ossoSet) {
+      if (pesos != null) {
+        if (typeof pesos === 'string' || typeof pesos[Symbol.iterator] !== 'function') throw new Error(`os pesos do vértice local ${id} precisam ser pares [osso, peso]`);
         const m = new Map();
-        for (const [osso, peso] of pesos) {
-          if (!st.ossoSet.has(osso)) throw new Error(`o vértice local ${id} pesa no osso '${osso}', que não existe em ESQUELETO`);
+        for (const par of pesos) {
+          if (!Array.isArray(par) || par.length !== 2 || typeof par[0] !== 'string' || !par[0]) throw new Error(`os pesos do vértice local ${id} precisam ser pares [osso, peso], e veio ${JSON.stringify(par)}`);
+          const [osso, peso] = par;
+          if (st.ossoSet && !st.ossoSet.has(osso)) throw new Error(`o vértice local ${id} pesa no osso '${osso}', que não existe em ESQUELETO`);
           if (!Number.isFinite(peso) || peso <= 0) throw new Error(`o vértice local ${id} tem peso ${peso} no osso '${osso}'; o peso é um número maior que zero`);
           m.set(osso, (m.get(osso) ?? 0) + peso);
         }
-        pesados.set(id, m);
+        if (!m.size) throw new Error(`o vértice local ${id} veio com a lista de pesos vazia; dê ao menos um par [osso, peso]`);
+        if (st.ossoSet) pesados.set(id, m); else pesosSemOsso += 1;
       }
       vertices.set(id, st.vec(ponto));
     },
@@ -634,6 +652,7 @@ function contextoNativo(st, i, { leitura = false, op = null } = {}) {
       const gv = (v) => (refExistente(v) ? v.existente : idDoPasso(i, v));
       for (const [id, ponto] of vertices) addV(st, idDoPasso(i, id), ponto);
       for (const [id, pesos] of pesados) st.pesos.set(idDoPasso(i, id), pesos);
+      if (pesosSemOsso) st.avisos.push({ passo: i, op, ref: 'pesosSemEsqueleto', vertices: pesosSemOsso, texto: `os pesos de ${pesosSemOsso} vértices foram descartados, porque a peça não declara ESQUELETO` });
       for (const [id, vs] of faces) {
         addF(st, idDoPasso(i, id), vs.map(gv));
         const de = herancas.get(id);
@@ -653,7 +672,7 @@ function contextoNativo(st, i, { leitura = false, op = null } = {}) {
       if (origem) {
         const global = (f) => (refExistente(f) ? f.existente : idDoPasso(i, f));
         const grupos = Object.fromEntries(Object.entries(origem.grupos).map(([nome, lista]) => [nome, lista.map(global).filter((f) => st.F.has(f)).sort((a, b) => a - b)]));
-        registraOrigem(st, i, op, origem.id, { ...grupos, passo: i });
+        registraOrigem(st, i, origem.op ?? op, origem.id, { ...grupos, passo: i });
       }
     },
   };
@@ -1901,21 +1920,19 @@ CONTRATOS_ORIGEM.chapaDobrada = {
   },
 };
 
-/* corpoDeTubos — a extensão que gera tubos por cadeia de ossos, com `origemId`. A citação sem eixo é a malha toda; `zona` é uma faixa de
-   aparência que a extensão nomeou, e `osso`, as faces do trecho de um osso, que só existem quando cada osso tem o seu pedaço fechado. */
-CONTRATOS_ORIGEM.corpoDeTubos = {
+/* gruposDaExtensao — os grupos de faces que uma extensão nativa nomeou com `declararGrupos`. `grupo` é o nome livre que ela deu; sem ele, a
+   citação é a malha toda dela. */
+CONTRATOS_ORIGEM.gruposDaExtensao = {
   validar(origem) {
-    const texto = (v) => v == null || (typeof v === 'string' && v.trim() !== '');
-    if (!Object.keys(origem).every((k) => ['op', 'id', 'zona', 'osso'].includes(k)) || !texto(origem.zona) || !texto(origem.osso)) return 'corpoDeTubos usa op, id e, opcional, zona ou osso, um nome';
-    return origem.zona != null && origem.osso != null ? 'corpoDeTubos: cite zona ou osso, e não os dois' : null;
+    const livre = origem.grupo == null || (typeof origem.grupo === 'string' && origem.grupo.trim() !== '');
+    return livre && Object.keys(origem).every((k) => ['op', 'id', 'grupo'].includes(k)) ? null : 'gruposDaExtensao usa op, id e, opcional, grupo, um nome';
   },
   resolver(st, registro, origem) {
-    const eixo = origem.zona != null ? 'zona' : origem.osso != null ? 'osso' : null;
-    const ids = eixo ? registro[`${eixo}.${origem[eixo]}`] : registro.faces;
-    if (!ids) return { erro: `origem corpoDeTubos:${origem.id} não tem ${eixo} '${origem[eixo]}'; tem: ${Object.keys(registro).filter((k) => k.startsWith(`${eixo}.`)).map((k) => k.slice(5)).join(', ') || 'nenhum'}` };
-    for (const f of ids) { const consumo = conferirConsumo(st, f, `a face ${f} da origem corpoDeTubos:${origem.id}`); if (consumo) return { erro: consumo }; }
+    const nome = `origem gruposDaExtensao:${origem.id}`; const { op: _op, passo: _passo, ...grupos } = registro; const ids = grupos[origem.grupo ?? 'faces'];
+    if (!Array.isArray(ids)) return { erro: `${nome} não tem o grupo '${origem.grupo}'; tem: ${Object.keys(grupos).sort().join(', ')}` };
+    for (const f of ids) { const consumo = conferirConsumo(st, f, `a face ${f} da ${nome}`); if (consumo) return { erro: consumo }; }
     const faces = ids.filter((f) => st.F.has(f)).sort((a, b) => a - b);
-    return faces.length ? { faces } : { erro: `origem corpoDeTubos:${origem.id} não tem nenhuma face viva nessa citação` };
+    return faces.length ? { faces } : { erro: `${nome} não tem nenhuma face viva nessa citação` };
   },
 };
 

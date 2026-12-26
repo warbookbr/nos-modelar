@@ -157,6 +157,7 @@ export function receitaDaFamilia(familia, parametros) {
     TOPO: {},
     ALIASES: [],
     MATERIAIS: {},
+    ...(familia.esqueleto ? { ESQUELETO: familia.esqueleto } : {}),
   };
 }
 

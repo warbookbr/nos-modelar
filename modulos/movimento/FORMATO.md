@@ -21,7 +21,9 @@ Unidade: metro, segundo e grau na descrição; quaternion `[x, y, z, w]` no clip
 }
 ```
 
-`ossos` é uma lista, com o pai antes do filho; `nome`, `pai` e `pivo` são os que o núcleo já lê em `ESQUELETO`, e o resto o núcleo ignora. `cadeias` diz os ossos que a cinemática resolve juntos e `dobra`, a direção para onde o joelho ou cotovelo aponta. `apoios` são as pontas que tocam o chão, com os pontos no espaço do modelo em repouso. A tabela de ossos fundidos entre níveis é `fundidos: { "osso ausente": "osso que o substitui" }`.
+`ossos` é uma lista, com o pai antes do filho; `nome`, `pai` e `pivo` são os que o núcleo já lê em `ESQUELETO`, com o `auxiliar` descrito abaixo, e o resto o núcleo ignora. `cadeias` diz os ossos que a cinemática resolve juntos e `dobra`, a direção para onde o joelho ou cotovelo aponta. `apoios` são as pontas que tocam o chão, com os pontos no espaço do modelo em repouso. A tabela de ossos fundidos entre níveis é `fundidos: { "osso ausente": "osso que o substitui" }`.
+
+O osso auxiliar existe só para a pele. Ele declara `"auxiliar": { "de": "braco.E", "eixo": [x, y, z], "giro": 0.5, "torcao": 0.5 }`, com o mesmo pai e o mesmo pivô do osso `de`, e gira uma fração da dobra e uma fração da torção dele em volta de `eixo`, que tem comprimento 1. Nenhum clipe tem canal nele: o núcleo e o exportador calculam a trilha a partir da do osso `de` (`comAuxiliares`, em `procedural/nucleo/animacao.js`), e por isso o clipe e o hash da aprovação não mudam. O esqueleto do corpo pode ter auxiliares que o dos movimentos não tem. Na troca entre dois clipes a engine mistura a trilha do auxiliar por conta própria, e ele fica um pouco fora da fração do braço misturado.
 
 ## `modelar.movimento@1`
 

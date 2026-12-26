@@ -13,17 +13,17 @@ export const idDoCorpo = ({ corpo, nivel }) => `corpo.${corpo}-n${nivel}`;
 export const pecaDoOsso = (osso) => `peca-${osso}`;
 
 function composicaoDe(corpo, nivel) {
-  const { zonas, ossos } = gruposDoCorpo(corpo, nivel); const nomes = Object.keys(contrato.parametros); const de = (resto) => ({ origem: { op: NOME_DA_OPERACAO, id: ORIGEM, ...resto } });
+  const { zonas, ossos } = gruposDoCorpo(corpo, nivel); const nomes = Object.keys(contrato.parametros); const de = (grupo) => ({ origem: { op: 'gruposDaExtensao', id: ORIGEM, ...(grupo ? { grupo } : {}) } });
   return Object.freeze({
     formato: FORMATO_COMPOSICAO_PROCEDURAL, id: idDoCorpo({ corpo, nivel }), versao: '1.0.0',
     parametros: Object.fromEntries(nomes.map((n) => [n, { tipo: contrato.parametros[n].tipo === 'escolha' ? 'texto' : contrato.parametros[n].tipo }])),
     artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1', 'mecanifica.parte@1'] },
     nos: [
       { id: 'corpo', operacao: NOME_DA_OPERACAO, argumentos: { origemId: ORIGEM, ...Object.fromEntries(nomes.map((n) => [n, { parametro: n }])) } },
-      ...(ossos.length ? ossos.map((o, i) => ({ id: `parte-${i + 1}`, operacao: 'parte', argumentos: { nome: pecaDoOsso(o), sel: de({ osso: o }) } })) : [{ id: 'parte-1', operacao: 'parte', argumentos: { nome: 'corpo', sel: de({}) } }]),
-      ...zonas.map((z, i) => ({ id: `zona-${i + 1}`, operacao: 'material', argumentos: { usa: z, sel: de({ zona: z }) } })),
-      { id: 'liso', operacao: 'liso', argumentos: { sel: de({}), angulo: LISO } },
-      ...(ossos.length ? ossos.map((o, i) => ({ id: `solido-${i + 1}`, operacao: 'solido', argumentos: { sel: de({ osso: o }) } })) : [{ id: 'solido-1', operacao: 'solido', argumentos: { sel: de({}) } }]),
+      ...(ossos.length ? ossos.map((o, i) => ({ id: `parte-${i + 1}`, operacao: 'parte', argumentos: { nome: pecaDoOsso(o), sel: de(`osso.${o}`) } })) : [{ id: 'parte-1', operacao: 'parte', argumentos: { nome: 'corpo', sel: de() } }]),
+      ...zonas.map((z, i) => ({ id: `zona-${i + 1}`, operacao: 'material', argumentos: { usa: z, sel: de(`zona.${z}`) } })),
+      { id: 'liso', operacao: 'liso', argumentos: { sel: de(), angulo: LISO } },
+      ...(ossos.length ? ossos.map((o, i) => ({ id: `solido-${i + 1}`, operacao: 'solido', argumentos: { sel: de(`osso.${o}`) } })) : [{ id: 'solido-1', operacao: 'solido', argumentos: { sel: de() } }]),
     ],
   });
 }

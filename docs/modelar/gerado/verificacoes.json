@@ -1321,7 +1321,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "malha aberta ou que se atravessa em repouso, vértice sem peso ou com ossos demais, triângulos fora do teto, zona ou osso sem parte, e medida da deformação que não acusa o defeito",
+    "defeito": "malha aberta ou que se atravessa em repouso, vértice sem peso ou com ossos demais, triângulos fora do teto, zona ou osso sem parte, junta abaixo do piso que passa, malha que muda com o último bit, e medida da deformação que não acusa o defeito",
     "escopo": [
      "procedural/familias/corpo/",
      "procedural/nucleo/nucleo.js"
@@ -6407,13 +6407,13 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "página que pede arquivo de fora ou sem movimento, medida que não sai na linha de comando, comando que aceita nome errado",
+    "defeito": "página que pede arquivo de fora ou sem movimento, medida que não sai, junta abaixo do piso que passa, comando que aceita nome ou opção errada",
     "escopo": [
      "tools/corpo/",
      "procedural/familias/corpo/"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "20",
     "origem": "plano de corpo com ossos e movimento, fatia 3, 2026-12-26",
     "prova": "tools/corpo/corpo.test.mjs, caso \"recusa corpo e comando que não existem\""
    }
@@ -11934,7 +11934,7 @@
      "modulos/movimento/"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "20",
     "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
     "prova": "tools/movimento/movimento.test.mjs, caso \"nenhum clipe passa dos limites que recusam\""
    }
