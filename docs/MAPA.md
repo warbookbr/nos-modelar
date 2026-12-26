@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3320 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3374 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -745,6 +745,16 @@
 
 - `README.md` — Material com transparência — as medidas
 
+## docs/modelar/banco-de-provas/motor-de-pessoas-2026-12-26/
+
+- `1-corpo.md` — Frente 1 — gerador de corpo e rosto
+- `2-esqueleto.md` — Frente 2: esqueleto, rig e movimento em qualquer estatura
+- `3-roupa.md` — Frente 3: gerador de roupa, tecido, acessório e armadura
+- `4-exportacao.md` — Frente 4: exportação do pacote humanoide
+- `5-motor-e-processo.md` — 5. O que o motor de carros ensina, e o processo para fazer pessoas com agentes
+- `README.md` — Motor de pessoas: as análises de 2026-12-26
+- `TENTATIVAS.md` — Contrato da pessoa: tentativas
+
 ## docs/modelar/banco-de-provas/navegacao-de-receitas-2026-11-05/
 
 - `README.md` — Navegação de receitas, 2026-11-05
@@ -769,6 +779,11 @@
 - `decisoes-historico.md` — Decisões em vigor, lote 3 de historico/
 - `decisoes-planos-encerrados-1.md` — Decisões em vigor, lote 1
 - `decisoes-planos-encerrados-2.md` — Decisões em vigor, lote 2
+
+## docs/modelar/banco-de-provas/pacote-gltf-2026-12-26/
+
+- `README.md` — Pacote para o jogo, fatias 1 e 2
+- `TENTATIVAS.md` — Tentativas
 
 ## docs/modelar/banco-de-provas/padrao-do-gerador-de-carro-2026-12-22/
 
@@ -1145,7 +1160,9 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
+- `2026-12-26-contrato-da-pessoa.md` — Contrato da pessoa e lote de prova
 - `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
+- `2026-12-26-pacote-para-o-jogo.md` — Pacote pronto para o jogo
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -1200,6 +1217,8 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
+- `2026-12-26-gerador-de-roupa.md` — Gerador de roupa
+- `2026-12-26-motor-de-pessoas.md` — Motor de pessoas: plano-raiz do corpo, esqueleto, roupa e pacote
 
 ## docs/modelar/usar/
 
@@ -1423,6 +1442,31 @@
 - `medidas.test.js` — medidas.test.js — cada medida num clipe certo e num com o defeito plantado. --- defeito: medida que não vê o pé que escorrega, entra no chão ou flutua, o cic…
 - `resolver.test.js` — resolver.test.js — determinismo, ciclo fechado, velocidade do pé, herança de poses e contato preso. --- defeito: clipe que muda entre duas execuções, ciclo q…
 - `validar.test.js` — validar.test.js — o que é recusado sai com o nome do campo ou da referência. --- defeito: campo desconhecido ou referência inexistente aceitos, ou recusados …
+
+## modulos/pacote-gltf/
+
+- `README.md` — Pacote para o jogo
+
+## modulos/pacote-gltf/src/
+
+- `base.js` — base.js — o que o módulo inteiro usa: a recusa com código, o JSON em ordem, o sha256 e a ordem de texto igual em qualquer sistema.
+- `clipes.js` — clipes.js — a parte comum de um objeto que se move: o esqueleto (os nós que a pele ou um clipe usa, com os pais) e o arquivo só de clipes. A classe do esquel…
+- `comparar.js` — comparar.js — o que mudou de uma versão do pacote para outra, e de que tamanho é a mudança para quem já a usa no jogo: correção (só valores), menor (acrescen…
+- `conferir.js` — conferir.js — o pacote gravado contra ele mesmo. Tudo o que o manifesto diz e se pode tirar dos arquivos é refeito e precisa ser igual; o que só se declara é…
+- `descrever.js` — descrever.js — o que um .glb de nível quer dizer para o motor, independente da ordem de vértices, triângulos e materiais: a árvore de nós com a pele, os triâ…
+- `documento.js` — documento.js — lê um .glb em dados tipados e escreve outro, sem compressão nem conta que mude com a máquina. Serve a qualquer objeto: só conhece o glTF. O qu…
+- `fundir.js` — fundir.js — o arquivo de um nível: sem clipes, com o nome de cena fixo e com os materiais lisos de mesma superfície num só, a cor passando para o vértice. Ma…
+- `ida-e-volta.js` — ida-e-volta.js — lê o arquivo que saiu e o que entrou e compara o que o motor veria: nós, pele, triângulos com material, imagem e peso, cor e clipes. A ordem…
+- `index.js` — index.js — porta pública do pacote para o jogo.
+- `manifesto.js` — manifesto.js — o `modelar.pacote@1`: a forma do pacote.json, e a recusa de tudo o que ela não declara. Campo novo opcional sobe a versão menor do formato (`@…
+- `montar.js` — montar.js — dos .glb exportados e do movimentos.json à pasta do pacote, em memória: `<id>/` com o arquivo de cada nível, o manifesto e o relatório, e `comum/…
+
+## modulos/pacote-gltf/tests/
+
+- `campos.test.js` — campos.test.js — um de cada vez, cada campo do manifesto e cada propriedade dos .glb é alterado, e a conferência precisa recusar. Nos .glb o sha256 do manife…
+- `casos.js` — casos.js — o material dos testes do pacote: uma caixa sem ossos, o objeto sintético com pele e clipes do exportador e os modos de estragar um pacote já montado.
+- `defeitos.test.js` — defeitos.test.js — o pacote defeituoso é recusado e a versão que quebraria o jogo é acusada. Cada defeito refaz o sha256 quando o que está em teste é o conte…
+- `pacote.test.js` — pacote.test.js — o que entra num pacote sai igual: clipes numa pasta comum, um material por superfície lisa, a mesma entrada com os mesmos bytes, e o módulo …
 
 ## modulos/pesquisa/
 
@@ -1965,6 +2009,18 @@
 - `rede.js` — rede.js — a rede de tubos de um traçado, como a lista das peças da família `tubulacao` com a pose de cada uma, em metro.
 - `tabela.js` — tabela.js — as bitolas da tubulação, em milímetro, por material.
 - `tracado.js` — tracado.js — a leitura e a conferência do traçado de uma rede de tubos, em milímetro.
+
+## procedural/humanoide/
+
+- `cilindro.prova.mjs` — cilindro.prova.mjs — a superfície de resposta conhecida dos testes: um esqueleto de três ossos e cilindros de raio dado em volta deles.
+- `contas.js` — contas.js — a geometria dos formatos do humanoide: normais, raio e ponto contra triângulo e aresta, e o arredondamento que repete entre máquinas. Só lê vérti…
+- `contrato.js` — contrato.js — a recusa dos formatos do humanoide: diz a camada (o formato), o campo e o valor.
+- `esqueleto.js` — esqueleto.js — o que os formatos pedem do `modelar.esqueleto@1`: o sha256 dele, as direções em volta de um trecho declarado e que ossos são de cada membro.
+- `lugar.js` — lugar.js — `modelar.lugar@1`: um ponto do esqueleto com direção, e a resposta de uma superfície sobre onde está a pele ali.
+- `lugar.test.mjs` — O lugar numa superfície de resposta conhecida: o cilindro de raio dado responde o raio em qualquer direção; a peça com espessura responde por fora, o raio qu…
+- `superficie.js` — superficie.js — `modelar.superficie-do-corpo@1`: a superfície de um corpo, ou de uma peça já vestida, que a roupa, o acessório e o pacote leem sem saber como…
+- `superficie.test.mjs` — Os contratos defeituosos: cada um é recusado com a camada, o campo e o valor, e as superfícies certas (fechada, aberta, com espessura, com imagem que repete)…
+- `vao.js` — vao.js — a menor distância entre um membro e outro numa superfície publicada: o espaço que a roupa tem na cava e entre as pernas. Mede do vértice à face, e n…
 
 ## procedural/movimentos/
 
@@ -5103,6 +5159,26 @@
 - `vigia.mjs` — vigia.mjs — o vigia contínuo: um processo em segundo plano que roda os gates que a edição afeta enquanto o trabalho acontece.
 - `vigia.test.mjs` — vigia.test.mjs — o vigia junta uma rajada de gravações numa rodada, cancela e recomeça quando um arquivo muda no meio, e o verde que ele grava faz o seletor …
 
+## tools/humanoide/
+
+- `corpo-de-hoje.mjs` — corpo-de-hoje.mjs — o adaptador: o único arquivo deste território que lê `procedural/familias/corpo/`. Publica o corpo de hoje como `modelar.superficie-do-co…
+- `corpos.mjs` — corpos.mjs — os três corpos de prova: grava em `tools/fixtures/humanoide/` e confere que o gerador ainda faz os mesmos. Eles são regravados quando o corpo se…
+- `corpos.test.mjs` — Os três corpos de prova gravados: são os que o gerador faz, passam no contrato, a pele perguntada por lugar fica a até 1 mm da malha do gerador, o lado direi…
+- `lote-medidas.test.mjs` — As 12 pessoas do lote passam nas poses extremas e nos 13 movimentos, como a página diz à pessoa que julga. --- defeito: pessoa do lote que o gerador ou o mov…
+- `lote.mjs` — lote.mjs — a página em que a pessoa julga um lote de 12 de uma vez, e a leitura da resposta. O que ele gera sai em `tmp/contrato/`, que não é versionado.
+- `lote.test.mjs` — A página do lote e a resposta: a página sai num arquivo só, leva antes e depois de quem mudou, e a resposta torta é recusada. --- defeito: página que pede ar…
+- `lugares.mjs` — lugares.mjs — a folha com os três corpos de prova gravados e os lugares marcados com nome. Sai em `tmp/contrato/lugares.html`.
+- `pagina.mjs` — pagina.mjs — monta uma página única de `pagina/`, com o three dentro e os dados em texto, que abre do disco sem servidor.
+- `resposta.mjs` — resposta.mjs — `modelar.resposta-do-lote@1`: o gostei e não gostei por assunto que a pessoa dá na página do lote, lido do arquivo baixado ou do texto copiado.
+
+## tools/humanoide/pagina/
+
+- `cena.js` — cena.js — o que as duas páginas têm em comum: a luz, o chão e a régua de altura.
+- `lote.html` — lote.html — a moldura da página do lote, sem os dados e o programa, que pagina.mjs põe dentro.
+- `lote.js` — lote.js — a página do lote: todas as pessoas lado a lado, uma de perto, e a resposta por assunto.
+- `lugares.html` — lugares.html — a moldura da folha dos lugares, sem os dados e o programa, que pagina.mjs põe dentro.
+- `lugares.js` — lugares.js — os três corpos de prova com os lugares marcados. Desenha a superfície publicada, sem esqueleto e sem o gerador.
+
 ## tools/mapa/
 
 - `citacoes.mjs` — citacoes.mjs — documento de leitura obrigatória não pode mandar abrir arquivo que não existe.
@@ -5780,6 +5856,11 @@
 - `conferir-malha.ts` — conferir-malha.ts — a conferência única que todo teste de op nova chama.
 - `furo-ordens-de-ponte.test.ts` — furo-ordens-de-ponte.test.ts — as promessas do A-30 que a geometria sozinha não mostra.
 - `oficina.test.ts` — Vitest do NÚCLEO da OFICINA (passo 1): prova os invariantes de identidade — numeração determinística e POSICIONAL (re-rodar dá ids idênticos), identidade est…
+
+## tools/pacote/
+
+- `pacote.mjs` — pacote.mjs — monta, confere e compara o pacote para o jogo a partir de .glb já exportados. A conta é de `modulos/pacote-gltf/`; aqui só se lê e se escreve o …
+- `pacote.test.mjs` — pacote.test.mjs — a linha de comando no disco: montar, conferir e comparar, a troca arquivo por arquivo e o que ela se recusa a gravar por cima. ---
 
 ## tools/reguas-de-texto/
 

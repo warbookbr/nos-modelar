@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "name": "@modelar/pacote-gltf",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Transforma .glb já exportados numa pasta de pacote conferida, com clipes comuns, material fundido, manifesto e comparação entre versões."
+}

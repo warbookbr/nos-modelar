@@ -107,11 +107,13 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Limites do sólido por laços — provas das fatias 1 a 3](limites-do-solido-por-lacos-2026-11-05/README.md) — `limites-do-solido-por-lacos-2026-11-05`
 - [Mesma malha em qualquer motor: a medida (fatia 1)](malha-entre-motores-2026-11-29/README.md) — `malha-entre-motores-2026-11-29`
 - [Material com transparência — as medidas](material-transparencia-2026-12-14/README.md) — `material-transparencia-2026-12-14`
+- [Motor de pessoas: as análises de 2026-12-26](motor-de-pessoas-2026-12-26/README.md) — `motor-de-pessoas-2026-12-26`
 - [Navegação de receitas, 2026-11-05](navegacao-de-receitas-2026-11-05/README.md) — `navegacao-de-receitas-2026-11-05`
 - `nucleo-para-receita-2026-11-14`
 - [Opções de material do furgão: brancos, plásticos e aços de roda](opcoes-de-material-furgao-2026-12-03/README.md) — `opcoes-de-material-furgao-2026-12-03`
 - [Operações repartidas entre núcleos: onde vai o tempo dentro do corte das aberturas](operacoes-repartidas-2026-11-26/README.md) — `operacoes-repartidas-2026-11-26`
 - [Organização dos documentos: o levantamento das decisões em vigor](organizacao-dos-documentos-2026-11-13/README.md) — `organizacao-dos-documentos-2026-11-13`
+- [Pacote para o jogo, fatias 1 e 2](pacote-gltf-2026-12-26/README.md) — `pacote-gltf-2026-12-26`
 - [Padrão do gerador de carro: tentativas](padrao-do-gerador-de-carro-2026-12-22/TENTATIVAS.md) — `padrao-do-gerador-de-carro-2026-12-22`
 - [Tentativas: a ponta do para-choque longe do arco da roda](para-choque-perto-do-arco-2026-12-24/TENTATIVAS.md) — `para-choque-perto-do-arco-2026-12-24`
 - `pecas-do-jogo-2026-12-10`

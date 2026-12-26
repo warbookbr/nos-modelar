@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 920,
+  "verificacoes": 929,
   "gates": 46,
-  "testes": 874,
-  "completas": 143,
+  "testes": 883,
+  "completas": 152,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -475,6 +475,57 @@
     "teto": "12",
     "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
     "prova": "modulos/movimento/tests/validar.test.js, caso \"clipe: recusa\""
+   }
+  },
+  {
+   "id": "modulos/pacote-gltf/tests/campos.test",
+   "caminho": "modulos/pacote-gltf/tests/campos.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o manifesto ou um arquivo diz outra coisa e a conferência ou a ida e volta aceitam",
+    "escopo": [
+     "modulos/pacote-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "25",
+    "origem": "2026-12-26, revisão adversária das fatias 1 e 2 do plano do pacote para o jogo",
+    "prova": "a lista de alterações que sobrevivem precisa ser vazia"
+   }
+  },
+  {
+   "id": "modulos/pacote-gltf/tests/defeitos.test",
+   "caminho": "modulos/pacote-gltf/tests/defeitos.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "a conferência aceita pacote defeituoso, ou a comparação deixa passar como correção uma mudança que solta referência no jogo",
+    "escopo": [
+     "modulos/pacote-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "25",
+    "origem": "2026-12-26, plano do pacote para o jogo, fatia 2",
+    "prova": "os defeitos plantados e as mudanças quebradoras, cada um sobre um pacote que passa"
+   }
+  },
+  {
+   "id": "modulos/pacote-gltf/tests/pacote.test",
+   "caminho": "modulos/pacote-gltf/tests/pacote.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o pacote muda a forma, o peso ou a cor, repete os clipes, funde material que não se funde, ou o módulo passa a conhecer uma família",
+    "escopo": [
+     "modulos/pacote-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "15",
+    "origem": "2026-12-26, plano do pacote para o jogo, fatia 1",
+    "prova": "a ida e volta contra o arquivo de origem, o validador oficial e a varredura do código do módulo"
    }
   },
   {
@@ -974,7 +1025,7 @@
      "procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "20",
     "origem": "as luzes e o aro do carro de base, os pontos do crítico da rodada 6 e a escolha da pessoa (opção A), 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/luzes.test.mjs"
    }
@@ -1977,6 +2028,42 @@
     "teto": "12",
     "origem": "fatia 2 do plano de tecido, 2026-12-24",
     "prova": "procedural/familias/tecido/vestir.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/humanoide/lugar.test",
+   "caminho": "procedural/humanoide/lugar.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "ponto fora da pele, direção ou altura trocada, parte errada respondida, motivo de recusa trocado, lado sem espelho ou com salto, vão maior que o real",
+    "escopo": [
+     "procedural/humanoide/",
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "plano do contrato da pessoa, fatia 1, e revisão adversária de 2026-12-26",
+    "prova": "procedural/humanoide/lugar.test.mjs, caso \"acusa o raio errado\""
+   }
+  },
+  {
+   "id": "procedural/humanoide/superficie.test",
+   "caminho": "procedural/humanoide/superficie.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "superfície ou lugar torto aceito, recusa que não diz onde nem o quê, campo do gerador que entra no contrato",
+    "escopo": [
+     "procedural/humanoide/",
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "plano do contrato da pessoa, fatia 1, gate 2, e revisão adversária de 2026-12-26",
+    "prova": "procedural/humanoide/superficie.test.mjs, casos \"recusa\""
    }
   },
   {
@@ -7638,6 +7725,70 @@
    }
   },
   {
+   "id": "tools/humanoide/corpos.test",
+   "caminho": "tools/humanoide/corpos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "corpo gravado que ficou para trás ou que muda entre máquinas, lugar que responde longe da pele, do lado trocado ou em outra parte, formato que passa a ler a família",
+    "escopo": [
+     "tools/humanoide/",
+     "procedural/humanoide/",
+     "tools/fixtures/humanoide/",
+     "procedural/familias/corpo/",
+     "tools/corpo/",
+     "modulos/movimento/",
+     "procedural/movimentos/"
+    ],
+    "camada": "rapido",
+    "teto": "30",
+    "origem": "plano do contrato da pessoa, fatia 1, gates 3 e 7, e revisão adversária de 2026-12-26",
+    "prova": "tools/humanoide/corpos.test.mjs, casos \"acusa\""
+   }
+  },
+  {
+   "id": "tools/humanoide/lote-medidas.test",
+   "caminho": "tools/humanoide/lote-medidas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pessoa do lote que o gerador ou o movimento passou a recusar",
+    "escopo": [
+     "tools/humanoide/",
+     "procedural/familias/corpo/",
+     "procedural/movimentos/",
+     "modulos/movimento/"
+    ],
+    "camada": "lento",
+    "teto": "90",
+    "origem": "plano do contrato da pessoa, fatia 2, 2026-12-26",
+    "prova": "tools/humanoide/lote-medidas.test.mjs, caso \"acusa a largura que não passa\""
+   }
+  },
+  {
+   "id": "tools/humanoide/lote.test",
+   "caminho": "tools/humanoide/lote.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "página que pede arquivo de fora, antes e depois em quem não mudou, resposta de outro lote, com assunto inventado, pessoa repetida ou sem a página aceita, clipe que muda sem mudar o lote, dado que quebra a página",
+    "escopo": [
+     "tools/humanoide/",
+     "procedural/familias/corpo/",
+     "tools/corpo/",
+     "modulos/movimento/",
+     "procedural/movimentos/"
+    ],
+    "camada": "rapido",
+    "teto": "30",
+    "origem": "plano do contrato da pessoa, fatia 2, gate 6, e revisão adversária de 2026-12-26",
+    "prova": "tools/humanoide/lote.test.mjs, caso \"recusa a resposta torta\""
+   }
+  },
+  {
    "id": "tools/mapa/citacoes",
    "caminho": "tools/mapa/citacoes.mjs",
    "tipo": "gate",
@@ -12247,6 +12398,24 @@
     "camada": "lento",
     "segundos": 11.3,
     "origem": "23e14e45e 2026-07-21"
+   }
+  },
+  {
+   "id": "tools/pacote/pacote.test",
+   "caminho": "tools/pacote/pacote.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o comando grava por cima de um pacote com nome sumido, deixa a pasta metade trocada, troca a pasta comum de outro sem aviso ou aceita opção errada",
+    "escopo": [
+     "tools/pacote/",
+     "modulos/pacote-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "25",
+    "origem": "2026-12-26, plano do pacote para o jogo, fatias 1 e 2",
+    "prova": "tools/pacote/pacote.test.mjs, casos de recusa sobre um pacote que passa"
    }
   },
   {
