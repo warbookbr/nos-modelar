@@ -1,6 +1,6 @@
 # Armário, estante e cadeira do jogo: linha de base
 
-Medida da fatia 1 do [plano de armário, estante e cadeira](../../planos/2026-12-25-armario-estante-e-cadeira.md), em 2026-12-25, sobre os `.glb` do jogo no commit 7d30db5 dele. A tabela sai de `node docs/modelar/banco-de-provas/armario-estante-e-cadeira-2026-12-25/medir.mjs <pasta dos .glb>`, e cada peça foi também desenhada e olhada sem os objetos. O que está guardado no móvel ou em cima dele (livros, frascos, etiquetas, televisão) ficou fora da conta, pela lista `OBJETOS` do script.
+Medida da fatia 1 do [plano de armário, estante e cadeira](../../decisoes/PLANOS-ENCERRADOS.md), em 2026-12-25, sobre os `.glb` do jogo no commit 7d30db5 dele. A tabela sai de `node docs/modelar/banco-de-provas/armario-estante-e-cadeira-2026-12-25/medir.mjs <pasta dos .glb>`, e cada peça foi também desenhada e olhada sem os objetos. O que está guardado no móvel ou em cima dele (livros, frascos, etiquetas, televisão) ficou fora da conta, pela lista `OBJETOS` do script.
 
 As 38 peças da lista do plano foram confirmadas.
 
