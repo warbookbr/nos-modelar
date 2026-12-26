@@ -584,7 +584,9 @@ describe('a aprovação por perfis', () => {
       for (const nome of ['minimo', 'medio', 'maximo']) expect(gravada.pontos[nome].parametros, `${id} ${nome}`).toEqual(pontos[nome]);
       expect(varreduraDaFamilia(familia.contrato), id).toHaveLength(gravada.varredura.sondas);
       expect(escalasDosPerfis(familia.contrato), id).toHaveLength(gravada.escalasDosPerfis?.sondas ?? 0);
-      expect(familia.extensoes, id).toBeUndefined();
+      /* a `cadeira` é a única família aprovada pelos três pontos que traz operação própria, a da almofada */
+      if (id === 'cadeira') expect(familia.extensoes, id).toHaveLength(1);
+      else expect(familia.extensoes, id).toBeUndefined();
     }
   });
 });
