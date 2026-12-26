@@ -30,7 +30,7 @@ import { fileURLToPath } from 'node:url';
 import { cabecalho } from './indice-do-cerebro.mjs';
 import { duracaoGuardada } from '../gates/lentos-ligados.mjs';
 import { lerHistorico } from '../vitest-duracoes.mjs';
-import { ARQUIVO_DOS_PESOS, TESTES_LENTOS } from '../testes-lentos.mjs';
+import { ARQUIVO_DOS_PESOS, MINIMO_DE_REFERENCIA, TESTES_LENTOS } from '../testes-lentos.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 export const INDICE = 'docs/modelar/gerado/verificacoes.json';
@@ -80,7 +80,9 @@ export function classificar({ verificacoes, antigas, ler, historico = {}, pesos 
     const problemas = problemasDoCabecalho(c);
     const nova = !antigas.has(caminho);
     if (nova) for (const p of problemas) falhas.push(`${caminho}: verificação nova com ${p}`);
-    const medido = historico[caminho]?.length || pesos[caminho] > 0;
+    /* Uma ou duas execuções no histórico não reprovam, como em `avaliarTeto`: uma só acusava o teste já encurtado com o tempo de antes do conserto. */
+    const vezes = historico[caminho]?.length ?? 0;
+    const medido = vezes ? vezes >= MINIMO_DE_REFERENCIA : pesos[caminho] > 0;
     if (nova && !problemas.length && medido) {
       const ms = duracaoGuardada(caminho, historico, pesos);
       const teto = Number(c.teto) * 1000;

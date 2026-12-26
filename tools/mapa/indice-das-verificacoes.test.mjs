@@ -52,6 +52,12 @@ describe('indice-das-verificacoes', () => {
     expect(r.falhas).toEqual([`${COMPLETA}: tempo guardado 4.0 s passa do teto declarado 2 s`]);
   });
 
+  it('com menos de três execuções guardadas o tempo não reprova, e a terceira acima do teto reprova', () => {
+    const falhas = (l) => rodar([COMPLETA], { historico: { [COMPLETA]: l } }).falhas;
+    expect(falhas([24000])).toEqual([]); expect(falhas([24000, 1000])).toEqual([]); expect(falhas([24000, 1000, 1000])).toEqual([]);
+    expect(falhas([24000, 24000, 24000])).toHaveLength(1); expect(rodar([COMPLETA], { pesos: { [COMPLETA]: 9 } }).falhas).toHaveLength(1);
+  });
+
   it('o script de shell traz o cabeçalho nas linhas `#` do topo', () => {
     const c = cabecalhoDaVerificacao(ler('completa.sh'));
     expect(CAMPOS.filter((k) => !(k in c))).toEqual([]);
