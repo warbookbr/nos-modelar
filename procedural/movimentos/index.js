@@ -6,6 +6,7 @@ import { ARRASTADO, PERSEGUIR, QUATRO, TROTE } from './marchas.js';
 import { GOLPE, PARADO, QUEDA } from './poses.js';
 
 export { VOLUMES };
+export { EXCECOES } from './excecoes.js';
 export const ESQUELETOS = [HUMANOIDE, QUATRO_APOIOS];
 const variantes = (l, ...diz) => l.map((movimento, i) => ({ letra: 'ABC'[i], diz: diz[i], movimento }));
 

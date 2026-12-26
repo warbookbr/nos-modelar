@@ -121,6 +121,8 @@ export function validarEsqueleto(e) {
 
 const COMUNS = ['formato', 'id', 'tipo', 'repete', 'comanda', 'saiDe', 'voltaA', 'eventos', 'deslocamento'];
 const DA_MARCHA = ['velocidade', 'cadencia', 'apoios', 'corpo', 'giros'];
+/* Passos por minuto. Fora disto é erro de unidade: 400 é o dobro da corrida mais rápida da biblioteca, e abaixo de 10 o clipe passa de 12 s. */
+const CADENCIAS = { min: 10, max: 400 };
 export const CAMPOS_DO_APOIO = ['fase', 'fracaoDeApoio', 'alturaDoPe', 'arrasta', 'toque', 'saida', 'meio', 'assenta', 'descola', 'ar', 'pico', 'frente', 'lado', 'abre', 'circula'];
 
 function onda(o, onde) {
@@ -203,7 +205,7 @@ export function validarMovimento(m, esqueleto) {
   if (marcha) {
     if (!m.repete) recusar('a marcha é um ciclo: declare repete true');
     numero(m.velocidade, 'velocidade', { min: 0 });
-    numero(m.cadencia, 'cadencia', { min: 0, abertoEmBaixo: true });
+    numero(m.cadencia, 'cadencia', CADENCIAS);
     if (!ehObjeto(m.apoios) || !Object.keys(m.apoios).length) recusar('a marcha não tem apoios');
     const usadas = [];
     Object.entries(m.apoios).forEach(([n, a], i) => {

@@ -2,19 +2,13 @@
  *
  * O lado esquerdo do corpo é azul e o direito é laranja. O traço no chão anda na velocidade do clipe: o pé apoiado fica sobre a mesma
  * marca de um quadro ao outro. O círculo verde é contato, e o amarelo é contato que arrasta. */
-import { lerClipe, pontoDoApoio, prepararEsqueleto } from '../../modulos/movimento/src/index.js';
-import { girar, menos, soma } from '../../modulos/movimento/src/vetor.js';
+import { lerClipe, pontoDoApoio, prepararEsqueleto, volumesNoCorpo } from '../../modulos/movimento/src/index.js';
 
 const COR = { E: ['#2f6fd0', '#1c4587'], D: ['#e8792b', '#9c4a12'], meio: ['#8a8f98', '#50555e'] };
 const PASSO_DA_MARCA = 0.25;
 export const ladoDe = (nome) => (nome.endsWith('.E') ? 'E' : nome.endsWith('.D') ? 'D' : 'meio');
 
-export function palitosDe(prep, volumes, corpo) {
-  return prep.nomes.flatMap((nome, i) => (volumes[nome] ?? []).map((v) => {
-    const pivo = prep.esqueleto.ossos[i].pivo, no = (p) => soma(corpo.posicoes[i], girar(corpo.orientacoes[i], menos(p, pivo)));
-    return { nome, a: no(v.de ?? pivo), b: no(v.ate), raio: v.raio };
-  }));
-}
+export const palitosDe = volumesNoCorpo;
 
 export function tiraEmSvg({ esqueleto, clipe, volumes, titulo, quadros = 8, de = 0, ate = clipe.duracao }) {
   const prep = prepararEsqueleto(esqueleto), leitor = lerClipe(prep, clipe), inteiro = de === 0 && ate === clipe.duracao;

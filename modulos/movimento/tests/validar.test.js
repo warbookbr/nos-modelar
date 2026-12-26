@@ -42,11 +42,17 @@ describe('validação', () => {
     ['osso já resolvido pela cadeia', ANDAR, (m) => { m.giros['canela.E'] = { flexao: 1 }; }, '"canela.E"'],
     ['comanda inexistente', ANDAR, (m) => { m.comanda = ['tentaculo']; }, '"tentaculo"'],
     ['número que não é finito', ANDAR, (m) => { m.velocidade = NaN; }, 'velocidade'],
+    ['cadência alta demais', ANDAR, (m) => { m.cadencia = 401; }, 'cadencia'],
+    ['cadência baixa demais', ANDAR, (m) => { m.cadencia = 9; }, 'cadencia'],
     ['ponto inexistente', AGACHAR, (m) => { m.poses[0].contatos = [{ apoio: 'pe.E', ponto: 'dedo' }]; }, '"dedo"'],
     ['cadeia inexistente', AGACHAR, (m) => { m.poses[1].cadeias = { asa: { alvo: [0, 0, 0] } }; }, '"asa"'],
     ['pose fora de ordem', AGACHAR, (m) => { m.poses[1].tempo = 2; }, 'não vem depois'],
   ])('movimento: recusa %s com o nome', (_, base, mudar, nome) => {
     expect(() => validarMovimento(com(base, mudar), CORPO)).toThrow(nome);
+  });
+
+  it('aceita a cadência nos dois extremos', () => {
+    for (const cadencia of [10, 400]) expect(() => validarMovimento({ ...ANDAR, cadencia }, CORPO)).not.toThrow();
   });
 
   it.each([

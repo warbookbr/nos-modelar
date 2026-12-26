@@ -72,4 +72,25 @@ describe('resolvedor', () => {
   it('comanda deixa no clipe só os ossos citados', () => {
     expect(resolver({ ...ANDAR, comanda: ['tronco'] }).canais.map((c) => c.osso)).toEqual(['tronco']);
   });
+
+  // a perna esquerda sozinha, sem contato, por uma lista de alvos do tornozelo
+  const chute = (alvos, dobra) => ({ formato: ANDAR.formato, id: 'chute', tipo: 'poses', repete: false, poses: alvos.map((alvo, i) => ({ tempo: i * 0.5, interpolacao: 'linear', cadeias: { 'perna.E': { alvo, orientacao: [0, 0, 0], ...(dobra ? { dobra } : {}) } } })) });
+  it('recusa o alvo fora de alcance com o movimento, a cadeia e o instante, e aceita o que alcança', () => {
+    expect(() => resolver(chute([[0.1, 0.1, 0], [0.1, 0.1, 0.1]]))).not.toThrow();
+    expect(() => resolver(chute([[0.1, 0.1, 0], [0.1, 0.1, 1.2]]))).toThrow(/"chute", em 0\.500 s: a cadeia "perna\.E" não alcança/);
+  });
+
+  it('recusa a dobra quase ao longo do alvo, e aceita a que faz ângulo com ele', () => {
+    const alvos = [[0.1, 0.3, 0], [0.1, 0.3, 0.05]];
+    expect(() => resolver(chute(alvos, [0, -1, 0.2]))).not.toThrow();
+    expect(() => resolver(chute(alvos, [0, -1, 0.02]))).toThrow(/"chute", em 0\.000 s: a dobra da cadeia "perna\.E"/);
+  });
+
+  it('recusa o alvo que passa pela raiz da cadeia', () => {
+    expect(() => resolver(chute([[0.1, 0.5, 0], [0.1, 1.3, 0]]))).toThrow(/"chute", em 0\.2\d\d s: o alvo da cadeia "perna\.E" está a/);
+  });
+
+  it('na marcha a recusa também traz o instante', () => {
+    expect(() => resolver({ ...ANDAR, velocidade: 6 })).toThrow(/"andar", em \d\.\d{3} s: a cadeia "perna\.[ED]" não alcança/);
+  });
 });

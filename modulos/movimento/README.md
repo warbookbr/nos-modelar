@@ -5,10 +5,12 @@ Valida o esqueleto, o movimento e o clipe do contrato em [FORMATO.md](FORMATO.md
 ```js
 import { resolverMovimento, medirClipe, medirMistura } from './src/index.js';
 const { clipe, alcance } = resolverMovimento(esqueleto, movimento, { movimentos });
-const { medidas, recusas } = medirClipe(esqueleto, clipe, { velocidadeAlvo: 1 });
+const { medidas, recusas } = medirClipe(esqueleto, clipe, { velocidadeAlvo: 1, volumes, excecoes });
 ```
 
-`movimentos` é a biblioteca onde `saiDe` e `voltaA` são procurados. `alcance` diz, por cadeia, a maior extensão da perna (1 é a perna reta) e quando ela acontece. O hash da aprovação está em `src/hash.js`, separado da porta pública porque usa o Node e o resto roda no navegador. Os movimentos já escritos ficam em `procedural/movimentos/`, e `npm run movimento -- medir|tira|pagina [nomes]` mede, desenha a tira de quadros e gera a página que os toca.
+`movimentos` é a biblioteca onde `saiDe` e `voltaA` são procurados. `alcance` diz, por cadeia, a maior extensão da perna (1 é a perna reta) e quando ela acontece. O resolvedor recusa, com o movimento, a cadeia e o instante, o alvo fora de alcance, o alvo em cima da raiz da cadeia e a dobra quase ao longo do alvo, que faria o joelho dar meia volta. O hash da aprovação está em `src/hash.js`, separado da porta pública porque usa o Node e o resto roda no navegador. Os movimentos já escritos ficam em `procedural/movimentos/`, e `npm run movimento -- medir|tira|pagina [nomes]` mede, desenha a tira de quadros e gera a página que os toca.
+
+O que a pessoa aprovou está em `procedural/movimentos/aprovacao.json`, com o sha256 do clipe e o do esqueleto em que ela o viu. `npm run movimento -- conferir` recusa clipe a mais, a menos ou diferente; `comparar <nome> --com=<commit>` diz o maior deslocamento contra a versão daquele commit; `aprovar <nome> --pessoa=<aaaa-mm-dd>` regrava só o nome pedido, depois de a pessoa ver.
 
 ## A marcha
 
@@ -39,9 +41,18 @@ Cada uma devolve o valor, o osso e o pior instante, medidos também entre as cha
 | `emendaDoCiclo`, o último valor contra o primeiro | 0 |
 | `velocidade`, a do pé e a pedida contra a declarada | 5% |
 | `medirMistura`, o pé na mistura meio a meio de duas marchas na mesma fase | 0,2 m/s |
-| `peFlutuando`, `limiteDeJunta`, `saltoDeVelocidade`, `saltoNaEmenda` | só informam |
+| `peFlutuando`, a altura do contato que não arrasta | 5 mm |
+| `apoioSemContato`, o apoio da marcha sem nenhum contato preso | 0 |
+| `limiteDeJunta`, o que passa do limite declarado no esqueleto | 2 graus |
+| `entradaDoVolume`, com `volumes` dado: quanto o corpo entra no chão | só informa |
+| `percursoDoArrasto`, `velocidadeDoArrasto`, `alturaDoArrasto` | só informam |
+| `saltoDeVelocidade`, `saltoNaEmenda` | só informam |
 
-A entrada no chão olha os pontos de apoio, e não o volume do corpo. O contato que arrasta não tem posição esperada, e nele só se mede a altura. A mistura é comparada com a passada média dividida pela duração média, que é a velocidade que o jogo deve usar; `contraAMedia` traz a comparação com a média simples das duas velocidades, que dá números maiores.
+`entradaNoChao` olha só os pontos de apoio. O contato que arrasta não tem posição esperada, e por isso o percurso, a velocidade e a altura dele se informam sem limite. O clipe parado que não declara contato sai com o aviso de que nada foi medido.
+
+`excecoes` é uma lista `{ medida, osso, ate, motivo }`, hoje lida só em `limiteDeJunta`: aceita a junta nomeada até o número escrito. As dos clipes aprovados estão em `procedural/movimentos/excecoes.js`. A mistura é comparada com a passada média dividida pela duração média, que é a velocidade que o jogo deve usar; `contraAMedia` traz a comparação com a média simples das duas velocidades, que dá números maiores. `varrerMistura` repete a medida nos pesos de 0,1 a 0,9 e fica com o pior.
+
+A mistura também entra no chão e flutua, porque a média dos giros de duas pernas dobradas de jeito diferente não deixa o pé na altura certa. Isso só se informa (`entrada` e `flutua`): as velocidades do jogo são três valores fixos, cada um com o clipe dele, e a mistura dura só a transição. Um jogo que parasse numa velocidade intermediária precisaria de um clipe para ela ou de correção do pé.
 
 ## O que não faz
 

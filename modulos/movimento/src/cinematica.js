@@ -47,6 +47,14 @@ export function pontoDoApoio(prep, corpo, apoio, ponto) {
   return soma(corpo.posicoes[a.osso], girar(corpo.orientacoes[a.osso], a.pontos[ponto]));
 }
 
+/* Os volumes de cada osso (`{ osso: [{ de, ate, raio }] }`, no espaço do modelo em repouso; sem `de`, do pivô) levados ao corpo. */
+export function volumesNoCorpo(prep, volumes, corpo) {
+  return prep.nomes.flatMap((nome, i) => (volumes[nome] ?? []).map((v) => {
+    const pivo = prep.esqueleto.ossos[i].pivo, no = (p) => soma(corpo.posicoes[i], girar(corpo.orientacoes[i], menos(p, pivo)));
+    return { nome, a: no(v.de ?? pivo), b: no(v.ate), raio: v.raio };
+  }));
+}
+
 /* O comprimento da cadeia toda esticada. */
 export const alcanceDe = ({ trechos: [a, b, c] }) => tamanho(c ? soma(a, c) : a) + tamanho(b);
 

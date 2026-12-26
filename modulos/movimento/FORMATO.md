@@ -50,6 +50,8 @@ As `poses` declaram uma lista de `{ tempo, corpo, cadeias, giros, contatos }`: `
 
 `<nome>.movimentos.json`, `modelar.movimentos-do-glb@1`: por clipe, `id`, `duracao`, `repete`, `velocidade`, `fase`, `contatos`, `eventos`, `comanda`, `saiDe`, `voltaA`, `deslocamento` e o `sha256` do clipe. É o que o script do jogo aplica.
 
+Na troca de uma marcha para outra, com peso `w` da segunda, as duas na mesma fase, o corpo misturado anda em `v(w) = [(1-w)·v1·d1 + w·v2·d2] / [(1-w)·d1 + w·d2]`, em que `v` é a velocidade e `d` a duração de cada clipe. Essa velocidade é menor que a média simples das duas. O jogo move o personagem nela, ou ajusta a velocidade do Animator para a que ele já usa; fora disso o pé escorrega. A conta é a da ferramenta e não foi medida na Unity.
+
 ## Os formatos antigos
 
 `ESQUELETO` do núcleo é lido deste mesmo formato, sem segundo contrato. `ANIMACOES` fica só para parte rígida: a trilha que aponta um osso passa a ser recusada, com a indicação do clipe. O andaime de `npm run esqueleto` segue para robô rígido.

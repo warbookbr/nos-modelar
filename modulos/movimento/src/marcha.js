@@ -67,8 +67,9 @@ const poloDoPe = (q, p) => girar(p.rumo, q.prep.cadeias[p.cadeia].dobra);
 
 /* O giro do pé em relação à canela no instante `s` do apoio: é de onde o balanço parte e aonde ele chega. */
 function giroNaCanela(k, p, s) {
-  const q = quadroSemPernas(k, p.fase + p.fracaoDeApoio * s), pe = peNoApoio(k, p, s);
-  const canela = porCadeia(q, p.cadeia, pe.alvo, poloDoPe(q, p), pe.giro);
+  const fase = p.fase + p.fracaoDeApoio * s, q = quadroSemPernas(k, fase), pe = peNoApoio(k, p, s);
+  let canela;
+  try { canela = porCadeia(q, p.cadeia, pe.alvo, poloDoPe(q, p), pe.giro); } catch (e) { e.instante = (fase % 1) * k.duracao; throw e; }
   return compor(inverso(canela), pe.giro);
 }
 

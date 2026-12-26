@@ -71,7 +71,7 @@ function gravarCanais(prep, tempos, posturas, repete, interpolacao, movidos) {
 }
 
 /* `movimentos` é a biblioteca onde `saiDe` e `voltaA` são procurados. Devolve o clipe e, por cadeia, a maior extensão
- * (1 é a perna reta, e mais que isso é alvo fora de alcance) e quando. */
+ * (1 é a perna reta) e quando. O alvo fora de alcance é recusado com a cadeia e o instante. */
 export function resolverMovimento(esqueleto, movimento, { movimentos = [], amostras = AMOSTRAS_POR_SEGUNDO } = {}) {
   validarEsqueleto(esqueleto);
   validarMovimento(movimento, esqueleto);
@@ -94,10 +94,20 @@ export function resolverMovimento(esqueleto, movimento, { movimentos = [], amost
     if (poses.slice(0, -1).every((p) => p.interpolacao === 'degrau')) interpolacao = 'degrau';
     quadro = (t) => k.quadro(t);
   }
+  const semNome = quadro;
+  quadro = (t) => {
+    try { return semNome(t); } catch (e) {
+      if (!(e instanceof ErroDeMovimento)) throw e;
+      throw new ErroDeMovimento(`"${m.id}", em ${(e.instante ?? t).toFixed(3)} s: ${e.message.replace(/^movimento: /, '')}`);
+    }
+  };
   const degrau = interpolacao === 'degrau', alcance = {};
   const tempos0 = degrau ? poses.map((p) => arredondar(p.tempo)) : instantes(duracao, amostras, obrigatorios);
   const regulares = tempos0.map((t) => ({ t, ...quadro(t) })), quadros = degrau ? regulares : partirOndeErra(prep, regulares, quadro);
   for (const q of quadros) for (const [c, extensao] of Object.entries(q.extensao)) if (!alcance[c] || extensao > alcance[c].extensao) alcance[c] = { extensao, instante: q.t };
+  for (const [c, a] of Object.entries(alcance)) {
+    if (a.extensao > 1 + 1e-9) throw new ErroDeMovimento(`"${m.id}", em ${a.instante.toFixed(3)} s: a cadeia "${c}" não alcança o alvo (${(a.extensao * 100).toFixed(1)}% do comprimento dela); baixe o corpo, encurte o passo ou aproxime o alvo`);
+  }
   const tempos = quadros.map((q) => q.t), posturas = quadros.map((q) => q.postura);
   const movidos = m.comanda ? new Set(m.comanda.flatMap((n) => esqueleto.cadeias?.[n]?.ossos ?? [n])) : null;
   const clipe = {

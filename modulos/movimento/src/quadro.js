@@ -1,6 +1,7 @@
 /* quadro.js — um instante do corpo: os giros declarados primeiro, e depois cada cadeia com alvo resolvida sobre eles. */
 import { alcanceDe, cinematicaDireta, giroDosEixos, posturaDeRepouso, resolverCadeia } from './cinematica.js';
-import { compor, girar, inverso, menos, soma, tamanho, vezes } from './vetor.js';
+import { ErroDeMovimento } from './validar.js';
+import { compor, cruz, girar, inverso, menos, soma, tamanho, vezes } from './vetor.js';
 
 /* `giros` é `{ osso: { eixo: graus } }`, com o da raiz junto. */
 export function comecarQuadro(prep, posicaoDoCorpo, giros) {
@@ -27,6 +28,17 @@ function encurtar(ate, alcance) {
   return d <= comeco ? ate : vezes(ate, (comeco + sobra * (1 - Math.exp(-(d - comeco) / sobra))) / d);
 }
 
+/* O que não tem solução estável: com o alvo em cima da raiz a perna não tem direção, e com a dobra ao longo do alvo o joelho pode ir
+ * para qualquer lado e dá meia volta de um quadro ao outro. Quem sabe o movimento e o instante os põe na mensagem (resolver.js). */
+const MENOR_DISTANCIA = 0.01;    // do comprimento da cadeia
+const MENOR_SENO_DA_DOBRA = 0.05;
+function conferirAlvo(cadeia, ate, polo) {
+  const d = tamanho(ate), alcance = alcanceDe(cadeia);
+  if (d < MENOR_DISTANCIA * alcance) throw new ErroDeMovimento(`o alvo da cadeia "${cadeia.nome}" está a ${(d * 1000).toFixed(1)} mm da raiz dela, e a cadeia não tem para onde apontar; afaste o alvo`);
+  const seno = tamanho(cruz(ate, polo)) / (d * tamanho(polo));
+  if (!(seno >= MENOR_SENO_DA_DOBRA)) throw new ErroDeMovimento(`a dobra da cadeia "${cadeia.nome}" está quase ao longo do alvo (seno ${(seno || 0).toFixed(3)}, mínimo ${MENOR_SENO_DA_DOBRA}); declare outra dobra ou mude o alvo`);
+}
+
 /* Leva a ponta da cadeia ao alvo. `orientacao` é um giro no modelo, uma função do giro do último trecho, ou nada, e então a ponta
  * mantém o giro já declarado para ela. `noAr` aceita encurtar o alvo longe demais. Devolve a orientação do último trecho, no modelo. */
 export function porCadeia(quadro, nomeDaCadeia, alvo, polo, orientacao, noAr = false) {
@@ -34,7 +46,9 @@ export function porCadeia(quadro, nomeDaCadeia, alvo, polo, orientacao, noAr = f
   const p = prep.pai[c.indices[0]];
   const doPai = p < 0 ? [0, 0, 0, 1] : corpo.orientacoes[p];
   const origem = p < 0 ? prep.braco[c.indices[0]] : soma(corpo.posicoes[p], girar(doPai, prep.braco[c.indices[0]]));
-  const ate = menos(alvo, origem), r = resolverCadeia(c, noAr ? encurtar(ate, alcanceDe(c)) : ate, polo);
+  const ate = menos(alvo, origem);
+  conferirAlvo(c, ate, polo);
+  const r = resolverCadeia(c, noAr ? encurtar(ate, alcanceDe(c)) : ate, polo);
   postura.giros[c.indices[0]] = compor(inverso(doPai), r.primeiro);
   let trecho = r.primeiro;
   r.meio.forEach((q, i) => { postura.giros[c.indices[i + 1]] = q; trecho = compor(trecho, q); });
