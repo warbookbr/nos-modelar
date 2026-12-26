@@ -1,6 +1,6 @@
 # O carro low poly sai sem face fina em qualquer tamanho
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -53,4 +53,12 @@ Juntar cantos pode torcer uma face plana ou abrir uma fresta desenhada. Se a cor
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-26. Os cinco itens do gate:
+
+1. nos mesmos 1.140 pedidos, 6 carros com face fina, 2 em cada um (4 picapes de cabine dupla e 2 conversíveis), contra 612; as recusas seguem em 129;
+2. a superfície anda no máximo 2,06 mm, as três medidas ficam exatas, a malha fecha e nenhum carro ganha triângulo;
+3. os 15 perfis sem face fina têm a mesma malha, e a pessoa aceitou os quatro que mudaram, diante do antes e depois: "sim, aceito os quatro e pode enviar" (por: brigsd, 2026-12-26);
+4. `faces-finas.test.mjs` traz o defeito plantado de cada conferência, e `familias:check` está verde;
+5. a van e o conversível do item saem com 0.
+
+Devolução ao Cérebro: o acerto do desenho e da malha está em `procedural/familias/carro-lowpoly/solido.js`; a conferência com pedidos sorteados, em `procedural/familias/carro-lowpoly/faces-finas.test.mjs`; as causas e as tentativas, em `docs/modelar/banco-de-provas/faces-finas-do-carro-2026-12-26/TENTATIVAS.md`; os dois atritos de ferramenta, em `docs/modelar/planos/BACKLOG.md`.

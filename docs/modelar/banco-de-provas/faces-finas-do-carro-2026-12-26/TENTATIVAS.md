@@ -43,3 +43,5 @@ Medida em 2026-12-26, no commit a33b152a4: 60 pedidos por perfil, com compriment
 Os quatro perfis que mudaram estão no [antes e depois](antes-e-depois.png), com a mesma câmera. A superfície andou no máximo 0,32 mm no base, 1,24 no grande, 0,07 no hatch e 0,65 no baixo.
 
 As seis que sobram: na picape de cabine dupla, a linha da cabine cruza o arco de trás a 1,1 a 1,7 mm de um vértice dele; num conversível, a tira do ombro com o capô tem 3,4 mm, além do alcance de 3 mm; no outro, a moldura do para-brisa.
+
+A lição: a face fina vem quase sempre de dois cantos do desenho a poucos milímetros um do outro, e não da triangulação; alinhar os cantos no desenho, de onde as peças encostadas também saem, vem antes de limpar a malha.
