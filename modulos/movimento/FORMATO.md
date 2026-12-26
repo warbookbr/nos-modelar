@@ -33,6 +33,16 @@ A `marcha` declara `velocidade` (m/s), `cadencia` (passos por minuto; a passada 
 
 As `poses` declaram uma lista de `{ tempo, corpo, cadeias, giros, contatos }`: `corpo` é a posição e o giro da bacia; `cadeias` dá, por cadeia, `alvo`, `orientacao` e `dobra`; `giros` dá graus nos eixos nomeados de cada osso; `contatos` são os pontos presos até a pose seguinte e a superfície deles. A interpolação entre poses é `linear`, `suave`, `cubica` ou `degrau`, declarada por trecho.
 
+## `modelar.ajustes-de-movimento@1`
+
+Muda um clipe já resolvido sem reescrever o movimento, e fica em `procedural/movimentos/ajustes.json`, com `adotados`, que valem em tudo, e `candidatos`, que só saem quando pedidos e existem para a pessoa comparar. Cada um é por clipe:
+
+```json
+{ "bracos": { "braco.D": { "abre": [[0, 0], [0.5, 13], [1.3, 13], [1.55, 0]] } }, "volta": { "de": 0.64, "duracao": 1.2 } }
+```
+
+`bracos` afasta o osso de um lado do corpo, em graus: `abre` gira em volta do eixo da frente e `gira`, em volta do vertical, e o positivo afasta nos dois lados. O valor é um número ou chaves `[tempo, graus]` no tempo do clipe de origem; no clipe que repete, o primeiro e o último são iguais. O giro entra no espaço do pai, por cima do que o clipe faz. `volta` toca o que vem depois de `de` mais depressa, para o clipe durar `duracao`; até `de` ele é o mesmo, e a velocidade não salta ali. `npm run movimento -- trocar [nomes] --pessoa=<dia>` passa o candidato a adotado e regrava a aprovação dele, e `medir --candidatos` mede os candidatos.
+
 ## `modelar.clipe@1`
 
 ```json

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3313 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3320 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1404,6 +1404,7 @@
 
 ## modulos/movimento/src/
 
+- `ajuste.js` — ajuste.js — a mudança pequena sobre um clipe já resolvido, sem reescrever o movimento: afastar um braço e encurtar o fim. O clipe de origem não é alterado.
 - `cinematica.js` — cinematica.js — onde cada osso está (cinemática direta) e que giros levam a ponta ao alvo (cinemática inversa).
 - `hash.js` — hash.js — o sha256 do clipe em JSON com as chaves em ordem, que a aprovação guarda. Fica à parte porque usa `node:crypto`.
 - `index.js` — index.js — a porta pública do módulo de movimento: validar, resolver e medir.
@@ -4188,11 +4189,17 @@
 - `deformacao.test.mjs` — deformacao.test.mjs — o corpo medido nas poses extremas e nos 13 clipes, de perto e de longe: nenhuma junta abaixo do piso, e o que se atravessa é acusado. O…
 - `fichas.mjs` — fichas.mjs — as fichas salvas de `procedural/familias/corpo/personagens/`: mostra, grava com o sha256 da malha, das cores e da imagem pintada, e confere que …
 - `pagina.mjs` — pagina.mjs — monta a página única que toca o corpo exportado: o programa de `pagina/`, com o three dentro, e os `.glb` em texto. Não pede nada à rede.
+- `primeiro-zumbi.mjs` — primeiro-zumbi.mjs — a página do primeiro zumbi: o Zumbi B pintado com os treze movimentos aprovados e, ao lado, os candidatos de `procedural/movimentos/ajus…
 
 ## tools/corpo/pagina/
 
 - `modelo.html` — modelo.html — a página do corpo em movimento e nas poses extremas, sem os dados e o programa, que pagina.mjs põe dentro.
 - `palco.js` — palco.js — a página que toca o `.glb` do corpo, com os movimentos dele e as poses extremas. A malha, os pesos e os clipes vêm do arquivo exportado: a pessoa …
+
+## tools/corpo/pagina-do-zumbi/
+
+- `modelo.html` — modelo.html — a página do primeiro zumbi: ele pintado nos treze movimentos e, no que tem versão nova, a de antes e a nova lado a lado, com a resposta da pessoa.
+- `palco.js` — palco.js — a página do primeiro zumbi. A malha, a pintura e os movimentos vêm do `.glb` exportado: a pessoa vê o que vai ao jogo. O movimento novo está no me…
 
 ## tools/fixtures/
 
@@ -5748,14 +5755,17 @@
 
 ## tools/movimento/
 
+- `ajuste.test.mjs` — ajuste.test.mjs — o ajuste de um clipe afasta o braço para o lado certo e encurta o fim sem mexer no começo e sem tranco. --- defeito: braço que vai para den…
 - `aprovacao.mjs` — aprovacao.mjs — confere, regrava e compara os clipes que a pessoa aprovou (`procedural/movimentos/aprovacao.json`).
 - `aprovacao.test.mjs` — aprovacao.test.mjs — os clipes de hoje são os que a pessoa aprovou, e a conferência acusa o que mudou, sobrou ou sumiu. --- defeito: clipe ou esqueleto mudad…
 - `biblioteca.mjs` — biblioteca.mjs — resolve e mede os movimentos de `procedural/movimentos/`, para a linha de comando, a tira e a página.
+- `candidatos.test.mjs` — candidatos.test.mjs — os candidatos ficam ao lado dos aprovados, passam nas medidas, deixam os golpes em até 1,2 s e tiram a mão de dentro do corpo; `trocar`…
 - `movimento.mjs` — movimento.mjs — mede, desenha e mostra os movimentos de `procedural/movimentos/` (`npm run movimento`).
 - `movimento.test.mjs` — movimento.test.mjs — a biblioteca inteira dentro dos limites, a tira, a página e a linha de comando. --- defeito: movimento da biblioteca fora dos limites do…
 - `navegador.mjs` — navegador.mjs — grava os SVG das tiras como PNG no Chromium do Playwright, que o repositório já usa.
 - `pagina.mjs` — pagina.mjs — monta a página única que toca os clipes: o programa de `pagina/`, com o three dentro, e os clipes em texto.
 - `tira.mjs` — tira.mjs — a tira de quadros de um clipe em SVG: de lado, de frente e o rastro, com o chão que anda e os contatos.
+- `trocar.mjs` — trocar.mjs — a versão candidata de um clipe passa a ser a que vale: sai de `candidatos` para `adotados` em `procedural/movimentos/ajustes.json`, e a aprovaçã…
 
 ## tools/movimento/pagina/
 

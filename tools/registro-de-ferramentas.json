@@ -240,6 +240,7 @@
   ],
   "semChamador": [
     {"arquivo":"tools/corpo/pagina/palco.js","motivo":"carregado por caminho calculado","por":"tools/corpo/pagina.mjs"},
+    {"arquivo":"tools/corpo/pagina-do-zumbi/palco.js","motivo":"carregado por caminho calculado","por":"tools/corpo/primeiro-zumbi.mjs"},
     {"pasta":"tools/blender/","motivo":"ferramentas opcionais do Blender, fora do CI e rodadas à mão; uso em docs/modelar/blender/REGUA-E-PACOTE-CEGO.md","arquivos":[
       "tools/blender/caixa-de-prova.mjs",
       "tools/blender/chapa-com-abertura-de-prova.mjs",

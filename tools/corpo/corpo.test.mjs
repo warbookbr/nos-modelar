@@ -2,9 +2,9 @@
  * ---
  * defeito: página que pede arquivo de fora ou sem movimento, comando que aceita nome ou opção errada
  * escopo: [tools/corpo/, procedural/familias/corpo/]
- * camada: rapido
- * teto: 20
- * origem: plano de corpo com ossos e movimento, fatia 3, 2026-12-26
+ * camada: lento
+ * teto: 90
+ * origem: plano de corpo com ossos e movimento, fatia 3, 2026-12-26; desde a fatia 5 dos humanoides `conferir` roda os treze movimentos
  * prova: tools/corpo/corpo.test.mjs, caso "recusa corpo e comando que não existem"
  * --- */
 import { spawnSync } from 'node:child_process';
@@ -14,6 +14,8 @@ import { POSES_EXTREMAS } from '../../procedural/familias/corpo/poses-extremas.j
 import { clipesDoZumbi, exportarCorpo } from './biblioteca.mjs';
 import { lerArgumentos } from './corpo.mjs';
 import { montarPagina } from './pagina.mjs';
+import { montarPrimeiroZumbi } from './primeiro-zumbi.mjs';
+import { lerAjustes } from '../movimento/biblioteca.mjs';
 
 const REPO = process.cwd();
 const rodar = (...a) => spawnSync(process.execPath, [join(REPO, 'tools/corpo/corpo.mjs'), ...a], { cwd: REPO, encoding: 'utf8' });
@@ -25,6 +27,12 @@ describe('a ferramenta do corpo', () => {
     const dados = JSON.parse(/<script[^>]*id="dados"[^>]*>([\s\S]*?)<\/script>/.exec(html)[1]); expect(dados.poses).toHaveLength(17); expect(dados.piores).toHaveLength(1); expect(html).toContain('id="piores"'); expect(dados.grupos.flatMap((g) => g.variantes)).toHaveLength(13);
     expect(Buffer.from(dados.corpos[0].glb, 'base64').equals(Buffer.from(bytes))).toBe(true); const moldura = html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/g, '$1');
     expect([...moldura.matchAll(/<\w+[^>]*\s(?:src|href)="([^"]*)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('data:'))).toEqual([]);
+  });
+  it('a página do primeiro zumbi leva a pintura, os 13 movimentos e um novo por candidato, e não pede nada à rede', async () => {
+    const html = await montarPrimeiroZumbi(REPO), dados = JSON.parse(/<script[^>]*id="dados"[^>]*>([\s\S]*?)<\/script>/.exec(html)[1]), ids = Object.keys(lerAjustes().candidatos);
+    const glb = Buffer.from(dados.glb, 'base64'), json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
+    expect(dados.movimentos).toHaveLength(13); expect(dados.mudados.map((m) => m.id).sort()).toEqual(ids.sort()); expect(json.animations).toHaveLength(13 + ids.length); expect(json.images).toHaveLength(1);
+    const moldura = html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/g, '$1'); expect([...moldura.matchAll(/<\w+[^>]*\s(?:src|href)="([^"]*)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('data:'))).toEqual([]);
   });
   it('recusa corpo e comando que não existem', () => {
     for (const [a, diz] of [

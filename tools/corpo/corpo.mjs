@@ -10,7 +10,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ESQUELETO_DO_CORPO, corpo } from '../../procedural/familias/corpo/corpo.js';
 import contrato from '../../procedural/familias/corpo/familia.json' with { type: 'json' };
 import { abaixoDoPiso, acimaDoEsticao } from '../../procedural/familias/corpo/limites.js';
-import { atravessamentos, conferirPele, diferencaDePeso, juntasDaMalha, lerClipeDoCorpo, medirPostura, ossosDasFaces, posturaDosGiros, prepararEsqueleto } from '../../procedural/familias/corpo/medidas.js';
+import { atravessamentos, conferirPele, diferencaDePeso, juntasDaMalha, medirPostura, ossosDasFaces, posturaDosGiros, prepararEsqueleto } from '../../procedural/familias/corpo/medidas.js';
+import { QUADROS_POR_SEGUNDO, medirNoClipe } from '../../procedural/familias/corpo/conferencia.js';
 import { POSES_EXTREMAS } from '../../procedural/familias/corpo/poses-extremas.js';
 import { COM_IMAGEM, CORPOS, DO_ZUMBI, clipesDoZumbi, exportarCorpo } from './biblioteca.mjs';
 import { conferirSalvas, guardar, lerFicha, mostrar, nomesSalvos } from './fichas.mjs';
@@ -20,16 +21,17 @@ import { ROSTO_DO_CORPO } from '../../procedural/familias/corpo/perfis.js';
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SAIDA = join(REPO, 'tmp/movimento');
 const FAIXA = contrato.parametros.transicao;
-export const AJUDA = `npm run corpo -- <medir|exportar|imagens|pagina|ficha|guardar|conferir> [corpo ou ficha] [opções]
+export const AJUDA = `npm run corpo -- <medir|exportar|imagens|pagina|primeiro|ficha|guardar|conferir> [corpo ou ficha] [opções]
 
   medir      um corpo, uma ficha salva ou o arquivo .json de uma ficha, nas poses extremas e nos 13 movimentos: volume, seção e cintura de cada junta contra o repouso, faces que viram ou somem, partes que se
              atravessam, e 2 contra 4 ossos por vértice. Sai com código 1 quando uma junta fica abaixo do piso
   exportar   grava corpo-<corpo>.glb e o arquivo de movimentos ao lado
   imagens    grava as poses extremas, as tiras de andar, perseguir e golpear e os piores instantes em tmp/movimento/corpo/
   pagina     grava a página que toca os corpos exportados em tmp/movimento/corpo.html
+  primeiro   grava tmp/movimento/primeiro-zumbi.html: o Zumbi B pintado nos 13 movimentos, com os candidatos de movimento ao lado dos aprovados
   ficha      mostra a ficha salva de um personagem, resolvida, com as medidas
-  guardar    confere a ficha inteira e a grava com o sha256 das malhas, das cores e da imagem pintada; sem nome, todas. A que muda volta a sem-aprovacao
-  conferir   sai com código 1 quando o gerador já não faz a malha, as cores ou a imagem gravadas de um personagem salvo
+  guardar    confere a ficha inteira, nas poses e nos 13 movimentos, e a grava com o sha256 das malhas, das cores e da imagem pintada; sem nome, todas. A que muda volta a sem-aprovacao
+  conferir   sai com código 1 quando um personagem salvo mudou de malha, cores ou imagem, ou fica abaixo do piso nas poses ou nos 13 movimentos
   --de=<arquivo>    em guardar: cria o personagem de nome dado a partir desse arquivo
   --substituir      em guardar: sobrescreve ficha escolhida ou aprovada
 
@@ -47,7 +49,7 @@ const preparar = () => prepararEsqueleto(ESQUELETO_DO_CORPO);
 /* `qual` é o nome de um corpo da família ou uma ficha */
 const malhaDe = (qual, { transicao = 1, detalhe = 'perto' }, ossosPorVertice = 2) => (typeof qual === 'string' ? corpo({ corpo: qual, nivel: 1, transicao, ossosPorVertice, detalhe }) : malhaDaFicha(qual, { transicao, ossosPorVertice, detalhe }));
 const ATRAVESSA_A_CADA = 2;
-export const QUADROS_POR_SEGUNDO = 30;
+export { QUADROS_POR_SEGUNDO };
 
 /** As medidas das poses extremas de um corpo, com 2 e com 4 ossos por vértice. */
 export function medirCorpo(qual, opcoes = {}) {
@@ -67,16 +69,10 @@ export function medirCorpo(qual, opcoes = {}) {
 export function medirClipes(qual, resolvidas, { atravessa = true, ...opcoes } = {}) {
   const prep = preparar(), m = malhaDe(qual, opcoes), juntas = juntasDaMalha(m, ESQUELETO_DO_CORPO), donos = ossosDasFaces(m, ESQUELETO_DO_CORPO);
   return resolvidas.map(({ clipe, grupo, letra }) => {
-    const leitor = lerClipeDoCorpo(prep, clipe), n = Math.ceil(clipe.duracao * QUADROS_POR_SEGUNDO), pior = new Map(), fundo = new Map(); let virados = 0, esticao = 1, quando = 0;
-    for (let i = 0; i <= n; i += 1) {
-      const t = (clipe.duracao * i) / n, r = medirPostura(m, prep, leitor.postura(t), juntas, { cruzamento: atravessa && i % ATRAVESSA_A_CADA === 0 }); virados = Math.max(virados, r.virados.length); if (r.esticao > esticao) [esticao, quando] = [r.esticao, t];
-      for (const j of r.juntas) {
-        if (!pior.has(j.osso)) pior.set(j.osso, { osso: j.osso, graus: 0, volume: null, secao: null, cintura: null, em: {} });
-        const p = pior.get(j.osso); p.graus = Math.max(p.graus, j.graus); for (const k of ['volume', 'secao', 'cintura']) if (j[k] !== null && (p[k] === null || j[k] < p[k])) { p[k] = j[k]; p.em[k] = t; }
-      }
-      if (r.longe.length) for (const a of atravessamentos(r.vertices, m.faces, donos, r.longe)) { const k = a.ossos.join(' x '), q = fundo.get(k); if (!q || a.profundidade > q.profundidade || (a.profundidade === q.profundidade && a.pares > q.pares)) fundo.set(k, { ...a, instante: t }); }
-    }
-    const l = [...pior.values()]; return { clipe: clipe.id, grupo: grupo.id, letra, titulo: grupo.titulo, duracao: clipe.duracao, virados, esticao, juntas: l, atravessa: [...fundo.values()].sort((a, b) => b.profundidade - a.profundidade), recusas: [...abaixoDoPiso(clipe.id, l), ...acimaDoEsticao(clipe.id, esticao, quando)] };
+    const fundo = new Map();
+    const visitar = (r, t) => { if (r.longe.length) for (const a of atravessamentos(r.vertices, m.faces, donos, r.longe)) { const k = a.ossos.join(' x '), q = fundo.get(k); if (!q || a.profundidade > q.profundidade || (a.profundidade === q.profundidade && a.pares > q.pares)) fundo.set(k, { ...a, instante: t }); } };
+    const r = medirNoClipe(m, prep, clipe, juntas, { cruzaACada: atravessa ? ATRAVESSA_A_CADA : 0, visitar });
+    return { clipe: clipe.id, grupo: grupo.id, letra, titulo: grupo.titulo, duracao: clipe.duracao, ...r, atravessa: [...fundo.values()].sort((a, b) => b.profundidade - a.profundidade) };
   });
 }
 
@@ -136,7 +132,7 @@ async function montar(quais, resolvidas, imagem = null) {
   return { corpos, html: (piores) => montarPagina(REPO, { corpos, poses, resolvidas, piores }) };
 }
 
-const USA = { medir: ['transicao', 'detalhe', 'json'], exportar: ['xadrez', 'pintado'], imagens: [], pagina: [], ficha: [], guardar: ['de', 'substituir'], conferir: [] };
+const USA = { medir: ['transicao', 'detalhe', 'json'], exportar: ['xadrez', 'pintado'], imagens: [], pagina: [], primeiro: [], ficha: [], guardar: ['de', 'substituir'], conferir: [] };
 const DE_FICHA = ['ficha', 'guardar'];
 /** A linha de comando conferida: `{ comando, quais, opcoes }`, ou a recusa com o que serve. */
 export function lerArgumentos(argumentos) {
@@ -146,7 +142,7 @@ export function lerArgumentos(argumentos) {
   const [comando, qual, ...mais] = soltos;
   if (!Object.hasOwn(USA, comando ?? '')) nao(`comando "${comando ?? ''}" não existe; use ${Object.keys(USA).join(', ')}`);
   for (const k of Object.keys(opcoes)) if (!USA[comando].includes(k)) nao(Object.values(USA).flat().includes(k) ? `${comando} não usa --${k}` : `opção --${k} não existe`);
-  const aceitos = comando === 'exportar' ? CORPOS.map((c) => c.id) : ['pagina', 'conferir'].includes(comando) ? [] : DE_FICHA.includes(comando) ? nomesSalvos() : ['neutro', 'zumbi'];
+  const aceitos = comando === 'exportar' ? CORPOS.map((c) => c.id) : ['pagina', 'primeiro', 'conferir'].includes(comando) ? [] : DE_FICHA.includes(comando) ? nomesSalvos() : ['neutro', 'zumbi'];
   /* medir também recebe uma ficha; guardar com --de, o nome novo */
   const livre = (comando === 'medir' && (qual?.endsWith('.json') || nomesSalvos().includes(qual))) || (comando === 'guardar' && opcoes.de !== undefined);
   if (opcoes.de === true || (opcoes.de !== undefined && qual === undefined)) nao('--de pede o arquivo e o nome do personagem novo');
@@ -173,6 +169,9 @@ async function principal(argumentos) {
   }
   if (comando === 'conferir') {
     const l = conferirSalvas(); for (const x of l) (x.recusa ? console.error : console.log)(`${x.nome}: ${x.recusa ?? 'a mesma malha'}`); return l.some((x) => x.recusa) ? 1 : 0;
+  }
+  if (comando === 'primeiro') {
+    const { montarPrimeiroZumbi } = await import('./primeiro-zumbi.mjs'), texto = await montarPrimeiroZumbi(REPO), arquivo = join(SAIDA, 'primeiro-zumbi.html'); mkdirSync(SAIDA, { recursive: true }); writeFileSync(arquivo, texto); console.log(`${arquivo} (${(texto.length / 1e6).toFixed(2)} MB)`); return 0;
   }
   const resolvidas = clipesDoZumbi();
   if (comando === 'medir') {

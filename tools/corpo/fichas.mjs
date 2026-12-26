@@ -10,6 +10,7 @@ import { VERSOES, malhaDaFicha, montar, resolver, serializar, serveDeId } from '
 import { medirRosto } from '../../procedural/familias/corpo/medidas-do-rosto.js';
 import { pintarPersonagem } from '../../procedural/familias/corpo/pintor.js';
 import { pngInteiro } from '../../modulos/textura/src/png.js';
+import { clipesDoZumbi } from './biblioteca.mjs';
 
 export const PASTA = join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'procedural/familias/corpo/personagens');
 export const nomesSalvos = (pasta = PASTA) => readdirSync(pasta).filter((n) => n.endsWith('.json')).map((n) => n.slice(0, -5)).sort();
@@ -40,6 +41,10 @@ const shasDeTudo = (ficha) => ({ malha: shasDa(ficha), cores: shaDasCores(ficha)
 /* o que mudou entre a ficha gravada e a de agora: as versões da malha, as cores e a imagem */
 const diferencas = (gravada, agora) => [...Object.keys(VERSOES).filter((v) => gravada.malha?.[v] !== agora.malha[v]), ...['cores', 'imagem'].filter((c) => gravada[c] !== agora[c])];
 const JULGADA = ['escolhida', 'aprovada'];
+/* os treze movimentos que valem, resolvidos uma vez */
+let movimentos = null;
+const conferirInteira = (ficha) => conferirFicha(ficha, { clipes: (movimentos ??= clipesDoZumbi().map((r) => r.clipe)) });
+const lista = (recusas) => `${recusas.slice(0, 12).join('\n  ')}${recusas.length > 12 ? `\n  e mais ${recusas.length - 12}` : ''}`;
 
 /**
  * Grava a ficha resolvida com o sha256 de cada malha, o das cores e o da imagem, depois de conferi-la inteira. A origem é `de` (um arquivo, que vira personagem novo com o
@@ -53,7 +58,7 @@ export function guardar(nome, { pasta = PASTA, de, substituir = false } = {}) {
   if (!origem) throw new Error(`corpo: não há ficha '${nome}' salva nem no catálogo; para um personagem novo, dê o arquivo de origem (--de=<arquivo>)`);
   if (origem.id !== nome) throw new Error(`corpo: o arquivo é '${nome}', e a ficha diz id '${origem.id}'`);
   const { malha: _, cores: __, imagem: ___, ...semSha } = origem; const ficha = resolver(semSha);
-  const recusas = conferirFicha(ficha); if (recusas.length) throw new Error(`corpo: '${nome}' não passa na conferência (${recusas.length}):\n  ${recusas.slice(0, 12).join('\n  ')}`);
+  const recusas = conferirInteira(ficha); if (recusas.length) throw new Error(`corpo: '${nome}' não passa na conferência (${recusas.length}):\n  ${lista(recusas)}`);
   const agora = shasDeTudo(ficha);
   /* o que vale contra é o gravado: no arquivo que vai ser escrito, e não no de origem */
   const mudou = salva ? diferencas(salva, agora).filter((c) => c !== 'imagem' || salva.imagem) : [...Object.keys(VERSOES), 'cores', 'imagem'];
@@ -66,7 +71,7 @@ export function guardar(nome, { pasta = PASTA, de, substituir = false } = {}) {
   return { arquivo, mudou, aviso };
 }
 
-/** Uma linha por personagem salvo: `{ nome, recusa }`, com a recusa nula quando a malha e as cores são as gravadas. */
+/** Uma linha por personagem salvo: `{ nome, recusa }`, com a recusa nula quando a malha, as cores e a imagem são as gravadas e a ficha passa nas poses e nos movimentos. */
 export function conferirSalvas(pasta = PASTA) {
   return nomesSalvos(pasta).map((nome) => {
     try {
@@ -74,7 +79,9 @@ export function conferirSalvas(pasta = PASTA) {
       if (!salva.malha || !salva.cores || !salva.imagem) return { nome, recusa: `sem sha256 gravado; rode npm run corpo -- guardar ${nome}` };
       const agora = shasDeTudo(salva); const difere = diferencas(salva, agora);
       const de = (x, v) => (v === 'cores' || v === 'imagem' ? x[v] : x.malha[v])?.slice(7, 19);
-      return { nome, recusa: difere.length ? `mudou em ${difere.join(', ')} (${difere.map((v) => `${de(salva, v)} virou ${de(agora, v)}`).join(', ')})` : null };
+      if (difere.length) return { nome, recusa: `mudou em ${difere.join(', ')} (${difere.map((v) => `${de(salva, v)} virou ${de(agora, v)}`).join(', ')})` };
+      const { malha: _, cores: __, imagem: ___, ...semSha } = salva; const recusas = conferirInteira(resolver(semSha));
+      return { nome, recusa: recusas.length ? `não passa na conferência (${recusas.length}):\n  ${lista(recusas)}` : null };
     } catch (e) { return { nome, recusa: e.message }; }
   });
 }

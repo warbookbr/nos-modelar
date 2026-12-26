@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 918,
+  "verificacoes": 920,
   "gates": 46,
-  "testes": 872,
-  "completas": 141,
+  "testes": 874,
+  "completas": 143,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1460,9 +1460,9 @@
      "procedural/familias/corpo/",
      "tools/corpo/"
     ],
-    "camada": "rapido",
-    "teto": "20",
-    "origem": "plano dos humanoides com variações, fatia 2, 2026-12-26",
+    "camada": "lento",
+    "teto": "200",
+    "origem": "plano dos humanoides com variações, fatia 2, 2026-12-26; desde a fatia 5 `guardar` e `conferir` rodam os treze movimentos",
     "prova": "procedural/familias/corpo/ficha.test.mjs, casos \"recusa\" e \"acusa\""
    }
   },
@@ -6586,9 +6586,9 @@
      "tools/corpo/",
      "procedural/familias/corpo/"
     ],
-    "camada": "rapido",
-    "teto": "20",
-    "origem": "plano de corpo com ossos e movimento, fatia 3, 2026-12-26",
+    "camada": "lento",
+    "teto": "90",
+    "origem": "plano de corpo com ossos e movimento, fatia 3, 2026-12-26; desde a fatia 5 dos humanoides `conferir` roda os treze movimentos",
     "prova": "tools/corpo/corpo.test.mjs, caso \"recusa corpo e comando que não existem\""
    }
   },
@@ -12114,6 +12114,24 @@
    }
   },
   {
+   "id": "tools/movimento/ajuste.test",
+   "caminho": "tools/movimento/ajuste.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "braço que vai para dentro do corpo, começo do clipe alterado ao encurtar o fim, velocidade que salta na emenda, campo desconhecido aceito",
+    "escopo": [
+     "tools/movimento/",
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano dos humanoides com variações, fatia 5, 2026-12-26",
+    "prova": "tools/movimento/ajuste.test.mjs, caso \"a mesma medida acusa o tranco de um corte em linha reta\""
+   }
+  },
+  {
    "id": "tools/movimento/aprovacao.test",
    "caminho": "tools/movimento/aprovacao.test.mjs",
    "tipo": "teste",
@@ -12130,6 +12148,25 @@
     "teto": "12",
     "origem": "revisão da fatia 2 do plano de corpo com ossos e movimento, 2026-12-26",
     "prova": "tools/movimento/aprovacao.test.mjs, caso \"acusa pelo nome o clipe diferente, o a mais, o a menos e o esqueleto mudado\""
+   }
+  },
+  {
+   "id": "tools/movimento/candidatos.test",
+   "caminho": "tools/movimento/candidatos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "candidato que muda o clipe aprovado sem a pessoa ver, golpe acima de 1,2 s, mão que continua mais de 10 mm dentro da perna ou da outra mão, troca pela metade",
+    "escopo": [
+     "tools/movimento/",
+     "procedural/movimentos/",
+     "modulos/movimento/"
+    ],
+    "camada": "lento",
+    "teto": "120",
+    "origem": "plano dos humanoides com variações, fatia 5, 2026-12-26",
+    "prova": "tools/movimento/candidatos.test.mjs, caso \"os aprovados têm a mão mais de 10 mm dentro nos seis clipes, e os candidatos, não\""
    }
   },
   {
