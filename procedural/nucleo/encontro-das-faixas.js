@@ -15,6 +15,12 @@
  * O QUE ELA NÃO VÊ: faixas de raios diferentes que ficam em dois degraus, com uma face entre elas, sem aresta em comum; e a faixa que muda de
  * direção numa quina viva. Num desenho em que a pessoa marcou seis encontros sujos (2026-12-26), acusa cinco.
  *
+ * `conferirPousos(corpo, faixaDe, pousa)` olha outra coisa: onde as linhas de um corpo acabam quando ele pousa em outro que tem faixas. `pousa(nome)`
+ * diz quais faces são do corpo que pousa. Devolve o mesmo formato, com tipo `pouso`: a linha dele, viva ou de faixa, que acaba no meio de uma
+ * faixa do outro, fora das duas linhas que a limitam, ou no meio de um remendo; `medida` é a distância à linha mais perto, em larguras da faixa, e `com`,
+ * a faixa. A linha que acaba numa face plana, ou em cima de uma linha da faixa, passa. Não vê a que acaba na face plana a poucos milímetros
+ * de uma linha, nem a faixa mordida em todo o comprimento, porque as linhas dela são lidas do que sobrou na malha.
+ *
  * Função pura, determinística e sem domínio. */
 import { MESMO_RAIO, escalar, finsSujos, menos, normaisDaMalha, pedacosDaMalha, pontaDaFaixa, unitario, vetorial } from './faixa-da-quina.js';
 import { larguraDaFaixa } from './quinas-arredondadas.js';
@@ -114,6 +120,50 @@ export function conferirFaixas(corpo, faixaDe) {
     }
   }
   return defeitos.sort((a, b) => a.tipo.localeCompare(b.tipo) || a.face.localeCompare(b.face) || a.onde[0] - b.onde[0] || a.onde[2] - b.onde[2]);
+}
+
+/* a folga até a linha de uma faixa, em larguras, em que o ponto está nela, e o ângulo entre duas faces, em graus, que faz uma linha */
+const NA_LINHA = 0.02;
+const FAZ_LINHA = 1;
+
+/** As linhas do corpo que pousa que acabam no meio de uma faixa, ou de um remendo, do corpo de baixo. */
+export function conferirPousos(corpo, faixaDe, pousa) {
+  const { vertices, triangulos, faceDoTriangulo, faces } = corpo;
+  const normal = normaisDaMalha(corpo);
+  const pedacos = pedacosDaMalha(corpo).map((p) => {
+    const [nome, n] = [faces[faceDoTriangulo[p.tris[0]]].nomes[0], normal[p.tris[0]]];
+    return { ...p, nome, n, d: escalar(n, vertices[triangulos[p.tris[0]][0]]), deCima: pousa(nome), faixa: faixaDe(nome, n) };
+  });
+  if (!pedacos.some((p) => p.deCima) || pedacos.every((p) => p.deCima)) recusar(`'pousa' aceita ${pedacos.some((p) => p.deCima) ? 'todas as faces' : 'nenhuma face'} do corpo; dê a que separa as faces do corpo que pousa das do de baixo`);
+  const pedacoDe = [];
+  const doVertice = vertices.map(() => new Set());
+  for (const p of pedacos) for (const t of p.tris) { pedacoDe[t] = p; for (const v of triangulos[t]) doVertice[v].add(p); }
+  /* as duas linhas de uma faixa: a menor e a maior posição, de través, de todos os pedaços dela no mesmo plano */
+  const linhasDe = (q) => {
+    const w = unitario(vetorial(q.n, q.faixa.eixo));
+    const ts = pedacos.filter((o) => o.nome === q.nome && escalar(o.n, q.n) > 1 - 1e-6 && Math.abs(o.d - q.d) < NA_LINHA * q.faixa.largura).flatMap((o) => o.tris.flatMap((t) => triangulos[t].map((v) => escalar(vertices[v], w))));
+    return { w, de: Math.min(...ts), ate: Math.max(...ts) };
+  };
+  const pontas = new Set();
+  for (const p of pedacos) if (p.deCima) for (const { a, b, vizinho } of p.borda) {
+    const o = pedacoDe[vizinho];
+    if (o?.deCima && escalar(p.n, o.n) < Math.cos((FAZ_LINHA * Math.PI) / 180)) { pontas.add(a); pontas.add(b); }
+  }
+  const defeitos = [];
+  for (const v of pontas) {
+    const embaixo = [...doVertice[v]].filter((q) => !q.deCima);
+    const faixas = embaixo.filter((q) => q.faixa && q.faixa !== Infinity);
+    const onde = vertices[v].map((x) => Math.round(x));
+    for (const q of faixas) {
+      const { w, de, ate } = linhasDe(q);
+      const t = escalar(vertices[v], w);
+      const medida = Math.min(t - de, ate - t) / q.faixa.largura;
+      if (medida > NA_LINHA) defeitos.push({ tipo: 'pouso', face: [...doVertice[v]].filter((p) => p.deCima).map((p) => p.nome).sort().join(' + '), medida: Math.round(medida * 100) / 100, onde, com: q.nome });
+    }
+    const remendo = embaixo.find((q) => q.faixa === Infinity);
+    if (remendo && !faixas.length) defeitos.push({ tipo: 'pouso', face: [...doVertice[v]].filter((p) => p.deCima).map((p) => p.nome).sort().join(' + '), medida: 1, onde, com: remendo.nome });
+  }
+  return defeitos.sort((a, b) => a.onde[0] - b.onde[0] || a.onde[2] - b.onde[2] || a.com.localeCompare(b.com));
 }
 
 /* as faces vizinhas da mesma curva, que têm só o número diferente; a de mesmo número é a continuação da faixa, do outro lado de uma dobra */

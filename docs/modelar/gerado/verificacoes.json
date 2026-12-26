@@ -645,7 +645,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "faixa arredondada que acaba em ponta ou é cortada em lasca onde a cabine, o para-choque e o corpo de baixo se encontram",
+    "defeito": "faixa arredondada que acaba em ponta ou é cortada em lasca, ou linha de coluna que acaba no meio da faixa da cintura, onde a cabine e o corpo de baixo se encontram",
     "escopo": [
      "procedural/familias/carro-lowpoly/arredondado.js",
      "procedural/familias/carro-lowpoly/camadas.js",
@@ -655,7 +655,7 @@
     ],
     "camada": "lento",
     "teto": "30",
-    "origem": "em 2026-12-26 a pessoa viu conflito entre os cantos do sedã num desenho fechado e com 0 face fina; nele a conferência acusa cinco dos seis pontos",
+    "origem": "em 2026-12-26 a pessoa viu conflito entre os cantos do sedã num desenho fechado e com 0 face fina, e depois as colunas fora das linhas de baixo em carros sem nenhum achado; a segunda conferência, a do pé das colunas, vem daí",
     "prova": "procedural/familias/carro-lowpoly/arredondado.test.mjs"
    }
   },

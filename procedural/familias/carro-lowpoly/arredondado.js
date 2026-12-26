@@ -7,8 +7,9 @@
    traseira, com o mesmo raio das quinas em pé e das dos bicos, e nos quatro vértices as três se fecham no remendo do ajudante. No ensaio de
    2026-12-26 cada trecho tinha a sua faixa, de raio próprio: elas se cruzavam em lascas no bico, acabavam em ponta embaixo do para-choque e
    morriam uma contra a outra no pé das colunas.
-   A CABINE pousa na faixa da cintura, na aresta entre as duas faces da curva: ao lado dela só se vê a primeira, onde era o chanfro do ombro,
-   e à frente e atrás dela a segunda aparece inteira. O pé da cabine, canto para dentro, fica vivo.
+   A CABINE pousa no plano de cima do corpo: a face lateral dela nasce na linha de dentro da faixa da cintura, que passa inteira por fora, e toda
+   linha de coluna acaba nessa linha ou no plano. Até 2026-12-26 ela pousava no meio da curva, e as linhas das colunas acabavam em dente dentro
+   da faixa. O pé da cabine, canto para dentro, fica vivo.
    O RAIO é um só no carro: o pedido, ou o que cabe em volta da roda (`raioQueCabe`).
    A TRASEIRA EM PÉ (hatch, perua, SUV, van) ganha uma prateleira de um raio entre o vidro e a face de trás (`PRATELEIRA_MINIMA`).
    A PICAPE e o CONVERSÍVEL deixam a borda plana e a curva inteiras em volta da caçamba e do vão (`meiaAbertura`), que têm os cantos vivos. A
@@ -29,19 +30,14 @@ const MOLDURA = 0.745;
 const FOLGA_DO_VIDRO = 0.06;
 /* e na da nuca do vidro em pé, onde a tira tem a largura do carro */
 const FOLGA_NA_NUCA = 0.08;
-/* quanto o pé da cabine passa da aresta do meio da curva para fora, em raios: ela fica embaixo dele. Com 2 mm, a curva da coluna acabava a
-   7 mm daquela aresta, em faces finas */
-const SOBRE_A_CURVA = 0.06;
 /* quanto a luz precisa passar do fim da curva, em raios, para seguir pela lateral; a que passaria menos acaba no meio da segunda face, porque
    os 26 mm da lanterna do sedã saíam como uma lasca escura */
 const PASSA_DO_CANTO = 0.5;
-/* quanto a cabine desce dentro do corpo, em raios, abaixo da aresta em que pousa: ao menos isto, e esta folga além de onde a face dela sai
-   da segunda face da curva, que a cabine muito inclinada encontra mais embaixo */
+/* quanto a cabine desce dentro do corpo, em raios, abaixo do plano em que pousa */
 const DENTRO_DO_CORPO = 0.2;
-const ALEM_DO_ENCONTRO = 0.05;
 /* a menor prateleira entre o pé do vidro traseiro e a face de trás, em raios: a curva e uma faixa plana. O carro de traseira em pé, que quase
    não tem prateleira, recebe esta, com a nuca indo para a frente junto. A cabine pousada também na curva de trás punha o pé da coluna em cima do
-   remendo do vértice, onde as duas curvas se cruzam em cantos de 3 a 7 mm, com qualquer raio da coluna */
+   remendo do vértice; com o vidro na linha de dentro da curva, a 0,73, sobra entre a coluna e o vértice um triângulo plano cercado de faixas */
 const PRATELEIRA_MINIMA = 1;
 /* a largura da borda plana e da curva juntas em volta do que se abre no alto da lataria (a caçamba), em raios */
 const BORDA_DA_ABERTURA = 1.1;
@@ -51,8 +47,6 @@ const DOBRA_EMBAIXO = 0.15;
 const PASSA_DA_CURVA = 0.15;
 /* e a quanto de uma aresta da curva ele não pode parar */
 const PARA_ANTES = 0.03;
-/* quanto a segunda face da curva abre para cada unidade que desce */
-const ABRE_A_SEGUNDA = Math.tan(Math.PI / 6);
 const LADOS = Object.freeze({ Esq: 1, Dir: -1 });
 const naAltura = ([xa, ya], [xb, yb], y) => [xa + ((xb - xa) * (y - ya)) / (yb - ya), y];
 const espelho = (pts) => pts.map(([x, y]) => [-x, y]).reverse();
@@ -115,24 +109,15 @@ function yDaCurvaDoBico({ nariz, capo }, raio) {
   const [z, y] = capo[0];
   return nariz[1] - toma(90 - (Math.atan2(y - nariz[1], nariz[0] - z) * 180) / Math.PI) * raio;
 }
-/* quanto a cabine desce, em raios, da aresta em que pousa: até a lateral dela, que abre `abre` por altura, entrar na segunda face da curva */
-function fundoDaCabine(abre) {
-  const encontro = SOBRE_A_CURVA / Math.max(0.05, ABRE_A_SEGUNDA - abre);
-  return encontro < DENTRO_DO_CORPO ? DENTRO_DO_CORPO : encontro + ALEM_DO_ENCONTRO;
-}
 
 /* as seções por onde passam as linhas das portas, meio lado, em [x, y]: a do corpo sozinho, com a curva da cintura inteira, e a com a cabine,
-   que sai da segunda face da curva */
-function secoesDoLado(corpo, naCurva, altoDaCabine, raio) {
-  const curva = cantoArredondado(corpo[1], corpo.at(-1), [0, corpo.at(-1)[1]], { raio, faces: FACES_DA_CURVA });
-  const [[xa, ya], [xb, yb]] = curva;
-  /* onde a reta da cabine cruza a da segunda face */
-  const [mc, mf] = [(altoDaCabine[0] - naCurva[0]) / (altoDaCabine[1] - naCurva[1]), (xb - xa) / (yb - ya)];
-  const y = (naCurva[0] - xa - mc * naCurva[1] + mf * ya) / (mf - mc);
-  return { secaoDoCorpo: [...corpo.slice(0, 2), ...curva], secaoComACabine: [...corpo.slice(0, 2), curva[0], [xa + mf * (y - ya), y], altoDaCabine] };
+   que sai do fim dela */
+function secoesDoLado(corpo, altoDaCabine, raio) {
+  const secaoDoCorpo = [...corpo.slice(0, 2), ...cantoArredondado(corpo[1], corpo.at(-1), [0, corpo.at(-1)[1]], { raio, faces: FACES_DA_CURVA })];
+  return { secaoDoCorpo, secaoComACabine: [...secaoDoCorpo, altoDaCabine] };
 }
 
-/** O esqueleto com a cintura arredondada: o corpo de baixo como bloco convexo, a cabine pousada na curva e as luzes dobrando com ela. */
+/** O esqueleto com a cintura arredondada: o corpo de baixo como bloco convexo, a cabine pousada na linha de dentro da curva e as luzes dobrando com ela. */
 export function cinturaArredondada(E, raio) {
   const { A } = E;
   const ML = A.meiaLargura;
@@ -157,16 +142,13 @@ export function cinturaArredondada(E, raio) {
     if (passaDe(fim) > -PARA_ANTES && passaDe(fim) < PASSA_DA_CURVA) return [k, { ...pc, zDe: fim, raioDoCanto: Math.abs(pc.zAte - fim) / toma(90) }];
     return [k, passaDe(fimDaDele) > 0 && passaDe(fimDaDele) < PASSA_DA_CURVA ? { ...pc, zDe: fimDaDele } : pc];
   }));
-  /* a face lateral da cabine passa pela aresta do meio da curva e sobe à borda de antes */
-  const recuo = (NO_MEIO - SOBRE_A_CURVA) * raio;
-  const naCurva = [ML - recuo, yTopo - NO_MEIO * raio];
-  /* quanto a lateral da cabine abre por altura, para baixo */
-  const abreNoLado = (naCurva[0] - E.bordaLateral[0]) / (E.bordaLateral[1] - naCurva[1]);
-  const yFundo = naCurva[1] - fundoDaCabine(abreNoLado) * raio;
+  /* a face lateral da cabine nasce onde a curva da cintura encontra o plano de cima, e sobe à borda de antes */
+  const peDaCabine = [ML - toma(90) * raio, yTopo];
+  const yFundo = yTopo - DENTRO_DO_CORPO * raio;
   /* o vidro traseiro, com o pé e a nuca indo juntos para a frente até caber a prateleira */
   const falta = E.cabineAberta ? 0 : Math.max(0, zTras + PRATELEIRA_MINIMA * raio - E.baseTampa[0]);
   const topoT = falta ? [E.topoT[0] + falta, E.topoT[1]] : E.topoT;
-  const estufa = [naAltura(naCurva, E.bordaLateral, yTopo), naAltura(naCurva, E.bordaLateral, A.altura)];
+  const estufa = [peDaCabine, naAltura(peDaCabine, E.bordaLateral, A.altura)];
   /* as retas do para-brisa e do vidro traseiro, estendidas à altura pedida, em [z, y] */
   const descer = (pe, alto) => (y) => naAltura(pe, alto, y).slice();
   const doParaBrisa = descer(E.basePB, E.topoD);
@@ -228,12 +210,12 @@ export function cinturaArredondada(E, raio) {
     estufa,
     perfil,
     luzes,
-    ...secoesDoLado(corpo, naCurva, estufa.at(-1), raio),
+    ...secoesDoLado(corpo, estufa.at(-1), raio),
     basePB: doParaBrisa(yTopo),
     baseTampa: doVidroTraseiro(yTopo),
     noFundoDaEstufa: { paraBrisa: doParaBrisa(yFundo), vidroTraseiro: doVidroTraseiro(yFundo) },
     yFundoDaEstufa: yFundo,
-    xCinturaDaEstufa: naAltura(naCurva, E.bordaLateral, yFundo)[0],
+    xCinturaDaEstufa: naAltura(peDaCabine, E.bordaLateral, yFundo)[0],
   };
 }
 

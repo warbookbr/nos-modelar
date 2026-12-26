@@ -9,7 +9,7 @@
  * prova: procedural/nucleo/encontro-das-faixas.test.mjs
  * --- */
 import { describe, expect, it } from 'vitest';
-import { conferirFaixas, largurasDasFaixas } from './encontro-das-faixas.js';
+import { conferirFaixas, conferirPousos, largurasDasFaixas } from './encontro-das-faixas.js';
 import { solidoPelasVistas } from './lacos-pelas-vistas.js';
 import { planosDaQuina } from './quinas-arredondadas.js';
 
@@ -123,5 +123,37 @@ describe('conferirFaixas', () => {
     const s = solidoPelasVistas({ ...gabinete(), quinas: TODAS.slice(0, 1) });
     expect(() => conferirFaixas(s, largurasDasFaixas({ 'corpo:': s.quinas }))).toThrow("os prefixos dados são 'corpo:', e as faixas do corpo têm ''");
     expect(() => conferirFaixas(s, largurasDasFaixas({}))).toThrow("os prefixos dados são nenhum, e as faixas do corpo têm ''");
+  });
+});
+
+describe('conferirPousos', () => {
+  /* uma faixa de 60 mm deitada, x de 0 a 60, e uma face plana ao lado, x de 60 a 200; duas paredes de um corpo de cima fazem uma linha que desce ao ponto x */
+  const pousado = (x) => {
+    const naFaixa = x <= 60;
+    const [a, b] = naFaixa ? [0, 60] : [60, 200];
+    const vertices = [[a, 0, 0], [b, 0, 0], [b, 0, 400], [a, 0, 400], [x, 0, 200], [x, 300, 200], [x - 50, 300, 260], [x + 50, 300, 260], [0, 0, 0], [60, 0, 0], [60, 0, 400], [0, 0, 400]];
+    const embaixo = [[1, 0, 4], [2, 1, 4], [3, 2, 4], [0, 3, 4]].filter((t) => { const [p, q, r] = t.map((k) => vertices[k]); return Math.abs((q[0] - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (q[2] - p[2])) > 1; });
+    const inteira = naFaixa ? [] : [[9, 8, 10], [10, 8, 11]];
+    return {
+      vertices,
+      triangulos: [...embaixo, ...inteira, [4, 5, 6], [5, 4, 7]],
+      faceDoTriangulo: [...embaixo.map(() => (naFaixa ? 0 : 1)), ...inteira.map(() => 0), 2, 3],
+      faces: ['faixa', 'plano', 'cima.a', 'cima.b'].map((n) => ({ nomes: [n] })),
+    };
+  };
+  const conferirEm = (x) => conferirPousos(pousado(x), (n) => (n === 'faixa' ? { largura: 60, raio: 100, eixo: [0, 0, 1] } : null), (n) => n.startsWith('cima'));
+
+  it('acusa a linha que acaba no meio da faixa, com a distância à linha dela, e cala na linha da faixa e na face plana', () => {
+    expect(conferirEm(30)).toEqual([{ tipo: 'pouso', face: 'cima.a + cima.b', medida: 0.5, onde: [30, 0, 200], com: 'faixa' }]);
+    expect(conferirEm(54)[0].medida).toBe(0.1);
+    expect(conferirEm(60)).toEqual([]);
+    expect(conferirEm(0)).toEqual([]);
+    expect(conferirEm(130)).toEqual([]);
+  });
+
+  it('acusa a linha que acaba dentro de um remendo, e recusa a separação que não separa', () => {
+    expect(conferirPousos(pousado(30), (n) => (n === 'faixa' ? Infinity : null), (n) => n.startsWith('cima'))).toHaveLength(1);
+    expect(() => conferirPousos(pousado(30), () => null, () => false)).toThrow(/nenhuma face/);
+    expect(() => conferirPousos(pousado(30), () => null, () => true)).toThrow(/todas as faces/);
   });
 });
