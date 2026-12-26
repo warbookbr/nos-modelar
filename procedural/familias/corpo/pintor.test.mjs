@@ -1,7 +1,7 @@
 /* O pintor do personagem: mesma imagem em toda geração, emenda sem corte, poucos tons por material e recusa do que não existe.
  * ---
- * defeito: imagem que muda sem a ficha mudar ou de uma máquina para outra, cor que salta na emenda entre duas ilhas, material com tom demais, ruído fino, campo ou valor inválido que passa, importar a família gerar malha
- * escopo: [procedural/familias/corpo/pintor.js, procedural/familias/corpo/pintor-pele.js, procedural/familias/corpo/pintor-roupa.js, procedural/familias/corpo/pintor-lugares.js, modulos/textura/]
+ * defeito: imagem que muda sem a ficha mudar ou de uma máquina para outra, beira de roupa ou de lábio dividindo o pixel com o vizinho e saindo borrada, cor que salta na emenda entre duas ilhas, material com tom demais, ruído fino, campo ou valor inválido que passa, importar a família gerar malha
+ * escopo: [procedural/familias/corpo/pintor.js, procedural/familias/corpo/beiras-da-imagem.js, procedural/familias/corpo/pintor-pele.js, procedural/familias/corpo/pintor-roupa.js, procedural/familias/corpo/pintor-lugares.js, modulos/textura/]
  * camada: lento
  * teto: 40
  * origem: plano dos humanoides com variações, fatia 4, 2026-12-26
@@ -12,6 +12,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { gerarImagemDeCor, normalizarImagem, pngInteiro } from '../../../modulos/textura/src/index.js';
+import { DE_BEIRA_DURA, recuarBeiras } from './beiras-da-imagem.js';
 import { PASTA, shaDaImagem } from '../../../tools/corpo/fichas.mjs';
 import { malhaDaFicha, resolver } from './ficha.js';
 import { pintarPersonagem } from './pintor.js';
@@ -70,6 +71,22 @@ describe('o pintor', () => {
       for (let k = 0; k < img.dono.length; k += 1) if (img.dono[k] >= 0 && m.ilhas[img.dono[k]] === 'rosto') for (let e = 0; e < 3; e += 1) img.rgba[4 * k + e] = Math.min(255, img.rgba[4 * k + e] + 45);
       expect(emendas(m, img).parte, f.id).toBeGreaterThan(teto);
     }
+  });
+  it('separa na imagem os dois lados da beira da roupa e do lábio, e acusa a beira que os dois dividem', () => {
+    /* as arestas entre duas zonas, uma delas de beira dura, na mesma ilha: quantas os dois lados desenham no mesmo lugar da imagem */
+    const divididas = ({ faces, zonas, ilhas, cantos }) => {
+      const arestas = new Map(); faces.forEach((f, i) => f.forEach((a, e) => { const b = f[(e + 1) % 3], k = a < b ? `${a}-${b}` : `${b}-${a}`; if (!arestas.has(k)) arestas.set(k, []); arestas.get(k).push({ i, a, b }); }));
+      let todas = 0, mesmas = 0;
+      for (const l of arestas.values()) {
+        if (l.length !== 2) continue; const [p, q] = l; if (zonas[p.i] === zonas[q.i] || ilhas[p.i] !== ilhas[q.i] || ![zonas[p.i], zonas[q.i]].some((z) => DE_BEIRA_DURA.includes(z))) continue;
+        todas += 1; if ([p.a, p.b].some((v) => String(cantos[p.i][faces[p.i].indexOf(v)]) === String(cantos[q.i][faces[q.i].indexOf(v)]))) mesmas += 1;
+      }
+      return { todas, mesmas };
+    };
+    for (const f of [Z, P]) { const d = divididas(malha(f)); expect(d.todas, f.id).toBeGreaterThan(80); expect(d.mesmas, f.id).toBe(0); }
+    /* o defeito plantado: duas faces de um quadrado, uma de camisa e outra de pele, com a diagonal no mesmo lugar */
+    const par = { faces: [[0, 1, 2], [0, 2, 3]], zonas: ['camisa', 'pele'], ilhas: ['tronco', 'tronco'], cantos: [[[0.1, 0.1], [0.2, 0.1], [0.2, 0.2]], [[0.1, 0.1], [0.2, 0.2], [0.1, 0.2]]] };
+    expect(divididas(par)).toEqual({ todas: 1, mesmas: 1 }); expect(divididas({ ...par, cantos: recuarBeiras(par) })).toEqual({ todas: 1, mesmas: 0 });
   });
   it('pinta cada material em poucos tons de área grande, e acusa o ruído fino', () => {
     for (const f of [Z, P]) {

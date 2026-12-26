@@ -1491,9 +1491,10 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "imagem que muda sem a ficha mudar ou de uma máquina para outra, cor que salta na emenda entre duas ilhas, material com tom demais, ruído fino, campo ou valor inválido que passa, importar a família gerar malha",
+    "defeito": "imagem que muda sem a ficha mudar ou de uma máquina para outra, beira de roupa ou de lábio dividindo o pixel com o vizinho e saindo borrada, cor que salta na emenda entre duas ilhas, material com tom demais, ruído fino, campo ou valor inválido que passa, importar a família gerar malha",
     "escopo": [
      "procedural/familias/corpo/pintor.js",
+     "procedural/familias/corpo/beiras-da-imagem.js",
      "procedural/familias/corpo/pintor-pele.js",
      "procedural/familias/corpo/pintor-roupa.js",
      "procedural/familias/corpo/pintor-lugares.js",

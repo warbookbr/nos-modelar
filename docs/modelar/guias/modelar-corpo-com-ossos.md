@@ -35,8 +35,8 @@ O corpo contínuo de perto pode levar uma imagem de cor de 512 por 512 no lugar 
 
 1. Pinte pela posição no corpo em repouso e pelos pontos nomeados, nunca pela coordenada da imagem. Assim a mancha atravessa a emenda e serve a todos os personagens.
 2. No rosto, ponha luz e sombra só nos lugares dele. Mancha grande de ruído no rosto vira máscara.
-3. O escorrido de sangue do rosto é curto e um só por ferida, porque o comprido passa por cima do olho e da boca.
-4. Onde duas zonas se encontram no meio de um pixel, a cor é a média de quatro amostras; sem isso a beira do lábio e da gola sai em escada.
+3. O escorrido de sangue do rosto é curto, um só por ferida e para antes da sobrancelha.
+4. A beira da roupa e do lábio cai na aresta da malha: os cantos dos dois lados recuam um pixel na imagem (`beiras-da-imagem.js`). Mistura de amostras não resolve, porque a 2,3 pixels por centímetro a beira sai borrada e em escada. Nas outras zonas, a cor do pixel dividido é a média de quatro amostras.
 5. Do queixo para baixo a beira tem a largura da do corpo, para a nitidez não mudar no meio do pescoço.
 6. Meça a emenda pela cor dos dois lados de cada aresta aberta na imagem, e os tons pela área que as cores grandes cobrem (`pintor.test.mjs`).
 

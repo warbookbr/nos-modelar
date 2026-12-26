@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3312 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3313 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1691,6 +1691,7 @@
 
 ## procedural/familias/corpo/
 
+- `beiras-da-imagem.js` — beiras-da-imagem.js — a troca de cor entre a roupa, ou o lábio, e o que está ao lado cai na aresta da malha, como na cor lisa. Dentro de uma ilha as duas zon…
 - `cabeca-no-corpo.js` — cabeca-no-corpo.js — o corpo de um perfil inteiro: os tubos de `tubos.js` até o pescoço, com a cabeça de `cabeca.js` costurada ponto a ponto no último anel d…
 - `cabeca.js` — cabeca.js — a malha de uma cabeça a partir de medidas nomeadas, em milímetro e grau, costurada ponto a ponto no último anel do pescoço.
 - `cabeca.test.mjs` — A cabeça: os quatro rostos prontos na mesma malha-base, as medidas do rosto, a ferida e a costura no pescoço, certos e com defeito plantado. --- defeito: ros…

@@ -13,7 +13,7 @@ export const LADOS_DA_IMAGEM = Object.freeze([256, 512]);
 /** O quanto de cada coisa a pintura leva, de 0 a 1. O que `pintura.detalhes` não diz sai do estado: quanto a pele morreu (o peso da tinta dela) e se há ferida. */
 export function detalhesDe(ficha) {
   const { estado, pintura } = resolver(ficha).camadas; const morte = estado.tinta.pele?.peso ?? 0; const feridas = estado.novos.feridas.length + estado.novos.feridasDoRosto.length;
-  return { morte, detalhes: { sujeira: 0.15 + 0.45 * morte, sangue: feridas ? 0.55 : 0, veia: morte, olheira: Math.min(1, 0.35 + 0.6 * morte), semente: 1, ...pintura.detalhes } };
+  return { morte, detalhes: { sujeira: morte ? 0.15 + 0.45 * morte : 0, sangue: feridas ? 0.55 : 0, veia: morte, olheira: Math.min(1, 0.35 + 0.6 * morte), semente: 1, ...pintura.detalhes } };
 }
 
 /**
@@ -23,7 +23,7 @@ export function detalhesDe(ficha) {
 export function pintarPersonagem(ficha, { lado = 512, malha = null, passos } = {}) {
   const r = resolver(ficha); const m = malha ?? malhaDaFicha(r, { imagem: true }); const { cores, esqueleto } = montar(r); const { morte, detalhes } = detalhesDe(r);
   const semente = Math.imul(detalhes.semente + 1, 7919) | 0; const lugares = lugaresDe(m, esqueleto);
-  const triangulos = m.cantos.map((c) => c.map(([u, v]) => [u * lado, v * lado])); const { dono, pesos, dentro } = preencher(lado, lado, triangulos);
+  const triangulos = m.cantos.map((c) => c.map(([u, v]) => [u * lado, v * lado])); const { dono, pesos, dentro } = preencher(lado, lado, triangulos, { folga: 1.5 });
   const N = normais(m);
   /* a largura da beira macia de cada face é o tamanho de um pixel nela, em milímetro */
   const pixel = m.faces.map((f, i) => { const [a, b, c] = f.map((v) => m.vertices[v]), [p, q, s] = triangulos[i]; const area = tamanho(cruz(menos(b, a), menos(c, a))), na = Math.abs((q[0] - p[0]) * (s[1] - p[1]) - (q[1] - p[1]) * (s[0] - p[0])); return na > 1e-6 ? Math.sqrt(area / na) : 4; });
@@ -44,7 +44,7 @@ export function pintarPersonagem(ficha, { lado = 512, malha = null, passos } = {
     a.w = a.p[1] > queixo ? pixel[i] : Math.max(pixel[i], 3.6);
     const sobrancelha = a.zona === 'cabelo' && a.ilha === 'rosto';
     if (roupa.dentro[i]) return a.zona === 'osso' ? roupa.osso(a) : roupa.ferida(a);
-    if (DE_PELE.includes(a.zona) || sobrancelha) { if (sobrancelha) a.zona = 'pele'; return roupa.sangue(a, roupa.sujar(a, pele.pele(a))); }
+    if (DE_PELE.includes(a.zona) || sobrancelha) { if (sobrancelha) a.zona = 'pele'; const c = roupa.sujar(a, pele.pele(a)); return a.zona === 'palpebra' ? c : roupa.sangue(a, c); }
     if (DE_PANO.includes(a.zona)) return roupa.sangue(a, roupa.sujar(a, roupa.pano(a)));
     if (a.zona === 'olho' || a.zona === 'iris') return pele.olho(a);
     if (a.zona === 'labio') return roupa.sangue(a, pele.labio(a));

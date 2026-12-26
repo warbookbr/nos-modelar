@@ -63,12 +63,13 @@ export function pintorDaPele({ lugares, cores, morte, detalhes, semente }) {
     /* no corpo, as massas grandes de luz e sombra; no rosto, só as dos lugares dele, para não virar máscara. A parte de baixo fica na sombra */
     if (!naCabeca) { const massa = manchaEm(p, 150, semente + 1); pinta(t.luz, 0.7 * cobertura((0.66 - massa) * 260, w * 2)); pinta(t.sombra, 0.7 * cobertura((massa - 0.31) * 260, w * 2)); }
     pinta(t.sombra, cobertura((n[1] + 0.6) * 30, w));
-    if (morto) pinta(t.extra, (naCabeca ? 0.75 : 0.85) * cobertura((0.66 - manchaEm(p, 66, semente + 2)) * 160, w * 1.4));
+    /* a pele morta: poucas manchas, de beira irregular, perto do tom da pele */
+    if (morto) pinta(t.extra, (naCabeca ? 0.4 : 0.5) * cobertura((0.73 - manchaEm(p, 60, semente + 2) - 0.34 * (manchaEm(p, 17, semente + 6) - 0.5)) * 130, w * 2));
     const s = p[0] >= 0 ? 'E' : 'D', l = lados[s];
     if (naCabeca && p[2] > 0) {
       if (!morto) {
-        pinta(t.extra, 0.55 * cobertura(tamanho(menos(p, l.bochecha)) - 14, 12));
-        pinta(t.extra, 0.55 * cobertura(tamanho(menos(p, nariz)) - 8, 8));
+        pinta(t.extra, 0.28 * cobertura(tamanho(menos(p, l.bochecha)) - 12, 14));
+        pinta(t.extra, 0.35 * cobertura(tamanho(menos(p, nariz)) - 7, 8));
         pinta(t.luz, 0.6 * cobertura(tamanho(menos(p, testa)) - 22, 16));
       } else {
         pinta(t.sombra, cobertura(aLinha(p, l.funda).d - 12, 6));

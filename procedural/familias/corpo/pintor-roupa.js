@@ -12,35 +12,33 @@ const TERRA = [86, 66, 44], SANGUE = [116, 28, 22], SANGUE_SECO = [72, 18, 16];
 function dobrasDe({ pivo }) {
   const l = [];
   const traco = (vista, pontos, r = 6) => l.push({ vista, linha: pontos.map(([x, y]) => [x, y, 0]), r });
-  for (const [s, k, sobe] of [['E', 1, 0], ['D', -1, 16]]) {
+  for (const [s, k] of [['E', 1], ['D', -1]]) {
     const ombro = pivo(`braco.${s}`), cotovelo = pivo(`antebraco.${s}`), joelho = pivo(`canela.${s}`), pe = pivo(`pe.${s}`), cintura = pivo('lombar')[1], quadril = pivo(`coxa.${s}`)[1];
     const x = (v) => k * v;
-    const ax = Math.abs(ombro[0]) * 0.74, ay = ombro[1] - 112;
-    traco('frente', [[x(ax + 6), ay + 34], [x(ax - 24), ay - 8 + sobe], [x(ax - 78), ay - 34 + sobe]], 7.5);
-    traco('costas', [[x(ax + 6), ay + 32], [x(ax - 34), ay - 16 - sobe], [x(ax - 90), ay - 40]], 7.5);
-    traco('frente', [[x(38), cintura + 34 + sobe], [x(84), cintura + 52 + sobe], [x(132), cintura + 40]], 6.5);
-    traco('costas', [[x(14), cintura + 56 - sobe], [x(70), cintura + 40], [x(128), cintura + 58 + sobe]], 6.5);
-    /* a virilha: do meio para a anca, e o bolso de trás */
-    traco('frente', [[x(12), quadril - 68], [x(52), quadril - 40 + sobe], [x(108), quadril - 2 + sobe]], 7);
-    traco('frente', [[x(26), quadril - 112], [x(72), quadril - 92 - sobe]], 5.5);
-    traco('costas', [[x(16), quadril - 76], [x(66), quadril - 92 + sobe], [x(128), quadril - 62]], 7);
-    /* atrás do joelho e a sobra na frente dele */
-    const jx = Math.abs(joelho[0]), jy = joelho[1];
-    traco('costas', [[x(jx - 42), jy + 16], [x(jx), jy + 4 - sobe / 2], [x(jx + 44), jy + 22]], 6);
-    traco('costas', [[x(jx - 34), jy - 24], [x(jx + 30), jy - 34 + sobe / 2]], 5);
-    traco('frente', [[x(jx - 36), jy - 34 + sobe], [x(jx + 4), jy - 50], [x(jx + 38), jy - 40]], 5.5);
-    traco('frente', [[x(jx - 26), jy + 64 - sobe], [x(jx + 40), jy + 92 - sobe]], 5);
-    /* a sobra da calça em cima do sapato */
-    const tx = Math.abs(pe[0]), ty = pe[1];
-    traco('frente', [[x(tx - 40), ty + 88 + sobe], [x(tx), ty + 70], [x(tx + 40), ty + 92]], 6);
-    traco('costas', [[x(tx - 36), ty + 70], [x(tx + 36), ty + 84 - sobe]], 5);
+    const ax = Math.abs(ombro[0]) * 0.74, ay = ombro[1] - 112, jx = Math.abs(joelho[0]), jy = joelho[1], tx = Math.abs(pe[0]), ty = pe[1];
     /* o cotovelo: a prega atravessa o braço */
     const eixo = unitario(menos(cotovelo, ombro)), atravessa = unitario([-eixo[1], eixo[0], 0]);
     const em = (quanto, ao) => [cotovelo[0] + eixo[0] * ao + atravessa[0] * quanto, cotovelo[1] + eixo[1] * ao + atravessa[1] * quanto];
-    traco('frente', [em(-20, -4), em(0, 2), em(20, -3)], 3.5);
-    traco('costas', [em(-18, 6), em(16, 10)], 3.5);
-    /* a manga puxada do ombro */
-    const na = (u, quanto) => [ombro[0] + (cotovelo[0] - ombro[0]) * u + atravessa[0] * quanto, ombro[1] + (cotovelo[1] - ombro[1]) * u + atravessa[1] * quanto];
+    /* cada lugar (axila, cintura, virilha, joelho, barra da perna, cotovelo) tem um traço por lado, de desenho diferente num e no outro */
+    if (s === 'E') {
+      traco('frente', [[x(ax + 6), ay + 34], [x(ax - 38), ay], [x(ax - 80), ay - 44]], 7.5);
+      traco('frente', [[x(40), cintura + 36], [x(126), cintura + 60]], 6.5);
+      traco('costas', [[x(18), cintura + 62], [x(84), cintura + 44]], 5.5);
+      traco('frente', [[x(12), quadril - 68], [x(56), quadril - 42], [x(108), quadril - 2]], 7);
+      traco('costas', [[x(16), quadril - 76], [x(70), quadril - 92]], 6);
+      traco('costas', [[x(jx - 42), jy + 8], [x(jx + 34), jy + 24]], 6);
+      traco('costas', [[x(tx - 36), ty + 72], [x(tx + 30), ty + 94]], 5.5);
+      traco('frente', [em(-19, -5), em(19, 4)], 3.5);
+    } else {
+      traco('costas', [[x(ax + 8), ay + 26], [x(ax - 26), ay - 30], [x(ax - 40), ay - 78]], 7);
+      traco('frente', [[x(ax + 4), ay + 6], [x(ax - 40), ay + 16]], 5.5);
+      traco('costas', [[x(52), cintura + 30], [x(130), cintura + 48]], 6.5);
+      traco('frente', [[x(22), quadril - 104], [x(92), quadril - 66]], 6);
+      traco('costas', [[x(jx - 30), jy - 14], [x(jx + 40), jy - 34]], 5.5);
+      traco('frente', [[x(jx - 34), jy - 48], [x(jx + 28), jy - 28]], 5);
+      traco('frente', [[x(tx - 40), ty + 102], [x(tx + 34), ty + 76]], 6);
+      traco('costas', [em(-17, 4), em(15, 14)], 3.5);
+    }
   }
   return l;
 }
@@ -74,8 +72,8 @@ export function pintorDaRoupa({ malha, lugares, cores, morte, detalhes, semente 
 
   function pano(a) {
     const { p, n, w } = a; const t = tons[a.zona]; let cor = t.base; const pinta = (tom, q) => { if (q > 0) cor = misturarCor(cor, tom, Math.min(1, q)); };
-    const massa = manchaEm(p, 170, semente + 11);
-    pinta(t.luz, 0.6 * cobertura((0.68 - massa) * 300, w * 2)); pinta(t.sombra, 0.6 * cobertura((massa - 0.29) * 300, w * 2));
+    /* luz no que olha para cima e sombra nos lados: nada de mancha solta no pano */
+    pinta(t.luz, 0.5 * cobertura((0.3 - n[1]) * 140, w * 2)); pinta(t.sombra, 0.5 * cobertura((0.84 - Math.abs(n[0])) * 140, w * 2));
     pinta(t.sombra, cobertura((n[1] + 0.55) * 30, w));
     if (a.zona === 'sapato') {
       pinta(t.sombra, cobertura(p[1] - sapatoBaixo, w));
@@ -95,8 +93,8 @@ export function pintorDaRoupa({ malha, lugares, cores, morte, detalhes, semente 
     const fio = multiplicarCor(t.sombra, [0.93, 0.93, 0.93]);
     pinta(t.sombra, cobertura(costuras(p) - 2.6, w));
     const g = a.zona === 'camisa' ? gola(p) : Infinity;
-    /* a gola é uma tira larga com o pesponto embaixo; nas outras beiras, a barra e o pesponto */
-    if (g < 26) pinta(fio, cobertura(g - 15, w)); else { const d = beira[a.zona](p); pinta(t.sombra, cobertura(d - 10, w)); }
+    /* a gola é uma tira um tom abaixo; nas outras beiras, a barra */
+    if (g < 26) pinta(t.sombra, 0.7 * cobertura(g - 13, w)); else { const d = beira[a.zona](p); pinta(t.sombra, cobertura(d - 10, w)); }
     return cor;
   }
 
@@ -109,7 +107,10 @@ export function pintorDaRoupa({ malha, lugares, cores, morte, detalhes, semente 
   const corDaFerida = corDeHex(cores.ferida ?? '#8E3A32'), corDoOsso = corDeHex(cores.osso ?? '#CFC6A2');
 
   const escorridos = [], respingos = [];
-  const escorre = (s, fora, comprimento, raio, k) => { const t = cruz([0, 1, 0], fora); if (tamanho(t) < 0.2) return; escorridos.push({ s, fora, t: unitario(t), comprimento, raio, k }); };
+  /* `inclina` é quanto o fio anda para o lado a cada milímetro que desce, `curva`, quanto essa direção muda até a ponta, e `gota`, se ele acaba numa */
+  const escorre = (s, fora, comprimento, raio, k, inclina = 0, gota = true, curva = 0) => { const t = cruz([0, 1, 0], fora); if (tamanho(t) < 0.2) return; escorridos.push({ s, fora, t: unitario(t), comprimento, raio, k, inclina, gota, curva }); };
+  /* o escorrido do rosto para antes da sobrancelha, para não descer na pálpebra e no olho */
+  const sobreOOlho = ponto('o-c2.E')[1] + 14;
   if (forca > 0) {
     grupos.forEach((g, i) => {
       const vs = [...new Set(g.flatMap((f) => faces[f]))]; const meio = vezes(vs.map((v) => vertices[v]).reduce(soma), 1 / vs.length);
@@ -122,17 +123,25 @@ export function pintorDaRoupa({ malha, lugares, cores, morte, detalhes, semente 
       const t = cruz([0, 1, 0], fora); if (tamanho(t) < 0.2) return; const lado = unitario(t);
       const escolhidos = [baixo[0]];
       for (const p of baixo) { if (escolhidos.length >= 3) break; if (p[1] < meio[1] && escolhidos.every((q) => Math.abs(escalar(menos(p, q), lado)) > 16)) escolhidos.push(p); }
-      escolhidos.slice(0, noRosto ? 1 : 3).forEach((s, j) => escorre(s, fora, noRosto ? 14 + 18 * forca : (55 + 130 * sorteado(semente, i, j, 1)) * (0.45 + forca) * (j ? 0.65 : 1), (noRosto ? 3.4 : 4.5 + 2.5 * sorteado(semente, i, j, 2)) * (0.6 + 0.6 * forca), i * 8 + j));
+      escolhidos.slice(0, noRosto ? 1 : 3).forEach((s, j) => {
+        const comprimento = noRosto ? Math.min(14 + 18 * forca, s[1] > sobreOOlho ? s[1] - sobreOOlho : 30) : (55 + 130 * sorteado(semente, i, j, 1)) * (0.45 + forca) * (j ? 0.65 : 1);
+        escorre(s, fora, comprimento, (noRosto ? 3.4 : 4.5 + 2.5 * sorteado(semente, i, j, 2)) * (0.6 + 0.6 * forca), i * 8 + j, (sorteado(semente, i, j, 3) - 0.5) * 0.2, !noRosto && j !== 1);
+      });
     });
     if (morte > 0.3 && grupos.length) {
       const boca = ponto('m-lb-b'), canto = ponto('la-canto.D'), queixo = ponto('m-queixo');
-      escorre([canto[0], canto[1] - 2, canto[2]], [0, 0, 1], 48 * (0.45 + forca), 5.5 * (0.6 + 0.6 * forca), 101);
-      escorre([boca[0] + 8, boca[1] - 4, boca[2]], [0, 0, 1], 60 * (0.45 + forca), 6 * (0.6 + 0.6 * forca), 102);
+      /* do canto da boca, um fio curto que abre para fora; do lábio de baixo, uma mancha larga que afina */
+      escorre([canto[0], canto[1] - 2, canto[2]], [0, 0, 1], 34 * (0.45 + forca), 5 * (0.6 + 0.6 * forca), 101, -0.6, false, 0.45);
+      escorre([boca[0] + 10, boca[1] - 3, boca[2]], [0, 0, 1], 26 * (0.45 + forca), 9 * (0.6 + 0.6 * forca), 102, 0.16, false);
       respingos.push({ c: [queixo[0] - 6, queixo[1] + 14, queixo[2]], r: 17 * (0.35 + forca), fora: [0, 0, 1], a: boca });
-      const torax = pivo('torax')[1];
-      respingos.push({ c: [-34, torax + 62, 105], r: 58 * (0.35 + forca), fora: [0, 0, 1] });
-      respingos.push({ c: [12, torax + 4, 110], r: 26 * (0.35 + forca), fora: [0, 0, 1] });
-      escorre([-26, torax + 24, 108], [0, 0, 1], 110 * (0.45 + forca), 7 * (0.6 + 0.6 * forca), 103);
+    }
+    /* a mancha do peito nasce na beira de cima da ferida do tronco, para não flutuar */
+    const torax = pivo('torax')[1];
+    const noPeito = grupos.map((g) => [...new Set(g.flatMap((f) => faces[f]))].map((v) => vertices[v])).find((l) => l[0][2] > 0 && l[0][1] > torax - 120 && l[0][1] < torax + 160);
+    if (morte > 0.3 && noPeito) {
+      const c = noPeito.reduce((m, q) => (q[1] - q[0] > m[1] - m[0] ? q : m));
+      respingos.push({ c, r: 52 * (0.35 + forca), fora: [0, 0, 1] });
+      escorre([c[0] - 8, c[1] - 12, c[2]], [0, 0, 1], 92 * (0.45 + forca), 6 * (0.6 + 0.6 * forca), 103, -0.12);
     }
     const mao = pivo('mao.D'), mao2 = pivo('mao.E'), joelho = pivo('canela.D');
     respingos.push({ c: [mao[0] - 30, mao[1] - 45, 20], r: 46 * (0.3 + forca) });
@@ -151,10 +160,12 @@ export function pintorDaRoupa({ malha, lugares, cores, morte, detalhes, semente 
     for (const e of escorridos) {
       const cai = e.s[1] - p[1]; if (cai < -e.raio * 2 || cai > e.comprimento + e.raio * 2 || Math.abs(p[0] - e.s[0]) > 90 || Math.abs(p[2] - e.s[2]) > 90) continue;
       const q = menos(p, e.s); if (Math.abs(escalar(q, e.fora)) > 62 || escalar(n, e.fora) < 0.12) continue;
-      const u = escalar(q, e.t) + (ruido3(cai / 34, e.k, 0.5, semente + 22) - 0.5) * 11;
+      const u = escalar(q, e.t) - e.inclina * cai - e.curva * cai * cai / Math.max(1, e.comprimento) + (ruido3(cai / 26, e.k, 0.5, semente + 22) - 0.5) * 13;
       const t = Math.min(1, Math.max(0, cai / e.comprimento));
-      const fio = cobertura(Math.abs(u) - e.raio * (1 - 0.45 * t), w) * cobertura(cai - e.comprimento, w) * cobertura(-cai - e.raio, w);
-      const gota = cobertura(Math.sqrt(u * u + (cai - e.comprimento) * (cai - e.comprimento)) - e.raio * 0.95, w);
+      /* a largura engrossa e afina no caminho */
+      const grosso = e.raio * (1 - 0.6 * t) * (0.6 + 0.8 * ruido3(cai / 13, e.k, 2.5, semente + 24));
+      const fio = cobertura(Math.abs(u) - grosso, w) * cobertura(cai - e.comprimento, w) * cobertura(-cai - e.raio, w);
+      const gota = e.gota ? cobertura(Math.sqrt(u * u + (cai - e.comprimento) * (cai - e.comprimento)) - e.raio * 0.8, w) : 0;
       fresco = Math.max(fresco, fio, gota); seco = Math.max(seco, fio * (1 - t) * cobertura(Math.abs(u) - e.raio * 0.45, w));
     }
     for (const r of respingos) {
