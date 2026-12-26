@@ -1,0 +1,1375 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "armario",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-12-26",
+    "pontos": {
+      "medio": {
+        "parametros": {
+          "altura": 1800,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 60,
+          "base": "rodape",
+          "chanfro": 0,
+          "colunas1": 2,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 30,
+          "largura": 900,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 10,
+          "margemVertical": 15,
+          "porta": "lisa",
+          "profundidade": 450,
+          "puxador": "barra",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 16,
+          "tipo1": "portas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:c5baa59cb3140bcbd19d72e62bddc510e426dd771426bbbb333bdc45f9385502",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 71,
+      "recusasDeclaradas": [
+        {
+          "ponto": "chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "espessuraDaFrente=400",
+          "restricao": "corpo-inteiro-ou-nenhum"
+        },
+        {
+          "ponto": "porta=correr",
+          "restricao": "moldura-sem-margem-lateral"
+        },
+        {
+          "ponto": "recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        },
+        {
+          "ponto": "tipo1=lisa",
+          "restricao": "sem-coluna-1"
+        },
+        {
+          "ponto": "tipo1=aberta",
+          "restricao": "sem-coluna-1"
+        }
+      ]
+    },
+    "portas": [],
+    "perfis": {
+      "aparador-moderno": {
+        "parametros": {
+          "altura": 790,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 180,
+          "base": "pes",
+          "chanfro": 0,
+          "colunas1": 3,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 14,
+          "espessuraDoTampo": 30,
+          "largura": 1400,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 28,
+          "margemVertical": 15,
+          "porta": "lisa",
+          "profundidade": 380,
+          "puxador": "nenhum",
+          "recuoDaBase": 80,
+          "recuoDaFrente": 6,
+          "tipo1": "portas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:65b39cf6a4566780c7fd82e6a0b24be7dd50d375c7a0f49e7e424e0fcc9c32e8",
+        "medidas": []
+      },
+      "armario-alto": {
+        "parametros": {
+          "altura": 700,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 14,
+          "base": "luz",
+          "chanfro": 0,
+          "colunas1": 3,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 0,
+          "largura": 1350,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 6,
+          "margemVertical": 6,
+          "porta": "lisa",
+          "profundidade": 348,
+          "puxador": "nenhum",
+          "recuoDaBase": 75,
+          "recuoDaFrente": 0,
+          "tipo1": "portas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:ab6181b2f57a7c10839c5daca40f885f5f25e58979bea52db61d76f599959b85",
+        "medidas": []
+      },
+      "armario-de-oito-portas": {
+        "parametros": {
+          "altura": 2100,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 80,
+          "base": "rodape",
+          "chanfro": 0,
+          "colunas1": 4,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 30,
+          "largura": 1600,
+          "linhas1": 2,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 10,
+          "margemVertical": 15,
+          "porta": "lisa",
+          "profundidade": 550,
+          "puxador": "barra",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 16,
+          "tipo1": "portas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:e022358db9cfe029525eda3d639097668966d269c65b05112fe7ec6e36c446f4",
+        "medidas": []
+      },
+      "armario-de-tres-faixas": {
+        "parametros": {
+          "altura": 2100,
+          "altura1": 320,
+          "altura2": 900,
+          "alturaDaBase": 60,
+          "base": "rodape",
+          "chanfro": 5,
+          "colunas1": 3,
+          "colunas2": 2,
+          "colunas3": 2,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 30,
+          "largura": 1200,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 3,
+          "margemLateral": 10,
+          "margemVertical": 15,
+          "porta": "lisa",
+          "profundidade": 450,
+          "puxador": "botao",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 16,
+          "tipo1": "gavetas",
+          "tipo2": "portas",
+          "tipo3": "vidro"
+        },
+        "hash": "sha256:3b0ee078977aa169456bd76311173a6daf5c0ab05d46933f337ebf332425c6fc",
+        "medidas": []
+      },
+      "armario-remedios": {
+        "parametros": {
+          "altura": 1900,
+          "altura1": 500,
+          "altura2": 500,
+          "alturaDaBase": 0,
+          "base": "rodape",
+          "chanfro": 0,
+          "colunas1": 2,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 14,
+          "espessuraDoTampo": 150,
+          "largura": 900,
+          "linhas1": 1,
+          "linhas2": 4,
+          "linhas3": 1,
+          "margemLateral": 15,
+          "margemVertical": 30,
+          "porta": "lisa",
+          "profundidade": 394,
+          "puxador": "nenhum",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 0,
+          "tipo1": "portas",
+          "tipo2": "vidro",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:73647211daa47095ee519c7cd2fbdb2222ce73bee7045b3c1761f185565f048b",
+        "medidas": []
+      },
+      "armarios": {
+        "parametros": {
+          "altura": 1900,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 0,
+          "base": "rodape",
+          "chanfro": 0,
+          "colunas1": 6,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 12,
+          "espessuraDoTampo": 0,
+          "largura": 1800,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 10,
+          "margemVertical": 45,
+          "porta": "frestas",
+          "profundidade": 500,
+          "puxador": "barra",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 8,
+          "tipo1": "portas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:947e1a234562dbae0f96c3194ce5db6ba15a1d3cc024e95d83aedcc47b70583c",
+        "medidas": []
+      },
+      "arquivo": {
+        "parametros": {
+          "altura": 1400,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 60,
+          "base": "rodape",
+          "chanfro": 8,
+          "colunas1": 2,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 24,
+          "espessuraDoTampo": 0,
+          "largura": 1000,
+          "linhas1": 4,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 15,
+          "margemVertical": 20,
+          "porta": "lisa",
+          "profundidade": 400,
+          "puxador": "barra",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 16,
+          "tipo1": "gavetas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:1fb76c9ffcd97eeb0d8c664e9019f068a7e43357ff1f9468c09600df6ffba679",
+        "medidas": []
+      },
+      "arquivo-moderno": {
+        "parametros": {
+          "altura": 1400,
+          "altura1": 700,
+          "altura2": 500,
+          "alturaDaBase": 0,
+          "base": "rodape",
+          "chanfro": 0,
+          "colunas1": 2,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 15,
+          "espessuraDoTampo": 30,
+          "largura": 1000,
+          "linhas1": 1,
+          "linhas2": 2,
+          "linhas3": 1,
+          "margemLateral": 6,
+          "margemVertical": 20,
+          "porta": "lisa",
+          "profundidade": 400,
+          "puxador": "barra",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 15,
+          "tipo1": "portas",
+          "tipo2": "aberta",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:07e6e182a57b68c2f2b169f60caf18c223a6aea546004ecc0f62e0a81485b7fe",
+        "medidas": []
+      },
+      "comoda-de-pes": {
+        "parametros": {
+          "altura": 900,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 150,
+          "base": "pes-conicos",
+          "chanfro": 5,
+          "colunas1": 1,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 30,
+          "largura": 900,
+          "linhas1": 4,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 10,
+          "margemVertical": 15,
+          "porta": "lisa",
+          "profundidade": 450,
+          "puxador": "botao",
+          "recuoDaBase": 30,
+          "recuoDaFrente": 16,
+          "tipo1": "gavetas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:ee3306f6f2c7ffc6ef00b47d29b4a5b9df22d8bd30a58a186078658065fde5a6",
+        "medidas": []
+      },
+      "criado": {
+        "parametros": {
+          "altura": 500,
+          "altura1": 230,
+          "altura2": 500,
+          "alturaDaBase": 60,
+          "base": "pes",
+          "chanfro": 6,
+          "colunas1": 1,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 14,
+          "espessuraDoTampo": 35,
+          "largura": 400,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 44,
+          "margemVertical": 4,
+          "porta": "lisa",
+          "profundidade": 400,
+          "puxador": "botao",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 12,
+          "tipo1": "aberta",
+          "tipo2": "gavetas",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:238a9d6644d3d20be359f4d48c5c6eb301ab36d388eba87aac3bd73af314481f",
+        "medidas": []
+      },
+      "criado-hospital": {
+        "parametros": {
+          "altura": 766,
+          "altura1": 490,
+          "altura2": 500,
+          "alturaDaBase": 60,
+          "base": "pes-conicos",
+          "chanfro": 0,
+          "colunas1": 1,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 19,
+          "espessuraDoTampo": 26,
+          "largura": 470,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 30,
+          "margemVertical": 30,
+          "porta": "lisa",
+          "profundidade": 454,
+          "puxador": "alca",
+          "recuoDaBase": 23,
+          "recuoDaFrente": 26,
+          "tipo1": "portas",
+          "tipo2": "gavetas",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:e497e760600000ce00823376f877f96d7d658db462d75313e6ffc4994fbf81d9",
+        "medidas": []
+      },
+      "criado-moderno": {
+        "parametros": {
+          "altura": 460,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 240,
+          "base": "rodape",
+          "chanfro": 8,
+          "colunas1": 1,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 380,
+          "espessuraDoTampo": 0,
+          "largura": 440,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 0,
+          "margemVertical": 0,
+          "porta": "lisa",
+          "profundidade": 386,
+          "puxador": "filete",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 6,
+          "tipo1": "gavetas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:a9c1846345a4806a61884aa25e47b66293808c767dc1f39371419402ffdfccdb",
+        "medidas": []
+      },
+      "estante-executiva": {
+        "parametros": {
+          "altura": 2100,
+          "altura1": 700,
+          "altura2": 500,
+          "alturaDaBase": 0,
+          "base": "rodape",
+          "chanfro": 0,
+          "colunas1": 2,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 16,
+          "espessuraDoTampo": 40,
+          "largura": 1400,
+          "linhas1": 1,
+          "linhas2": 3,
+          "linhas3": 1,
+          "margemLateral": 45,
+          "margemVertical": 25,
+          "porta": "lisa",
+          "profundidade": 400,
+          "puxador": "nenhum",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 4,
+          "tipo1": "portas",
+          "tipo2": "aberta",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:2b1b801a84a70527542a0e3c609dfd897dd71b665c0ede2fa772305e6f64cf80",
+        "medidas": []
+      },
+      "gavetas-cofre": {
+        "parametros": {
+          "altura": 1800,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 0,
+          "base": "rodape",
+          "chanfro": 0,
+          "colunas1": 4,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 12,
+          "espessuraDoTampo": 0,
+          "largura": 1600,
+          "linhas1": 8,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 20,
+          "margemVertical": 34,
+          "porta": "lisa",
+          "profundidade": 450,
+          "puxador": "chave",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 8,
+          "tipo1": "gavetas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:a3b7b06112767025c650ba0554ef245be986ccc500b069a0c3d2e28cef605598",
+        "medidas": []
+      },
+      "gavetas-frias": {
+        "parametros": {
+          "altura": 2000,
+          "altura1": 1756,
+          "altura2": 500,
+          "alturaDaBase": 0,
+          "base": "rodape",
+          "chanfro": 6,
+          "colunas1": 3,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 20,
+          "espessuraDoTampo": 0,
+          "largura": 2400,
+          "linhas1": 2,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 30,
+          "margemVertical": 120,
+          "porta": "lisa",
+          "profundidade": 900,
+          "puxador": "macaneta",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 20,
+          "tipo1": "portas",
+          "tipo2": "lisa",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:b636827c6dfdd78bda7cd92406532b575e2543dfacf7c0a59b6df8e0744e55eb",
+        "medidas": []
+      },
+      "gaveteiro-parafusos": {
+        "parametros": {
+          "altura": 1850,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 90,
+          "base": "rodape",
+          "chanfro": 0,
+          "colunas1": 7,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 40,
+          "largura": 1400,
+          "linhas1": 6,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 30,
+          "margemVertical": 30,
+          "porta": "lisa",
+          "profundidade": 400,
+          "puxador": "barra",
+          "recuoDaBase": 0,
+          "recuoDaFrente": 16,
+          "tipo1": "gavetas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:b91da2e0811629f5a08b67419e2fd1462dde10c6e7e401b5e35bc8a605102ab1",
+        "medidas": []
+      },
+      "guarda-roupa": {
+        "parametros": {
+          "altura": 2000,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 70,
+          "base": "rodape",
+          "chanfro": 8,
+          "colunas1": 3,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 22,
+          "espessuraDoTampo": 45,
+          "largura": 1800,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 0,
+          "margemVertical": 0,
+          "porta": "correr",
+          "profundidade": 600,
+          "puxador": "barra",
+          "recuoDaBase": 30,
+          "recuoDaFrente": 14,
+          "tipo1": "portas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:93bf4753bab9fbac34992a6df1acc97f73f9abf6383fe19e0a80acd40250b72a",
+        "medidas": []
+      },
+      "guarda-roupa-moderno": {
+        "parametros": {
+          "altura": 2000,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 60,
+          "base": "rodape",
+          "chanfro": 0,
+          "colunas1": 2,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 30,
+          "espessuraDoTampo": 40,
+          "largura": 1400,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 0,
+          "margemVertical": 15,
+          "porta": "espelho",
+          "profundidade": 550,
+          "puxador": "barra",
+          "recuoDaBase": 20,
+          "recuoDaFrente": 20,
+          "tipo1": "portas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:e0675faf909593179b076a7525f39216eb61c13b2c0f6ba12be70e3431c14b72",
+        "medidas": []
+      },
+      "guarda-roupa-pequeno": {
+        "parametros": {
+          "altura": 2000,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 70,
+          "base": "rodape",
+          "chanfro": 8,
+          "colunas1": 2,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 22,
+          "espessuraDoTampo": 45,
+          "largura": 1400,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 0,
+          "margemVertical": 0,
+          "porta": "correr",
+          "profundidade": 550,
+          "puxador": "barra",
+          "recuoDaBase": 30,
+          "recuoDaFrente": 14,
+          "tipo1": "portas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:c76b4a9ce9c3af06333db86853e06c640b43467dd08c3f897bb500892feb39ef",
+        "medidas": []
+      },
+      "rack-moderno": {
+        "parametros": {
+          "altura": 445,
+          "altura1": 600,
+          "altura2": 500,
+          "alturaDaBase": 140,
+          "base": "rodape",
+          "chanfro": 0,
+          "colunas1": 2,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 16,
+          "espessuraDoTampo": 25,
+          "largura": 1150,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 15,
+          "margemVertical": 15,
+          "porta": "lisa",
+          "profundidade": 400,
+          "puxador": "nenhum",
+          "recuoDaBase": 120,
+          "recuoDaFrente": 14,
+          "tipo1": "portas",
+          "tipo2": "nenhuma",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:9141696dd7d5bebbb734c65ebf7dc216985999a57520900624ed2cf7957d88c2",
+        "medidas": []
+      },
+      "sapateira": {
+        "parametros": {
+          "altura": 1000,
+          "altura1": 640,
+          "altura2": 500,
+          "alturaDaBase": 60,
+          "base": "rodape",
+          "chanfro": 6,
+          "colunas1": 2,
+          "colunas2": 1,
+          "colunas3": 1,
+          "espessuraDaFrente": 14,
+          "espessuraDoTampo": 35,
+          "largura": 950,
+          "linhas1": 1,
+          "linhas2": 1,
+          "linhas3": 1,
+          "margemLateral": 39,
+          "margemVertical": 35,
+          "porta": "lisa",
+          "profundidade": 350,
+          "puxador": "barra",
+          "recuoDaBase": 30,
+          "recuoDaFrente": 22,
+          "tipo1": "portas",
+          "tipo2": "aberta",
+          "tipo3": "nenhuma"
+        },
+        "hash": "sha256:aeecc167c86669f7b325488eb42dc20df7ebb7ecc58bc8559bb4a3596c1df489",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 798,
+      "recusasDeclaradas": [
+        {
+          "ponto": "aparador-moderno: altura=250",
+          "restricao": "corpo-com-altura"
+        },
+        {
+          "ponto": "aparador-moderno: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "aparador-moderno: espessuraDaFrente=400",
+          "restricao": "frente-dentro-do-movel"
+        },
+        {
+          "ponto": "aparador-moderno: espessuraDoTampo=0",
+          "restricao": "profundidade-sem-puxador"
+        },
+        {
+          "ponto": "aparador-moderno: linhas1=8",
+          "restricao": "frentes-com-altura-1"
+        },
+        {
+          "ponto": "armario-alto: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "armario-alto: espessuraDaFrente=400",
+          "restricao": "frente-dentro-do-movel"
+        },
+        {
+          "ponto": "armario-alto: recuoDaFrente=80",
+          "restricao": "profundidade-sem-puxador"
+        },
+        {
+          "ponto": "armario-de-oito-portas: altura=250",
+          "restricao": "frentes-com-altura-1"
+        },
+        {
+          "ponto": "armario-de-oito-portas: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "armario-de-oito-portas: recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        },
+        {
+          "ponto": "armario-de-tres-faixas: altura=250",
+          "restricao": "sobra-das-duas"
+        },
+        {
+          "ponto": "armario-de-tres-faixas: altura1=100",
+          "restricao": "frentes-com-altura-2"
+        },
+        {
+          "ponto": "armario-de-tres-faixas: altura1=2200",
+          "restricao": "sobra-das-duas"
+        },
+        {
+          "ponto": "armario-de-tres-faixas: altura2=100",
+          "restricao": "frentes-com-altura-5"
+        },
+        {
+          "ponto": "armario-de-tres-faixas: altura2=2000",
+          "restricao": "sobra-das-duas"
+        },
+        {
+          "ponto": "armario-de-tres-faixas: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "armario-de-tres-faixas: espessuraDaFrente=6",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "armario-de-tres-faixas: espessuraDaFrente=400",
+          "restricao": "corpo-atras-da-faixa-3"
+        },
+        {
+          "ponto": "armario-de-tres-faixas: linhas1=8",
+          "restricao": "frentes-com-altura-2"
+        },
+        {
+          "ponto": "armario-de-tres-faixas: linhas3=8",
+          "restricao": "vaos-com-altura-7"
+        },
+        {
+          "ponto": "armario-de-tres-faixas: margemVertical=150",
+          "restricao": "frentes-com-altura-2"
+        },
+        {
+          "ponto": "armario-de-tres-faixas: recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        },
+        {
+          "ponto": "armario-remedios: altura=250",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "armario-remedios: altura1=100",
+          "restricao": "frentes-com-altura-2"
+        },
+        {
+          "ponto": "armario-remedios: altura1=2200",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "armario-remedios: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "armario-remedios: espessuraDaFrente=400",
+          "restricao": "corpo-atras-da-faixa-2"
+        },
+        {
+          "ponto": "armario-remedios: linhas1=8",
+          "restricao": "frentes-com-altura-2"
+        },
+        {
+          "ponto": "armarios: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "armarios: espessuraDaFrente=400",
+          "restricao": "corpo-inteiro-ou-nenhum"
+        },
+        {
+          "ponto": "armarios: largura=300",
+          "restricao": "frentes-com-largura-1"
+        },
+        {
+          "ponto": "armarios: linhas1=8",
+          "restricao": "celulas-com-frestas"
+        },
+        {
+          "ponto": "armarios: recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        },
+        {
+          "ponto": "arquivo: altura=250",
+          "restricao": "frentes-com-altura-1"
+        },
+        {
+          "ponto": "arquivo: espessuraDaFrente=6",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "arquivo: espessuraDaFrente=400",
+          "restricao": "frente-dentro-do-movel"
+        },
+        {
+          "ponto": "arquivo: recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        },
+        {
+          "ponto": "arquivo-moderno: altura=250",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "arquivo-moderno: altura1=100",
+          "restricao": "frentes-com-altura-2"
+        },
+        {
+          "ponto": "arquivo-moderno: altura1=2200",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "arquivo-moderno: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "arquivo-moderno: colunas2=8",
+          "restricao": "sem-coluna-2"
+        },
+        {
+          "ponto": "arquivo-moderno: espessuraDaFrente=400",
+          "restricao": "corpo-atras-da-faixa-2"
+        },
+        {
+          "ponto": "arquivo-moderno: linhas2=8",
+          "restricao": "vaos-com-altura-4"
+        },
+        {
+          "ponto": "arquivo-moderno: recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        },
+        {
+          "ponto": "comoda-de-pes: altura=250",
+          "restricao": "corpo-com-altura"
+        },
+        {
+          "ponto": "comoda-de-pes: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "comoda-de-pes: espessuraDaFrente=6",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "comoda-de-pes: espessuraDaFrente=400",
+          "restricao": "corpo-inteiro-ou-nenhum"
+        },
+        {
+          "ponto": "comoda-de-pes: recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        },
+        {
+          "ponto": "criado: altura=250",
+          "restricao": "frentes-com-altura-4"
+        },
+        {
+          "ponto": "criado: altura1=100",
+          "restricao": "vaos-com-altura-2"
+        },
+        {
+          "ponto": "criado: altura1=2200",
+          "restricao": "frentes-com-altura-4"
+        },
+        {
+          "ponto": "criado: alturaDaBase=300",
+          "restricao": "frentes-com-altura-4"
+        },
+        {
+          "ponto": "criado: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "criado: colunas1=8",
+          "restricao": "sem-coluna-1"
+        },
+        {
+          "ponto": "criado: colunas2=8",
+          "restricao": "frentes-com-largura-2"
+        },
+        {
+          "ponto": "criado: espessuraDaFrente=6",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "criado: espessuraDaFrente=400",
+          "restricao": "corpo-atras-da-faixa-1"
+        },
+        {
+          "ponto": "criado: espessuraDoTampo=180",
+          "restricao": "frentes-com-altura-4"
+        },
+        {
+          "ponto": "criado: linhas1=8",
+          "restricao": "vaos-com-altura-2"
+        },
+        {
+          "ponto": "criado: linhas2=8",
+          "restricao": "frentes-com-altura-4"
+        },
+        {
+          "ponto": "criado: margemVertical=150",
+          "restricao": "frentes-com-altura-4"
+        },
+        {
+          "ponto": "criado: recuoDaBase=200",
+          "restricao": "base-com-largura"
+        },
+        {
+          "ponto": "criado: recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        },
+        {
+          "ponto": "criado-hospital: altura=250",
+          "restricao": "frentes-com-altura-4"
+        },
+        {
+          "ponto": "criado-hospital: altura1=100",
+          "restricao": "frentes-com-altura-2"
+        },
+        {
+          "ponto": "criado-hospital: altura1=2200",
+          "restricao": "frentes-com-altura-4"
+        },
+        {
+          "ponto": "criado-hospital: alturaDaBase=300",
+          "restricao": "frentes-com-altura-4"
+        },
+        {
+          "ponto": "criado-hospital: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "criado-hospital: colunas1=8",
+          "restricao": "frentes-com-largura-1"
+        },
+        {
+          "ponto": "criado-hospital: colunas2=8",
+          "restricao": "frentes-com-largura-2"
+        },
+        {
+          "ponto": "criado-hospital: espessuraDaFrente=400",
+          "restricao": "corpo-inteiro-ou-nenhum"
+        },
+        {
+          "ponto": "criado-hospital: espessuraDoTampo=180",
+          "restricao": "frentes-com-altura-4"
+        },
+        {
+          "ponto": "criado-hospital: linhas1=8",
+          "restricao": "frentes-com-altura-2"
+        },
+        {
+          "ponto": "criado-hospital: linhas2=8",
+          "restricao": "frentes-com-altura-4"
+        },
+        {
+          "ponto": "criado-hospital: margemVertical=150",
+          "restricao": "frentes-com-altura-4"
+        },
+        {
+          "ponto": "criado-hospital: recuoDaBase=200",
+          "restricao": "base-com-largura"
+        },
+        {
+          "ponto": "criado-hospital: recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        },
+        {
+          "ponto": "criado-moderno: altura=250",
+          "restricao": "corpo-com-altura"
+        },
+        {
+          "ponto": "criado-moderno: colunas1=8",
+          "restricao": "frentes-com-largura-1"
+        },
+        {
+          "ponto": "criado-moderno: espessuraDaFrente=6",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "criado-moderno: espessuraDaFrente=400",
+          "restricao": "frente-dentro-do-movel"
+        },
+        {
+          "ponto": "criado-moderno: espessuraDoTampo=180",
+          "restricao": "corpo-com-altura"
+        },
+        {
+          "ponto": "criado-moderno: linhas1=8",
+          "restricao": "frentes-com-altura-1"
+        },
+        {
+          "ponto": "criado-moderno: margemLateral=60",
+          "restricao": "gavetao-sem-margem"
+        },
+        {
+          "ponto": "criado-moderno: margemVertical=150",
+          "restricao": "frentes-com-altura-1"
+        },
+        {
+          "ponto": "criado-moderno: profundidade=250",
+          "restricao": "frente-dentro-do-movel"
+        },
+        {
+          "ponto": "criado-moderno: recuoDaBase=200",
+          "restricao": "base-com-largura"
+        },
+        {
+          "ponto": "criado-moderno: recuoDaFrente=0",
+          "restricao": "corpo-inteiro-ou-nenhum"
+        },
+        {
+          "ponto": "criado-moderno: recuoDaFrente=80",
+          "restricao": "frente-dentro-do-movel"
+        },
+        {
+          "ponto": "estante-executiva: altura=250",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "estante-executiva: altura1=100",
+          "restricao": "frentes-com-altura-2"
+        },
+        {
+          "ponto": "estante-executiva: altura1=2200",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "estante-executiva: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "estante-executiva: colunas2=8",
+          "restricao": "sem-coluna-2"
+        },
+        {
+          "ponto": "estante-executiva: espessuraDaFrente=400",
+          "restricao": "corpo-atras-da-faixa-2"
+        },
+        {
+          "ponto": "estante-executiva: espessuraDoTampo=0",
+          "restricao": "profundidade-sem-puxador"
+        },
+        {
+          "ponto": "gavetas-cofre: altura=250",
+          "restricao": "frentes-com-altura-1"
+        },
+        {
+          "ponto": "gavetas-cofre: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "gavetas-cofre: colunas1=8",
+          "restricao": "celulas-demais"
+        },
+        {
+          "ponto": "gavetas-cofre: espessuraDaFrente=400",
+          "restricao": "corpo-inteiro-ou-nenhum"
+        },
+        {
+          "ponto": "gavetas-cofre: largura=300",
+          "restricao": "frentes-com-largura-1"
+        },
+        {
+          "ponto": "gavetas-cofre: recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        },
+        {
+          "ponto": "gavetas-frias: altura=250",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "gavetas-frias: altura1=100",
+          "restricao": "frentes-com-altura-2"
+        },
+        {
+          "ponto": "gavetas-frias: altura1=2200",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "gavetas-frias: alturaDaBase=300",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "gavetas-frias: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "gavetas-frias: colunas2=8",
+          "restricao": "sem-coluna-2"
+        },
+        {
+          "ponto": "gavetas-frias: espessuraDaFrente=6",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "gavetas-frias: espessuraDoTampo=180",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "gavetas-frias: linhas2=8",
+          "restricao": "lisa-sem-linha-2"
+        },
+        {
+          "ponto": "gavetas-frias: recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        },
+        {
+          "ponto": "gaveteiro-parafusos: altura=250",
+          "restricao": "frentes-com-altura-1"
+        },
+        {
+          "ponto": "gaveteiro-parafusos: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "gaveteiro-parafusos: colunas1=8",
+          "restricao": "celulas-demais"
+        },
+        {
+          "ponto": "gaveteiro-parafusos: colunas2=8",
+          "restricao": "celulas-demais"
+        },
+        {
+          "ponto": "gaveteiro-parafusos: colunas3=8",
+          "restricao": "celulas-demais"
+        },
+        {
+          "ponto": "gaveteiro-parafusos: espessuraDaFrente=400",
+          "restricao": "frente-dentro-do-movel"
+        },
+        {
+          "ponto": "gaveteiro-parafusos: largura=300",
+          "restricao": "frentes-com-largura-1"
+        },
+        {
+          "ponto": "gaveteiro-parafusos: linhas1=8",
+          "restricao": "celulas-demais"
+        },
+        {
+          "ponto": "gaveteiro-parafusos: linhas2=8",
+          "restricao": "celulas-demais"
+        },
+        {
+          "ponto": "gaveteiro-parafusos: linhas3=8",
+          "restricao": "celulas-demais"
+        },
+        {
+          "ponto": "gaveteiro-parafusos: recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        },
+        {
+          "ponto": "guarda-roupa: espessuraDaFrente=6",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "guarda-roupa: espessuraDaFrente=400",
+          "restricao": "moldura-com-miolo"
+        },
+        {
+          "ponto": "guarda-roupa: espessuraDoTampo=0",
+          "restricao": "moldura-com-tampo"
+        },
+        {
+          "ponto": "guarda-roupa: largura=300",
+          "restricao": "folhas-de-correr-1"
+        },
+        {
+          "ponto": "guarda-roupa: linhas1=8",
+          "restricao": "celulas-demais-com-frestas"
+        },
+        {
+          "ponto": "guarda-roupa: margemLateral=60",
+          "restricao": "moldura-sem-margem-lateral"
+        },
+        {
+          "ponto": "guarda-roupa: margemVertical=150",
+          "restricao": "moldura-sem-margem-vertical"
+        },
+        {
+          "ponto": "guarda-roupa: recuoDaFrente=0",
+          "restricao": "almofada-dentro-do-movel"
+        },
+        {
+          "ponto": "guarda-roupa-moderno: espessuraDaFrente=6",
+          "restricao": "folha-com-espelho"
+        },
+        {
+          "ponto": "guarda-roupa-moderno: recuoDaFrente=0",
+          "restricao": "puxador-da-folha-com-espelho"
+        },
+        {
+          "ponto": "guarda-roupa-pequeno: espessuraDaFrente=6",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "guarda-roupa-pequeno: espessuraDaFrente=400",
+          "restricao": "moldura-com-miolo"
+        },
+        {
+          "ponto": "guarda-roupa-pequeno: espessuraDoTampo=0",
+          "restricao": "moldura-com-tampo"
+        },
+        {
+          "ponto": "guarda-roupa-pequeno: margemLateral=60",
+          "restricao": "moldura-sem-margem-lateral"
+        },
+        {
+          "ponto": "guarda-roupa-pequeno: margemVertical=150",
+          "restricao": "moldura-sem-margem-vertical"
+        },
+        {
+          "ponto": "guarda-roupa-pequeno: recuoDaFrente=0",
+          "restricao": "almofada-dentro-do-movel"
+        },
+        {
+          "ponto": "rack-moderno: altura=250",
+          "restricao": "corpo-com-altura"
+        },
+        {
+          "ponto": "rack-moderno: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "rack-moderno: espessuraDaFrente=400",
+          "restricao": "frente-dentro-do-movel"
+        },
+        {
+          "ponto": "rack-moderno: espessuraDoTampo=0",
+          "restricao": "profundidade-sem-puxador"
+        },
+        {
+          "ponto": "rack-moderno: largura=300",
+          "restricao": "base-com-largura"
+        },
+        {
+          "ponto": "rack-moderno: linhas1=8",
+          "restricao": "frentes-com-altura-1"
+        },
+        {
+          "ponto": "rack-moderno: margemVertical=150",
+          "restricao": "frentes-com-altura-1"
+        },
+        {
+          "ponto": "sapateira: altura=250",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "sapateira: altura1=100",
+          "restricao": "frentes-com-altura-2"
+        },
+        {
+          "ponto": "sapateira: altura1=2200",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "sapateira: alturaDaBase=300",
+          "restricao": "sobra-da-segunda"
+        },
+        {
+          "ponto": "sapateira: chanfro=10",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "sapateira: colunas2=8",
+          "restricao": "sem-coluna-2"
+        },
+        {
+          "ponto": "sapateira: espessuraDaFrente=6",
+          "restricao": "chanfro-na-frente"
+        },
+        {
+          "ponto": "sapateira: espessuraDaFrente=400",
+          "restricao": "corpo-atras-da-faixa-2"
+        },
+        {
+          "ponto": "sapateira: espessuraDoTampo=180",
+          "restricao": "vaos-com-altura-4"
+        },
+        {
+          "ponto": "sapateira: linhas1=8",
+          "restricao": "frentes-com-altura-2"
+        },
+        {
+          "ponto": "sapateira: linhas2=8",
+          "restricao": "vaos-com-altura-4"
+        },
+        {
+          "ponto": "sapateira: recuoDaFrente=0",
+          "restricao": "espaco-do-puxador"
+        }
+      ]
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}

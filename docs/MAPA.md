@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3129 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3199 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1457,6 +1457,15 @@
 - `geometria.js` — geometria.js — as medidas do aparelho de caixa a partir dos parâmetros da família, em milímetro.
 - `index.js` — index.js — a família `aparelho-de-caixa` carregada: o contrato `familia.json`, as composições e o `derivar`.
 
+## procedural/familias/armario/
+
+- `armario.js` — armario.js — dos parâmetros da família às partes do móvel, em milímetro: x na largura, com o meio em zero, y para cima, com o chão (ou a parte de baixo do mó…
+- `armario.test.mjs` — A família `armario`: as peças do jogo refeitas por perfil, com medida, triângulos, malha, apoio, pedido errado recusado, extremos e o .glb. --- defeito: peça…
+- `composicoes.js` — composicoes.js — as composições da família `armario`. A repartição da frente dá nomes e quantidades demais para uma composição por conjunto de partes, e por …
+- `derivar.js` — derivar.js — a chamada da composição do armário: os parâmetros vão em milímetro, como vieram, e a operação da família os converte. Cada parte leva o nome e o…
+- `extensao.js` — extensao.js — a operação `armario`, que a família traz: emite o móvel com cada parte numa malha fechada, em metro. A quantidade de partes muda com os parâmet…
+- `index.js` — index.js — a família `armario`: móvel leve de guardar, com a frente repartida em até três faixas e cada porta e gaveta como parte nomeada.
+
 ## procedural/familias/atuador-de-junta/
 
 - `atuador-de-junta.test.mjs` — atuador-de-junta.test.mjs — a família `atuador-de-junta`: cada tamanho da tabela sai com a carcaça e a flange de saída, cada uma num pedaço só; a saída só en…
@@ -1498,11 +1507,24 @@
 
 ## procedural/familias/cadeira/
 
+- `almofada.js` — almofada.js — a almofada solta do assento da cadeira: o gomo da família `estofado`, com os números da almofada do jogo, a partir das medidas em metro que a c…
+- `cadeira-do-jogo.test.mjs` — A família `cadeira` 1.3.0: as cadeiras do jogo refeitas por perfil, as variantes, a almofada solta, e os perfis antigos sem mudança. --- defeito: perfil anti…
 - `cadeira.test.mjs` — cadeira.test.mjs — a família de cadeira: as combinações, as faixas e restrições, a solidez da malha, o determinismo do hash, as partes nomeadas, as regras co…
 - `composicoes.js` — composicoes.js — as composições procedurais da família `cadeira`, geradas por laço porque a quantidade de tábuas do assento e de ripas, e a presença de poste…
 - `derivar.js` — derivar.js — dos parâmetros da cadeira (milímetro) à chamada de composição (metro).
+- `extensao.js` — extensao.js — a operação `almofadaDeAssento`, que a família `cadeira` traz: emite a almofada solta do assento, uma malha fechada, em metro. A malha sai pront…
 - `geometria.js` — geometria.js — as caixas da cadeira a partir dos parâmetros da família, em milímetro.
 - `index.js` — index.js — a família `cadeira` carregada: o contrato `familia.json`, as composições e o `derivar`.
+
+## procedural/familias/cadeira-giratoria/
+
+- `cadeira-giratoria.js` — cadeira-giratoria.js — dos parâmetros da família às partes da cadeira de coluna, em milímetro: a coluna no eixo y, com x = 0 e z = 0, y para cima, com o chão…
+- `cadeira-giratoria.test.mjs` — A família `cadeira-giratoria`: as cadeiras de coluna do jogo refeitas por perfil, com medida, triângulos, malha, apoio e ligação. --- defeito: peça fora da m…
+- `composicoes.js` — composicoes.js — as composições da família `cadeira-giratoria`, uma por conjunto de partes, porque a composição v1 só substitui valores. Cada uma chama a ope…
+- `derivar.js` — derivar.js — a chamada da composição da cadeira giratória: os parâmetros vão em milímetro, como vieram, e a operação da família os converte. Cada parte leva …
+- `extensao.js` — extensao.js — a operação `cadeiraGiratoria`, que a família traz: emite a cadeira inteira, com cada parte numa malha fechada, em metro. A malha sai pronta por…
+- `formas.js` — formas.js — os três corpos da cadeira giratória que o `estofado` não tem, em milímetro, com faces em triângulos viradas para fora: o estofado de anéis de con…
+- `index.js` — index.js — a família `cadeira-giratoria`: cadeira de escritório, de diretor e banqueta de balcão, de coluna única e de baixa contagem, com cada parte nomeada…
 
 ## procedural/familias/cama/
 
@@ -1642,6 +1664,15 @@
 - `engrenamento.js` — engrenamento.js — o par de engrenagens retas da família e o pinhão com a cremalheira, em milímetro e graus.
 - `geometria.js` — geometria.js — as medidas de uma engrenagem da família `engrenagem`, em milímetro, a partir dos parâmetros.
 - `index.js` — index.js — a família `engrenagem`: a engrenagem reta de dente evolvente pelo perfil de referência da ISO 53 e a catraca de dente de serra, com cubo e furo. `…
+
+## procedural/familias/estante/
+
+- `composicoes.js` — composicoes.js — as composições da família `estante`, uma por quantidade de partes: a composição chama a operação da família uma vez e nomeia cada parte pelo…
+- `derivar.js` — derivar.js — a chamada da composição da estante: os parâmetros vão em milímetro, como vieram, e a operação da família os converte. Cada parte leva o nome e o…
+- `estante.js` — estante.js — dos parâmetros da família às partes da estante, em milímetro: x na largura, com o meio em zero, y para cima, com o chão em zero, e z com as cost…
+- `estante.test.mjs` — A família `estante`: as estantes e prateleiras do jogo refeitas por perfil, com medida, triângulos, alturas dos níveis, malha, apoio, nomes e o .glb. ---
+- `extensao.js` — extensao.js — a operação `estante`, que a família traz: emite os lados, o topo, o fundo, a base, os níveis e as bordas, com cada parte numa malha fechada, em…
+- `index.js` — index.js — a família `estante`: estante e prateleira abertas, de laterais inteiras ou de montantes, com cada parte nomeada para a receita dar o material.
 
 ## procedural/familias/esteira/
 
@@ -4116,6 +4147,57 @@
 ## tools/fixtures/ajuste-esparso/
 
 - `gaiola-grande.mjs` — gaiola-grande.mjs — a gaiola grande e escalável do plano do ajuste esparso, sem objeto: a casca simétrica neutra das chapas de prova (`definicaoDaChapaSimetr…
+
+## tools/fixtures/armario-estante-e-cadeira/
+
+- `aparador-moderno.receita.js` — aparador-moderno.receita.js — o jp-aparador-moderno do jogo, pela família `armario`.
+- `armario-alto.receita.js` — armario-alto.receita.js — o jp-armario-alto do jogo, pela família `armario`.
+- `armario-de-oito-portas.receita.js` — armario-de-oito-portas.receita.js — variante que o jogo não tem: armário de oito portas em duas fileiras, pela família `armario`.
+- `armario-de-tres-faixas.receita.js` — armario-de-tres-faixas.receita.js — variante que o jogo não tem: gaveteiro, portas e cristaleira num móvel só, pela família `armario`.
+- `armario-do-jogo.js` — armario-do-jogo.js — os móveis do jogo feitos pela família `armario`: cada receita ao lado chama `receitaDoArmario` com os parâmetros, as cores por começo de…
+- `armario-remedios.receita.js` — armario-remedios.receita.js — o jp-armario-remedios do jogo, pela família `armario`.
+- `armarios.receita.js` — armarios.receita.js — o jp-armarios do jogo, pela família `armario`.
+- `arquivo-moderno.receita.js` — arquivo-moderno.receita.js — o jp-arquivo-moderno do jogo, pela família `armario`.
+- `arquivo.receita.js` — arquivo.receita.js — o jp-arquivo do jogo, pela família `armario`.
+- `banqueta.receita.js` — banqueta.receita.js — a jp-banqueta do jogo, pela família `cadeira-giratoria`.
+- `cadeira-alta-almofadada.receita.js` — cadeira-alta-almofadada.receita.js — variante que o jogo não tem: estreita, de encosto alto e com almofada, pela família `cadeira`.
+- `cadeira-alta-de-balcao.receita.js` — cadeira-alta-de-balcao.receita.js — variante que o jogo não tem, só com parâmetros.
+- `cadeira-cafe.receita.js` — cadeira-cafe.receita.js — o jp-cadeira-cafe do jogo, pela família `cadeira`.
+- `cadeira-do-jogo.js` — cadeira-do-jogo.js — as cadeiras de madeira do jogo, e as variantes, feitas pela família `cadeira`: cada receita ao lado chama `receitaDaCadeira` com o perfi…
+- `cadeira-escritorio.receita.js` — cadeira-escritorio.receita.js — a jp-cadeira-escritorio do jogo, pela família `cadeira-giratoria`.
+- `cadeira-executiva.receita.js` — cadeira-executiva.receita.js — a jp-cadeira-executiva do jogo, pela família `cadeira-giratoria`.
+- `cadeira-giratoria-do-jogo.js` — cadeira-giratoria-do-jogo.js — as cadeiras de coluna do jogo feitas pela família `cadeira-giratoria`: cada receita ao lado chama `receitaDaCadeira` com o per…
+- `cadeira-giratoria.receita.js` — cadeira-giratoria.receita.js — a jp-cadeira-giratoria do jogo, pela família `cadeira-giratoria`.
+- `cadeira-pequena.receita.js` — cadeira-pequena.receita.js — variante que o jogo não tem: a cadeira de criança, pela família `cadeira`.
+- `cadeira.receita.js` — cadeira.receita.js — o jp-cadeira do jogo, pela família `cadeira`.
+- `comoda-de-pes.receita.js` — comoda-de-pes.receita.js — variante que o jogo não tem: cômoda de quatro gavetas sobre pés torneados, pela família `armario`.
+- `criado-hospital.receita.js` — criado-hospital.receita.js — o jp-criado-hospital do jogo, pela família `armario`.
+- `criado-moderno.receita.js` — criado-moderno.receita.js — o jp-criado-moderno do jogo, pela família `armario`.
+- `criado.receita.js` — criado.receita.js — o jp-criado do jogo, pela família `armario`.
+- `estante-alta-de-sete-niveis.receita.js` — estante-alta-de-sete-niveis.receita.js — variante estreita e alta, de sete níveis, pela família `estante`.
+- `estante-baixa-de-dois-niveis.receita.js` — estante-baixa-de-dois-niveis.receita.js — variante baixa de dois níveis, pela família `estante`.
+- `estante-do-jogo.js` — estante-do-jogo.js — as estantes e prateleiras do jogo feitas pela família `estante`: cada receita ao lado chama `receitaDaEstante` com o perfil, as cores, c…
+- `estante-executiva.receita.js` — estante-executiva.receita.js — o jp-estante-executiva do jogo, pela família `armario`.
+- `estante-garrafas.receita.js` — estante-garrafas.receita.js — a jp-estante-garrafas do jogo, pela família `estante`.
+- `estante-lencois.receita.js` — estante-lencois.receita.js — a jp-estante-lencois do jogo, pela família `estante`.
+- `estante-moderna.receita.js` — estante-moderna.receita.js — a jp-estante-moderna do jogo, pela família `estante`.
+- `estante-paes.receita.js` — estante-paes.receita.js — a jp-estante-paes do jogo, pela família `estante`.
+- `estante.receita.js` — estante.receita.js — a jp-estante do jogo, pela família `estante`.
+- `expositor-em-degraus-de-montantes.receita.js` — expositor-em-degraus-de-montantes.receita.js — variante de montantes com degraus, base fechada e ripa, pela família `estante`.
+- `gavetas-cofre.receita.js` — gavetas-cofre.receita.js — o jp-gavetas-cofre do jogo, pela família `armario`.
+- `gavetas-frias.receita.js` — gavetas-frias.receita.js — o jp-gavetas-frias do jogo, pela família `armario`.
+- `gaveteiro-parafusos.receita.js` — gaveteiro-parafusos.receita.js — o jp-gaveteiro-parafusos do jogo, pela família `armario`.
+- `guarda-roupa-moderno.receita.js` — guarda-roupa-moderno.receita.js — o jp-guarda-roupa-moderno do jogo, pela família `armario`.
+- `guarda-roupa-pequeno.receita.js` — guarda-roupa-pequeno.receita.js — o jp-guarda-roupa-pequeno do jogo, pela família `armario`.
+- `guarda-roupa.receita.js` — guarda-roupa.receita.js — o jp-guarda-roupa do jogo, pela família `armario`.
+- `mocho-com-rodizios.receita.js` — mocho-com-rodizios.receita.js — variante que o jogo não tem, só com parâmetros.
+- `prateleira-baixa.receita.js` — prateleira-baixa.receita.js — a jp-prateleira-baixa do jogo, pela família `estante`.
+- `prateleira-conservas.receita.js` — prateleira-conservas.receita.js — a jp-prateleira-conservas do jogo, pela família `estante`.
+- `prateleira-larga-de-seis-niveis.receita.js` — prateleira-larga-de-seis-niveis.receita.js — variante larga de seis níveis com trilho e testeira, pela família `estante`.
+- `prateleira-metal.receita.js` — prateleira-metal.receita.js — a jp-prateleira-metal do jogo, pela família `estante`.
+- `prateleira.receita.js` — prateleira.receita.js — a jp-prateleira do jogo, pela família `estante`.
+- `rack-moderno.receita.js` — rack-moderno.receita.js — o jp-rack-moderno do jogo, pela família `armario`.
+- `sapateira.receita.js` — sapateira.receita.js — o jp-sapateira do jogo, pela família `armario`.
 
 ## tools/fixtures/atuador-de-junta/
 

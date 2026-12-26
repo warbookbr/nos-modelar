@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 891,
+  "verificacoes": 895,
   "gates": 46,
-  "testes": 845,
-  "completas": 114,
+  "testes": 849,
+  "completas": 118,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -455,6 +455,28 @@
    }
   },
   {
+   "id": "procedural/familias/armario/armario.test",
+   "caminho": "procedural/familias/armario/armario.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça fora da medida ou pesada demais, frente aberta, parte que entra em outra ou flutua, porta ou gaveta sem nome próprio, contrato que aceita um",
+    "escopo": [
+     "procedural/familias/armario/armario.js",
+     "procedural/familias/armario/composicoes.js",
+     "procedural/familias/armario/derivar.js",
+     "procedural/familias/armario/extensao.js",
+     "procedural/familias/armario/familia.json",
+     "procedural/familias/armario/index.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "fatia 2 do plano de armário, estante e cadeira, 2026-12-25",
+    "prova": "procedural/familias/armario/armario.test.mjs"
+   }
+  },
+  {
    "id": "procedural/familias/atuador-de-junta/atuador-de-junta.test",
    "caminho": "procedural/familias/atuador-de-junta/atuador-de-junta.test.mjs",
    "tipo": "teste",
@@ -534,6 +556,52 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "d117ce59a 2026-11-27"
+   }
+  },
+  {
+   "id": "procedural/familias/cadeira-giratoria/cadeira-giratoria.test",
+   "caminho": "procedural/familias/cadeira-giratoria/cadeira-giratoria.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça fora da medida ou pesada demais, corpo aberto ou que se atravessa, roda no ar, encosto, braço ou aro soltos, parte sem nome",
+    "escopo": [
+     "procedural/familias/cadeira-giratoria/formas.js",
+     "procedural/familias/cadeira-giratoria/cadeira-giratoria.js",
+     "procedural/familias/cadeira-giratoria/composicoes.js",
+     "procedural/familias/cadeira-giratoria/derivar.js",
+     "procedural/familias/cadeira-giratoria/extensao.js",
+     "procedural/familias/cadeira-giratoria/familia.json",
+     "procedural/familias/cadeira-giratoria/index.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "fatia 4 do plano de armário, estante e cadeira, 2026-12-25",
+    "prova": "procedural/familias/cadeira-giratoria/cadeira-giratoria.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/cadeira/cadeira-do-jogo.test",
+   "caminho": "procedural/familias/cadeira/cadeira-do-jogo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "perfil antigo com outra geometria, cadeira do jogo fora da medida ou pesada demais, almofada aberta, flutuando ou atravessando o encosto,",
+    "escopo": [
+     "procedural/familias/cadeira/geometria.js",
+     "procedural/familias/cadeira/composicoes.js",
+     "procedural/familias/cadeira/almofada.js",
+     "procedural/familias/cadeira/extensao.js",
+     "procedural/familias/cadeira/derivar.js",
+     "procedural/familias/cadeira/familia.json",
+     "procedural/familias/cadeira/index.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "fatia 5 do plano de armário, estante e cadeira, 2026-12-25",
+    "prova": "procedural/familias/cadeira/cadeira-do-jogo.test.mjs"
    }
   },
   {
@@ -1247,6 +1315,28 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "1f99d5214 2026-11-24"
+   }
+  },
+  {
+   "id": "procedural/familias/estante/estante.test",
+   "caminho": "procedural/familias/estante/estante.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça fora da medida ou pesada demais, nível em outra altura, corpo aberto ou que se atravessa, parte flutuando, sem nome ou",
+    "escopo": [
+     "procedural/familias/estante/estante.js",
+     "procedural/familias/estante/composicoes.js",
+     "procedural/familias/estante/derivar.js",
+     "procedural/familias/estante/extensao.js",
+     "procedural/familias/estante/familia.json",
+     "procedural/familias/estante/index.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "fatia 3 do plano de armário, estante e cadeira, 2026-12-25",
+    "prova": "procedural/familias/estante/estante.test.mjs"
    }
   },
   {

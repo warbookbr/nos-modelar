@@ -30,6 +30,8 @@ const partesDaMalha = (neutro) => new Set([...neutro.F.values()].map((f) => f.pa
 const PERFIS = Object.keys(CONTRATO_DA_CADEIRA.perfis);
 const completos = (nome) => (['minimo', 'medio', 'maximo'].includes(nome) ? pontos(nome) : { ...pontos('padrao'), ...CONTRATO_DA_CADEIRA.perfis[nome].parametros });
 const CASOS = [...PERFIS, 'minimo', 'medio', 'maximo'];
+/* os perfis que não refazem receita nem peça, e por isso não têm alvo de medida */
+const VARIANTES = ['cadeira-alta-almofadada', 'cadeira-pequena'];
 const TOLERANCIA = 1; // mm: atravessamento e folga aceitos entre peças que se encostam
 
 describe('o contrato e as composições', () => {
@@ -37,12 +39,12 @@ describe('o contrato e as composições', () => {
     expect(CONTRATO_DA_CADEIRA.id).toBe('cadeira');
     expect(CONTRATO_DA_CADEIRA.nivel).toBe('componente');
     expect(CADEIRA.contrato.portas).toEqual([]);
-    expect(combinacoes()).toHaveLength(2 * 3 * 2 * 2 * 2 * 6 * 5);
+    expect(combinacoes()).toHaveLength(2 * 2 * 2 * 2 * 6 * 2 * (3 + 5));
     expect(new Set(COMPOSICOES.map(({ id }) => id)).size).toBe(COMPOSICOES.length);
   });
 
-  it('declara os cinco perfis, e cada um escolhe a composição da própria estrutura', () => {
-    expect([...PERFIS].sort()).toEqual(Object.keys(ALVOS).sort());
+  it('declara os perfis, com alvo de medida ou como variante, e cada um escolhe a composição da própria estrutura', () => {
+    expect([...PERFIS].sort()).toEqual([...Object.keys(ALVOS), ...VARIANTES].sort());
     expect(chamar(CADEIRA, 'corpo', { perfil: 'cadeira-de-madeira' }).composicao).toBe('cadeira.po1-sa2-tr0-al1-ba1-t1-r5');
     expect(chamar(CADEIRA, 'corpo', { perfil: 'cadeira-rustica' }).composicao).toBe('cadeira.po0-sa2-tr1-al1-ba0-t5-r3');
   });
@@ -309,7 +311,7 @@ describe('a medida de proporção contra o alvo gravado', () => {
     }
   });
 
-  it.each(PERFIS)('%s: largura, altura e profundidade em até 3,5% do alvo e volume em até 30%', (perfil) => {
+  it.each(Object.keys(ALVOS))('%s: largura, altura e profundidade em até 3,5% do alvo e volume em até 30%', (perfil) => {
     const alvo = ALVOS[perfil];
     const malha = medirMalha(rodar({ perfil }).neutro);
     /* a rústica tem 3,2% na profundidade: os pregos do encosto saem 8 mm do alvo e a família não os desenha */

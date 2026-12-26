@@ -1,0 +1,959 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "estante",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-12-26",
+    "pontos": {
+      "medio": {
+        "parametros": {
+          "altura": 1800,
+          "alturaDaBorda": 25,
+          "alturaDoTopo": 40,
+          "apoio": "laterais",
+          "base": "rodape",
+          "borda": "nenhuma",
+          "chanfroDoTopo": 0,
+          "espessuraDaLateral": 35,
+          "espessuraDoFundo": 15,
+          "espessuraDoNivel": 30,
+          "inicioDoFundo": 0,
+          "largura": 1200,
+          "ligacoes": 0,
+          "niveis": 4,
+          "passo": 400,
+          "passo2": 0,
+          "passo3": 0,
+          "primeiroNivel": 150,
+          "profundidade": 400,
+          "recuoDaBase": 35,
+          "recuoDaLateral": 0,
+          "recuoDoNivel": 20,
+          "recuoPorNivel": 0
+        },
+        "hash": "sha256:0ccc15cebf61a888daf6e4e73ef10eb1f21959988bceb1300004d2befac4398a",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 49,
+      "recusasDeclaradas": [
+        {
+          "ponto": "altura=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "apoio=montantes",
+          "restricao": "recuo-da-lateral-so-com-laterais"
+        },
+        {
+          "ponto": "chanfroDoTopo=20",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "ligacoes=1",
+          "restricao": "ligacoes-so-com-montantes"
+        },
+        {
+          "ponto": "niveis=8",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "passo=600",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "passo2=700",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "passo3=700",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "primeiroNivel=30",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "primeiroNivel=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "recuoDaBase=0",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "recuoDoNivel=120",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "recuoPorNivel=150",
+          "restricao": "nivel-com-profundidade"
+        }
+      ]
+    },
+    "portas": [],
+    "perfis": {
+      "estante": {
+        "parametros": {
+          "altura": 1900,
+          "alturaDaBorda": 25,
+          "alturaDoTopo": 35,
+          "apoio": "laterais",
+          "base": "rodape",
+          "borda": "nenhuma",
+          "chanfroDoTopo": 0,
+          "espessuraDaLateral": 35,
+          "espessuraDoFundo": 12,
+          "espessuraDoNivel": 35,
+          "inicioDoFundo": 0,
+          "largura": 1200,
+          "ligacoes": 0,
+          "niveis": 5,
+          "passo": 360,
+          "passo2": 0,
+          "passo3": 0,
+          "primeiroNivel": 105,
+          "profundidade": 350,
+          "recuoDaBase": 35,
+          "recuoDaLateral": 8,
+          "recuoDoNivel": 20,
+          "recuoPorNivel": 0
+        },
+        "hash": "sha256:562d3ceee6a0ed9804746ae39fca4acbf197956d4da2f2798beb236de531d16b",
+        "medidas": []
+      },
+      "estante-alta-de-sete-niveis": {
+        "parametros": {
+          "altura": 2400,
+          "alturaDaBorda": 25,
+          "alturaDoTopo": 35,
+          "apoio": "laterais",
+          "base": "rodape",
+          "borda": "nenhuma",
+          "chanfroDoTopo": 0,
+          "espessuraDaLateral": 35,
+          "espessuraDoFundo": 12,
+          "espessuraDoNivel": 35,
+          "inicioDoFundo": 0,
+          "largura": 800,
+          "ligacoes": 0,
+          "niveis": 7,
+          "passo": 300,
+          "passo2": 0,
+          "passo3": 0,
+          "primeiroNivel": 105,
+          "profundidade": 300,
+          "recuoDaBase": 35,
+          "recuoDaLateral": 8,
+          "recuoDoNivel": 20,
+          "recuoPorNivel": 0
+        },
+        "hash": "sha256:8af7d334020afcca3fbc999ff4063c6c42999c7dea4ae88ca8dd13bcc03c68ca",
+        "medidas": []
+      },
+      "estante-baixa-de-dois-niveis": {
+        "parametros": {
+          "altura": 600,
+          "alturaDaBorda": 25,
+          "alturaDoTopo": 35,
+          "apoio": "laterais",
+          "base": "rodape",
+          "borda": "nenhuma",
+          "chanfroDoTopo": 0,
+          "espessuraDaLateral": 35,
+          "espessuraDoFundo": 12,
+          "espessuraDoNivel": 35,
+          "inicioDoFundo": 0,
+          "largura": 900,
+          "ligacoes": 0,
+          "niveis": 2,
+          "passo": 300,
+          "passo2": 0,
+          "passo3": 0,
+          "primeiroNivel": 105,
+          "profundidade": 350,
+          "recuoDaBase": 35,
+          "recuoDaLateral": 8,
+          "recuoDoNivel": 20,
+          "recuoPorNivel": 0
+        },
+        "hash": "sha256:93e922db419cbb7b2e4580e727a424fdbd9f24137dcfb2ea9f468e5aaa6618b1",
+        "medidas": []
+      },
+      "estante-de-garrafas": {
+        "parametros": {
+          "altura": 2000,
+          "alturaDaBorda": 25,
+          "alturaDoTopo": 40,
+          "apoio": "laterais",
+          "base": "nenhuma",
+          "borda": "nenhuma",
+          "chanfroDoTopo": 0,
+          "espessuraDaLateral": 40,
+          "espessuraDoFundo": 20,
+          "espessuraDoNivel": 30,
+          "inicioDoFundo": 0,
+          "largura": 1600,
+          "ligacoes": 0,
+          "niveis": 4,
+          "passo": 470,
+          "passo2": 0,
+          "passo3": 0,
+          "primeiroNivel": 150,
+          "profundidade": 400,
+          "recuoDaBase": 35,
+          "recuoDaLateral": 0,
+          "recuoDoNivel": 10,
+          "recuoPorNivel": 0
+        },
+        "hash": "sha256:ff45d732bec1269aa706028566075bc8bc8805ea9a09484e5b04bf513d4fffec",
+        "medidas": []
+      },
+      "estante-de-lencois": {
+        "parametros": {
+          "altura": 2000,
+          "alturaDaBorda": 25,
+          "alturaDoTopo": 0,
+          "apoio": "montantes",
+          "base": "nenhuma",
+          "borda": "nenhuma",
+          "chanfroDoTopo": 0,
+          "espessuraDaLateral": 40,
+          "espessuraDoFundo": 0,
+          "espessuraDoNivel": 25,
+          "inicioDoFundo": 0,
+          "largura": 1600,
+          "ligacoes": 0,
+          "niveis": 4,
+          "passo": 470,
+          "passo2": 0,
+          "passo3": 0,
+          "primeiroNivel": 175,
+          "profundidade": 500,
+          "recuoDaBase": 35,
+          "recuoDaLateral": 0,
+          "recuoDoNivel": 0,
+          "recuoPorNivel": 0
+        },
+        "hash": "sha256:b80afb216ff169e996c12b4a76da20683763c7c06d9b6ab64c17739357767389",
+        "medidas": []
+      },
+      "estante-de-paes": {
+        "parametros": {
+          "altura": 1800,
+          "alturaDaBorda": 25,
+          "alturaDoTopo": 120,
+          "apoio": "laterais",
+          "base": "fechada",
+          "borda": "ripa-na-frente",
+          "chanfroDoTopo": 10,
+          "espessuraDaLateral": 35,
+          "espessuraDoFundo": 20,
+          "espessuraDoNivel": 30,
+          "inicioDoFundo": 0,
+          "largura": 1600,
+          "ligacoes": 0,
+          "niveis": 4,
+          "passo": 320,
+          "passo2": 380,
+          "passo3": 360,
+          "primeiroNivel": 350,
+          "profundidade": 450,
+          "recuoDaBase": 30,
+          "recuoDaLateral": 0,
+          "recuoDoNivel": 20,
+          "recuoPorNivel": 0
+        },
+        "hash": "sha256:816a75455b6e5d5f276fc49e04e5d9b2a39ffc8be1d031517380908f4c47f14d",
+        "medidas": []
+      },
+      "estante-moderna": {
+        "parametros": {
+          "altura": 1900,
+          "alturaDaBorda": 25,
+          "alturaDoTopo": 0,
+          "apoio": "montantes",
+          "base": "nenhuma",
+          "borda": "nenhuma",
+          "chanfroDoTopo": 0,
+          "espessuraDaLateral": 30,
+          "espessuraDoFundo": 0,
+          "espessuraDoNivel": 35,
+          "inicioDoFundo": 0,
+          "largura": 1200,
+          "ligacoes": 1,
+          "niveis": 4,
+          "passo": 460,
+          "passo2": 0,
+          "passo3": 0,
+          "primeiroNivel": 135,
+          "profundidade": 350,
+          "recuoDaBase": 35,
+          "recuoDaLateral": 0,
+          "recuoDoNivel": 0,
+          "recuoPorNivel": 0
+        },
+        "hash": "sha256:69ea534646f6eb2f7825eaea2e8a18ddc25069870ddc63c281d6a3454db01a9a",
+        "medidas": []
+      },
+      "expositor-em-degraus-de-montantes": {
+        "parametros": {
+          "altura": 1300,
+          "alturaDaBorda": 40,
+          "alturaDoTopo": 0,
+          "apoio": "montantes",
+          "base": "fechada",
+          "borda": "ripa-em-cima",
+          "chanfroDoTopo": 0,
+          "espessuraDaLateral": 40,
+          "espessuraDoFundo": 0,
+          "espessuraDoNivel": 30,
+          "inicioDoFundo": 0,
+          "largura": 1400,
+          "ligacoes": 1,
+          "niveis": 3,
+          "passo": 350,
+          "passo2": 0,
+          "passo3": 0,
+          "primeiroNivel": 300,
+          "profundidade": 500,
+          "recuoDaBase": 30,
+          "recuoDaLateral": 0,
+          "recuoDoNivel": 0,
+          "recuoPorNivel": 100
+        },
+        "hash": "sha256:e037b13f7174c1bbce44c59ce881da8fbd8f57d4933f2cff9e8418753254f4f0",
+        "medidas": []
+      },
+      "prateleira": {
+        "parametros": {
+          "altura": 2000,
+          "alturaDaBorda": 8,
+          "alturaDoTopo": 80,
+          "apoio": "laterais",
+          "base": "nenhuma",
+          "borda": "trilho",
+          "chanfroDoTopo": 10,
+          "espessuraDaLateral": 30,
+          "espessuraDoFundo": 15,
+          "espessuraDoNivel": 25,
+          "inicioDoFundo": 0,
+          "largura": 1600,
+          "ligacoes": 0,
+          "niveis": 5,
+          "passo": 360,
+          "passo2": 0,
+          "passo3": 0,
+          "primeiroNivel": 120,
+          "profundidade": 400,
+          "recuoDaBase": 35,
+          "recuoDaLateral": 10,
+          "recuoDoNivel": 30,
+          "recuoPorNivel": 0
+        },
+        "hash": "sha256:5d2a1a955767b36a926f8809fd3e9ec89304328ddcf57e3d96f4fb51bc182cfe",
+        "medidas": []
+      },
+      "prateleira-baixa": {
+        "parametros": {
+          "altura": 1400,
+          "alturaDaBorda": 55,
+          "alturaDoTopo": 0,
+          "apoio": "laterais",
+          "base": "nenhuma",
+          "borda": "ripa-em-cima",
+          "chanfroDoTopo": 0,
+          "espessuraDaLateral": 30,
+          "espessuraDoFundo": 20,
+          "espessuraDoNivel": 30,
+          "inicioDoFundo": 0,
+          "largura": 1200,
+          "ligacoes": 0,
+          "niveis": 3,
+          "passo": 400,
+          "passo2": 0,
+          "passo3": 0,
+          "primeiroNivel": 200,
+          "profundidade": 350,
+          "recuoDaBase": 35,
+          "recuoDaLateral": 0,
+          "recuoDoNivel": 20,
+          "recuoPorNivel": 90
+        },
+        "hash": "sha256:16cfe712986cb853d511bc14d285e4aaddc3c2025e1e06aeee4461122494c39a",
+        "medidas": []
+      },
+      "prateleira-de-conservas": {
+        "parametros": {
+          "altura": 1850,
+          "alturaDaBorda": 25,
+          "alturaDoTopo": 0,
+          "apoio": "laterais",
+          "base": "nenhuma",
+          "borda": "nenhuma",
+          "chanfroDoTopo": 0,
+          "espessuraDaLateral": 40,
+          "espessuraDoFundo": 20,
+          "espessuraDoNivel": 35,
+          "inicioDoFundo": 60,
+          "largura": 1500,
+          "ligacoes": 0,
+          "niveis": 4,
+          "passo": 420,
+          "passo2": 500,
+          "passo3": 0,
+          "primeiroNivel": 95,
+          "profundidade": 380,
+          "recuoDaBase": 35,
+          "recuoDaLateral": 0,
+          "recuoDoNivel": 0,
+          "recuoPorNivel": 0
+        },
+        "hash": "sha256:9c74c4f4334f492e6ec37da448c4ba249f7479e9b3645d78f999c600632ef751",
+        "medidas": []
+      },
+      "prateleira-de-metal": {
+        "parametros": {
+          "altura": 2000,
+          "alturaDaBorda": 25,
+          "alturaDoTopo": 0,
+          "apoio": "montantes",
+          "base": "nenhuma",
+          "borda": "nenhuma",
+          "chanfroDoTopo": 0,
+          "espessuraDaLateral": 40,
+          "espessuraDoFundo": 0,
+          "espessuraDoNivel": 30,
+          "inicioDoFundo": 0,
+          "largura": 1500,
+          "ligacoes": 0,
+          "niveis": 4,
+          "passo": 560,
+          "passo2": 0,
+          "passo3": 0,
+          "primeiroNivel": 150,
+          "profundidade": 500,
+          "recuoDaBase": 35,
+          "recuoDaLateral": 0,
+          "recuoDoNivel": 0,
+          "recuoPorNivel": 0
+        },
+        "hash": "sha256:eda7a78c7e05639f044d5f4f132739fe0a6ac06ac4c1ce1840ee2910ef7d8a6f",
+        "medidas": []
+      },
+      "prateleira-larga-de-seis-niveis": {
+        "parametros": {
+          "altura": 2200,
+          "alturaDaBorda": 10,
+          "alturaDoTopo": 150,
+          "apoio": "laterais",
+          "base": "rodape",
+          "borda": "trilho",
+          "chanfroDoTopo": 12,
+          "espessuraDaLateral": 30,
+          "espessuraDoFundo": 15,
+          "espessuraDoNivel": 25,
+          "inicioDoFundo": 0,
+          "largura": 2000,
+          "ligacoes": 0,
+          "niveis": 6,
+          "passo": 300,
+          "passo2": 0,
+          "passo3": 0,
+          "primeiroNivel": 180,
+          "profundidade": 450,
+          "recuoDaBase": 40,
+          "recuoDaLateral": 0,
+          "recuoDoNivel": 30,
+          "recuoPorNivel": 0
+        },
+        "hash": "sha256:f809384651e5bf5be703091daceff0bb15f0f68cb00c708f4472b9d89c49cd94",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 520,
+      "recusasDeclaradas": [
+        {
+          "ponto": "estante: altura=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante: chanfroDoTopo=20",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "estante: ligacoes=1",
+          "restricao": "ligacoes-so-com-montantes"
+        },
+        {
+          "ponto": "estante: niveis=8",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante: passo=600",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante: passo2=700",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante: passo3=700",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante: primeiroNivel=30",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "estante: primeiroNivel=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante: recuoDaBase=0",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "estante: recuoDoNivel=120",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "estante: recuoPorNivel=150",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "estante-alta-de-sete-niveis: altura=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-alta-de-sete-niveis: chanfroDoTopo=20",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "estante-alta-de-sete-niveis: ligacoes=1",
+          "restricao": "ligacoes-so-com-montantes"
+        },
+        {
+          "ponto": "estante-alta-de-sete-niveis: passo=600",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-alta-de-sete-niveis: primeiroNivel=30",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "estante-alta-de-sete-niveis: recuoDaBase=0",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "estante-alta-de-sete-niveis: recuoDoNivel=120",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "estante-alta-de-sete-niveis: recuoPorNivel=150",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "estante-baixa-de-dois-niveis: alturaDoTopo=250",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-baixa-de-dois-niveis: chanfroDoTopo=20",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "estante-baixa-de-dois-niveis: ligacoes=1",
+          "restricao": "ligacoes-so-com-montantes"
+        },
+        {
+          "ponto": "estante-baixa-de-dois-niveis: niveis=8",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-baixa-de-dois-niveis: passo=600",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-baixa-de-dois-niveis: passo2=700",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-baixa-de-dois-niveis: primeiroNivel=30",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "estante-baixa-de-dois-niveis: primeiroNivel=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-baixa-de-dois-niveis: recuoDaBase=0",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "estante-baixa-de-dois-niveis: recuoDoNivel=120",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "estante-de-garrafas: altura=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-de-garrafas: chanfroDoTopo=20",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "estante-de-garrafas: ligacoes=1",
+          "restricao": "ligacoes-so-com-montantes"
+        },
+        {
+          "ponto": "estante-de-garrafas: niveis=8",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-de-garrafas: passo=600",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-de-garrafas: recuoPorNivel=150",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "estante-de-lencois: altura=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-de-lencois: chanfroDoTopo=20",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "estante-de-lencois: niveis=8",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-de-lencois: passo=600",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-de-lencois: recuoDaLateral=50",
+          "restricao": "recuo-da-lateral-so-com-laterais"
+        },
+        {
+          "ponto": "estante-de-lencois: recuoPorNivel=150",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "estante-de-paes: altura=500",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "estante-de-paes: alturaDoTopo=0",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "estante-de-paes: ligacoes=1",
+          "restricao": "ligacoes-so-com-montantes"
+        },
+        {
+          "ponto": "estante-de-paes: niveis=8",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "estante-de-paes: passo=600",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "estante-de-paes: passo2=700",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "estante-de-paes: passo3=700",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "estante-de-paes: primeiroNivel=30",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "estante-de-paes: recuoDaBase=0",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "estante-de-paes: recuoDoNivel=0",
+          "restricao": "ripa-cabe-na-frente"
+        },
+        {
+          "ponto": "estante-de-paes: recuoDoNivel=120",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "estante-de-paes: recuoPorNivel=150",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "estante-moderna: altura=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-moderna: chanfroDoTopo=20",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "estante-moderna: niveis=8",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-moderna: passo=600",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-moderna: primeiroNivel=30",
+          "restricao": "primeiro-nivel-sobre-o-chao"
+        },
+        {
+          "ponto": "estante-moderna: primeiroNivel=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "estante-moderna: recuoDaLateral=50",
+          "restricao": "recuo-da-lateral-so-com-laterais"
+        },
+        {
+          "ponto": "estante-moderna: recuoPorNivel=150",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "expositor-em-degraus-de-montantes: altura=500",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "expositor-em-degraus-de-montantes: chanfroDoTopo=20",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "expositor-em-degraus-de-montantes: niveis=8",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "expositor-em-degraus-de-montantes: passo=600",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "expositor-em-degraus-de-montantes: passo2=700",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "expositor-em-degraus-de-montantes: passo3=700",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "expositor-em-degraus-de-montantes: primeiroNivel=30",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "expositor-em-degraus-de-montantes: profundidade=200",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "expositor-em-degraus-de-montantes: recuoDaLateral=50",
+          "restricao": "recuo-da-lateral-so-com-laterais"
+        },
+        {
+          "ponto": "expositor-em-degraus-de-montantes: recuoDoNivel=120",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "prateleira: altura=500",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "prateleira: alturaDoTopo=0",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "prateleira: ligacoes=1",
+          "restricao": "ligacoes-so-com-montantes"
+        },
+        {
+          "ponto": "prateleira: niveis=8",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "prateleira: passo=600",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "prateleira: passo2=700",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "prateleira: passo3=700",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "prateleira: primeiroNivel=30",
+          "restricao": "trilho-sobre-o-chao"
+        },
+        {
+          "ponto": "prateleira: primeiroNivel=500",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "prateleira: recuoDoNivel=0",
+          "restricao": "trilho-cabe-na-frente"
+        },
+        {
+          "ponto": "prateleira: recuoPorNivel=150",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "prateleira-baixa: altura=500",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "prateleira-baixa: chanfroDoTopo=20",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "prateleira-baixa: ligacoes=1",
+          "restricao": "ligacoes-so-com-montantes"
+        },
+        {
+          "ponto": "prateleira-baixa: niveis=8",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "prateleira-baixa: passo=600",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "prateleira-baixa: profundidade=200",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "prateleira-baixa: recuoDoNivel=120",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "prateleira-baixa: recuoPorNivel=150",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "prateleira-de-conservas: altura=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "prateleira-de-conservas: chanfroDoTopo=20",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "prateleira-de-conservas: ligacoes=1",
+          "restricao": "ligacoes-so-com-montantes"
+        },
+        {
+          "ponto": "prateleira-de-conservas: niveis=8",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "prateleira-de-conservas: primeiroNivel=30",
+          "restricao": "primeiro-nivel-sobre-o-chao"
+        },
+        {
+          "ponto": "prateleira-de-conservas: primeiroNivel=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "prateleira-de-conservas: recuoPorNivel=150",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "prateleira-de-metal: altura=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "prateleira-de-metal: alturaDoTopo=250",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "prateleira-de-metal: chanfroDoTopo=20",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "prateleira-de-metal: niveis=8",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "prateleira-de-metal: passo2=700",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "prateleira-de-metal: passo3=700",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "prateleira-de-metal: primeiroNivel=500",
+          "restricao": "niveis-cabem-na-altura"
+        },
+        {
+          "ponto": "prateleira-de-metal: recuoDaLateral=50",
+          "restricao": "recuo-da-lateral-so-com-laterais"
+        },
+        {
+          "ponto": "prateleira-de-metal: recuoPorNivel=150",
+          "restricao": "nivel-com-profundidade"
+        },
+        {
+          "ponto": "prateleira-larga-de-seis-niveis: altura=500",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "prateleira-larga-de-seis-niveis: alturaDoTopo=0",
+          "restricao": "chanfro-do-topo"
+        },
+        {
+          "ponto": "prateleira-larga-de-seis-niveis: ligacoes=1",
+          "restricao": "ligacoes-so-com-montantes"
+        },
+        {
+          "ponto": "prateleira-larga-de-seis-niveis: niveis=8",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "prateleira-larga-de-seis-niveis: passo=600",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "prateleira-larga-de-seis-niveis: passo2=700",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "prateleira-larga-de-seis-niveis: passo3=700",
+          "restricao": "borda-cabe-na-altura"
+        },
+        {
+          "ponto": "prateleira-larga-de-seis-niveis: primeiroNivel=30",
+          "restricao": "base-com-altura"
+        },
+        {
+          "ponto": "prateleira-larga-de-seis-niveis: recuoDaBase=0",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "prateleira-larga-de-seis-niveis: recuoDoNivel=0",
+          "restricao": "trilho-cabe-na-frente"
+        },
+        {
+          "ponto": "prateleira-larga-de-seis-niveis: recuoDoNivel=120",
+          "restricao": "base-atras-do-nivel"
+        },
+        {
+          "ponto": "prateleira-larga-de-seis-niveis: recuoPorNivel=150",
+          "restricao": "nivel-com-profundidade"
+        }
+      ]
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}

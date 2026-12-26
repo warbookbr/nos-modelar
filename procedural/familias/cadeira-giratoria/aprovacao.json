@@ -1,0 +1,370 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "cadeira-giratoria",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-12-26",
+    "pontos": {
+      "medio": {
+        "parametros": {
+          "altura": 950,
+          "alturaDoAro": 220,
+          "alturaDoAssento": 500,
+          "alturaDoBraco": 660,
+          "alturaDoEncosto": 360,
+          "aro": 0,
+          "assento": "concha",
+          "avancoDoAssento": 20,
+          "base": "chata",
+          "bracos": 1,
+          "coluna": "gas",
+          "encosto": "tela",
+          "espessuraDoAssento": 90,
+          "fundoDoAssento": 370,
+          "larguraDoAssento": 390,
+          "larguraDoEncosto": 370,
+          "pes": 5,
+          "raioDaBase": 180,
+          "raioDoAro": 115,
+          "recuoDoEncosto": 180,
+          "vaoDosBracos": 420
+        },
+        "hash": "sha256:d493bff66b8bfc677d147460717d9c203cdfc5a35f5bb73f784cf8958d5ad4d7",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 46,
+      "recusasDeclaradas": [
+        {
+          "ponto": "altura=750",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "alturaDoAssento=820",
+          "restricao": "bracos-acima-do-assento"
+        },
+        {
+          "ponto": "alturaDoBraco=540",
+          "restricao": "bracos-acima-do-assento"
+        },
+        {
+          "ponto": "alturaDoEncosto=550",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "fundoDoAssento=480",
+          "restricao": "poste-atras-do-assento-tela"
+        },
+        {
+          "ponto": "larguraDoAssento=500",
+          "restricao": "bracos-fora-do-assento"
+        },
+        {
+          "ponto": "larguraDoEncosto=460",
+          "restricao": "encosto-entre-os-bracos"
+        },
+        {
+          "ponto": "vaoDosBracos=340",
+          "restricao": "bracos-fora-do-assento"
+        }
+      ]
+    },
+    "portas": [],
+    "perfis": {
+      "banqueta": {
+        "parametros": {
+          "altura": 946,
+          "alturaDoAro": 212,
+          "alturaDoAssento": 620,
+          "alturaDoBraco": 658,
+          "alturaDoEncosto": 356,
+          "aro": 1,
+          "assento": "redondo",
+          "avancoDoAssento": 0,
+          "base": "disco",
+          "bracos": 0,
+          "coluna": "haste",
+          "encosto": "nenhum",
+          "espessuraDoAssento": 72,
+          "fundoDoAssento": 352,
+          "larguraDoAssento": 352,
+          "larguraDoEncosto": 376,
+          "pes": 5,
+          "raioDaBase": 165,
+          "raioDoAro": 115,
+          "recuoDoEncosto": 178,
+          "vaoDosBracos": 422
+        },
+        "hash": "sha256:45c4b903fb37db92aabe97f6a0469d0d337468f4e080433d2e17a4389df4c47d",
+        "medidas": []
+      },
+      "cadeira-alta-de-balcao": {
+        "parametros": {
+          "altura": 1060,
+          "alturaDoAro": 300,
+          "alturaDoAssento": 750,
+          "alturaDoBraco": 658,
+          "alturaDoEncosto": 240,
+          "aro": 1,
+          "assento": "gomo",
+          "avancoDoAssento": 17,
+          "base": "disco",
+          "bracos": 0,
+          "coluna": "haste",
+          "encosto": "gomo",
+          "espessuraDoAssento": 90,
+          "fundoDoAssento": 360,
+          "larguraDoAssento": 390,
+          "larguraDoEncosto": 376,
+          "pes": 5,
+          "raioDaBase": 220,
+          "raioDoAro": 150,
+          "recuoDoEncosto": 178,
+          "vaoDosBracos": 422
+        },
+        "hash": "sha256:eaa68f47ae10e587bf983d6827d7ee4847e3bc93788ace76ad7fe36a6076eb39",
+        "medidas": []
+      },
+      "cadeira-escritorio": {
+        "parametros": {
+          "altura": 897.7,
+          "alturaDoAro": 212,
+          "alturaDoAssento": 512,
+          "alturaDoBraco": 658,
+          "alturaDoEncosto": 329.4,
+          "aro": 0,
+          "assento": "gomo",
+          "avancoDoAssento": 17,
+          "base": "tubo",
+          "bracos": 0,
+          "coluna": "fixa",
+          "encosto": "gomo",
+          "espessuraDoAssento": 96,
+          "fundoDoAssento": 361,
+          "larguraDoAssento": 390.6,
+          "larguraDoEncosto": 370.8,
+          "pes": 5,
+          "raioDaBase": 172,
+          "raioDoAro": 115,
+          "recuoDoEncosto": 178,
+          "vaoDosBracos": 422
+        },
+        "hash": "sha256:074d2fd47a1a9cdd3f256021a8590b8dcea2433d0fe333629e73aefe589e51c6",
+        "medidas": []
+      },
+      "cadeira-executiva": {
+        "parametros": {
+          "altura": 1126,
+          "alturaDoAro": 212,
+          "alturaDoAssento": 488,
+          "alturaDoBraco": 658,
+          "alturaDoEncosto": 536,
+          "aro": 0,
+          "assento": "concha",
+          "avancoDoAssento": 38,
+          "base": "chata",
+          "bracos": 1,
+          "coluna": "gas",
+          "encosto": "tela",
+          "espessuraDoAssento": 88,
+          "fundoDoAssento": 372,
+          "larguraDoAssento": 392,
+          "larguraDoEncosto": 376,
+          "pes": 5,
+          "raioDaBase": 180,
+          "raioDoAro": 115,
+          "recuoDoEncosto": 178,
+          "vaoDosBracos": 422
+        },
+        "hash": "sha256:7c25eff4e65f39b6ac03692d4350fe60c23a0b5c7c980d2a2f7445793d79e58a",
+        "medidas": []
+      },
+      "cadeira-giratoria": {
+        "parametros": {
+          "altura": 946,
+          "alturaDoAro": 212,
+          "alturaDoAssento": 488,
+          "alturaDoBraco": 658,
+          "alturaDoEncosto": 356,
+          "aro": 0,
+          "assento": "concha",
+          "avancoDoAssento": 38,
+          "base": "chata",
+          "bracos": 1,
+          "coluna": "gas",
+          "encosto": "tela",
+          "espessuraDoAssento": 88,
+          "fundoDoAssento": 372,
+          "larguraDoAssento": 392,
+          "larguraDoEncosto": 376,
+          "pes": 5,
+          "raioDaBase": 180,
+          "raioDoAro": 115,
+          "recuoDoEncosto": 178,
+          "vaoDosBracos": 422
+        },
+        "hash": "sha256:5d22b9acddbe7678e922c6a95918c17580013bd2448457829d81e892a2e58da5",
+        "medidas": []
+      },
+      "mocho-com-rodizios": {
+        "parametros": {
+          "altura": 946,
+          "alturaDoAro": 240,
+          "alturaDoAssento": 600,
+          "alturaDoBraco": 658,
+          "alturaDoEncosto": 356,
+          "aro": 1,
+          "assento": "redondo",
+          "avancoDoAssento": 0,
+          "base": "chata",
+          "bracos": 0,
+          "coluna": "gas",
+          "encosto": "nenhum",
+          "espessuraDoAssento": 72,
+          "fundoDoAssento": 340,
+          "larguraDoAssento": 340,
+          "larguraDoEncosto": 376,
+          "pes": 5,
+          "raioDaBase": 180,
+          "raioDoAro": 130,
+          "recuoDoEncosto": 178,
+          "vaoDosBracos": 422
+        },
+        "hash": "sha256:60edc0a4fcca841fe285958c5522ba4b2abfa62eec42f56521586f9cfbfd9f46",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 204,
+      "recusasDeclaradas": [
+        {
+          "ponto": "banqueta: bracos=1",
+          "restricao": "bracos-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-alta-de-balcao: altura=750",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-alta-de-balcao: alturaDoAssento=400",
+          "restricao": "aro-abaixo-do-assento"
+        },
+        {
+          "ponto": "cadeira-alta-de-balcao: alturaDoAssento=820",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-alta-de-balcao: alturaDoEncosto=550",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-alta-de-balcao: avancoDoAssento=0",
+          "restricao": "poste-atras-do-assento-gomo"
+        },
+        {
+          "ponto": "cadeira-alta-de-balcao: bracos=1",
+          "restricao": "bracos-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-alta-de-balcao: fundoDoAssento=480",
+          "restricao": "poste-atras-do-assento-gomo"
+        },
+        {
+          "ponto": "cadeira-alta-de-balcao: recuoDoEncosto=150",
+          "restricao": "poste-atras-do-assento-gomo"
+        },
+        {
+          "ponto": "cadeira-escritorio: altura=750",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-escritorio: alturaDoAssento=820",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-escritorio: alturaDoEncosto=550",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-escritorio: avancoDoAssento=0",
+          "restricao": "poste-atras-do-assento-gomo"
+        },
+        {
+          "ponto": "cadeira-escritorio: fundoDoAssento=480",
+          "restricao": "poste-atras-do-assento-gomo"
+        },
+        {
+          "ponto": "cadeira-escritorio: recuoDoEncosto=150",
+          "restricao": "poste-atras-do-assento-gomo"
+        },
+        {
+          "ponto": "cadeira-executiva: altura=750",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-executiva: alturaDoAssento=820",
+          "restricao": "bracos-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-executiva: alturaDoBraco=540",
+          "restricao": "bracos-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-executiva: fundoDoAssento=480",
+          "restricao": "poste-atras-do-assento-tela"
+        },
+        {
+          "ponto": "cadeira-executiva: larguraDoAssento=500",
+          "restricao": "bracos-fora-do-assento"
+        },
+        {
+          "ponto": "cadeira-executiva: larguraDoEncosto=460",
+          "restricao": "encosto-entre-os-bracos"
+        },
+        {
+          "ponto": "cadeira-executiva: vaoDosBracos=340",
+          "restricao": "bracos-fora-do-assento"
+        },
+        {
+          "ponto": "cadeira-giratoria: altura=750",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-giratoria: alturaDoAssento=820",
+          "restricao": "bracos-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-giratoria: alturaDoBraco=540",
+          "restricao": "bracos-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-giratoria: alturaDoEncosto=550",
+          "restricao": "encosto-acima-do-assento"
+        },
+        {
+          "ponto": "cadeira-giratoria: fundoDoAssento=480",
+          "restricao": "poste-atras-do-assento-tela"
+        },
+        {
+          "ponto": "cadeira-giratoria: larguraDoAssento=500",
+          "restricao": "bracos-fora-do-assento"
+        },
+        {
+          "ponto": "cadeira-giratoria: larguraDoEncosto=460",
+          "restricao": "encosto-entre-os-bracos"
+        },
+        {
+          "ponto": "cadeira-giratoria: vaoDosBracos=340",
+          "restricao": "bracos-fora-do-assento"
+        },
+        {
+          "ponto": "mocho-com-rodizios: bracos=1",
+          "restricao": "bracos-acima-do-assento"
+        }
+      ]
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}

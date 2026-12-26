@@ -93,6 +93,15 @@ A `armario` é a mais arriscada, porque 23 peças pedem muita variação. Se pas
 
 Fatia 1 concluída em 2026-12-25: as 38 peças confirmadas e medidas só pelas partes do móvel, e a conferência das receitas, que inclui os tons, escrita na [linha de base](../banco-de-provas/armario-estante-e-cadeira-2026-12-25/README.md).
 
+Fatias 2 a 5, em 2026-12-25, por quatro agentes em paralelo: 33 das 38 peças saem por perfil, contra a meta de 30, com as medidas a no máximo 3,3 mm das do jogo, no máximo 105% dos triângulos e todos os tons iguais.
+
+- `armario`: 18 peças e 3 variantes, entre elas a de oito portas, com 25 parâmetros ([prancha](../banco-de-provas/armario-estante-e-cadeira-2026-12-25/armario-prancha.png)). Ficaram de fora `jp-tv-rack`, `jp-armario-fraldas`, `jp-armario-cozinha`, `jp-aparador-cafe` e `jp-armario-correr`, que pediriam parâmetros além do limite;
+- `estante`: 9 peças e 4 variantes, com 23 parâmetros e cada prateleira na altura da do jogo ([prancha](../banco-de-provas/armario-estante-e-cadeira-2026-12-25/estante-prancha.png));
+- `cadeira-giratoria`: 4 peças e 2 variantes, com 21 parâmetros ([prancha](../banco-de-provas/armario-estante-e-cadeira-2026-12-25/cadeira-giratoria-prancha.png)). Os rodízios de duas delas flutuam 3,3 mm no jogo, e aqui tocam o chão;
+- `cadeira`: 2 peças e 2 variantes, com 24 parâmetros ([prancha](../banco-de-provas/armario-estante-e-cadeira-2026-12-25/cadeira-prancha.png)). Os 5 perfis que já existiam geram o mesmo hash.
+
+As quatro passaram na aprovação mecânica. Faltam o teste na Unity e a pessoa aprovar as formas.
+
 ## Fechamento
 
 Preencher somente ao concluir ou cancelar.

@@ -1,0 +1,57 @@
+{
+  "formato": "mecanifica.familia@1",
+  "id": "cadeira-giratoria",
+  "versao": "1.0.0",
+  "nivel": "objeto",
+  "aprovacao": "por-perfis",
+  "parametros": {
+    "base": { "tipo": "escolha", "opcoes": [ "tubo", "chata", "disco" ], "padrao": "chata" },
+    "coluna": { "tipo": "escolha", "opcoes": [ "fixa", "gas", "haste" ], "padrao": "gas" },
+    "assento": { "tipo": "escolha", "opcoes": [ "gomo", "concha", "redondo" ], "padrao": "concha" },
+    "encosto": { "tipo": "escolha", "opcoes": [ "gomo", "tela", "nenhum" ], "padrao": "tela" },
+    "bracos": { "tipo": "inteiro", "unidade": "contagem", "padrao": 1, "minimo": 0, "maximo": 1, "medio": 1 },
+    "aro": { "tipo": "inteiro", "unidade": "contagem", "padrao": 0, "minimo": 0, "maximo": 1, "medio": 0 },
+    "pes": { "tipo": "inteiro", "unidade": "contagem", "padrao": 5, "minimo": 4, "maximo": 6, "medio": 5 },
+    "raioDaBase": { "tipo": "numero", "unidade": "mm", "padrao": 180, "minimo": 140, "maximo": 280, "medio": 180 },
+    "alturaDoAssento": { "tipo": "numero", "unidade": "mm", "padrao": 488, "minimo": 400, "maximo": 820, "medio": 500 },
+    "espessuraDoAssento": { "tipo": "numero", "unidade": "mm", "padrao": 88, "minimo": 50, "maximo": 130, "medio": 90 },
+    "larguraDoAssento": { "tipo": "numero", "unidade": "mm", "padrao": 392, "minimo": 300, "maximo": 500, "medio": 390 },
+    "fundoDoAssento": { "tipo": "numero", "unidade": "mm", "padrao": 372, "minimo": 300, "maximo": 480, "medio": 370 },
+    "avancoDoAssento": { "tipo": "numero", "unidade": "mm", "padrao": 38, "minimo": 0, "maximo": 60, "medio": 20 },
+    "altura": { "tipo": "numero", "unidade": "mm", "padrao": 946, "minimo": 750, "maximo": 1350, "medio": 950 },
+    "larguraDoEncosto": { "tipo": "numero", "unidade": "mm", "padrao": 376, "minimo": 280, "maximo": 460, "medio": 370 },
+    "alturaDoEncosto": { "tipo": "numero", "unidade": "mm", "padrao": 356, "minimo": 240, "maximo": 550, "medio": 360 },
+    "recuoDoEncosto": { "tipo": "numero", "unidade": "mm", "padrao": 178, "minimo": 150, "maximo": 260, "medio": 180 },
+    "alturaDoBraco": { "tipo": "numero", "unidade": "mm", "padrao": 658, "minimo": 540, "maximo": 1000, "medio": 660 },
+    "vaoDosBracos": { "tipo": "numero", "unidade": "mm", "padrao": 422, "minimo": 340, "maximo": 560, "medio": 420 },
+    "alturaDoAro": { "tipo": "numero", "unidade": "mm", "padrao": 212, "minimo": 150, "maximo": 400, "medio": 220 },
+    "raioDoAro": { "tipo": "numero", "unidade": "mm", "padrao": 115, "minimo": 80, "maximo": 160, "medio": 115 }
+  },
+  "restricoes": [
+    { "id": "assento-acima-da-base", "expressao": "alturaDoAssento - espessuraDoAssento >= 300", "motivo": "o fundo do assento fica a menos de 300 mm do chão, e a coluna não cabe; suba o assento ou afine-o", "ajustar": [ "alturaDoAssento", "espessuraDoAssento" ] },
+    { "id": "encosto-acima-do-assento", "expressao": "altura - alturaDoEncosto - alturaDoAssento >= 20", "motivo": "o encosto entra no assento; aumente a altura, baixe o encosto ou baixe o assento", "ajustar": [ "altura", "alturaDoEncosto", "alturaDoAssento" ], "quando": { "encosto": [ "gomo", "tela" ] } },
+    { "id": "poste-atras-do-assento-gomo", "expressao": "recuoDoEncosto + avancoDoAssento - fundoDoAssento / 2 >= 11", "motivo": "o poste do encosto atravessa o assento; recue o encosto, avance o assento ou encurte o fundo", "ajustar": [ "recuoDoEncosto", "avancoDoAssento", "fundoDoAssento" ], "quando": { "encosto": [ "gomo" ], "assento": [ "gomo", "concha" ] } },
+    { "id": "poste-atras-do-assento-tela", "expressao": "recuoDoEncosto + avancoDoAssento - fundoDoAssento / 2 >= -11", "motivo": "o poste do encosto atravessa o assento; recue o encosto, avance o assento ou encurte o fundo", "ajustar": [ "recuoDoEncosto", "avancoDoAssento", "fundoDoAssento" ], "quando": { "encosto": [ "tela" ], "assento": [ "gomo", "concha" ] } },
+    { "id": "poste-atras-do-assento-redondo-gomo", "expressao": "recuoDoEncosto + avancoDoAssento - larguraDoAssento / 2 >= 11", "motivo": "o poste do encosto atravessa o assento redondo; recue o encosto, avance o assento ou diminua a largura", "ajustar": [ "recuoDoEncosto", "avancoDoAssento", "larguraDoAssento" ], "quando": { "encosto": [ "gomo" ], "assento": [ "redondo" ] } },
+    { "id": "poste-atras-do-assento-redondo-tela", "expressao": "recuoDoEncosto + avancoDoAssento - larguraDoAssento / 2 >= -11", "motivo": "o poste do encosto atravessa o assento redondo; recue o encosto, avance o assento ou diminua a largura", "ajustar": [ "recuoDoEncosto", "avancoDoAssento", "larguraDoAssento" ], "quando": { "encosto": [ "tela" ], "assento": [ "redondo" ] } },
+    { "id": "bracos-fora-do-assento", "expressao": "bracos * (larguraDoAssento + 24 - vaoDosBracos) <= 0", "motivo": "os braços atravessam o assento; afaste os braços ou estreite o assento", "ajustar": [ "vaoDosBracos", "larguraDoAssento" ] },
+    { "id": "bracos-acima-do-assento", "expressao": "bracos * (alturaDoAssento + 80 - alturaDoBraco) <= 0", "motivo": "o apoio do braço fica a menos de 80 mm do assento; suba o braço ou baixe o assento", "ajustar": [ "alturaDoBraco", "alturaDoAssento" ] },
+    { "id": "encosto-entre-os-bracos", "expressao": "bracos * (larguraDoEncosto + 38 - vaoDosBracos) <= 0", "motivo": "o encosto atravessa os apoios dos braços; estreite o encosto ou afaste os braços", "ajustar": [ "larguraDoEncosto", "vaoDosBracos" ], "quando": { "encosto": [ "gomo", "tela" ] } },
+    { "id": "aro-abaixo-do-assento", "expressao": "aro * (alturaDoAro + 80 - alturaDoAssento + espessuraDoAssento) <= 0", "motivo": "o aro dos pés fica a menos de 80 mm do fundo do assento; baixe o aro ou suba o assento", "ajustar": [ "alturaDoAro", "alturaDoAssento", "espessuraDoAssento" ] }
+  ],
+  "portas": [],
+  "ferramentas": [ "tecido", "movel" ],
+  "perguntas": {
+    "assento": [ "O assento e o encosto parecem macios, de borda redonda, e não caixas de quina viva?", "O assento descansa no que o segura, sem flutuar sobre a coluna?" ],
+    "ligacao": [ "O encosto e os braços se prendem ao mecanismo sob o assento, sem parte solta no ar?", "Os apoios macios pousam na ponta dos braços?" ],
+    "base": [ "Todas as rodas ou o disco tocam o chão, e cada pé liga o centro à roda?", "O aro dos pés se liga à coluna pelos raios?" ]
+  },
+  "perfis": {
+    "cadeira-escritorio": { "descricao": "cadeira de escritório simples, de assento e encosto cheios e cinco pés", "motivo": "o jp-cadeira-escritorio do jogo", "parametros": { "base": "tubo", "coluna": "fixa", "assento": "gomo", "encosto": "gomo", "bracos": 0, "raioDaBase": 172, "alturaDoAssento": 512, "espessuraDoAssento": 96, "larguraDoAssento": 390.6, "fundoDoAssento": 361, "avancoDoAssento": 17, "altura": 897.7, "larguraDoEncosto": 370.8, "alturaDoEncosto": 329.4 } },
+    "cadeira-giratoria": { "descricao": "cadeira de escritório de encosto de tela, braços e cinco rodinhas", "motivo": "a jp-cadeira-giratoria do jogo", "parametros": { "encosto": "tela" } },
+    "cadeira-executiva": { "descricao": "cadeira de diretor de encosto alto, braços e cinco rodinhas", "motivo": "a jp-cadeira-executiva do jogo", "parametros": { "altura": 1126, "alturaDoEncosto": 536 } },
+    "banqueta": { "descricao": "banqueta redonda de balcão sobre disco, com aro para os pés", "motivo": "a jp-banqueta do jogo", "parametros": { "base": "disco", "coluna": "haste", "assento": "redondo", "encosto": "nenhum", "bracos": 0, "aro": 1, "raioDaBase": 165, "alturaDoAssento": 620, "espessuraDoAssento": 72, "larguraDoAssento": 352, "fundoDoAssento": 352, "avancoDoAssento": 0 } },
+    "mocho-com-rodizios": { "descricao": "mocho redondo sem encosto, de coluna a gás, com rodinhas e aro para os pés", "motivo": "variante que o jogo não tem", "parametros": { "assento": "redondo", "encosto": "nenhum", "bracos": 0, "aro": 1, "alturaDoAssento": 600, "espessuraDoAssento": 72, "larguraDoAssento": 340, "fundoDoAssento": 340, "avancoDoAssento": 0, "alturaDoAro": 240, "raioDoAro": 130 } },
+    "cadeira-alta-de-balcao": { "descricao": "cadeira alta de disco, com encosto cheio baixo e aro para os pés", "motivo": "variante que o jogo não tem", "parametros": { "base": "disco", "coluna": "haste", "assento": "gomo", "encosto": "gomo", "bracos": 0, "aro": 1, "raioDaBase": 220, "alturaDoAssento": 750, "espessuraDoAssento": 90, "larguraDoAssento": 390, "fundoDoAssento": 360, "avancoDoAssento": 17, "altura": 1060, "alturaDoEncosto": 240, "alturaDoAro": 300, "raioDoAro": 150 } }
+  }
+}

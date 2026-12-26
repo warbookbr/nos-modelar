@@ -25,7 +25,7 @@ As 38 peças da lista do plano foram confirmadas.
 | `jp-guarda-roupa-pequeno` | `armario` | 1400 × 2000 × 550 | 424 | 14 |
 | `jp-sapateira` | `armario` | 950 × 1000 × 350 | 228 | 11 |
 | `jp-tv-rack` | `armario` | 1150 × 420 × 400 | 188 | 13 |
-| `jp-rack-moderno` | `armario` | 1150 × 305 × 400 | 60 | 5 |
+| `jp-rack-moderno` | `armario` | 1150 × 445 × 400 | 72 | 6 |
 | `jp-aparador-moderno` | `armario` | 1400 × 790 × 380 | 108 | 9 |
 | `jp-aparador-cafe` | `armario` | 1800 × 2000 × 400 | 224 | 16 |
 | `jp-estante-executiva` | `armario` | 1400 × 2100 × 400 | 108 | 9 |

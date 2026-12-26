@@ -18,7 +18,7 @@ export const OBJETOS = {
   'jp-armario-fraldas': /^(bicho|cesto|frald|len|pote|toalha|rolo|manta|talco|tampa|frasco)/, 'jp-arquivo': /^etiqueta/, 'jp-arquivo-moderno': /^pasta/,
   'jp-criado-hospital': /^jarra/, 'jp-criado-moderno': /^(cupula|haste|livro|pe$)/, 'jp-gavetas-frias': /^(etiqueta|graus|visor)/,
   'jp-sapateira': /^(bico|cano|sola)/, 'jp-tv-rack': /^(aparelho|hasteTv|peTv|tela|televisao)/,
-  'jp-rack-moderno': /^(haste|imagem|pe$|planta|som|tela|vaso)/, 'jp-aparador-moderno': /^(argola|garrafa|livros|ramo|vaso)/,
+  'jp-rack-moderno': /^(haste|imagem|planta|som|tela|vaso)/, 'jp-aparador-moderno': /^(argola|garrafa|livros|ramo|vaso)/,
   'jp-aparador-cafe': /^(fogareiro|globo|graos|louca|maquina|moedor|painel|vidro)/, 'jp-estante-executiva': /^(livro|luz|trofeu|vaso)/,
   'jp-estante': /^(caixa|livro)/, 'jp-estante-moderna': /^(caixa|cesto|livro|planta|vaso)/, 'jp-estante-garrafas': /^gar/,
   'jp-estante-lencois': /^pilha/, 'jp-prateleira': /^preco/, 'jp-prateleira-baixa': /^(capa|desenho|tarja)/,
