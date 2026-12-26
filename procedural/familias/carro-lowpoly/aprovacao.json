@@ -2262,61 +2262,61 @@
     "estilos": {
       "brinquedo": {
         "alto": {
-          "hash": "sha256:69a4d05584e83767b004293c8bacb9952e82ae956db27bf2109b6675186fc9a8"
+          "hash": "sha256:7ae4d45c6331edc0edcb2ed8c36efcc50fd9399e550f787547648d0ed5d8497c"
         },
         "baixo": {
-          "hash": "sha256:1aec0e812857ce0e572717ccd6112f1c5309a6039b543936c965c81c5332ed6d"
+          "hash": "sha256:6452b2218be290864908288cf019167189b3696b3790fd3b558c7f2861ba4939"
         },
         "base": {
-          "hash": "sha256:1758d09e3ed83f372a302f57711e469a0d7419b3017667dd97a77bc6687267a8"
+          "hash": "sha256:10740c2863a7da9253f9939aab743d748f6d7f37cffcbceeaff8cf7140c83ab6"
         },
         "compacto": {
-          "hash": "sha256:5a7cc02db62d90d4e08bbe895faf44663815bfb88d75cc6ac9c0691e803daf83"
+          "hash": "sha256:4449ab7f97d8c8969acaf481a7a43b740a2e7f914fef360ed228fad9c8794b9c"
         },
         "conversivel": {
-          "hash": "sha256:c9676269cf9cc29efe2037525717f8976511212f6a947bf687f55b2d37fb8dba"
+          "hash": "sha256:6a0a5653e8d250aba11aa5c9630a2367f9f6ab4e56ab4a128cd4679a84da0e20"
         },
         "conversivel-compacto": {
-          "hash": "sha256:61a34625056aebcf6442276ece1735395407b735585e09edcafcc0eed00171f3"
+          "hash": "sha256:cc0529f35d43ffdf5b05a60c56878c2bc96cdaf5596a0cc3c021ce5b4d150caa"
         },
         "grande": {
-          "hash": "sha256:18199048bed0eafacd83400fc958e8e5ad93dc4bbe9ef199d4d0ae928884356f"
+          "hash": "sha256:f68ed3d483a88077aa0d62f2b59b446f9ed8441be41b0f483cc8dcb265158eb9"
         },
         "hatch": {
-          "hash": "sha256:750605e0bf39377a3934635e9eeac4b72a50ac095b79ee6c6392a1a1b4b543b3"
+          "hash": "sha256:023e4ee813e39c79131884b657bca945fa64e8653145f351f2c991468884a2f9"
         },
         "minivan": {
-          "hash": "sha256:507423a5ca87533becd6b7c476975da744f71bb591e21fcb46b766022ce6e364"
+          "hash": "sha256:958f156eb026baa87039b241b3d63e10790a98ba13b67ac9c94f17ba67d3840a"
         },
         "perua": {
-          "hash": "sha256:3bd1bc981b1c7f584afe644ffc2438b638868daeaf39680d60554ed41187db98"
+          "hash": "sha256:3d57840358d3509208ed1d466fe9ebc8afa155e5e15ecdd1733ff6620afa235c"
         },
         "picape": {
-          "hash": "sha256:03603d03c6d6e56c0f4b5cc47bf1e27eb980a6c79bf8842ed8d9fb3f77931cfe"
+          "hash": "sha256:c004af54ffd77093c7d66b8544699383ff2b0b0442d9c3e810d282443351163c"
         },
         "picape-dupla": {
-          "hash": "sha256:931b2615b5985b87857f99624317e778a57632b82b19414db9b258703a6f18cd"
+          "hash": "sha256:8bc70932370d11389ecc525e2f79bd48fd140e334180e1270ac7385d51a231d2"
         },
         "picape-estendida": {
-          "hash": "sha256:661671514b65a350d5abe3d9fe99e0ea94262218971a62c2ceaaaeaf6354b7ca"
+          "hash": "sha256:703b927b41b0b5bf4807735f777b351e9b2ebc7e84ca36d1fec6feb53543bd39"
         },
         "roadster": {
-          "hash": "sha256:f857e9f57ae906ee92a4bae2f966df64e0ca4910a325b6dce665cea8b1decedb"
+          "hash": "sha256:1be4aef8e76e9dd7e44ed350d9b23eeadfe255d94c614ae078e64fddd940235f"
         },
         "suv": {
-          "hash": "sha256:5198cb7bbe3dd4da6bff46f2ce5b7d9cb0929884a1ce61f0c83272bb22c1d5e7"
+          "hash": "sha256:5a87109344812bc97f1ffdbe692ec4d54bd0d4b620398055394b5f387ddb7880"
         },
         "suv-curto": {
-          "hash": "sha256:61068541817ffb46324b1c341bb9553b3b520f5ac7bd04f2a96d08699a1b137b"
+          "hash": "sha256:882c366fd19366e8a968ad0fc01ca4b58a0f84add2eefad64c3c4a56d02fb4a7"
         },
         "suv-longo": {
-          "hash": "sha256:f7527c4239b5a9d141588e59a9b3a4de11096017f828b2cf818d5f3d527cd9d0"
+          "hash": "sha256:14677d41951911d0142cfb841fe16481c5651902c74e719a7d6736d8d375a84d"
         },
         "van": {
-          "hash": "sha256:2ac30c3411bc0ee1da9310be1c02681b6fddb14d215f9b53db9abfd2a526b109"
+          "hash": "sha256:7f5395771cf367d528be4ae9f744673ac2303a02bb7d2053b2dae7a219b8a0c5"
         },
         "van-furgao": {
-          "hash": "sha256:b4a7a454337b092c54062384d3c56863182ff823865788ad733e4e66d3b2a9bd"
+          "hash": "sha256:a63dcf57cf170c113ef2561dc138b1123a77435a3d5952cf195b5c14cc234edd"
         }
       },
       "minimo": {

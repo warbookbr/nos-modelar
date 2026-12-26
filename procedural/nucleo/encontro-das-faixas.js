@@ -16,10 +16,11 @@
  * direção numa quina viva. Num desenho em que a pessoa marcou seis encontros sujos (2026-12-26), acusa cinco.
  *
  * `conferirPousos(corpo, faixaDe, pousa)` olha outra coisa: onde as linhas de um corpo acabam quando ele pousa em outro que tem faixas. `pousa(nome)`
- * diz quais faces são do corpo que pousa. Devolve o mesmo formato, com tipo `pouso`: a linha dele, viva ou de faixa, que acaba no meio de uma
- * faixa do outro, fora das duas linhas que a limitam, ou no meio de um remendo; `medida` é a distância à linha mais perto, em larguras da faixa, e `com`,
- * a faixa. A linha que acaba numa face plana, ou em cima de uma linha da faixa, passa. Não vê a que acaba na face plana a poucos milímetros
- * de uma linha, nem a faixa mordida em todo o comprimento, porque as linhas dela são lidas do que sobrou na malha.
+ * diz quais faces são do corpo que pousa. Devolve o mesmo formato, com `medida` em larguras da faixa e `com`, a faixa:
+ *   pouso: a linha dele, viva ou de faixa, que acaba no meio de uma faixa do outro, fora das duas linhas que a limitam, ou no meio de um remendo;
+ *   raspa: a que acaba na face plana a menos de `RASPA` larguras de uma linha de faixa, sem chegar a ela;
+ *   mordida: a face dele que corta uma faixa fora das linhas dela, também quando a faixa perde a mesma tira de ponta a ponta.
+ * Passa a linha que acaba longe, numa face plana, ou em cima de uma linha da faixa, e a face que encosta na faixa por essa linha.
  *
  * Função pura, determinística e sem domínio. */
 import { MESMO_RAIO, escalar, finsSujos, menos, normaisDaMalha, pedacosDaMalha, pontaDaFaixa, unitario, vetorial } from './faixa-da-quina.js';
@@ -125,8 +126,10 @@ export function conferirFaixas(corpo, faixaDe) {
 /* a folga até a linha de uma faixa, em larguras, em que o ponto está nela, e o ângulo entre duas faces, em graus, que faz uma linha */
 const NA_LINHA = 0.02;
 const FAZ_LINHA = 1;
+/* a distância até a linha de uma faixa, em larguras, abaixo da qual a linha que acaba na face plana parece errar o alvo */
+const RASPA = 0.1;
 
-/** As linhas do corpo que pousa que acabam no meio de uma faixa, ou de um remendo, do corpo de baixo. */
+/** Onde o corpo que pousa desencontra as faixas do corpo de baixo: `pouso`, `raspa` e `mordida`, do cabeçalho. */
 export function conferirPousos(corpo, faixaDe, pousa) {
   const { vertices, triangulos, faceDoTriangulo, faces } = corpo;
   const normal = normaisDaMalha(corpo);
@@ -150,6 +153,26 @@ export function conferirPousos(corpo, faixaDe, pousa) {
     if (o?.deCima && escalar(p.n, o.n) < Math.cos((FAZ_LINHA * Math.PI) / 180)) { pontas.add(a); pontas.add(b); }
   }
   const defeitos = [];
+  const cimaEm = (v) => [...doVertice[v]].filter((p) => p.deCima).map((p) => p.nome).sort().join(' + ');
+  const eFaixa = (q) => !q.deCima && q.faixa && q.faixa !== Infinity;
+  const arredondar = (medida) => Math.round(medida * 100) / 100;
+  for (const q of pedacos.filter(eFaixa)) {
+    const { w, de, ate } = linhasDe(q);
+    const inteira = ate - de > (1 - NA_LINHA) * q.faixa.largura;
+    /* de cada face de cima que corta a faixa, o ponto mais fundo da aresta que não corre numa das duas linhas */
+    const cortes = new Map();
+    for (const { a, b, vizinho } of q.borda) {
+      const o = pedacoDe[vizinho];
+      if (!o?.deCima) continue;
+      const [ta, tb] = [a, b].map((v) => escalar(vertices[v], w));
+      const folga = NA_LINHA * q.faixa.largura;
+      const naLinha = [de, ate].some((l) => Math.abs(ta - l) <= folga && Math.abs(tb - l) <= folga);
+      if (naLinha && inteira) continue;
+      const medida = naLinha ? 1 - (ate - de) / q.faixa.largura : Math.max(Math.abs(ta - tb), ...[ta, tb].map((t) => Math.min(t - de, ate - t))) / q.faixa.largura;
+      if (!(cortes.get(o.nome)?.medida >= medida)) cortes.set(o.nome, { medida, onde: vertices[a].map((x, e) => Math.round((x + vertices[b][e]) / 2)) });
+    }
+    for (const [face, { medida, onde }] of cortes) defeitos.push({ tipo: 'mordida', face, medida: arredondar(medida), onde, com: q.nome });
+  }
   for (const v of pontas) {
     const embaixo = [...doVertice[v]].filter((q) => !q.deCima);
     const faixas = embaixo.filter((q) => q.faixa && q.faixa !== Infinity);
@@ -158,10 +181,18 @@ export function conferirPousos(corpo, faixaDe, pousa) {
       const { w, de, ate } = linhasDe(q);
       const t = escalar(vertices[v], w);
       const medida = Math.min(t - de, ate - t) / q.faixa.largura;
-      if (medida > NA_LINHA) defeitos.push({ tipo: 'pouso', face: [...doVertice[v]].filter((p) => p.deCima).map((p) => p.nome).sort().join(' + '), medida: Math.round(medida * 100) / 100, onde, com: q.nome });
+      if (medida > NA_LINHA) defeitos.push({ tipo: 'pouso', face: cimaEm(v), medida: arredondar(medida), onde, com: q.nome });
     }
     const remendo = embaixo.find((q) => q.faixa === Infinity);
-    if (remendo && !faixas.length) defeitos.push({ tipo: 'pouso', face: [...doVertice[v]].filter((p) => p.deCima).map((p) => p.nome).sort().join(' + '), medida: 1, onde, com: remendo.nome });
+    if (remendo && !faixas.length) defeitos.push({ tipo: 'pouso', face: cimaEm(v), medida: 1, onde, com: remendo.nome });
+    if (faixas.length || remendo) continue;
+    /* na face plana: a distância à aresta de faixa mais perto */
+    const perto = pedacos.filter(eFaixa).flatMap((q) => q.borda.map(({ a, b }) => {
+      const [d, ate] = [menos(vertices[b], vertices[a]), menos(vertices[v], vertices[a])];
+      const k = Math.max(0, Math.min(1, escalar(ate, d) / (escalar(d, d) || 1)));
+      return { q, medida: Math.hypot(...ate.map((x, e) => x - k * d[e])) / q.faixa.largura };
+    })).reduce((m, x) => (x.medida < (m?.medida ?? RASPA) ? x : m), null);
+    if (perto) defeitos.push({ tipo: 'raspa', face: cimaEm(v), medida: arredondar(perto.medida), onde, com: perto.q.nome });
   }
   return defeitos.sort((a, b) => a.onde[0] - b.onde[0] || a.onde[2] - b.onde[2] || a.com.localeCompare(b.com));
 }

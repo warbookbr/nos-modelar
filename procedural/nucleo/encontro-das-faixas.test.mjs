@@ -151,6 +151,22 @@ describe('conferirPousos', () => {
     expect(conferirEm(130)).toEqual([]);
   });
 
+  it('acusa a que raspa: acaba na face plana a 3 mm da faixa, e não a 10', () => {
+    expect(conferirEm(63)).toEqual([{ tipo: 'raspa', face: 'cima.a + cima.b', medida: 0.05, onde: [63, 0, 200], com: 'faixa' }]);
+    expect(conferirEm(70)).toEqual([]);
+  });
+
+  it('acusa a mordida: a face de cima que corta a faixa de través, ou a mesma tira dela de ponta a ponta, e cala na que encosta na linha dela', () => {
+    /* a faixa de x 0 a 60 vai de z 0 até uma parede que sobe da reta entre (0, z0) e (x1, z1); a sobra dela segue ao lado */
+    const comParede = (vertices, faixa, parede) => ({ vertices, triangulos: [...faixa, ...parede], faceDoTriangulo: [...faixa.map(() => 0), ...parede.map(() => 1)], faces: [{ nomes: ['faixa'] }, { nomes: ['cima'] }] });
+    const aoLongo = (x) => comParede([[0, 0, 0], [x, 0, 0], [x, 0, 400], [0, 0, 400], [x, 300, 0], [x, 300, 400]], [[1, 0, 2], [2, 0, 3]], [[1, 2, 5], [1, 5, 4]]);
+    const deTraves = comParede([[0, 0, 0], [60, 0, 0], [60, 0, 400], [0, 0, 300], [60, 300, 400], [0, 300, 300]], [[1, 0, 2], [2, 0, 3]], [[2, 3, 5], [2, 5, 4]]);
+    const conferir = (c) => conferirPousos(c, (n) => (n === 'faixa' ? { largura: 60, raio: 100, eixo: [0, 0, 1] } : null), (n) => n === 'cima').map(({ tipo, medida }) => [tipo, medida]);
+    expect(conferir(aoLongo(60))).toEqual([]);
+    expect(conferir(aoLongo(40))).toEqual([['mordida', 0.33]]);
+    expect(conferir(deTraves)).toEqual([['mordida', 1]]);
+  });
+
   it('acusa a linha que acaba dentro de um remendo, e recusa a separação que não separa', () => {
     expect(conferirPousos(pousado(30), (n) => (n === 'faixa' ? Infinity : null), (n) => n.startsWith('cima'))).toHaveLength(1);
     expect(() => conferirPousos(pousado(30), () => null, () => false)).toThrow(/nenhuma face/);

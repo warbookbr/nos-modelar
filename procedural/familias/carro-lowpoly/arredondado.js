@@ -43,6 +43,9 @@ const PRATELEIRA_MINIMA = 1;
 const BORDA_DA_ABERTURA = 1.1;
 /* quanto a dobra de baixo da lateral fica abaixo dos para-choques, em raios, ou então ela sobe à linha deles */
 const DOBRA_EMBAIXO = 0.15;
+/* a tira de lataria embaixo das janelas do lado, em raios pedidos: a que a cabine mostrava ali quando pousava no meio da curva. Pelo raio que
+   coube, a dos carros pequenos afinava, e o trecho dela entre duas janelas saía em triângulos finos */
+const PEITORIL = 0.33;
 /* o menor trecho reto do para-choque pelo flanco, depois da curva, em raios */
 const PASSA_DA_CURVA = 0.15;
 /* e a quanto de uma aresta da curva ele não pode parar */
@@ -99,6 +102,23 @@ function recuada(pol, retas, d) {
       return [...(sa >= 0 ? [a] : []), ...((sa >= 0) !== (sb >= 0) ? [[a[0] + ((b[0] - a[0]) * sa) / (sa - sb), a[1] + ((b[1] - a[1]) * sa) / (sa - sb)]] : [])];
     });
   }, pol);
+}
+
+/* a janela cortada na altura do peitoril, com os cantos de baixo inteiros: o lado que acabaria nele num trecho mais curto que a moldura some, e
+   o vizinho de cima, paralelo à coluna, desce reto até lá */
+function noPeitoril(janela, y, moldura) {
+  const anel = recuada(janela, [[[1, y], [0, y]]], 0);
+  const embaixo = (q) => Math.abs(q[1] - y) < 1e-6;
+  const n = anel.length;
+  return anel.flatMap((q, i) => {
+    if (embaixo(q)) {
+      const passo = embaixo(anel[(i + 1) % n]) ? -1 : 1;
+      const [a, b] = [1, 2].map((k) => anel[(i + passo * k + 2 * n) % n]);
+      return [a[1] - y < moldura && b[1] > a[1] ? naAltura(a, b, y) : q];
+    }
+    const lado = [1, -1].some((d) => embaixo(anel[(i + d + n) % n]));
+    return lado && q[1] - y < moldura ? [] : [q];
+  });
 }
 
 /** A meia largura do que se abre no alto da lataria, com a borda plana e a curva em volta. */
@@ -187,8 +207,9 @@ export function cinturaArredondada(E, raio) {
     });
     return [ponta, { ...luz, pecas }];
   }));
-  /* as janelas do lado param antes da curva das colunas e do teto */
-  const janelas = Object.fromEntries(Object.entries(E.janelas).map(([nome, janela]) => [nome, recuada(janela, [[E.topoD, doParaBrisa(yFundo)], [topoT, E.topoD], [doVidroTraseiro(yFundo), topoT]], E.p.molduraDaJanela)]));
+  /* as janelas do lado param antes da curva das colunas e do teto, e deixam o peitoril embaixo */
+  const yPeitoril = yTopo + PEITORIL * E.p.raioDosCantos;
+  const janelas = Object.fromEntries(Object.entries(E.janelas).map(([nome, janela]) => [nome, noPeitoril(recuada(janela, [[E.topoD, doParaBrisa(yFundo)], [topoT, E.topoD], [doVidroTraseiro(yFundo), topoT]], E.p.molduraDaJanela), yPeitoril, E.p.molduraDaJanela)]));
   const cacamba = E.cacamba && (() => {
     const x = Math.min(E.cacamba.x, meiaAbertura(A, raio));
     /* a linha da tampa sobe pela curva de trás */

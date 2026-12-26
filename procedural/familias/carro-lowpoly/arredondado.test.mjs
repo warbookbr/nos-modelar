@@ -39,27 +39,34 @@ describe('o carro de brinquedo com os cantos arredondados', () => {
     expect(conferir(s)).toEqual([]);
     /* toda linha de coluna acaba no plano ou numa linha da faixa da cintura, que passa inteira por fora da cabine */
     expect(conferirPousos(s.carroceria, faixasDe(s.camadas), daCabine)).toEqual([]);
+    /* o canto de baixo de cada janela do lado é inteiro: um lado só sobe de cada ponta do peitoril, e nenhum é um trecho curto */
+    for (const janela of Object.values(s.esqueleto.janelas ?? {})) expect(Math.min(...janela.map((q, i) => Math.hypot(q[0] - janela[(i + 1) % janela.length][0], q[1] - janela[(i + 1) % janela.length][1])))).toBeGreaterThan(s.esqueleto.raio / 2);
   });
 
-  it.each(['base', 'suv', 'van', 'conversivel'])('o defeito plantado, %s: a cabine alargada até o meio da curva, como era, acaba as linhas das colunas dentro da faixa', (perfil) => {
+  /* a face lateral da cabine passa a `recuo` raios da lateral, na altura da aresta do meio da curva: como era, e exatamente nela */
+  const MEIO = 1 - Math.SQRT1_2 / Math.cos(Math.PI / 12);
+  it.each(['base', 'suv', 'van', 'conversivel'].flatMap((perfil) => [[perfil, 'fora do meio', MEIO - 0.06], [perfil, 'no meio', MEIO]]))('o defeito plantado, %s: a cabine alargada, %s da curva, morde a faixa da cintura', (perfil, _, recuo) => {
     const { camadas, internas, esqueleto: { raio, corpo } } = camadasDaFamilia(brinquedo(perfil));
     const { estufa } = camadas;
-    /* o pé a 0,2 raio da lateral, um pouco para fora da aresta do meio, e 0,6 raio dentro do corpo; o alto fica */
-    const [x, y] = [corpo.at(-1)[0] - 0.2 * raio, corpo.at(-1)[1] - 0.6 * raio];
+    /* o pé desce 0,6 raio dentro do corpo; o alto fica */
+    const alto = estufa.frente.trechos.vidroLateralEsq[1];
+    const [xMeio, yMeio] = [corpo.at(-1)[0] - recuo * raio, corpo.at(-1)[1] - MEIO * raio];
+    const y = corpo.at(-1)[1] - 0.6 * raio;
+    const x = xMeio + ((alto[0] - xMeio) * (y - yMeio)) / (alto[1] - yMeio);
     const yBaixo = Math.min(...Object.values(estufa.lado.trechos).flat().map((q) => q[1]));
     const naReta = (pts) => pts.map((q, i) => { if (q[1] > yBaixo + 1e-6) return q; const o = pts[i ? i - 1 : i + 1]; return o[1] > yBaixo + 1e-6 ? [q[0] + ((o[0] - q[0]) * (y - q[1])) / (o[1] - q[1]), y] : [q[0], y]; });
     const { trechos } = estufa.lado;
     const ladoNovo = Object.fromEntries(Object.entries(trechos).filter(([n]) => n !== 'fundo').map(([n, pts]) => [n, naReta(pts)]));
     const atras = (ladoNovo.vidroTraseiro ?? ladoNovo.trasDaMoldura).at(-1);
     ladoNovo.fundo = [atras, ladoNovo.paraBrisa[0]];
-    const alto = estufa.frente.trechos.vidroLateralEsq[1];
     const lado = [[x, y], alto];
     const outro = lado.map(([a, b]) => [-a, b]).reverse();
     const planta = Object.fromEntries(Object.entries(estufa.planta.trechos).map(([n, pts]) => [n, pts.map(([a, z]) => [Math.sign(a) * (x + 1), z + Math.sign(z - (ladoNovo.paraBrisa[0][0] + atras[0]) / 2) * raio])]));
     const larga = { ...estufa, lado: { trechos: ladoNovo }, frente: { trechos: { vidroLateralEsq: lado, teto: [alto, outro[0]], vidroLateralDir: outro, fundo: [outro[1], lado[0]] } }, planta: { trechos: planta } };
     const pousos = (cabine) => conferirPousos(carroceriaDasVistas({ ...camadas, estufa: cabine }, internas), faixasDe({ corpoDeBaixo: solidoPelasVistas(camadas.corpoDeBaixo), estufa: solidoPelasVistas(cabine) }), daCabine);
     expect(pousos(estufa)).toEqual([]);
-    expect(pousos(larga).length).toBeGreaterThanOrEqual(4);
+    expect(pousos(larga).filter((d) => d.tipo === 'mordida').length).toBeGreaterThanOrEqual(4);
+    if (recuo !== MEIO) expect(pousos(larga).filter((d) => d.tipo === 'pouso').length).toBeGreaterThanOrEqual(4);
   });
 
   it('com o para-choque na lataria ele não some, e o raio menor pedido é o que sai', () => {
