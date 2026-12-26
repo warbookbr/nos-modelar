@@ -66,7 +66,7 @@ Sexo entra como predefinição de médias, e a forma corporal é contínua e liv
 | Fonte | Serve para | Uso dos números |
 |---|---|---|
 | [NHANES 2015-2018](https://stacks.cdc.gov/view/cdc/100478) | estatura, peso, cintura, coxa, dos 2 anos ao idoso | li no próprio relatório: domínio público, citação bem-vinda |
-| [NIOSH, 3.997 pessoas](https://stacks.cdc.gov/view/cdc/223510) | 18 medidas de rosto e pescoço | li na ficha: CC0 |
+| Levantamento federal dos EUA com 3.997 trabalhadores | 18 medidas de rosto e pescoço | li na ficha: domínio público (CC0); a referência se confere de novo antes de os números entrarem |
 | [ANSUR II](https://www.openlab.psu.edu/ansur2/), 4.082 homens e 1.986 mulheres | correlação entre 93 medidas | dados públicos, sem licença escrita na página; conferir antes. São militares e não representam a população civil |
 | [CDC, curvas de crescimento](https://www.cdc.gov/growthcharts/cdc-data-files.htm) | estatura e peso por idade | sem termo de uso na página; conferir |
 
