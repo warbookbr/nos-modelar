@@ -3,7 +3,7 @@
  * defeito: página que pede arquivo de fora ou sem movimento, comando que aceita nome ou opção errada
  * escopo: [tools/corpo/, procedural/familias/corpo/]
  * camada: rapido
- * teto: 20
+ * teto: 35
  * origem: plano de corpo com ossos e movimento, fatia 3, 2026-12-26
  * prova: tools/corpo/corpo.test.mjs, caso "recusa corpo e comando que não existem"
  * --- */

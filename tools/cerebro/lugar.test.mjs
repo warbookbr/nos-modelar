@@ -5,7 +5,7 @@
  * defeito: regra do mapa que deixa de casar ou casa fora de ordem, ficha que muda sem a pasta mudar, nome citado na ficha que não existe, lista de técnicas diferente entre o código, o mapa e a ficha
  * escopo: [tools/cerebro/, docs/modelar/cerebro/, src/autoria/tecnicas-de-parte.js]
  * camada: rapido
- * teto: 12
+ * teto: 25
  * origem: plano cérebro por etapa e técnica, fatia 2, 2026-12-21
  * prova: tools/cerebro/lugar.test.mjs, caso "cada regra casa na peça montada para ela"
  * --- */

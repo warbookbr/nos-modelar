@@ -26,6 +26,11 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
+  /* 2026-12-26: de 9 a 20 s no CI, conforme a máquina que ele recebe, contra o teto de 12 s dos rápidos */
+  'procedural/familias/carro-lowpoly/vidros.test.mjs',
+  'procedural/familias/corpo/corpo.test.mjs',
+  'procedural/familias/corpo/imagem-no-corpo.test.mjs',
+  'tools/movimento/movimento.test.mjs',
   /* 2026-12-26: o corpo nas poses e nos 13 clipes, dois corpos, de perto e de longe, e o estado zumbi sobre as duas pessoas; 25 s e 15 s sozinhos (plano dos humanoides com variações, fatias 1 e 2) */
   'tools/corpo/deformacao.test.mjs',
   'tools/corpo/deformacao-do-estado.test.mjs',

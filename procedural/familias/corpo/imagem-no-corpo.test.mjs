@@ -2,8 +2,8 @@
  * ---
  * defeito: ilha em cima de outra ou encostada, face espelhada ou sem área na imagem, região esticada ou com poucos pixels, rosto com emenda no meio, os dois lados do corpo no mesmo lugar, pintura que só serve a um personagem, malha que muda ao ganhar a imagem, corpo com mais de um material
  * escopo: [procedural/familias/corpo/, tools/corpo/]
- * camada: rapido
- * teto: 14
+ * camada: lento
+ * teto: 40
  * origem: plano dos humanoides com variações, fatia 3, 2026-12-26
  * prova: procedural/familias/corpo/imagem-no-corpo.test.mjs, casos "acusa" e "recusa"
  * --- */

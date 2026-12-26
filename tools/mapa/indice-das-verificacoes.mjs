@@ -69,11 +69,15 @@ export function problemasDoCabecalho(c) {
   return p;
 }
 
+/** Quanto o CI passa do tempo daqui: o mesmo arquivo levou de 1,1 a 1,8 vez entre rodadas de 2026-12-26. */
+export const FOLGA_DO_CI = 1.8;
+
 /**
  * Classifica as verificações. `verificacoes`: [{ caminho, tipo, comandos? }]. `antigas`: Set dos caminhos da BASE. `ler(c)`: texto.
- * `historico`: { arquivo: [ms] } e `pesos`: { arquivo: s }, a medida guardada.
+ * `historico`: { arquivo: [ms] } e `pesos`: { arquivo: s }, a medida guardada. `folga` multiplica a medida: fora do CI ela já conta
+ * com a máquina mais lenta dele, senão o teto justo só reprova depois de o ramo ir para lá.
  */
-export function classificar({ verificacoes, antigas, ler, historico = {}, pesos = {}, declarar = null }) {
+export function classificar({ verificacoes, antigas, ler, historico = {}, pesos = {}, folga = 1, declarar = null }) {
   const falhas = [];
   const linhas = verificacoes.map(({ caminho, tipo, comandos }) => {
     const c = cabecalhoDaVerificacao(ler(caminho));
@@ -84,9 +88,9 @@ export function classificar({ verificacoes, antigas, ler, historico = {}, pesos 
     const vezes = historico[caminho]?.length ?? 0;
     const medido = vezes ? vezes >= MINIMO_DE_REFERENCIA : pesos[caminho] > 0;
     if (nova && !problemas.length && medido) {
-      const ms = duracaoGuardada(caminho, historico, pesos);
+      const ms = duracaoGuardada(caminho, historico, pesos) * folga;
       const teto = Number(c.teto) * 1000;
-      if (ms > teto) falhas.push(`${caminho}: tempo guardado ${(ms / 1000).toFixed(1)} s passa do teto declarado ${c.teto} s`);
+      if (ms > teto) falhas.push(`${caminho}: tempo guardado ${(ms / 1000).toFixed(1)} s${folga > 1 ? ` (com a folga de ${folga} do CI)` : ''} passa do teto declarado ${c.teto} s`);
     }
     const id = caminho.replace(/\.(m?js|ts)$/, '');
     const l = { id, caminho, tipo, nova, completo: !problemas.length };
@@ -165,6 +169,7 @@ export function montar() {
   try { pesos = JSON.parse(readFileSync(ARQUIVO_DOS_PESOS, 'utf8')); } catch { /* sem pesos, só o histórico */ }
   const contexto = { lentos: new Set(TESTES_LENTOS), segundos: pesos.segundos ?? {}, origens: origensNoGit() };
   const r = classificar({ verificacoes: [...gates, ...testes], antigas, ler: (c) => readFileSync(path.join(REPO, c), 'utf8'), historico, pesos: pesos.segundos ?? {},
+    folga: process.env.CI ? 1 : FOLGA_DO_CI,
     declarar: (c, t) => declaracaoGerada(c, t, contexto) });
   return { ...r, indice: gerarIndice(r) };
 }
