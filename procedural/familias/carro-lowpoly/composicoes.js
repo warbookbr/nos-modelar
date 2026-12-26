@@ -17,6 +17,7 @@ import { FORMATO_COMPOSICAO_PROCEDURAL } from '../../nucleo/entrada.js';
 import contrato from './familia.json' with { type: 'json' };
 import { NOME_DA_OPERACAO } from './extensao.js';
 import { TODOS_OS_VIDROS, VIDROS } from './vidros.js';
+import { corposDaCabine } from './interior.js';
 
 export const ID_DO_CARRO = 'carro-lowpoly.carro';
 export const RODAS = Object.freeze(['dianteiraEsq', 'dianteiraDir', 'traseiraEsq', 'traseiraDir']);
@@ -61,8 +62,13 @@ export const DETALHES_A_PARTE = Object.freeze([
     de cada um: a de seis vidros, com as frestas das portas; a picape de cabine simples, sem as janelas de trás e com as linhas da caçamba;
     e a picape com janela atrás da porta, a estendida e a dupla. Na picape, o raio do vidro traseiro vem de trás, por cima da caçamba
     (`vidroPorTras`): a parede da cabine é em pé ou quase, e de cima ele não o acha. O SUV tem a janela fixa atrás da última porta, e o
-    raio do vidro traseiro vem de trás pelo mesmo motivo. A van é como o SUV, e o furgão só tem a janela da porta da frente. */
+    raio do vidro traseiro vem de trás pelo mesmo motivo. A van é como o SUV, e o furgão só tem a janela da porta da frente.
+    O conversível só tem o para-brisa, a linha da tampa do porta-malas e as partes da cabine (`cabine`), uma carroceria por opção de `lugares`. */
 const DA_PICAPE = Object.freeze({ vidroPorTras: true, frestas: Object.freeze({ ...DIRECAO_DA_FRESTA, DaCabineEsq: [-1, 0, 0], DaCabineDir: [1, 0, 0], DaTampaEsq: [0, 0, 1], DaTampaDir: [0, 0, 1] }) });
+const DO_CONVERSIVEL = Object.freeze({ vidros: Object.freeze(['paraBrisa']), frestas: Object.freeze({ ...DIRECAO_DA_FRESTA, DaTampa: [0, -1, 0] }) });
+/** A direção do raio de cada corpo da cabine aberta (`raiosDoInterior`): de cima, menos os que ficam numa face em pé. */
+const DIRECAO_NA_CABINE = Object.freeze({ volante: [0, 0, 1], faixaDoMeio: [0, 0, 1], saidaDeArEsq: [0, 0, 1], saidaDeArDir: [0, 0, 1], mostradorEsq: [0, 0, 1], mostradorDir: [0, 0, 1], forroEsq: [1, 0, 0], forroDir: [-1, 0, 0] });
+export const sementeDaCabine = (corpo) => `semente${corpo[0].toUpperCase()}${corpo.slice(1)}`;
 export const CARROCERIAS = Object.freeze([
   Object.freeze({ id: '', vidros: VIDROS, frestas: DIRECAO_DA_FRESTA }),
   Object.freeze({ ...DA_PICAPE, id: '-picape-simples', vidros: Object.freeze(VIDROS.filter((v) => !v.startsWith('janelaTraseira'))) }),
@@ -70,9 +76,12 @@ export const CARROCERIAS = Object.freeze([
   Object.freeze({ id: '-suv', vidroPorTras: true, vidros: TODOS_OS_VIDROS, frestas: DIRECAO_DA_FRESTA }),
   Object.freeze({ id: '-suv-duas', vidroPorTras: true, vidros: Object.freeze(TODOS_OS_VIDROS.filter((v) => !v.startsWith('janelaTraseira'))), frestas: DIRECAO_DA_FRESTA }),
   Object.freeze({ id: '-furgao', vidroPorTras: true, vidros: Object.freeze(VIDROS.filter((v) => !v.startsWith('janelaTraseira'))), frestas: DIRECAO_DA_FRESTA }),
+  Object.freeze({ ...DO_CONVERSIVEL, id: '-aberto', cabine: corposDaCabine({ atras: true, capota: true }) }),
+  Object.freeze({ ...DO_CONVERSIVEL, id: '-aberto-de-dois', cabine: corposDaCabine({ barra: true }) }),
+  Object.freeze({ ...DO_CONVERSIVEL, id: '-aberto-com-barra', cabine: corposDaCabine({ atras: true, barra: true, capota: true }) }),
 ]);
 /** A carroceria do esqueleto. */
-export const carroceriaDoEsqueleto = (E) => CARROCERIAS[E.janelas.fixa ? (E.janelas.traseira ? 3 : 4) : E.soJanelaDaFrente ? 5 : !E.cacamba ? 0 : E.janelas.traseira ? 2 : 1];
+export const carroceriaDoEsqueleto = (E) => CARROCERIAS[E.cabineAberta ? (E.cabineAberta.barra ? (E.cabineAberta.atras ? 8 : 7) : 6) : E.janelas.fixa ? (E.janelas.traseira ? 3 : 4) : E.soJanelaDaFrente ? 5 : !E.cacamba ? 0 : E.janelas.traseira ? 2 : 1];
 export const DIRECAO_DO_VIDRO_EM_PE = Object.freeze([0, 0, 1]);
 
 /** O id da composição de cada combinação dos detalhes à parte: os para-choques (o `paraChoque` no `peca`), as frestas (a `fresta` na
@@ -85,8 +94,10 @@ export function idDaComposicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
 }
 
 /* os nós de uma parte de luz: a operação que a emite, a parte de cada pedaço pelo raio dele e o sólido */
-function nosDaLuz(parte) {
-  const pedacos = LUZES_DA_COMPOSICAO[parte];
+const nosDaLuz = (parte) => nosDosPedacos(parte, LUZES_DA_COMPOSICAO[parte]);
+/* os de uma parte da cabine aberta */
+const nosDaParte = (parte, corpos) => nosDosPedacos(parte, Object.fromEntries(corpos.map((c) => [c, DIRECAO_NA_CABINE[c] ?? [0, -1, 0]])));
+function nosDosPedacos(parte, pedacos) {
   return {
     operacao: [{ id: hifens(parte), operacao: NOME_DA_OPERACAO, argumentos: { peca: parte, ...daFamilia } }],
     partes: Object.entries(pedacos).map(([pedaco, dir]) => ({ id: `parte-${hifens(pedaco)}`, operacao: 'parte', argumentos: { nome: parte, sel: conexo(p(sementeDaLuz(pedaco)), dir) } })),
@@ -100,6 +111,7 @@ function nosDaLuz(parte) {
    que só ele tem na altura dele; o meio do fundo da porta dianteira, onde a tira enche o sulco e a carroceria fica no fundo dele; o meio
    de cada luz, da ponta dela). */
 function composicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
+  const cabine = Object.entries(carroceria.cabine ?? {}).map(([parte, corpos]) => nosDaParte(parte, corpos));
   const { paraChoques = false, frestas = false } = detalhes;
   const ladosDasFrestas = Object.keys(carroceria.frestas);
   const luzes = DETALHES_A_PARTE.filter(({ chave }) => detalhes[chave] && !['paraChoques', 'frestas'].includes(chave)).flatMap(({ partes }) => partes).map(nosDaLuz);
@@ -113,7 +125,7 @@ function composicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
       ...Object.fromEntries(carroceria.vidros.map((vidro) => [sementeDoVidro(vidro), { tipo: 'vetor3' }])),
       ...(paraChoques ? Object.fromEntries(PARA_CHOQUES_DA_COMPOSICAO.map((nome) => [sementeDoParaChoque(nome), { tipo: 'vetor3' }])) : {}),
       ...(frestas ? Object.fromEntries(ladosDasFrestas.map((lado) => [sementeDaFresta(lado), { tipo: 'vetor3' }])) : {}),
-      ...Object.fromEntries(luzes.flatMap((l) => l.sementes)),
+      ...Object.fromEntries([...luzes, ...cabine].flatMap((l) => l.sementes)),
     },
     artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1', 'mecanifica.parte@1'] },
     nos: [
@@ -122,19 +134,19 @@ function composicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
       { id: 'vidros', operacao: NOME_DA_OPERACAO, argumentos: { peca: 'vidros', ...daFamilia } },
       ...(paraChoques ? [{ id: 'para-choques', operacao: NOME_DA_OPERACAO, argumentos: { peca: 'paraChoques', ...daFamilia } }] : []),
       ...(frestas ? [{ id: 'frestas', operacao: NOME_DA_OPERACAO, argumentos: { peca: 'frestas', ...daFamilia } }] : []),
-      ...luzes.flatMap((l) => l.operacao),
+      ...[...luzes, ...cabine].flatMap((l) => l.operacao),
       { id: 'parte-carroceria', operacao: 'parte', argumentos: { nome: 'carroceria', sel: conexo([0, BAIXO, 0], [0, 1, 0]) } },
       ...RODAS.map((roda) => ({ id: `parte-${hifens(roda)}`, operacao: 'parte', argumentos: { nome: 'rodas', sel: conexo(p(sementeDaRoda(roda)), [0, 1, 0]) } })),
       ...carroceria.vidros.map((vidro) => ({ id: `parte-vidro-${hifens(vidro)}`, operacao: 'parte', argumentos: { nome: 'vidros', sel: conexo(p(sementeDoVidro(vidro)), vidro === 'vidroTraseiro' && carroceria.vidroPorTras ? DIRECAO_DO_VIDRO_EM_PE : DIRECAO_DO_VIDRO[vidro]) } })),
       ...(paraChoques ? PARA_CHOQUES_DA_COMPOSICAO.map((nome) => ({ id: `parte-para-choque-${nome}`, operacao: 'parte', argumentos: { nome: 'paraChoques', sel: conexo(p(sementeDoParaChoque(nome)), DIRECAO_DO_PARA_CHOQUE[nome]) } })) : []),
       ...(frestas ? ladosDasFrestas.map((lado) => ({ id: `parte-fresta-${hifens(lado).replace(/^-/, '')}`, operacao: 'parte', argumentos: { nome: 'frestas', sel: conexo(p(sementeDaFresta(lado)), carroceria.frestas[lado]) } })) : []),
-      ...luzes.flatMap((l) => l.partes),
+      ...[...luzes, ...cabine].flatMap((l) => l.partes),
       { id: 'solido-carroceria', operacao: 'solido', argumentos: { sel: { grupo: 'carroceria' } } },
       { id: 'solido-rodas', operacao: 'solido', argumentos: { sel: { grupo: 'rodas' } } },
       { id: 'solido-vidros', operacao: 'solido', argumentos: { sel: { grupo: 'vidros' } } },
       ...(paraChoques ? [{ id: 'solido-para-choques', operacao: 'solido', argumentos: { sel: { grupo: 'paraChoques' } } }] : []),
       ...(frestas ? [{ id: 'solido-frestas', operacao: 'solido', argumentos: { sel: { grupo: 'frestas' } } }] : []),
-      ...luzes.flatMap((l) => l.solido),
+      ...[...luzes, ...cabine].flatMap((l) => l.solido),
     ],
   });
 }

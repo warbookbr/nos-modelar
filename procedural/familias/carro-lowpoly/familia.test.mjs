@@ -32,11 +32,15 @@ const receita = (parametros) => ({
 const rodar = (parametros = {}) => executarReceita(receita(parametros), registro).neutro;
 const facesDa = (neutro, parte) => [...neutro.F.values()].filter((f) => f.parte === parte);
 
+/* as partes que a cabine aberta soma às do carro de base */
+const INTERIOR = ['bancos', 'painel', 'comandos', 'mostradores', 'forro'];
+const DA_CABINE = { conversivel: [...INTERIOR, 'capota'], roadster: [...INTERIOR, 'barra'], 'conversivel-compacto': [...INTERIOR, 'barra', 'capota'] };
+
 describe('a família carro-lowpoly no registro', () => {
   it('está em FAMILIAS, aprovada por perfis, e traz a operação carroLowpoly ao registro de operações', () => {
     expect(FAMILIAS).toContain(CARRO_LOWPOLY);
     expect(CONTRATO_LIDO.aprovacao).toBe('por-perfis');
-    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'grande', 'hatch', 'minivan', 'perua', 'picape', 'picape-dupla', 'picape-estendida', 'suv', 'suv-curto', 'suv-longo', 'van', 'van-furgao']);
+    expect(Object.keys(CONTRATO_LIDO.perfis)).toEqual(['alto', 'baixo', 'base', 'compacto', 'conversivel', 'conversivel-compacto', 'grande', 'hatch', 'minivan', 'perua', 'picape', 'picape-dupla', 'picape-estendida', 'roadster', 'suv', 'suv-curto', 'suv-longo', 'van', 'van-furgao']);
     for (const perfil of Object.values(CONTRATO_LIDO.perfis)) expect(perfil.motivo).toMatch(/\S/);
     expect(registro.registroOperacoes.resolver('carroLowpoly')).toBeTruthy();
   });
@@ -76,7 +80,7 @@ describe('a família carro-lowpoly no registro', () => {
     for (const perfil of Object.keys(CONTRATO_LIDO.perfis)) {
       const neutro = rodar({ perfil });
       expect(neutro.orfaos ?? [], perfil).toEqual([]);
-      expect([...new Set([...neutro.F.values()].map((f) => f.parte))].sort(), perfil).toEqual(['carroceria', 'farois', 'grade', 'lanternas', 'paraChoques', 'rodas', 'vidros']);
+      expect([...new Set([...neutro.F.values()].map((f) => f.parte))].sort(), perfil).toEqual(['carroceria', 'farois', 'grade', 'lanternas', 'paraChoques', 'rodas', 'vidros', ...(DA_CABINE[perfil] ?? [])].sort());
       expect(medirFaceDegenerada(neutro).faces, perfil).toEqual([]);
     }
   });
@@ -141,6 +145,19 @@ describe('a recusa de cada restrição diz o valor que serve', () => {
     'suv-quatro-longo-janela-fixa-estreita': { perfil: 'suv-longo', comprimentoDoTeto: 0.13 },
     'suv-duas-janela-da-frente-estreita': { perfil: 'suv-curto', inclinacaoDoParaBrisa: 65 },
     'capo-de-antes-fora-da-van': { baseDoParaBrisa: 0.05 },
+    'conversivel-estreito': { perfil: 'conversivel', largura: 1350 },
+    'conversivel-raso': { perfil: 'roadster', alturaDaSoleira: 0.87 },
+    'conversivel-para-brisa-sobre-o-banco': { perfil: 'conversivel', altura: 1957 },
+    'conversivel-vao-contra-arco-da-frente': { perfil: 'conversivel-compacto', diametroPneu: 0.53 },
+    'conversivel-arco-acima-da-prateleira': { perfil: 'roadster', alturaDaCintura: 0.51 },
+    'conversivel-quatro-pernas': { perfil: 'conversivel', altura: 1823 },
+    'conversivel-quatro-com-barra-pernas': { perfil: 'conversivel-compacto', diametroPneu: 0.54 },
+    'conversivel-quatro-capota-contra-o-banco': { perfil: 'conversivel', diametroPneu: 0.39 },
+    'conversivel-quatro-com-barra-capota-contra-o-banco': { perfil: 'conversivel-compacto', folgaDoArco: 0.12 },
+    'conversivel-quatro-tampa-curta': { perfil: 'conversivel', entreEixos: 0.65, balancoDianteiro: 0.25, folgaDoArco: 0.12 },
+    'conversivel-quatro-com-barra-tampa-curta': { perfil: 'conversivel-compacto', entreEixos: 0.65, balancoDianteiro: 0.24 },
+    'conversivel-dois-barra-contra-o-banco': { perfil: 'roadster', baseDoParaBrisa: 0.27 },
+    'conversivel-quatro-com-barra-barra-contra-o-banco': { perfil: 'conversivel-compacto', baseDoParaBrisa: 0.33 },
     'van-capo-curto-demais': { perfil: 'van', balancoDianteiro: 0.13 },
     'van-porta-por-cima-do-arco': { perfil: 'van', diametroPneu: 0.47 },
     'van-quatro-porta-da-frente-estreita': { perfil: 'minivan', alturaDaCintura: 0.5, altura: 2100, comprimentoDoTeto: 0.4, inclinacaoDoParaBrisa: 60 },

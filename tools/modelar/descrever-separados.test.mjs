@@ -47,4 +47,12 @@ describe('separados no descrever', () => {
     expect(r.stderr).not.toMatch(/NÃO CONSEGUI MEDIR OS CONTATOS/);
     expect(r.stderr).toMatch(/a ↔ b: distância medida 2\.00 mm/);
   });
+
+  it('a forma diferente da prometida diz o campo da receita e como declarar o furo; a forma certa não', async () => {
+    const r = await descrever({ ...receita(2, 1), formas: { a: 'anel' } });
+    expect(r.ok).toBe(false);
+    expect(r.stderr).toMatch(/a \(anel\): furos esperado 1, medido 0/);
+    expect(r.stderr).toMatch(/declare em `formas`, na receita: `<parte>: \{ furos: <n>, corpos: <n> \}`/);
+    expect((await descrever({ ...receita(2, 1), formas: { a: 'solido' } })).stderr).not.toMatch(/PROMETIDA/);
+  });
 });

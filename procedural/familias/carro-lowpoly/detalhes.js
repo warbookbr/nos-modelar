@@ -23,6 +23,7 @@
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. x positivo é o
    lado esquerdo (`Esq`). Função pura e determinística. */
 import { LARGURA_DA_FRESTA, menorXDasCadeias } from './contornos.js';
+import { vistasDaTampa, vistasDoFimDaPorta } from './cabine-aberta.js';
 import { ESPESSURA, deslocar, tira } from './vidros.js';
 
 /* a largura do sulco da fresta, em mm: as paredes ficam a 4 mm da linha da folha na vista de lado, dentro dos 5 mm do gate do trecho */
@@ -63,6 +64,12 @@ function aparar(cadeia, d) {
     (com as pontas no meio da coluna, o sulco da traseira partia o fundo da coluna ao meio, em triângulos finos). */
 export function cadeiasDasPortas(E) {
   const anel = E.portas.dianteira;
+  /* a porta do conversível acaba na borda do vão: uma cadeia só, do alto de trás ao da frente, sobre a seção do corpo */
+  if (E.cabineAberta) {
+    const alto = anel.findIndex((q, i) => q[1] === E.cabineAberta.borda && anel[i + 1]?.[1] === q[1]) + 1;
+    const pts = [...anel.slice(alto), ...anel.slice(0, alto)];
+    return [{ camada: CAMADAS_DAS_FRESTAS.dianteira, nome: 'portaDianteira', secao: E.corpo, pts }];
+  }
   const n = anel.length;
   const k = Math.floor((n - 1) / 2);
   const meio = (p, q) => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
@@ -84,6 +91,9 @@ const cadeiaDaCabine = (E, recorte) => {
   const { linhaDaCabine: [pe, alto], linhaNoArco } = E.cacamba;
   return { camada: LINHAS_DA_PICAPE.linhaDaCabine, nome: 'linhaDaCabine', secao: E.corpo.slice(1), pts: [recorte && linhaNoArco ? [pe[0], E.A.R] : pe, recorte ? [alto[0], alto[1] + FOLGA_DO_RECORTE] : alto] };
 };
+/* a cadeia da porta do conversível com a ponta de trás além da borda do vão, para o sulco sair aberto por cima; a da frente acaba na
+   borda, embaixo da moldura do para-brisa, que ele não corta */
+const passandoDaBorda = (cadeia) => ({ ...cadeia, pts: cadeia.pts.map(([z, y], i) => (i === 0 ? [z, y + FOLGA_DO_RECORTE] : [z, y])) });
 /* as vistas de uma linha da tampa, do lado `sx`: a tira de `de` a `ate` mm para fora da face de trás, na largura da fresta */
 function vistasDaLinhaDaTampa(E, sx, de, ate) {
   const { x, pts } = E.cacamba.linhaDaTampa;
@@ -296,7 +306,7 @@ export function vistasDosDetalhes(E, camadas) {
     for (const cadeia of cadeiasDasPortas(E)) for (const [lado, sx] of Object.entries(LADOS)) {
       const chave = `${cadeia.nome}${lado}`;
       const fundoReto = E.fresta === 'linha';
-      recortes[chave] = vistasDaFresta(E, cadeia, sx, -PROFUNDIDADE_DA_FRESTA, FOLGA_DO_RECORTE, { fundoReto });
+      recortes[chave] = vistasDaFresta(E, E.cabineAberta ? passandoDaBorda(cadeia) : cadeia, sx, -PROFUNDIDADE_DA_FRESTA, FOLGA_DO_RECORTE, { fundoReto });
       if (E.fresta === 'linha') frestas[chave] = vistasDaFresta(E, cadeia, sx, -PROFUNDIDADE_DA_FRESTA, 0, { fundoReto });
     }
     /* as da picape: a da cabine com a caçamba, no lado, e a da tampa, na face de trás */
@@ -307,6 +317,11 @@ export function vistasDosDetalhes(E, camadas) {
       frestas[`linhaDaCabine${lado}`] = vistasDaFresta(E, cadeiaDaCabine(E, false), sx, -PROFUNDIDADE_DA_FRESTA, 0);
       frestas[`linhaDaTampa${lado}`] = vistasDaLinhaDaTampa(E, sx, -PROFUNDIDADE_DA_FRESTA, 0);
     }
+  }
+  if (E.cabineAberta && E.fresta !== 'nenhuma') {
+    recortes.linhaDaTampa = vistasDaTampa(E, PROFUNDIDADE_DA_FRESTA, FOLGA_DO_RECORTE);
+    for (const [lado, sx] of Object.entries(LADOS)) recortes[`fimDaPorta${lado}`] = vistasDoFimDaPorta(E, sx, LARGURA_DA_FRESTA, -PROFUNDIDADE_DA_FRESTA, FOLGA_DO_RECORTE);
+    if (E.fresta === 'linha') frestas.linhaDaTampa = vistasDaTampa(E, PROFUNDIDADE_DA_FRESTA, 0);
   }
   /* as luzes: o afunilamento dos cantos e o recorte de cada peça entram nos recortes da carroceria */
   const luzes = vistasDasLuzes(E);

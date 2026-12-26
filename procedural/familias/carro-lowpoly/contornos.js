@@ -16,6 +16,8 @@
    base; os casos que nenhum parâmetro da ficha dá estão em
    docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md. */
 
+import { ladoDaMoldura, medidasDaCabine } from './cabine-aberta.js';
+
 /* Os 27 parâmetros numéricos da ficha, na ordem dela. */
 export const PARAMETROS = Object.freeze([
   'comprimento', 'largura', 'altura', 'entreEixos', 'balancoDianteiro', 'diametroPneu', 'larguraPneu', 'recuoDaRoda',
@@ -30,15 +32,17 @@ export const PARAMETROS = Object.freeze([
    escolhas do carro de base desde 2026-12-22. As outras opções da ficha entram quando a pessoa as aprovar. */
 export const ESCOLHAS = Object.freeze({
   ombroDoArco: Object.freeze(['nenhum']),
-  /* o perfil da traseira (`TRASEIRA`): o três volumes, com porta-malas, o hatch e a perua, de dois volumes, a picape, com caçamba, ou o SUV e a van, com
-     o vidro traseiro até a face de trás */
-  perfilDaTraseira: Object.freeze(['tres-volumes', 'hatch', 'perua', 'picape', 'suv', 'van']),
+  /* o perfil da traseira (`TRASEIRA`): o três volumes, com porta-malas, o hatch e a perua, de dois volumes, a picape, com caçamba, o SUV e a van, com
+     o vidro traseiro até a face de trás, ou o conversível, sem a cabine */
+  perfilDaTraseira: Object.freeze(['tres-volumes', 'hatch', 'perua', 'picape', 'suv', 'van', 'conversivel']),
   /* a cabine da picape (`CABINES`); nos outros perfis não muda o carro */
   cabine: Object.freeze(['simples', 'estendida', 'dupla']),
   /* as portas do SUV e da van (`PORTAS_DO_SUV`, `PORTAS_DA_VAN`); nos outros perfis não muda o carro */
   portas: Object.freeze(['quatro', 'quatro-longo', 'duas']),
   /* na van, as janelas do lado: todas, ou só a da porta da frente, o furgão; nos outros perfis não muda o carro */
   janelasDoLado: Object.freeze(['todas', 'so-na-frente']),
+  /* os lugares do conversível (`LUGARES`); nos outros perfis não muda o carro */
+  lugares: Object.freeze(['quatro', 'dois', 'quatro-com-barra']),
   /* o ombro da cintura na seção de frente, entre a lateral reta e o pé da estufa (`SECAO.corpoDeBaixo`) */
   ombro: Object.freeze(['duplo', 'simples', 'reto']),
   /* o teto, no comprimento e no canto com o para-brisa e o vidro traseiro (`TETOS`) */
@@ -279,6 +283,19 @@ const PORTAS_DA_VAN = Object.freeze({
   'quatro-longo': Object.freeze({ colunaB: 0.430359, fim: 0.794296, janelaFixa: Object.freeze({ alto: 0.096998, cintura: 0.092593 }) }),
   duas: Object.freeze({ colunaB: 0.430359, janelaFixa: Object.freeze({ alto: 0.055629, cintura: 0.054152 }) }),
 });
+/* O conversível, o que a pessoa aprovou por desenho em 2026-12-25 (docs/modelar/banco-de-provas/conversivel-lowpoly-2026-12-25): a lataria do
+   SUV até a cintura, com a face de trás em pé e a tampa do porta-malas nivelada na altura do pé da estufa, a linha do ombro da van na
+   frente, e a cabine aberta (`cabine-aberta.js`): o vão, a moldura do para-brisa, os bancos e o resto do interior. O teto, as janelas e o vidro de trás não
+   existem, e os parâmetros deles não mudam o carro.
+
+   O que muda de uma opção de `lugares` para outra fica em `LUGARES`: o fim da porta (`colunaB`) e o do vão, em fração do pé do para-brisa
+   ao eixo de trás; o banco de trás (`atras`); a `barra`, em mm atrás do fim da porta; e a altura da `capota` recolhida, em fração da cintura
+   ao alto do carro. */
+const LUGARES = Object.freeze({
+  quatro: Object.freeze({ colunaB: 0.585714, fimDoVao: 0.971429, atras: true, capota: 0.255556 }),
+  dois: Object.freeze({ colunaB: 0.581006, fimDoVao: 0.709497, barra: 70 }),
+  'quatro-com-barra': Object.freeze({ colunaB: 0.553398, fimDoVao: 0.966019, atras: true, barra: 0, capota: 0.319149 }),
+});
 const TRASEIRA = Object.freeze({
   ...DE_TRAS,
   suv: Object.freeze({
@@ -298,6 +315,14 @@ const TRASEIRA = Object.freeze({
     ombroNaFrente: 1 / 3,
     ladoFechavel: true,
     portaSobreARoda: true,
+  }),
+  conversivel: Object.freeze({
+    ...DE_TRAS.hatch,
+    linha: Object.freeze(FACE_DE_TRAS.slice(1)),
+    peNaFace: FACE_DE_TRAS[0].z,
+    altoDaFaceTraseira: Object.freeze({ z: FACE_DE_TRAS[0].z, y: Object.freeze(['ySoleira', 'yCintura', 0.839416]) }),
+    lugares: LUGARES,
+    ombroNaFrente: 1 / 3,
   }),
   picape: Object.freeze({
     ...DE_TRAS.hatch,
@@ -818,6 +843,18 @@ function ladoDeColunaFina({ A, m, zNoParaBrisa, tanPB, zB, doLado, vaoDaJanelaFi
   return { vaos, portas: { dianteira, traseira: [[zB, yAlto], [zFim, yAlto], ...pe, [zB, yFundo]] } };
 }
 
+/* A porta do conversível, em [z, y]: a linha da frente a `COLUNA_DA_FRENTE_FINA.porta` do para-brisa e a de trás em `zB`, do alto da lataria ao
+   fundo, cada uma em volta do arco quando chega a ele. O anel fecha no alto, por cima da borda, onde a fresta não desenha nada. */
+function portaDoConversivel(A, zB, yAlto) {
+  const zPorta = A.zBasePB - COLUNA_DA_FRENTE_FINA.porta;
+  const yFundo = coordenada(A, FUNDO_DAS_PORTAS_ALTAS);
+  const lado = (zC, z, sentido) => {
+    const pts = emVoltaDoArco(A, zC, z, sentido, yAlto) ?? [[z, yFundo]];
+    return pts.length > 1 ? [...pts, [pts.at(-1)[0], yFundo]] : pts;
+  };
+  return { dianteira: [...lado(A.zD, zPorta, -1).reverse(), [zPorta, yAlto], [zB, yAlto], ...lado(A.zT, zB, 1)] };
+}
+
 /* O esqueleto da família: as âncoras, os pontos do perfil de lado, a seção de frente e os cantos da planta, em mm, que
    os contornos das três vistas e as camadas do sólido (`camadas.js`) leem. */
 export function esqueletoDaFamilia(parametros) {
@@ -838,7 +875,8 @@ export function esqueletoDaFamilia(parametros) {
     A.zBaseTampa = zFace + ((zBordaT - zFace) * (A.yBaseTampa - yPe)) / (A.yBordaDoTeto - yPe);
   }
   const zPico = (zBordaD + zBordaT) / 2;
-  const teto = p.teto ?? ESCOLHAS.teto[0];
+  /* no conversível, a moldura do para-brisa sobe reta até o alto, em qualquer `teto` */
+  const teto = traseira.lugares ? 'plano-sem-chanfro' : p.teto ?? ESCOLHAS.teto[0];
   const plano = teto !== 'tres-faces';
   const meiaFace = (p.faceCentralDoTeto * vaoDoTeto) / 2;
   const nomeados = (forma, linha) => ({ ...Object.fromEntries(forma.linha.map((q, i) => [q.nome, linha[i]]).filter(([nome]) => nome)), ...(forma.altoDaFaceTraseira ? { altoDaFaceTraseira: ponto(A, forma.altoDaFaceTraseira) } : {}) });
@@ -872,6 +910,8 @@ export function esqueletoDaFamilia(parametros) {
   A.yAltoDaPorta = coordenada(A, VAO_DAS_PORTAS.altoDaPorta);
   const { lado: ladoProprio = null } = traseira;
   const doLado = traseira.portas?.[p.portas ?? ESCOLHAS.portas[0]];
+  const lugares = traseira.lugares?.[p.lugares ?? ESCOLHAS.lugares[0]] ?? null;
+  const cabineAberta = lugares ? medidasDaCabine({ A, p, corpo, tanPB, zCauda: baseTampa[0], lugares }) : null;
   const zB = coordenada(A, doLado ? ['zBasePB', 'zT', doLado.colunaB] : ladoProprio?.colunaB ?? VAO_DAS_PORTAS.colunaB);
   /* a altura da borda lateral da estufa, que o vão das portas lê, em todo teto (sem o chanfro ela não é vértice da estufa) */
   const yBordaLateral = bordaLateral[1];
@@ -907,14 +947,14 @@ export function esqueletoDaFamilia(parametros) {
   };
   const soNaFrente = Boolean(traseira.ladoFechavel) && p.janelasDoLado === 'so-na-frente';
   const lado = doLado ? ladoDeColunaFina({ A, m: p.molduraDaJanela, zNoParaBrisa, tanPB, zB, doLado, vaoDaJanelaFixa, soNaFrente, contornaAFrente: Boolean(traseira.portaSobreARoda) }) : null;
-  const vaos = lado?.vaos ?? {
+  const vaos = lugares ? {} : lado?.vaos ?? {
     dianteira: envoltoria([[joelho[0], A.yCintura], joelho, altoDaFrente, [zB, A.yAltoDaPorta], [zB, A.yCintura]]),
     ...(ladoProprio && !portaDeTras
       ? (ladoProprio.janelaDeTras ? { traseira: vaoDaJanelaFixa(ladoProprio.janelaDeTras) } : {})
       : { traseira: envoltoria([[zB, A.yCintura], [zB, A.yAltoDaPorta], ...colunaDeTras]) }),
   };
   /* as portas inteiras, em [z, y]: a dianteira fechada, a traseira aberta na coluna B, que a dianteira desenha */
-  const yFundoDaPorta = coordenada(A, doLado ? FUNDO_DAS_PORTAS_ALTAS : PORTAS.fundo);
+  const yFundoDaPorta = coordenada(A, doLado || lugares ? FUNDO_DAS_PORTAS_ALTAS : PORTAS.fundo);
   const raioDoOmbro = A.R + A.raioDoArco + p.alturaDoOmbro * (A.yCintura - A.R - A.raioDoArco) - A.R;
   const raioDoRecorte = raioDoOmbro + FOLGA_DO_OMBRO;
   /* o lado de trás da porta traseira, do alto ao fundo: no sedã, a reta da coluna e o recorte em volta do arco; na cabine dupla, o
@@ -934,7 +974,7 @@ export function esqueletoDaFamilia(parametros) {
     return [...colunaDeTras.slice(0, -1), ...peDaPortaTraseira([A.zT, A.R], raioDoRecorte, c1, peDaColuna, yFundoDaPorta, LADOS_DO_RECORTE)];
   };
   /* sem a porta de trás, a dianteira é a única do lado */
-  const portas = lado?.portas ?? {
+  const portas = lugares ? portaDoConversivel(A, cabineAberta.zPorta, yPeDaEstufa) : lado?.portas ?? {
     dianteira: [[joelho[0], yFundoDaPorta], joelho, altoDaFrente, [zB, A.yAltoDaPorta], [zB, yFundoDaPorta]],
     ...(ladoProprio && !portaDeTras ? {} : { traseira: [[zB, A.yAltoDaPorta], ...ladoDeTras(), [zB, yFundoDaPorta]] }),
   };
@@ -997,7 +1037,7 @@ export function esqueletoDaFamilia(parametros) {
     /* o alto escolhido do para-brisa e do vidro traseiro, e a altura do alto das janelas laterais, onde o `nas-janelas` o põe */
     topoDoParaBrisa: p.topoDoParaBrisa ?? ESCOLHAS.topoDoParaBrisa[0],
     topoDoVidroTraseiro: p.topoDoVidroTraseiro ?? ESCOLHAS.topoDoVidroTraseiro[0],
-    yTopoDasJanelas: Math.max(...Object.values(janelas).flat().map(([, y]) => y)),
+    yTopoDasJanelas: lugares ? null : Math.max(...Object.values(janelas).flat().map(([, y]) => y)),
     /* e a do alto das portas, o corte delas, onde o `no-corte-das-portas` o põe */
     yAltoDaPorta: A.yAltoDaPorta,
     /* a borda dos vidros de frente e de trás na seção, do pé à borda do teto */
@@ -1015,6 +1055,8 @@ export function esqueletoDaFamilia(parametros) {
     paraChoques,
     /* a caçamba da picape e as linhas dela (`cacambaDaPicape`); `null` nos outros perfis */
     cacamba,
+    /* a cabine aberta do conversível (`cabine-aberta.js`); `null` nos outros perfis */
+    cabineAberta,
     fresta: p.fresta ?? ESCOLHAS.fresta[0],
     paraChoque: p.paraChoque ?? ESCOLHAS.paraChoque[0],
     /* as luzes de cada ponta (`luzesDaFamilia`) e o aro */
@@ -1041,6 +1083,12 @@ export function esqueletoDaFamilia(parametros) {
   };
 }
 
+/* os trechos da lateral do conversível acima da cintura: a moldura do para-brisa, a borda do vão e a traseira */
+function doConversivel(E) {
+  const { paraBrisa, travessa, trasDaMoldura } = ladoDaMoldura(E.cabineAberta, E.yFundoDaEstufa);
+  return { paraBrisa, travessa, trasDaMoldura, bordaDoVao: [trasDaMoldura.at(-1), E.baseTampa], traseira: [E.baseTampa, ...E.linhaTraseira, E.arcoT[0]] };
+}
+
 /* Os contornos das três vistas, com os nomes de trecho e de ponto das folhas do carro de base. */
 export function contornosDaFamilia(parametros) {
   const E = esqueletoDaFamilia(parametros);
@@ -1051,9 +1099,11 @@ export function contornosDaFamilia(parametros) {
   const lateral = {
     trechos: {
       frente: [arcoD.at(-1), ...linhaFrente, basePB],
+      ...(E.cabineAberta ? doConversivel(E) : {
       paraBrisa: [basePB, topoD],
       teto: E.cortaCantos ? [bordaD, E.frenteDaFaceCentral, E.trasDaFaceCentral, bordaT] : [topoD, topoT],
       traseira: [topoT, baseTampa, ...linhaTraseira, arcoT[0]],
+      }),
       arcoTraseiro: arcoT,
       soleira: [arcoT.at(-1), arcoD[0]],
       arcoDianteiro: arcoD,
@@ -1062,11 +1112,14 @@ export function contornosDaFamilia(parametros) {
       pontaDianteira: E.pontaDianteira,
       nariz: daFrente.nariz,
       basePB,
-      bordaDoTetoDianteira: bordaD,
-      frenteDaFaceCentral: E.frenteDaFaceCentral,
-      pico: E.pico,
-      trasDaFaceCentral: E.trasDaFaceCentral,
-      bordaDoTetoTraseira: bordaT,
+      /* o conversível não tem teto */
+      ...(E.cabineAberta ? { topoDoParaBrisa: topoD } : {
+        bordaDoTetoDianteira: bordaD,
+        frenteDaFaceCentral: E.frenteDaFaceCentral,
+        pico: E.pico,
+        trasDaFaceCentral: E.trasDaFaceCentral,
+        bordaDoTetoTraseira: bordaT,
+      }),
       baseTampa,
       /* o hatch e a perua não têm cauda */
       ...(deTras.cauda ? { cauda: deTras.cauda } : {}),

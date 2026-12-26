@@ -6,8 +6,10 @@
    é a da combinação dos detalhes à parte (`idDaComposicao`), com as sementes deles: cada luz pelo raio que vem da ponta, no meio da parte
    dela na face. */
 import { esqueletoDaFamilia, yDoAltoDoVidro } from './contornos.js';
-import { carroceriaDoEsqueleto, DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, DIRECAO_DO_VIDRO_EM_PE, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
+import { carroceriaDoEsqueleto, DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, DIRECAO_DO_VIDRO_EM_PE, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaCabine, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
 import { LADOS } from './vidros.js';
+import { meioDoParaBrisa } from './cabine-aberta.js';
+import { raiosDoInterior } from './interior.js';
 
 const m = (mm) => mm / 1000;
 const BAIXO = -10;
@@ -25,6 +27,7 @@ export function derivar(parametros) {
   const carroceria = carroceriaDoEsqueleto(E);
   for (const vidro of carroceria.vidros) {
     const dir = DIRECAO_DO_VIDRO[vidro];
+    if (E.cabineAberta) { sementes[sementeDoVidro(vidro)] = [0, FORA, m(meioDoParaBrisa(E)[0])]; continue; }
     const lado = Object.keys(LADOS).find((l) => vidro.endsWith(l));
     if (lado) {
       const janela = E.janelas[/^janela(.*)(Esq|Dir)$/.exec(vidro)[1].toLowerCase()];
@@ -60,6 +63,11 @@ export function derivar(parametros) {
         sementes[sementeDaFresta(`DaTampa${lado}`)] = [m(sx * linhaDaTampa.x), m((linhaDaTampa.pts[0][1] + yDoOmbro) / 2), -FORA];
       }
     }
+  }
+  /* no conversível, a linha da tampa pelo raio de cima, na frente do U dela, e cada corpo da cabine pelo raio dele */
+  if (E.cabineAberta) {
+    if (frestas) sementes[sementeDaFresta('DaTampa')] = [0, FORA, m(E.cabineAberta.tampa.z)];
+    for (const [corpo, { de }] of Object.entries(raiosDoInterior(E.cabineAberta))) sementes[sementeDaCabine(corpo)] = de.map(m);
   }
   /* as luzes, cada peça pelo raio que vem da ponta, no meio dela na face e nas alturas; a do lado direito no x espelhado */
   for (const luz of Object.values(E.luzes)) {

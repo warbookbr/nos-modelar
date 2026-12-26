@@ -23,6 +23,7 @@ import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly } from './index.js';
 import { carroDeAntes } from './opcoes-de-antes.js';
+import { triangulosDaCabine } from './medir-cabine.js';
 
 const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
 /* as escolhas de forma da peça, fechadas pela pessoa */
@@ -100,7 +101,7 @@ describe('a camada de detalhes do carro low poly', () => {
         const s = carroDeAntes({ perfil, ...DA_PECA, fresta, paraChoque: 'peca' });
         expect(s.carroceria.fechado, rotulo).toBe(true);
         /* a minivan, com as duas portas em volta dos arcos, tem 1.552; o limite da peça, com as luzes, é 2.000 */
-        expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(1600);
+        expect(triangulosDaCabine(s).carro, rotulo).toBeLessThanOrEqual(1600);
         expect(Object.keys(s.paraChoques).sort(), rotulo).toEqual(['paraChoqueDianteiro', 'paraChoqueTraseiro']);
         expect(Object.keys(s.frestas), rotulo).toEqual(fresta === 'linha' ? ['frestas'] : []);
         /* a sombra da carroceria com os detalhes no lugar é a do carro sem eles, que as folhas já conferem */

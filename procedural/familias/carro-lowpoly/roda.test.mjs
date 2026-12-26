@@ -15,6 +15,7 @@ import { gerarPassos, MATERIAIS, MATERIAL_DO_PISO, MATERIAL_DOS_AROS } from '../
 import { criarRegistroDeFamilias } from '../index.js';
 import { arosDasRodas, carroLowpoly, CONTRATO_LIDO, pisoDaCacamba } from './index.js';
 import { FACES_DO_ARO, RAIO_DO_ARO, rodaComAro } from './roda.js';
+import { triangulosDaCabine } from './medir-cabine.js';
 
 const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
 /* o desenho aprovado, em mm: [x para fora do meio do pneu, raio], com o pneu de raio 305 e largura 200 */
@@ -31,7 +32,7 @@ describe('a roda do carro low poly', () => {
       const lisa = carroLowpoly({ perfil, aro: 'liso' });
       const { A, p } = s.esqueleto;
       const xFora = A.meiaLargura - p.recuoDaRoda;
-      expect(s.numeroDeTriangulos, perfil).toBeLessThanOrEqual(2000);
+      expect(triangulosDaCabine(s).carro, perfil).toBeLessThanOrEqual(2000);
       /* fora da roda, a escolha do aro não muda o carro */
       expect(s.carroceria, perfil).toEqual(lisa.carroceria);
       for (const [nome, r] of Object.entries(s.rodas)) {

@@ -5,7 +5,7 @@
    `parametrosDoCarro` completa os parâmetros com os padrões e recusa o desconhecido, o que sai da faixa, a opção que o contrato não
    lista (só as que têm forma construída) e a restrição violada, com as mensagens de `conferirParametros`
    (src/autoria/chamar-familia.js), as mesmas do `chamar`. `carroLowpoly` devolve o sólido, fora de uma receita, e
-   `bolsoesDaCarroceria`, `arosDasRodas` e `pisoDaCacamba`, as seleções das faces a que a receita dá outro material. */
+   `bolsoesDaCarroceria`, `arosDasRodas`, `pisoDaCacamba` e `interiorDoVao`, as seleções das faces a que a receita dá outro material. */
 import { conferirParametros, definirFamilia } from '../../../src/autoria/chamar-familia.js';
 import { CONTRATO } from './contrato.js';
 import { COMPOSICOES } from './composicoes.js';
@@ -57,6 +57,27 @@ export function pisoDaCacamba(parametros = {}) {
   /* o pedaço de faces deitadas que o raio de cima toca na linha de centro: o alto dos volumes e a borda se separam dele por paredes */
   const meio = (cacamba.zTras + cacamba.zFrente) / 2000;
   return { grupo: 'carroceria', onde: { normal: { dir: [0, 1, 0], ate: 1 }, conexo: { de: [0, ACIMA, meio], dir: [0, -1, 0] } } };
+}
+
+/** As seleções das faces de dentro do vão do conversível, em metro: `[{ nome, sel }]`, o `piso`, a `prateleira`, atrás do último banco, e as
+    paredes (`paredeEsq`, `paredeDir`, `paredeDaFrente`, `paredeDeTras`, `paredeDoFim`). Sem outro material elas saem na cor da lataria. Vazia
+    nos outros perfis. */
+export function interiorDoVao(parametros = {}) {
+  const { cabineAberta: M } = esqueletoDaFamilia(parametrosDoCarro(daFamilia(parametros)));
+  if (!M) return [];
+  const m = (mm) => mm / 1000;
+  const noMeio = (M.zFrente + M.zPB - M.paredeDeTras(M.piso)) / 2;
+  const L = Math.hypot(1, M.k);
+  const faces = {
+    piso: [[0, M.borda, noMeio], [0, -1, 0]],
+    prateleira: [[0, M.borda, (M.zFim + M.zPB - M.paredeDeTras(M.prateleira)) / 2], [0, -1, 0]],
+    paredeEsq: [[0, M.piso + 50, noMeio], [1, 0, 0]],
+    paredeDir: [[0, M.piso + 50, noMeio], [-1, 0, 0]],
+    paredeDaFrente: [[0, M.piso + 50, noMeio], [0, 0, 1]],
+    paredeDeTras: [[0, M.piso + 50, noMeio], [0, 0, -1], [0, M.k / L, 1 / L]],
+    paredeDoFim: [[0, (M.prateleira + M.borda) / 2, M.zFim + 20], [0, 0, -1]],
+  };
+  return Object.entries(faces).map(([nome, [de, dir, normal]]) => ({ nome, sel: { grupo: 'carroceria', onde: { normal: { dir: normal ?? dir.map((v) => -v), ate: 1 }, conexo: { de: de.map(m), dir } } } }));
 }
 
 /* de onde sobe o raio que toca o fundo da caixa de roda, em metro */

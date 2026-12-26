@@ -25,6 +25,7 @@ import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly } from './index.js';
 import { carroDeAntes } from './opcoes-de-antes.js';
 import { tirarColineares } from './solido.js';
+import { triangulosDaCabine } from './medir-cabine.js';
 
 const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
 /* as escolhas da peça, fechadas pela pessoa, com a camada de detalhes dela */
@@ -120,7 +121,7 @@ describe('as luzes e o aro do carro low poly', () => {
       const antes = carroDeAntes({ perfil, ...DA_PECA });
       const s = carroDeAntes({ perfil, ...DA_PECA, ...LUZES });
       expect(s.carroceria.fechado, perfil).toBe(true);
-      expect(s.numeroDeTriangulos, perfil).toBeLessThanOrEqual(TETO_DE_TRIANGULOS);
+      expect(triangulosDaCabine(s).carro, perfil).toBeLessThanOrEqual(TETO_DE_TRIANGULOS);
       expect(Object.keys(s.farois).sort(), perfil).toEqual(['farolDir', 'farolEsq']);
       expect(Object.keys(s.grade), perfil).toEqual(['grade']);
       expect(Object.keys(s.lanternas).sort(), perfil).toEqual(['lanternaDir', 'lanternaEsq']);

@@ -29,6 +29,7 @@
  *     da carroceria em cada vista;
  *   - os triângulos, o fechamento da união e a impressão da malha.
  * A planta da folha de cima está em [z, x]; a sombra do sólido nela, em [x, z], e é trocada. */
+import { vistasDaTampa, vistasDoFimDaPorta, vistasDoParaBrisa } from '../../../familias/carro-lowpoly/cabine-aberta.js';
 import { solidoDoCarro } from '../../../familias/carro-lowpoly/solido.js';
 import { manifoldCarregada } from '../../../nucleo/manifold.js';
 import {
@@ -36,7 +37,7 @@ import {
 } from '../../../../tools/modelar/prancha/prancha-contra-contornos.mjs';
 import { contornosDaFamilia } from '../../../familias/carro-lowpoly/contornos.js';
 import { bolsoesDasRodas, noBolsao } from '../../../familias/carro-lowpoly/camadas.js';
-import { CAMADAS_DAS_FRESTAS, LARGURA_DA_FRESTA, LINHAS_DA_PICAPE, PROFUNDIDADE_DA_FRESTA } from '../../../familias/carro-lowpoly/detalhes.js';
+import { CAMADAS_DAS_FRESTAS, LARGURA_DA_FRESTA, LINHAS_DA_PICAPE, PROFUNDIDADE_DA_FRESTA, cadeiasDasPortas } from '../../../familias/carro-lowpoly/detalhes.js';
 import { FACES_DO_ARO, RAIO_DO_ARO, poligonoDaRoda } from '../../../familias/carro-lowpoly/roda.js';
 import { deslocar } from '../../../familias/carro-lowpoly/vidros.js';
 import { parametrosDoCarroDeBase } from './contornos-da-familia.mjs';
@@ -332,7 +333,15 @@ export function referenciaDaFamilia(s) {
   const afunilamentos = Object.fromEntries(Object.entries(s.esqueleto.luzes ?? {}).filter(([, luz]) => luz?.afunilamento).flatMap(([ponta, luz]) => [['Esq', 1], ['Dir', -1]].map(([lado, sx]) => [
     `afunilamentoDa${ponta === 'frente' ? 'Frente' : 'Traseira'}${lado}`, luz.afunilamento.map(([z, x]) => [z, sx * x]),
   ])));
-  return { lateral: trechos(C.lateral), frontal: trechos(C.frontal), superior: { ...trechos(C.planta), ...chanfros, ...afunilamentos }, detalhes: { ...portas, ...linhas, ...ombros } };
+  /* a cabine aberta: o vão no fim da porta, a espessura da moldura do para-brisa em volta da abertura e a linha da tampa do porta-malas. À
+     parte dos contornos, porque nenhuma é borda da sombra */
+  const E = s.esqueleto;
+  const cabine = E.cabineAberta && {
+    lateral: vistasDoFimDaPorta(E, 1, LARGURA_DA_FRESTA, -PROFUNDIDADE_DA_FRESTA, 1).lado.trechos,
+    frontal: vistasDoParaBrisa(E, 1).recorte.frente.trechos,
+    superior: Object.fromEntries(Object.entries(vistasDaTampa(E, PROFUNDIDADE_DA_FRESTA, 0).planta.trechos).map(([nome, pts]) => [nome, pts.map(([x, z]) => [z, x])])),
+  };
+  return { lateral: trechos(C.lateral), frontal: trechos(C.frontal), superior: { ...trechos(C.planta), ...chanfros, ...afunilamentos }, detalhes: { ...portas, ...linhas, ...ombros }, ...(cabine ? { cabine } : {}) };
 }
 /* a camada da folha lateral de um trecho da camada de detalhes (`detalhes.js`): o sulco da fresta, em qualquer vista, tem o nome que começa
    pelo da porta da folha lateral, e a linha dela explica a face estreita do sulco (as paredes e o fundo ficam a meia largura de fresta da
@@ -345,7 +354,7 @@ function linhaDoNome(nome, referencia) {
   const afunilamento = trecho && AFUNILAMENTO_DO_TRECHO.exec(trecho)?.[0];
   const ombro = vista === 'corte' && /^ombro\d/.exec(trecho)?.[0];
   const [folha, camada] = detalhe || ombro ? ['lateral', detalhe || ombro] : afunilamento ? ['superior', afunilamento] : vista === 'corte' ? ['superior', CAMADA_DO_CORTE(trecho)] : [FOLHA_DA_VISTA[vista], trecho];
-  const linha = folha && camada && (detalhe || ombro ? referencia.detalhes?.[camada] : referencia[folha][camada]);
+  const linha = folha && camada && (detalhe || ombro ? referencia.detalhes?.[camada] : referencia[folha][camada] ?? referencia.cabine?.[folha]?.[camada]);
   /* o sulco tem as bordas a meia largura de fresta da linha da porta, e o canto delas a meia largura em cada eixo (4√2 mm com 8 de fresta):
      a distância que explica a face é a que sobra da meia largura */
   return linha ? { folha, camada, linha, afastamento: detalhe ? LARGURA_DA_FRESTA / 2 : 0 } : null;
@@ -654,7 +663,8 @@ export function trechosDosDetalhesDaFamilia(s) {
   const { portas, paraChoques, zCantoD, zCantoT } = s.esqueleto;
   const retorno = (pc, zCanto) => [[zCanto, pc.yAte], [pc.zDe, pc.yAte], [pc.zDe, pc.yDe], [zCanto, pc.yDe]];
   return {
-    [CAMADAS_DAS_FRESTAS.dianteira]: fechar(portas.dianteira),
+    /* a porta do conversível acaba na borda do vão, e a linha dela é aberta em cima */
+    [CAMADAS_DAS_FRESTAS.dianteira]: s.esqueleto.cabineAberta ? cadeiasDasPortas(s.esqueleto)[0].pts : fechar(portas.dianteira),
     /* o carro de duas portas não tem a de trás */
     ...(portas.traseira ? { [CAMADAS_DAS_FRESTAS.traseira]: portas.traseira } : {}),
     paraChoqueDianteiro: retorno(paraChoques.dianteiro, zCantoD),

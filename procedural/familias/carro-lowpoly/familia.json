@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.12.0",
+  "versao": "0.13.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -235,7 +235,8 @@
         "perua",
         "picape",
         "suv",
-        "van"
+        "van",
+        "conversivel"
       ],
       "padrao": "tres-volumes"
     },
@@ -264,6 +265,15 @@
         "so-na-frente"
       ],
       "padrao": "todas"
+    },
+    "lugares": {
+      "tipo": "escolha",
+      "opcoes": [
+        "quatro",
+        "dois",
+        "quatro-com-barra"
+      ],
+      "padrao": "quatro"
     },
     "ombro": {
       "tipo": "escolha",
@@ -1235,7 +1245,8 @@
           "hatch",
           "perua",
           "picape",
-          "suv"
+          "suv",
+          "conversivel"
         ]
       },
       "expressao": "baseDoParaBrisa >= 0.09",
@@ -1431,6 +1442,227 @@
         "balancoDianteiro",
         "comprimento"
       ]
+    },
+    {
+      "id": "conversivel-estreito",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ]
+      },
+      "expressao": "0.469697 * largura - 60 >= 670",
+      "motivo": "no conversível, os dois bancos da frente e o console não cabem lado a lado dentro do vão; aumente a largura",
+      "ajustar": [
+        "largura"
+      ]
+    },
+    {
+      "id": "conversivel-raso",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ]
+      },
+      "expressao": "0.992701 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2) >= 620",
+      "motivo": "no conversível, o aro do volante desce a menos de 90 mm do assento; suba a cintura ou baixe a soleira",
+      "ajustar": [
+        "alturaDaCintura",
+        "alturaDaSoleira"
+      ]
+    },
+    {
+      "id": "conversivel-para-brisa-sobre-o-banco",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ]
+      },
+      "expressao": "675 - (altura - (alturaDaCintura * altura + 0.041667 * (altura - picoDoTeto - alturaDaCintura * altura))) * tan(inclinacaoDoParaBrisa) >= 0",
+      "motivo": "no conversível, o alto do para-brisa passa por cima do banco da frente; levante o para-brisa ou diminua a altura",
+      "ajustar": [
+        "inclinacaoDoParaBrisa",
+        "altura"
+      ]
+    },
+    {
+      "id": "conversivel-vao-contra-arco-da-frente",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ]
+      },
+      "expressao": "comprimento * entreEixos * baseDoParaBrisa + 105 - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 35",
+      "motivo": "no conversível, a parede da frente do vão fica a menos de 35 mm do arco da frente; leve a base do para-brisa para trás ou diminua o pneu",
+      "ajustar": [
+        "baseDoParaBrisa",
+        "diametroPneu",
+        "folgaDoArco"
+      ]
+    },
+    {
+      "id": "conversivel-arco-acima-da-prateleira",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ]
+      },
+      "expressao": "(0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) - diametroPneu * altura / 2 * (2 + folgaDoArco) - 35 >= 60",
+      "motivo": "no conversível, a chapa que cobre o arco de trás chega a menos de 60 mm da borda do vão; suba a cintura ou diminua o pneu ou a folga do arco",
+      "ajustar": [
+        "alturaDaCintura",
+        "diametroPneu",
+        "folgaDoArco"
+      ]
+    },
+    {
+      "id": "conversivel-quatro-pernas",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ],
+        "lugares": [
+          "quatro"
+        ]
+      },
+      "expressao": "(comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.030776 * (diametroPneu * altura / 2 * (1 + folgaDoArco) + 35)) + 0.25 * ((alturaDaSoleira * diametroPneu * altura / 2 + 300) - diametroPneu * altura / 2) - 1497 >= 120",
+      "motivo": "no conversível de lugares `quatro`, sobram menos de 120 mm entre o banco da frente e o de trás; aumente o entre-eixos ou o comprimento, leve o para-brisa para a frente ou diminua o pneu",
+      "ajustar": [
+        "entreEixos",
+        "comprimento",
+        "baseDoParaBrisa",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "conversivel-quatro-capota-contra-o-banco",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ],
+        "lugares": [
+          "quatro"
+        ]
+      },
+      "expressao": "0.971429 * comprimento * entreEixos * (1 - baseDoParaBrisa) - 120 - (comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.030776 * (diametroPneu * altura / 2 * (1 + folgaDoArco) + 35)) - 0.25 * ((0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) + 0.255556 * (altura - alturaDaCintura * altura) - diametroPneu * altura / 2) >= 0",
+      "motivo": "no conversível de lugares `quatro`, a capota recolhida encosta no banco de trás; diminua o entre-eixos, a cintura ou a altura, ou aumente o pneu",
+      "ajustar": [
+        "entreEixos",
+        "alturaDaCintura",
+        "altura",
+        "diametroPneu",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "conversivel-quatro-tampa-curta",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ],
+        "lugares": [
+          "quatro"
+        ]
+      },
+      "expressao": "0.028571 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 350 >= 150",
+      "motivo": "no conversível de lugares `quatro`, a tampa do porta-malas atrás da capota tem menos de 150 mm; aumente a traseira, com menos entre-eixos ou menos balanço dianteiro",
+      "ajustar": [
+        "balancoDianteiro",
+        "entreEixos",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "conversivel-dois-barra-contra-o-banco",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ],
+        "lugares": [
+          "dois"
+        ]
+      },
+      "expressao": "0.581006 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 70 + 45 * (min(altura - 165, (alturaDaSoleira * diametroPneu * altura / 2 + 300) + 780) - (0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) + 12) / (altura - 48 - (0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2)) - 970 - 0.25 * (min(altura - 165, (alturaDaSoleira * diametroPneu * altura / 2 + 300) + 780) - (alturaDaSoleira * diametroPneu * altura / 2 + 300)) >= 10",
+      "motivo": "no conversível de lugares `dois`, a barra encosta no apoio de cabeça do banco da frente; aumente o entre-eixos ou o comprimento, ou leve o para-brisa para a frente",
+      "ajustar": [
+        "entreEixos",
+        "comprimento",
+        "baseDoParaBrisa"
+      ]
+    },
+    {
+      "id": "conversivel-quatro-com-barra-pernas",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ],
+        "lugares": [
+          "quatro-com-barra"
+        ]
+      },
+      "expressao": "(comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.030776 * (diametroPneu * altura / 2 * (1 + folgaDoArco) + 35)) + 0.25 * ((alturaDaSoleira * diametroPneu * altura / 2 + 300) - diametroPneu * altura / 2) - 1497 >= 120",
+      "motivo": "no conversível de lugares `quatro-com-barra`, sobram menos de 120 mm entre o banco da frente e o de trás; aumente o entre-eixos ou o comprimento, leve o para-brisa para a frente ou diminua o pneu",
+      "ajustar": [
+        "entreEixos",
+        "comprimento",
+        "baseDoParaBrisa",
+        "diametroPneu"
+      ]
+    },
+    {
+      "id": "conversivel-quatro-com-barra-capota-contra-o-banco",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ],
+        "lugares": [
+          "quatro-com-barra"
+        ]
+      },
+      "expressao": "0.966019 * comprimento * entreEixos * (1 - baseDoParaBrisa) - 120 - (comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.030776 * (diametroPneu * altura / 2 * (1 + folgaDoArco) + 35)) - 0.25 * ((0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) + 0.319149 * (altura - alturaDaCintura * altura) - diametroPneu * altura / 2) >= 0",
+      "motivo": "no conversível de lugares `quatro-com-barra`, a capota recolhida encosta no banco de trás; diminua o entre-eixos, a cintura ou a altura, ou aumente o pneu",
+      "ajustar": [
+        "entreEixos",
+        "alturaDaCintura",
+        "altura",
+        "diametroPneu",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "conversivel-quatro-com-barra-tampa-curta",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ],
+        "lugares": [
+          "quatro-com-barra"
+        ]
+      },
+      "expressao": "0.033981 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 350 >= 150",
+      "motivo": "no conversível de lugares `quatro-com-barra`, a tampa do porta-malas atrás da capota tem menos de 150 mm; aumente a traseira, com menos entre-eixos ou menos balanço dianteiro",
+      "ajustar": [
+        "balancoDianteiro",
+        "entreEixos",
+        "comprimento"
+      ]
+    },
+    {
+      "id": "conversivel-quatro-com-barra-barra-contra-o-banco",
+      "quando": {
+        "perfilDaTraseira": [
+          "conversivel"
+        ],
+        "lugares": [
+          "quatro-com-barra"
+        ]
+      },
+      "expressao": "0.553398 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0 + 45 * (min(altura - 165, (alturaDaSoleira * diametroPneu * altura / 2 + 300) + 780) - (0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) + 12) / (altura - 48 - (0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2)) - 970 - 0.25 * (min(altura - 165, (alturaDaSoleira * diametroPneu * altura / 2 + 300) + 780) - (alturaDaSoleira * diametroPneu * altura / 2 + 300)) >= 10",
+      "motivo": "no conversível de lugares `quatro-com-barra`, a barra encosta no apoio de cabeça do banco da frente; aumente o entre-eixos ou o comprimento, ou leve o para-brisa para a frente",
+      "ajustar": [
+        "entreEixos",
+        "comprimento",
+        "baseDoParaBrisa"
+      ]
     }
   ],
   "portas": [],
@@ -1441,9 +1673,10 @@
   ],
   "perguntas": {
     "carroceria": [
-      "A silhueta de lado lê como a forma pedida (sedã, hatch, perua, picape, SUV ou van), com a estufa mais estreita que a lataria, e na picape com a caçamba aberta, com piso, laterais e tampa?",
+      "A silhueta de lado lê como a forma pedida (sedã, hatch, perua, picape, SUV, van ou conversível), com a estufa mais estreita que a lataria, e na picape com a caçamba aberta, com piso, laterais e tampa?",
       "A coluna da frente acompanha a linha da porta, e o vidro ou a parede de trás tem a inclinação que a forma pede, ou alguma coluna parece torta ou sem função?",
-      "Os arcos das rodas ficam redondos o bastante com 12 lados?"
+      "Os arcos das rodas ficam redondos o bastante com 12 lados?",
+      "No conversível, a cabine aberta lê como cabine, com o volante vazado à esquerda, o painel, a marcha no console e os bancos no lugar, e o para-brisa, a barra e a capota nascem da lataria, sem ponta no ar?"
     ],
     "roda": [
       "A roda fica dentro do arco, com o vértice de baixo no chão e a face de fora rente à lataria?"
@@ -1451,14 +1684,14 @@
   },
   "perfis": {
     "base": {
-      "descricao": "sedã de base, 4,12 m",
+      "descricao": "sedã, 4,12 m",
       "motivo": "é a predefinição da família e o carro que a prancha desenha; dele saem as variações do armário",
       "parametros": {
         "ombroDoArco": "nenhum"
       }
     },
     "compacto": {
-      "descricao": "sedã curto, 3,4 m",
+      "descricao": "sedã, 3,4 m",
       "motivo": "o menor carro de passeio que a família deve fazer, com o balanço traseiro curto que aperta o arco de trás",
       "parametros": {
         "comprimento": 3400,
@@ -1471,7 +1704,7 @@
       }
     },
     "grande": {
-      "descricao": "sedã grande, 5,2 m",
+      "descricao": "sedã, 5,2 m",
       "motivo": "o maior carro de passeio que a família deve fazer, com o comprimento e a largura perto do máximo da faixa",
       "parametros": {
         "comprimento": 5200,
@@ -1483,7 +1716,7 @@
       }
     },
     "baixo": {
-      "descricao": "sedã de 1,15 m de altura",
+      "descricao": "1,15 m de altura",
       "motivo": "a altura perto do mínimo, com o para-brisa deitado, aperta a estufa e o arco contra a cintura",
       "parametros": {
         "altura": 1150,
@@ -1496,7 +1729,7 @@
       }
     },
     "alto": {
-      "descricao": "sedã de 1,85 m de altura",
+      "descricao": "1,85 m de altura",
       "motivo": "a altura perto do máximo, com a estufa alta e o para-brisa em pé",
       "parametros": {
         "altura": 1850,
@@ -1566,7 +1799,7 @@
       }
     },
     "picape-estendida": {
-      "descricao": "cabine estendida, duas portas",
+      "descricao": "duas portas",
       "motivo": "o carro de carga que leva mais que a cabine simples atrás dos bancos, com a parede de trás inclinada, do desenho aprovado",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1590,7 +1823,7 @@
       }
     },
     "picape-dupla": {
-      "descricao": "cabine dupla, quatro portas",
+      "descricao": "quatro portas",
       "motivo": "o carro de carga e de passageiros, com a porta de trás que contorna o arco e a roda embaixo da parede da caçamba, do desenho aprovado",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1614,7 +1847,7 @@
       }
     },
     "suv": {
-      "descricao": "4,56 m, quatro portas e janela fixa",
+      "descricao": "4,56 m",
       "motivo": "o utilitário alto que a pessoa aprovou por desenho, com a traseira inclinada até a face de trás",
       "parametros": {
         "perfilDaTraseira": "suv",
@@ -1637,7 +1870,7 @@
       }
     },
     "suv-longo": {
-      "descricao": "4,92 m, janela fixa larga",
+      "descricao": "4,92 m",
       "motivo": "o utilitário de três fileiras do desenho aprovado, com a traseira quase em pé",
       "parametros": {
         "perfilDaTraseira": "suv",
@@ -1661,7 +1894,7 @@
       }
     },
     "suv-curto": {
-      "descricao": "jipe de 3,99 m, duas portas",
+      "descricao": "3,99 m, duas portas",
       "motivo": "o utilitário curto do desenho aprovado, com o para-brisa e a traseira em pé",
       "parametros": {
         "perfilDaTraseira": "suv",
@@ -1685,7 +1918,7 @@
       }
     },
     "van": {
-      "descricao": "4,92 m, de passageiros",
+      "descricao": "4,92 m",
       "motivo": "a van de passageiros do desenho aprovado, de capô curto, com a porta da frente em cima da roda",
       "parametros": {
         "perfilDaTraseira": "van",
@@ -1710,7 +1943,7 @@
       }
     },
     "van-furgao": {
-      "descricao": "a de carga, lado fechado",
+      "descricao": "lado fechado",
       "motivo": "o furgão do desenho aprovado: o corpo da van só com a janela da porta da frente",
       "parametros": {
         "perfilDaTraseira": "van",
@@ -1757,6 +1990,74 @@
         "afunilamentoDaEstufa": 173,
         "molduraDaJanela": 51,
         "salienciaDoOmbro": 60
+      }
+    },
+    "conversivel": {
+      "descricao": "4,51 m, quatro lugares",
+      "motivo": "o conversível comprido do desenho aprovado, com banco atrás e a capota recolhida",
+      "parametros": {
+        "perfilDaTraseira": "conversivel",
+        "portas": "duas",
+        "comprimento": 4508,
+        "largura": 1740,
+        "altura": 1370,
+        "entreEixos": 0.5768,
+        "balancoDianteiro": 0.193,
+        "diametroPneu": 0.46,
+        "alturaDaSoleira": 0.69,
+        "alturaDaCintura": 0.6745,
+        "folgaDoArco": 0.185,
+        "alturaDoNariz": 0.87,
+        "alturaDaCauda": 0.94,
+        "baseDoParaBrisa": 0.1923,
+        "inclinacaoDoParaBrisa": 49.1,
+        "molduraDaJanela": 50
+      }
+    },
+    "roadster": {
+      "descricao": "3,94 m, dois lugares",
+      "motivo": "o de dois lugares do desenho aprovado, curto e baixo, com a barra atrás dos bancos",
+      "parametros": {
+        "perfilDaTraseira": "conversivel",
+        "portas": "duas",
+        "lugares": "dois",
+        "comprimento": 3935,
+        "largura": 1660,
+        "altura": 1230,
+        "entreEixos": 0.5922,
+        "balancoDianteiro": 0.2099,
+        "diametroPneu": 0.488,
+        "alturaDaSoleira": 0.667,
+        "alturaDaCintura": 0.691,
+        "folgaDoArco": 0.183,
+        "alturaDoNariz": 0.847,
+        "alturaDaCauda": 0.94,
+        "baseDoParaBrisa": 0.2318,
+        "inclinacaoDoParaBrisa": 49.7,
+        "molduraDaJanela": 50
+      }
+    },
+    "conversivel-compacto": {
+      "descricao": "3,98 m, com barra",
+      "motivo": "o conversível curto do desenho aprovado, com a barra no meio e a capota recolhida",
+      "parametros": {
+        "perfilDaTraseira": "conversivel",
+        "portas": "duas",
+        "lugares": "quatro-com-barra",
+        "comprimento": 3981,
+        "largura": 1650,
+        "altura": 1400,
+        "entreEixos": 0.6079,
+        "balancoDianteiro": 0.2019,
+        "diametroPneu": 0.4286,
+        "alturaDaSoleira": 0.733,
+        "alturaDaCintura": 0.6643,
+        "folgaDoArco": 0.183,
+        "alturaDoNariz": 0.871,
+        "alturaDaCauda": 0.94,
+        "baseDoParaBrisa": 0.1488,
+        "inclinacaoDoParaBrisa": 46.1,
+        "molduraDaJanela": 50
       }
     }
   },
