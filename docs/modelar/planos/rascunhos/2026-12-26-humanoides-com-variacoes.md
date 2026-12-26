@@ -4,7 +4,7 @@
 
 **Núcleo:** sim
 
-**Território:** a declarar ao ativar o plano. Previsto: `procedural/familias/corpo/`, `modulos/textura/`, `modulos/exportador-gltf/`, `tools/corpo/`, `procedural/nucleo/nucleo.js`, `procedural/nucleo/adaptador.js`, `src/autoria/coordenada-de-textura.js` e o banco de provas próprio.
+**Território:** a declarar ao ativar o plano. Previsto: `procedural/familias/corpo/`, `procedural/movimentos/`, `modulos/movimento/`, `modulos/textura/`, `modulos/exportador-gltf/`, `tools/corpo/`, `tools/movimento/`, `tools/cerebro/lugar.mjs`, `procedural/nucleo/nucleo.js`, `procedural/nucleo/adaptador.js`, `procedural/nucleo/animacao.js`, `src/autoria/coordenada-de-textura.js`, `src/autoria/material-da-receita.js`, `.claude/skills/criar-humanoide/`, `.claude/skills/criar-peca/`, `.claude/agents/modelador.md` e `docs/modelar/banco-de-provas/humanoides-2026-12-26/`.
 
 **Responsável:** a IA da sessão conduz, mede e decide o técnico de forma reversível; a pessoa aprova o plano e cada forma.
 
@@ -12,7 +12,9 @@
 
 ## Problema observado
 
-O corpo contínuo existe em dois perfis escritos à mão, `neutro` e `zumbi` (commit `453b0c561`, 2026-12-26). O zumbi troca larguras pelo número da seção, então uma mudança no corpo de base desloca as trocas, e fazer um terceiro personagem é copiar e editar. O rosto tem três relevos e faces de cor lisa, e a boca e as órbitas saem como retângulos. A coordenada de textura nasce só da posição, para o tile repetido, e não há como pintar um lugar certo do corpo.
+O corpo contínuo existe em dois perfis escritos à mão, `neutro` e `zumbi` (commit `453b0c561`, 2026-12-26). O zumbi troca larguras pelo número da seção, então uma mudança no corpo de base desloca as trocas, e fazer um terceiro personagem é copiar e editar. A cabeça tem cerca de 270 dos 2.236 triângulos, e na altura dos olhos cada lado do anel mede perto de 30 mm, então um olho é um quadrado só. Aumentar os lados aumenta o corpo inteiro: 32 lados levam o total a 3.884 triângulos. A coordenada de textura nasce só da posição, para o tile repetido, e o glTF não leva imagem de cor.
+
+As medidas deste plano são de 2026-12-26, sobre a cópia de trabalho posterior ao commit `453b0c561`, na revisão adversária do rascunho.
 
 ## Resultado
 
@@ -26,31 +28,35 @@ Continuam valendo as do plano de corpo e movimento: corpo contínuo, mão em blo
 
 ## Relação com o plano de corpo e movimento
 
-Dois planos ativos não dividem território. A proposta é o plano de corpo e movimento fechar na fatia 3, com a junta aprovada, e a fatia 4 dele, o primeiro zumbi com os treze clipes, passar para cá, junto com o item 7 (custo dentro da parte do jogo), a parte do item 8 que trata do zumbi e a visita dele ao jogo. Este plano fica ativo no mesmo envio em que o outro encerra. O movimento novo, como a morte e a escalada, continua num plano próprio.
+Dois planos ativos não dividem território. A proposta é o plano de corpo e movimento fechar na fatia 3, com a junta aprovada, e este ficar ativo no mesmo envio. Aprovar este plano aprova também a mudança do gate daquele. Passam para cá, e o Fechamento de lá os lista: a fatia 4, o primeiro zumbi com os treze clipes; o item 7, o custo dentro da parte do jogo; a parte do item 8 que trata do zumbi e da visita ao jogo; e, da fatia 5, o guia, as fichas do `modelador`, a ficha em `npm run lugar` e a correção da skill `criar-peca`.
+
+"Criaturas e personagens" está na fase posterior de `FAMILIAS-DE-OBJETOS.md`. Aprovar este plano a antecipa também para o que ele inclui.
 
 ## Desenho
 
-**Camadas.** A ficha `modelar.humanoide@1` tem uma camada por assunto, e nenhuma lê o interior da outra:
+**Camadas.** A ficha `modelar.humanoide@1` tem uma camada por assunto, aplicadas na ordem da tabela:
 
 | Camada | O que decide |
 |---|---|
-| proporção | altura, comprimento de perna, braço e tronco, largura de ombro e quadril; dá o esqueleto |
-| compleição | magro, forte, pesado, idade aparente e postura; dá as larguras por região do corpo |
+| porte | escolhe um esqueleto da lista de portes; não sorteia comprimento |
+| compleição | magro, forte ou pesado; dá as larguras por região do corpo |
 | cabeça | formato do crânio, testa, órbita, nariz, maçã, boca, mandíbula, queixo e orelha |
-| cabelo | volume preso à cabeça, barba e calvície |
+| cabelo | volume preso à cabeça |
 | roupa | peça por região, com comprimento, folga e barra, como volume do próprio corpo |
-| estado | o que aconteceu com a pessoa: vivo, ferido, zumbi; muda as outras camadas e acrescenta ferida e assimetria |
+| estado | vivo ou zumbi; soma ou multiplica só os campos que declara, e acrescenta ferida e assimetria |
 | pintura | tom de pele, olheira, veia, sujeira, sangue e a borda das feridas |
 
-O zumbi deixa de ser um corpo e passa a ser um estado, aplicável a qualquer pessoa da ferramenta. As camadas falam por pontos nomeados do corpo, como `orbita.E` ou `barra-da-camisa`, e nunca pelo número da seção.
+O zumbi deixa de ser um corpo e passa a ser um estado, aplicável a qualquer pessoa da ferramenta. As camadas se referem ao corpo por pontos nomeados do corpo, como `orbita.E` ou `barra-da-camisa`, e nunca pelo número da seção.
 
-**Variação.** A semente sorteia dentro das faixas de um elenco, que é o arquivo com as faixas e as combinações proibidas. O resultado se grava como ficha resolvida, com todos os valores. Mudar o sorteio depois não muda personagem salvo.
+**Variação.** A semente sorteia dentro das faixas de um elenco, que é o arquivo com as faixas e as combinações proibidas. O resultado se grava como ficha resolvida, com todos os valores. Mudar o sorteio depois não muda personagem salvo. As fichas salvas moram em `procedural/familias/corpo/personagens/`, com o sha256 da malha e da imagem, e a conferência acusa quando uma mudança no gerador altera um personagem aprovado. Campo desconhecido é recusado, e a versão do formato tem migração.
 
-**Movimento.** Personagens de mesma proporção usam o mesmo esqueleto e os mesmos clipes. O elenco declara poucos portes, no máximo três no primeiro lote, e o módulo de movimento recalcula os clipes para cada porte. O clipe recalculado passa pelas mesmas medidas, e a pessoa vê um exemplo por porte.
+**Cabeça.** Malha própria, costurada no pescoço, com mais lados que o corpo e laços em volta do olho e da boca. O corpo guarda os anéis dele, e a versão de longe usa a cabeça simples.
 
-**Pintura.** O gerador do corpo conhece anéis e lados, então dá a cada canto uma coordenada estável na imagem do personagem, com as emendas na nuca, por dentro do braço e por dentro da perna. O pintor trabalha por pontos nomeados e no espaço do corpo, para a mancha atravessar a emenda sem corte. A imagem sai do código, sem arquivo de terceiros. A cor lisa continua disponível para o jogo que não quer imagem.
+**Movimento.** Personagens do mesmo porte usam o mesmo esqueleto e os mesmos clipes, exportados uma vez por porte, porque os treze clipes são cerca de 465 dos 613 KB do arquivo. O primeiro plano tem o porte de 1,80 m e um maior, até 5%, que recalcula os treze clipes sem recusa. O corpo 5% menor tem 6 dos 13 clipes recusados, e 10% menor, 10; corrigir isso é reajustar passo e altura da bacia, trabalho do plano de movimento seguinte.
 
-**Ferramenta.** Um comando, `npm run corpo`, com as ações `ficha`, `sortear`, `medir`, `pagina`, `guardar` e `exportar`. A página mostra o lote lado a lado, parado e em movimento, com o rosto de perto e a marca de gostei e não gostei por camada.
+**Pintura.** O canto da face passa a aceitar uma coordenada de imagem, do núcleo à bancada e ao glTF, e o material aceita imagem de cor. O gerador do corpo dá essa coordenada pelos anéis e lados, com emendas na nuca, no ombro, na virilha, por dentro do braço e da perna, no polegar, na ponta da mão e na sola. Ao menos um terço da imagem é da cabeça. O pintor trabalha por pontos nomeados e no espaço do corpo, para a mancha atravessar a emenda sem corte. A imagem sai do código, sem arquivo de terceiros, e a cor lisa continua disponível.
+
+**Ferramenta.** O comando `npm run corpo`, que já tem `medir`, `exportar`, `imagens` e `pagina`, ganha `ficha`, `sortear`, `guardar` e `conferir`. A página mostra o lote lado a lado, parado e em movimento, com o rosto de perto e a marca de gostei e não gostei por camada.
 
 ## Filtro Agent-First
 
@@ -58,12 +64,12 @@ ENVOLVER o gerador de tubos, as medidas de deformação e o exportador, que já 
 
 ## Incluído
 
-- a ficha, as camadas, os pontos nomeados e a migração dos dois perfis atuais;
-- rosto modelado, com órbita, nariz, boca aberta com dentes e mandíbula, em até três níveis de detalhe da cabeça;
-- compleição, proporção, cabelo e as roupas camiseta, manga longa, casaco, calça, bermuda, sapato, bota e pé descalço;
-- os estados vivo, ferido e zumbi;
-- a coordenada de textura declarada pelo gerador, o pintor do corpo e a imagem no glTF;
-- sorteio, medida de diferença, elenco e página do lote;
+- a cabeça com malha própria: órbita, nariz, boca aberta com dentes, mandíbula e orelha;
+- a ficha, as camadas, os pontos nomeados e a passagem dos dois perfis atuais para elas;
+- três compleições, um cabelo e três roupas: camiseta, manga longa e casaco, sobre calça e sapato;
+- os estados vivo e zumbi;
+- a coordenada por canto, a imagem de cor no glTF e o pintor do corpo;
+- sorteio, elenco, medida de diferença e página do lote;
 - o primeiro zumbi com os treze clipes aprovados e um lote de variações dele;
 - skill de humanoide, ficha em `npm run lugar` e guia da técnica, para outra sessão criar um personagem sem ler o código.
 
@@ -71,37 +77,38 @@ ENVOLVER o gerador de tubos, as medidas de deformação e o exportador, que já 
 
 - expressão facial, fala, olho que se move, mandíbula com osso e dedos;
 - roupa como malha separada ou pano em movimento, e cabelo em fios;
-- criança, quadrúpede e criatura que não anda em duas pernas;
+- pessoa mais baixa que o porte de base, criança, quadrúpede e criatura que não anda em duas pernas;
 - semelhança com pessoa real, e foto de pessoa real como fonte;
 - troca de roupa e desmembramento dentro do jogo;
-- movimento novo.
+- barba, calvície, outras roupas, estado ferido e movimento novo, que entram depois como dados ou plano próprio.
 
 ## Gate de saída
 
 Os números são ponto de partida nosso, e a pessoa pode mudá-los ao julgar a fatia 2.
 
-1. Os perfis atuais, reescritos em ficha, dão a mesma malha, com o mesmo sha256.
-2. De 200 fichas sorteadas com semente fixa, ao menos 95% passam nas medidas de malha fechada, peso que soma 1, cruzamento 0 em repouso e piso de volume e de seção nos treze clipes; cada recusa diz a camada e o valor.
+1. O corpo neutro reescrito em ficha dá a mesma malha: mesmo sha256 de vértices, faces e pesos. A malha do corpo do zumbi, sem a cabeça, difere no máximo 5 mm da aprovada, e a pessoa a vê de novo.
+2. 200 fichas sorteadas com semente fixa são medidas em repouso e nos 3 piores clipes, e 12 delas nos 13 clipes: ao menos 95% passam em malha fechada, peso que soma 1, cruzamento 0 em repouso e piso de volume e de seção. As faixas cobrem no mínimo de 0,85 a 1,20 da largura de cada região, e cada recusa diz a camada e o valor.
 3. As medidas recusam 10 de 10 defeitos plantados de rosto e corpo, como olho abaixo do nariz, boca fora da mandíbula, roupa que atravessa a pele e personagem repetido.
-4. Dois personagens do mesmo lote diferem no mínimo no valor que a fatia 5 fixar, com 20 pares julgados pela pessoa como iguais ou diferentes; a medida concorda com ela em ao menos 80%.
-5. O corpo tem de 1.500 a 2.500 triângulos e no máximo 2 ossos por vértice, e a imagem tem no máximo 512 por 512 por personagem.
-6. O clipe recalculado para cada porte passa nos limites do plano de movimento: 5 mm de desvio e de entrada do pé.
-7. O custo de 40 zumbis com ao menos 8 aparências é medido na Unity e cabe na parte do 1,5 ms por quadro que o jogo reservar.
-8. Duas gerações dão o mesmo sha256 no Windows e no CI, inclusive na imagem, e o validador do glTF dá 0 erro.
+4. A pessoa julga 20 pares, 10 iguais e 10 diferentes, e a medida de diferença concorda com ela em ao menos 80% de cada grupo.
+5. O corpo tem até 3.500 triângulos de perto, com até 1.300 na cabeça, e até 2.000 de longe, com no máximo 2 ossos por vértice, e a imagem tem no máximo 512 por 512 por personagem.
+6. O clipe recalculado para o porte maior passa nos limites do plano de movimento, 5 mm de desvio e de entrada do pé, e nenhuma ficha afunda parte do corpo em outra mais de 10 mm além do corpo de base.
+7. O custo de 40 zumbis com 8 malhas e 8 imagens, 1 material por personagem, é medido na Unity no processador e na placa de vídeo, e cabe na parte que o jogo reservar. Esse número é pedido à sessão do jogo antes da fatia 1.
+8. Duas gerações dão o mesmo sha256 no Windows e no CI, inclusive nos pontos da imagem, e o validador do glTF dá 0 erro.
 9. A pessoa aprova o rosto, a pintura, o zumbi e o lote na página, e vê o lote uma vez dentro do jogo.
-10. Uma sessão nova, só com a skill, faz um personagem vivo que passa nas medidas, em até 3 rodadas.
+10. Uma sessão nova, só com a skill, faz um personagem vivo que passa nas medidas em até 3 rodadas, e a pessoa aprova a forma.
 11. A decisão Agent-First e a tabela de tentativas estão no banco de provas.
 
 ## Fatias
 
-1. **Camadas.** Ficha, pontos nomeados e migração dos dois perfis sem mudar a malha. Estudo curto de como os geradores de personagem conhecidos separam os parâmetros, só para o método.
-2. **Rosto.** Três rostos de zumbi e dois de pessoa viva, lado a lado, em forma e cor lisa. A pessoa escolhe a direção.
-3. **Pintura.** O rosto e o corpo escolhidos com imagem, comparados à cor lisa, de perto e à distância do jogo. A pessoa escolhe.
-4. **Primeiro zumbi.** O personagem escolhido com os treze clipes, na página e no jogo.
-5. **Variações.** Proporção, compleição, cabelo, roupa e estado; sorteio, medidas e página; um lote de 12 para a pessoa escolher ao menos 8.
-6. **Fechamento.** Custo do lote na Unity, skill, guia, ensaio com a sessão nova e o que volta ao backlog.
+1. **Rosto.** A cabeça com malha própria no zumbi de hoje, em cor lisa: três rostos de zumbi e dois de pessoa viva, lado a lado. A pessoa escolhe a direção.
+2. **Ficha e camadas.** Só as que o rosto e o zumbi usam, com pontos nomeados e a passagem dos dois perfis. Estudo curto de como os geradores de personagem conhecidos separam os parâmetros, só para o método.
+3. **Imagem no corpo.** A coordenada por canto e a imagem de cor, provadas com um xadrez no corpo, na bancada e na Unity.
+4. **Pintura.** O rosto e o corpo escolhidos com imagem, comparados à cor lisa, de perto e à distância do jogo. A pessoa escolhe.
+5. **Primeiro zumbi.** O personagem escolhido com os treze clipes, na página e no jogo.
+6. **Variações.** Porte, compleição e roupa; sorteio, medidas e página; um lote de 12 para a pessoa escolher ao menos 8.
+7. **Fechamento.** Custo do lote na Unity, skill, guia, ensaio com a sessão nova e o que volta ao backlog.
 
-A fatia 2 espera a 1. Depois da 2, a coordenada e o pintor da 3 e as camadas da 5 podem correr em paralelo, com arquivos separados. O `revisor-adversarial` entra no fim das fatias 1, 3 e 5.
+As fatias vão uma de cada vez, porque quase todas mudam o gerador do corpo. O `revisor-adversarial` entra no fim das fatias 2, 3 e 6.
 
 ## Agentes
 
@@ -109,9 +116,9 @@ Quem conduz despacha e integra. O `implementador` faz camadas, pintor e sorteio.
 
 ## Riscos e parada
 
-- Se o rosto reprovar em 3 rodadas com os anéis atuais, a cabeça passa a ter malha própria, costurada no pescoço, e a pessoa é avisada do custo.
-- Se o jogo não quiser imagem no corpo, a pintura vira cor por vértice, e a fatia 3 mede se ela basta. A sessão do jogo é consultada antes da fatia 3.
-- Se 8 aparências custarem mais que a parte do jogo, o lote divide uma imagem só, e depois reduz as malhas distintas.
+- Se o rosto reprovar em 3 rodadas, o trabalho para e a pessoa decide entre um estilo mais simples de rosto e um desenho de referência dela.
+- Se o jogo não quiser imagem no corpo, a pintura vira cor por vértice, e a fatia 4 mede se ela basta. A sessão do jogo é consultada antes da fatia 3.
+- Se 8 aparências custarem mais que a parte do jogo, o lote divide uma imagem só, e depois reduz as malhas distintas. Os 40 corpos de teste com 5.000 triângulos custaram cerca de 6 ms de placa de vídeo, e com 1.500, até 2 ms.
 - Se o sorteio der personagens que a pessoa não distingue, param-se as faixas novas até a medida de diferença concordar com ela.
 
 ## Fechamento
