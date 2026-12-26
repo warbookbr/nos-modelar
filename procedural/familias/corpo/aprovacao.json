@@ -1,0 +1,73 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "corpo",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-12-26",
+    "pontos": {
+      "medio": {
+        "parametros": {
+          "corpo": "neutro",
+          "nivel": 1,
+          "ossosPorVertice": 2,
+          "transicao": 1
+        },
+        "hash": "sha256:559336e0932413ddc67b016c528c9af591a03e672682b944897bd823ae3542cc",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 8,
+      "recusasDeclaradas": []
+    },
+    "portas": [],
+    "perfis": {
+      "neutro": {
+        "parametros": {
+          "corpo": "neutro",
+          "nivel": 1,
+          "ossosPorVertice": 2,
+          "transicao": 1
+        },
+        "hash": "sha256:559336e0932413ddc67b016c528c9af591a03e672682b944897bd823ae3542cc",
+        "medidas": []
+      },
+      "neutro-rigido": {
+        "parametros": {
+          "corpo": "neutro",
+          "nivel": 0,
+          "ossosPorVertice": 2,
+          "transicao": 1
+        },
+        "hash": "sha256:4848d0bf8baf6e9190954cd432bd22f1c66db88caa384449d1ff3ca53a0ea320",
+        "medidas": []
+      },
+      "zumbi": {
+        "parametros": {
+          "corpo": "zumbi",
+          "nivel": 1,
+          "ossosPorVertice": 2,
+          "transicao": 1
+        },
+        "hash": "sha256:15366a4c7c8b17fad75381619df925e8b67afd0be65668adb6adc02f39203ff4",
+        "medidas": []
+      },
+      "zumbi-rigido": {
+        "parametros": {
+          "corpo": "zumbi",
+          "nivel": 0,
+          "ossosPorVertice": 2,
+          "transicao": 1
+        },
+        "hash": "sha256:a85366bd3d39b6c28e4361def6d52bda8a1115b1974df4c805dbbc4faaf20f60",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 24,
+      "recusasDeclaradas": []
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3248 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3271 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -447,6 +447,12 @@
 - `4-auditoria-e-agentes.md` — Como uma IA entende, audita e corrige movimento, e que agentes e ferramentas isso pede
 - `5-revisao.md` — Revisão adversarial da proposta
 - `README.md` — Corpo com ossos e movimento
+- `TENTATIVAS.md` — Tentativas
+
+## docs/modelar/banco-de-provas/corpo-e-movimento-2026-12-26/critico/
+
+- `RESULTADO.md` — Ensaio do crítico de movimento
+- `gerar.mjs` — gerar.mjs — as 15 tiras do ensaio do crítico de movimento: 10 com um defeito plantado cada e 5 limpas.
 
 ## docs/modelar/banco-de-provas/corpo-e-movimento-2026-12-26/ensaios/
 
@@ -1666,6 +1672,20 @@
 - `geometria.js` — geometria.js — o cobre traçado de uma placa declarada, em mm, no plano [x, z] da placa: os polígonos de cada trecho e de cada via, e a união de polígonos de …
 - `tracador.js` — tracador.js — o traçador automático do cobre de uma placa declarada: um roteador em grade sobre as duas faces, com via onde troca de face.
 
+## procedural/familias/corpo/
+
+- `composicoes.js` — composicoes.js — as composições da família `corpo`, uma por corpo e nível, porque a composição v1 só substitui valores. O corpo contínuo é uma parte só, que …
+- `corpo.js` — corpo.js — dos parâmetros da família à malha: o corpo contínuo no nível 1 e o de partes rígidas no nível 0, em milímetro, com o chão em y = 0 e a frente em +z.
+- `corpo.test.mjs` — A família `corpo`: a malha dos dois corpos nos dois níveis, os pesos, o .glb com movimento e as medidas da deformação, num corpo certo e em corpos com defeit…
+- `derivar.js` — derivar.js — a chamada da composição do corpo: os parâmetros vão como vieram, e a operação da família faz a malha.
+- `extensao.js` — extensao.js — a operação `corpoDeTubos`, que a família traz: emite o corpo em metro, com os pesos de cada vértice, e publica as zonas de aparência como orige…
+- `index.js` — index.js — a família `corpo`: o corpo com ossos e pesos, contínuo ou em partes rígidas. A receita que a chama declara `ESQUELETO: ESQUELETO_DO_CORPO`.
+- `medidas.js` — medidas.js — o que a pele faz quando os ossos giram: volume e seção de cada junta contra o repouso, triângulo que vira ou some, malha que se atravessa longe …
+- `perfis.js` — perfis.js — os corpos, como dados dos tubos de `tubos.js`, em milímetro, sobre o esqueleto `palito-humanoide` de 1,80 m. A roupa é cor e volume do próprio co…
+- `poses-extremas.js` — poses-extremas.js — as poses em que as juntas de um corpo humanoide são medidas e vistas: graus nos eixos nomeados de cada osso do esqueleto. O repouso tem o…
+- `receita.js` — receita.js — a receita pronta de um corpo da família: os passos, o esqueleto e as cores. É a entrada de `executarReceita` e de `exportarGltf`.
+- `tubos.js` — tubos.js — a malha de um corpo a partir de cadeias de ossos, em milímetro: um tubo por cadeia, com seções declaradas ao longo de cada osso, e a costura de ca…
+
 ## procedural/familias/corrente/
 
 - `composicoes.js` — composicoes.js — a composição da família `corrente`: para cada um dos quatro trechos (reto de cima, volta da roda 2, reto de baixo e volta da roda 1), o rolo…
@@ -1903,6 +1923,7 @@
 ## procedural/movimentos/
 
 - `esqueletos.js` — esqueletos.js — os dois corpos de palitos em que os movimentos são julgados antes de existir corpo de verdade.
+- `excecoes.js` — excecoes.js — o que um clipe aprovado pela pessoa passa do limite de uma medida, por clipe e osso, até o número escrito.
 - `index.js` — index.js — a biblioteca de movimentos em palitos: cada grupo é um movimento que a pessoa julga, com as variantes dele.
 - `marchas.js` — marchas.js — andar arrastado (1,0 m/s), andar rápido (2,5 m/s), perseguir (5,5 m/s) e o andar de quatro apoios.
 - `poses.js` — poses.js — parado, golpe e queda, escritos como poses-chave. O golpe e a queda saem da primeira pose de `parado`.
@@ -4113,6 +4134,18 @@
 - `geradores-sem-pacote.test.mjs` — geradores-sem-pacote.test.mjs — cada gerador que o passo "Juntar à main" do CI roda (`GERADORES_DO_REPOSITORIO` em juntar-a-main.sh) carrega sem `node_module…
 - `juntar-a-main.test.mjs` — juntar-a-main.test.mjs — o passo de juntar à main do CI em repositórios de verdade: avança a main quando ela não andou, junta a main andada ao ramo e dispara…
 
+## tools/corpo/
+
+- `biblioteca.mjs` — biblioteca.mjs — o corpo exportado com os movimentos do zumbi, para a página, as imagens e a linha de comando.
+- `corpo.mjs` — corpo.mjs — mede, exporta, fotografa e mostra os corpos da família `corpo` com os movimentos do zumbi. Tudo sai em `tmp/movimento/`, que não é versionado. As…
+- `corpo.test.mjs` — corpo.test.mjs — a página do corpo sai autônoma, com os 13 movimentos e um botão por pose, e a linha de comando mede e recusa nome errado. --- defeito: págin…
+- `pagina.mjs` — pagina.mjs — monta a página única que toca o corpo exportado: o programa de `pagina/`, com o three dentro, e os `.glb` em texto. Não pede nada à rede.
+
+## tools/corpo/pagina/
+
+- `modelo.html` — modelo.html — a página do corpo em movimento e nas poses extremas, sem os dados e o programa, que pagina.mjs põe dentro.
+- `palco.js` — palco.js — a página que toca o `.glb` do corpo, com os movimentos dele e as poses extremas. A malha, os pesos e os clipes vêm do arquivo exportado: a pessoa …
+
 ## tools/fixtures/
 
 - `requisitos-da-peca-de-prova.js` — requisitos-da-peca-de-prova.js — o que uma peça precisa TER para as guardas provarem o que dizem provar.
@@ -5667,6 +5700,8 @@
 
 ## tools/movimento/
 
+- `aprovacao.mjs` — aprovacao.mjs — confere, regrava e compara os clipes que a pessoa aprovou (`procedural/movimentos/aprovacao.json`).
+- `aprovacao.test.mjs` — aprovacao.test.mjs — os clipes de hoje são os que a pessoa aprovou, e a conferência acusa o que mudou, sobrou ou sumiu. --- defeito: clipe ou esqueleto mudad…
 - `biblioteca.mjs` — biblioteca.mjs — resolve e mede os movimentos de `procedural/movimentos/`, para a linha de comando, a tira e a página.
 - `movimento.mjs` — movimento.mjs — mede, desenha e mostra os movimentos de `procedural/movimentos/` (`npm run movimento`).
 - `movimento.test.mjs` — movimento.test.mjs — a biblioteca inteira dentro dos limites, a tira, a página e a linha de comando. --- defeito: movimento da biblioteca fora dos limites do…

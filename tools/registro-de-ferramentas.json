@@ -19,6 +19,7 @@
     {"arquivo":"tools/cerebro/lugar.mjs","comandos":["lugar"],"faz":"Em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar.","tipo":"uso","aparece":["docs/modelar/cerebro/README.md","docs/modelar/cerebro/etapas/alinhar-aceite.md","docs/modelar/cerebro/etapas/alinhar-gerador.md"]},
     {"arquivo":"tools/cerebro/vistas-fidelidade.mjs","comandos":["vistas:fidelidade"],"faz":"Mostra em milímetro onde a sombra do sólido de solidoPelasVistas se afasta do que cada vista da receita desenha, sem reprovar.","tipo":"uso","aparece":["docs/modelar/cerebro/o-que-grava.md","docs/modelar/cerebro/tecnicas/intersecao-pelas-vistas.md"]},
     {"arquivo":"tools/ci/juntar-a-main.sh","comandos":[],"faz":"Junta o ramo enviado à main no CI, depois de tudo verde, e tenta de novo quando a main anda.","tipo":"gate","gatePor":"o passo Juntar à main do CI"},
+    {"arquivo":"tools/corpo/corpo.mjs","comandos":["corpo"],"faz":"Mede, exporta, fotografa e mostra os corpos da família corpo com os movimentos do zumbi.","tipo":"interna"},
     {"arquivo":"tools/gates.mjs","comandos":["gates"],"faz":"Roda a bateria de gates, os baratos primeiro e em paralelo, e relata todos em vez de parar no primeiro.","tipo":"gate","gatePor":"é a própria bateria"},
     {"arquivo":"tools/gates/argumentos-essenciais.mjs","comandos":["essenciais:check"],"faz":"Confere que toda operação do núcleo diz quais argumentos são essenciais, e que a recusa existe.","tipo":"gate"},
     {"arquivo":"tools/gates/recusas-exercitadas.mjs","comandos":["recusas:check"],"faz":"Confere que cada recusa de entrada das fontes vigiadas tem um teste que a exercita.","tipo":"gate"},
@@ -186,6 +187,7 @@
     {"arquivo":"tools/modelar/vistas-texturizadas.mjs","comandos":[],"faz":"Captura três vistas de uma peça com a textura que a exportação OBJ gera, para julgar o acabamento.","tipo":"interna"},
     {"arquivo":"tools/modelar/volume-das-booleanas.mjs","comandos":["volume:booleanas"],"faz":"O volume do que cada booleana entrega, contra o da Manifold direta sobre os mesmos operandos; só mede, para o plano da booleana conferida por volume.","tipo":"interna"},
     {"arquivo":"tools/modelar/zebra-numerica.mjs","comandos":["zebra"],"faz":"Conta as ilhas de reflexo e os laços fechados de listra da zebra em cada região da chapa, por faixa de comprimento de onda.","tipo":"uso","aparece":["docs/modelar/usar/MEDIDAS-AVULSAS.md"]},
+    {"arquivo":"tools/movimento/aprovacao.mjs","comandos":[],"faz":"Confere, regrava e compara os clipes que a pessoa aprovou (procedural/movimentos/aprovacao.json).","tipo":"interna"},
     {"arquivo":"tools/movimento/movimento.mjs","comandos":["movimento"],"faz":"Mede, desenha e mostra os movimentos de procedural/movimentos/ (npm run movimento).","tipo":"uso","aparece":["modulos/movimento/README.md"]},
     {"arquivo":"tools/reguas-de-texto/reguas-de-texto.mjs","comandos":["reguas:texto:check"],"faz":"Conta as regras de texto do contrato como catraca: o número de ocorrências só pode descer.","tipo":"gate"},
     {"arquivo":"tools/testes-lentos.mjs","comandos":["test:lentos","test:rapidos"],"faz":"Guarda a lista dos testes lentos e roda cada uma das duas baterias de teste.","tipo":"gate"}
@@ -237,6 +239,7 @@
     {"arquivo":"tools/oficina/conferir-malha.ts"}
   ],
   "semChamador": [
+    {"arquivo":"tools/corpo/pagina/palco.js","motivo":"carregado por caminho calculado","por":"tools/corpo/pagina.mjs"},
     {"pasta":"tools/blender/","motivo":"ferramentas opcionais do Blender, fora do CI e rodadas à mão; uso em docs/modelar/blender/REGUA-E-PACOTE-CEGO.md","arquivos":[
       "tools/blender/caixa-de-prova.mjs",
       "tools/blender/chapa-com-abertura-de-prova.mjs",

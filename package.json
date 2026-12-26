@@ -200,7 +200,8 @@
     "reguas:malha:acervo": "node tools/modelar/reguas-de-malha/resumo-do-acervo.mjs",
     "costura:registrada": "node tools/modelar/reguas-de-malha/costura-registrada.mjs",
     "objeto": "node tools/modelar/objeto.mjs",
-    "movimento": "node tools/movimento/movimento.mjs"
+    "movimento": "node tools/movimento/movimento.mjs",
+    "corpo": "node tools/corpo/corpo.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.0.0",

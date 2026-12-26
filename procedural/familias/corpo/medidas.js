@@ -1,0 +1,99 @@
+/* medidas.js — o que a pele faz quando os ossos giram: volume e seção de cada junta contra o repouso, triângulo que vira ou some, malha que se atravessa longe da junta,
+   e quanto muda com outro teto de ossos por vértice. As medidas informam; só vértice sem peso e malha aberta são recusados. Nada aqui diz que a forma está boa.
+
+   A malha é `{ vertices, faces, pesos, aneis }` em milímetro, como `tubos.js` a dá, e serve qualquer esqueleto. A postura é a de `modulos/movimento/`. */
+import { cinematicaDireta, giroDosEixos, posturaDeRepouso, prepararEsqueleto } from '../../../modulos/movimento/src/cinematica.js';
+import { cruz, distancia, escalar, girar, menos, soma, tamanho, vezes } from '../../../modulos/movimento/src/vetor.js';
+
+const centroDe = (V, vs) => vezes(vs.map((v) => V[v]).reduce(soma, [0, 0, 0]), 1 / vs.length);
+const normalDe = (V, [a, b, c]) => cruz(menos(V[b], V[a]), menos(V[c], V[a]));
+/* a área da volta, pela soma dos produtos: vale para a volta que não é plana */
+const areaDaVolta = (V, vs) => { const c = centroDe(V, vs); return tamanho(vs.map((v, i) => cruz(menos(V[v], c), menos(V[vs[(i + 1) % vs.length]], c))).reduce(soma, [0, 0, 0])) / 2; };
+const triplo = (a, b, c) => escalar(a, cruz(b, c)) / 6;
+
+/** As duas recusas: vértice sem peso e malha aberta. */
+export function conferirPele({ vertices, faces, pesos }) {
+  const sem = vertices.map((_, v) => v).filter((v) => ![...(pesos[v]?.values() ?? [])].some((w) => w > 0));
+  if (sem.length) throw new Error(`corpo: ${sem.length} de ${vertices.length} vértices sem peso (o primeiro é o ${sem[0]}); eles ficariam parados enquanto o resto anda`);
+  const arestas = new Set(faces.flatMap(([a, b, c]) => [`${a}>${b}`, `${b}>${c}`, `${c}>${a}`])); const soltas = [...arestas].filter((a) => !arestas.has(a.split('>').reverse().join('>')));
+  if (soltas.length || arestas.size !== 3 * faces.length) throw new Error(`corpo: a malha está aberta ou tem aresta com mais de duas faces (${soltas.length} arestas sem par${soltas.length ? `, a primeira ${soltas[0]}` : ''})`);
+}
+
+/** A postura de graus nos eixos nomeados de cada osso: `{ 'coxa.E': { flexao: -90 } }`. */
+export function posturaDosGiros(prep, giros) {
+  const p = posturaDeRepouso(prep); const nomes = Object.keys(giros).filter((n) => !prep.indice.has(n)); if (nomes.length) throw new Error(`corpo: o esqueleto não tem o osso '${nomes[0]}'`);
+  return { ...p, giros: prep.nomes.map((n, i) => (giros[n] ? giroDosEixos(prep.esqueleto.ossos[i], giros[n]) : p.giros[i])) };
+}
+
+/** Os vértices na postura, pela mistura linear que o glTF manda. */
+export function deformar({ vertices, pesos }, prep, postura) {
+  const { posicoes, orientacoes } = cinematicaDireta(prep, postura); const pivos = prep.esqueleto.ossos.map((o) => vezes(o.pivo, 1000)); const lugares = posicoes.map((p) => vezes(p, 1000));
+  return vertices.map((p, v) => [...pesos[v]].reduce((s, [n, w]) => { const i = prep.indice.get(n); return soma(s, vezes(soma(lugares[i], girar(orientacoes[i], menos(p, pivos[i]))), w)); }, [0, 0, 0]));
+}
+
+/* o volume de um pedaço da malha, com cada beira fechada por um leque no centro dela */
+function volumeDoPedaco(V, faces) {
+  const c0 = centroDe(V, faces[0]); const no = (v) => menos(V[v], c0); let v = 0; const beira = new Map();
+  for (const f of faces) { v += triplo(...f.map(no)); f.forEach((a, i) => { const b = f[(i + 1) % 3]; if (!beira.delete(`${b}>${a}`)) beira.set(`${a}>${b}`, [a, b]); }); }
+  const grupo = new Map(); const raiz = (x) => { let r = x; while (grupo.get(r) !== r) r = grupo.get(r); return r; };
+  for (const [a, b] of beira.values()) { for (const x of [a, b]) if (!grupo.has(x)) grupo.set(x, x); grupo.set(raiz(a), raiz(b)); }
+  const voltas = new Map(); for (const [a, b] of beira.values()) { const r = raiz(a); if (!voltas.has(r)) voltas.set(r, []); voltas.get(r).push([a, b]); }
+  for (const l of voltas.values()) { const c = menos(centroDe(V, l.map(([a]) => a)), c0); for (const [a, b] of l) v += triplo(no(b), no(a), c); }
+  return v;
+}
+
+/** As juntas da malha: por osso com pai, o raio do anel mais próximo do pivô, os anéis e as faces a menos de 1,8 raio dele, e o volume e as seções no repouso. */
+export function juntasDaMalha(malha, esqueleto) {
+  const { vertices: V, faces, aneis } = malha;
+  return esqueleto.ossos.filter((o) => o.pai !== null).flatMap((o) => {
+    const p = vezes(o.pivo, 1000); const usa = new Set(malha.pesos.flatMap((w, v) => (w.has(o.nome) ? [v] : []))); if (!usa.size) return [];
+    const perto = aneis.filter((a) => a.vs.some((v) => usa.has(v))).map((a) => ({ a, d: distancia(centroDe(V, a.vs), p) })).sort((x, y) => x.d - y.d); if (!perto.length) return [];
+    const c = centroDe(V, perto[0].a.vs); const raio = perto[0].a.vs.reduce((s, v) => s + distancia(V[v], c), 0) / perto[0].a.vs.length; const alcance = 1.8 * raio;
+    const dentro = faces.map((f, i) => i).filter((i) => distancia(centroDe(V, faces[i]), p) < alcance); if (!dentro.length) return [];
+    return [{ osso: o.nome, pivo: p, raio, alcance, faces: dentro, volume: volumeDoPedaco(V, dentro.map((i) => faces[i])), aneis: perto.filter((x) => x.d < alcance).map(({ a }) => ({ vs: a.vs, area: areaDaVolta(V, a.vs) })) }];
+  });
+}
+
+/* a aresta de uma face que passa pelo miolo da outra */
+function fura(V, f, t) {
+  return [0, 1, 2].some((i) => {
+    const o = V[f[i]], d = menos(V[f[(i + 1) % 3]], o), a = V[t[0]], e1 = menos(V[t[1]], a), e2 = menos(V[t[2]], a), h = cruz(d, e2), det = escalar(e1, h); if (Math.abs(det) < 1e-9) return false;
+    const s = menos(o, a), u = escalar(s, h) / det, q = cruz(s, e1), v = escalar(d, q) / det, r = escalar(e2, q) / det, m = 1e-4; return u > m && v > m && u + v < 1 - m && r > m && r < 1 - m;
+  });
+}
+/** Os pares de faces que se atravessam, sem vértice em comum. Varre em x, para não comparar cada face com todas. */
+export function facesCruzadas(V, faces) {
+  const caixas = faces.map((f, i) => ({ i, min: [0, 1, 2].map((e) => Math.min(...f.map((v) => V[v][e]))), max: [0, 1, 2].map((e) => Math.max(...f.map((v) => V[v][e]))) })).sort((a, b) => a.min[0] - b.min[0] || a.i - b.i); const pares = [];
+  for (let x = 0; x < caixas.length; x += 1) for (let y = x + 1; y < caixas.length && caixas[y].min[0] <= caixas[x].max[0]; y += 1) {
+    const [A, B] = [caixas[x], caixas[y]]; if (A.min[1] > B.max[1] || B.min[1] > A.max[1] || A.min[2] > B.max[2] || B.min[2] > A.max[2]) continue;
+    const [f, g] = [faces[A.i], faces[B.i]]; if (f.some((v) => g.includes(v))) continue;
+    if (fura(V, f, g) || fura(V, g, f)) pares.push([Math.min(A.i, B.i), Math.max(A.i, B.i)]);
+  }
+  return pares.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
+const SOME = 0.05;
+/**
+ * As medidas de uma postura: `juntas` traz só as que giram mais de 1 grau, com o volume e a menor seção em fração do repouso (`secao` nula na junta sem anel perto); `virados` e `sumidos` são faces;
+ * `longe` são os pares que se atravessam sem estar os dois na vizinhança de uma mesma junta, e `perto`, os da dobra.
+ */
+export function medirPostura(malha, prep, postura, juntas = juntasDaMalha(malha, prep.esqueleto)) {
+  const { vertices: V, faces, pesos } = malha; const D = deformar(malha, prep, postura); const { orientacoes } = cinematicaDireta(prep, postura);
+  const virados = [], sumidos = [];
+  faces.forEach((f, i) => {
+    const n = normalDe(V, f), d = normalDe(D, f); if (tamanho(d) < SOME * tamanho(n)) { sumidos.push(i); return; }
+    const espera = f.map((v) => [...pesos[v]].reduce((s, [o, w]) => soma(s, vezes(girar(orientacoes[prep.indice.get(o)], n), w)), [0, 0, 0])).reduce(soma, [0, 0, 0]); if (escalar(d, espera) < 0) virados.push(i);
+  });
+  const graus = (n) => { const q = postura.giros[prep.indice.get(n)]; return 2 * Math.atan2(Math.hypot(q[0], q[1], q[2]), Math.abs(q[3])) * 180 / Math.PI; };
+  const giram = juntas.filter((j) => graus(j.osso) > 1).map((j) => ({ osso: j.osso, graus: graus(j.osso), volume: volumeDoPedaco(D, j.faces.map((i) => faces[i])) / j.volume, secao: j.aneis.length ? Math.min(...j.aneis.map((a) => areaDaVolta(D, a.vs) / a.area)) : null }));
+  /* dois tubos de raio r dobrados num ângulo se tocam até r·tan(ângulo/2) da junta: a dobra vai até lá, e o que se atravessa depois disso é outra coisa */
+  const da = faces.map(() => new Set()); juntas.forEach((j, k) => { const ate = Math.max(j.alcance, j.raio * (1 + Math.tan(Math.min(150, graus(j.osso)) * Math.PI / 360))); faces.forEach((f, i) => { if (distancia(centroDe(V, f), j.pivo) < ate) da[i].add(k); }); }); const cruzadas = facesCruzadas(D, faces);
+  const longe = cruzadas.filter(([a, b]) => ![...da[a]].some((k) => da[b].has(k)));
+  return { vertices: D, juntas: giram, virados, sumidos, longe, perto: cruzadas.length - longe.length };
+}
+
+/** A maior distância entre os mesmos vértices de duas malhas na mesma postura, que é o que muda com outro teto de ossos por vértice. */
+export function diferencaDePeso(a, b, prep, postura) {
+  const [A, B] = [a, b].map((m) => deformar(m, prep, postura)); const d = A.map((p, v) => distancia(p, B[v])); const maior = Math.max(...d); return { maior, vertice: d.indexOf(maior), media: d.reduce((s, x) => s + x, 0) / d.length };
+}
+export { prepararEsqueleto };

@@ -587,10 +587,11 @@ function comPassoNoErro(i, op, args, corpo) {
    `vertice` e `face` devolvem uma referência a vértice ou face JÁ lida, para a nova face citá-la sem copiá-la;
    `consumirFace` tira da malha, na publicação, uma face lida (ela entra em `consumidas`, como no `furo` e nas booleanas,
    e o vértice que nenhuma face usa mais sai); `declararOrigem` publica a origem estrutural do resultado. Face emitida
-   pode herdar cor, material, parte, liso e sólido de uma face lida (`herda`). */
+   pode herdar cor, material, parte, liso e sólido de uma face lida (`herda`). O vértice emitido pode levar `pesos`, pares
+   [osso, peso]: valem como um `pesar` do mesmo passo, e a peça sem ESQUELETO não tem onde guardá-los e os ignora. */
 function contextoNativo(st, i, { leitura = false, op = null } = {}) {
   const vertices = new Map(), faces = new Map();
-  const lidosV = new Map(), lidasF = new Map(), herancas = new Map(), consumir = new Set();
+  const lidosV = new Map(), lidasF = new Map(), herancas = new Map(), consumir = new Set(), pesados = new Map();
   let origem = null;
   /* ids do bloco do passo e, dali em diante, a faixa estendida (`idDoPasso`): extensão que emite mais de BLOCO vértices ou faces continua posicional */
   const local = (id, tipo) => { if (!Number.isSafeInteger(id) || id < 0 || id >= BLOCO + FAIXA_ESTENDIDA) throw new Error(`${tipo} local precisa ser inteiro entre 0 e ${BLOCO + FAIXA_ESTENDIDA - 1}`); return id; };
@@ -609,7 +610,19 @@ function contextoNativo(st, i, { leitura = false, op = null } = {}) {
       for (const lista of Object.values(grupos)) for (const f of lista) if (!(refExistente(f) ? lidasF.has(f.existente) : faces.has(f))) throw new Error(`a origem cita a face ${refExistente(f) ? f.existente : f}, que não é desta extensão`);
       origem = { id: origemId, grupos };
     },
-    emitirVertice(id, ponto) { id = local(id, 'vértice'); if (vertices.has(id)) throw new Error(`vértice local ${id} duplicado`); vertices.set(id, st.vec(ponto)); },
+    emitirVertice(id, ponto, { pesos = null } = {}) {
+      id = local(id, 'vértice'); if (vertices.has(id)) throw new Error(`vértice local ${id} duplicado`);
+      if (pesos !== null && st.ossoSet) {
+        const m = new Map();
+        for (const [osso, peso] of pesos) {
+          if (!st.ossoSet.has(osso)) throw new Error(`o vértice local ${id} pesa no osso '${osso}', que não existe em ESQUELETO`);
+          if (!Number.isFinite(peso) || peso <= 0) throw new Error(`o vértice local ${id} tem peso ${peso} no osso '${osso}'; o peso é um número maior que zero`);
+          m.set(osso, (m.get(osso) ?? 0) + peso);
+        }
+        pesados.set(id, m);
+      }
+      vertices.set(id, st.vec(ponto));
+    },
     emitirFace(id, vs, opcoes = {}) {
       id = local(id, 'face');
       if (faces.has(id) || !Array.isArray(vs) || vs.length < 3 || new Set(vs.map(chaveV)).size !== vs.length || vs.some((v) => !ok(v))) throw new Error(`face local ${id} inválida`);
@@ -620,6 +633,7 @@ function contextoNativo(st, i, { leitura = false, op = null } = {}) {
     publicar() {
       const gv = (v) => (refExistente(v) ? v.existente : idDoPasso(i, v));
       for (const [id, ponto] of vertices) addV(st, idDoPasso(i, id), ponto);
+      for (const [id, pesos] of pesados) st.pesos.set(idDoPasso(i, id), pesos);
       for (const [id, vs] of faces) {
         addF(st, idDoPasso(i, id), vs.map(gv));
         const de = herancas.get(id);
@@ -1884,6 +1898,24 @@ CONTRATOS_ORIGEM.chapaDobrada = {
     }
     const faces = [...new Set(ids)].filter((f) => st.F.has(f)).sort((a, b) => a - b);
     return faces.length ? { faces } : { erro: `${nome} não tem nenhuma face viva nessa citação${origem.tampa != null && (origem.aba != null || origem.dobra != null) ? " (a tampa de uma aba ou dobra só existe com tampas:'em-tiras')" : ''}` };
+  },
+};
+
+/* corpoDeTubos — a extensão que gera tubos por cadeia de ossos, com `origemId`. A citação sem eixo é a malha toda; `zona` é uma faixa de
+   aparência que a extensão nomeou, e `osso`, as faces do trecho de um osso, que só existem quando cada osso tem o seu pedaço fechado. */
+CONTRATOS_ORIGEM.corpoDeTubos = {
+  validar(origem) {
+    const texto = (v) => v == null || (typeof v === 'string' && v.trim() !== '');
+    if (!Object.keys(origem).every((k) => ['op', 'id', 'zona', 'osso'].includes(k)) || !texto(origem.zona) || !texto(origem.osso)) return 'corpoDeTubos usa op, id e, opcional, zona ou osso, um nome';
+    return origem.zona != null && origem.osso != null ? 'corpoDeTubos: cite zona ou osso, e não os dois' : null;
+  },
+  resolver(st, registro, origem) {
+    const eixo = origem.zona != null ? 'zona' : origem.osso != null ? 'osso' : null;
+    const ids = eixo ? registro[`${eixo}.${origem[eixo]}`] : registro.faces;
+    if (!ids) return { erro: `origem corpoDeTubos:${origem.id} não tem ${eixo} '${origem[eixo]}'; tem: ${Object.keys(registro).filter((k) => k.startsWith(`${eixo}.`)).map((k) => k.slice(5)).join(', ') || 'nenhum'}` };
+    for (const f of ids) { const consumo = conferirConsumo(st, f, `a face ${f} da origem corpoDeTubos:${origem.id}`); if (consumo) return { erro: consumo }; }
+    const faces = ids.filter((f) => st.F.has(f)).sort((a, b) => a - b);
+    return faces.length ? { faces } : { erro: `origem corpoDeTubos:${origem.id} não tem nenhuma face viva nessa citação` };
   },
 };
 
