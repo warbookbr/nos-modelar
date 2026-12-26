@@ -18,3 +18,5 @@ Os ensaios rodaram numa cópia da árvore, fora do repositório, sobre o estilo 
 ## Os desenhos
 
 O sedã com três tamanhos de canto, [de frente](desenho-seda-frente.png) e [de trás](desenho-seda-tras.png), e o [SUV e a van](desenho-suv-e-van.png) com o médio.
+
+A pessoa escolheu o médio: "sim, pode construir com o canto médio" (por: brigsd, 2026-12-26). Os valores dele, em mm: raio 110 na cabine e nas quinas do corpo de baixo, 130 nas quatro quinas em pé da lataria e 160 nas do para-choque, 2 planos por quina, moldura das janelas em 82 no sedã e 80 no SUV e na van, e 70 de fundo no farol e na lanterna.

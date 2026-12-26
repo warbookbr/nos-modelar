@@ -48,7 +48,7 @@ O arredondamento por planos: **ENVOLVER** o corte por plano que `solidoPelasVist
 
 ## Fatias
 
-1. Os desenhos e a escolha da pessoa. Os desenhos estão no [banco de provas](../banco-de-provas/cantos-arredondados-2026-12-26/TENTATIVAS.md).
+1. Os desenhos e a escolha da pessoa. Feita em 2026-12-26: "sim, pode construir com o canto médio" (por: brigsd, 2026-12-26). Os desenhos estão no [banco de provas](../banco-de-provas/cantos-arredondados-2026-12-26/TENTATIVAS.md).
 2. O ajudante do núcleo, com a prova geral e o `revisor-adversarial`.
 3. O raio na família do carro e o `brinquedo` nos 19 perfis.
 4. O aceite, a skill, a prova com um agente novo e o fechamento.
