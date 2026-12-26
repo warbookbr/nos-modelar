@@ -1,18 +1,18 @@
 # Corpo com ossos e movimento: do boneco simples ao primeiro zumbi
 
-**Estado:** rascunho
+**Estado:** ativo
 
 **Núcleo:** sim
 
 **Território:** `modulos/movimento/`, `modulos/exportador-gltf/`, `procedural/familias/corpo/`, `procedural/movimentos/`, `procedural/nucleo/nucleo.js`, `procedural/nucleo/adaptador.js`, `procedural/nucleo/animacao.js`, `procedural/nucleo/operacoes/atributos.js`, `procedural/nucleo/operacoes/transformacoes.js`, `procedural/nucleo/operacoes/booleanas.js`, `tools/movimento/`, `docs/modelar/banco-de-provas/corpo-e-movimento-2026-12-26/`
 
-**Responsável:** a IA da sessão conduz, mede e decide o técnico de forma reversível; a pessoa aprova o plano, cada movimento e cada forma. O script de importação mora no repositório do jogo e quem o faz e mantém é a sessão de lá; aqui fica o contrato que ele lê.
+**Responsável:** a IA da sessão conduz, mede e decide o técnico de forma reversível; a pessoa aprova o plano, cada movimento e cada forma. O script de importação mora no repositório do jogo e quem o faz e mantém é a sessão de lá; aqui fica o contrato que ele lê. Aprovado e ativado pela pessoa em 2026-12-26: "Aprovo o plano", em resposta à pergunta sobre o plano e o início das fatias 1 e 2.
 
 **Repositório e base:** este repositório, com `ae0fed94d` como base. O consumidor é o Jogo02, em Unity, por glTF.
 
 ## Problema observado
 
-O jogo precisa de um inimigo humanoide de 1,8 m, com até 40 em cena, e o repositório só entrega peça parada. O núcleo aceita ossos e pesos, mas a bancada não mostra a malha dobrando, e o glTF sai sem ossos nem animação, sem avisar. Espelhar uma malha com pesos deixa 36 de 72 vértices sem peso, e unir deixa 24 de 68, também sem aviso (medidas de 2026-12-26, commit `39251e609`). As pesquisas, os ensaios e a revisão adversária estão no [banco de provas](../../banco-de-provas/corpo-e-movimento-2026-12-26/README.md).
+O jogo precisa de um inimigo humanoide de 1,8 m, com até 40 em cena, e o repositório só entrega peça parada. O núcleo aceita ossos e pesos, mas a bancada não mostra a malha dobrando, e o glTF sai sem ossos nem animação, sem avisar. Espelhar uma malha com pesos deixa 36 de 72 vértices sem peso, e unir deixa 24 de 68, também sem aviso (medidas de 2026-12-26, commit `39251e609`). As pesquisas, os ensaios e a revisão adversária estão no [banco de provas](../banco-de-provas/corpo-e-movimento-2026-12-26/README.md).
 
 ## Resultado
 
@@ -90,6 +90,10 @@ Quem conduz despacha e integra. O `implementador` faz as ferramentas, o `modelad
 - Se o corpo de 22 ossos não chegar certo à Unity pelo glTF, a saída é um script do jogo montar o clipe a partir de um arquivo nosso; a pessoa é avisada.
 - Se 40 cópias estourarem a parte do 1,5 ms, reduzem-se ossos e triângulos; se ainda assim não couber, a pessoa escolhe entre partes rígidas e menos zumbis animados ao mesmo tempo.
 - Se a costura e a superfície implícita reprovarem, a pessoa decide entre partes separadas e uma malha-base escrita aqui.
+
+## Andamento
+
+Formato escrito em 2026-12-26, em `modulos/movimento/FORMATO.md`. As fatias 1 e 2 estão em execução.
 
 ## Fechamento
 

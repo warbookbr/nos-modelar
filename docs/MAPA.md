@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3214 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3215 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1127,6 +1127,7 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
+- `2026-12-26-corpo-com-ossos-e-movimento.md` — Corpo com ossos e movimento: do boneco simples ao primeiro zumbi
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -1181,7 +1182,6 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
-- `2026-12-26-corpo-com-ossos-e-movimento.md` — Corpo com ossos e movimento: do boneco simples ao primeiro zumbi
 
 ## docs/modelar/usar/
 
@@ -1375,6 +1375,10 @@
 - `lista-de-pecas.test.js` — lista-de-pecas.test.js — a lista de peças sobre uma montagem sintética: agrupamento, caixa em milímetro, determinismo e ausência de nome de peça no módulo.
 - `manual-real.test.mjs` — manual-real.test.mjs — o manual sobre uma montagem do acervo: a lista confere com a contagem independente das instâncias, a saída é igual byte a byte e a opç…
 - `passos.test.js` — passos.test.js — o agrupamento de etapas seguidas, o texto por passo e os nomes de exibição, sobre montagens mínimas.
+
+## modulos/movimento/
+
+- `FORMATO.md` — Formato de esqueleto, movimento e clipe
 
 ## modulos/pesquisa/
 

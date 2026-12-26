@@ -1,0 +1,55 @@
+# Formato de esqueleto, movimento e clipe
+
+Três formatos com versão. O esqueleto é o corpo que se move, o movimento é a descrição que a IA escreve, e o clipe é o resultado calculado, que se mede, se toca na página e se exporta. O movimento nunca é exportado; o clipe nunca é escrito à mão.
+
+Unidade: metro, segundo e grau na descrição; quaternion `[x, y, z, w]` no clipe. Eixos: +Y para cima, frente do corpo em +Z, lado esquerdo do corpo em +X. No repouso todo osso tem rotação identidade, e o pivô está no espaço do modelo. Campo desconhecido é recusado com o nome dele.
+
+## `modelar.esqueleto@1`
+
+```json
+{
+  "formato": "modelar.esqueleto@1",
+  "id": "palito-humanoide",
+  "ossos": [
+    { "nome": "quadril", "pai": null, "pivo": [0, 0.93, 0] },
+    { "nome": "coxa.E", "pai": "quadril", "pivo": [0.1, 0.93, 0], "par": "coxa.D",
+      "eixos": { "flexao": [1, 0, 0], "abertura": [0, 0, 1], "torcao": [0, 1, 0] },
+      "limites": { "flexao": [-120, 30], "abertura": [-30, 45], "torcao": [-40, 40] } }
+  ],
+  "cadeias": { "perna.E": { "ossos": ["coxa.E", "canela.E", "pe.E"], "dobra": [0, 0, 1] } },
+  "apoios": { "pe.E": { "cadeia": "perna.E", "pontos": { "calcanhar": [0.1, 0, -0.05], "ponta": [0.1, 0, 0.14] } } }
+}
+```
+
+`ossos` é uma lista, com o pai antes do filho; `nome`, `pai` e `pivo` são os que o núcleo já lê em `ESQUELETO`, e o resto o núcleo ignora. `cadeias` diz os ossos que a cinemática resolve juntos e `dobra`, a direção para onde o joelho ou cotovelo aponta. `apoios` são as pontas que tocam o chão, com os pontos no espaço do modelo em repouso. A tabela de ossos fundidos entre níveis é `fundidos: { "osso ausente": "osso que o substitui" }`.
+
+## `modelar.movimento@1`
+
+Campos comuns: `formato`, `id`, `tipo` (`marcha` ou `poses`), `repete`, `comanda` (lista de cadeias e ossos que o clipe move; ausente quer dizer todos), `saiDe` e `voltaA` (nome de pose ou de movimento), `eventos: [{ "nome", "tempo" }]` e `deslocamento: [[tempo, [x, y, z]]]`, que é dado para o jogo e não se aplica à raiz.
+
+A `marcha` declara `velocidade` (m/s), `cadencia` (passos por minuto; a passada sai das duas), `apoios` por ponta com `fase` (0 a 1), `fracaoDeApoio`, `alturaDoPe` e `arrasta`, e os movimentos do tronco e dos braços como amplitude, atraso e desvio por eixo da junta. Todo clipe de marcha começa no toque do primeiro apoio da lista.
+
+As `poses` declaram uma lista de `{ tempo, corpo, cadeias, giros, contatos }`: `corpo` é a posição e o giro da bacia; `cadeias` dá, por cadeia, `alvo`, `orientacao` e `dobra`; `giros` dá graus nos eixos nomeados de cada osso; `contatos` são os pontos presos até a pose seguinte e a superfície deles. A interpolação entre poses é `linear`, `suave`, `cubica` ou `degrau`, declarada por trecho.
+
+## `modelar.clipe@1`
+
+```json
+{
+  "formato": "modelar.clipe@1",
+  "id": "andar", "esqueleto": "palito-humanoide", "duracao": 1.18, "repete": true,
+  "velocidade": [0, 0, 1.0], "fase": { "pe.E": 0, "pe.D": 0.5 },
+  "canais": [ { "osso": "coxa.E", "caminho": "rotacao", "interpolacao": "linear", "tempos": [0, 1.18], "valores": [[0, 0, 0, 1], [0, 0, 0, 1]] } ],
+  "contatos": [ { "apoio": "pe.E", "ponto": "calcanhar", "de": 0, "ate": 0.3, "arrasta": false } ],
+  "eventos": [], "comanda": null, "saiDe": null, "voltaA": null, "deslocamento": []
+}
+```
+
+`caminho` é `rotacao` (relativa ao pai) ou `translacao` (soma ao repouso, em metro). `interpolacao` é `linear` ou `degrau`; curva suave é amostrada antes de gravar. Os quaternions vêm com norma 1 e com o sinal do vizinho anterior, os tempos sobem, e os valores são arredondados a 6 casas. No clipe que repete, o último valor é igual ao primeiro. O hash da aprovação é o sha256 do clipe em JSON com as chaves em ordem.
+
+## Arquivo ao lado do `.glb`
+
+`<nome>.movimentos.json`, `modelar.movimentos-do-glb@1`: por clipe, `id`, `duracao`, `repete`, `velocidade`, `fase`, `contatos`, `eventos`, `comanda`, `saiDe`, `voltaA`, `deslocamento` e o `sha256` do clipe. É o que o script do jogo aplica.
+
+## Os formatos antigos
+
+`ESQUELETO` do núcleo é lido deste mesmo formato, sem segundo contrato. `ANIMACOES` fica só para parte rígida: a trilha que aponta um osso passa a ser recusada, com a indicação do clipe. O andaime de `npm run esqueleto` segue para robô rígido.
