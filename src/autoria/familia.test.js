@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ErroFamilia, FERRAMENTAS_DE_FAMILIA, FORMATO_FAMILIA, LIMITE_DA_TOLERANCIA_DA_PORTA_NA_FAMILIA_MM,
   LIMITE_DA_TOLERANCIA_DO_ENVELOPE_NA_FAMILIA_MM, PAPEIS_POR_TIPO_DE_PORTA, SCHEMA_FAMILIA, TIPOS_DE_PORTA, TIPOS_DE_PORTA_COM_VOLUME,
-  TETO_DE_PERGUNTAS_POR_COMPONENTE, TIPOS_DE_PARAMETRO, VERSAO_CONFERENCIA_ESBOCO, avaliarRestricao, escolhasDaFamilia, lerFamilia,
+  TETO_DE_PERGUNTAS_POR_COMPONENTE, TIPOS_DE_PARAMETRO, VERSAO_CONFERENCIA_ESBOCO, aplicarEstilo, avaliarRestricao, contratoDoEstilo, escolhasDaFamilia, lerFamilia,
 } from './familia.js';
 import { TETO_POR_COMPONENTE } from './perguntas-do-critico.js';
 import { FORMAS_DE_PORTA_DO_ANDAIME } from './forma-global.js';
@@ -327,6 +327,66 @@ describe('familia — a aprovação por perfis', () => {
     expect(semMotivo.message).toMatch(/obrigatório com "aprovacao": "por-perfis"/);
     expect(recusa(porPerfis((f) => { f.aprovacao = 'cantos'; })).message).toMatch(/aprovacao recebeu "cantos"; aceito: um de por-perfis/);
     expect(recusa(porPerfis((f) => { f.perfis.carro.motivo = '  '; })).campo).toBe('perfis.carro.motivo');
+  });
+});
+
+/* Os estilos: cada um lido no vocabulário da família e conferido em cada perfil, com as faixas e as restrições dele. */
+describe('familia — os estilos', () => {
+  const comEstilo = (mudar = () => {}) => comEscolha((f) => {
+    f.perfis = { carro: { descricao: 'roda de carro', parametros: { diametro: 650, aro: 440, largura: 200 } }, moto: { descricao: 'roda de moto', parametros: { diametro: 600, aro: 440, largura: 100, ombro: 'labio' } } };
+    f.estilos = { gordo: { descricao: 'larga e lisa', fatores: { largura: 1.1 }, ajustes: [{ quando: { ombro: ['labio'] }, fatores: { largura: 1.5 } }, { quando: { perfil: ['carro'] }, parametros: { ombro: 'bolha' } }], cores: { pneu: '#202020' } } };
+    mudar(f.estilos.gordo, f);
+  });
+
+  it('lê o estilo, o contrato dele traz os perfis com o estilo aplicado, e a família sem o campo lê como antes', () => {
+    const lida = lerFamilia(comEstilo());
+    expect(JSON.stringify(lerFamilia(lida))).toBe(JSON.stringify(lida));
+    const doEstilo = contratoDoEstilo(lida, 'gordo');
+    expect(doEstilo.perfis.carro.parametros).toMatchObject({ largura: 220, ombro: 'bolha' });
+    expect(doEstilo.perfis.moto.parametros).toMatchObject({ largura: 150, ombro: 'labio' });
+    expect(contratoDoEstilo(lida, 'atual')).toBe(lida);
+    expect(contratoDoEstilo(lida, 'gordo')).toBe(doEstilo);
+    expect(Object.hasOwn(lerFamilia(comEscolha()), 'estilos')).toBe(false);
+    const validar = new Ajv2020({ strict: false }).compile(SCHEMA_FAMILIA);
+    expect(validar(comEstilo()), JSON.stringify(validar.errors)).toBe(true);
+    expect(validar(lida), JSON.stringify(validar.errors)).toBe(true);
+    expect(validar(comEstilo((e) => { e.cor = 'x'; }))).toBe(false);
+  });
+
+  it('o ajuste olha a escolha pedida, e não só a do perfil', () => {
+    const lida = lerFamilia(comEstilo());
+    expect(aplicarEstilo(lida, 'gordo', { diametro: 650, aro: 440, largura: 200, ombro: 'nenhum' }, { pedidos: { ombro: 'labio' } })).toMatchObject({ largura: 300, ombro: 'labio' });
+  });
+
+  it('cada defeito do estilo é recusado com o campo', () => {
+    const casos = [
+      [(e, f) => { f.estilos = {}; }, 'estilos', /omita o campo/],
+      [(e, f) => { f.estilos = { atual: e }; }, 'estilos.atual', /nome reservado/],
+      [(e, f) => { f.estilos.vazio = { descricao: 'nada' }; }, 'estilos.vazio', /estilo que muda algo/],
+      [(e) => { e.fatores.altura = 2; }, 'estilos.gordo.fatores.altura', /um parâmetro da família entre/],
+      [(e) => { e.fatores.ombro = 2; }, 'estilos.gordo.fatores.ombro', /um parâmetro da família entre/],
+      [(e) => { e.fatores.largura = 0; }, 'estilos.gordo.fatores.largura', /fator maior que zero/],
+      [(e) => { e.parametros = { largura: 100 }; }, 'estilos.gordo.fatores.largura', /um só/],
+      [(e) => { e.parametros = { ombro: 'teto' }; }, 'estilos.gordo.parametros.ombro', /uma das opções/],
+      [(e) => { e.ajustes[0].quando = { ombro: ['teto'] }; }, 'estilos.gordo.ajustes[0].quando.ombro[0]', /uma das opções/],
+      [(e) => { e.ajustes[1].quando = { perfil: ['onibus'] }; }, 'estilos.gordo.ajustes[1].quando.perfil[0]', /um perfil da família/],
+      [(e) => { delete e.ajustes[0].fatores; }, 'estilos.gordo.ajustes[0]', /'fatores', 'parametros' ou os dois/],
+      [(e) => { e.faixas = { largura: { minimo: 9, maximo: 3 } }; }, 'estilos.gordo.faixas.largura.minimo', /menor que o máximo/],
+      [(e) => { e.cores.pneu = 'preto'; }, 'estilos.gordo.cores.pneu', /#rrggbb/],
+      [(e) => { e.restricoes = [{ id: 'x', expressao: 'altura > 1', motivo: 'x' }]; }, 'estilos.gordo.restricoes[0].expressao', /só parâmetros da família/],
+      [(e, f) => { f.parametros.estilo = f.parametros.largura; }, 'parametros.estilo', /os nomes reservados da chamada/],
+    ];
+    for (const [mudar, campo, mensagem] of casos) {
+      const erro = recusa(comEstilo(mudar));
+      expect(erro.campo, campo).toBe(campo);
+      expect(erro.message).toMatch(mensagem);
+    }
+  });
+
+  it('o estilo que não cabe num perfil é recusado na leitura, com a faixa ou a restrição dele', () => {
+    const { maximo } = lerFamilia(comEstilo()).parametros.largura;
+    expect(recusa(comEstilo((e) => { e.fatores.largura = 4; })).message).toMatch(new RegExp(`estilos\\.gordo recebeu .*'largura' na faixa \\[\\d+, ${maximo}\\].*estilos\\.gordo\\.faixas`));
+    expect(recusa(comEstilo((e) => { e.restricoes = [{ id: 'largura-do-gordo', expressao: 'largura >= 190', motivo: 'o gordo é largo' }]; })).message).toMatch(/estilos\.gordo .*(sem perfil|no perfil 'moto').*'largura-do-gordo'.*o gordo é largo/);
   });
 });
 

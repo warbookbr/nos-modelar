@@ -4,7 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { COMPOSICOES, ID_BARRA, ID_TUBO } from '../../tools/fixtures/familia-chamavel/composicoes.js';
 import { TUBO_DE_PROVA } from '../../tools/fixtures/familia-chamavel/familia.js';
 import { derivar } from '../../tools/fixtures/familia-chamavel/derivar.js';
-import { ErroChamadaDeFamilia, chamar, definirFamilia } from './chamar-familia.js';
+import { ErroChamadaDeFamilia, chamar, conferirParametros, coresDoEstilo, definirFamilia } from './chamar-familia.js';
 import { ErroFamilia } from './familia.js';
 
 const contrato = () => structuredClone(TUBO_DE_PROVA.contrato);
@@ -236,5 +236,64 @@ describe('o valor que serve entre duas amostras da faixa (revisão adversarial)'
     try { chamar(familia, 'corpo', { lados: 10 }); } catch (e) { erro = e; }
     expect(erro.restricao).toBe('lados-de-sobra');
     expect(erro.servem).toEqual({ lados: 1003 });
+  });
+});
+
+/* Os estilos: o tubo com um perfil e um estilo que o encurta, engrossa a parede e põe oito lados, com a faixa e a restrição dele. */
+describe('chamar com estilo', () => {
+  const comEstilo = () => {
+    const c = contrato();
+    c.perfis = { cano: { descricao: 'cano fino', parametros: { diametro: 60, comprimento: 300, parede: 2 } }, vara: { descricao: 'vara', parametros: { diametro: 20, comprimento: 400, parede: 0 } } };
+    c.estilos = { gordo: {
+      descricao: 'curto e de poucas faces', fatores: { comprimento: 0.5, diametro: 1.2 }, parametros: { lados: 8 },
+      ajustes: [{ quando: { perfil: ['vara'] }, fatores: { diametro: 2 } }],
+      faixas: { comprimento: { minimo: 10, maximo: 500 } }, cores: { corpo: '#d9421f', tampa: '#e8e2d0' },
+    } };
+    return c;
+  };
+  const GORDO = definirFamilia({ contrato: comEstilo(), composicoes: COMPOSICOES, derivar });
+
+  it('o perfil diz o objeto, o estilo se aplica sobre ele, e o que o pedido traz vence os dois', () => {
+    const pedir = (p) => conferirParametros(GORDO.contrato, p);
+    expect(pedir({ perfil: 'cano', estilo: 'gordo' })).toEqual({ comprimento: 150, diametro: 72, lados: 8, parede: 2 });
+    expect(pedir({ perfil: 'vara', estilo: 'gordo' })).toEqual({ comprimento: 200, diametro: 40, lados: 8, parede: 0 });
+    expect(pedir({ perfil: 'cano', estilo: 'gordo', comprimento: 320, lados: 12 })).toEqual({ comprimento: 320, diametro: 72, lados: 12, parede: 2 });
+    expect(pedir({ estilo: 'gordo' })).toMatchObject({ comprimento: 60, lados: 8 });
+  });
+
+  it('sem estilo, ou com atual, a chamada é a mesma da família sem estilos', () => {
+    const semEstilos = comEstilo(); delete semEstilos.estilos;
+    const antes = definirFamilia({ contrato: semEstilos, composicoes: COMPOSICOES, derivar });
+    for (const p of [{}, { perfil: 'cano' }, { perfil: 'vara', lados: 12 }]) {
+      const esperada = chamar(antes, 'corpo', p);
+      expect(chamar(GORDO, 'corpo', p)).toEqual(esperada);
+      expect(chamar(GORDO, 'corpo', { ...p, estilo: 'atual' })).toEqual(esperada);
+    }
+    expect(chamar(antes, 'corpo', { estilo: 'atual' })).toEqual(chamar(antes, 'corpo'));
+  });
+
+  it('o derivar recebe o nome do estilo no segundo argumento', () => {
+    const espiao = vi.fn((p) => derivar(p));
+    const familia = definirFamilia({ contrato: comEstilo(), composicoes: COMPOSICOES, derivar: espiao });
+    chamar(familia, 'corpo', { perfil: 'cano', estilo: 'gordo' });
+    chamar(familia, 'corpo', { perfil: 'cano' });
+    expect(espiao.mock.calls.map(([, opcoes]) => opcoes)).toEqual([{ estilo: 'gordo' }, { estilo: 'atual' }]);
+  });
+
+  it('a recusa diz o estilo, o que não coube e o que serve; a faixa do estilo só vale com ele', () => {
+    expect(conferirParametros(GORDO.contrato, { estilo: 'gordo', comprimento: 12, diametro: 11, parede: 0 }).comprimento).toBe(12);
+    expect(recusa(GORDO, 'corpo', { comprimento: 12, diametro: 11, parede: 0 })).toMatch(/^família 'tubo-de-prova': parametros\.comprimento recebeu 12; aceito: valor em mm dentro da faixa \[20, 500\]/);
+    expect(recusa(GORDO, 'corpo', { estilo: 'gordo', comprimento: 5 })).toMatch(/^família 'tubo-de-prova' no estilo 'gordo': parametros\.comprimento recebeu 5; .*\[10, 500\]/);
+    expect(recusa(GORDO, 'corpo', { estilo: 'gordo', perfil: 'cano', comprimento: 30 })).toMatch(/^família 'tubo-de-prova' no estilo 'gordo': restricao '/);
+    expect(recusa(GORDO, 'corpo', { estilo: 'chato' })).toMatch(/parametros\.estilo recebeu "chato"; aceito: um estilo da família: atual, gordo/);
+    expect(recusa(TUBO_DE_PROVA, 'corpo', { estilo: 'gordo' })).toMatch(/a família não declara estilos/);
+    expect(recusa(GORDO, 'corpo', { cor: 1 })).toMatch(/ou 'estilo' \(atual, gordo\)/);
+  });
+
+  it('as cores do estilo saem com a troca de quem pede, e a de material que ele não pinta é recusada', () => {
+    expect(coresDoEstilo(GORDO.contrato, 'gordo', { corpo: '#00ff00' })).toEqual({ corpo: '#00ff00', tampa: '#e8e2d0' });
+    expect(coresDoEstilo(GORDO.contrato, 'atual')).toEqual({});
+    expect(() => coresDoEstilo(GORDO.contrato, 'gordo', { roda: '#00ff00' })).toThrow(/no estilo 'gordo': cores\.roda .*um material que o estilo pinta: corpo, tampa/);
+    expect(() => coresDoEstilo(GORDO.contrato, 'gordo', { corpo: 'verde' })).toThrow(/cor no formato "#rrggbb"/);
   });
 });

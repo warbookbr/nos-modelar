@@ -103,6 +103,7 @@ export async function aprovar(id, opcoes, saida = console) {
     saida.log(`familia ${id}: aprovada na camada mecânica — 3 pontos${perfis.length ? `, ${perfis.length} perfis` : ''}, ${resultado.varredura.length} sondas da varredura (${estados.filter((e) => e === 'recusa-declarada').length} recusadas por restrição declarada)${perfis.length ? ` e ${resultado.escalas.length} sondas de escala dos perfis (${resultado.escalas.filter((p) => p.estado === 'recusa-declarada').length} recusadas)` : ''}.`);
     for (const [nome, ponto] of Object.entries(resultado.pontos)) saida.log(`  ${nome}: ${ponto.hash}`);
     for (const [nome, ponto] of perfis) saida.log(`  perfil ${nome}: ${ponto.hash}`);
+    for (const [nome] of Object.entries(entrada.familia.contrato.estilos ?? {})) saida.log(`  estilo ${nome}: ${resultado.estilos.filter(({ estilo }) => estilo === nome).length} perfis`);
     saida.log(resultado.gravada ? `  gravada em ${join(entrada.pasta, 'aprovacao.json')}${resultado.esvaziou ? ` (a geometria mudou: ${resultado.esvaziadas.map((camada) => ({ critico: 'a camada do crítico foi esvaziada', pessoa: 'a camada da pessoa foi esvaziada' }[camada])).join(' e ')})` : ''}.` : '  nada gravado (--sem-gravar).');
     if (resultado.assinarDeNovo?.length) saida.log(`  a assinatura da pessoa foi conservada, e estes perfis mudaram e pedem assinatura nova: ${resultado.assinarDeNovo.join(', ')}. Mostre a forma com npm run antes-e-depois -- --familia=${id} --perfis=${resultado.assinarDeNovo.join(',')} --antes=<commit>; o familias:check reprova até ela assinar.`);
     if (resultado.assinaturasSemPerfil?.length) saida.log(`  a pessoa assinou perfis que o contrato não tem mais: ${resultado.assinaturasSemPerfil.join(', ')}. Apague a entrada de cada um em pessoa.perfis do aprovacao.json; o familias:check reprova até lá.`);
@@ -139,6 +140,7 @@ export async function ver(id, opcoes, saida = console) {
   saida.log([
     `${id}, com os valores ${opcoes.perfil ? `do perfil ${opcoes.perfil}` : 'padrão'}`,
     `perfis: ${Object.keys(contrato.perfis ?? {}).join(', ') || 'nenhum'}`,
+    ...Object.entries(contrato.estilos ?? {}).map(([nome, { descricao }]) => `estilo ${nome}: ${descricao}`),
     'parâmetros:', ...Object.entries(contrato.parametros).map(([nome, p]) => linhaDoParametro(nome, p, doPerfil[nome] ?? p.padrao)),
     'restrições:', ...contrato.restricoes.map((r) => `  ${r.motivo}`),
     `partes, com o nome que o PLANO aceita, sem o hífen da família: ${partes.join(', ')}`,

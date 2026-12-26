@@ -569,6 +569,53 @@ describe('o que reprova um ponto', () => {
   });
 });
 
+/* Os estilos: cada um em cada perfil guarda o hash, o gate o acusa quando muda, e a assinatura da pessoa entra em `pessoa.estilos`. */
+describe('os estilos da família na aprovação', () => {
+  const contrato = structuredClone(TUBO_DE_PROVA.contrato);
+  contrato.perfis = { barra: { descricao: 'barra', parametros: { diametro: 30, comprimento: 90, parede: 0 } }, cano: { descricao: 'cano', parametros: { diametro: 60, comprimento: 300, parede: 2 } } };
+  contrato.estilos = { gordo: { descricao: 'curto e de oito lados', fatores: { comprimento: 0.8 }, parametros: { lados: 8 } } };
+  const comContrato = (c) => definirFamilia({ contrato: c, composicoes: COMPOSICOES_DO_TUBO, derivar: derivarDoTubo });
+  const COM_ESTILOS = comContrato(contrato);
+
+  it('aprova cada estilo em cada perfil com o hash, e a medição dele entra na lista das paralelas', () => {
+    const pasta = pastaDa(COM_ESTILOS);
+    const resultado = aprovarFamilia(COM_ESTILOS, { pasta, data: '2026-12-26' });
+    expect(resultado.problemas).toEqual([]);
+    const gravada = lerAprovacao(pasta).mecanica;
+    expect(Object.keys(gravada.estilos.gordo)).toEqual(['barra', 'cano']);
+    expect(gravada.estilos.gordo.cano.hash).not.toBe(gravada.perfis.cano.hash);
+    expect(medicoesDaAprovacao(COM_ESTILOS.contrato).filter(({ rotulo }) => rotulo.startsWith('estilo'))).toHaveLength(2);
+    expect(conferirAprovacao(COM_ESTILOS, { pasta, exigirNomeDaPasta: false })).toEqual({ ok: true, familia: 'tubo-de-prova', problemas: [] });
+  });
+
+  it('o estilo que muda, falta ou sai do contrato reprova, com o perfil intacto', () => {
+    const pasta = pastaDa(COM_ESTILOS);
+    aprovarFamilia(COM_ESTILOS, { pasta, data: '2026-12-26' });
+    const acusa = (mudar) => { const c = structuredClone(contrato); mudar(c); writeFileSync(join(pasta, 'familia.json'), JSON.stringify(c)); return conferirAprovacao(comContrato(c), { pasta, exigirNomeDaPasta: false }).problemas; };
+    /* defeito plantado: o fator do estilo muda, e o hash gravado é o da forma de antes */
+    const mudou = acusa((c) => { c.estilos.gordo.fatores.comprimento = 0.9; });
+    expect(mudou.map(({ codigo, ponto }) => [codigo, ponto])).toEqual([['geometria-mudou', 'estilo gordo no perfil barra'], ['geometria-mudou', 'estilo gordo no perfil cano']]);
+    expect(acusa((c) => { c.estilos.fino = { descricao: 'fino', parametros: { lados: 12 } }; }).map(({ codigo }) => codigo)).toEqual(['estilo-nao-aprovado', 'estilo-nao-aprovado']);
+    expect(acusa((c) => { delete c.estilos; }).map(({ codigo }) => codigo)).toEqual(['estilo-removido', 'estilo-removido']);
+  });
+
+  it('a assinatura do estilo segue a regra dos perfis: sem ela é aviso, e a de outra forma reprova', () => {
+    const pasta = pastaDa(COM_ESTILOS);
+    aprovarFamilia(COM_ESTILOS, { pasta, data: '2026-12-26' });
+    const gravada = lerAprovacao(pasta);
+    const { perfis, estilos } = gravada.mecanica;
+    const doEstilo = (assinado) => {
+      const pessoa = { aprovou: true, perfis: Object.fromEntries(Object.entries(perfis).map(([nome, { hash }]) => [nome, { hash }])), ...(assinado ? { estilos: { gordo: { data: '2026-12-27', perfis: assinado } } } : {}) };
+      writeFileSync(join(pasta, 'aprovacao.json'), JSON.stringify({ ...gravada, pessoa }));
+      return conferirAprovacao(COM_ESTILOS, { pasta, exigirNomeDaPasta: false });
+    };
+    expect(doEstilo(null)).toMatchObject({ ok: true, avisos: [{ codigo: 'estilo-sem-assinatura', ponto: 'estilo gordo' }] });
+    expect(doEstilo(estilos.gordo)).toEqual({ ok: true, familia: 'tubo-de-prova', problemas: [] });
+    expect(codigos(doEstilo({ ...estilos.gordo, cano: { hash: perfis.cano.hash } }))).toEqual(['assinatura-de-outra-forma']);
+    expect(codigos(doEstilo({ ...estilos.gordo, vara: { hash: perfis.cano.hash } }))).toEqual(['assinatura-de-outra-forma']);
+  });
+});
+
 /* A aprovação por perfis (`"aprovacao": "por-perfis"`): a família cujo canto máximo a própria restrição recusa é reprovada pelos
    cantos e aprovada pelos perfis, com cada extremo de cada faixa, de qualquer unidade, varrido a partir de cada perfil. */
 describe('a aprovação por perfis', () => {

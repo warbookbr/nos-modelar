@@ -5,13 +5,15 @@
    valor fora do tipo ou da faixa e restrição violada (com o motivo que a família declara), chama o `derivar` e devolve
    a chamada de composição que a receita põe em `CHAMADAS_COMPOSICOES`: `{ id, composicao, argumentos }`. A família com
    `perfis` aceita também `perfil: 'nome'` entre os parâmetros: o perfil preenche os parâmetros que ele cita, e o que o
-   chamador escreve vale mais que o perfil.
+   chamador escreve vale mais que o perfil. A família com `estilos` aceita ainda `estilo: 'nome'`, que se aplica sobre o perfil
+   (`aplicarEstilo`), com as faixas e as restrições dele; sem estilo, ou com `atual`, nada muda. O `derivar` recebe o nome no segundo
+   argumento, `{ estilo }`, e `coresDoEstilo` dá as cores que ele declara, para a receita.
 
    Os parâmetros entram em milímetro, graus ou contagem, como o contrato declara, e a escolha entra pelo nome da opção. O `derivar` recebe esses valores já
    completos e devolve `{ composicao, argumentos }` com os argumentos em metro, porque a composição v1 só substitui
    valores e não converte unidade. A recusa acontece antes de qualquer passo existir, então uma chamada recusada não
    gera malha. O arquivo só depende do contrato da família. */
-import { ErroFamilia, PARAMETRO_DE_PERFIL, TIPO_ESCOLHA, avaliarRestricao, escolhasDaFamilia, lerFamilia, textoDaCondicao } from './familia.js';
+import { ESTILO_ATUAL, ErroFamilia, PARAMETRO_DE_ESTILO, PARAMETRO_DE_PERFIL, TIPO_ESCOLHA, aplicarEstilo, avaliarRestricao, contratoDoEstilo, escolhasDaFamilia, lerFamilia, textoDaCondicao } from './familia.js';
 
 const ID_DA_CHAMADA = /^[a-z][a-z0-9-]*$/;
 const plano = (valor) => valor !== null && typeof valor === 'object' && !Array.isArray(valor);
@@ -21,8 +23,8 @@ const comparar = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 /* Recusa de uma chamada. É um `ErroFamilia`, então quem já trata o contrato trata também a chamada; `restricao` e
    `motivo` só existem quando a causa é uma restrição da família. */
 export class ErroChamadaDeFamilia extends ErroFamilia {
-  constructor({ familia, campo, valor, aceito, restricao = null, motivo = null, servem = null }) {
-    super({ familia, campo, valor, aceito });
+  constructor({ familia, estilo = null, campo, valor, aceito, restricao = null, motivo = null, servem = null }) {
+    super({ familia, estilo, campo, valor, aceito });
     this.name = 'ErroChamadaDeFamilia';
     this.restricao = restricao;
     this.motivo = motivo;
@@ -170,14 +172,44 @@ export function definirFamilia({ contrato, composicoes, derivar, extensoes }, op
   });
 }
 
+/** O nome do estilo que os parâmetros pedem, `atual` quando nenhum; recusa o que a família não declara, dizendo os que ela tem. */
+export function estiloPedido(contrato, brutos = {}) {
+  const nome = brutos[PARAMETRO_DE_ESTILO];
+  if (nome === undefined || nome === ESTILO_ATUAL) return ESTILO_ATUAL;
+  if (typeof nome !== 'string' || !Object.hasOwn(contrato.estilos ?? {}, nome)) {
+    throw new ErroChamadaDeFamilia({ familia: contrato.id, campo: `parametros.${PARAMETRO_DE_ESTILO}`, valor: nome, aceito: contrato.estilos ? `um estilo da família: ${lista([ESTILO_ATUAL, ...Object.keys(contrato.estilos)])}` : `'${ESTILO_ATUAL}' ou nada: a família não declara estilos` });
+  }
+  return nome;
+}
+
+/**
+ * As cores que o estilo declara, `{ material: '#rrggbb' }`, com as de `trocas` no lugar das dele: a receita as põe nos seus materiais. O
+ * estilo `atual` não declara cor, e devolve só as trocas. Recusa a troca de material que o estilo não pinta e a cor fora do formato.
+ */
+export function coresDoEstilo(contrato, estilo = ESTILO_ATUAL, trocas = {}) {
+  const nome = estiloPedido(contrato, { [PARAMETRO_DE_ESTILO]: estilo });
+  const cores = nome === ESTILO_ATUAL ? null : contrato.estilos[nome].cores ?? {};
+  const recusar = (campo, valor, aceito) => { throw new ErroChamadaDeFamilia({ familia: contrato.id, estilo: nome === ESTILO_ATUAL ? null : nome, campo, valor, aceito }); };
+  if (!plano(trocas)) recusar('cores', trocas, 'objeto { material: "#rrggbb" }');
+  for (const [material, cor] of Object.entries(trocas)) {
+    if (cores && !Object.hasOwn(cores, material)) recusar(`cores.${material}`, cor, `um material que o estilo pinta: ${lista(Object.keys(cores))}`);
+    if (typeof cor !== 'string' || !/^#[0-9a-f]{6}$/i.test(cor)) recusar(`cores.${material}`, cor, 'cor no formato "#rrggbb"');
+  }
+  return { ...cores, ...trocas };
+}
+
 /**
  * Completa e confere os parâmetros de uma chamada contra o contrato lido (`lerFamilia`), sem chamar o `derivar`: devolve os
  * parâmetros completos ou recusa com `ErroChamadaDeFamilia`, com as mesmas mensagens do `chamar`. Serve à família que gera a
  * forma fora de uma composição procedural e quer a mesma porta de entrada.
  */
-export function conferirParametros(contrato, brutos) {
-  const recusar = (campo, valor, aceito, extra) => { throw new ErroChamadaDeFamilia({ familia: contrato.id, campo, valor, aceito, ...extra }); };
+export function conferirParametros(daFamilia, brutos) {
+  let estilo = ESTILO_ATUAL;
+  const recusar = (campo, valor, aceito, extra) => { throw new ErroChamadaDeFamilia({ familia: daFamilia.id, estilo: estilo === ESTILO_ATUAL ? null : estilo, campo, valor, aceito, ...extra }); };
   if (!plano(brutos)) recusar('parametros', brutos, 'objeto { nome do parâmetro: valor }');
+  estilo = estiloPedido(daFamilia, brutos);
+  /* com estilo, as faixas, as restrições, o padrão e os perfis são os dele */
+  const contrato = contratoDoEstilo(daFamilia, estilo);
   const nomes = Object.keys(contrato.parametros);
   /* o perfil é o ponto de partida: o valor vem do chamador, senão do perfil, senão do padrão do contrato */
   const nomesDosPerfis = Object.keys(contrato.perfis ?? {});
@@ -189,8 +221,14 @@ export function conferirParametros(contrato, brutos) {
     doPerfil = contrato.perfis[nome].parametros;
   }
   for (const nome of Object.keys(brutos).sort(comparar)) {
-    if (nome === PARAMETRO_DE_PERFIL) continue;
-    if (!Object.hasOwn(contrato.parametros, nome)) recusar(`parametros.${nome}`, brutos[nome], `parâmetro conhecido da família: ${lista(nomes)}${nomesDosPerfis.length ? `, ou '${PARAMETRO_DE_PERFIL}' (${lista(nomesDosPerfis)})` : ''}`);
+    if (nome === PARAMETRO_DE_PERFIL || nome === PARAMETRO_DE_ESTILO) continue;
+    if (!Object.hasOwn(contrato.parametros, nome)) recusar(`parametros.${nome}`, brutos[nome], `parâmetro conhecido da família: ${lista(nomes)}${nomesDosPerfis.length ? `, ou '${PARAMETRO_DE_PERFIL}' (${lista(nomesDosPerfis)})` : ''}${contrato.estilos ? `, ou '${PARAMETRO_DE_ESTILO}' (${lista([ESTILO_ATUAL, ...Object.keys(contrato.estilos)])})` : ''}`);
+  }
+  if (estilo !== ESTILO_ATUAL) {
+    /* o ajuste do estilo olha as escolhas pedidas, e não só as do perfil */
+    const perfil = brutos[PARAMETRO_DE_PERFIL] ?? null;
+    const base = Object.fromEntries(nomes.map((nome) => [nome, daFamilia.perfis?.[perfil]?.parametros[nome] ?? daFamilia.parametros[nome].padrao]));
+    doPerfil = aplicarEstilo(daFamilia, estilo, base, { perfil, pedidos: Object.fromEntries(nomes.filter((nome) => brutos[nome] !== undefined).map((nome) => [nome, brutos[nome]])) });
   }
   const completos = {};
   for (const nome of nomes) {
@@ -224,7 +262,7 @@ export function conferirParametros(contrato, brutos) {
  * Chama a família: devolve a chamada de composição `{ id, composicao, argumentos }` para `CHAMADAS_COMPOSICOES`.
  * `id` identifica a chamada dentro da receita (minúsculas, dígitos e hífen). `parametros` traz só o que difere dos
  * padrões, em milímetro, graus ou contagem. Recusa com `ErroChamadaDeFamilia` (campo, valor e o que é aceito) o
- * parâmetro desconhecido, o valor fora do tipo ou da faixa, a restrição violada e o `derivar` que devolve algo que a
+ * estilo e o parâmetro desconhecidos, o valor fora do tipo ou da faixa, a restrição violada e o `derivar` que devolve algo que a
  * família não declara. Determinística: os mesmos parâmetros dão a mesma chamada.
  */
 export function chamar(familia, id, parametros = {}) {
@@ -236,7 +274,7 @@ export function chamar(familia, id, parametros = {}) {
   if (typeof id !== 'string' || !ID_DA_CHAMADA.test(id)) recusar('id', id, 'id da chamada em minúsculas, dígitos e hífen, começando por letra');
   const completos = conferirParametros(contrato, parametros);
 
-  const derivado = derivar(congelarFundo({ ...completos }));
+  const derivado = derivar(congelarFundo({ ...completos }), { estilo: estiloPedido(contrato, parametros) });
   if (!plano(derivado)) recusar('derivar', derivado, 'objeto { composicao, argumentos }');
   const alvo = composicoes.find((composicao) => composicao.id === derivado.composicao);
   if (!alvo) recusar('derivar.composicao', derivado.composicao, `uma composição da família: ${lista(composicoes.map((c) => c.id))}`);
