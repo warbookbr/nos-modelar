@@ -26,18 +26,23 @@ function nosDoEsqueleto(json) {
   return [...usados].sort((a, b) => a - b);
 }
 
-/** O esqueleto do documento, ou null para o objeto sem pele e sem clipe. */
-export function esqueletoDe(json) {
-  const indices = nosDoEsqueleto(json);
-  if (!indices.length) return null;
+/** Os nós `indices` como ossos, em ordem de nome, e o sha256 deles. */
+export function ossosDosNos(json, indices) {
   const pai = paisDe(json);
-  const ossos = indices.map((i) => {
+  return indices.map((i) => {
     const n = json.nodes[i];
     if (n.matrix) recusar('conteudo-nao-suportado', `O nó '${n.name}' se move e tem matriz; use translação, giro e escala.`, { nome: n.name });
     return { nome: n.name, pai: pai.has(i) ? json.nodes[pai.get(i)].name : null, translacao: n.translation ?? [0, 0, 0], rotacao: n.rotation ?? [0, 0, 0, 1], escala: n.scale ?? [1, 1, 1] };
   }).sort((a, b) => ordemDeTexto(a.nome, b.nome));
-  const completo = sha256(canonico(ossos));
-  return { classe: completo.slice(0, 16), sha256: completo, ossos };
+}
+export const shaDoEsqueleto = (ossos) => sha256(canonico(ossos));
+
+/** O esqueleto do documento, ou null para o objeto sem pele e sem clipe. */
+export function esqueletoDe(json) {
+  const indices = nosDoEsqueleto(json);
+  if (!indices.length) return null;
+  const ossos = ossosDosNos(json, indices);
+  return { sha256: shaDoEsqueleto(ossos), ossos };
 }
 
 /** O .glb que só leva o esqueleto e os clipes. */
@@ -58,9 +63,9 @@ export function arquivoDosClipes(doc) {
     return copiados.get(i);
   };
   const animations = json.animations.map((a) => ({
-    name: a.name,
-    samplers: a.samplers.map((s) => ({ input: copiar(s.input), ...(s.interpolation ? { interpolation: s.interpolation } : {}), output: copiar(s.output) })),
-    channels: a.channels.map((c) => ({ sampler: c.sampler, target: { node: novo.get(c.target.node), path: c.target.path } })),
+    ...a,
+    samplers: a.samplers.map((s) => ({ ...s, input: copiar(s.input), output: copiar(s.output) })),
+    channels: a.channels.map((c) => ({ ...c, target: { ...c.target, node: novo.get(c.target.node) } })),
   }));
   return escritor.fechar({
     asset: { ...json.asset, generator: GERADOR },
@@ -71,16 +76,32 @@ export function arquivoDosClipes(doc) {
   });
 }
 
-/** O maior tempo de cada clipe do arquivo. */
-export const duracoesDe = (doc) => new Map((doc.json.animations ?? []).map((a) => [a.name, a.samplers.reduce((m, s) => { const t = lerAcessor(doc, s.input).dados; return Math.max(m, t[t.length - 1]); }, 0)]));
+const FOLGA_DA_DURACAO = 1e-3;
 
-/** As entradas do manifesto, com o arquivo de movimentos casado com os clipes do .glb. */
+/** Os canais de cada clipe do arquivo, pelo nome do nó: o que o motor toca. */
+export function canaisDe(doc) {
+  return new Map((doc.json.animations ?? []).map((a) => {
+    let fim = 0;
+    const canais = a.channels.map((c) => {
+      const s = a.samplers[c.sampler], tempos = [...lerAcessor(doc, s.input).dados];
+      fim = Math.max(fim, tempos[tempos.length - 1]);
+      return [doc.json.nodes[c.target.node].name, c.target.path, s.interpolation ?? 'LINEAR', tempos, [...lerAcessor(doc, s.output).dados]];
+    }).sort((x, y) => ordemDeTexto(`${x[0]} ${x[1]}`, `${y[0]} ${y[1]}`));
+    return [a.name, { fim, canais, extras: a.extras ?? null }];
+  }));
+}
+
+/** As entradas do manifesto, com o arquivo de movimentos casado com os clipes do .glb; `conteudo` é o resumo dos canais. */
 export function clipesDoManifesto(doc, movimentos) {
-  const animacoes = (doc.json.animations ?? []).map((a) => a.name);
-  if (!animacoes.length && !movimentos) return [];
+  const animacoes = canaisDe(doc);
+  if (!animacoes.size && !movimentos) return [];
   if (movimentos?.formato !== FORMATO_DOS_MOVIMENTOS) recusar('movimentos-invalidos', `Os clipes pedem o arquivo de movimentos no formato '${FORMATO_DOS_MOVIMENTOS}'.`);
   const ids = movimentos.clipes.map((c) => c.id);
-  const sobra = [...ids.filter((i) => !animacoes.includes(i)), ...animacoes.filter((i) => !ids.includes(i))];
+  const sobra = [...ids.filter((i) => !animacoes.has(i)), ...[...animacoes.keys()].filter((i) => !ids.includes(i))];
   if (sobra.length || new Set(ids).size !== ids.length) recusar('clipe-ausente', `O .glb e o arquivo de movimentos não têm os mesmos clipes: ${sobra.join(', ') || 'há id repetido'}.`, { clipes: sobra });
-  return movimentos.clipes.map((c) => ({ id: c.id, sha256: c.sha256, duracao: c.duracao, repete: c.repete, velocidade: c.velocidade ?? null, contatos: c.contatos ?? [], eventos: c.eventos ?? [] }));
+  return movimentos.clipes.map((c) => {
+    const { fim, canais, extras } = animacoes.get(c.id);
+    if (!(Math.abs(fim - c.duracao) <= FOLGA_DA_DURACAO)) recusar('clipe-errado', `O clipe '${c.id}' declara ${c.duracao} s e a última chave está em ${fim} s.`, { clipe: c.id });
+    return { id: c.id, sha256: c.sha256, duracao: c.duracao, repete: c.repete, velocidade: c.velocidade ?? null, contatos: c.contatos ?? [], eventos: c.eventos ?? [], conteudo: sha256(canonico([canais, extras])) };
+  });
 }

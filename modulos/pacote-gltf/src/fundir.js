@@ -17,11 +17,16 @@ export const corDoMaterial = (m) => m.pbrMetallicRoughness?.baseColorFactor ?? [
 
 /** A superfície sem o nome e sem a cor, e o nome permanente do material fundido: depende só dela, e não do que mais há no arquivo. */
 export function superficieDe(m) {
-  const { name: _, pbrMetallicRoughness: pbr = {}, ...resto } = m;
+  const { name: _, pbrMetallicRoughness: pbr = {}, extras, ...semExtras } = m;
   const { baseColorFactor: __, roughnessFactor = 1, metallicFactor = 1, ...outros } = pbr;
+  /* os nomes que entraram na fusão são registro, e não superfície */
+  const { fundidos: ___, ...proprios } = extras ?? {};
+  const resto = Object.keys(proprios).length ? { ...semExtras, extras: proprios } : semExtras;
   const chave = canonico({ ...resto, pbrMetallicRoughness: { ...outros, roughnessFactor, metallicFactor } });
-  const comum = canonico({ doubleSided: true, pbrMetallicRoughness: { roughnessFactor, metallicFactor } });
-  const nome = `${classeDoMaterial(m)}-r${Math.round(roughnessFactor * 100)}-m${Math.round(metallicFactor * 100)}${chave === comum ? '' : `-${sha256(chave).slice(0, 8)}`}`;
+  /* o nome curto diz aspereza e metal em centésimos; o que ele não diz inteiro leva o resumo */
+  const [r, mt] = [roughnessFactor, metallicFactor].map((x) => Math.round(x * 100));
+  const comum = canonico({ doubleSided: true, pbrMetallicRoughness: { roughnessFactor: r / 100, metallicFactor: mt / 100 } });
+  const nome = `${classeDoMaterial(m)}-r${r}-m${mt}${chave === comum ? '' : `-${sha256(chave).slice(0, 8)}`}`;
   return { chave, nome };
 }
 export const funde = (m) => classeDoMaterial(m) !== 'transparente' && !temImagem(m);
@@ -33,7 +38,7 @@ const juntarTipados = (lista) => {
   return saida;
 };
 
-/** `{ bytes, triangulos, vertices }` do nível a partir do documento aberto. */
+/** O .glb do nível a partir do documento aberto. */
 export function arquivoDoNivel(doc) {
   const { json } = doc;
   conferirNomes(json);
@@ -62,30 +67,15 @@ export function arquivoDoNivel(doc) {
     if (!indiceDoMaterial.has(chave)) { indiceDoMaterial.set(chave, materiais.length); materiais.push(fazer()); }
     return indiceDoMaterial.get(chave);
   };
-  let triangulos = 0;
-  let vertices = 0;
-  /* o que o manifesto diz de cada material: a classe, a imagem, onde ficou a cor e quais materiais entraram nele */
-  const fichas = new Map();
-  const imagemDe = (m) => {
-    const t = m.pbrMetallicRoughness?.baseColorTexture;
-    if (!t) return null;
-    const v = json.bufferViews[json.images[json.textures[t.index].source].bufferView];
-    return sha256(doc.bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength));
-  };
-  const anotar = (indice, lista, cor) => {
-    const id = materiais[indice].name;
-    const f = fichas.get(id) ?? { id, classe: classeDoMaterial(materiais[indice]), imagem: imagemDe(originais[lista[0].material]), cor, fundidos: new Set() };
-    for (const p of lista) f.fundidos.add(originais[p.material].name);
-    fichas.set(id, f);
-  };
+  const fundidos = new Map();
 
   const meshes = json.meshes.map((malha) => {
     const grupos = new Map();
     malha.primitives.forEach((p, i) => {
       const m = originais[p.material];
       const juntavel = funde(m) && (p.mode ?? 4) === 4;
-      const assinatura = Object.keys(p.attributes).filter((k) => k !== 'COLOR_0').sort().map((k) => { const a = json.accessors[p.attributes[k]]; return `${k}:${a.componentType}:${a.type}`; }).join();
-      const chave = juntavel ? `${superficieDe(m).chave}|${assinatura}` : `solta ${i}`;
+      const assinatura = Object.keys(p.attributes).filter((k) => k !== 'COLOR_0').sort().map((k) => { const a = json.accessors[p.attributes[k]]; return `${k}:${a.componentType}:${a.type}:${Boolean(a.normalized)}`; }).join();
+      const chave = juntavel ? canonico([superficieDe(m).chave, assinatura, p.extras ?? null]) : `solta ${i}`;
       if (!grupos.has(chave)) grupos.set(chave, { juntavel, lista: [] });
       grupos.get(chave).lista.push(p);
     });
@@ -96,19 +86,26 @@ export function arquivoDoNivel(doc) {
       const nomes = Object.keys(lista[0].attributes).filter((k) => k !== 'COLOR_0').sort();
       const lidos = lista.map((p) => Object.fromEntries(nomes.map((k) => [k, lerAcessor(doc, p.attributes[k])])));
       const quantos = lidos.map((l) => l.POSITION.quantos);
+      const total = quantos.reduce((a, b) => a + b, 0);
       const attributes = {};
       for (const k of nomes) attributes[k] = escritor.acessor({ ...lidos[0][k], dados: juntarTipados(lidos.map((l) => l[k].dados)), limites: k === 'POSITION' }, ALVO_VERTICES);
       if (colorido) {
-        const cor = new Uint16Array(4 * quantos.reduce((a, b) => a + b, 0));
+        const cor = new Uint16Array(4 * total);
         let v = 0;
         lista.forEach((p, i) => {
           const fator = corDoMaterial(originais[p.material]);
           const antes = p.attributes.COLOR_0 === undefined ? null : lerAcessor(doc, p.attributes.COLOR_0);
-          for (let k = 0; k < quantos[i]; k += 1, v += 1) for (let c = 0; c < 4; c += 1) cor[4 * v + c] = Math.round(65535 * fator[c] * (antes && c < antes.n ? valorDe(antes, k * antes.n + c) : 1));
+          for (let k = 0; k < quantos[i]; k += 1, v += 1) {
+            for (let c = 0; c < 4; c += 1) {
+              const x = fator[c] * (antes && c < antes.n ? valorDe(antes, k * antes.n + c) : 1);
+              /* 16 bits sem sinal dão a volta fora de 0 a 1 */
+              if (!(x >= 0 && x <= 1)) recusar('cor-fora-da-faixa', `A cor ${x} do material '${originais[p.material].name}' não cabe de 0 a 1.`, { material: originais[p.material].name });
+              cor[4 * v + c] = Math.round(65535 * x);
+            }
+          }
         });
         attributes.COLOR_0 = escritor.acessor({ dados: cor, tipo: 'VEC4', componente: 5123, normalizado: true }, ALVO_VERTICES);
       } else if (lista[0].attributes.COLOR_0 !== undefined) attributes.COLOR_0 = escritor.acessor(lerAcessor(doc, lista[0].attributes.COLOR_0), ALVO_VERTICES);
-      const total = quantos.reduce((a, b) => a + b, 0);
       const indices = [];
       let inicio = 0;
       lista.forEach((p, i) => {
@@ -118,16 +115,18 @@ export function arquivoDoNivel(doc) {
       });
       const curto = total <= 65535;
       const idx = escritor.acessor({ dados: (curto ? Uint16Array : Uint32Array).from(indices), tipo: 'SCALAR', componente: curto ? 5123 : 5125 }, ALVO_INDICES);
-      triangulos += (lista[0].mode ?? 4) === 4 ? indices.length / 3 : 0;
-      vertices += total;
-      const usado = juntavel
-        ? material(`fundido ${superficie.chave}`, () => ({ ...structuredClone(base), name: superficie.nome, pbrMetallicRoughness: { ...structuredClone(base.pbrMetallicRoughness), baseColorFactor: colorido ? [1, 1, 1, 1] : corDoMaterial(base) } }))
-        : material(`original ${lista[0].material}`, () => structuredClone(base));
-      anotar(usado, lista, colorido || attributes.COLOR_0 !== undefined ? 'vertice' : 'material');
-      return { attributes, indices: idx, material: usado, ...(lista[0].mode === undefined ? {} : { mode: lista[0].mode }) };
+      let usado;
+      if (juntavel) {
+        usado = material(`fundido ${superficie.chave}`, () => ({ ...structuredClone(base), name: superficie.nome, pbrMetallicRoughness: { ...structuredClone(base.pbrMetallicRoughness), baseColorFactor: colorido ? [1, 1, 1, 1] : corDoMaterial(base) } }));
+        if (!fundidos.has(usado)) fundidos.set(usado, new Set());
+        for (const p of lista) fundidos.get(usado).add(originais[p.material].name);
+      } else usado = material(`original ${lista[0].material}`, () => structuredClone(base));
+      return { attributes, indices: idx, material: usado, ...(lista[0].mode === undefined ? {} : { mode: lista[0].mode }), ...(lista[0].extras === undefined ? {} : { extras: lista[0].extras }) };
     });
     return { ...structuredClone(malha), primitives };
   });
+  /* os nomes de origem vão no próprio material, para a conferência os tirar do arquivo */
+  for (const [i, nomes] of fundidos) materiais[i].extras = { ...materiais[i].extras, fundidos: [...nomes].sort(ordemDeTexto) };
   const repetido = materiais.map((m) => m.name).find((n, i, l) => l.indexOf(n) !== i);
   if (repetido) recusar('nome-repetido', `O material fundido '${repetido}' tem o nome de um que já existe.`, { nome: repetido });
 
@@ -136,9 +135,8 @@ export function arquivoDoNivel(doc) {
     const v = json.bufferViews[i.bufferView];
     return { ...i, bufferView: escritor.vista(doc.bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength)) };
   });
-  const semClipes = { materials: materiais };
-  const usadas = (json.extensionsUsed ?? []).filter((e) => !e.startsWith('KHR_materials_') || JSON.stringify(semClipes).includes(`"${e}"`));
-  const bytes = escritor.fechar({
+  const usadas = (json.extensionsUsed ?? []).filter((e) => !e.startsWith('KHR_materials_') || JSON.stringify(materiais).includes(`"${e}"`));
+  return escritor.fechar({
     asset: { ...json.asset, generator: GERADOR },
     scene: 0,
     scenes: [{ ...json.scenes[0], name: NOME_DA_CENA }],
@@ -153,10 +151,4 @@ export function arquivoDoNivel(doc) {
     ...(json.extensionsRequired ? { extensionsRequired: json.extensionsRequired } : {}),
     ...(json.extras ? { extras: json.extras } : {}),
   });
-  return {
-    bytes, triangulos, vertices,
-    nos: json.nodes.map((n) => n.name),
-    malhas: meshes.map((m) => m.name),
-    materiais: [...fichas.values()].map((f) => ({ ...f, fundidos: [...f.fundidos].sort(ordemDeTexto) })),
-  };
 }

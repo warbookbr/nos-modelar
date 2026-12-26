@@ -25,6 +25,37 @@ export function articulado({ cores = { tronco: '#557755', membros: '#bb8866' }, 
   return { bytes: r.bytes, movimentos: r.movimentos };
 }
 
+/* o .glb com um atributo a mais numa primitiva, gravado em ponto flutuante no fim do binário */
+export function comAtributo(bytes, qual, nome, tipo, valores) {
+  const { json, bin } = lerGlb(Uint8Array.from(bytes));
+  const p = json.meshes[0].primitives[qual], dados = new Float32Array(valores(json.accessors[p.attributes.POSITION].count));
+  json.bufferViews.push({ buffer: 0, byteOffset: bin.length, byteLength: dados.byteLength, target: 34962 });
+  json.accessors.push({ bufferView: json.bufferViews.length - 1, componentType: 5126, count: json.accessors[p.attributes.POSITION].count, type: tipo });
+  p.attributes[nome] = json.accessors.length - 1;
+  const junto = new Uint8Array(bin.length + dados.byteLength);
+  junto.set(bin); junto.set(new Uint8Array(dados.buffer), bin.length);
+  json.buffers[0].byteLength = junto.length;
+  return escreverGlb(json, junto);
+}
+
+/* um PNG de 1 ponto */
+export const PONTO = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+/* o material `qual` passa a ter a imagem, e as primitivas dele, coordenada */
+export function comImagem(bytes, qual) {
+  let b = bytes;
+  lerGlb(bytes).json.meshes[0].primitives.forEach((p, i) => { if (p.material === qual) b = comAtributo(b, i, 'TEXCOORD_0', 'VEC2', (n) => new Array(2 * n).fill(0.5)); });
+  const { json, bin } = lerGlb(Uint8Array.from(b));
+  const junto = new Uint8Array(bin.length + PONTO.length);
+  junto.set(bin); junto.set(PONTO, bin.length);
+  json.bufferViews.push({ buffer: 0, byteOffset: bin.length, byteLength: PONTO.length });
+  json.images = [{ bufferView: json.bufferViews.length - 1, mimeType: 'image/png' }];
+  json.samplers = [{ wrapS: 33071, wrapT: 33071 }];
+  json.textures = [{ sampler: 0, source: 0 }];
+  json.materials[qual].pbrMetallicRoughness.baseColorTexture = { index: 0 };
+  json.buffers[0].byteLength = junto.length;
+  return escreverGlb(json, junto);
+}
+
 /* o mesmo arquivo com o JSON mexido */
 export function mexer(bytes, f) {
   const { json, bin } = lerGlb(Uint8Array.from(bytes));
@@ -32,9 +63,33 @@ export function mexer(bytes, f) {
   return escreverGlb(json, bin);
 }
 
+/* o menor objeto com pele e clipes: uma caixa em três ossos, para os testes que alteram campo por campo */
+const OSSOS = {
+  formato: 'modelar.esqueleto@1', id: 'pequeno',
+  ossos: [{ nome: 'raiz', pai: null, pivo: [0, 0, 0] }, { nome: 'haste', pai: 'raiz', pivo: [0, 0.05, 0] }, { nome: 'ponta', pai: 'haste', pivo: [0.1, 0.05, 0] }],
+  cadeias: { apoio: { ossos: ['haste', 'ponta'] } }, apoios: { base: { cadeia: 'apoio', pontos: { frente: [0, 0, 0] } } },
+};
+const clipe = (id, repete) => ({
+  formato: 'modelar.clipe@1', id, esqueleto: 'pequeno', duracao: 1, repete, velocidade: [0, 0, 1], fase: {},
+  canais: [{ osso: 'haste', caminho: 'rotacao', interpolacao: 'linear', tempos: [0, 0.5, 1], valores: [[0, 0, 0, 1], [0, 0, 0.0871557, 0.9961947], [0, 0, 0, 1]] }],
+  contatos: [{ apoio: 'base', ponto: 'frente', de: 0, ate: 0.5, arrasta: false }], eventos: [{ nome: 'toque', tempo: 0.25 }, { nome: 'toque', tempo: 0.75 }],
+  comanda: null, saiDe: null, voltaA: null, deslocamento: [],
+});
+export function pequeno() {
+  const pts = [[0, 0, 0], [0.2, 0, 0], [0.2, 0.1, 0], [0, 0.1, 0], [0, 0, 0.05], [0.2, 0, 0.05], [0.2, 0.1, 0.05], [0, 0.1, 0.05]];
+  const tris = [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [3, 7, 6], [3, 6, 2], [0, 4, 7], [0, 7, 3], [1, 2, 6], [1, 6, 5]];
+  const neutro = {
+    V: new Map(pts.map((p, i) => [i, p])),
+    F: new Map(tris.map((t, i) => [i, { id: i, vs: t, parte: 'forma', material: i < 6 ? 'a' : 'b' }])),
+    pesos: new Map(pts.map((p, i) => [i, new Map(p[0] ? [['haste', 0.5], ['ponta', 0.5]] : [['haste', 1]])])),
+  };
+  const r = exportarGltf({ nome: 'pequeno', neutro, materiais: { a: { cor: '#336699' }, b: { cor: '#aa2211' } }, esqueleto: OSSOS, clipes: [clipe('gira', true), clipe('uma', false)] });
+  return { bytes: r.bytes, movimentos: r.movimentos };
+}
+
 export const montar = (extra = {}) => {
   const a = articulado();
-  return montarPacote({ id: 'objeto-a', versao: '1.0.0', niveis: [{ nome: 'perto', bytes: a.bytes }], movimentos: a.movimentos, ...extra });
+  return montarPacote({ id: 'objeto-a', versao: '1.0.0', classe: 'medio', niveis: [{ nome: 'perto', bytes: a.bytes }], movimentos: a.movimentos, ...extra });
 };
 export const conferir = (arquivos, id = 'objeto-a', extra = {}) => conferirPacote({ arquivos, id, validar, ...extra });
 

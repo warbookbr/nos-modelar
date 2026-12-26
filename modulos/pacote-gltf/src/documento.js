@@ -19,6 +19,7 @@ export function abrir(bytes) {
   if (!json?.scenes?.length || !Array.isArray(json.nodes)) recusar('glb-invalido', 'O arquivo não tem cena com nós.');
   for (const k of Object.keys(json)) if (!DO_TOPO.includes(k)) recusar('conteudo-nao-suportado', `O pacote não sabe reescrever '${k}'.`, { chave: k });
   for (const e of json.extensionsUsed ?? []) if (COMPRIMIDOS.includes(e)) recusar('conteudo-nao-suportado', `O pacote não lê arquivo com '${e}'.`, { extensao: e });
+  if ((json.scene ?? 0) !== 0) recusar('glb-invalido', 'A cena que o arquivo abre não existe.');
   if (json.scenes.length !== 1) recusar('conteudo-nao-suportado', 'O pacote leva uma cena só.');
   if ((json.buffers?.length ?? 0) > 1 || json.buffers?.[0]?.uri || json.images?.some((i) => i.uri)) recusar('conteudo-nao-suportado', 'O .glb precisa levar tudo dentro dele.');
   for (const n of json.nodes) for (const k of Object.keys(n)) if (!DO_NO.includes(k)) recusar('conteudo-nao-suportado', `O pacote não sabe reescrever '${k}' de um nó.`, { chave: k });

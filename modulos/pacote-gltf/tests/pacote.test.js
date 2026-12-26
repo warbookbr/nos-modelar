@@ -13,8 +13,8 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { lerGlb } from '../../exportador-gltf/src/glb.js';
-import { idaEVolta, montarPacote } from '../src/index.js';
-import { MATERIAIS_DA_CAIXA, articulado, caixa, conferir, mexer, montar, validar } from './casos.js';
+import { idaEVolta, montarPacote, sha256 } from '../src/index.js';
+import { MATERIAIS_DA_CAIXA, PONTO, articulado, caixa, comAtributo, comImagem, conferir, mexer, montar, validar } from './casos.js';
 
 const SRC = join(dirname(fileURLToPath(import.meta.url)), '../src');
 const json = (r, caminho) => lerGlb(r.arquivos.get(caminho)).json;
@@ -28,7 +28,7 @@ describe('uma caixa sem ossos', () => {
     expect(r.manifesto.clipes).toEqual([]);
     const g = json(r, 'caixa/modelo.perto.glb');
     expect(g.scenes[0].name).toBe('objeto');
-    expect(g.materials.map((m) => m.name)).toEqual(['opaco-r80-m0'].map(() => g.materials[0].name));
+    expect(g.materials.map((m) => m.name)).toEqual(['opaco-r68-m12']);
     expect(g.meshes[0].primitives).toHaveLength(1);
     expect(g.meshes[0].primitives[0].attributes.COLOR_0).toBeDefined();
     expect(r.manifesto.materiais[0]).toMatchObject({ classe: 'opaco', cor: 'vertice', fundidos: ['borda', 'detalhe', 'tinta'] });
@@ -59,7 +59,7 @@ describe('uma caixa sem ossos', () => {
     const movido = mexer(saida, (j, bin) => { const v = j.bufferViews[j.accessors[j.meshes[0].primitives[0].attributes.POSITION].bufferView]; bin[v.byteOffset] ^= 1; });
     expect(() => idaEVolta(entrada, movido)).toThrow(/forma/);
     const pintado = mexer(saida, (j, bin) => { const v = j.bufferViews[j.accessors[j.meshes[0].primitives[0].attributes.COLOR_0].bufferView]; bin[v.byteOffset + 1] ^= 0x80; });
-    expect(idaEVolta(entrada, pintado).desvioDeCorEm255).toBeGreaterThan(4);
+    expect(() => idaEVolta(entrada, pintado)).toThrow(/A cor mudou/);
   });
 
   it('recusa o que não sabe reescrever e o nome que não é permanente', () => {
@@ -69,11 +69,59 @@ describe('uma caixa sem ossos', () => {
   });
 });
 
+describe('o que se funde e o que fica separado', () => {
+  const dois = (a, b, mudar = (x) => x) => umNivel(mudar(caixa({ a: { cor: '#336699', ...a }, b: { cor: '#aa2211', ...b } })));
+  const ids = (r) => r.manifesto.materiais.map((m) => m.id);
+
+  it.each([
+    ['aspereza', { aspereza: 0.3 }, { aspereza: 0.8 }],
+    ['metal', { metalicidade: 0 }, { metalicidade: 1 }],
+    ['força do emissivo', { emissivo: 1 }, { emissivo: 0.5 }],
+    ['aspereza nos centésimos seguintes', { aspereza: 0.9 }, { aspereza: 0.904 }],
+  ])('não funde materiais que diferem em %s', (_, a, b) => {
+    const r = dois(a, b);
+    expect(new Set(ids(r)).size).toBe(2);
+    expect(json(r, 'caixa/modelo.perto.glb').meshes[0].primitives).toHaveLength(2);
+  });
+
+  it('não funde o de uma face com o de duas', () => {
+    const r = dois({}, {}, (g) => mexer(g, (j) => { j.materials[1].doubleSided = false; }));
+    expect(ids(r)).toHaveLength(2);
+  });
+
+  it('o material com imagem guarda o nome, a imagem e a coordenada', () => {
+    const r = dois({}, {}, (g) => comImagem(g, 1));
+    expect(r.manifesto.materiais.map((m) => [m.id, m.imagem])).toEqual([['opaco-r68-m12', null], ['b', sha256(PONTO)]]);
+    const g = json(r, 'caixa/modelo.perto.glb');
+    expect(g.meshes[0].primitives.map((p) => p.attributes.TEXCOORD_0 !== undefined)).toEqual([false, true]);
+  });
+
+  it('atributo diferente separa a primitiva e não o material', () => {
+    const r = dois({}, {}, (g) => comAtributo(g, 1, 'TEXCOORD_0', 'VEC2', (n) => new Array(2 * n).fill(0)));
+    expect(ids(r)).toEqual(['opaco-r68-m12']);
+    expect(json(r, 'caixa/modelo.perto.glb').meshes[0].primitives).toHaveLength(2);
+  });
+
+  it('a cor de vértice que já vinha multiplica a do material, e fora de 0 a 1 é recusada', () => {
+    const meia = (v) => comAtributo(caixa(), 0, 'COLOR_0', 'VEC3', (n) => new Array(3 * n).fill(v));
+    const r = umNivel(meia(0.5));
+    expect(r.relatorio.niveis[0].idaEVolta.desvioDeCorEm255).toBeLessThan(0.1);
+    expect(() => umNivel(meia(40))).toThrow(/não cabe de 0 a 1/);
+    expect(() => umNivel(meia(-0.1))).toThrow(/não cabe/);
+  });
+
+  it('os extras de uma primitiva ficam, e a separam', () => {
+    const r = dois({}, {}, (g) => mexer(g, (j) => { j.meshes[0].primitives[0].extras = { marca: 'x' }; }));
+    expect(json(r, 'caixa/modelo.perto.glb').meshes[0].primitives.map((p) => p.extras)).toEqual([{ marca: 'x' }, undefined]);
+  });
+});
+
 describe('um objeto com pele e clipes', () => {
   it('tira os clipes do nível e os leva para a pasta da classe, com os dois níveis usando os mesmos', async () => {
     const perto = articulado(), longe = articulado({ nivel: 5000 });
-    const r = montarPacote({ id: 'objeto-a', versao: '1.0.0', niveis: [{ nome: 'perto', bytes: perto.bytes }, { nome: 'longe', bytes: longe.bytes }], movimentos: perto.movimentos });
+    const r = montarPacote({ id: 'objeto-a', versao: '1.0.0', classe: 'medio', niveis: [{ nome: 'longe', bytes: longe.bytes }, { nome: 'perto', bytes: perto.bytes }], movimentos: perto.movimentos });
     const { classe } = r.manifesto.esqueleto;
+    expect([classe, r.manifesto.niveis.map((n) => n.nome)]).toEqual(['medio', ['perto', 'longe']]);
     expect([...r.arquivos.keys()].sort()).toEqual([`comum/${classe}/clipes.glb`, `comum/${classe}/esqueleto.json`, `comum/${classe}/movimentos.json`, 'objeto-a/modelo.longe.glb', 'objeto-a/modelo.perto.glb', 'objeto-a/pacote.json', 'objeto-a/relatorio.json']);
     expect(json(r, 'objeto-a/modelo.perto.glb').animations).toBeUndefined();
     expect(json(r, `comum/${classe}/clipes.glb`).animations.map((a) => a.name)).toEqual(['andando', 'golpe']);
@@ -85,7 +133,7 @@ describe('um objeto com pele e clipes', () => {
 
   it('dois objetos de mesmo esqueleto e cor diferente dão a mesma classe, o mesmo arquivo de clipes e os mesmos nomes', () => {
     const a = montar(), outro = articulado({ cores: { tronco: '#000000', membros: '#ffffff' } });
-    const b = montarPacote({ id: 'objeto-b', versao: '1.0.0', niveis: [{ nome: 'perto', bytes: outro.bytes }], movimentos: outro.movimentos });
+    const b = montarPacote({ id: 'objeto-b', versao: '1.0.0', classe: 'medio', niveis: [{ nome: 'perto', bytes: outro.bytes }], movimentos: outro.movimentos });
     const c = `comum/${a.manifesto.esqueleto.classe}/clipes.glb`;
     expect(Buffer.from(b.arquivos.get(c)).equals(Buffer.from(a.arquivos.get(c)))).toBe(true);
     expect(b.manifesto.niveis[0].nos).toEqual(a.manifesto.niveis[0].nos);
@@ -100,9 +148,10 @@ describe('um objeto com pele e clipes', () => {
   it('recusa clipe sem par no arquivo de movimentos e níveis de esqueletos diferentes', () => {
     const x = articulado();
     expect(() => montarPacote({ id: 'o', versao: '1.0.0', niveis: [{ nome: 'perto', bytes: x.bytes }] })).toThrow(/movimentos/);
+    expect(() => montarPacote({ id: 'o', versao: '1.0.0', niveis: [{ nome: 'perto', bytes: x.bytes }], movimentos: x.movimentos })).toThrow(/classe/);
     expect(() => montarPacote({ id: 'o', versao: '1.0.0', niveis: [{ nome: 'perto', bytes: x.bytes }], movimentos: { ...x.movimentos, clipes: x.movimentos.clipes.slice(1) } })).toThrow(/mesmos clipes/);
     const torto = mexer(x.bytes, (j) => { j.nodes.find((n) => n.name === 'cabeca').translation[1] += 0.01; });
-    expect(() => montarPacote({ id: 'o', versao: '1.0.0', niveis: [{ nome: 'perto', bytes: x.bytes }, { nome: 'longe', bytes: torto }], movimentos: x.movimentos })).toThrow(/esqueleto/);
+    expect(() => montarPacote({ id: 'o', versao: '1.0.0', niveis: [{ nome: 'perto', bytes: x.bytes }, { nome: 'longe', bytes: torto }], classe: 'medio', movimentos: x.movimentos })).toThrow(/esqueleto/);
   });
 });
 
