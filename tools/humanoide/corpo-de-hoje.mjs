@@ -3,10 +3,11 @@
 import { ESQUELETO_DO_CORPO } from '../../procedural/familias/corpo/corpo.js';
 import { conferirFicha } from '../../procedural/familias/corpo/conferencia.js';
 import { comEstado, malhaDaFicha, montar, resolver } from '../../procedural/familias/corpo/ficha.js';
-import { arredondar, folgas, normaisDosVertices } from '../../procedural/humanoide/contas.js';
+import { arredondar, normaisDosVertices } from '../../procedural/humanoide/contas.js';
 import { sha256DoEsqueleto } from '../../procedural/humanoide/esqueleto.js';
 import { LUGARES } from '../../procedural/humanoide/lugar.js';
 import { FORMATO_DA_SUPERFICIE, validarSuperficie } from '../../procedural/humanoide/superficie.js';
+import { escalar, menos, unitario, vezes } from '../../modulos/movimento/src/vetor.js';
 import { exportarGltf } from '../../modulos/exportador-gltf/src/index.js';
 import { clipesDoZumbi } from '../corpo/biblioteca.mjs';
 import { medirClipes } from '../corpo/corpo.mjs';
@@ -24,6 +25,19 @@ export function comLargura(ficha, k, id = `${ficha.id}-${Math.round(k * 100)}`) 
 /** A mesma pessoa no estado zumbi. */
 export const comoZumbi = (ficha) => comEstado(resolver(ficha), 'zumbi', `${ficha.id}-zumbi`);
 
+/* o fim de cada osso deste esqueleto, declarado por nome: o pivô de um osso, o ponto `ponta` de um apoio, ou a continuação do pai (a cabeça) */
+const FIM = { quadril: 'lombar', lombar: 'torax', torax: 'pescoco', pescoco: 'cabeca', ombro: 'braco', braco: 'antebraco', antebraco: 'mao', coxa: 'canela', canela: 'pe' };
+const emMm = (p) => p.map((x) => arredondar(x * 1000, 2));
+function trecho(o) {
+  const [base, lado] = o.nome.split('.'); const pivo = (n) => ESQUELETO.ossos.find((q) => q.nome === n).pivo; const de = emMm(o.pivo);
+  const ate = emMm(base === 'cabeca' ? o.pivo.map((x, e) => 2 * x - pivo(o.pai)[e]) : FIM[base] ? pivo(lado ? `${FIM[base]}.${lado}` : FIM[base]) : ESQUELETO.apoios[o.nome].pontos.ponta);
+  /* a frente é a do modelo (+z) sem a parte ao longo do osso; no pé, que aponta para a frente, é o alto */
+  const eixo = unitario(menos(ate, de)); const para = base === 'pe' ? [0, 1, 0] : [0, 0, 1];
+  return { de, ate, frente: unitario(menos(para, vezes(eixo, escalar(para, eixo)))).map((x) => arredondar(x, 6)) };
+}
+/** Os trechos declarados do esqueleto deste corpo. */
+export const TRECHOS = Object.freeze(Object.fromEntries(ESQUELETO.ossos.filter((o) => !o.auxiliar).map((o) => [o.nome, trecho(o)])));
+
 /** A superfície publicada de uma ficha: o corpo contínuo de perto, com a imagem. */
 export function superficieDaFicha(ficha, id = ficha.id) {
   const m = malhaDaFicha(ficha, { imagem: true });
@@ -31,10 +45,10 @@ export function superficieDaFicha(ficha, id = ficha.id) {
   const normais = normaisDosVertices(vertices, faces).map((p) => p.map((x) => arredondar(x, 3)));
   const ordem = new Map(ESQUELETO.ossos.map((o, i) => [o.nome, i]));
   return validarSuperficie({
-    formato: FORMATO_DA_SUPERFICIE, id, esqueletoSha256: sha256DoEsqueleto(ESQUELETO), vertices, faces, normais,
-    pesos: m.pesos.map((p) => [...p].sort((a, b) => ordem.get(a[0]) - ordem.get(b[0]))), zonas: [...m.zonas],
+    formato: FORMATO_DA_SUPERFICIE, id, tipo: 'corpo', esqueletoSha256: sha256DoEsqueleto(ESQUELETO), trechos: structuredClone(TRECHOS), vertices, faces, normais, vincos: [...m.vincos],
+    pesos: m.pesos.map((p) => [...p].sort((x, y) => ordem.get(x[0]) - ordem.get(y[0]))), zonas: [...m.zonas], imagem: { referencia: `${id}.png`, repete: false },
     cantos: m.cantos.map((c) => c.map((p) => p.map((x) => Math.min(1, Math.max(0, arredondar(x, 5)))))),
-    lugares: LUGARES.map((q) => ({ ...q })), buracos: [], folga: folgas(vertices, faces, normais),
+    lugares: LUGARES.map((q) => ({ ...q })), buracos: [], extras: {},
   }, ESQUELETO);
 }
 /** A malha do gerador com a precisão inteira, para conferir a resposta da superfície contra ela. */

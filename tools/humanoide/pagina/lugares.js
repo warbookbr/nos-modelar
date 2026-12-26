@@ -78,5 +78,5 @@ $('linhas').style.pointerEvents = 'none';
 window.addEventListener('resize', desenhar);
 
 const linha = (celulas, t = 'td') => { const tr = document.createElement('tr'); for (const c of celulas) { const d = document.createElement(t); d.textContent = c; tr.append(d); } return tr; };
-$('tabela').append(linha(['nº', 'lugar', ...corpos.map((c) => c.titulo)], 'th'), ...corpos[0].lugares.map((q, k) => linha([k + 1, ladoNome(q.nome), ...corpos.map((c) => c.lugares[k].folga ?? '—')])));
+$('tabela').append(linha(['onde', ...corpos.map((c) => c.titulo)], 'th'), ...corpos[0].vaos.map((v, k) => linha([v.nome, ...corpos.map((c) => c.vaos[k].mm ?? '—')])));
 mostrar(); document.body.dataset.pronto = 'sim';

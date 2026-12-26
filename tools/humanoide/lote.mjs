@@ -30,10 +30,16 @@ export const MOVIMENTOS = Object.freeze([['Em pé, reto', null], ['Parado', 'par
 const sha = (b) => createHash('sha256').update(b).digest('hex').slice(0, 8);
 const b64 = (b) => Buffer.from(b).toString('base64');
 
-/** Os dados da página. `antes` são os dados de uma página anterior: quem mudou de versão leva as duas. */
-export function dadosDoLote({ pessoas = PESSOAS, antes = null } = {}) {
+/** Os clipes que vão na página. */
+export function clipesDoPacote() {
   const usados = MOVIMENTOS.map(([, c]) => c).filter(Boolean);
-  const clipes = clipesDoZumbi().map((r) => r.clipe).filter((c) => usados.includes(c.id));
+  return clipesDoZumbi().map((r) => r.clipe).filter((c) => usados.includes(c.id));
+}
+
+/** Os dados da página. `antes` são os dados de uma página anterior: quem mudou de versão leva as duas. */
+export function dadosDoLote({ pessoas = PESSOAS, antes = null, clipes = clipesDoPacote() } = {}) {
+  /* os clipes têm versão própria: mudar um deles muda o lote, mesmo com as peles iguais */
+  const movimento = sha(JSON.stringify(clipes));
   let portador = null;
   const lista = pessoas.map(({ nome, ficha }) => {
     const f = ficha(); const { bytes, altura } = exportarFicha(f);
@@ -42,7 +48,7 @@ export function dadosDoLote({ pessoas = PESSOAS, antes = null } = {}) {
     return { id: f.id, nome, versao, altura: Math.round(altura), glb: b64(bytes), ...(velha && velha.versao !== versao ? { antes: { versao: velha.versao, altura: velha.altura, glb: velha.glb } } : {}) };
   });
   return {
-    lote: sha(lista.map((p) => `${p.id}:${p.versao}`).join(' ')), formato: FORMATO_DA_RESPOSTA, assuntos: ASSUNTOS,
+    lote: sha([`movimento:${movimento}`, ...lista.map((p) => `${p.id}:${p.versao}`)].join(' ')), movimento, formato: FORMATO_DA_RESPOSTA, assuntos: ASSUNTOS,
     movimentos: MOVIMENTOS.map(([titulo, clipe]) => ({ titulo, clipe })), portador: b64(portador), pessoas: lista,
   };
 }
@@ -59,10 +65,11 @@ async function principal(args) {
     return 0;
   }
   if (comando === 'ler' && alvo) {
-    const lote = opcao('pagina') ? dadosDaPagina(readFileSync(opcao('pagina'), 'utf8')) : null;
+    if (!opcao('pagina')) { console.error('falta --pagina=<html>: a resposta só se confere contra a página que a pessoa julgou'); return 1; }
+    const lote = dadosDaPagina(readFileSync(opcao('pagina'), 'utf8'));
     console.log(resumoDaResposta(lerResposta(readFileSync(alvo, 'utf8'), lote))); return 0;
   }
-  console.error('use: lote.mjs pagina [--antes=<html>] [--saida=<html>], ou lote.mjs ler <arquivo> [--pagina=<html>]'); return 1;
+  console.error('use: lote.mjs pagina [--antes=<html>] [--saida=<html>], ou lote.mjs ler <arquivo> --pagina=<html>'); return 1;
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   principal(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e) => { console.error(e.message); process.exitCode = 1; });

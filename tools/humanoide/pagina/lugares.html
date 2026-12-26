@@ -18,7 +18,7 @@
   .rotulo { position:absolute; font-size:12px; line-height:1.1; background:rgba(255,255,255,.92); border-radius:4px; padding:1px 4px; white-space:nowrap; transform:translateY(-50%); pointer-events:none; }
   .numero { position:absolute; font-size:10px; background:#fff; border:1px solid #c0392b; border-radius:8px; padding:0 3px; transform:translate(4px,-50%); pointer-events:none; }
   .nome { position:absolute; top:6px; transform:translateX(-50%); background:#fff; border-radius:6px; padding:2px 8px; white-space:nowrap; }
-  table { border-collapse:collapse; margin:10px 0; font-size:13px; } td, th { border:1px solid #d5dae2; padding:2px 8px; text-align:right; } td:nth-child(2), th:nth-child(2) { text-align:left; }
+  table { border-collapse:collapse; margin:10px 0; font-size:13px; } td, th { border:1px solid #d5dae2; padding:2px 8px; text-align:right; } td:first-child, th:first-child { text-align:left; }
 </style>
 </head>
 <body>
@@ -28,8 +28,8 @@
   <div class="barra" id="quais"></div>
   <div class="barra"><span>Girar</span><input type="range" id="giro" min="-180" max="180" step="5" value="20" aria-label="Girar"></div>
   <div id="palco"><canvas></canvas><svg id="linhas"></svg></div>
-  <h2>Espaço livre em cada lugar, em milímetro</h2>
-  <p>É a distância, para fora da pele, até outra parte do corpo. Traço quer dizer que não há nada na frente.</p>
+  <h2>Menor vão entre uma parte e outra, em milímetro</h2>
+  <p>É a distância mais curta, pelo ar, entre a pele de um membro e a de outro. É o espaço que a roupa tem ali. Traço quer dizer que não há nada por perto.</p>
   <table id="tabela"></table>
 </main>
 <script type="application/json" id="dados">/*DADOS*/</script>

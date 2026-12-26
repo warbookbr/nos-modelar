@@ -11,8 +11,15 @@ const ATE = 2.08, LARGO = 1.5, MEIO_ROSTO = 0.19, NOME_DA_CELULA = 40, FOLGA_DE_
 
 const estado = { movimento: 0, rosto: false, giro: 0, sozinho: false, regua: true, tocando: true, aberta: null, t: 0, respostas: {}, geral: '' };
 const CHAVE = `lote:${DADOS.lote}`;
-try { Object.assign(estado, JSON.parse(localStorage.getItem(CHAVE) ?? '{}')); } catch { /* sem armazenamento, a resposta vale até fechar */ }
-const guardar = () => { try { localStorage.setItem(CHAVE, JSON.stringify({ respostas: estado.respostas, geral: estado.geral })); } catch { /* idem */ } };
+const guardado = () => { try { return JSON.parse(localStorage.getItem(CHAVE) ?? '{}'); } catch { return {}; } };
+Object.assign(estado, guardado());
+/* duas abas do mesmo lote: cada gravação parte do que está guardado e troca só a pessoa mexida (ou a observação geral) */
+function guardar(id) {
+  const g = { respostas: {}, geral: '', ...guardado() };
+  if (id === undefined) g.geral = estado.geral; else if (estado.respostas[id]) g.respostas[id] = estado.respostas[id]; else delete g.respostas[id];
+  try { localStorage.setItem(CHAVE, JSON.stringify(g)); } catch { /* sem armazenamento, a resposta vale até fechar */ return; }
+  Object.assign(estado, g); atualizarTexto();
+}
 
 const palco = $('palco'), tela = palco.querySelector('canvas');
 const desenhista = new WebGLRenderer({ canvas: tela, antialias: true, preserveDrawingBuffer: true });
@@ -125,14 +132,14 @@ function mostrar() {
     $('assuntos').replaceChildren(...DADOS.assuntos.map((a) => {
       const linha = document.createElement('div'); linha.className = 'assunto'; linha.dataset.assunto = a; const rotulo = document.createElement('span'); rotulo.textContent = TITULOS[a];
       const nota = (texto, valor, classe) => botao(texto, estado.respostas[p.id]?.assuntos[a] === valor, () => {
-        const r = respostaDe(p); if (r.assuntos[a] === valor) delete r.assuntos[a]; else r.assuntos[a] = valor; limpar(); guardar(); mostrar();
+        const r = respostaDe(p); if (r.assuntos[a] === valor) delete r.assuntos[a]; else r.assuntos[a] = valor; limpar(); guardar(p.id); mostrar();
       }, classe);
       linha.append(rotulo, nota('Gostei', 'gostei', 'bom'), nota('Não gostei', 'nao-gostei', 'ruim')); return linha;
     }));
     $('observacao').value = estado.respostas[p.id]?.observacao ?? '';
   }
   const n = Object.keys(estado.respostas).length; $('contagem').textContent = `Você já respondeu sobre ${n} de ${DADOS.pessoas.length} pessoas. Não precisa responder sobre todas.`;
-  $('texto').hidden = true; $('aviso').textContent = '';
+  atualizarTexto();
   dispor();
 }
 function abrirPessoa(id) { estado.aberta = id; mostrar(); if (id) $('navegar').scrollIntoView(); }
@@ -144,13 +151,19 @@ $('giro').oninput = (e) => { estado.giro = Number(e.target.value); estado.sozinh
 $('sozinho').onclick = () => { estado.sozinho = !estado.sozinho; mostrar(); };
 $('regua').onclick = () => { estado.regua = !estado.regua; mostrar(); };
 $('tocar').onclick = () => { estado.tocando = !estado.tocando; mostrar(); };
-$('observacao').oninput = (e) => { const p = DADOS.pessoas.find((x) => x.id === estado.aberta); respostaDe(p).observacao = e.target.value; limpar(); guardar(); $('contagem').textContent = `Você já respondeu sobre ${Object.keys(estado.respostas).length} de ${DADOS.pessoas.length} pessoas. Não precisa responder sobre todas.`; };
+$('observacao').oninput = (e) => { const p = DADOS.pessoas.find((x) => x.id === estado.aberta); respostaDe(p).observacao = e.target.value; limpar(); guardar(p.id); $('contagem').textContent = `Você já respondeu sobre ${Object.keys(estado.respostas).length} de ${DADOS.pessoas.length} pessoas. Não precisa responder sobre todas.`; };
 $('geral').value = estado.geral;
 $('geral').oninput = (e) => { estado.geral = e.target.value; guardar(); };
 
 /* ---- a resposta ---- */
-const resposta = () => JSON.stringify({ formato: DADOS.formato, lote: DADOS.lote, pessoas: estado.respostas, observacao: estado.geral }, null, 1);
+const resposta = () => JSON.stringify({ formato: DADOS.formato, lote: DADOS.lote, movimento: DADOS.movimento, pessoas: estado.respostas, observacao: estado.geral }, null, 1);
 function escrever() { const t = $('texto'); t.value = resposta(); t.hidden = false; return t; }
+/* o texto à vista acompanha a edição; o que já foi copiado ou baixado fica para trás, e o aviso diz */
+function atualizarTexto() {
+  const t = $('texto'); if (t.hidden || t.value === resposta()) return;
+  t.value = resposta(); $('aviso').textContent = 'A resposta mudou. Copie ou baixe de novo.';
+}
+window.addEventListener('storage', (e) => { if (e.key !== CHAVE) return; Object.assign(estado, guardado()); $('geral').value = estado.geral; if (pronto) mostrar(); });
 $('baixar').onclick = () => {
   const t = escrever(); const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([t.value], { type: 'application/json' })); a.download = `resposta-do-lote-${DADOS.lote}.json`; document.body.append(a); a.click(); a.remove();
