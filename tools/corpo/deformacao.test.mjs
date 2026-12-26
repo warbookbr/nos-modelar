@@ -1,4 +1,5 @@
-/* deformacao.test.mjs — o corpo medido nas poses extremas e nos 13 clipes, de perto e de longe: nenhuma junta abaixo do piso, e o que se atravessa é acusado.
+/* deformacao.test.mjs — o corpo medido nas poses extremas e nos 13 clipes, de perto e de longe: nenhuma junta abaixo do piso, e o que se atravessa é acusado. O estado zumbi
+ * sobre outra pessoa passa pelas mesmas medidas.
  * ---
  * defeito: medida que não sai, junta abaixo do piso que passa em alguma pose ou clipe, na versão de perto ou na de longe
  * escopo: [tools/corpo/, procedural/familias/corpo/, procedural/movimentos/]
@@ -10,6 +11,8 @@
 import { describe, expect, it } from 'vitest';
 import { clipesDoZumbi } from './biblioteca.mjs';
 import { medirClipes, medirCorpo, pioresInstantes, tabela, tabelaDosClipes } from './corpo.mjs';
+import { comEstado } from '../../procedural/familias/corpo/ficha.js';
+import { lerSalva } from './fichas.mjs';
 
 describe('a deformação do corpo', () => {
   it('mede as poses, com 2 e 4 ossos por vértice, sem nenhuma abaixo do piso', () => {
@@ -25,5 +28,12 @@ describe('a deformação do corpo', () => {
     const l = medirClipes('zumbi', clipesDoZumbi().filter((r) => r.clipe.id === 'trote-c')); expect(l[0].recusas).toEqual([]); expect(l[0].juntas.map((j) => j.osso)).toEqual(expect.arrayContaining(['canela.E', 'canela.D', 'braco.E', 'braco.D']));
     const a = l[0].atravessa.find((x) => x.ossos.join() === 'coxa.D,mao.D'); expect(a.profundidade).toBeGreaterThan(20); expect(a.instante).toBeGreaterThan(0.1); expect(tabelaDosClipes('zumbi', l)).toMatch(/atravessa: coxa\.D x mao\.D, \d+ mm em 0\.\d\d s/);
     const p = pioresInstantes(l); expect(p.some((x) => /ombro com \d+% do volume/.test(x.titulo))).toBe(true); expect(p.some((x) => /mão entra \d+ mm em/.test(x.titulo))).toBe(true); expect(p.every((x) => x.posicao >= 0 && x.posicao <= 1)).toBe(true);
+  });
+  it.each(['pessoa-1', 'pessoa-2'])('o zumbi sobre a %s fica acima do piso nas 17 poses e nos 13 clipes, de perto e de longe', (nome) => {
+    const z = comEstado(lerSalva(nome), 'zumbi');
+    for (const detalhe of ['perto', 'longe']) {
+      const { poses } = medirCorpo(z, { detalhe }), clipes = medirClipes(z, clipesDoZumbi(), { detalhe, atravessa: false }); expect([poses.length, clipes.length]).toEqual([17, 13]);
+      expect([...poses, ...clipes].flatMap((x) => x.recusas), detalhe).toEqual([]);
+    }
   });
 });

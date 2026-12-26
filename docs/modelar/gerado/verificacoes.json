@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 910,
+  "verificacoes": 911,
   "gates": 46,
-  "testes": 864,
-  "completas": 133,
+  "testes": 865,
+  "completas": 134,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1373,6 +1373,24 @@
     "teto": "20",
     "origem": "plano de corpo com ossos e movimento, fatia 3, 2026-12-26",
     "prova": "procedural/familias/corpo/corpo.test.mjs, casos \"acusa\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/ficha.test",
+   "caminho": "procedural/familias/corpo/ficha.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "campo desconhecido ou valor fora de faixa que passa, versão futura aceita, estado que desloca quando o corpo ganha um anel, que edita a pessoa ou não diz o campo que não cabe, sha256 que muda sem mudança, gerador que altera personagem salvo sem acusar",
+    "escopo": [
+     "procedural/familias/corpo/",
+     "tools/corpo/"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "plano dos humanoides com variações, fatia 2, 2026-12-26",
+    "prova": "procedural/familias/corpo/ficha.test.mjs, casos \"recusa\" e \"acusa\""
    }
   },
   {

@@ -1,0 +1,118 @@
+/* corpo-de-base.js — o corpo antes das camadas, no formato de `tubos.js`, em milímetro, sobre o esqueleto `palito-humanoide` de 1,80 m. Cada seção tem um `ponto`,
+   que é o nome com que as camadas a citam; nenhuma camada usa o número dela. A seção sem `ponto` recebe o que as camadas dão às vizinhas, na proporção do lugar.
+   A zona é `pele`, a não ser onde a base diz outra: a roupa a troca. A seção e o tubo com `soPerto` saem da versão de longe. Cada junta que dobra muito tem um
+   anel de cada lado, a cerca de um terço do raio; a barra da manga e a da calça são dois anéis no mesmo lugar, o de fora mais largo. */
+
+const s = (ponto, osso, em, largura, frente, tras, resto = {}) => ({ ponto, osso, em, largura, frente, tras, ...resto });
+
+function tronco() {
+  return {
+    id: 'tronco', lados: 16, ossos: ['quadril', 'lombar', 'torax', 'pescoco', 'cabeca'], ponta: [0, 1800, 10], frente: [0, 0, 1], lado: [1, 0, 0], incha: 6,
+    rigidoInteiro: ['cabeca'], inicio: { divide: { meio: 3, desce: 8 } },
+    secoes: [
+      s('virilha', 'quadril', -0.42, 162, 92, 112, { sobe: 72 }),
+      s('quadril', 'quadril', 0.32, 159, 96, 114, { sobe: 38 }),
+      s('cos', 'lombar', 0, 146, 94, 96, { sobe: 8, soPerto: true }),
+      s('barra-da-camisa', 'lombar', 0.14, 147, 98, 96),
+      s('cintura', 'lombar', 0.55, 139, 95, 88),
+      s('costela', 'torax', 0.02, 144, 100, 94),
+      s('peito-baixo', 'torax', 0.26, 154, 110, 104, { soPerto: true }),
+      s('axila', 'torax', 0.5, 160, 114, 110, { quina: 2.3, marca: 'axila' }),
+      s('peito-alto', 'torax', 0.71, 152, 103, 110, { quina: 2.3 }),
+      s('alto-do-ombro', 'torax', 0.92, 116, 72, 92, { sobe: 20, marca: 'alto-do-ombro' }),
+      s('gola', 'pescoco', 0.18, 74, 50, 66, { desloca: [0, 2], empina: -12 }),
+      s('pescoco', 'pescoco', 0.6, 56, 48, 60, { desloca: [0, 6], empina: -10 }),
+      s('nuca', 'cabeca', -0.02, 54, 48, 66, { desloca: [0, 8], empina: -8 }),
+      s('queixo', 'cabeca', 0.05, 54, 84, 78, { empina: -12, quina: 2.6 }),
+      s('boca', 'cabeca', 0.2, 64, 91, 90, { quina: 2.3 }),
+      s('nariz', 'cabeca', 0.37, 71, 93, 98, { quina: 2.2 }),
+      s('olhos-baixo', 'cabeca', 0.42, 73, 94, 99, { quina: 2.2 }),
+      s('olhos-alto', 'cabeca', 0.58, 75, 91, 101, { quina: 2.3 }),
+      s('testa', 'cabeca', 0.69, 76, 96, 101, { quina: 2.3 }),
+      s('alto-da-testa', 'cabeca', 0.82, 71, 86, 93, { zona: 'cabelo' }),
+      s('cocuruto', 'cabeca', 0.94, 48, 56, 62, { zona: 'cabelo' }),
+    ],
+  };
+}
+function braco() {
+  return {
+    id: 'braco', suaviza: 0, transicoes: { 'antebraco.E': 0.6 }, lados: 12, espelha: true, raiz: 'torax', ossos: ['ombro.E', 'braco.E', 'antebraco.E', 'mao.E'], ponta: [690, 950, 0], frente: [0, 0, 1], lado: [1, 0, 0], incha: 3,
+    inicio: { janela: { tubo: 'tronco', aneis: ['axila', 'alto-do-ombro'], lados: [2, 6] } },
+    secoes: [
+      s('ombro', 'braco.E', 0.02, 50, 57, 59, { desloca: [-3, 0], pesos: { 'meio-braco.E': 1 } }),
+      s('deltoide', 'braco.E', 0.27, 54, 56, 58, { pesos: { 'braco.E': 1 } }),
+      s('boca-da-manga', 'braco.E', 0.5, 53, 53, 54),
+      s('barra-da-manga', 'braco.E', 0.505, 44, 45, 46),
+      s('braco-baixo', 'braco.E', 0.8, 39, 41, 41),
+      s('cotovelo-alto', 'braco.E', 0.95, 38, 41, 41),
+      s('cotovelo-baixo', 'antebraco.E', 0.055, 38, 41, 41),
+      s('antebraco', 'antebraco.E', 0.2, 41, 43, 42),
+      s('antebraco-meio', 'antebraco.E', 0.55, 34, 38, 37, { soPerto: true }),
+      s('punho', 'antebraco.E', 0.9, 24, 30, 29),
+      s('palma', 'mao.E', 0.05, 21, 33, 30, { quina: 2.6, marca: 'polegar-de' }),
+      s('base-dos-dedos', 'mao.E', 0.3, 19, 43, 39, { quina: 3, marca: 'polegar-ate' }),
+      s('dedos', 'mao.E', 0.55, 17, 43, 41, { quina: 3, soPerto: true }),
+      s('dedos-baixos', 'mao.E', 0.8, 14, 39, 38, { quina: 3, desloca: [-5, 0], soPerto: true }),
+      s('ponta-da-mao', 'mao.E', 1.02, 9, 31, 31, { quina: 3, desloca: [-13, 0] }),
+    ],
+  };
+}
+const polegar = () => ({
+  id: 'polegar', soPerto: true, lados: 6, espelha: true, ossos: ['mao.E'], de: [604, 1034, 40], ponta: [646, 978, 92], frente: [0.7, 0.7, 0], lado: [-1, 1, 0], incha: 3, inicio: { janela: { tubo: 'braco', aneis: ['polegar-de', 'polegar-ate'], lados: [-1, 1] } },
+  secoes: [s('raiz-do-polegar', 'mao.E', 0.3, 15, 13, 13, { eixo: [0.25, -0.25, 1] }), s('meio-do-polegar', 'mao.E', 0.64, 13, 13, 13), s('ponta-do-polegar', 'mao.E', 1, 9, 9, 9)],
+});
+function perna() {
+  const Z = [0, 0, 1];
+  return {
+    id: 'perna', transicoes: { 'canela.E': 0.6 }, lados: 12, espelha: true, raiz: 'quadril', ossos: ['coxa.E', 'canela.E', 'pe.E'], ponta: [95, 30, 195], frente: [0, 0, 1], lado: [1, 0, 0], incha: 4, rigidoInteiro: ['pe.E'],
+    inicio: { metade: { tubo: 'tronco' } },
+    secoes: [
+      s('coxa-alta', 'coxa.E', 0.16, 75, 86, 100, { tomba: -34 }),
+      s('coxa', 'coxa.E', 0.32, 76, 85, 92, { tomba: -14, soPerto: true }),
+      s('coxa-meio', 'coxa.E', 0.6, 70, 76, 78, { soPerto: true }),
+      s('coxa-baixa', 'coxa.E', 0.83, 61, 65, 65),
+      s('joelho-alto', 'coxa.E', 0.953, 57, 61, 58),
+      s('joelho-baixo', 'canela.E', 0.047, 56, 60, 57),
+      s('abaixo-do-joelho', 'canela.E', 0.17, 56, 56, 62, { soPerto: true }),
+      s('panturrilha', 'canela.E', 0.36, 56, 53, 67),
+      s('canela', 'canela.E', 0.7, 51, 50, 58, { soPerto: true }),
+      s('boca-da-calca', 'canela.E', 0.93, 52, 52, 60, { soPerto: true }),
+      s('barra-da-calca', 'canela.E', 0.935, 38, 42, 46),
+      s('tornozelo', 'pe.E', 0.02, 42, 50, 74, { eixo: [0, -1, 1], desloca: [0, -14], quina: 2.6 }),
+      s('peito-do-pe', 'pe.E', 0.36, 45, 24, 62, { eixo: Z, quina: 3, soPerto: true }),
+      s('meio-do-pe', 'pe.E', 0.68, 50, 14, 46, { eixo: Z, quina: 3 }),
+      s('bico-do-pe', 'pe.E', 0.9, 44, 12, 35, { eixo: Z, quina: 3, soPerto: true }),
+      s('ponta-do-pe', 'pe.E', 1, 32, 6, 28, { eixo: Z, quina: 3 }),
+    ],
+  };
+}
+
+/** Os pontos da pele que não são anel, em milímetro, no porte de 1,80 m: é neles que os relevos se ancoram. */
+export const PONTOS = Object.freeze({
+  'orbita.E': [30, 1716, 97], nariz: [0, 1684, 104], 'ponta-do-nariz': [0, 1674, 103], 'peito.E': [62, 1330, 112], 'gluteo.E': [70, 930, -112],
+  'sob-o-queixo': [0, 1608, 90], 'ombro.E': [190, 1480, 0], 'escapula.D': [-90, 1420, -112], 'escapula.E': [80, 1420, -112], barriga: [0, 1290, 100],
+});
+
+/** As regiões do corpo, cada uma com os anéis dela, pelos nomes do primeiro e do último. A compleição e o estado engrossam e afinam por região. */
+export const REGIOES = Object.freeze({
+  bacia: ['tronco', 'virilha', 'cos'], barriga: ['tronco', 'barra-da-camisa', 'cintura'], peito: ['tronco', 'costela', 'alto-do-ombro'], pescoco: ['tronco', 'gola', 'nuca'], cranio: ['tronco', 'queixo', 'cocuruto'],
+  ombro: ['braco', 'ombro', 'boca-da-manga'], braco: ['braco', 'barra-da-manga', 'braco-baixo'], cotovelo: ['braco', 'cotovelo-alto', 'cotovelo-baixo'], antebraco: ['braco', 'antebraco', 'punho'], mao: ['braco', 'palma', 'ponta-da-mao'],
+  polegar: ['polegar', 'raiz-do-polegar', 'ponta-do-polegar'],
+  'coxa-alta': ['perna', 'coxa-alta', 'coxa'], coxa: ['perna', 'coxa-meio', 'coxa-baixa'], joelho: ['perna', 'joelho-alto', 'joelho-baixo'], panturrilha: ['perna', 'abaixo-do-joelho', 'panturrilha'], canela: ['perna', 'canela', 'boca-da-calca'],
+  tornozelo: ['perna', 'barra-da-calca', 'barra-da-calca'], pe: ['perna', 'tornozelo', 'ponta-do-pe'],
+});
+
+/** O corpo de base: os tubos e os relevos, cada relevo com o nome dele e o ponto em que se ancora. */
+export function corpoDeBase() {
+  return {
+    suaviza: 1,
+    tubos: [tronco(), braco(), polegar(), perna()],
+    relevos: [
+      { nome: 'orbita', em: 'orbita.E', raio: 22, move: [0, 0, -11], espelha: true },
+      { nome: 'nariz', em: 'nariz', raio: 22, move: [0, 0, 22] },
+      { nome: 'ponta-do-nariz', em: 'ponta-do-nariz', raio: 8, move: [0, 2, 12] },
+      { nome: 'peitoral', em: 'peito.E', raio: 90, move: [0, 0, 10], espelha: true },
+      { nome: 'gluteo', em: 'gluteo.E', raio: 90, move: [0, 0, -14], espelha: true },
+    ],
+  };
+}

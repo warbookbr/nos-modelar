@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-/* corpo.mjs — mede, exporta, fotografa e mostra os corpos da família `corpo` com os movimentos do zumbi. Tudo sai em `tmp/movimento/`, que não é versionado.
+/* corpo.mjs — mede, exporta, fotografa e mostra os corpos da família `corpo` com os movimentos do zumbi. O que ele gera sai em `tmp/movimento/`, que não é versionado;
+ * só `guardar` escreve no repositório, nas fichas de `personagens/`.
  * As medidas são de `procedural/familias/corpo/medidas.js`; a malha que não serve e a junta abaixo do piso de `limites.js` saem com código 1. O que se atravessa
  * nos clipes só informa: a correção seria no movimento, e o movimento a pessoa aprovou. */
 import { createHash } from 'node:crypto';
@@ -12,17 +13,22 @@ import { abaixoDoPiso, acimaDoEsticao } from '../../procedural/familias/corpo/li
 import { atravessamentos, conferirPele, diferencaDePeso, juntasDaMalha, lerClipeDoCorpo, medirPostura, ossosDasFaces, posturaDosGiros, prepararEsqueleto } from '../../procedural/familias/corpo/medidas.js';
 import { POSES_EXTREMAS } from '../../procedural/familias/corpo/poses-extremas.js';
 import { CORPOS, DO_ZUMBI, clipesDoZumbi, exportarCorpo } from './biblioteca.mjs';
+import { conferirSalvas, guardar, mostrar, nomesSalvos } from './fichas.mjs';
+import { malhaDaFicha } from '../../procedural/familias/corpo/ficha.js';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SAIDA = join(REPO, 'tmp/movimento');
 const FAIXA = contrato.parametros.transicao;
-export const AJUDA = `npm run corpo -- <medir|exportar|imagens|pagina> [corpo] [opções]
+export const AJUDA = `npm run corpo -- <medir|exportar|imagens|pagina|ficha|guardar|conferir> [corpo ou ficha] [opções]
 
   medir      nas poses extremas e nos 13 movimentos: volume, seção e cintura de cada junta contra o repouso, faces que viram ou somem, partes que se
              atravessam, e 2 contra 4 ossos por vértice. Sai com código 1 quando uma junta fica abaixo do piso
   exportar   grava corpo-<corpo>.glb e o arquivo de movimentos ao lado
   imagens    grava as poses extremas, as tiras de andar, perseguir e golpear e os piores instantes em tmp/movimento/corpo/
   pagina     grava a página que toca os corpos exportados em tmp/movimento/corpo.html
+  ficha      mostra a ficha salva de um personagem, resolvida, com as medidas
+  guardar    grava a ficha resolvida com o sha256 da malha; sem nome, todas
+  conferir   sai com código 1 quando o gerador já não faz a malha gravada de um personagem salvo
 
   corpo      neutro ou zumbi (em exportar, também os que terminam em -longe e -rigido); sem ele, todos. A página leva sempre os seis
   --transicao=<n>   em medir: a meia largura da troca de peso, em raios da junta, de ${FAIXA.minimo} a ${FAIXA.maximo} (padrão ${FAIXA.padrao})
@@ -31,7 +37,8 @@ export const AJUDA = `npm run corpo -- <medir|exportar|imagens|pagina> [corpo] [
   --ajuda           esta mensagem`;
 
 const preparar = () => prepararEsqueleto(ESQUELETO_DO_CORPO);
-const malhaDe = (qual, { transicao = 1, detalhe = 'perto' }, ossosPorVertice = 2) => corpo({ corpo: qual, nivel: 1, transicao, ossosPorVertice, detalhe });
+/* `qual` é o nome de um corpo da família ou uma ficha */
+const malhaDe = (qual, { transicao = 1, detalhe = 'perto' }, ossosPorVertice = 2) => (typeof qual === 'string' ? corpo({ corpo: qual, nivel: 1, transicao, ossosPorVertice, detalhe }) : malhaDaFicha(qual, { transicao, ossosPorVertice, detalhe }));
 const ATRAVESSA_A_CADA = 2;
 export const QUADROS_POR_SEGUNDO = 30;
 
@@ -40,7 +47,7 @@ export function medirCorpo(qual, opcoes = {}) {
   const prep = preparar(), [dois, quatro] = [2, 4].map((n) => malhaDe(qual, opcoes, n));
   conferirPele(dois, ESQUELETO_DO_CORPO); conferirPele(quatro, ESQUELETO_DO_CORPO); const juntas = juntasDaMalha(dois, ESQUELETO_DO_CORPO);
   return {
-    corpo: qual, triangulos: dois.faces.length, vertices: dois.vertices.length,
+    corpo: qual.id ?? qual, triangulos: dois.faces.length, vertices: dois.vertices.length,
     poses: POSES_EXTREMAS.map((p) => {
       const postura = posturaDosGiros(prep, p.giros); const { vertices: _, ...m } = medirPostura(dois, prep, postura, juntas); const m4 = medirPostura(quatro, prep, postura, juntas, { cruzamento: false });
       const com4 = (o) => { const { volume, secao, cintura } = m4.juntas.find((x) => x.osso === o); return { volume, secao, cintura }; };
@@ -122,7 +129,8 @@ async function montar(quais, resolvidas) {
   return { corpos, html: (piores) => montarPagina(REPO, { corpos, poses, resolvidas, piores }) };
 }
 
-const USA = { medir: ['transicao', 'detalhe', 'json'], exportar: [], imagens: [], pagina: [] };
+const USA = { medir: ['transicao', 'detalhe', 'json'], exportar: [], imagens: [], pagina: [], ficha: [], guardar: [], conferir: [] };
+const DE_FICHA = ['ficha', 'guardar'];
 /** A linha de comando conferida: `{ comando, quais, opcoes }`, ou a recusa com o que serve. */
 export function lerArgumentos(argumentos) {
   const opcoes = {}, soltos = [], nao = (m) => { throw new Error(`${m}; veja npm run corpo -- --ajuda`); };
@@ -131,8 +139,9 @@ export function lerArgumentos(argumentos) {
   const [comando, qual, ...mais] = soltos;
   if (!Object.hasOwn(USA, comando ?? '')) nao(`comando "${comando ?? ''}" não existe; use ${Object.keys(USA).join(', ')}`);
   for (const k of Object.keys(opcoes)) if (!USA[comando].includes(k)) nao(Object.values(USA).flat().includes(k) ? `${comando} não usa --${k}` : `opção --${k} não existe`);
-  const aceitos = comando === 'exportar' ? CORPOS.map((c) => c.id) : comando === 'pagina' ? [] : ['neutro', 'zumbi'];
-  if (qual !== undefined && !aceitos.includes(qual)) nao(aceitos.length ? `corpo "${qual}" não existe em ${comando}; existem: ${aceitos.join(', ')}` : `${comando} não recebe corpo, e veio "${qual}"`);
+  const aceitos = comando === 'exportar' ? CORPOS.map((c) => c.id) : ['pagina', 'conferir'].includes(comando) ? [] : DE_FICHA.includes(comando) ? nomesSalvos() : ['neutro', 'zumbi'];
+  if (qual !== undefined && !aceitos.includes(qual)) nao(aceitos.length ? `${DE_FICHA.includes(comando) ? 'ficha' : 'corpo'} "${qual}" não existe em ${comando}; existem: ${aceitos.join(', ')}` : `${comando} não recebe corpo, e veio "${qual}"`);
+  if (comando === 'ficha' && qual === undefined) nao(`ficha precisa do nome de uma: ${aceitos.join(', ')}`);
   if (mais.length) nao(`nome a mais: "${mais.join(' ')}"; ${comando} recebe no máximo um corpo`);
   if (opcoes.json !== undefined && opcoes.json !== true) nao('--json não recebe valor');
   let transicao = FAIXA.padrao;
@@ -143,6 +152,11 @@ export function lerArgumentos(argumentos) {
 
 async function principal(argumentos) {
   const { comando, quais, transicao, detalhe, json } = lerArgumentos(argumentos); if (comando === 'ajuda') { console.log(AJUDA); return 0; }
+  if (comando === 'ficha') { console.log(mostrar(quais[0])); return 0; }
+  if (comando === 'guardar') { for (const nome of quais) { const { arquivo, mudou } = guardar(nome); console.log(`${arquivo}${mudou.length ? `: sha256 novo em ${mudou.join(', ')}` : ': malha igual'}`); } return 0; }
+  if (comando === 'conferir') {
+    const l = conferirSalvas(); for (const x of l) (x.recusa ? console.error : console.log)(`${x.nome}: ${x.recusa ?? 'a mesma malha'}`); return l.some((x) => x.recusa) ? 1 : 0;
+  }
   const resolvidas = clipesDoZumbi();
   if (comando === 'medir') {
     const l = quais.map((c) => ({ ...medirCorpo(c, { transicao, detalhe }), clipes: medirClipes(c, resolvidas, { transicao, detalhe }) })); const recusas = l.flatMap((m) => [...m.poses, ...m.clipes].flatMap((x) => x.recusas.map((q) => `${m.corpo}, ${q}`)));

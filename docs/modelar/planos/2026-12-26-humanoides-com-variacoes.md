@@ -127,6 +127,8 @@ Quem conduz despacha e integra. O `implementador` faz camadas, pintor e sorteio.
 
 Fatia 1, 2026-12-26: três rostos de zumbi e dois de pessoa viva, com cabeça de malha própria de 744 a 944 triângulos, mostrados lado a lado. A pessoa escolheu a direção: "Quero o Zumbi B", o de mandíbula caída e torta, olho quase fechado e osso à mostra na testa. Antes de a fatia fechar, a cabeça entra na família com o cabelo, a orelha, o pescoço e as feridas do corpo corrigidos. Os rostos A, 1 e 2 seguem como dados para as variações, sem aprovação de forma.
 
+Fatia 2, 2026-12-26: a ficha `modelar.humanoide@1` com as sete camadas, os quatro personagens salvos e os comandos `ficha`, `guardar` e `conferir`. Os seis perfis dão a mesma malha de antes, com diferença de 0 mm. O estado zumbi, aplicado às pessoas 1 e 2 sem editá-las, fica acima dos pisos nas 17 poses e nos 13 clipes. Falta a revisão adversária.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

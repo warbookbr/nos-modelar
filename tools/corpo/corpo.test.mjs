@@ -33,5 +33,7 @@ describe('a ferramenta do corpo', () => {
     ]) expect(() => lerArgumentos(a), a.join(' ')).toThrow(diz);
     expect(lerArgumentos(['medir', 'zumbi', '--transicao=0.8'])).toMatchObject({ quais: ['zumbi'], transicao: 0.8, detalhe: 'perto' }); const r = rodar('medir', 'gato'); expect(r.status).toBe(1); expect(r.stderr).toMatch(/gato/);
     expect(rodar('--ajuda').status).toBe(0);
+    expect(() => lerArgumentos(['ficha'])).toThrow(/ficha precisa do nome de uma: pessoa-1/); expect(() => lerArgumentos(['ficha', 'neutro'])).toThrow(/ficha "neutro" não existe/); expect(() => lerArgumentos(['conferir', 'zumbi'])).toThrow(/não recebe corpo/);
+    const c = rodar('conferir'); expect(c.status).toBe(0); expect(c.stdout).toMatch(/zumbi-b: a mesma malha/);
   });
 });
