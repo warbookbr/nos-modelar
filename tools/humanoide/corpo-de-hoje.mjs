@@ -12,18 +12,19 @@ import { exportarGltf } from '../../modulos/exportador-gltf/src/index.js';
 import { clipesDoZumbi } from '../corpo/biblioteca.mjs';
 import { medirClipes } from '../corpo/corpo.mjs';
 import { lerSalva } from '../corpo/fichas.mjs';
+import { atual } from './ficha-de-hoje.mjs';
 
 export const ESQUELETO = ESQUELETO_DO_CORPO;
 export { lerSalva };
 
 /** A mesma pessoa com todas as regiões do corpo `k` vezes mais largas. O rosto não muda. */
 export function comLargura(ficha, k, id = `${ficha.id}-${Math.round(k * 100)}`) {
-  const { malha: _, cores: __, ...resto } = structuredClone(ficha);
+  const { malha: _, cores: __, ...resto } = structuredClone(atual(ficha));
   for (const r of Object.keys(resto.camadas.compleicao.regioes)) resto.camadas.compleicao.regioes[r] = arredondar(resto.camadas.compleicao.regioes[r] * k, 4);
   return { ...resto, id, forma: 'sem-aprovacao' };
 }
 /** A mesma pessoa no estado zumbi. */
-export const comoZumbi = (ficha) => comEstado(resolver(ficha), 'zumbi', `${ficha.id}-zumbi`);
+export const comoZumbi = (ficha) => comEstado(resolver(atual(ficha)), 'zumbi', `${ficha.id}-zumbi`);
 
 /* o fim de cada osso deste esqueleto, declarado por nome: o pivô de um osso, o ponto `ponta` de um apoio, ou a continuação do pai (a cabeça) */
 const FIM = { quadril: 'lombar', lombar: 'torax', torax: 'pescoco', pescoco: 'cabeca', ombro: 'braco', braco: 'antebraco', antebraco: 'mao', coxa: 'canela', canela: 'pe' };
@@ -40,7 +41,7 @@ export const TRECHOS = Object.freeze(Object.fromEntries(ESQUELETO.ossos.filter((
 
 /** A superfície publicada de uma ficha: o corpo contínuo de perto, com a imagem. */
 export function superficieDaFicha(ficha, id = ficha.id) {
-  const m = malhaDaFicha(ficha, { imagem: true });
+  const m = malhaDaFicha(atual(ficha), { imagem: true });
   const vertices = m.vertices.map((p) => p.map((x) => arredondar(x, 2))); const faces = m.faces.map((f) => [...f]);
   const normais = normaisDosVertices(vertices, faces).map((p) => p.map((x) => arredondar(x, 3)));
   const ordem = new Map(ESQUELETO.ossos.map((o, i) => [o.nome, i]));
@@ -52,17 +53,17 @@ export function superficieDaFicha(ficha, id = ficha.id) {
   }, ESQUELETO);
 }
 /** A malha do gerador com a precisão inteira, para conferir a resposta da superfície contra ela. */
-export const malhaDoGerador = (ficha) => { const { vertices, faces } = malhaDaFicha(ficha); return { vertices, faces }; };
+export const malhaDoGerador = (ficha) => { const { vertices, faces } = malhaDaFicha(atual(ficha)); return { vertices, faces }; };
 
 /** As recusas de uma pessoa nas poses extremas e nos 13 movimentos; vazio é que ela passa. */
 export function conferirPessoa(ficha, resolvidas = clipesDoZumbi()) {
-  const poses = conferirFicha(ficha); if (poses.length) return poses;
-  return medirClipes(ficha, resolvidas, { atravessa: false }).flatMap((c) => c.recusas);
+  const f = atual(ficha); const poses = conferirFicha(f); if (poses.length) return poses;
+  return medirClipes(f, resolvidas, { atravessa: false }).flatMap((c) => c.recusas);
 }
 
 /** O `.glb` de uma pessoa. `clipes` são os movimentos que vão dentro; sem eles, sai só a pele com os ossos. */
 export function exportarFicha(ficha, clipes = []) {
-  const m = malhaDaFicha(ficha); const { cores } = montar(ficha);
+  const f = atual(ficha); const m = malhaDaFicha(f); const { cores } = montar(f);
   const neutro = {
     V: new Map(m.vertices.map((p, i) => [i, p.map((x) => x / 1000)])),
     F: new Map(m.faces.map((vs, i) => [i, { id: i, vs: [...vs], cor: null, material: m.zonas[i], parte: 'corpo', liso: m.vincos[i], solido: true, tinta: [] }])),

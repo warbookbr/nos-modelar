@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 930,
+  "verificacoes": 931,
   "gates": 46,
-  "testes": 884,
-  "completas": 153,
+  "testes": 885,
+  "completas": 154,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -7762,6 +7762,27 @@
     "teto": "30",
     "origem": "plano do contrato da pessoa, fatia 1, gates 3 e 7, e revisão adversária de 2026-12-26",
     "prova": "tools/humanoide/corpos.test.mjs, casos \"acusa\""
+   }
+  },
+  {
+   "id": "tools/humanoide/ficha.test",
+   "caminho": "tools/humanoide/ficha.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "ficha migrada que muda a pessoa, aprovação criada ou perdida, campo torto aceito, valor que o gerador não faz aproximado em vez de recusado",
+    "escopo": [
+     "tools/humanoide/",
+     "procedural/humanoide/",
+     "tools/fixtures/humanoide/fichas/",
+     "procedural/familias/corpo/",
+     "tools/corpo/"
+    ],
+    "camada": "rapido",
+    "teto": "60",
+    "origem": "plano do contrato da pessoa, fatia 3, gate 1, 2026-12-26",
+    "prova": "tools/humanoide/ficha.test.mjs, casos \"recusa\" e \"acusa\""
    }
   },
   {

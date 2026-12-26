@@ -10,11 +10,13 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { clipesDoZumbi } from '../corpo/biblioteca.mjs';
 import { comLargura, comoZumbi, exportarFicha, lerSalva } from './corpo-de-hoje.mjs';
+import { lerNova } from './ficha-de-hoje.mjs';
 import { dadosDaPagina, montarPagina } from './pagina.mjs';
 import { ASSUNTOS, FORMATO_DA_RESPOSTA, lerResposta, resumoDaResposta } from './resposta.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const base = (nome) => () => lerSalva(nome);
+/* as quatro salvas entram pela `@2`; a página aceita ficha das duas versões */
+const base = (nome) => () => lerNova(nome);
 const larga = (nome, k) => () => comLargura(lerSalva(nome), k);
 const zumbi = (nome) => () => comoZumbi(lerSalva(nome));
 /** As 12 pessoas de hoje: as quatro fichas salvas, as duas pessoas no estado zumbi e seis larguras que passam nas poses e nos 13 movimentos. */

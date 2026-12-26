@@ -8,6 +8,8 @@
  * prova: tools/humanoide/lote.test.mjs, caso "recusa a resposta torta"
  * --- */
 import { describe, expect, it } from 'vitest';
+import { lerSalva } from '../corpo/fichas.mjs';
+import { lerNova } from './ficha-de-hoje.mjs';
 import { PESSOAS, clipesDoPacote, dadosDoLote, paginaDoLote } from './lote.mjs';
 import { dadosDaPagina } from './pagina.mjs';
 import { ASSUNTOS, FORMATO_DA_RESPOSTA, lerResposta, resumoDaResposta } from './resposta.mjs';
@@ -45,6 +47,11 @@ describe('o lote', () => {
     const repetida = JSON.stringify(boa()).replace('"pessoas":{', `"pessoas":{"${dados.pessoas[0].id}":${uma},`);
     expect(() => lerResposta(repetida, dados)).toThrow(/aparece duas vezes/);
     expect(() => lerResposta(JSON.stringify(boa()))).toThrow(/falta a página/);
+  });
+  it('aceita a ficha @1 e a @2 da mesma pessoa, com a mesma pele e a mesma leitura', () => {
+    const antiga = dadosDoLote({ pessoas: [{ nome: 'Pessoa 1', ficha: () => lerSalva('pessoa-1') }] });
+    const nova = dadosDoLote({ pessoas: [{ nome: 'Pessoa 1', ficha: () => lerNova('pessoa-1') }] });
+    expect(nova.lote).toBe(antiga.lote); expect(nova.pessoas[0].versao).toBe(dados.pessoas[0].versao);
   });
   it('lê a resposta com conversa em volta e a resume', () => {
     const r = lerResposta(`segue:\n${JSON.stringify(boa())}\nobrigada`, dados);

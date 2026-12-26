@@ -115,6 +115,6 @@ describe('os corpos de prova', () => {
   it('só o adaptador lê a família do corpo, e os formatos não leem nenhuma', () => {
     const quemLe = (pasta) => readdirSync(pasta, { recursive: true }).filter((n) => /\.(m?js)$/.test(n) && !n.endsWith('.test.mjs')).filter((n) => /from '[^']*familias\//.test(readFileSync(join(pasta, n), 'utf8')));
     expect(quemLe('procedural/humanoide')).toEqual([]);
-    expect(quemLe('tools/humanoide')).toEqual(['corpo-de-hoje.mjs']);
+    expect(quemLe('tools/humanoide')).toEqual(['corpo-de-hoje.mjs', 'ficha-de-hoje.mjs']);
   });
 });

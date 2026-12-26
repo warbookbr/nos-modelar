@@ -20,6 +20,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `vistas:fidelidade` | Mostra em milímetro onde a sombra do sólido de solidoPelasVistas se afasta do que cada vista da receita desenha, sem reprovar. |
 | `gates:vigiar` | Fica em segundo plano e roda os gates que cada edição afeta enquanto o trabalho acontece. |
 | `humanoide:corpos` | Os três corpos de prova. |
+| `humanoide:ficha` | Migra a ficha do humanoide para a @2 e confere que o gerador faz a mesma pessoa. |
 | `humanoide:lote` | A página em que a pessoa julga um lote de 12 de uma vez, e a leitura da resposta. |
 | `humanoide:lugares` | A folha com os três corpos de prova gravados e os lugares marcados com nome. |
 | `pedido` | Monta o pedido a um agente despachado a partir do plano. |
