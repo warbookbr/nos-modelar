@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 896,
+  "verificacoes": 897,
   "gates": 46,
-  "testes": 850,
-  "completas": 119,
+  "testes": 851,
+  "completas": 120,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -8238,6 +8238,24 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "b1f22c610 2026-10-28"
+   }
+  },
+  {
+   "id": "tools/modelar/antes-e-depois.test",
+   "caminho": "tools/modelar/antes-e-depois.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "lado de antes com a malha do código de hoje, painel que não mudou na imagem, árvore temporária que sobra ou árvore da pessoa mudada",
+    "escopo": [
+     "tools/modelar/antes-e-depois.mjs",
+     "tools/modelar/esboco-nucleo.mjs"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "a imagem dos quatro perfis do carro que mudaram saiu com o depois nos dois lados, 2026-12-26",
+    "prova": "tools/modelar/antes-e-depois.test.mjs"
    }
   },
   {

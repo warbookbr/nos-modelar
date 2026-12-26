@@ -1,8 +1,9 @@
 /* familia.test.mjs — o comando `npm run familia -- aprovar <id>` e o gate `familias:check`. */
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { join, relative } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { afterAll, describe, expect, it } from 'vitest';
 import { TUBO_DE_PROVA } from '../fixtures/familia-chamavel/familia.js';
 import { criarCaixaOca } from '../fixtures/familia-com-casca/familia.js';
@@ -140,5 +141,26 @@ describe('npm run familia -- aprovar', () => {
     expect(await principal(['aprovar', 'bucha-de-prova', modulo, '--sem-gravar'], saida)).toBe(0);
     expect(saida.linhas.log.join('\n')).toMatch(/aprovada na camada mecânica/);
     expect(saida.linhas.error).toEqual([]);
+  });
+
+  it('ao reaprovar diz os perfis que pedem assinatura nova, com o comando que mostra a forma, e os assinados que saíram do contrato', async () => {
+    mkdirSync(join(REPO, 'tmp'), { recursive: true });
+    const pasta = mkdtempSync(join(REPO, 'tmp', 'familia-assinada-'));
+    raizes.push(pasta);
+    const tubo = JSON.stringify(pathToFileURL(join(REPO, 'tools/fixtures/familia-chamavel/familia.js')).href);
+    writeFileSync(join(pasta, 'familias.mjs'), `import { TUBO_DE_PROVA as t } from ${tubo};\nexport default [{ ...t, contrato: { ...t.contrato, perfis: { cano: { descricao: 'cano', parametros: { diametro: 60, comprimento: 300, parede: 2 } } } } }];\n`);
+    const alvo = `--familias=${relative(REPO, join(pasta, 'familias.mjs'))}`;
+    expect(await principal(['aprovar', 'tubo-de-prova', alvo], saidaEmMemoria())).toBe(0);
+    const arquivo = join(pasta, 'aprovacao.json');
+    /* defeito plantado: a pessoa assinou outra forma do cano, e um perfil que o contrato não tem */
+    const velho = { hash: `sha256:${'0'.repeat(64)}` };
+    writeFileSync(arquivo, JSON.stringify({ ...JSON.parse(readFileSync(arquivo, 'utf8')), pessoa: { aprovou: true, perfis: { cano: velho, viga: velho } } }));
+    const saida = saidaEmMemoria();
+    expect(await principal(['aprovar', 'tubo-de-prova', alvo], saida)).toBe(0);
+    const texto = saida.linhas.log.join('\n');
+    expect(texto).toMatch(/pedem assinatura nova: cano\. .*npm run antes-e-depois -- --familia=tubo-de-prova --perfis=cano --antes=<commit>/);
+    expect(texto).toMatch(/que o contrato não tem mais: viga\. Apague a entrada/);
+    expect(texto).not.toMatch(/esvaziada/);
+    expect(JSON.parse(readFileSync(arquivo, 'utf8')).pessoa.perfis).toEqual({ cano: velho, viga: velho });
   });
 });

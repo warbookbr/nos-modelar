@@ -222,7 +222,7 @@ describe('os perfis da família: um ponto por perfil e a escala varrida', () => 
     expect(dosPerfis(definirFamilia({ contrato: comOutro, composicoes: COMPOSICOES_DO_TUBO, derivar: derivarDoTubo })).map(({ codigo, ponto }) => `${codigo}:${ponto}`)).toEqual(['perfil-nao-aprovado:perfil curto']);
   }, 60_000);
 
-  it('a assinatura da pessoa segue quando os perfis que ela assinou não mudam, e cai quando um deles muda', () => {
+  it('a assinatura da pessoa segue quando os perfis que ela assinou não mudam, e guarda o hash antigo do que muda', () => {
     const pasta = pastaDa(COM_PERFIS);
     const antes = aprovarFamilia(COM_PERFIS, { pasta, data: '2026-10-11' });
     const pessoa = { aprovou: true, perfis: { barra: { hash: antes.perfis.barra.hash }, cano: { hash: antes.perfis.cano.hash } } };
@@ -232,9 +232,63 @@ describe('os perfis da família: um ponto por perfil e a escala varrida', () => 
     const r1 = aprovarFamilia(soMaximo, { pasta, data: '2026-10-12' });
     expect(r1.esvaziou).toBe(true);
     expect(lerAprovacao(pasta)).toMatchObject({ critico: null, pessoa });
-    /* o perfil cano muda: a assinatura cai */
+    /* o perfil cano muda: a camada fica igual, com o hash que ela viu, e o conferir reprova só o cano */
     const cano = comOutroDerivar(COM_PERFIS, (derivado, parametros) => (parametros.comprimento === 300 && parametros.diametro === 60 ? { ...derivado, argumentos: { ...derivado.argumentos, raio: derivado.argumentos.raio * 1.5 } } : derivado));
-    aprovarFamilia(cano, { pasta, data: '2026-10-13' });
+    expect(aprovarFamilia(cano, { pasta, data: '2026-10-13' })).toMatchObject({ esvaziou: false, assinarDeNovo: ['cano'], assinaturasSemPerfil: [] });
+    expect(lerAprovacao(pasta).pessoa).toEqual(pessoa);
+    expect(conferirAprovacao(cano, { pasta }).problemas.map(({ codigo, ponto }) => `${codigo}:${ponto}`)).toEqual(['assinatura-de-outra-forma:perfil cano']);
+  }, 60_000);
+
+  it('com três perfis assinados, o que mudou reprova sozinho, o renomeado reprova com o conserto, e o removido passa depois dele', () => {
+    const comTres = structuredClone(contrato);
+    comTres.perfis.vara = { descricao: 'vara fina', parametros: { diametro: 20, comprimento: 200, parede: 0 } };
+    const criar = (c, derivar = derivarDoTubo) => definirFamilia({ contrato: c, composicoes: COMPOSICOES_DO_TUBO, derivar });
+    const tres = criar(comTres);
+    const pasta = pastaDa(tres);
+    const { perfis } = aprovarFamilia(tres, { pasta, data: '2026-12-26' });
+    const pessoa = { aprovou: true, palavras: 'os três', perfis: Object.fromEntries(Object.entries(perfis).map(([nome, { hash }]) => [nome, { hash }])) };
+    writeFileSync(join(pasta, 'aprovacao.json'), JSON.stringify({ ...lerAprovacao(pasta), pessoa }));
+    const acusados = (familia) => conferirAprovacao(familia, { pasta }).problemas.map(({ codigo, ponto }) => `${codigo}:${ponto}`);
+    const reaprovar = (familia) => {
+      writeFileSync(join(pasta, 'familia.json'), JSON.stringify(familia.contrato));
+      return aprovarFamilia(familia, { pasta, data: '2026-12-27' });
+    };
+    reaprovar(tres);
+    expect(lerAprovacao(pasta).pessoa).toEqual(pessoa);
+    expect(acusados(tres)).toEqual([]);
+    /* defeito plantado: a vara 1 mm mais grossa no raio, sem a pessoa ver */
+    const varaMudou = criar(comTres, (p) => { const d = derivarDoTubo(p); return p.diametro === 20 && p.comprimento === 200 ? { ...d, argumentos: { ...d.argumentos, raio: d.argumentos.raio + 0.001 } } : d; });
+    reaprovar(varaMudou);
+    expect(lerAprovacao(pasta).pessoa).toEqual(pessoa);
+    expect(acusados(varaMudou)).toEqual(['assinatura-de-outra-forma:perfil vara']);
+    /* reaprovar uma segunda vez, já sem mudança de geometria, não lava a assinatura velha */
+    reaprovar(varaMudou);
+    expect(acusados(varaMudou)).toEqual(['assinatura-de-outra-forma:perfil vara']);
+    /* o renomeado: o nome antigo reprova, e o novo aparece sem assinatura */
+    const outroNome = structuredClone(comTres);
+    outroNome.perfis.haste = outroNome.perfis.vara;
+    delete outroNome.perfis.vara;
+    const renomeada = criar(outroNome);
+    expect(reaprovar(renomeada)).toMatchObject({ assinarDeNovo: [], assinaturasSemPerfil: ['vara'] });
+    const conferida = conferirAprovacao(renomeada, { pasta });
+    expect(conferida.problemas.map(({ codigo, ponto }) => `${codigo}:${ponto}`)).toEqual(['assinatura-sem-perfil:perfil vara']);
+    expect(conferida.problemas[0].mensagem).toContain("apague pessoa.perfis['vara']");
+    expect(conferida.avisos.map(({ codigo, ponto }) => `${codigo}:${ponto}`)).toEqual(['perfil-sem-assinatura:perfil haste']);
+    /* o removido: feito o conserto que a mensagem diz, a família passa */
+    const removida = criar(contrato);
+    reaprovar(removida);
+    expect(acusados(removida)).toEqual(['assinatura-sem-perfil:perfil vara']);
+    const { vara, ...restantes } = pessoa.perfis;
+    writeFileSync(join(pasta, 'aprovacao.json'), JSON.stringify({ ...lerAprovacao(pasta), pessoa: { ...pessoa, perfis: restantes } }));
+    expect(conferirAprovacao(removida, { pasta })).toEqual({ ok: true, familia: 'tubo-de-prova', problemas: [] });
+  }, 60_000);
+
+  it('a assinatura sem perfis é esvaziada quando a forma muda', () => {
+    const pasta = pastaDa(COM_PERFIS);
+    aprovarFamilia(COM_PERFIS, { pasta, data: '2026-12-26' });
+    writeFileSync(join(pasta, 'aprovacao.json'), JSON.stringify({ ...lerAprovacao(pasta), pessoa: { aprovou: true, palavras: 'gostei' } }));
+    const mudou = comOutroDerivar(COM_PERFIS, (derivado) => ({ ...derivado, argumentos: { ...derivado.argumentos, raio: derivado.argumentos.raio + 0.001 } }));
+    expect(aprovarFamilia(mudou, { pasta, data: '2026-12-27' })).toMatchObject({ esvaziou: true, esvaziadas: ['pessoa'], assinarDeNovo: [] });
     expect(lerAprovacao(pasta).pessoa).toBeNull();
   }, 60_000);
 
