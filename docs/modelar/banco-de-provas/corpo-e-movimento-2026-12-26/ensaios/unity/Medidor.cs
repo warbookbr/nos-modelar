@@ -1,14 +1,17 @@
-using System; using System.IO; using System.Linq; using System.Collections.Generic; using System.Globalization; using UnityEngine; using Unity.Profiling;
+/* Mede o custo de cópias animadas. O quadro fica preso à taxa do monitor, então o que vale é o tempo de trabalho por quadro
+   (FrameTimingManager, sem a espera) e os marcadores da animação e da pele. */
+using System.IO; using System.Linq; using System.Collections.Generic; using System.Globalization; using UnityEngine; using Unity.Profiling;
 public class Medidor : MonoBehaviour {
-  public GameObject[] modelos; public int n = 40;
-  List<GameObject> vivos = new List<GameObject>(); int fase = -1, quadro; List<double> cpu = new List<double>(), tot = new List<double>(); string saida = "";
-  ProfilerRecorder rec; 
-  // para cada modelo: sem animar (Animator desligado), animando
-  void Start(){ Application.targetFrameRate=-1; QualitySettings.vSyncCount=0; Screen.SetResolution(1280,720,false); rec=ProfilerRecorder.StartNew(ProfilerCategory.Internal,"Main Thread",1); Prox(); }
-  void Prox(){ fase++; quadro=0; cpu.Clear(); tot.Clear(); foreach(var g in vivos) Destroy(g); vivos.Clear();
-    if(fase>=modelos.Length*6){ File.WriteAllText(Path.Combine(Application.dataPath,"../custo.txt"),saida+"GPU "+SystemInfo.graphicsDeviceName+" CPU "+SystemInfo.processorType+" skin "+SystemInfo.supportsComputeShaders+"\n"); Application.Quit(); return; }
-    bool anima = fase%2==1; int m=(fase/2)%modelos.Length; int q=(fase/2)/modelos.Length; QualitySettings.skinWeights = q==0?SkinWeights.TwoBones: q==1?SkinWeights.FourBones:SkinWeights.Unlimited;
-    for(int i=0;i<n;i++){ var g=Instantiate(modelos[m],new Vector3((i%10-4.5f)*1.2f,0,(i/10)*1.5f),Quaternion.identity); var a=g.GetComponent<Animator>(); a.Play(0,0,i/(float)n); a.enabled=anima; vivos.Add(g);} }
-  void Update(){ quadro++; if(quadro>300){ cpu.Add(rec.LastValue*1e-6); tot.Add(Time.unscaledDeltaTime*1000);} 
-    if(quadro==1800){ cpu.Sort(); tot.Sort(); int m=(fase/2)%modelos.Length; saida+=string.Format(CultureInfo.InvariantCulture,"{0} pesos={1} anima={2} n={3} quadro_mediana={4:F3} p95={5:F3} principal_mediana={6:F3}\n",modelos[m].name,QualitySettings.skinWeights,fase%2==1,n,tot[tot.Count/2],tot[(int)(tot.Count*.95)],cpu[cpu.Count/2]); Prox(); } }
+  public GameObject[] modelos; static readonly int[] NS={40,400}; static readonly SkinWeights[] PS={SkinWeights.TwoBones,SkinWeights.FourBones};
+  static readonly string[] MARCAS={"PreLateUpdate.DirectorUpdateAnimationBegin","PreLateUpdate.DirectorUpdateAnimationEnd","PostLateUpdate.UpdateAllSkinnedMeshes","MeshSkinning.Update","Animators.Update"};
+  List<GameObject> vivos=new List<GameObject>(); int fase=-1,quadro; List<double> pr=new List<double>(),re=new List<double>(),gp=new List<double>(); List<double>[] mk; ProfilerRecorder[] rec; string saida=""; FrameTiming[] ft=new FrameTiming[1];
+  int m,ni,pi; bool anima;
+  void Start(){ Application.targetFrameRate=-1; QualitySettings.vSyncCount=0; Screen.SetResolution(1280,720,false); rec=MARCAS.Select(x=>new ProfilerRecorder(x,1,ProfilerRecorderOptions.Default|ProfilerRecorderOptions.SumAllSamplesInFrame)).ToArray(); foreach(var r in rec) r.Start(); Prox(); }
+  void Prox(){ fase++; quadro=0; pr.Clear(); re.Clear(); gp.Clear(); mk=MARCAS.Select(_=>new List<double>()).ToArray(); foreach(var g in vivos) Destroy(g); vivos.Clear();
+    if(fase>=16){ File.WriteAllText(Path.Combine(Application.dataPath,"../custo.txt"),saida+"GPU "+SystemInfo.graphicsDeviceName+" CPU "+SystemInfo.processorType+"\n"); Application.Quit(); return; }
+    anima=fase%2==1; m=(fase/2)%2; pi=(fase/4)%2; ni=fase/8; QualitySettings.skinWeights=PS[pi];
+    for(int i=0;i<NS[ni];i++){ var g=Instantiate(modelos[m],new Vector3((i%20-9.5f)*.7f,0,(i/20)*.9f),Quaternion.identity); var a=g.GetComponent<Animator>(); a.Play(0,0,i/(float)NS[ni]); a.enabled=anima; vivos.Add(g);} }
+  static double Med(List<double> l,double q=.5){ if(l.Count==0) return -1; l.Sort(); return l[(int)((l.Count-1)*q)]; }
+  void Update(){ FrameTimingManager.CaptureFrameTimings(); quadro++; if(quadro>120 && FrameTimingManager.GetLatestTimings(1,ft)>0){ pr.Add(ft[0].cpuMainThreadFrameTime); re.Add(ft[0].cpuRenderThreadFrameTime); gp.Add(ft[0].gpuFrameTime); for(int i=0;i<rec.Length;i++) if(rec[i].Valid) mk[i].Add(rec[i].LastValue*1e-6); }
+    if(quadro==720){ saida+=string.Format(CultureInfo.InvariantCulture,"{0} pesos={1} n={2} anima={3} principal={4:F3} p95={5:F3} render={6:F3} gpu={7:F3} |",modelos[m].name,PS[pi],NS[ni],anima,Med(pr),Med(pr,.95),Med(re),Med(gp)); for(int i=0;i<rec.Length;i++) saida+=string.Format(CultureInfo.InvariantCulture," {0}={1:F3}",MARCAS[i].Split('.').Last(),Med(mk[i])); saida+="\n"; Prox(); } }
 }

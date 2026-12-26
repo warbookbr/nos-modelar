@@ -1,0 +1,90 @@
+{
+  "formato": "modelar.aprovacao-de-movimento@1",
+  "clipes": {
+    "parado": {
+      "sha256": "a4dcfed926c7f972d235a8b0a5ac46589d025d1c281d7144b56f8c0febc0f560",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "arrastado-a": {
+      "sha256": "515b524351be76b401e818571902782b5b695881152b08a0c99e4c90f73e42f9",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "arrastado-b": {
+      "sha256": "dd50610acaa8dca3d38759a98c11a017f6ea4555e969c8ec9b74c998c070dafa",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "arrastado-c": {
+      "sha256": "8921caaab6805b5ff1bff12bb56949cdea31068e6bdbc99013905bceea84a4d5",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "trote-a": {
+      "sha256": "34f8544d5ce8806c1c2bb8ca7406ec79476d2b757b2f8f55123e85c0092c6531",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "trote-b": {
+      "sha256": "1002f2a9bfe9dfdb1f964a81cbc693e44ed2cd84896d9b3547d3216ff2cb17c5",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "trote-c": {
+      "sha256": "5323ef5fbdc42c121b84c2f3ebcf275b033c98debbb4622d7f8c5709917e10bd",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "perseguir-a": {
+      "sha256": "1e1879a3f5bab6ea0d42f4ed7ce8b38a92737c0bca002351dcc0a6ca45ba9e5c",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "perseguir-b": {
+      "sha256": "471714aa30471be066a0af47e0969d921ea5fce747f53926d0a872d6363db3ff",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "perseguir-c": {
+      "sha256": "f4c981c5e15db27fa8fbcba0205b1864aef8565575358fd5ca6b3571c978ff84",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "golpe-a": {
+      "sha256": "b1cae8c83737802f4a1eefbd7c20595b9bfde7a2a1de05d10d2112e8ef1aa6c4",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "golpe-b": {
+      "sha256": "4553bb28e377962c8bd708b08dbc5e9ee1a1695a9a25e7030ec41ad61eaa052e",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "golpe-c": {
+      "sha256": "27d62fda3027e9af3c342fd459173e6d7bcff7df7e1fbacd5f62ea71c92aecb2",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "queda-a": {
+      "sha256": "86964c18791f0415446193064d67975971ac92f7a9a13cf8aea2b681a4e3dbef",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "queda-b": {
+      "sha256": "b158a35baca0c3d9f225e4b9ce4df35a77236db7851965bb4e14268f3773048b",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "queda-c": {
+      "sha256": "c4d19bf9e9de5a83256ed563de04420e224e9e03cfe241c6774941c5656e7599",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    },
+    "quatro-apoios": {
+      "sha256": "25e9e64ed99abea8a2aa17b28481e713e0fbef6ebfdb14ca22a8ef1be08b530f",
+      "pessoa": "2026-12-26",
+      "em": "palitos"
+    }
+  }
+}

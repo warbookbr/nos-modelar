@@ -26,7 +26,7 @@ public static class Prova {
       prefabs.Add(PrefabUtility.SaveAsPrefabAsset(go,"Assets/"+nome+".prefab")); UnityEngine.Object.DestroyImmediate(go);
     }
     var cena=EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects,NewSceneMode.Single); var m=new GameObject("medidor").AddComponent<Medidor>(); m.modelos=prefabs.ToArray(); Camera.main.transform.position=new Vector3(0,3,-9); Camera.main.transform.LookAt(new Vector3(0,1,3));
-    EditorSceneManager.SaveScene(cena,"Assets/cena.unity"); PlayerSettings.fullScreenMode=FullScreenMode.Windowed; PlayerSettings.runInBackground=true;
+    EditorSceneManager.SaveScene(cena,"Assets/cena.unity"); PlayerSettings.fullScreenMode=FullScreenMode.Windowed; PlayerSettings.runInBackground=true; PlayerSettings.enableFrameTimingStats=true;
     var r2=BuildPipeline.BuildPlayer(new[]{"Assets/cena.unity"},"build/prova.exe",BuildTarget.StandaloneWindows64,BuildOptions.Development); W("build "+r2.summary.result+" erros="+r2.summary.totalErrors);
   }
 }

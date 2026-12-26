@@ -16,7 +16,7 @@ O jogo precisa de um inimigo humanoide de 1,8 m, com até 40 em cena, e o reposi
 
 ## Resultado
 
-Uma receita descreve um corpo com ossos e os movimentos dele, a ferramenta mede os defeitos e mostra o movimento numa página, e o arquivo exportado toca na Unity. O primeiro zumbi sai por esse caminho, com parado, 1,0, 2,5 e 5,5 m/s e golpe.
+Uma receita descreve um corpo com ossos e os movimentos dele, a ferramenta mede os defeitos e mostra o movimento numa página, e o arquivo exportado toca na Unity. O primeiro zumbi sai por esse caminho, com parado, 1,0, 2,5 e 5,5 m/s e golpe, os quatro últimos com três variações cada.
 
 ## Decisões da pessoa
 
@@ -44,7 +44,7 @@ ENVOLVER a deformação e as trilhas do núcleo, que já funcionam em teste. REF
 - a recusa de vértice sem peso em malha com ossos, e os pesos mantidos ao espelhar e ao unir;
 - pele e clipes no exportador glTF, e o contrato do arquivo ao lado;
 - a página que toca o arquivo exportado: velocidade normal e lenta, quadro a quadro, chão que anda, ossos e contatos ligáveis, duas versões lado a lado e o botão "é aqui";
-- o corpo nos níveis 0 e 1, e os cinco movimentos do primeiro zumbi;
+- o corpo nos níveis 0 e 1, e os cinco movimentos do primeiro zumbi, com as variações aprovadas;
 - as fichas de corpo e de movimento para o `modelador`, a ficha em `npm run lugar`, os ataques novos no `revisor-adversarial` e o ensaio do crítico de movimento;
 - a correção dos dois erros da skill `criar-peca` sobre ossos e animação.
 
@@ -67,7 +67,7 @@ Os limites abaixo são ponto de partida nosso, porque a pesquisa não achou norm
 5. 100% dos vértices têm pesos que somam 1, e a peça com ossos e vértice sem peso é recusada.
 6. Duas gerações dão o mesmo sha256 no Windows e no CI.
 7. O custo de 40 zumbis é medido na Unity e cabe na parte do 1,5 ms por quadro que o jogo reservar à animação.
-8. A pessoa aprova na página os movimentos em palitos, o corpo e os cinco clipes, e vê o zumbi uma vez dentro do jogo.
+8. A pessoa aprova na página os movimentos em palitos, o corpo e os treze clipes, e vê o zumbi uma vez dentro do jogo.
 9. A decisão Agent-First e a tabela de tentativas estão no banco de provas.
 
 ## Fatias
@@ -75,7 +75,7 @@ Os limites abaixo são ponto de partida nosso, porque a pesquisa não achou norm
 1. Formato e teste técnico na Unity: corpo sintético de 22 ossos com 1.500 e 5.000 triângulos, um clipe que repete e um que não repete, num projeto de teste fora do jogo; ossos comparados e 40 cópias medidas.
 2. Movimento em palitos: módulo, medidas e página; andar, perseguir, golpe, queda e um corpo de quatro apoios com os mesmos parâmetros; duas ou três variantes de cada para a pessoa escolher. O ensaio do crítico de movimento, com defeitos plantados, é aqui.
 3. Corpo contínuo: tubos com costura no ombro e no quadril, em poses extremas, com 2 e com 4 ossos por vértice. Depois de 3 rodadas reprovadas, tenta-se a superfície implícita.
-4. Primeiro zumbi: a forma do corpo primeiro, e depois os cinco clipes sobre ele, com a transição entre velocidades.
+4. Primeiro zumbi: a forma do corpo primeiro, e depois os treze clipes sobre ele, com a transição entre velocidades.
 5. Fechamento: instruções, guia da técnica e o que segue para o plano seguinte.
 
 As fatias 1 e 2 correm em paralelo depois de o formato estar escrito, com um `implementador` cada e arquivos separados. O `revisor-adversarial` entra no fim das fatias 1, 2 e 3.
@@ -93,7 +93,11 @@ Quem conduz despacha e integra. O `implementador` faz as ferramentas, o `modelad
 
 ## Andamento
 
-Formato escrito em 2026-12-26, em `modulos/movimento/FORMATO.md`. As fatias 1 e 2 estão em execução.
+Formato escrito em 2026-12-26, em `modulos/movimento/FORMATO.md`. 
+
+Fatia 1, 2026-12-26: o corpo de prova de 22 ossos chega à Unity com avatar Generic, dois clipes e diferença máxima de 0,04 mm na posição dos ossos, contra o limite de 1 mm; o validador do glTF dá 0 erro. O giro grande entre duas chaves ganha chaves no mesmo arco na exportação, porque a Unity o interpolava de outro jeito (3,90 mm na mão). Falta o custo de 40 cópias.
+
+Fatia 2, 2026-12-26: 17 clipes em palitos passam nos limites do gate. A pessoa aprovou todos na página: "todos os movimentos me parecem bons" e "os golpes todos parecem bons, entram até como variação. Perseguir correndo também estão bons, entram como variação, é, na verdade todos ficaram bons". As variantes de andar arrastado, trote, perseguição e golpe entram todas no primeiro zumbi, como variação, e os hashes aprovados estão em `procedural/movimentos/aprovacao.json`. A queda e o andar de quatro apoios ficam na biblioteca. Nas quedas, o contato que arrasta não tem o desvio medido. Falta o ensaio do crítico de movimento.
 
 ## Fechamento
 
