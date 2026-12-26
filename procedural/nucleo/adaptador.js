@@ -231,6 +231,7 @@ export function adaptarV3(neutro, ctx, MATERIAIS = {}) {
     const L = { mesh: g.mesh, parte: g.parte || null };   // 13a: o NOME da parte do lote (null = sem parte). O render IGNORA (não lê .parte); a animação casa POR ÍNDICE via infoPorLote.
     const m = g.mat ? (MATERIAIS[g.mat] || {}) : null;
     if (m) {
+      if (m.imagem) throw new Error(`oficina: o material '${g.mat}' tem imagem de cor, e este adaptador pinta no atlas dele, face por face; use adaptarThree ou o glTF`);
       if (m.cor) L.corMul = hexRGB(m.cor).map((c) => c / 255);
       if (m.emissivo) L.emissivo = +m.emissivo;
       if (m.aspereza) L.aspereza = +m.aspereza;

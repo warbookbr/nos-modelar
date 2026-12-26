@@ -308,6 +308,12 @@ export async function exportarArquivoObj(opcoesArg) {
   const stem = basename(caminhoSaida, '.obj').replace(/[^a-zA-Z0-9_-]/g, '_');
   const imagens = [];
   let texturas;
+  const comImagem = materiaisDaMalha(neutro).filter((m) => receita.MATERIAIS?.[m]?.imagem);
+  if (comImagem.length) {
+    const texto = `o OBJ não leva a imagem de cor do material ${comImagem.map((m) => `'${m}'`).join(', ')}; exporte em glTF (npm run exportar:gltf)`;
+    if (comTextura) throw new Error(`--com-textura: ${texto}, ou sem --com-textura para gravar só a forma`);
+    process.stderr.write(`Aviso: ${texto}. O arquivo sai só com a forma.\n`);
+  }
   if (comTextura) {
     const modulo = moduloTextura ?? await carregarModuloTextura();
     texturas = {};

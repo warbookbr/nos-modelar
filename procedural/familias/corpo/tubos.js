@@ -14,6 +14,7 @@
    `suaviza` no tubo troca, na costura dele, o do perfil. O perfil declara em `esqueleto` o esqueleto para que foi medido, e outro é recusado.
    `feridas` são `{ aneis: [de, ate], lados: [de, ate], so?, ... }`, com as medidas de `ferida.js`: a ferida se abre dentro desse trecho da parede, e `beira` é a
    zona da pele em volta. `so` ('proprio' ou 'par') escolhe um lado do corpo no tubo que se espelha, e `meio` ({ osso, em }) põe o meio dela noutro ponto do trecho.
+   Com `mapa` (`mapa-da-imagem.js`), cada canto de face leva também a coordenada dele na imagem, em `cantos`; a malha é a mesma com ele e sem ele.
    A quantidade de lados do ramo tem de ser a de pontos do contorno: assim a costura é ponto a ponto, só de quadriláteros, sem face sobrando nem faltando. */
 import { FERIDA_DO_CORPO, abrirNaPele } from './ferida.js';
 import { conferirPele } from './medidas.js';
@@ -142,21 +143,21 @@ class Malha {
 
   ponto(p, w) { this.V.push(p); this.pesos.push(w); return this.V.length - 1; }
 
-  face(vs, zona, osso) { if (new Set(vs).size === 3) this.F.push({ vs, zona, osso }); }
+  face(vs, zona, osso, uv) { if (new Set(vs).size === 3) this.F.push({ vs, zona, osso, uv }); }
 
   /* o quadrilátero corta na diagonal menor; no empate, `desempate` diz qual, para os dois lados do corpo cortarem igual */
-  quadro([a, b, c, d], zona, osso, desempate) {
+  quadro([a, b, c, d], zona, osso, desempate, uv) {
     const [x, y] = [[a, c], [b, d]].map(([i, j]) => tamanho(menos(this.V[i], this.V[j]))); const primeira = Math.abs(x - y) < 1e-6 ? desempate : x < y;
-    for (const t of primeira ? [[a, b, c], [a, c, d]] : [[a, b, d], [b, c, d]]) this.face(t, zona, osso);
+    for (const t of primeira ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 3], [1, 2, 3]]) this.face(t.map((i) => [a, b, c, d][i]), zona, osso, uv && t.map((i) => uv[i]));
   }
 }
 
 const virado = (T) => (T.sinal > 0) !== Boolean(T.reflexo);
 const ordemDaFace = (T, vs) => (virado(T) ? [...vs].reverse() : vs);
-function tampar(M, T, anel, noFim, zona, osso, incha = 0) {
+function tampar(M, T, anel, noFim, zona, osso, incha = 0, uv = null) {
   const n = anel.length; const meio = vezes(anel.map((k) => M.V[k]).reduce(soma), 1 / n); const s = noFim ? T.secoes.at(-1) : T.secoes[0]; const eixo = T.reflexo ? espelhado(s.eixo) : s.eixo;
   const c = M.ponto(soma(meio, vezes(eixo, noFim ? incha : -incha)), new Map(M.pesos[anel[0]]));
-  anel.forEach((k, i) => { const p = anel[(i + 1) % n]; M.face(ordemDaFace(T, noFim ? [k, p, c] : [p, k, c]), zona, osso); });
+  anel.forEach((k, i) => { const p = anel[(i + 1) % n]; const l = (x, y, z) => ordemDaFace(T, noFim ? [x, y, z] : [y, x, z]); M.face(l(k, p, c), zona, osso, uv && l(uv[i], uv[(i + 1) % n], uv[n])); });
 }
 
 /* o contorno do ramo, começando no ponto que mais se aproxima do primeiro anel dele, e no sentido dele */
@@ -180,7 +181,7 @@ function empurrar(M, relevos) {
  * e `aneis` as voltas da malha, com a posição no eixo do tubo, para as medidas. `transicao` é a meia largura da troca de peso em cada junta, em raios do tubo ali;
  * `ossosPorVertice` é o teto, e `suaviza` quantas passadas misturam os pesos em volta de cada costura. `feridasPintadas` deixa só a mancha de cada ferida, sem relevo.
  */
-export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertice = 2, suaviza = perfil.suaviza ?? 3, feridasPintadas = false } = {}) {
+export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertice = 2, suaviza = perfil.suaviza ?? 3, feridasPintadas = false, mapa = null } = {}) {
   conferirPerfil(perfil, esqueleto); if (!Number.isInteger(ossosPorVertice) || ossosPorVertice < 1 || ossosPorVertice > 4) nao(`ossosPorVertice é ${ossosPorVertice}; use um inteiro de 1 a 4`);
   if (!(Number.isFinite(transicao) && transicao > 0)) nao(`transicao é ${transicao}; use um número maior que zero, em raios da junta`);
   const ossos = new Map(esqueleto.ossos.map((o) => [o.nome, o])); const ordem = new Map(esqueleto.ossos.map((o, i) => [o.nome, i]));
@@ -217,7 +218,7 @@ export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertic
       for (let k = 0; k < n; k += 1) {
         if (vaos.some((v) => i >= v.i[0] && i < v.i[1] && entre(k, v.l))) continue;
         const p = (k + 1) % n; const f = feridas.find((q) => i >= q.f.aneis[0] && i < q.f.aneis[1] && entre(k, q.f.lados)); const de = M.F.length;
-        M.quadro(ordemDaFace(T, [A[k], A[p], B[p], B[k]]), zonaDe(i, k), null, virado(T) !== (k < n / 2)); if (f) f.faces.push(...M.F.slice(de));
+        M.quadro(ordemDaFace(T, [A[k], A[p], B[p], B[k]]), zonaDe(i, k), null, virado(T) !== (k < n / 2), mapa && ordemDaFace(T, mapa.quadro(T.id, i, k))); if (f) f.faces.push(...M.F.slice(de));
       }
     };
     if (T.inicio?.janela && !(prontos.get(T.inicio.janela.tubo).T.secoes.findIndex((s) => s.marca === T.inicio.janela.aneis[0]) < prontos.get(T.inicio.janela.tubo).T.secoes.findIndex((s) => s.marca === T.inicio.janela.aneis[1]))) nao(`a janela do tubo '${T.id}' vai de '${T.inicio.janela.aneis.join("' a '")}'; ponha primeiro a marca que vem antes no eixo`);
@@ -229,12 +230,12 @@ export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertic
       const [a, b] = [meus[0][0], meus[0][n / 2]]; const e = T.secoes[0].eixo;
       prontos.get(T.id).meio = Array.from({ length: divide.meio }, (_, k) => { const u = (k + 1) / (divide.meio + 1); return M.ponto(soma([0, 1, 2].map((x) => misturar(M.V[a][x], M.V[b][x], u)), vezes(e, -4 * u * (1 - u) * divide.desce)), new Map(M.pesos[a])); });
     } else if (!primeiro) tampar(M, T, meus[0], false, zonaDe(0, 0), null, T.incha ?? 0);
-    tampar(M, T, meus.at(-1), true, zonaDe(meus.length - 1, 0), null, T.incha ?? 0);
+    tampar(M, T, meus.at(-1), true, zonaDe(meus.length - 1, 0), null, T.incha ?? 0, mapa && mapa.tampa(T.id, n));
   }
   empurrar(M, perfil.relevos ?? []);
   for (const passadas of [...new Set(costuras.map((c) => c.passadas))].sort((a, b) => a - b)) suavizarCosturas(M, costuras.filter((c) => c.passadas === passadas).map((c) => c.vs), passadas);
   /* depois dos relevos e da mistura dos pesos, para a ferida nascer da pele como ela ficou */
-  for (const { f, faces, anda } of abertas) { if (!faces.length) nao(`a ferida dos anéis ${f.aneis} e dos lados ${f.lados} não tem parede: está em cima de outra ferida ou da janela de um ramo`); ferirParede(M, f, faces, anda, feridasPintadas); }
+  for (const [k, { f, faces, anda }] of abertas.entries()) { if (!faces.length) nao(`a ferida dos anéis ${f.aneis} e dos lados ${f.lados} não tem parede: está em cima de outra ferida ou da janela de um ramo`); ferirParede(M, f, faces, anda, feridasPintadas, mapa?.ferida(k)); }
   const pronta = compactar(M, aneis, (w) => limitarPesos(w, ossosPorVertice, ordem)); conferirPele(pronta, esqueleto); return pronta;
 }
 
@@ -245,16 +246,17 @@ function ateOMeio(T, { aneis, meio }) {
   return vezes(T.dir[j], Math.min(ate - folga, Math.max(de + folga, T.L[j] + meio.em * (T.L[j + 1] - T.L[j]))) - (de + ate) / 2);
 }
 /* troca as faces de um trecho da parede pela ferida. O peso de cada ponto novo é o da pele no lugar dela mais perto dele, e por isso a ferida dobra com a pele */
-function ferirParede(M, { aneis, lados, so, meio, ...medidas }, faces, anda, pintada) {
+function ferirParede(M, { aneis, lados, so, meio, ...medidas }, faces, anda, pintada, lugarNaImagem) {
   const tira = new Set(faces); M.F = M.F.filter((f) => !tira.has(f));
   const segue = new Map(); const arestas = faces.flatMap(({ vs }) => vs.map((a, i) => [a, vs[(i + 1) % 3]])); const tem = new Set(arestas.map(([a, b]) => `${a}>${b}`));
   for (const [a, b] of arestas) if (!tem.has(`${b}>${a}`)) segue.set(a, b); const volta = [faces[0].vs.find((v) => segue.has(v))]; while (segue.get(volta.at(-1)) !== volta[0]) { volta.push(segue.get(volta.at(-1))); if (volta.length > segue.size) nao('o trecho de uma ferida não tem uma volta só'); }
+  if (lugarNaImagem) lugarNaImagem.abrir(faces.flatMap(({ vs, uv }) => vs.map((v, i) => [v, uv[i]])), (m) => nao(`a ferida dos anéis ${aneis} e dos lados ${lados} ${m}`));
   const pele = faces.map(({ vs }) => ({ vs, P: vs.map((v) => M.V[v]) }));
   const naPele = (p) => {
     let melhor = null; for (const { vs, P } of pele) { const q = maisPerto(p, P), d = tamanho(menos(p, P.map((c, i) => vezes(c, q[i])).reduce(soma))); if (!melhor || d < melhor.d - 1e-6) melhor = { d, vs, q }; }
     const w = new Map(); melhor.vs.forEach((v, i) => { for (const [n, x] of M.pesos[v]) w.set(n, (w.get(n) ?? 0) + x * melhor.q[i]); }); return w;
   };
-  abrirNaPele({ lugar: (v) => M.V[v], volta, anda, pele: pele.map((t) => t.P), ponto: (p) => M.ponto(p, naPele(p)), face: (vs, z) => M.face(vs, z, null) }, { beira: faces[0].zona, ...medidas }, { pintada });
+  abrirNaPele({ lugar: (v) => M.V[v], volta, anda, pele: pele.map((t) => t.P), ponto: (p) => M.ponto(p, naPele(p)), face: (vs, z, parte) => M.face(vs, z, null, lugarNaImagem?.face(vs, parte)), imagem: lugarNaImagem, naImagem: lugarNaImagem && faces.map((f) => f.uv) }, { beira: faces[0].zona, ...medidas }, { pintada });
 }
 /* os pesos dos três cantos no ponto do triângulo mais perto de p */
 function maisPerto(p, [a, b, c]) {
@@ -281,7 +283,7 @@ function suavizarCosturas(M, costuras, passadas) {
 function compactar(M, aneis, acabar) {
   const usados = new Set(M.F.flatMap((f) => f.vs)); const novo = new Map(); const vertices = []; const pesos = [];
   M.V.forEach((p, v) => { if (usados.has(v)) { novo.set(v, vertices.length); vertices.push(p.map(quatroCasas)); pesos.push(acabar(M.pesos[v])); } });
-  return { vertices, pesos, faces: M.F.map((f) => f.vs.map((v) => novo.get(v))), zonas: M.F.map((f) => f.zona), ossosDasFaces: M.F.map((f) => f.osso), aneis: aneis.filter((a) => a.vs.every((v) => novo.has(v))).map((a) => ({ ...a, vs: a.vs.map((v) => novo.get(v)) })) };
+  return { vertices, pesos, faces: M.F.map((f) => f.vs.map((v) => novo.get(v))), zonas: M.F.map((f) => f.zona), ossosDasFaces: M.F.map((f) => f.osso), ...(M.F.some((f) => f.uv) ? { cantos: M.F.map((f) => f.uv) } : {}), aneis: aneis.filter((a) => a.vs.every((v) => novo.has(v))).map((a) => ({ ...a, vs: a.vs.map((v) => novo.get(v)) })) };
 }
 
 /**

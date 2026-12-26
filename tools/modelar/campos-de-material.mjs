@@ -35,13 +35,14 @@ export function valorFora(spec) {
     case 'booleano': return !spec.padrao;
     case 'opcao': return [...spec.opcoes].reverse().find((o) => o !== spec.padrao);
     case 'relevo': return { tipo: 'prismas' };
+    case 'imagem': return { gerador: 'xadrez', lado: 256 };
     default: throw new Error(`campos-de-material: tipo de campo '${spec.tipo}' sem valor de prova.`);
   }
 }
 
 const QUADRADO = () => ({
   V: new Map([[1, [0, 0, 0]], [2, [0.2, 0, 0]], [3, [0.2, 0.2, 0]], [4, [0, 0.2, 0]]]),
-  F: new Map([[7, { id: 7, parte: 'p', vs: [1, 2, 3, 4], material: 'm' }]]),
+  F: new Map([[7, { id: 7, parte: 'p', vs: [1, 2, 3, 4], material: 'm', uv: { 1: [0, 1], 2: [1, 1], 3: [1, 0], 4: [0, 0] } }]]),
   partes: { p: {} },
   orfaos: [],
 });
@@ -66,7 +67,7 @@ export function fotografiaDoMaterial(definicao, { adaptar = adaptarThree } = {})
       intensidadeEmissiva: m.emissiveIntensity, transparente: m.transparent, opacidade: m.opacity, lado: m.side, profundidade: m.depthWrite,
       verniz: m.clearcoat ?? null, asperezaDoVerniz: m.clearcoatRoughness ?? null, transmissao: m.transmission ?? null, ior: m.ior ?? null,
       espessura: m.thickness ?? null, atenuacao: cor(m.attenuationColor), distanciaDeAtenuacao: m.attenuationDistance ?? null,
-      normal: somaDosDados(m.normalMap), mapaDeAspereza: somaDosDados(m.roughnessMap),
+      normal: somaDosDados(m.normalMap), mapaDeAspereza: somaDosDados(m.roughnessMap), imagem: somaDosDados(m.map),
       uv: uv ? Array.from(uv.array) : null,
     };
   });

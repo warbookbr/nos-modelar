@@ -19,6 +19,16 @@ O que o plano de [corpo com ossos e movimento](../decisoes/PLANOS-ENCERRADOS.md)
 5. Dois ossos por vértice bastam. Com quatro, o ombro ficou igual ou pior.
 6. Olhe o ombro de frente, de lado e de costas, no pior instante de cada clipe.
 
+## Imagem no corpo
+
+O corpo contínuo de perto pode levar uma imagem de cor de 512 por 512 no lugar das cores lisas: `receitaDoCorpo({ perfil, imagem: { gerador: 'xadrez' } })`, ou `malhaDaFicha(ficha, { imagem: true })` para a malha com `cantos` e `ilhas`. O corpo passa a um material só. O de longe e o em partes ficam com a cor lisa.
+
+1. O lugar de cada face vem do corpo de base, aberto em ilhas, e é o mesmo pixel em todos os personagens. Uma pintura feita por ponto nomeado serve a todos.
+2. Quem muda o corpo de base, as placas da cabeça ou `lugares-da-imagem.js` muda o lugar das pinturas já feitas. `medidas-da-imagem.js` confere sobreposição, folga, espelhamento, esticão e pixels por centímetro.
+3. A ferida que passa da emenda (nuca, meio das costas, lado de dentro do braço e da perna) é recusada, e a imagem tem lugar para 8 feridas, 8 ossos e 28 dentes.
+4. A face que tem coordenada não aceita operação que troque os cantos dela, como `extruda`, `furo` e as booleanas. Rode-as antes do passo que dá a coordenada.
+5. Olhe o lugar das partes com `npm run corpo -- exportar zumbi --xadrez`. Os números têm de se ler sem espelho.
+
 ## Entrega para a Unity
 
 Giro grande entre duas chaves precisa de chaves no mesmo arco, que a exportação já põe, porque a Unity mistura as componentes. O custo da placa de vídeo segue os triângulos: 40 corpos levaram até 2 ms com 1.500 e cerca de 6 ms com 5.000.

@@ -238,3 +238,13 @@ export function itensDaRegiao(posicoes, faceDoTriangulo, relevos, posicoesDaPart
   for (let t = 0; t < nTri; t += 1) saida[t] = itemDaFace.get(faceDoTriangulo[t]);
   return saida;
 }
+
+/** A coordenada da imagem de cor, que não nasce da posição: é a que cada face traz (`face.uv`, por id de vértice). `faces` é o mapa de id para face, e `origens` e
+ *  `cantos` dizem a face e o vértice de cada canto dos triângulos. O canto sem coordenada é recusado: sairia com a cor de um ponto qualquer da imagem. */
+export function coordenadasDaImagem(faces, origens, cantos) {
+  return cantos.flatMap((v, i) => {
+    const f = faces.get(origens[i]), uv = f?.uv?.[v];
+    if (!Array.isArray(uv) || uv.length !== 2 || !uv.every(Number.isFinite)) throw new Error(`a face ${origens[i]}, do material '${f?.material}', que tem imagem, está sem coordenada no vértice ${v}; dê \`uv\` a todo canto em emitirFace, ou tire a imagem do material`);
+    return uv;
+  });
+}

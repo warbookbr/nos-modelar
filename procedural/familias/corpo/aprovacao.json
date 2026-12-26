@@ -9,6 +9,7 @@
         "parametros": {
           "corpo": "neutro",
           "detalhe": "perto",
+          "imagem": "sem",
           "nivel": 1,
           "ossosPorVertice": 2,
           "transicao": 1
@@ -18,7 +19,7 @@
       }
     },
     "varredura": {
-      "sondas": 10,
+      "sondas": 12,
       "recusasDeclaradas": []
     },
     "portas": [],
@@ -27,6 +28,7 @@
         "parametros": {
           "corpo": "neutro",
           "detalhe": "perto",
+          "imagem": "sem",
           "nivel": 1,
           "ossosPorVertice": 2,
           "transicao": 1
@@ -38,6 +40,7 @@
         "parametros": {
           "corpo": "neutro",
           "detalhe": "longe",
+          "imagem": "sem",
           "nivel": 1,
           "ossosPorVertice": 2,
           "transicao": 1
@@ -49,6 +52,7 @@
         "parametros": {
           "corpo": "neutro",
           "detalhe": "perto",
+          "imagem": "sem",
           "nivel": 0,
           "ossosPorVertice": 2,
           "transicao": 1
@@ -60,6 +64,7 @@
         "parametros": {
           "corpo": "zumbi",
           "detalhe": "perto",
+          "imagem": "sem",
           "nivel": 1,
           "ossosPorVertice": 2,
           "transicao": 1
@@ -71,6 +76,7 @@
         "parametros": {
           "corpo": "zumbi",
           "detalhe": "longe",
+          "imagem": "sem",
           "nivel": 1,
           "ossosPorVertice": 2,
           "transicao": 1
@@ -82,6 +88,7 @@
         "parametros": {
           "corpo": "zumbi",
           "detalhe": "perto",
+          "imagem": "sem",
           "nivel": 0,
           "ossosPorVertice": 2,
           "transicao": 1

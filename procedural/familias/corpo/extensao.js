@@ -31,10 +31,10 @@ export const MANIFESTO = Object.freeze({
 });
 
 export function implementar(contexto, { origemId, ...brutos } = {}) {
-  const { vertices, faces, pesos, zonas, ossosDasFaces, vincos } = corpo(conferirParametros(LIDO, Object.fromEntries(Object.entries(brutos).map(([n, v]) => [n, LIDO.parametros[n]?.tipo === 'escolha' ? v : contexto.numero(v)]))));
+  const { vertices, faces, pesos, zonas, ossosDasFaces, vincos, cantos } = corpo(conferirParametros(LIDO, Object.fromEntries(Object.entries(brutos).map(([n, v]) => [n, LIDO.parametros[n]?.tipo === 'escolha' ? v : contexto.numero(v)]))));
   contexto.conferirEsqueleto(ESQUELETO_DO_CORPO.ossos);
   vertices.forEach((p, k) => contexto.emitirVertice(k, p.map((c) => c / 1000), { pesos: pesos[k] }));
-  faces.forEach((f, k) => contexto.emitirFace(k, f));
+  faces.forEach((f, k) => contexto.emitirFace(k, f, cantos ? { uv: cantos[k] } : {}));
   if (origemId === undefined) return; const grupos = { faces: faces.map((_, k) => k) };
   faces.forEach((_, k) => { (grupos[`zona.${zonas[k]}`] ??= []).push(k); (grupos[`vinco.${vincos[k]}`] ??= []).push(k); if (ossosDasFaces[k]) (grupos[`osso.${ossosDasFaces[k]}`] ??= []).push(k); });
   contexto.declararGrupos(origemId, grupos);

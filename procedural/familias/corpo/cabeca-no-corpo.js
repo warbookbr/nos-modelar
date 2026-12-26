@@ -1,6 +1,7 @@
 /* cabeca-no-corpo.js — o corpo de um perfil inteiro: os tubos de `tubos.js` até o pescoço, com a cabeça de `cabeca.js` costurada ponto a ponto no último anel
    deles. No corpo em partes rígidas a cabeça é uma peça fechada, a da versão de longe. O perfil diz o rosto em `rosto`; sem ele, o corpo é só dos tubos. */
 import { cabeca, completar } from './cabeca.js';
+import { mapaDaImagem, usarGerador } from './mapa-da-imagem.js';
 import { conferirPele } from './medidas.js';
 import { conferirRosto } from './medidas-do-rosto.js';
 import { corpoContinuo, corpoRigido, limitarPesos } from './tubos.js';
@@ -39,7 +40,7 @@ function comCabeca(perfil, esqueleto, opcoes) {
   const tampa = vizinhos.findIndex((v) => v.size === noAnel.size && [...v].every((x) => noAnel.has(x))); const tira = (v) => (v > tampa ? v - 1 : v); const fica = corpo.faces.map((f) => !f.includes(tampa));
   const m = {
     vertices: corpo.vertices.filter((_, i) => i !== tampa), pesos: corpo.pesos.filter((_, i) => i !== tampa), faces: corpo.faces.filter((_, i) => fica[i]).map((f) => f.map(tira)), zonas: corpo.zonas.filter((_, i) => fica[i]),
-    ossosDasFaces: corpo.ossosDasFaces.filter((_, i) => fica[i]), aneis: corpo.aneis.map((a) => ({ ...a, vs: a.vs.map(tira) })),
+    ossosDasFaces: corpo.ossosDasFaces.filter((_, i) => fica[i]), ...(corpo.cantos ? { cantos: corpo.cantos.filter((_, i) => fica[i]) } : {}), aneis: corpo.aneis.map((a) => ({ ...a, vs: a.vs.map(tira) })),
   };
   const C = cabeca(perfil.rosto, anel.vs.map((v) => corpo.vertices[v]), opcoes); const costura = anel.vs.map(tira), de = m.vertices.length - 16, novo = (v) => (v < 16 ? costura[v] : v + de);
   const pivo = esqueleto.ossos.find((o) => o.nome === 'cabeca').pivo[1] * 1000, ordem = new Map(esqueleto.ossos.map((o, i) => [o.nome, i])), doPescoco = new Set(C.pescoco);
@@ -48,13 +49,24 @@ function comCabeca(perfil, esqueleto, opcoes) {
   C.vertices.slice(16).forEach((p, i) => {
     m.vertices.push(p); m.pesos.push(doPescoco.has(i + 16) ? troca(p) : new Map([['cabeca', 1]]));
   });
-  m.vincos = m.faces.map(() => VINCO.corpo); C.faces.forEach((f, i) => { m.faces.push(f.map(novo)); m.zonas.push(C.zonas[i]); m.ossosDasFaces.push(null); m.vincos.push(vincoDaCabeca(C, i)); });
+  m.vincos = m.faces.map(() => VINCO.corpo); m.cantos?.push(...C.cantos); C.faces.forEach((f, i) => { m.faces.push(f.map(novo)); m.zonas.push(C.zonas[i]); m.ossosDasFaces.push(null); m.vincos.push(vincoDaCabeca(C, i)); });
   m.aneis.splice(m.aneis.findLastIndex((a) => a.tubo === 'tronco') + 1, 0, { tubo: 'tronco', s: anel.s + 32, osso: 'cabeca', vs: C.pescoco.map(novo) });
   m.nomes = new Map([...C.nomes].map(([n, v]) => [n, novo(v)])); conferirPele(m, esqueleto); conferirRosto(m); return m;
 }
 
-/** O corpo contínuo de um perfil, no formato de `tubos.js`, com `vincos`, o ângulo de sombreado de cada face, e `nomes`, os pontos do rosto. */
-export function corpoDoPerfil(inteiro, esqueleto, { detalhe = 'perto', ...resto } = {}) {
+/**
+ * O corpo contínuo de um perfil, no formato de `tubos.js`, com `vincos`, o ângulo de sombreado de cada face, e `nomes`, os pontos do rosto. Com `imagem`, leva também
+ * `cantos`, três [u, v] por face, e `ilhas`, o nome da ilha de cada uma; os vértices, as faces e os pesos são os mesmos.
+ */
+export function corpoDoPerfil(inteiro, esqueleto, { imagem = false, ...opcoes } = {}) {
+  if (!imagem) return semImagem(inteiro, esqueleto, opcoes); if (opcoes.detalhe === 'longe') throw new Error(`corpo: ${SO_DE_PERTO}`); if (!inteiro.rosto) throw new Error('corpo: o perfil sem rosto não tem lugar na imagem');
+  const mapa = mapaDaImagem(), m = semImagem(inteiro, esqueleto, { ...opcoes, mapa }); const sem = m.cantos.findIndex((c) => !c || c.some((p) => !p)); if (sem >= 0) throw new Error(`corpo: a face ${sem}, da zona '${m.zonas[sem]}', ficou sem lugar na imagem`);
+  return { ...m, ilhas: m.cantos.map((c) => mapa.ilhaDe(c[0])) };
+}
+/** Por que o corpo de longe e o em partes não levam imagem: a mais de 10 m bastam as cores lisas, e um segundo molde seria outra pintura a manter. */
+export const SO_DE_PERTO = 'a imagem é só do corpo contínuo visto de perto; o de longe e o em partes saem com a cor lisa de cada zona';
+usarGerador((perfil, mapa) => semImagem(perfil, perfil.esqueleto, { mapa }));
+function semImagem(inteiro, esqueleto, { detalhe = 'perto', ...resto }) {
   const longe = detalhe === 'longe', perfil = longe ? deLonge(inteiro) : inteiro, opcoes = { ...resto, feridasPintadas: longe };
   if (perfil.rosto) return comCabeca(perfil, esqueleto, { ...opcoes, detalhe }); const m = corpoContinuo(perfil, esqueleto, opcoes); return { ...m, vincos: m.faces.map(() => VINCO.corpo) };
 }

@@ -2,7 +2,8 @@
 import * as THREE from 'three';
 import { anguloDoCanto, chaveDoCantoLiso, fatorDaFaceLisa, normalLisaDoCanto } from '../../procedural/nucleo/liso-por-angulo.js';
 import { normalizarMaterial, normalizarMateriais } from './material-da-receita.js';
-import { coordenadasDeTextura, caixaDaParte, itensDaRegiao, medidasDaProjecao } from './coordenada-de-textura.js';
+import { coordenadasDaImagem, coordenadasDeTextura, caixaDaParte, itensDaRegiao, medidasDaProjecao } from './coordenada-de-textura.js';
+import { gerarImagemDeCor } from '../../modulos/textura/src/imagem-de-cor.js';
 import { gerarMapaDeFlocos, gerarMapasDoRelevo, metrosPorTileDoRelevo, METROS_POR_TILE_DOS_FLOCOS } from '../../modulos/textura/src/mapas.js';
 import { triangularConvexa, triangularSemDegenerado } from '../../procedural/nucleo/triangulacao-face.js';
 
@@ -49,7 +50,7 @@ const MATERIAL_SEM_DECLARACAO = normalizarMaterial('(sem declaração)');
    muda o material da cena (com os campos de `com` postos, quando o efeito depende deles); `guardado` é validado e guardado, e
    outro consumidor o lê (`por`), mas a cena do Three.js não muda; `semEfeito` ninguém lê. A lista abaixo também é conferida
    contra a tabela, por categoria:
-     traduzido: cor, mistura, opacidade, aspereza, metalicidade, emissivo, verniz, asperezaDoVerniz, transmissao, indiceDeRefracao, tomDoVidro, flocos, relevo
+     traduzido: cor, mistura, opacidade, aspereza, metalicidade, emissivo, verniz, asperezaDoVerniz, transmissao, indiceDeRefracao, tomDoVidro, imagem, flocos, relevo
      guardado: tipo, semLuz, contorno, acabamento, brilho, desgaste, veio, borda, tabuas, ferrugem, manchas, rasgos
      semEfeito: (nenhum)
    `flocos` vira só um mapa de aspereza, sem cor nem cintilância por floco; a medida de 2026-12-03 deu no máximo 5 níveis de
@@ -68,6 +69,7 @@ export const EFEITO_DOS_CAMPOS = Object.freeze({
   tomDoVidro: { efeito: 'traduzido' },
   flocos: { efeito: 'traduzido' },
   relevo: { efeito: 'traduzido' },
+  imagem: { efeito: 'traduzido' },
   tipo: { efeito: 'guardado', por: 'exportador OBJ e módulo de textura' },
   semLuz: { efeito: 'guardado', por: 'adaptador da Oficina' },
   contorno: { efeito: 'guardado', por: 'adaptador da Oficina' },
@@ -89,7 +91,8 @@ export const EFEITO_DOS_CAMPOS = Object.freeze({
    para duas declarações que diferem só no verniz não virarem a mesma malha; com todos nos padrões, a chave agrupa como antes. */
 export function materialDaFace(face, catalogo) {
   const definicao = face.material && Object.hasOwn(catalogo, face.material) ? catalogo[face.material] : MATERIAL_SEM_DECLARACAO;
-  const cor = definicao.cor ?? face.cor ?? COR_PADRAO;
+  /* com imagem, a cor de base é branca, como no glTF: a imagem sai como foi gerada */
+  const cor = definicao.imagem ? '#ffffff' : definicao.cor ?? face.cor ?? COR_PADRAO;
   const transparente = definicao.mistura === 'transparente';
   return {
     chave: JSON.stringify([
@@ -106,6 +109,7 @@ export function materialDaFace(face, catalogo) {
       definicao.tomDoVidro,
       definicao.flocos,
       definicao.relevo,
+      ...(definicao.imagem ? [definicao.imagem] : []),
     ]),
     cor,
     aspereza: definicao.aspereza,
@@ -174,6 +178,17 @@ function texturaDeDados(rgba, largura, altura, repeticao) {
   return t;
 }
 
+/* a imagem de cor: em sRGB, com a primeira linha em v = 0 e sem repetir na beira, como o glTF a grava */
+function texturaDaImagem(imagem) {
+  const chave = JSON.stringify(imagem);
+  if (!cacheDeTexturas.has(chave)) {
+    const { rgba, largura, altura } = gerarImagemDeCor(imagem); const t = texturaDeDados(rgba, largura, altura, 1);
+    t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.ClampToEdgeWrapping; t.wrapT = THREE.ClampToEdgeWrapping; t.userData = { mapa: 'imagem' };
+    cacheDeTexturas.set(chave, t);
+  }
+  return cacheDeTexturas.get(chave);
+}
+
 /** O material declara `relevo` ou `flocos`? */
 export const pedeMapas = (declarado) => Boolean(declarado) && (Boolean(declarado.relevo) || declarado.flocos > 0);
 
@@ -232,6 +247,7 @@ function criarMaterial(info, medidas = null) {
     /* o transparente não escreve profundidade: escrevendo, a placa desenhada antes apagava o que fica atrás dela */
     depthWrite: !info.transparente,
   };
+  if (info.declarado.imagem) base.map = texturaDaImagem(info.declarado.imagem);
   const mapas = mapasDoMaterial(info.declarado, medidas);
   if (mapas) {
     if (mapas.normal) { base.normalMap = mapas.normal; base.normalScale = new THREE.Vector2(1, -1); }
@@ -701,6 +717,7 @@ export function adaptarThree(neutro, { materiais = {}, nome = 'peca-procedural',
       medidas = proj.medidas;
       geometria.setAttribute('uv', new THREE.Float32BufferAttribute(coordenadasDeTextura(lote.posicoes, relevo, metrosPorTile, parteCaixa), 2));
     }
+    if (lote.material.declarado.imagem) geometria.setAttribute('uv', new THREE.Float32BufferAttribute(coordenadasDaImagem(neutro.F, lote.origens, lote.vertices), 2));
     geometria.computeBoundingBox();
     geometria.computeBoundingSphere();
 

@@ -327,6 +327,7 @@ export function criarOperacoesTransformacoes(servicos) {
       if (estrutural) copias.set(fid, novo);
       const nf = st.F.get(novo);
       nf.cor = f.cor; nf.material = f.material; nf.parte = f.parte; nf.liso = f.liso; nf.solido = f.solido;
+      if (f.uv) nf.uv = Object.fromEntries(f.vs.map((v) => [mapa.get(v), [...f.uv[v]]]));   // o mesmo lugar da imagem: o desenho sai espelhado na cópia
     }
     if (estrutural) registraOrigem(st, i, 'espelha', a.origemId, {
       derivaDe, copias, transformacao: { tipo: 'espelho', eixo: ax, pos },

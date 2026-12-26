@@ -2,7 +2,7 @@
  *
  * FICHA exportarGltf
  * serve: grava a malha neutra de uma peça como .glb (glTF 2.0 binário) com os materiais da receita: cor, aspereza, metalicidade, verniz,
- *   vidro com transmissão, relevo e flocos, para abrir no Blender, num visualizador de glTF ou numa engine, sem navegador nem Three.js.
+ *   vidro com transmissão, relevo, flocos e imagem de cor, para abrir no Blender, num visualizador de glTF ou numa engine, sem navegador nem Three.js.
  * quando: para levar a peça com o material dela para fora do Modelar; o OBJ (exportarObj) leva só forma e cor, e o STEP só forma.
  * unidades: a malha neutra já está em metro e sai em metro, com y para cima; nada é reescalado.
  * campos:
@@ -34,7 +34,8 @@
  * mesma função da bancada (`coordenadasDeTextura`), o `normalTexture` e o `metallicRoughnessTexture` gerados por
  * `modulos/textura/src/mapas.js`, embutidos em PNG. As convenções do glTF valem na uv (v cresce para baixo), na normal (espaço
  * tangente, verde para cima) e nos canais (G é a aspereza, B a metalicidade); o mapa de aspereza é um fator que multiplica o
- * `roughnessFactor`. Sem data e sem ordem de mapa instável, o arquivo é o mesmo byte a byte. */
+ * `roughnessFactor`. O material com `imagem` leva em TEXCOORD_0 a coordenada que cada face traz (`face.uv`), a cor de base branca e a imagem em
+ * `baseColorTexture`, sem repetir na beira; a face com canto sem coordenada é recusada. Sem data e sem ordem de mapa instável, o arquivo é o mesmo byte a byte. */
 import { ErroExportacaoGltf, AMBIENTES, gerarGltf } from './gerar-gltf.js';
 import { gerarGltfDeMontagem } from './montagem.js';
 

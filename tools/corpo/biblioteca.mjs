@@ -14,8 +14,11 @@ export const CORPOS = [
 export const DO_ZUMBI = ['parado', 'arrastado', 'trote', 'perseguir', 'golpe'];
 export const clipesDoZumbi = () => resolver(escolher(DO_ZUMBI));
 
-export function exportarCorpo(perfil, resolvidas) {
-  const receita = receitaDoCorpo({ perfil }); const { neutro } = executarReceita(receita);
+/** Os corpos que levam imagem: os contínuos de perto. */
+export const COM_IMAGEM = CORPOS.map((c) => c.id).filter((id) => !/-(longe|rigido)$/.test(id));
+/** Com `imagem`, a declaração de uma imagem de cor, o corpo sai com ela no lugar das cores lisas. */
+export function exportarCorpo(perfil, resolvidas, { imagem = null } = {}) {
+  const receita = receitaDoCorpo({ perfil, imagem }); const { neutro } = executarReceita(receita);
   if (neutro.orfaos?.length) throw new Error(`corpo: a receita de ${perfil} recusou um passo: ${JSON.stringify(neutro.orfaos[0])}`);
   return { neutro, ...exportarGltf({ nome: `corpo-${perfil}`, neutro, materiais: receita.MATERIAIS, esqueleto: receita.ESQUELETO, ossosPorVertice: contrato.parametros.ossosPorVertice.padrao, clipes: resolvidas.map((r) => r.clipe) }) };
 }

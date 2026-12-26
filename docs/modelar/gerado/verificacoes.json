@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 913,
+  "verificacoes": 916,
   "gates": 46,
-  "testes": 867,
-  "completas": 136,
+  "testes": 870,
+  "completas": 139,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -475,6 +475,24 @@
     "teto": "12",
     "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
     "prova": "modulos/movimento/tests/validar.test.js, caso \"clipe: recusa\""
+   }
+  },
+  {
+   "id": "modulos/textura/tests/imagem-de-cor.test",
+   "caminho": "modulos/textura/tests/imagem-de-cor.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "imagem com outro sha256 noutra máquina, PNG que o leitor comum não abre ou abre com outra cor, declaração errada que passa, imagem junto com relevo ou flocos aceita com a coordenada de um dos dois perdida",
+    "escopo": [
+     "modulos/textura/",
+     "src/autoria/material-da-receita.js"
+    ],
+    "camada": "rapido",
+    "teto": "6",
+    "origem": "plano dos humanoides com variações, fatia 3, 2026-12-26",
+    "prova": "modulos/textura/tests/imagem-de-cor.test.js, casos \"acusa\" e \"recusa\""
    }
   },
   {
@@ -1358,6 +1376,27 @@
    }
   },
   {
+   "id": "procedural/familias/corpo/coordenada-de-imagem.test",
+   "caminho": "procedural/familias/corpo/coordenada-de-imagem.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "operação que perde a coordenada em silêncio, peça sem coordenada que muda de forma canônica, canto sem lugar que sai com a cor de um ponto qualquer, vértice da emenda sem o peso do osso, bancada e glTF com imagens diferentes, saída que joga a imagem fora calada",
+    "escopo": [
+     "procedural/nucleo/nucleo.js",
+     "procedural/nucleo/operacoes/",
+     "src/autoria/",
+     "modulos/exportador-gltf/",
+     "tools/modelar/exportar-obj.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano dos humanoides com variações, fatia 3, 2026-12-26",
+    "prova": "procedural/familias/corpo/coordenada-de-imagem.test.mjs, casos \"recusa\" e \"perde\""
+   }
+  },
+  {
    "id": "procedural/familias/corpo/corpo.test",
    "caminho": "procedural/familias/corpo/corpo.test.mjs",
    "tipo": "teste",
@@ -1408,6 +1447,24 @@
     "teto": "20",
     "origem": "plano dos humanoides com variações, fatia 2, 2026-12-26",
     "prova": "procedural/familias/corpo/ficha.test.mjs, casos \"recusa\" e \"acusa\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/imagem-no-corpo.test",
+   "caminho": "procedural/familias/corpo/imagem-no-corpo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "ilha em cima de outra ou encostada, face espelhada ou sem área na imagem, região esticada ou com poucos pixels, rosto com emenda no meio, os dois lados do corpo no mesmo lugar, pintura que só serve a um personagem, malha que muda ao ganhar a imagem, corpo com mais de um material",
+    "escopo": [
+     "procedural/familias/corpo/",
+     "tools/corpo/"
+    ],
+    "camada": "rapido",
+    "teto": "14",
+    "origem": "plano dos humanoides com variações, fatia 3, 2026-12-26",
+    "prova": "procedural/familias/corpo/imagem-no-corpo.test.mjs, casos \"acusa\" e \"recusa\""
    }
   },
   {

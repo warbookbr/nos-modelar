@@ -33,6 +33,7 @@ describe('a ferramenta do corpo', () => {
     ]) expect(() => lerArgumentos(a), a.join(' ')).toThrow(diz);
     expect(lerArgumentos(['medir', 'zumbi', '--transicao=0.8'])).toMatchObject({ quais: ['zumbi'], transicao: 0.8, detalhe: 'perto' }); const r = rodar('medir', 'gato'); expect(r.status).toBe(1); expect(r.stderr).toMatch(/gato/);
     expect(rodar('--ajuda').status).toBe(0);
+    expect(lerArgumentos(['exportar', '--xadrez'])).toMatchObject({ quais: ['neutro', 'zumbi'], xadrez: true }); expect(() => lerArgumentos(['exportar', 'zumbi-longe', '--xadrez'])).toThrow(/"zumbi-longe" não leva imagem; --xadrez serve a neutro e zumbi/); expect(() => lerArgumentos(['medir', '--xadrez'])).toThrow(/medir não usa --xadrez/);
     expect(() => lerArgumentos(['ficha'])).toThrow(/ficha precisa do nome de uma: pessoa-1/); expect(() => lerArgumentos(['ficha', 'neutro'])).toThrow(/ficha "neutro" não existe/); expect(() => lerArgumentos(['conferir', 'zumbi'])).toThrow(/não recebe corpo/);
     /* medir aceita uma ficha, pelo nome ou pelo caminho; guardar com --de, um nome novo */
     expect(lerArgumentos(['medir', 'pessoa-1']).quais).toEqual(['pessoa-1']); expect(lerArgumentos(['medir', 'tmp/a.json']).quais).toEqual(['tmp/a.json']);

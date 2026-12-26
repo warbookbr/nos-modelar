@@ -4,9 +4,11 @@
 import { PNG } from 'pngjs';
 import { anguloDoCanto, chaveDoCantoLiso, fatorDaFaceLisa, normalLisaDoCanto } from '../../../procedural/nucleo/liso-por-angulo.js';
 import { normalizarMaterial, normalizarMateriais } from '../../../src/autoria/material-da-receita.js';
-import { caixaDaParte, coordenadasDeTextura, itensDaRegiao, medidasDaProjecao } from '../../../src/autoria/coordenada-de-textura.js';
+import { caixaDaParte, coordenadasDaImagem, coordenadasDeTextura, itensDaRegiao, medidasDaProjecao } from '../../../src/autoria/coordenada-de-textura.js';
 import { gerarMapaDeFlocos, gerarMapasDoRelevo, metrosPorTileDoRelevo, METROS_POR_TILE_DOS_FLOCOS } from '../../textura/src/mapas.js';
 import { srgbParaLinear } from '../../textura/src/cor.js';
+import { gerarImagemDeCor } from '../../textura/src/imagem-de-cor.js';
+import { pngInteiro } from '../../textura/src/png.js';
 import { validarMalhaObj } from '../../exportador-obj/src/validar-malha.js';
 import { escreverGlb } from './glb.js';
 import { animacoesDe, matrizesInversas, movimentosDoGlb, nosDosOssos, prepararPele } from './pele.js';
@@ -274,7 +276,8 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
   for (const f of faces) {
     const nomeMaterial = f.material ?? '(sem declaração)';
     const def = f.material && Object.hasOwn(catalogo, f.material) ? catalogo[f.material] : MATERIAL_SEM_DECLARACAO;
-    const cor = def.cor ?? f.original.cor ?? COR_PADRAO;
+    /* com imagem, a cor de base é branca: a imagem sai como foi gerada, e a cor da face não parte o lote */
+    const cor = def.imagem ? '#ffffff' : def.cor ?? f.original.cor ?? COR_PADRAO;
     const k = `${f.parte}\u0000${nomeMaterial}\u0000${cor}`;
     let lote = lotes.get(k);
     if (!lote) {
@@ -322,12 +325,18 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
   let totalTriangulos = 0;
   let totalVertices = 0;
 
-  const imagem = (chaveDaImagem, gerar) => {
+  /* as amostragens usadas: a repetida, dos mapas de relevo e flocos, e a que para na beira, da imagem de cor */
+  const samplers = [];
+  const amostragem = (borda) => {
+    const i = samplers.findIndex((s) => s.wrapS === borda); if (i >= 0) return i;
+    samplers.push({ magFilter: 9729, minFilter: 9987, wrapS: borda, wrapT: borda }); return samplers.length - 1;
+  };
+  const imagem = (chaveDaImagem, gerar, { borda = 10497, png = pngDe } = {}) => {
     if (imagemPorChave.has(chaveDaImagem)) return imagemPorChave.get(chaveDaImagem);
     const { rgba, largura, altura } = gerar();
-    const vista = pacote.adicionar(pngDe(rgba, largura, altura));
+    const vista = pacote.adicionar(png(rgba, largura, altura));
     imagens.push({ bufferView: vista, mimeType: 'image/png' });
-    texturas.push({ sampler: 0, source: imagens.length - 1 });
+    texturas.push({ sampler: amostragem(borda), source: imagens.length - 1 });
     imagemPorChave.set(chaveDaImagem, texturas.length - 1);
     return texturas.length - 1;
   };
@@ -368,6 +377,9 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
       m.emissiveFactor = cor.map((c) => arredonda(c * Math.min(1, def.emissivo)));
       if (def.emissivo > 1) exts.KHR_materials_emissive_strength = { emissiveStrength: def.emissivo };
     }
+    if (def.imagem) {
+      m.pbrMetallicRoughness.baseColorTexture = { index: imagem(`cor:${JSON.stringify(def.imagem)}`, () => gerarImagemDeCor(def.imagem), { borda: 33071, png: (rgba, largura, altura) => pngInteiro({ rgba, largura, altura }) }), texCoord: 0 };
+    }
     if (pedeMapas(def)) {
       const mapas = mapasDoMaterial(def, medidas);
       const chaveDosMapas = JSON.stringify([def.relevo, def.flocos, medidas && [medidas.larguraM, medidas.comprimentoM]]);
@@ -389,7 +401,7 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
       for (const e of Object.keys(exts)) extensoes.add(e);
     }
     let nomeFinal = lote.nomeMaterial;
-    if (lote.cor !== (def.cor ?? COR_PADRAO)) nomeFinal = `${nomeFinal} ${lote.cor}`;
+    if (!def.imagem && lote.cor !== (def.cor ?? COR_PADRAO)) nomeFinal = `${nomeFinal} ${lote.cor}`;
     if (nomesDeMaterial.has(nomeFinal)) nomeFinal = `${nomeFinal} (${lote.parte})`;
     for (let n = 2; nomesDeMaterial.has(nomeFinal); n += 1) nomeFinal = `${lote.nomeMaterial} (${lote.parte}) #${n}`;
     nomesDeMaterial.add(nomeFinal);
@@ -433,6 +445,7 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
         uv = coordenadasDeTextura(lote.posicoes, proj.relevo, proj.metrosPorTile, caixa);
         mapasKey = JSON.stringify([lote.def.relevo, lote.def.flocos, medidas && [medidas.larguraM, medidas.comprimentoM]]);
       }
+      if (lote.def.imagem) uv = Float32Array.from(coordenadasDaImagem(porId, lote.faces.flatMap((f) => [f, f, f]), lote.cantos));
       /* indexa os cantos iguais (mesmo vértice, normal e uv) para o arquivo não repetir o que a bancada repete */
       const posF = Float32Array.from(lote.posicoes);
       const norF = Float32Array.from(lote.normais);
@@ -508,7 +521,7 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
     ...(skins ? { skins } : {}),
     ...(animations ? { animations } : {}),
     materials: materiaisGltf,
-    ...(texturas.length ? { textures: texturas, images: imagens, samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }] } : {}),
+    ...(texturas.length ? { textures: texturas, images: imagens, samplers } : {}),
     accessors,
     bufferViews: pacote.vistas,
     buffers: [{ byteLength: bin.length }],

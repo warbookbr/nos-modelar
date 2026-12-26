@@ -274,7 +274,7 @@ class Feitio {
 
   ponto(p, nome) { this.V.push(p); if (nome) this.nomes.set(nome, this.V.length - 1); return this.V.length - 1; }
 
-  face(vs, zona) { this.F.push({ vs, zona }); }
+  face(vs, zona, uv) { this.F.push({ vs, zona, uv }); }
 }
 /* a volta de fora de um grupo de placas viradas */
 function contornoDe(placas) {
@@ -284,18 +284,18 @@ function contornoDe(placas) {
   if (l.length !== beira.size) nao('as placas da ferida têm mais de um contorno'); return l;
 }
 /* a cunha de um dente: a face da frente, a ponta e as costas inclinadas. `a` e `b` são os cantos de cima, `desce` vai à ponta e `tras`, para dentro */
-function dente(M, a, b, desce, tras, afina = 0.14) {
+function dente(M, a, b, desce, tras, afina = 0.14, imagem = null) {
   const e = vezes(menos(b, a), afina); const f = [soma(soma(a, desce), e), menos(soma(b, desce), e)]; const g = f.map((p) => soma(p, tras));
   const n = cruz(menos(b, a), desce); const frente = escalar(n, tras) < 0; const v = [a, b, ...f, ...g].map((p) => M.ponto(p));
-  const [A, B, C, D, E, G] = v; for (const t of [[A, D, B], [A, C, D], [C, G, D], [C, E, G], [A, G, E], [A, B, G], [A, E, C], [B, D, G]]) M.face(frente ? [t[0], t[2], t[1]] : t, 'dente');
+  const [A, B, C, D, E, G] = v; for (const [k, t] of [[A, D, B], [A, C, D], [C, G, D], [C, E, G], [A, G, E], [A, B, G], [A, E, C], [B, D, G]].entries()) { const uv = imagem?.(k, frente); M.face(frente ? [t[0], t[2], t[1]] : t, 'dente', uv && (frente ? [uv[0], uv[2], uv[1]] : uv)); }
 }
 /* A mecha troca as placas dela por uma cunha: a ponta passa da beira de baixo, no rumo do fio, e se afasta da cabeça. */
-function porMecha(M, m, placas) {
+function porMecha(M, m, placas, mapa) {
   const l = contornoDe(placas); const V = (n) => M.V[M.nomes.get(n)]; const meio = (ns) => vezes(ns.map(V).reduce(soma), 1 / ns.length);
   const faixaDe = (n) => { const q = /^(?:m-)?h([a-d])-/.exec(n); return q ? 'abcd'.indexOf(q[1]) : -1; }; const baixo = l.filter((n) => faixaDe(n) === m.volta), cima = l.filter((n) => faixaDe(n) !== m.volta);
   const [b, a] = [meio(baixo), meio(cima)]; const rumo = unitario(menos(b, a)); const c = vezes(soma(a, b), 0.5); const n = unitario(menos(c, vezes(rumo, escalar(c, rumo)))); const lado = cruz(rumo, n);
-  const ponta = M.ponto(soma(soma(soma(b, vezes(rumo, m.desce)), vezes(n, m.sai)), vezes(lado, m.vira))); const vs = l.map((x) => M.nomes.get(x));
-  vs.forEach((v, i) => M.face([v, vs[(i + 1) % vs.length], ponta], m.suja ? 'mecha' : 'cabelo'));
+  const ponta = M.ponto(soma(soma(soma(b, vezes(rumo, m.desce)), vezes(n, m.sai)), vezes(lado, m.vira))); const vs = l.map((x) => M.nomes.get(x)); const uv = mapa?.mecha(l, placas);
+  vs.forEach((v, i) => M.face([v, vs[(i + 1) % vs.length], ponta], m.suja ? 'mecha' : 'cabelo', uv && [uv[i], uv[(i + 1) % vs.length], uv[vs.length]]));
 }
 
 /* o lugar de `x` numa volta da boca: a altura e a frente dela ali */
@@ -305,7 +305,7 @@ function naBoca(M, volta, x, cima) {
 }
 const TAMANHOS_DO_DENTE = [1, 0.8, 1.1, 0.88, 1.05, 0.76, 0.95, 1.08];
 /* As fileiras: cada dente nasce atrás do lábio e desce até `comprimento` além dele, sem passar da parte dele na abertura. A de baixo gira com a mandíbula. */
-function porDentes(M, q) {
+function porDentes(M, q, mapa) {
   const d = q.dentes; const g = q.mandibula.gira * RAD; const comAMandibula = ([x, y, z]) => [x, y * Math.cos(g) - z * Math.sin(g), z * Math.cos(g) + y * Math.sin(g)];
   for (const cima of [true, false]) {
     const quantos = cima ? d.cima : d.baixo; if (!quantos) continue; const s = cima ? 1 : -1; const v = cima ? (p) => p : comAMandibula;
@@ -314,17 +314,17 @@ function porDentes(M, q) {
       if (d.falhas.includes(`${cima ? 'cima' : 'baixo'}-${i + 1}`)) continue; const xs = [x0 + passo * (i + 0.05), x0 + passo * (i + 0.95)];
       const vao = Math.min(...xs.map((x) => naBoca(M, 'lb', x, true)[1] - naBoca(M, 'lb', x, false)[1])); const passa = Math.min(d.comprimento * TAMANHOS_DO_DENTE[(i + (cima ? 0 : 3)) % 8] * (cima ? 1 : 0.85), vao * (cima ? 0.5 : 0.4)); if (passa < 1) continue;
       const [a, b] = xs.map((x) => { const p = naBoca(M, 'lb', x, cima); return soma([x, p[1], p[2]], v([0, s * 2.6, -5.2])); });
-      dente(M, a, b, v([0, -s * (passa + 2.6), 0]), v([0, 0, -4]));
+      dente(M, a, b, v([0, -s * (passa + 2.6), 0]), v([0, 0, -4]), 0.14, mapa && mapa.dente(cima ? 'cima' : 'baixo', i));
     }
   }
 }
 
 /** As fileiras de dentes atravessando o fundo da ferida, na direção da mordida. */
-function dentesDaFerida(M, { c, n, f }) {
+function dentesDaFerida(M, { c, n, f }, mapa) {
   const d = f.dentes, { ao, cruza } = eixosDaFerida(f, n); const em = (x, y, z) => soma(soma(soma(c, vezes(ao, x)), vezes(cruza, y)), vezes(n, z));
   for (const s of [1, -1]) for (let i = 0; i < d.quantos; i += 1) {
     const x = (i - d.quantos / 2) * d.largura, h = d.altura * [1, 0.86, 1.08, 0.92, 1][(i + (s > 0 ? 0 : 2)) % 5];
-    dente(M, em(x + 0.4, s * h, -d.fundo), em(x + d.largura - 0.4, s * h, -d.fundo), vezes(cruza, -s * (h - 0.8)), vezes(n, -3), 0.08);
+    dente(M, em(x + 0.4, s * h, -d.fundo), em(x + d.largura - 0.4, s * h, -d.fundo), vezes(cruza, -s * (h - 0.8)), vezes(n, -3), 0.08, mapa && mapa.dente('ferida', i + (s > 0 ? 0 : d.quantos)));
   }
 }
 /* de longe, os dentes saem em blocos de dois */
@@ -334,7 +334,7 @@ const emBlocos = (d) => ({ ...d, cima: Math.floor(d.cima / 2), baixo: Math.floor
  * A cabeça: `{ vertices, faces, zonas, nomes, pescoco, medidas }`. `anel` são os 16 pontos do último anel do corpo, a partir da frente e para a esquerda da
  * pessoa, e eles são os 16 primeiros vértices da cabeça. `nomes` leva o nome de cada ponto da malha-base ao vértice dele, e `pescoco` é a volta logo acima.
  */
-export function cabeca(rosto, anel, { detalhe = 'perto' } = {}) {
+export function cabeca(rosto, anel, { detalhe = 'perto', mapa = null } = {}) {
   if (!Object.hasOwn(PLACAS, detalhe)) nao(`o detalhe '${detalhe}' não existe; use perto ou longe`); const longe = detalhe === 'longe'; const placas = placasDe(detalhe);
   const base = completar(rosto); if (anel.length !== 16) nao(`o pescoço tem ${anel.length} lados; a costura é de 16`);
   const origem = [0, base.altura, base.avanco]; const local = anel.map((p) => menos(p, origem)); const P = {}; const { lados, massas, ...semLados } = base;
@@ -351,18 +351,20 @@ export function cabeca(rosto, anel, { detalhe = 'perto' } = {}) {
   for (const q of placas) if (!tiradas.has(q)) {
     const suja = !longe && q.fio && q.fio[0] < 1 && massas.some((m) => m.suja && m.lado === q.lado && q.fio[1] >= PARTES_DO_CABELO.indexOf(m.de) && q.fio[1] < PARTES_DO_CABELO.indexOf(m.ate));
     const v = q.pontos.map((n) => M.nomes.get(n)); const zona = suja ? 'mecha' : q.zona === 'sobrancelha' ? ((lados[q.lado]?.supercilio?.sobrancelha ?? base.supercilio.sobrancelha) ? 'cabelo' : 'pele') : q.zona;
-    M.face([v[0], v[1], v[2]], zona); if (v.length === 4) M.face([v[0], v[2], v[3]], zona);
+    const uv = mapa?.placa(q); M.face([v[0], v[1], v[2]], zona, uv && [uv[0], uv[1], uv[2]]); if (v.length === 4) M.face([v[0], v[2], v[3]], zona, uv && [uv[0], uv[2], uv[3]]);
   }
-  for (const { m, placas: l } of mechas) porMecha(M, m, l);
-  for (const { f, placas: l } of feridas) {
+  for (const { m, placas: l } of mechas) porMecha(M, m, l, mapa);
+  for (const [i, { f, placas: l }] of feridas.entries()) {
+    const imagem = mapa?.feridaDoRosto(i, contornoDe(l), l);
     const volta = contornoDe(l).map((n) => M.nomes.get(n)), todos = [...new Set(l.flatMap((q) => q.pontos))].map((n) => M.V[M.nomes.get(n)]); const { dentes: d, ...medidas } = f;
-    const feita = (longe ? pintarFerida : abrirFerida)({ lugar: (v) => M.V[v], volta, centro: vezes(todos.reduce(soma), 1 / todos.length), ponto: (p) => M.ponto(p), face: (vs, z) => M.face(vs, z) }, longe ? { ...medidas, parede: medidas.miolo === 'pele' ? 'pele' : medidas.parede } : medidas);
-    if (d && !longe) dentesDaFerida(M, { ...feita, f: { ...feita.f, dentes: d } });
+    imagem?.abrir(volta.map((v, k) => [v, imagem.volta[k]]), nao);
+    const feita = (longe ? pintarFerida : abrirFerida)({ lugar: (v) => M.V[v], volta, centro: vezes(todos.reduce(soma), 1 / todos.length), imagem, ponto: (p, k, u) => { const v = M.ponto(p); imagem?.noRaio(v, k, u); return v; }, face: (vs, z, parte) => M.face(vs, z, imagem?.face(vs, parte)) }, longe ? { ...medidas, parede: medidas.miolo === 'pele' ? 'pele' : medidas.parede } : medidas);
+    if (d && !longe) dentesDaFerida(M, { ...feita, f: { ...feita.f, dentes: d } }, mapa);
   }
-  porDentes(M, longe ? { ...base, dentes: emBlocos(base.dentes) } : base);
+  porDentes(M, longe ? { ...base, dentes: emBlocos(base.dentes) } : base, mapa);
   const usados = new Set(M.F.flatMap((f) => f.vs)); for (let i = 0; i < 16; i += 1) usados.add(i); const novo = new Map(); const vertices = [];
   M.V.forEach((p, i) => { if (usados.has(i)) { novo.set(i, vertices.length); vertices.push(i < 16 ? anel[i] : soma(p, origem).map(quatroCasas)); } });
   /* de longe, o ponto que a malha-base juntou a outro responde pelo nome antigo */
   const nomes = new Map(); for (const n of Object.keys(P)) { const [curto, s] = n.startsWith('m-') ? [n] : [n.slice(0, -2), n.slice(-1)]; const outro = longe ? DE_LONGE.reduce((x, [de, para]) => x.replace(de, para), curto) : curto; const i = M.nomes.get(outro.startsWith('m-') || !s ? outro : `${outro}.${s}`); if (i !== undefined && novo.has(i)) nomes.set(n, novo.get(i)); }
-  return { vertices, faces: M.F.map((f) => f.vs.map((i) => novo.get(i))), zonas: M.F.map((f) => f.zona), nomes, medidas: base, pescoco: Array.from({ length: 16 }, (_, i) => nomes.get(i === 0 || i === 8 ? `m-g${i}` : i < 8 ? `g${i}.E` : `g${16 - i}.D`)) };
+  return { vertices, faces: M.F.map((f) => f.vs.map((i) => novo.get(i))), zonas: M.F.map((f) => f.zona), ...(mapa ? { cantos: M.F.map((f) => f.uv) } : {}), nomes, medidas: base, pescoco: Array.from({ length: 16 }, (_, i) => nomes.get(i === 0 || i === 8 ? `m-g${i}` : i < 8 ? `g${i}.E` : `g${16 - i}.D`)) };
 }
