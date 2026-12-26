@@ -17,7 +17,15 @@ O [rascunho](rascunho-quatro-estilos.png) de 2026-12-26 mostrou o mesmo sedã em
 
 ## Os carros construídos
 
-Os 19 perfis em [brinquedo](brinquedo-19.png) e em [mínimo](minimo-19.png), e o sedã, o SUV e a van [ao lado dos desenhos](desenho-e-familia.png). Falta o aceite da pessoa.
+Os 19 perfis em [brinquedo](brinquedo-19.png) e em [mínimo](minimo-19.png), e o sedã, o SUV e a van [ao lado dos desenhos](desenho-e-familia.png). A pessoa aceitou os 38, sabendo da janela pequena da picape simples, da janela estreita e da falta da faixa clara na estendida e da caçamba curta da dupla: "sim, aceito os dois estilos e pode fechar e enviar" (por: brigsd, 2026-12-26).
+
+## A prova com um agente novo
+
+Pedidos um SUV brinquedo de 3.000 por 1.800 por 1.900 mm e um hatch mínimo de 3.850 por 1.680 por 1.470 mm, um agente novo, só com a ficha e a skill, [fez os dois](prova-dois-estilos.png) com as medidas exatas, 1.452 e 764 triângulos, na primeira chamada do gerador e sem recusa. O crítico deu nota 9 ao SUV e 8 ao hatch, sem defeito estrutural. Apontou nos dois a cunha fina entre o fim do capô e a linha da cintura; no SUV, o farol curto de lado; no hatch, a coluna de trás que engrossa para baixo, o arco de seis lados fora do centro da roda e o degrau no canto das janelas. As peças são prova e ficam fora do acervo, no commit 847bdbc6f.
+
+O agente achou por conta própria o que a instrução não dizia, e isso foi corrigido: `npm run familia -- ver` ignorava `--estilo` e agora mostra os valores e as faixas dele, e recusa opção que não conhece; a ficha lista os estilos e a faixa que cada um muda; a skill diz de onde vêm as cores; e a pergunta ao crítico não fixa mais o arco em 12 lados.
+
+A lição: o estilo cabe como uma camada sobre o perfil, com fatores e poucos ajustes por forma, e o que ele precisa de próprio são as faixas e as restrições, que valem só com ele.
 
 ## Os desenhos
 

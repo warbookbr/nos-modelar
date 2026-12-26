@@ -1,12 +1,12 @@
 #!/usr/bin/env node
 /* familia.mjs — a aprovação mecânica das famílias e o gate que a confere.
  *
- *   npm run familia -- ver [<id>] [--perfil=<nome>]
+ *   npm run familia -- ver [<id>] [--perfil=<nome>] [--estilo=<nome>]
  *   npm run familia -- aprovar <id> [--sem-gravar] [--json] [--familias=<módulo>]
  *   npm run familias:check                      (node tools/modelar/familia.mjs conferir)
  *
  * `ver` lista as famílias com os perfis de cada uma ou, com o id, diz o que uma aceita: cada parâmetro com a unidade, o valor que vale sem
- * escrevê-lo (o do perfil, com `--perfil`) e a faixa, as restrições e as partes que saem, lidas
+ * escrevê-lo (o do perfil, com `--perfil`, e o do estilo sobre ele, com `--estilo`) e a faixa, as restrições e as partes que saem, lidas
  * da peça executada: o parâmetro em zero deixa passo `parte` sem face. `aprovar` roda a camada mecânica de `aprovacao-da-familia.mjs` sobre a família registrada em
  * `procedural/familias/index.js` e, aprovada, grava `aprovacao.json` na pasta `procedural/familias/<id>/`. `conferir` é
  * o gate: para cada família registrada confere o contrato, o nome da pasta e o hash da geometria dos três pontos contra o
@@ -31,6 +31,7 @@ import { pathToFileURL } from 'node:url';
 import { ErroChamadaDeFamilia, chamar, criarRegistroDeFamilias } from '../../procedural/familias/index.js';
 import { expandirChamadasDeComposicao } from '../../procedural/nucleo/composicoes.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
+import { contratoDoEstilo } from '../../src/autoria/familia.js';
 import { ARQUIVO_CONTRATO, aprovarFamilia, conferirAprovacao } from './aprovacao-da-familia.mjs';
 import { importarReceita } from './importar-receita.mjs';
 import { REPO, resolverCaminhoReceita } from './resolver-caminho-receita.mjs';
@@ -39,7 +40,7 @@ export const PASTA_DAS_FAMILIAS = join(REPO, 'procedural', 'familias');
 
 const USO = [
   'uso:',
-  '  npm run familia -- ver [<id>] [--perfil=<nome>]',
+  '  npm run familia -- ver [<id>] [--perfil=<nome>] [--estilo=<nome>]',
   '  npm run familia -- aprovar <id> [--sem-gravar] [--json] [--familias=<módulo>]',
   '  npm run familias:check [-- --familias=<módulo>]',
 ].join('\n');
@@ -124,21 +125,24 @@ export async function ver(id, opcoes, saida = console) {
     for (const { familia: { contrato } } of entradas) saida.log(`${contrato.id}: ${Object.keys(contrato.perfis ?? {}).join(', ') || 'sem perfis'}`);
     return 0;
   }
+  const desconhecidas = Object.keys(opcoes).filter((nome) => !['perfil', 'estilo', 'familias'].includes(nome));
+  if (desconhecidas.length) throw new ErroDeUso(`opção desconhecida em ver: ${desconhecidas.map((nome) => `--${nome}`).join(', ')}; ela aceita --perfil e --estilo.`);
   const { familia } = acharFamilia(entradas, id);
-  const { contrato } = familia;
-  const chamada = opcoes.perfil ? { perfil: opcoes.perfil } : {};
+  const chamada = { ...(opcoes.perfil ? { perfil: opcoes.perfil } : {}), ...(opcoes.estilo ? { estilo: opcoes.estilo } : {}) };
   const { registroComposicoes } = criarRegistroDeFamilias({ familias: [familia] });
   let partes;
   try {
     const { neutro } = executarReceita({ meta: { nome: id }, PASSOS: expandirChamadasDeComposicao(registroComposicoes, [chamar(familia, 'ver', chamada)]).passos });
     partes = [...new Set([...neutro.F.values()].filter((f) => f.parte).map((f) => f.parte.replace(/-(\w)/g, (_, c) => c.toUpperCase())))];
   } catch (erro) {
-    if (opcoes.perfil && erro instanceof ErroChamadaDeFamilia) throw new ErroDeUso(erro.message);
+    if ((opcoes.perfil || opcoes.estilo) && erro instanceof ErroChamadaDeFamilia) throw new ErroDeUso(erro.message);
     throw erro;
   }
+  /* com estilo, as faixas, as restrições e os valores são os dele */
+  const contrato = contratoDoEstilo(familia.contrato, opcoes.estilo);
   const doPerfil = contrato.perfis?.[opcoes.perfil]?.parametros ?? {};
   saida.log([
-    `${id}, com os valores ${opcoes.perfil ? `do perfil ${opcoes.perfil}` : 'padrão'}`,
+    `${id}, com os valores ${opcoes.perfil ? `do perfil ${opcoes.perfil}` : 'padrão'}${opcoes.estilo ? ` no estilo ${opcoes.estilo}` : ''}`,
     `perfis: ${Object.keys(contrato.perfis ?? {}).join(', ') || 'nenhum'}`,
     ...Object.entries(contrato.estilos ?? {}).map(([nome, { descricao }]) => `estilo ${nome}: ${descricao}`),
     'parâmetros:', ...Object.entries(contrato.parametros).map(([nome, p]) => linhaDoParametro(nome, p, doPerfil[nome] ?? p.padrao)),

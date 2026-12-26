@@ -18,12 +18,12 @@ A família `carro-lowpoly` faz sedã, hatch de quatro portas, perua de duas port
 ## Passos
 
 1. Rode `npm run lugar -- <peça> --nova --familia=carro-lowpoly` e siga a ficha. Fora das faixas, pare.
-2. O sedã vai sem `perfil`; os outros, com o `perfil` que a ficha lista (`'van'` leva passageiros, `'van-furgao'` carga). Picape sem cabine dita: pergunte. SUV: o perfil com as portas pedidas e o comprimento mais próximo. As três medidas do pedido entram direto na `TABELA`. Do modelo `procedural/pecas/carro-lowpoly-base/receita.js` tire só o que o exemplo da ficha não tem: em `gerarPassos`, os materiais, os bolsões e os aros, e, no `PLANO`, contatos e ilhas, e confira cada texto copiado contra a imagem. Pinte como o modelo o piso da picape (`pisoDaCacamba`) e o vão do conversível (`interiorDoVao`), que tem duas portas e o interior pronto, com contatos e furos a declarar quando cobrados.
-3. Estilo pedido entra na `TABELA`, ao lado do `perfil`: `estilo: 'brinquedo'` (curto, roda grande, cor viva) ou `'minimo'` (poucos triângulos). Não copie da `TABELA` do modelo as escolhas de forma, que vencem o estilo. As cores vêm de `{ ...MATERIAIS, ...materiaisDoEstilo(estilo, { lataria: '#…' }) }`, com `piso` para a caçamba.
-4. Sem estilo, acerte as proporções pela seção abaixo.
-5. Meça com `npm run descrever` e com a guarda do acervo da peça, e olhe a lateral e as isométricas por `npm run bancada -- --enquadrar`.
+2. O sedã vai sem `perfil`; os outros, com o `perfil` que a ficha lista (`'van'` leva passageiros, `'van-furgao'` carga). Picape sem cabine dita: pergunte. SUV: as portas pedidas e o comprimento mais próximo. As três medidas do pedido entram direto na `TABELA`. Do modelo `procedural/pecas/carro-lowpoly-base/receita.js` tire só o que o exemplo da ficha não tem: em `gerarPassos`, os materiais, os bolsões e os aros, e, no `PLANO`, contatos e ilhas, e confira o texto copiado contra a imagem. Pinte como o modelo o piso da picape (`pisoDaCacamba`) e o vão do conversível (`interiorDoVao`), que tem duas portas e o interior pronto, com contatos e furos a declarar se cobrados.
+3. Estilo pedido entra na `TABELA`, ao lado do `perfil`: `estilo: 'brinquedo'` (curto, roda grande, cor viva) ou `'minimo'` (poucos triângulos). Não copie da `TABELA` do modelo as escolhas de forma, que vencem o estilo. As cores: `{ ...MATERIAIS, ...materiaisDoEstilo(estilo, { lataria: '#…' }) }`, com os do modelo e a função do `index.js` da família; `piso` é o da caçamba.
+4. Sem estilo, siga as proporções abaixo.
+5. Meça com `npm run descrever` e com a guarda do acervo da peça, e olhe lateral e isométricas por `npm run bancada -- --enquadrar`.
 6. Passe uma vez pelo `critico-visual`, como manda a ficha de `npm run lugar -- <peça>`.
-7. Capture de novo (o pacote apaga as capturas) e leve a imagem à pessoa.
+7. Capture de novo (o pacote apaga as capturas) e leve à pessoa.
 
 ## As proporções que decidem
 

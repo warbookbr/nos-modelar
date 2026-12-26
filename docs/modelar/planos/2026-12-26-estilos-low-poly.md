@@ -1,6 +1,6 @@
 # O motor muda o estilo do low poly sem mudar o modelo
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -57,4 +57,15 @@ O exagero do brinquedo pode pedir faixas que abrem formas ruins no estilo atual:
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-26, nos commits 25db4d043 e 2a4b877e4. Os seis itens do gate:
+
+1. a pessoa aprovou os desenhos e aceitou os carros: "sim, aceito os dois estilos e pode fechar e enviar" (por: brigsd, 2026-12-26);
+2. os 19 perfis, sem estilo e com `atual`, saem com o hash de antes, e as 19 assinaturas valem;
+3. os 38 carros saem fechados, com 0 face fina, 0 recusa e as rodas 20 mm dentro da lataria; as três picapes do `brinquedo` foram mostradas à parte, com o que a forma não permitiu;
+4. o sedã `minimo` tem 768 triângulos, e o `brinquedo`, no máximo 1.456, e 2.420 nos conversíveis;
+5. cada conferência nova tem defeito plantado, e o `familias:check` passa com os 38 assinados;
+6. um agente novo fez um SUV `brinquedo` e um hatch `minimo` nas medidas exatas, na primeira chamada, com notas 9 e 8.
+
+A família ganhou o parâmetro `escalaDaCabine`, e o núcleo não mudou.
+
+Devolução ao Cérebro: a skill `.claude/skills/modelar-carro-low-poly/SKILL.md` ensina a pedir o estilo; o contrato, `docs/modelar/contratos/CONTRATO-DA-FAMILIA.md`, diz como uma família o declara; a ficha do gerador, `tools/cerebro/gerador.mjs`, lista os estilos com as faixas; e `tools/modelar/familia.mjs` mostra os valores de cada um. O que sobrou está em `docs/modelar/planos/BACKLOG.md`.
