@@ -8,7 +8,7 @@
  * prova: tools/humanoide/lote-medidas.test.mjs, caso "acusa a largura que não passa"
  * --- */
 import { describe, expect, it } from 'vitest';
-import { comLargura, conferirPessoa, lerSalva } from './corpo-de-hoje.mjs';
+import { comLargura, conferirPessoa, lerNova } from './corpo-de-hoje.mjs';
 import { PESSOAS } from './lote.mjs';
 
 describe('as medidas do lote', () => {
@@ -16,6 +16,6 @@ describe('as medidas do lote', () => {
     expect(conferirPessoa(p.ficha())).toEqual([]);
   }, 60000);
   it('acusa a largura que não passa', () => {
-    expect(conferirPessoa(comLargura(lerSalva('pessoa-2'), 1.15)).join(' ')).toContain('pescoço');
+    expect(conferirPessoa(comLargura(lerNova('pessoa-2'), 1.15)).join(' ')).toContain('pescoço');
   }, 60000);
 });

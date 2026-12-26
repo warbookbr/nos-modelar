@@ -87,6 +87,13 @@ export function pequeno() {
   return { bytes: r.bytes, movimentos: r.movimentos };
 }
 
+/* o .glb que diz o mesmo que `movimentos`, como o exportador faz */
+export function comMovimentos(bytes, movimentos) {
+  return mexer(bytes, (j) => {
+    j.animations = movimentos.clipes.map(({ id, ...movimento }, i) => ({ ...(j.animations.find((a) => a.name === id) ?? j.animations[i]), name: id, extras: { movimento } }));
+  });
+}
+
 export const montar = (extra = {}) => {
   const a = articulado();
   return montarPacote({ id: 'objeto-a', versao: '1.0.0', classe: 'medio', niveis: [{ nome: 'perto', bytes: a.bytes }], movimentos: a.movimentos, ...extra });

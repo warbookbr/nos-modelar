@@ -53,28 +53,28 @@
     },
     "compleicao": {
       "regioes": {
-        "antebraco": 41,
-        "bacia": 162,
-        "barriga": 147,
-        "braco": 44,
-        "canela": 52,
-        "cotovelo": 38,
-        "coxa": 70,
-        "coxa-alta": 76,
-        "cranio": 76,
-        "joelho": 57,
-        "mao": 21,
-        "ombro": 54,
-        "panturrilha": 56,
-        "pe": 50,
-        "peito": 160,
-        "pescoco": 74,
-        "polegar": 15,
-        "tornozelo": 38
+        "antebraco": { "mm": 41, "superficie": "roupa-pintada" },
+        "bacia": { "mm": 162, "superficie": "roupa-pintada" },
+        "barriga": { "mm": 147, "superficie": "roupa-pintada" },
+        "braco": { "mm": 44, "superficie": "roupa-pintada" },
+        "canela": { "mm": 52, "superficie": "roupa-pintada" },
+        "cotovelo": { "mm": 38, "superficie": "roupa-pintada" },
+        "coxa": { "mm": 70, "superficie": "roupa-pintada" },
+        "coxa-alta": { "mm": 76, "superficie": "roupa-pintada" },
+        "joelho": { "mm": 57, "superficie": "roupa-pintada" },
+        "mao": { "mm": 21, "superficie": "roupa-pintada" },
+        "ombro": { "mm": 54, "superficie": "roupa-pintada" },
+        "panturrilha": { "mm": 56, "superficie": "roupa-pintada" },
+        "pe": { "mm": 50, "superficie": "roupa-pintada" },
+        "peito": { "mm": 160, "superficie": "roupa-pintada" },
+        "pescoco": { "mm": 74, "superficie": "roupa-pintada" },
+        "polegar": { "mm": 15, "superficie": "roupa-pintada" },
+        "tornozelo": { "mm": 38, "superficie": "roupa-pintada" }
       },
       "versao": 1
     },
     "estado": {
+      "condicao": "zumbi",
       "lados": {
         "D": { "soma": {}, "vezes": {} },
         "E": { "soma": { "olho": { "baixo": -3.5 }, "orbita": { "cai": 4 }, "supercilio": { "altura": -6, "carrega": 6 } }, "vezes": { "olho": { "cima": 0.2 } } }
@@ -274,42 +274,75 @@
       "versao": 1
     },
     "porte": {
-      "altura": 1800,
-      "medidas": { "alturaDaBacia": 930, "antebraco": 261.6, "braco": 289.9, "canela": 425, "coxa": 425, "larguraDosOmbros": 380, "pescoco": 100.5, "tronco": 570 },
+      "altura": 1799.8,
+      "alturaNominal": 1800,
+      "esqueletoSha256": "sha256:5bddee643df621c16335911995346c6dd687c0bfa02a2223bffe9ca5a154c819",
+      "medidas": {
+        "alturaDaBacia": 930,
+        "antebraco": 261.6,
+        "braco": 289.9,
+        "cabeca": 199.8,
+        "canela": 425,
+        "coxa": 425,
+        "distanciaEntreQuadris": 190,
+        "larguraDosOmbros": 380,
+        "mao": 155.6,
+        "pe": 220,
+        "pescoco": 100.5,
+        "tornozelo": 80,
+        "tronco": 570
+      },
       "versao": 1
     },
     "roupa": {
       "pecas": [
         {
+          "cobre": ["tronco", "bracos"],
           "modo": "pintada",
           "peca": "camiseta",
           "trechos": [{ "ate": "gola", "de": "barra-da-camisa", "tubo": "tronco" }, { "ate": "barra-da-manga", "de": "ombro", "tubo": "braco" }],
           "zona": "camisa"
         },
         {
+          "cobre": ["quadril", "pernas"],
           "modo": "pintada",
           "peca": "calca",
           "trechos": [{ "ate": "barra-da-camisa", "de": "virilha", "tubo": "tronco" }, { "ate": "barra-da-calca", "de": "coxa-alta", "tubo": "perna" }],
           "zona": "calca"
         },
-        { "modo": "pintada", "peca": "sapato", "trechos": [{ "de": "barra-da-calca", "tubo": "perna" }], "zona": "sapato" }
+        { "cobre": ["pes"], "modo": "pintada", "peca": "sapato", "trechos": [{ "de": "barra-da-calca", "tubo": "perna" }], "zona": "sapato" }
       ],
       "versao": 1
     }
   },
-  "cores": "sha256:8a5768d3c74ae06d527f99868ecae023980405c49acf80d891eda449010711a3",
   "estilo": "cartoon",
-  "forma": "aprovada",
   "formato": "modelar.humanoide@2",
   "id": "zumbi-b",
-  "imagem": "sha256:769aac6c2e1e37f8d8e0ec5b71cee23ccbec697ab60cdf9af29da3e33af1d167",
-  "malha": {
-    "longe": "sha256:1ff78f67ff7f63c760b5916d46b66f8f2d961bfbcb938ada3c5840174f70e918",
-    "perto": "sha256:c4ac6848f3ae9f864791467f06a65a3d1bbf1a7396c1cc5544c3e6a94dde1e20",
-    "rigido": "sha256:eb78488f9f5b537b02a84bf2ff1e5af921157cbbc9d0527a149ae11d3415d0f0",
-    "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
+  "idade": { "anos": 30, "origem": "escolhida-por-nos" },
+  "migracao": {
+    "de": "sha256:431a33ae8d634281e406260963b101578319361f54828f7dcfb19e10273aa9b1",
+    "saida": "sha256:238f3f6c4270b077e382d9e21e8fd150587792197c2305d17620e260202013ff"
   },
-  "nivel": "simples",
+  "niveis": {
+    "low-poly": {
+      "aprovacao": {
+        "forma": "sha256:8f6c00fd937fb437b31fd3d59f5c1b3ddd354674639bf168fe42aa50b2a22163",
+        "id": "zumbi-b",
+        "origem": "plano dos humanoides com variações, andamento da fatia 2, 2026-12-26: \"Aprovo o Zumbi B\""
+      },
+      "forma": "aprovada",
+      "sha256": {
+        "cores": "sha256:8a5768d3c74ae06d527f99868ecae023980405c49acf80d891eda449010711a3",
+        "imagem": "sha256:769aac6c2e1e37f8d8e0ec5b71cee23ccbec697ab60cdf9af29da3e33af1d167",
+        "malha": {
+          "longe": "sha256:1ff78f67ff7f63c760b5916d46b66f8f2d961bfbcb938ada3c5840174f70e918",
+          "perto": "sha256:c4ac6848f3ae9f864791467f06a65a3d1bbf1a7396c1cc5544c3e6a94dde1e20",
+          "rigido": "sha256:eb78488f9f5b537b02a84bf2ff1e5af921157cbbc9d0527a149ae11d3415d0f0",
+          "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
+        }
+      }
+    }
+  },
   "semente": 0,
   "titulo": "Zumbi B"
 }

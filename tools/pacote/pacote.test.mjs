@@ -14,7 +14,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { montarPacote } from '../../modulos/pacote-gltf/src/index.js';
-import { caixa, mexer, pequeno } from '../../modulos/pacote-gltf/tests/casos.js';
+import { caixa, comMovimentos, mexer, pequeno } from '../../modulos/pacote-gltf/tests/casos.js';
 import { clipesDoZumbi, exportarCorpo } from '../corpo/biblioteca.mjs';
 import { lerArgumentos, montar } from './pacote.mjs';
 
@@ -52,7 +52,7 @@ describe('a ferramenta do pacote', () => {
     let n = 0;
     const presoNoMeio = (de, para) => { n += 1; if (n === 3) throw new Error('EPERM'); renameSync(de, para); };
     await expect(pedir('s2', 'c', '1.0.1', b, {}, { mover: presoNoMeio })).rejects.toThrow(/nada mudou/);
-    expect([ler('s2/c/pacote.json'), conferido('s2', 'c').status, readdirSync(join(pasta, 's2'))]).toEqual([antes, 0, ['c']]);
+    expect([ler('s2/c/pacote.json'), conferido('s2', 'c').status, readdirSync(join(pasta, 's2'))]).toEqual([antes, 0, ['.gitattributes', 'c']]);
     await pedir('s2', 'c', '1.0.1', b);
     expect([ler('s2/c/modelo.perto.glb.meta'), conferido('s2', 'c').status, JSON.parse(ler('s2/c/pacote.json')).versaoAnterior]).toEqual(['guid da Unity', 0, '1.0.0']);
   });
@@ -90,7 +90,9 @@ describe('a ferramenta do pacote', () => {
     await pedir('s5', 'dois', '1.0.0', a, extra);
     const novos = { ...x.movimentos, clipes: x.movimentos.clipes.map((c) => ({ ...c, velocidade: [0, 0, 7] })) };
     const corrigido = { ...extra, movimentos: gravar('m2.json', JSON.stringify(novos)) };
-    await expect(pedir('s5', 'um', '1.0.1', a, corrigido)).rejects.toThrow(/--trocar-classe/);
+    await expect(pedir('s5', 'um', '1.0.1', a, corrigido)).rejects.toThrow(/outra coisa que no \.glb: velocidade/);
+    const exportado = gravar('x2.glb', comMovimentos(x.bytes, novos));
+    await expect(pedir('s5', 'um', '1.0.1', exportado, corrigido)).rejects.toThrow(/--trocar-classe/);
     const comOsso = gravar('o.glb', mexer(x.bytes, (j) => {
       const k = j.nodes.push({ name: 'chapeu', translation: [0, 0.1, 0] }) - 1;
       const no = j.nodes.find((n) => n.name === 'ponta');

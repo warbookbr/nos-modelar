@@ -21,6 +21,13 @@ export function caminhoNaSaida(id, caminho, classe) {
   return partes.some((p) => /^\.*$/.test(p)) ? null : `${id}/${caminho}`;
 }
 
+/* o git com conversão de fim de linha troca os bytes de um .json sem trocar o conteúdo */
+function trocouFimDeLinha(caminho, bytes, registrado) {
+  if (!caminho.endsWith('.json')) return false;
+  const texto = new TextDecoder().decode(bytes), lf = texto.replace(/\r\n/g, '\n');
+  return [lf, lf.replace(/\n/g, '\r\n')].some((t) => sha256(new TextEncoder().encode(t)) === registrado);
+}
+
 /* cada papel mora num lugar só */
 function conferirPapeis(m, acusar) {
   const comum = m.esqueleto ? `../comum/${m.esqueleto.classe}/` : null;
@@ -70,7 +77,7 @@ export async function conferirPacote({ arquivos, id, validar = null, entradas = 
     const bytes = arquivos.get(c);
     if (!bytes) { acusar('arquivo-ausente', `Falta o arquivo '${c}'.`); continue; }
     bytesDe.set(a.caminho, bytes);
-    if (bytes.length !== a.bytes || sha256(bytes) !== a.sha256) acusar('sha256-errado', `'${c}' não é o arquivo que o manifesto registrou.`);
+    if (bytes.length !== a.bytes || sha256(bytes) !== a.sha256) acusar('sha256-errado', `'${c}' não é o arquivo que o manifesto registrou.${trocouFimDeLinha(c, bytes, a.sha256) ? ' Só o fim de linha mudou: o git o converteu; ponha um .gitattributes com `* -text` na pasta e copie de novo.' : ''}`);
   }
   for (const c of arquivos.keys()) if (c.startsWith(`${id}/`) && !listados.has(c)) acusar('arquivo-a-mais', `'${c}' não está no manifesto.`);
 

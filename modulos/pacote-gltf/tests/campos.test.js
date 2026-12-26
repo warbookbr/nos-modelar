@@ -23,7 +23,7 @@ const rico = montarPacote({
   importador: { nome: 'importador', versao: '1.2.3' }, versaoAnterior: '1.0.0', tabela: { clipes: { velho: 'uma' }, aceitas: ['classe'] },
   declaracoes: {
     encaixes: [{ id: 'na-mao', osso: 'ponta', posicao: [0, 0, 0], giro: [0, 0, 0, 1] }],
-    colisores: [{ osso: 'haste', forma: 'capsula', posicao: [0, 0.1, 0], giro: [0, 0, 0, 1], medidas: [0.1, 0.3] }],
+    colisores: [{ id: 'tronco', osso: 'haste', forma: 'capsula', posicao: [0, 0.1, 0], giro: [0, 0, 0, 1], medidas: [0.1, 0.3] }],
     boneco: [{ osso: 'haste', massa: 20, minimo: [-10, -10, -10], maximo: [10, 10, 10] }],
     dados: { altura: 1.8, raio: 0.3, centroDeMassa: [0, 1, 0], olhos: [0, 1.7, 0.1] },
     pecas: [{ id: 'capa', lugar: 'costas', esconde: ['tronco'], naoCombina: ['mochila'] }, { id: 'mochila', lugar: 'costas' }],

@@ -22,7 +22,10 @@ namespace Modelar.Pacote.Editor
         static readonly Regex Id = new Regex("^[a-z0-9][a-z0-9-]*$");
         static readonly Regex Versao = new Regex(@"^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$");
 
-        public string id, versao, classe, pasta;
+        public string id, versao, classe;
+        Func<string, string> onde;
+        /// onde cada arquivo está ou vai ficar no projeto, por caminho de dentro da saída
+        public readonly Dictionary<string, string> destinos = new Dictionary<string, string>();
         public Dictionary<string, object> manifesto;
         /// caminho relativo à pasta de saída (`<id>/...` ou `comum/<classe>/...`), na ordem do manifesto, com o manifesto por último
         public readonly List<string> arquivos = new List<string>();
@@ -51,10 +54,11 @@ namespace Modelar.Pacote.Editor
         }
 
         /// `saida` é a pasta que tem `<id>/` e `comum/`.
-        public static Pacote Abrir(string saida, string id)
+        /// `onde` leva um caminho de dentro da saída (`<id>/...` ou `comum/<classe>/...`) ao arquivo no disco.
+        public static Pacote Abrir(string saida, string id, Func<string, string> onde)
         {
-            var p = new Pacote { pasta = saida };
-            var manifesto = Path.Combine(saida, id, "pacote.json");
+            var p = new Pacote { onde = onde };
+            var manifesto = onde(id + "/pacote.json");
             if (!File.Exists(manifesto)) throw new Recusa("não há '" + id + "/pacote.json' em " + saida + ". Aponte para a pasta que tem os pacotes e a comum.");
             var m = p.manifesto = LerManifesto(manifesto);
             p.id = Texto(m, "id");
@@ -76,12 +80,31 @@ namespace Modelar.Pacote.Editor
                 if (caminho.Contains("\\") || partes.Skip(comum ? 1 : 0).Any(x => x.Length == 0 || x.Trim('.').Length == 0 || x.Contains(":")) || (comum && (partes.Length != 4 || partes[1] != "comum" || partes[2] != p.classe)))
                     throw new Recusa("o caminho '" + caminho + "' sai da pasta do pacote.");
                 var relativo = comum ? string.Join("/", partes.Skip(1)) : id + "/" + caminho;
-                var no = Path.Combine(saida, relativo);
+                var papel = Texto(a, "papel");
+                if (!CabeNoPapel(papel, caminho, p.classe)) throw new Recusa("'" + caminho + "' não pode ter o papel '" + papel + "': o instalador só copia os papéis que conhece, com o nome e a extensão deles. Monte o pacote de novo.");
+                var no = onde(relativo);
                 if (!File.Exists(no)) throw new Recusa("falta o arquivo '" + relativo + "'. Copie o pacote inteiro, com a pasta comum, ou monte de novo.");
-                if (Sha256(File.ReadAllBytes(no)) != Texto(a, "sha256")) throw new Recusa("'" + relativo + "' não é o arquivo que o manifesto registrou. Copie o pacote de novo; se o esqueleto ou os clipes da classe mudaram, monte este pacote de novo.");
+                var bytes = File.ReadAllBytes(no);
+                var sha = Texto(a, "sha256");
+                if (Sha256(bytes) != sha)
+                    throw new Recusa("'" + relativo + "' não é o arquivo que o manifesto registrou. " + (TrocouFimDeLinha(relativo, bytes, sha)
+                        ? "Só o fim de linha mudou: o git o converteu. Ponha um .gitattributes com '* -text' na pasta do pacote e copie de novo."
+                        : "Copie o pacote de novo; se o esqueleto ou os clipes da classe mudaram, monte este pacote de novo."));
                 p.arquivos.Add(relativo);
             }
             p.arquivos.Add(id + "/pacote.json");
+            if (Lista(Campo(m, "niveis")).Count == 0) throw new Recusa("o manifesto não tem nível nenhum. Monte o pacote de novo.");
+            var ossos = new HashSet<string>(Lista(Campo(esqueleto, "ossos")).Select(x => Texto(Objeto(x), "nome")));
+            foreach (var (campo, lista) in new[] { ("encaixe", Lista(Campo(m, "encaixes"))), ("colisor", Lista(Campo(m, "colisores"))) })
+            {
+                var vistos = new HashSet<string>();
+                foreach (var x in lista.Select(Objeto))
+                {
+                    var nome = Texto(x, "id");
+                    if (!Id.IsMatch(nome) || !vistos.Add(nome)) throw new Recusa("o " + campo + " '" + nome + "' tem id repetido ou que não serve. Monte o pacote de novo.");
+                    if (!ossos.Contains(Texto(x, "osso"))) throw new Recusa("o " + campo + " '" + nome + "' cita o osso '" + Texto(x, "osso") + "', que o esqueleto não tem. Corrija as declarações e monte o pacote de novo.");
+                }
+            }
             foreach (var n in Lista(Campo(m, "niveis")).Select(Objeto))
             {
                 if (!Id.IsMatch(Texto(n, "nome")) || !p.arquivos.Contains(id + "/" + Texto(n, "arquivo"))) throw new Recusa("um nível do manifesto aponta para arquivo que não está listado.");
@@ -97,11 +120,35 @@ namespace Modelar.Pacote.Editor
             if (declarados.Any(c => !Id.IsMatch(c.Replace(".", "-")))) throw new Recusa("um clipe tem nome que não serve de arquivo.");
             var glb = arquivos.FirstOrDefault(a => a == "comum/" + classe + "/clipes.glb");
             if (glb == null) throw new Recusa("o manifesto declara clipes e não lista clipes.glb. Monte o pacote de novo.");
-            var bytes = File.ReadAllBytes(Path.Combine(pasta, glb));
+            var bytes = File.ReadAllBytes(onde(glb));
             var json = Objeto(Json.Ler(Encoding.UTF8.GetString(bytes, 20, BitConverter.ToInt32(bytes, 12))));
             var dentro = Lista(Campo(json, "animations")).Select(a => Texto(Objeto(a), "name")).ToList();
             var falta = declarados.Except(dentro).ToList();
             if (falta.Count > 0) throw new Recusa("clipes.glb não tem o clipe '" + string.Join("', '", falta) + "', que o manifesto declara. Monte o pacote de novo.");
+        }
+
+        // cada papel tem um nome e uma extensão; nada além disso entra em Assets
+        static bool CabeNoPapel(string papel, string caminho, string classe)
+        {
+            var comum = "../comum/" + classe + "/";
+            switch (papel)
+            {
+                case "nivel": return Regex.IsMatch(caminho, @"^modelo\.[a-z0-9][a-z0-9-]*\.glb$");
+                case "relatorio": return caminho == "relatorio.json";
+                case "esqueleto": return classe != null && caminho == comum + "esqueleto.json";
+                case "clipes": return classe != null && caminho == comum + "clipes.glb";
+                case "movimentos": return classe != null && caminho == comum + "movimentos.json";
+                case "imagem": return Regex.IsMatch(caminho, @"^imagens/[a-z0-9][a-z0-9.-]*\.png$");
+                case "peca": return Regex.IsMatch(caminho, @"^pecas/[a-z0-9][a-z0-9-]*\.glb$");
+                default: return false;
+            }
+        }
+
+        static bool TrocouFimDeLinha(string caminho, byte[] bytes, string registrado)
+        {
+            if (!caminho.EndsWith(".json", StringComparison.Ordinal)) return false;
+            var lf = Encoding.UTF8.GetString(bytes).Replace("\r\n", "\n");
+            return new[] { lf, lf.Replace("\n", "\r\n") }.Any(t => Sha256(Encoding.UTF8.GetBytes(t)) == registrado);
         }
 
         public static int Comparar(string a, string b)

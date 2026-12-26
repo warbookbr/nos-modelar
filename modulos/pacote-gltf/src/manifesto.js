@@ -43,7 +43,7 @@ const CLIPE = obj({
 const TABELA = obj({ ...Object.fromEntries(GRUPOS_DA_TABELA.map((g) => [g, mapa(ouNulo(texto))])), aceitas: nomes }, [...GRUPOS_DA_TABELA, 'aceitas']);
 const DOS_DECLARADOS = {
   encaixes: lista(obj({ id, osso: texto, posicao: tres, giro: quatro }), 1),
-  colisores: lista(obj({ osso: texto, forma: um('esfera', 'capsula', 'caixa'), posicao: tres, giro: quatro, medidas: lista(positivo, 1, 3) }), 1),
+  colisores: lista(obj({ id, osso: texto, forma: um('esfera', 'capsula', 'caixa'), posicao: tres, giro: quatro, medidas: lista(positivo, 1, 3) }), 1),
   boneco: lista(obj({ osso: texto, massa: positivo, minimo: tres, maximo: tres }), 1),
   dados: obj({ altura: positivo, raio: positivo, centroDeMassa: tres, olhos: tres }, ['altura', 'raio', 'centroDeMassa', 'olhos']),
   pecas: lista(obj({ id, lugar: texto, arquivo: texto, esconde: lista(texto, 1), naoCombina: lista(texto, 1) }, ['arquivo', 'esconde', 'naoCombina']), 1),
@@ -88,7 +88,7 @@ function conferirCitacoes(m) {
   const nao = (codigo, t) => recusar(codigo, `Manifesto: ${t}.`);
   const unicos = (tipo, l) => { const r = l.find((x, i) => l.indexOf(x) !== i); if (r !== undefined) recusar('id-repetido', `Manifesto: ${tipo} '${r}' aparece duas vezes.`, { id: r }); };
   unicos('arquivo', m.arquivos.map((a) => a.caminho)); unicos('clipe', m.clipes.map((c) => c.id)); unicos('nível', m.niveis.map((n) => n.nome)); unicos('material', m.materiais.map((x) => x.id));
-  unicos('encaixe', (m.encaixes ?? []).map((x) => x.id)); unicos('peça', (m.pecas ?? []).map((x) => x.id)); unicos('zona', (m.zonas ?? []).map((x) => x.nome));
+  unicos('encaixe', (m.encaixes ?? []).map((x) => x.id)); unicos('colisor', (m.colisores ?? []).map((x) => x.id)); unicos('peça', (m.pecas ?? []).map((x) => x.id)); unicos('zona', (m.zonas ?? []).map((x) => x.nome));
   m.niveis.forEach((n, i) => { if (i && !(n.fracaoDaTela < m.niveis[i - 1].fracaoDaTela)) nao('fracao-invalida', `a fração da tela de '${n.nome}' não é menor que a do nível antes dele`); });
   const ossos = new Set(m.esqueleto?.ossos.map((o) => o.nome) ?? []);
   for (const [campo, l] of [['encaixes', m.encaixes], ['colisores', m.colisores], ['boneco', m.boneco]]) for (const x of l ?? []) if (!ossos.has(x.osso)) nao('osso-ausente', `'${campo}' cita o osso '${x.osso}', que o esqueleto não tem`);

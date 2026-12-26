@@ -7771,7 +7771,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "ficha migrada que muda a pessoa, aprovação criada ou perdida, campo torto aceito, valor que o gerador não faz aproximado em vez de recusado",
+    "defeito": "ficha migrada que muda a pessoa, medida em outra unidade aceita, menor de idade sem roupa ou ferido, aprovação transferida ou apagada em silêncio",
     "escopo": [
      "tools/humanoide/",
      "procedural/humanoide/",
@@ -7779,9 +7779,9 @@
      "procedural/familias/corpo/",
      "tools/corpo/"
     ],
-    "camada": "rapido",
-    "teto": "60",
-    "origem": "plano do contrato da pessoa, fatia 3, gate 1, 2026-12-26",
+    "camada": "lento",
+    "teto": "90",
+    "origem": "plano do contrato da pessoa, fatia 3, gate 1, e a revisão adversária dela, 2026-12-26",
     "prova": "tools/humanoide/ficha.test.mjs, casos \"recusa\" e \"acusa\""
    }
   },
