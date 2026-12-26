@@ -22,7 +22,8 @@ import { manifoldCarregada } from '../../nucleo/manifold.js';
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly } from './index.js';
-import { carroDeAntes } from './opcoes-de-antes.js';
+import { carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
+import { solidoDoCarro } from './solido.js';
 import { triangulosDaCabine } from './medir-cabine.js';
 
 const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
@@ -30,7 +31,7 @@ const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
 const DA_PECA = { ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'nas-janelas' };
 const FRESTAS_COM_FORMA = ['vinco', 'linha'];
 /* as faces finas da carroceria da peça antes da camada de detalhes */
-const FINAS_DA_PECA = 8;
+const FINAS_DA_PECA = 2;
 const RAZAO_DO_VOLUME_COMUM = 1e-5;
 const sub = (p, q) => [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
 const cruz = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
@@ -94,8 +95,10 @@ describe('a camada de detalhes do carro low poly', () => {
     const wasm = manifoldCarregada();
     const manifold = ({ vertices, triangulos }) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices.flat()), triVerts: Uint32Array.from(triangulos.flat()) }));
     expect(finos(carroDeAntes(DA_PECA).carroceria)).toBe(FINAS_DA_PECA);
+    /* no desenho, sem o acerto das faces finas, que anda até 3 mm num dos dois e não no outro */
+    const sombra = (parametros) => solidoDoCarro(parametrosDeAntes(parametros), { acertar: false }).carroceria.projecoes;
     for (const perfil of PERFIS) {
-      const antes = carroDeAntes({ perfil, ...DA_PECA });
+      const antes = sombra({ perfil, ...DA_PECA });
       for (const fresta of FRESTAS_COM_FORMA) {
         const rotulo = `${perfil} ${fresta}`;
         const s = carroDeAntes({ perfil, ...DA_PECA, fresta, paraChoque: 'peca' });
@@ -105,7 +108,7 @@ describe('a camada de detalhes do carro low poly', () => {
         expect(Object.keys(s.paraChoques).sort(), rotulo).toEqual(['paraChoqueDianteiro', 'paraChoqueTraseiro']);
         expect(Object.keys(s.frestas), rotulo).toEqual(fresta === 'linha' ? ['frestas'] : []);
         /* a sombra da carroceria com os detalhes no lugar é a do carro sem eles, que as folhas já conferem */
-        expect(s.carroceria.projecoes, rotulo).toEqual(antes.carroceria.projecoes);
+        expect(sombra({ perfil, ...DA_PECA, fresta, paraChoque: 'peca' }), rotulo).toEqual(antes);
         const detalhes = { ...s.paraChoques, ...s.frestas };
         expect(degrausDe(facesEstreitas(s.carroceria, { referencia: referenciaDaFamilia(s), vidros: { ...s.vidros, ...detalhes } })), rotulo).toEqual([]);
         expect(conferenciaDosDetalhes(s, { trechos: trechosDosDetalhesDaFamilia(s) }).ok, rotulo).toBe(true);

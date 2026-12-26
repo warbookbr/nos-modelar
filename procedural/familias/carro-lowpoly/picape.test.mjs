@@ -22,7 +22,7 @@ import { vistasDaCacamba } from './cacamba.js';
 import { bolsoesDasRodas, camadasDaFamilia, noBolsao } from './camadas.js';
 import { CACAMBA, esqueletoDaFamilia } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
-import { abaDaCabine, finas, foraDe, furados, inclinacoes, leque, naVertical, obliquas, porDentro, posicoes, semPiso, tampados } from './medir-picape.js';
+import { abaDaCabine, finas, foraDe, furados, inclinacoes, leque, naVertical, obliquas, porDentro, posicoes, semAcerto, semPiso, tampados } from './medir-picape.js';
 import { carroceriaDasVistas, solidoDoCarro } from './solido.js';
 
 const escolhas = escolhasDaFamilia(CONTRATO_LIDO);
@@ -55,11 +55,11 @@ describe('a picape de cabine simples da família carro-lowpoly', () => {
       expect(obliquas(s)).toBe(0);
       expect(finas(s)).toBe(0);
     }
-    /* defeitos plantados: as rodas de 24 lados e o arco de 16 passam do teto, a cabine por cima da caçamba, o canto cortado e o carro de base, com faces finas */
+    /* defeitos plantados: as rodas de 24 lados e o arco de 16 passam do teto, a cabine por cima da caçamba, o canto cortado e o carro de base sem o acerto, com faces finas */
     expect(picape({ ladosDoPneu: 24, ladosDoArco: 16 }).numeroDeTriangulos).toBeGreaterThan(TETO_DA_PICAPE);
     expect(abaDaCabine({ ...picape(), esqueleto: semContrato({ comprimentoDoTeto: 0.1 }).esqueleto }).length).toBeGreaterThan(0);
     expect(obliquas(picape({ cantos: 'chanfro-ate-o-ombro' }))).toBeGreaterThan(0);
-    expect(finas(carroLowpoly())).toBeGreaterThan(0);
+    expect(finas(semAcerto())).toBeGreaterThan(0);
   });
 
   it('a caçamba é aberta por cima, com piso, e o arco da roda não a fura', () => {

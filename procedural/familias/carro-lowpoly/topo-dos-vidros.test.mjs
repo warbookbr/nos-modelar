@@ -44,7 +44,7 @@ const ALTOS = [
   { topoDoParaBrisa: 'no-corte-das-portas', topoDoVidroTraseiro: 'no-corte-das-portas' },
 ];
 /* as faces finas da peça antes do para-brisa nas janelas */
-const FINAS_DA_PECA = 12;
+const FINAS_DA_PECA = 2;
 const RAZAO_DO_VOLUME_COMUM = 1e-5;
 const VIDROS = { paraBrisa: 'topoDoParaBrisa', vidroTraseiro: 'topoDoVidroTraseiro' };
 

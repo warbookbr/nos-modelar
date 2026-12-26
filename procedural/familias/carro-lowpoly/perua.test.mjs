@@ -18,6 +18,7 @@ import { avaliarRestricao, escolhasDaFamilia } from '../../../src/autoria/famili
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { esqueletoDaFamilia } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
+import { semAcerto } from './medir-picape.js';
 import { solidoDoCarro } from './solido.js';
 
 const escolhas = escolhasDaFamilia(CONTRATO_LIDO);
@@ -148,9 +149,9 @@ describe('a perua da família carro-lowpoly', () => {
     for (const parametros of [{ comprimento: 3600 }, { comprimento: 4200 }, { comprimento: 5400, comprimentoDoTeto: 0.485 }]) expect(fracao(parametros)).toBeCloseTo(fracao({}), 6);
   });
 
-  it('a carroceria não tem face fina, e a medida acusa as do carro de base', () => {
+  it('a carroceria não tem face fina, e a medida acusa as do carro de base sem o acerto', () => {
     expect(finas(perua())).toBe(0);
-    expect(finas(carroLowpoly())).toBeGreaterThan(0);
+    expect(finas(semAcerto())).toBeGreaterThan(0);
   });
 
   it('a perua longa, de 5.200 mm, mantém a traseira em pé com o teto alongado e o para-brisa do perfil', () => {
@@ -160,7 +161,7 @@ describe('a perua da família carro-lowpoly', () => {
     expect(s.numeroDeTriangulos).toBeLessThanOrEqual(2000);
     expect(abaDaEstufa(s)).toEqual([]);
     expect(obliquas(s)).toBe(0);
-    expect(finas(s)).toBeLessThanOrEqual(finas(carroLowpoly()));
+    expect(finas(s)).toBe(0);
     expect(Math.abs(ladoMedido(s).vidro - 38)).toBeLessThan(1);
     expect(ladoMedido(s).colunaNoAlto).toBeGreaterThan(s.esqueleto.p.molduraDaJanela);
     /* defeito plantado: com o teto do perfil, o vidro deita além de 42 graus */

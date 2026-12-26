@@ -103,12 +103,13 @@ describe('os extremos das faixas com o padrão', () => {
   it('o carro que já tinha 60 mm de flanco do retorno ao nariz fica com a geometria de antes da correção', () => {
     /* o hash de cada um gravado antes da correção, com o flanco de 63,8, 77,0, 90,3 e 101,0 mm, e regravado em 2026-12-23, quando o canto
        reto junto às luzes encurtou o chanfro da planta: mudaram só vértices do canto, a até 82 mm da ponta e 25 mm do flanco; e em 2026-12-24, sobre o
-       código de 4392ee635, com o aro `liso`, porque a roda do padrão mudou */
+       código de 4392ee635, com o aro `liso`, porque a roda do padrão mudou. O último foi regravado em 2026-12-26: tinha 4 faces finas, e o
+       acerto delas move a lataria no máximo 1,77 mm, na parede do recorte do vidro traseiro */
     for (const [pedido, hash] of [
       [{ afunilamentoDaEstufa: 166.428, altura: 1152.746, afunilamentoDaTraseira: 0.085, picoDoTeto: 13.851, balancoDianteiro: 0.1201, diametroPneu: 0.46, folgaDoArco: 0.175 }, '33088fc63ada4139b014d7ca5c53761d89537017a7dd73b67ef4744bb41e0996'],
       [{ molduraDaJanela: 31.16, alturaDaCauda: 0.976, alturaDaCintura: 0.553, balancoDianteiro: 0.1344, diametroPneu: 0.45, folgaDoArco: 0.177 }, '3089abf18a93de7438cf8bd2716bf70fb4bba7f93b7fe5176ad830970b607a1a'],
       [{ perfil: 'baixo', diametroPneu: 0.497, folgaDoArco: 0.22, faceCentralDoTeto: 0.762, salienciaDoOmbro: 44.61, alturaDaCauda: 0.946, fimDaEstufa: -0.168, balancoDianteiro: 0.1214 }, 'b5c6d41726c59838ae700f83cbe87b4e1e16b9a01fe75b6aab63ebaf9ef10821'],
-      [{ altura: 1450, balancoDianteiro: 0.131, comprimento: 4811.215, comprimentoDoTeto: 0.32, diametroPneu: 0.49, entreEixos: 0.66, largura: 2042.016, baseDoParaBrisa: 0.18, folgaDoArco: 0.098 }, '14bc24c5536552ede8f84ead7e50762b4b7e1c7ce2c7251133784d3b7e7812b3'],
+      [{ altura: 1450, balancoDianteiro: 0.131, comprimento: 4811.215, comprimentoDoTeto: 0.32, diametroPneu: 0.49, entreEixos: 0.66, largura: 2042.016, baseDoParaBrisa: 0.18, folgaDoArco: 0.098 }, '11240581fe1302e49bfbd81e79ead0ba28358e478999f19d2001137f155f972c'],
     ]) expect(medirPonto(CARRO_LOWPOLY, parametrosDoCarro({ ...pedido, aro: 'liso' }), 'antes', { montagem: 'nenhuma' }).hash, JSON.stringify(pedido)).toBe(`sha256:${hash}`);
   });
 

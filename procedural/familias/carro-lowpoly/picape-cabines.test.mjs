@@ -21,7 +21,7 @@ import { vistasDaCacamba } from './cacamba.js';
 import { bolsoesDasRodas, camadasDaFamilia, noBolsao } from './camadas.js';
 import { esqueletoDaFamilia } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
-import { abaDaCabine, finas, foraDe, furados, inclinacoes, leque, obliquas, porDentro, posicoes, semPiso, tampados } from './medir-picape.js';
+import { abaDaCabine, finas, foraDe, furados, inclinacoes, leque, obliquas, porDentro, posicoes, semAcerto, semPiso, tampados } from './medir-picape.js';
 import { carroceriaDasVistas, solidoDoCarro } from './solido.js';
 
 const escolhas = escolhasDaFamilia(CONTRATO_LIDO);
@@ -60,10 +60,10 @@ for (const [perfil, { cabine, desenho }] of Object.entries(CABINES)) describe(`a
       expect([0, 1, 2].map((e) => Math.round(Math.max(...todos.map((v) => v[e])) - Math.min(...todos.map((v) => v[e]))))).toEqual([1800, 1600, 4900]);
       expect([abaDaCabine(s).length, obliquas(s), finas(s)], fresta).toEqual([0, 0, 0]);
     }
-    /* defeitos plantados: as rodas de 24 lados, o canto cortado e o carro de base, com faces finas */
+    /* defeitos plantados: as rodas de 24 lados, o canto cortado e o carro de base sem o acerto, com faces finas */
     expect(picape({ ladosDoPneu: 24 }).numeroDeTriangulos).toBeGreaterThan(TETO);
     expect(obliquas(picape({ cantos: 'chanfro-ate-o-ombro' }))).toBeGreaterThan(0);
-    expect(finas(carroLowpoly())).toBeGreaterThan(0);
+    expect(finas(semAcerto())).toBeGreaterThan(0);
   });
 
   it('a caçamba é aberta por cima, com piso, e o arco da roda não a fura; na dupla o volume vai até a parede', () => {

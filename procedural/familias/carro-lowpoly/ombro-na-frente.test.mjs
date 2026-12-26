@@ -36,7 +36,7 @@ const { perfil: _perfil, ...DA_PECA } = TABELA;
 const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
 const ALVO_DE_TRIANGULOS = 2000;
 /* as faces finas da carroceria da peça (procedural/pecas/carro-lowpoly-base/receita.test.mjs) */
-const FINAS_DA_PECA = 2;
+const FINAS_DA_PECA = 0;
 const RAZAO_DO_VOLUME_COMUM = 1e-5;
 /* a folga das peças da camada de detalhe às bordas da face (FOLGA_DAS_BORDAS de referencias/detalhes.mjs) */
 const FOLGA_DO_FAROL = 40;

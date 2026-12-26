@@ -540,6 +540,19 @@ function arcoDaRoda(zc, A, yTras, yFrente, lados) {
   });
 }
 
+/** Até onde o acerto leva um ponto do desenho para alinhar um encontro, em mm. */
+export const ALCANCE_DO_ACERTO = 3;
+/* o arco com o vértice que cai perto da altura `y` da quina de baixo da lateral posto nela, andando pelo próprio círculo: a 1 ou 2 mm uma da
+   outra, a quina e o vértice deixavam na lataria uma aresta desse tamanho, em triângulos finos. As pontas ficam */
+function arcoNaQuina(arco, zC, { R, raioDoArco: r }, y) {
+  if (Math.abs(y - R) >= r) return arco;
+  return arco.map((q, i) => {
+    if (i === 0 || i === arco.length - 1) return q;
+    const naAltura = [zC + Math.sign(q[0] - zC) * Math.sqrt(r * r - (y - R) ** 2), y];
+    return Math.hypot(naAltura[0] - q[0], naAltura[1] - q[1]) < ALCANCE_DO_ACERTO ? naAltura : q;
+  });
+}
+
 /* corta um polígono pelo semiplano a·p ≥ c (Sutherland–Hodgman) */
 function cortarPorSemiplano(pol, [a0, a1], c) {
   const dentro = (q) => a0 * q[0] + a1 * q[1] >= c - 1e-9;
@@ -856,8 +869,9 @@ function portaDoConversivel(A, zB, yAlto) {
 }
 
 /* O esqueleto da família: as âncoras, os pontos do perfil de lado, a seção de frente e os cantos da planta, em mm, que
-   os contornos das três vistas e as camadas do sólido (`camadas.js`) leem. */
-export function esqueletoDaFamilia(parametros) {
+   os contornos das três vistas e as camadas do sólido (`camadas.js`) leem. O `acerto` (`solido.js`) é o do carro que saiu com face fina: com
+   ele, os encontros que caem a poucos milímetros um do outro se alinham (`arcoNaQuina`, aqui, `cortesDoOmbro` e `espessuraDaRampa`). */
+export function esqueletoDaFamilia(parametros, acerto = false) {
   const p = lerParametros(parametros);
   const doPerfil = TRASEIRA[p.perfilDaTraseira ?? ESCOLHAS.perfilDaTraseira[0]];
   /* na picape, o que é da cabine entra na forma da traseira */
@@ -980,7 +994,11 @@ export function esqueletoDaFamilia(parametros) {
   };
   const janelas = Object.fromEntries(Object.entries(vaos).map(([nome, vao]) => [nome, janelaDoVao(vao, p.molduraDaJanela, A.yCintura)]));
   const paraChoques = paraChoquesDoPerfil(A, raioDoOmbro, linhaFrente, linhaTraseira, nomeados(FRENTE, linhaFrente).nariz[0]);
-  const arcoTraseiro = arcoDaRoda(A.zT, A, peDeTras, A.ySoleira, p.ladosDoArco);
+  const arco = (zC, yTras, yFrente) => {
+    const pts = arcoDaRoda(zC, A, yTras, yFrente, p.ladosDoArco);
+    return acerto ? arcoNaQuina(pts, zC, A, corpo[1][1]) : pts;
+  };
+  const arcoTraseiro = arco(A.zT, peDeTras, A.ySoleira);
   const cacamba = traseira.cabines ? cacambaDaPicape(p, A, { corpo, baseTampa, deTras: nomeados(formaDaTraseira, linhaTraseira), paraChoque: paraChoques.traseiro, arcoT: arcoTraseiro }) : null;
   /* a linha do ombro da van no nariz; sem ombro, ou com o nariz acima dela, a linha segue nivelada */
   const yDoOmbro = Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y));
@@ -1003,6 +1021,7 @@ export function esqueletoDaFamilia(parametros) {
   return {
     p,
     A,
+    acerto,
     basePB: [A.zBasePB, A.yBasePB],
     baseTampa,
     bordaD: [zBordaD, A.yBordaDoTeto],
@@ -1017,7 +1036,7 @@ export function esqueletoDaFamilia(parametros) {
     /* a face central do teto; no plano, o teto inteiro, do alto de um vidro ao do outro */
     frenteDaFaceCentral: plano ? [zBordaD - (A.altura - A.yBordaDoTeto) * tanPB, A.altura] : [zPico + meiaFace, A.altura],
     trasDaFaceCentral: plano ? [zBordaT + ((zBordaT - A.zBaseTampa) * (A.altura - A.yBordaDoTeto)) / (A.yBordaDoTeto - A.yBaseTampa), A.altura] : [zPico - meiaFace, A.altura],
-    arcoD: arcoDaRoda(A.zD, A, A.ySoleira, peDaFrente, p.ladosDoArco),
+    arcoD: arco(A.zD, A.ySoleira, peDaFrente),
     arcoT: arcoTraseiro,
     linhaFrente,
     linhaTraseira,

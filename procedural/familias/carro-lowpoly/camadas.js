@@ -26,7 +26,7 @@
 
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. A
    planta da família está em [z, x] (como a folha de cima) e aqui é trocada. Função pura e determinística. */
-import { esqueletoDaFamilia } from './contornos.js';
+import { ALCANCE_DO_ACERTO, esqueletoDaFamilia } from './contornos.js';
 import { ladoDaMoldura } from './cabine-aberta.js';
 
 const troca = (pts) => pts.map(([a, b]) => [b, a]);
@@ -60,13 +60,26 @@ function cantosDoTeto(E, bordaLateral, alto) {
 
 /* os cortes do ombro que desce com o capô (`E.ombroNoNariz`, na van), dois por trecho do ombro na seção: o plano que passa pelo trecho, no pé do
    para-brisa, e segue a linha do ombro dali ao nariz. Atrás do pé do para-brisa o plano fica acima do ombro nivelado e não tira nada. O
-   último trecho vai até a borda do capô no pé do para-brisa, e não até o pé da estufa, abaixo dela: por ali o plano entrava na estufa. */
+   último trecho vai até a borda do capô no pé do para-brisa, e não até o pé da estufa, abaixo dela: por ali o plano entrava na estufa. No
+   acerto das faces finas, o plano dele passa pelo ponto em que o capô cruza a altura do pé da estufa, quando já passava perto e por dentro: ao
+   lado dele, o plano deixava uma tira de 2 a 4 mm entre o ombro e o capô. Para dentro, ele entrava na estufa. Só no ombro de um chanfro: no
+   `duplo`, girar o de cima deixava uma tira de 3 mm no de baixo. */
 function cortesDoOmbro(E) {
   if (E.ombroNoNariz === null) return [];
   const { corpo, estufa, basePB: [zPB, yPB], daFrente: { nariz: [zNariz] } } = E;
   const doOmbro = corpo.slice(corpo.findLastIndex(([x]) => Math.abs(x - E.A.meiaLargura) < 1e-6));
   const secao = [...doOmbro.slice(0, -1), naAltura(estufa[0], estufa[1], yPB)];
   const desce = E.ombroNoNariz - secao[0][1];
+  if (E.acerto && secao.length === 2) {
+    const [[xa, ya], [xb, yb]] = secao.slice(-2);
+    const [xPe, yPe] = corpo.at(-1);
+    const [zDobra, yDobra] = E.linhaFrente.at(-1);
+    const zNoPe = zPB + ((zDobra - zPB) * (yPe - yPB)) / (yDobra - yPB);
+    /* a altura do ponto levada, pela descida da linha do ombro, à estação do pé do para-brisa */
+    const yNaEstacao = yPe - (desce * (zNoPe - zPB)) / (zNariz - zPB);
+    const y = ya + ((xb - xa) * (yNaEstacao - ya)) / (xPe - xa);
+    if (y > yb && y - yb < ALCANCE_DO_ACERTO) secao[secao.length - 1] = [xb, y];
+  }
   return secao.slice(1).flatMap(([xb, yb], i) => {
     const [xa, ya] = secao[i];
     return Object.entries({ Esq: 1, Dir: -1 }).map(([lado, sx]) => {
@@ -102,9 +115,9 @@ export const bolsoesDasRodas = (A, cacamba = null) => [
 /** O ponto [x, y, z] (o centro de uma face) fica em algum bolsão? */
 export const noBolsao = ([x, y, z], bolsoes) => bolsoes.some(({ por, raio, menos }) => Math.hypot(y - por[1], z - por[2]) <= raio && !(menos && Math.abs(x) <= menos.x && y >= menos.y));
 
-/** As vistas das interseções de cada camada e das quatro rodas, com o esqueleto de onde saíram, e as camadas de dentro. */
-export function camadasDaFamilia(parametros) {
-  const E = esqueletoDaFamilia(parametros);
+/** As vistas das interseções de cada camada e das quatro rodas, com o esqueleto de onde saíram, e as camadas de dentro. O `acerto` é o do esqueleto. */
+export function camadasDaFamilia(parametros, acerto = false) {
+  const E = esqueletoDaFamilia(parametros, acerto);
   const { A, p, basePB, baseTampa, bordaD, bordaT, arcoD, arcoT, linhaFrente, linhaTraseira, corpo, estufa } = E;
   const R = A.R;
 

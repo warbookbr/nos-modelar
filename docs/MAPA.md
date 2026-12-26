@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3199 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3202 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -537,6 +537,11 @@
 ## docs/modelar/banco-de-provas/exportar-receita-2026-12-21/
 
 - `README.md` — Exportar a receita para o nos — as medidas
+
+## docs/modelar/banco-de-provas/faces-finas-do-carro-2026-12-26/
+
+- `TENTATIVAS.md` — Faces finas do carro low poly
+- `medir.mjs` — Faces finas da carroceria em pedidos sorteados perto de cada perfil: node medir.mjs <perfis por vírgula> <pedidos por perfil>.
 
 ## docs/modelar/banco-de-provas/familias-de-desenho-2026-10-14/braco/
 
@@ -1551,6 +1556,7 @@
 - `detalhes.test.mjs` — A camada de detalhes do carro low poly (`detalhes.js`), pedida pelo crítico da rodada 5 do carro de base: as escolhas `fresta` (as linhas das portas e da sol…
 - `extensao.js` — extensao.js — a operação `carroLowpoly`, a extensão nativa que a família traz (`definirFamilia({ extensoes })`), porque o sólido do carro sai de uniões pela …
 - `extremos-do-padrao.test.mjs` — O carro com as escolhas do padrão nas sondas da aprovação (o ponto médio, a varredura, os cinco perfis e a escala deles), com os para-choques e os faróis int…
+- `faces-finas.test.mjs` — As faces finas da lataria (a régua `LIMITE_DE_FACE_FINA`) fora do tamanho dos perfis: nos perfis e em pedidos sorteados em volta de cada um, o acerto (`solid…
 - `familia.test.mjs` — A família carro-lowpoly chamada por uma receita, como as outras do registro: a composição emite pela operação própria `carroLowpoly` a carroceria, as quatro …
 - `hatch.test.mjs` — O hatch (`perfilDaTraseira: 'hatch'`), a traseira em pé que a pessoa escolheu: a malha fechada e dentro do orçamento, a estufa que não passa da face de trás …
 - `index.js` — index.js — a família carro-lowpoly carregada: o contrato `familia.json`, a composição, o `derivar` e a operação própria `carroLowpoly` (`extensao.js`), que g…
