@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3205 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3207 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -359,6 +359,10 @@
 ## docs/modelar/banco-de-provas/cadeiras-2026-10-19/
 
 - `medidas.md` — Cadeira: regras construtivas e medida de proporção contra o alvo
+
+## docs/modelar/banco-de-provas/cantos-arredondados-2026-12-26/
+
+- `TENTATIVAS.md` — Cantos arredondados no low poly
 
 ## docs/modelar/banco-de-provas/carrinho-de-mao-2026-11-11/
 
@@ -1115,6 +1119,7 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
+- `2026-12-26-cantos-arredondados-no-low-poly.md` — O motor arredonda as quinas do low poly
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
