@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.13.0",
+  "versao": "0.14.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -219,6 +219,14 @@
       "minimo": 0,
       "maximo": 1,
       "medio": 0.333
+    },
+    "escalaDaCabine": {
+      "tipo": "numero",
+      "unidade": "razao",
+      "padrao": 1,
+      "minimo": 0.6,
+      "maximo": 1,
+      "medio": 1
     },
     "ombroDoArco": {
       "tipo": "escolha",
@@ -1450,7 +1458,7 @@
           "conversivel"
         ]
       },
-      "expressao": "0.469697 * largura - 60 >= 670",
+      "expressao": "0.469697 * largura - 60 * escalaDaCabine >= 670 * escalaDaCabine",
       "motivo": "no conversível, os dois bancos da frente e o console não cabem lado a lado dentro do vão; aumente a largura",
       "ajustar": [
         "largura"
@@ -1463,7 +1471,7 @@
           "conversivel"
         ]
       },
-      "expressao": "0.992701 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2) >= 620",
+      "expressao": "0.992701 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2) >= 620 * escalaDaCabine",
       "motivo": "no conversível, o aro do volante desce a menos de 90 mm do assento; suba a cintura ou baixe a soleira",
       "ajustar": [
         "alturaDaCintura",
@@ -1477,7 +1485,7 @@
           "conversivel"
         ]
       },
-      "expressao": "675 - (altura - (alturaDaCintura * altura + 0.041667 * (altura - picoDoTeto - alturaDaCintura * altura))) * tan(inclinacaoDoParaBrisa) >= 0",
+      "expressao": "675 * escalaDaCabine - (altura - (alturaDaCintura * altura + 0.041667 * (altura - picoDoTeto - alturaDaCintura * altura))) * tan(inclinacaoDoParaBrisa) >= 0",
       "motivo": "no conversível, o alto do para-brisa passa por cima do banco da frente; levante o para-brisa ou diminua a altura",
       "ajustar": [
         "inclinacaoDoParaBrisa",
@@ -1491,7 +1499,7 @@
           "conversivel"
         ]
       },
-      "expressao": "comprimento * entreEixos * baseDoParaBrisa + 105 - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 35",
+      "expressao": "comprimento * entreEixos * baseDoParaBrisa + 105 * escalaDaCabine - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 35 * escalaDaCabine",
       "motivo": "no conversível, a parede da frente do vão fica a menos de 35 mm do arco da frente; leve a base do para-brisa para trás ou diminua o pneu",
       "ajustar": [
         "baseDoParaBrisa",
@@ -1506,7 +1514,7 @@
           "conversivel"
         ]
       },
-      "expressao": "(0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) - diametroPneu * altura / 2 * (2 + folgaDoArco) - 35 >= 60",
+      "expressao": "(0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) - diametroPneu * altura / 2 * (2 + folgaDoArco) - 35 * escalaDaCabine >= 60 * escalaDaCabine",
       "motivo": "no conversível, a chapa que cobre o arco de trás chega a menos de 60 mm da borda do vão; suba a cintura ou diminua o pneu ou a folga do arco",
       "ajustar": [
         "alturaDaCintura",
@@ -1524,7 +1532,7 @@
           "quatro"
         ]
       },
-      "expressao": "(comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.030776 * (diametroPneu * altura / 2 * (1 + folgaDoArco) + 35)) + 0.25 * ((alturaDaSoleira * diametroPneu * altura / 2 + 300) - diametroPneu * altura / 2) - 1497 >= 120",
+      "expressao": "(comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.030776 * (diametroPneu * altura / 2 * (1 + folgaDoArco) + 35 * escalaDaCabine)) + 0.25 * ((alturaDaSoleira * diametroPneu * altura / 2 + 300 * escalaDaCabine) - diametroPneu * altura / 2) - 1497 * escalaDaCabine >= 120 * escalaDaCabine",
       "motivo": "no conversível de lugares `quatro`, sobram menos de 120 mm entre o banco da frente e o de trás; aumente o entre-eixos ou o comprimento, leve o para-brisa para a frente ou diminua o pneu",
       "ajustar": [
         "entreEixos",
@@ -1543,7 +1551,7 @@
           "quatro"
         ]
       },
-      "expressao": "0.971429 * comprimento * entreEixos * (1 - baseDoParaBrisa) - 120 - (comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.030776 * (diametroPneu * altura / 2 * (1 + folgaDoArco) + 35)) - 0.25 * ((0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) + 0.255556 * (altura - alturaDaCintura * altura) - diametroPneu * altura / 2) >= 0",
+      "expressao": "0.971429 * comprimento * entreEixos * (1 - baseDoParaBrisa) - 120 * escalaDaCabine - (comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.030776 * (diametroPneu * altura / 2 * (1 + folgaDoArco) + 35 * escalaDaCabine)) - 0.25 * ((0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) + 0.255556 * (altura - alturaDaCintura * altura) - diametroPneu * altura / 2) >= 0",
       "motivo": "no conversível de lugares `quatro`, a capota recolhida encosta no banco de trás; diminua o entre-eixos, a cintura ou a altura, ou aumente o pneu",
       "ajustar": [
         "entreEixos",
@@ -1563,7 +1571,7 @@
           "quatro"
         ]
       },
-      "expressao": "0.028571 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 350 >= 150",
+      "expressao": "0.028571 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 350 * escalaDaCabine >= 150 * escalaDaCabine",
       "motivo": "no conversível de lugares `quatro`, a tampa do porta-malas atrás da capota tem menos de 150 mm; aumente a traseira, com menos entre-eixos ou menos balanço dianteiro",
       "ajustar": [
         "balancoDianteiro",
@@ -1581,7 +1589,7 @@
           "dois"
         ]
       },
-      "expressao": "0.581006 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 70 + 45 * (min(altura - 165, (alturaDaSoleira * diametroPneu * altura / 2 + 300) + 780) - (0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) + 12) / (altura - 48 - (0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2)) - 970 - 0.25 * (min(altura - 165, (alturaDaSoleira * diametroPneu * altura / 2 + 300) + 780) - (alturaDaSoleira * diametroPneu * altura / 2 + 300)) >= 10",
+      "expressao": "0.581006 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 70 * escalaDaCabine + 45 * escalaDaCabine * (min(altura - 165 * escalaDaCabine, (alturaDaSoleira * diametroPneu * altura / 2 + 300 * escalaDaCabine) + 780 * escalaDaCabine) - (0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) + 12 * escalaDaCabine) / (altura - 48 * escalaDaCabine - (0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2)) - 970 * escalaDaCabine - 0.25 * (min(altura - 165 * escalaDaCabine, (alturaDaSoleira * diametroPneu * altura / 2 + 300 * escalaDaCabine) + 780 * escalaDaCabine) - (alturaDaSoleira * diametroPneu * altura / 2 + 300 * escalaDaCabine)) >= 10 * escalaDaCabine",
       "motivo": "no conversível de lugares `dois`, a barra encosta no apoio de cabeça do banco da frente; aumente o entre-eixos ou o comprimento, ou leve o para-brisa para a frente",
       "ajustar": [
         "entreEixos",
@@ -1599,7 +1607,7 @@
           "quatro-com-barra"
         ]
       },
-      "expressao": "(comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.030776 * (diametroPneu * altura / 2 * (1 + folgaDoArco) + 35)) + 0.25 * ((alturaDaSoleira * diametroPneu * altura / 2 + 300) - diametroPneu * altura / 2) - 1497 >= 120",
+      "expressao": "(comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.030776 * (diametroPneu * altura / 2 * (1 + folgaDoArco) + 35 * escalaDaCabine)) + 0.25 * ((alturaDaSoleira * diametroPneu * altura / 2 + 300 * escalaDaCabine) - diametroPneu * altura / 2) - 1497 * escalaDaCabine >= 120 * escalaDaCabine",
       "motivo": "no conversível de lugares `quatro-com-barra`, sobram menos de 120 mm entre o banco da frente e o de trás; aumente o entre-eixos ou o comprimento, leve o para-brisa para a frente ou diminua o pneu",
       "ajustar": [
         "entreEixos",
@@ -1618,7 +1626,7 @@
           "quatro-com-barra"
         ]
       },
-      "expressao": "0.966019 * comprimento * entreEixos * (1 - baseDoParaBrisa) - 120 - (comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.030776 * (diametroPneu * altura / 2 * (1 + folgaDoArco) + 35)) - 0.25 * ((0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) + 0.319149 * (altura - alturaDaCintura * altura) - diametroPneu * altura / 2) >= 0",
+      "expressao": "0.966019 * comprimento * entreEixos * (1 - baseDoParaBrisa) - 120 * escalaDaCabine - (comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.030776 * (diametroPneu * altura / 2 * (1 + folgaDoArco) + 35 * escalaDaCabine)) - 0.25 * ((0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) + 0.319149 * (altura - alturaDaCintura * altura) - diametroPneu * altura / 2) >= 0",
       "motivo": "no conversível de lugares `quatro-com-barra`, a capota recolhida encosta no banco de trás; diminua o entre-eixos, a cintura ou a altura, ou aumente o pneu",
       "ajustar": [
         "entreEixos",
@@ -1638,7 +1646,7 @@
           "quatro-com-barra"
         ]
       },
-      "expressao": "0.033981 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 350 >= 150",
+      "expressao": "0.033981 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0.924706 * (1 - entreEixos - balancoDianteiro) * comprimento - 350 * escalaDaCabine >= 150 * escalaDaCabine",
       "motivo": "no conversível de lugares `quatro-com-barra`, a tampa do porta-malas atrás da capota tem menos de 150 mm; aumente a traseira, com menos entre-eixos ou menos balanço dianteiro",
       "ajustar": [
         "balancoDianteiro",
@@ -1656,7 +1664,7 @@
           "quatro-com-barra"
         ]
       },
-      "expressao": "0.553398 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0 + 45 * (min(altura - 165, (alturaDaSoleira * diametroPneu * altura / 2 + 300) + 780) - (0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) + 12) / (altura - 48 - (0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2)) - 970 - 0.25 * (min(altura - 165, (alturaDaSoleira * diametroPneu * altura / 2 + 300) + 780) - (alturaDaSoleira * diametroPneu * altura / 2 + 300)) >= 10",
+      "expressao": "0.553398 * comprimento * entreEixos * (1 - baseDoParaBrisa) + 0 + 45 * escalaDaCabine * (min(altura - 165 * escalaDaCabine, (alturaDaSoleira * diametroPneu * altura / 2 + 300 * escalaDaCabine) + 780 * escalaDaCabine) - (0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2) + 12 * escalaDaCabine) / (altura - 48 * escalaDaCabine - (0.992701 * alturaDaCintura * altura + 0.007299 * alturaDaSoleira * diametroPneu * altura / 2)) - 970 * escalaDaCabine - 0.25 * (min(altura - 165 * escalaDaCabine, (alturaDaSoleira * diametroPneu * altura / 2 + 300 * escalaDaCabine) + 780 * escalaDaCabine) - (alturaDaSoleira * diametroPneu * altura / 2 + 300 * escalaDaCabine)) >= 10 * escalaDaCabine",
       "motivo": "no conversível de lugares `quatro-com-barra`, a barra encosta no apoio de cabeça do banco da frente; aumente o entre-eixos ou o comprimento, ou leve o para-brisa para a frente",
       "ajustar": [
         "entreEixos",
@@ -2058,6 +2066,659 @@
         "baseDoParaBrisa": 0.1488,
         "inclinacaoDoParaBrisa": 46.1,
         "molduraDaJanela": 50
+      }
+    }
+  },
+  "estilos": {
+    "brinquedo": {
+      "descricao": "Proporção de carrinho de brinquedo: curto, alto e de rodas grandes, com o vidro claro, sem linha de porta.",
+      "fatores": {
+        "comprimento": 0.655,
+        "largura": 0.98,
+        "altura": 1.14
+      },
+      "parametros": {
+        "larguraPneu": 0.5,
+        "fresta": "nenhuma",
+        "molduraDaJanela": 50,
+        "folgaDoArco": 0.1
+      },
+      "ajustes": [
+        {
+          "quando": {
+            "perfilDaTraseira": [
+              "tres-volumes"
+            ]
+          },
+          "fatores": {
+            "diametroPneu": 1.155,
+            "inclinacaoDoParaBrisa": 0.577
+          },
+          "parametros": {
+            "entreEixos": 0.54,
+            "balancoDianteiro": 0.235,
+            "baseDoParaBrisa": 0.12,
+            "comprimentoDoTeto": 0.31,
+            "fimDaEstufa": -0.1,
+            "alturaDaCintura": 0.62
+          }
+        },
+        {
+          "quando": {
+            "perfilDaTraseira": [
+              "hatch"
+            ]
+          },
+          "fatores": {
+            "altura": 1.12,
+            "diametroPneu": 1.078,
+            "inclinacaoDoParaBrisa": 0.56
+          },
+          "parametros": {
+            "entreEixos": 0.54,
+            "balancoDianteiro": 0.24,
+            "baseDoParaBrisa": 0.14,
+            "comprimentoDoTeto": 0.45,
+            "fimDaEstufa": -0.3,
+            "alturaDaCintura": 0.605
+          }
+        },
+        {
+          "quando": {
+            "perfilDaTraseira": [
+              "perua"
+            ]
+          },
+          "fatores": {
+            "diametroPneu": 1.17,
+            "inclinacaoDoParaBrisa": 0.56
+          },
+          "parametros": {
+            "entreEixos": 0.55,
+            "balancoDianteiro": 0.215,
+            "baseDoParaBrisa": 0.15,
+            "comprimentoDoTeto": 0.5,
+            "fimDaEstufa": -0.32,
+            "alturaDaCintura": 0.605
+          }
+        },
+        {
+          "quando": {
+            "perfilDaTraseira": [
+              "picape"
+            ]
+          },
+          "fatores": {
+            "comprimento": 0.655,
+            "altura": 1.1,
+            "diametroPneu": 1.12,
+            "inclinacaoDoParaBrisa": 0.56
+          },
+          "parametros": {
+            "entreEixos": 0.55,
+            "balancoDianteiro": 0.215,
+            "baseDoParaBrisa": 0.15,
+            "molduraDaJanela": 65
+          }
+        },
+        {
+          "quando": {
+            "perfilDaTraseira": [
+              "suv"
+            ]
+          },
+          "fatores": {
+            "comprimento": 0.636,
+            "altura": 1.106,
+            "diametroPneu": 1.1,
+            "inclinacaoDoParaBrisa": 0.56
+          },
+          "parametros": {
+            "entreEixos": 0.54,
+            "balancoDianteiro": 0.235,
+            "baseDoParaBrisa": 0.2,
+            "alturaDaCintura": 0.6,
+            "molduraDaJanela": 65
+          }
+        },
+        {
+          "quando": {
+            "perfilDaTraseira": [
+              "van"
+            ]
+          },
+          "fatores": {
+            "comprimento": 0.63,
+            "largura": 0.95,
+            "altura": 1.04,
+            "diametroPneu": 1.19,
+            "inclinacaoDoParaBrisa": 0.6667,
+            "comprimentoDoTeto": 0.965,
+            "alturaDaCintura": 1.01
+          },
+          "parametros": {
+            "entreEixos": 0.58,
+            "balancoDianteiro": 0.215,
+            "molduraDaJanela": 65
+          }
+        },
+        {
+          "quando": {
+            "perfilDaTraseira": [
+              "conversivel"
+            ]
+          },
+          "fatores": {
+            "comprimento": 0.7,
+            "altura": 1.14,
+            "diametroPneu": 1.08,
+            "inclinacaoDoParaBrisa": 0.65
+          },
+          "parametros": {
+            "entreEixos": 0.61,
+            "balancoDianteiro": 0.205,
+            "baseDoParaBrisa": 0.22,
+            "escalaDaCabine": 0.6,
+            "alturaDaSoleira": 0.9,
+            "alturaDaCintura": 0.615
+          }
+        },
+        {
+          "quando": {
+            "perfilDaTraseira": [
+              "picape"
+            ],
+            "cabine": [
+              "dupla"
+            ]
+          },
+          "fatores": {
+            "comprimento": 0.67
+          },
+          "parametros": {
+            "entreEixos": 0.565,
+            "balancoDianteiro": 0.205,
+            "baseDoParaBrisa": 0.12,
+            "fimDaEstufa": 0.255,
+            "comprimentoDoTeto": 0.25,
+            "molduraDaJanela": 60
+          }
+        },
+        {
+          "quando": {
+            "perfilDaTraseira": [
+              "picape"
+            ],
+            "cabine": [
+              "estendida"
+            ]
+          },
+          "fatores": {
+            "comprimento": 0.72,
+            "diametroPneu": 1.07
+          },
+          "parametros": {
+            "entreEixos": 0.585,
+            "balancoDianteiro": 0.2,
+            "fimDaEstufa": 0.333,
+            "comprimentoDoTeto": 0.227,
+            "molduraDaJanela": 42,
+            "baseDoParaBrisa": 0.1,
+            "alturaDaCintura": 0.62,
+            "ombro": "reto",
+            "folgaDoArco": 0.12
+          }
+        },
+        {
+          "quando": {
+            "perfilDaTraseira": [
+              "conversivel"
+            ],
+            "lugares": [
+              "dois"
+            ]
+          },
+          "fatores": {
+            "comprimento": 0.7,
+            "diametroPneu": 1.04
+          },
+          "parametros": {
+            "entreEixos": 0.59,
+            "balancoDianteiro": 0.21,
+            "baseDoParaBrisa": 0.245
+          }
+        },
+        {
+          "quando": {
+            "perfilDaTraseira": [
+              "conversivel"
+            ],
+            "lugares": [
+              "quatro-com-barra"
+            ]
+          },
+          "fatores": {
+            "comprimento": 0.78,
+            "diametroPneu": 1.1
+          },
+          "parametros": {
+            "entreEixos": 0.615
+          }
+        },
+        {
+          "quando": {
+            "perfil": [
+              "compacto"
+            ]
+          },
+          "fatores": {
+            "comprimento": 0.7,
+            "altura": 1.1,
+            "diametroPneu": 1.12
+          },
+          "parametros": {
+            "balancoDianteiro": 0.24,
+            "entreEixos": 0.535
+          }
+        },
+        {
+          "quando": {
+            "perfil": [
+              "alto"
+            ]
+          },
+          "fatores": {
+            "diametroPneu": 1.12,
+            "altura": 1.1
+          }
+        },
+        {
+          "quando": {
+            "perfil": [
+              "baixo"
+            ]
+          },
+          "fatores": {
+            "diametroPneu": 1.04,
+            "altura": 1.2
+          },
+          "parametros": {
+            "alturaDaCintura": 0.665,
+            "balancoDianteiro": 0.225
+          }
+        },
+        {
+          "quando": {
+            "perfil": [
+              "suv-curto"
+            ]
+          },
+          "fatores": {
+            "comprimento": 0.7,
+            "altura": 1.0,
+            "diametroPneu": 1.1,
+            "inclinacaoDoParaBrisa": 0.9,
+            "comprimentoDoTeto": 0.96
+          },
+          "parametros": {
+            "alturaDaSoleira": 0.93
+          }
+        },
+        {
+          "quando": {
+            "perfil": [
+              "suv-longo"
+            ]
+          },
+          "fatores": {
+            "comprimentoDoTeto": 0.98,
+            "comprimento": 0.66
+          },
+          "parametros": {
+            "baseDoParaBrisa": 0.16,
+            "balancoDianteiro": 0.225
+          }
+        },
+        {
+          "quando": {
+            "perfil": [
+              "minivan"
+            ]
+          },
+          "fatores": {
+            "diametroPneu": 1.14
+          },
+          "parametros": {
+            "balancoDianteiro": 0.225,
+            "entreEixos": 0.57
+          }
+        },
+        {
+          "quando": {
+            "perfil": [
+              "grande"
+            ]
+          },
+          "fatores": {
+            "diametroPneu": 1.19
+          },
+          "parametros": {
+            "alturaDaCintura": 0.61
+          }
+        }
+      ],
+      "faixas": {
+        "comprimento": {
+          "minimo": 2200,
+          "maximo": 5600
+        },
+        "altura": {
+          "minimo": 1100,
+          "maximo": 2300
+        },
+        "fimDaEstufa": {
+          "minimo": -0.4,
+          "maximo": 0.4
+        }
+      },
+      "restricoes": [
+        {
+          "id": "picape-cacamba-curta-demais",
+          "quando": {
+            "perfilDaTraseira": [
+              "picape"
+            ],
+            "cabine": [
+              "simples"
+            ]
+          },
+          "expressao": "min(min(comprimento * entreEixos * (1 - baseDoParaBrisa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento - 190 - diametroPneu * altura / 2 * (1 + folgaDoArco), comprimento * entreEixos * (1 - baseDoParaBrisa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento - 180 + 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 650), 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 150 - diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 0",
+          "motivo": "na picape, a caçamba fica curta demais: por dentro, ela mede menos de 650 mm, ou o volume da roda chega a menos de 40 mm da parede da frente ou da tampa; encurte o teto, ponha o para-brisa mais em pé, alongue o carro, mude os eixos ou diminua o pneu",
+          "ajustar": [
+            "comprimentoDoTeto",
+            "inclinacaoDoParaBrisa",
+            "baseDoParaBrisa",
+            "comprimento",
+            "entreEixos",
+            "balancoDianteiro",
+            "diametroPneu"
+          ]
+        },
+        {
+          "id": "picape-estendida-cacamba-curta-demais",
+          "quando": {
+            "perfilDaTraseira": [
+              "picape"
+            ],
+            "cabine": [
+              "estendida"
+            ]
+          },
+          "expressao": "min(min((fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura))) - 190 - diametroPneu * altura / 2 * (1 + folgaDoArco), (fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura))) - 180 + 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 650), 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 150 - diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 0",
+          "motivo": "na picape de cabine estendida, a caçamba fica curta demais: por dentro, ela mede menos de 650 mm, ou o volume da roda chega a menos de 40 mm da parede da frente ou da tampa; leve a parede da cabine para a frente, alongue o carro, mude os eixos ou diminua o pneu",
+          "ajustar": [
+            "fimDaEstufa",
+            "comprimento",
+            "entreEixos",
+            "balancoDianteiro",
+            "diametroPneu"
+          ]
+        },
+        {
+          "id": "picape-dupla-cacamba-curta-demais",
+          "quando": {
+            "perfilDaTraseira": [
+              "picape"
+            ],
+            "cabine": [
+              "dupla"
+            ]
+          },
+          "expressao": "min((fimDaEstufa * entreEixos * comprimento - (0.166667 * (altura - picoDoTeto - alturaDaCintura * altura) + 0.007299 * (alturaDaCintura * altura - alturaDaSoleira * diametroPneu * altura / 2)) * (comprimento * entreEixos * (1 - baseDoParaBrisa - fimDaEstufa) - 0.958333 * (altura - picoDoTeto - alturaDaCintura * altura) * tan(inclinacaoDoParaBrisa) - comprimentoDoTeto * comprimento) / (0.833333 * (altura - picoDoTeto - alturaDaCintura * altura))) - 180 + 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 650, 0.8845 * (1 - entreEixos - balancoDianteiro) * comprimento - 150 - diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 0",
+          "motivo": "na picape de cabine dupla, a caçamba fica curta demais: por dentro, ela mede menos de 650 mm, ou o volume da roda chega a menos de 40 mm da tampa; leve a parede da cabine para a frente, alongue o carro, mude os eixos ou diminua o pneu",
+          "ajustar": [
+            "fimDaEstufa",
+            "comprimento",
+            "entreEixos",
+            "balancoDianteiro",
+            "diametroPneu"
+          ]
+        },
+        {
+          "id": "suv-quatro-porta-de-tras-estreita",
+          "quando": {
+            "perfilDaTraseira": [
+              "suv"
+            ],
+            "portas": [
+              "quatro"
+            ]
+          },
+          "expressao": "0.368586 * comprimento * entreEixos * (1 - baseDoParaBrisa) >= 3 * molduraDaJanela",
+          "motivo": "no SUV de portas `quatro`, a janela da porta de trás tem menos de três molduras de largura no alto; leve a base do para-brisa para a frente, estreite a moldura ou alongue o carro",
+          "ajustar": [
+            "baseDoParaBrisa",
+            "molduraDaJanela",
+            "comprimento"
+          ]
+        },
+        {
+          "id": "suv-quatro-porta-de-tras-estreita-com-fresta",
+          "quando": {
+            "perfilDaTraseira": [
+              "suv"
+            ],
+            "portas": [
+              "quatro"
+            ],
+            "fresta": [
+              "vinco",
+              "linha"
+            ]
+          },
+          "expressao": "min(0.368586 * comprimento * entreEixos * (1 - baseDoParaBrisa), 0.510691 * comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 3 * molduraDaJanela",
+          "motivo": "com a linha da porta desenhada, no SUV de portas `quatro`, a porta de trás tem menos de três molduras de largura no alto ou embaixo, onde ela contorna o arco; leve a base do para-brisa para a frente, estreite a moldura, alongue o carro ou diminua o pneu, ou deixe a fresta em `nenhuma`, a do estilo",
+          "ajustar": [
+            "baseDoParaBrisa",
+            "molduraDaJanela",
+            "comprimento",
+            "diametroPneu"
+          ]
+        },
+        {
+          "id": "suv-quatro-longo-porta-de-tras-estreita",
+          "quando": {
+            "perfilDaTraseira": [
+              "suv"
+            ],
+            "portas": [
+              "quatro-longo"
+            ]
+          },
+          "expressao": "0.352356 * comprimento * entreEixos * (1 - baseDoParaBrisa) >= 3 * molduraDaJanela",
+          "motivo": "no SUV de portas `quatro-longo`, a janela da porta de trás tem menos de três molduras de largura no alto; leve a base do para-brisa para a frente, estreite a moldura ou alongue o carro",
+          "ajustar": [
+            "baseDoParaBrisa",
+            "molduraDaJanela",
+            "comprimento"
+          ]
+        },
+        {
+          "id": "suv-quatro-longo-porta-de-tras-estreita-com-fresta",
+          "quando": {
+            "perfilDaTraseira": [
+              "suv"
+            ],
+            "portas": [
+              "quatro-longo"
+            ],
+            "fresta": [
+              "vinco",
+              "linha"
+            ]
+          },
+          "expressao": "min(0.352356 * comprimento * entreEixos * (1 - baseDoParaBrisa), 0.522316 * comprimento * entreEixos * (1 - baseDoParaBrisa) - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco)) >= 3 * molduraDaJanela",
+          "motivo": "com a linha da porta desenhada, no SUV de portas `quatro-longo`, a porta de trás tem menos de três molduras de largura no alto ou embaixo, onde ela contorna o arco; leve a base do para-brisa para a frente, estreite a moldura, alongue o carro ou diminua o pneu, ou deixe a fresta em `nenhuma`, a do estilo",
+          "ajustar": [
+            "baseDoParaBrisa",
+            "molduraDaJanela",
+            "comprimento",
+            "diametroPneu"
+          ]
+        },
+        {
+          "id": "van-quatro-porta-da-frente-estreita",
+          "quando": {
+            "perfilDaTraseira": [
+              "van"
+            ],
+            "portas": [
+              "quatro"
+            ]
+          },
+          "expressao": "0.529352 * comprimento * entreEixos * (1 - baseDoParaBrisa) - (0.86454 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela) * tan(inclinacaoDoParaBrisa) - 130 - 2 * molduraDaJanela >= 0",
+          "motivo": "na van de portas `quatro`, a janela da frente tem no alto menos de uma moldura de largura; ponha o para-brisa mais em pé, estreite a moldura ou alongue o carro",
+          "ajustar": [
+            "inclinacaoDoParaBrisa",
+            "molduraDaJanela",
+            "comprimento"
+          ]
+        },
+        {
+          "id": "van-quatro-porta-da-frente-estreita-com-fresta",
+          "quando": {
+            "perfilDaTraseira": [
+              "van"
+            ],
+            "portas": [
+              "quatro"
+            ],
+            "fresta": [
+              "vinco",
+              "linha"
+            ]
+          },
+          "expressao": "min(0.529352 * comprimento * entreEixos * (1 - baseDoParaBrisa) - (0.86454 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela) * tan(inclinacaoDoParaBrisa) - 130 - 2 * molduraDaJanela, 0.529352 * comprimento * entreEixos * (1 - baseDoParaBrisa) + comprimento * entreEixos * baseDoParaBrisa - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco) - 3 * molduraDaJanela) >= 0",
+          "motivo": "com a linha da porta desenhada, na van de portas `quatro`, a janela da frente tem no alto menos de uma moldura de largura, ou a porta tem embaixo, atrás do arco, menos de três; ponha o para-brisa mais em pé, estreite a moldura, alongue o carro ou diminua o pneu, ou deixe a fresta em `nenhuma`, a do estilo",
+          "ajustar": [
+            "inclinacaoDoParaBrisa",
+            "molduraDaJanela",
+            "comprimento",
+            "diametroPneu"
+          ]
+        },
+        {
+          "id": "van-quatro-longo-porta-da-frente-estreita",
+          "quando": {
+            "perfilDaTraseira": [
+              "van"
+            ],
+            "portas": [
+              "quatro-longo"
+            ]
+          },
+          "expressao": "0.430359 * comprimento * entreEixos * (1 - baseDoParaBrisa) - (0.86454 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela) * tan(inclinacaoDoParaBrisa) - 130 - 2 * molduraDaJanela >= 0",
+          "motivo": "na van de portas `quatro-longo`, a janela da frente tem no alto menos de uma moldura de largura; ponha o para-brisa mais em pé, estreite a moldura ou alongue o carro",
+          "ajustar": [
+            "inclinacaoDoParaBrisa",
+            "molduraDaJanela",
+            "comprimento"
+          ]
+        },
+        {
+          "id": "van-quatro-longo-porta-da-frente-estreita-com-fresta",
+          "quando": {
+            "perfilDaTraseira": [
+              "van"
+            ],
+            "portas": [
+              "quatro-longo"
+            ],
+            "fresta": [
+              "vinco",
+              "linha"
+            ]
+          },
+          "expressao": "min(0.430359 * comprimento * entreEixos * (1 - baseDoParaBrisa) - (0.86454 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela) * tan(inclinacaoDoParaBrisa) - 130 - 2 * molduraDaJanela, 0.430359 * comprimento * entreEixos * (1 - baseDoParaBrisa) + comprimento * entreEixos * baseDoParaBrisa - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco) - 3 * molduraDaJanela) >= 0",
+          "motivo": "com a linha da porta desenhada, na van de portas `quatro-longo`, a janela da frente tem no alto menos de uma moldura de largura, ou a porta tem embaixo, atrás do arco, menos de três; ponha o para-brisa mais em pé, estreite a moldura, alongue o carro ou diminua o pneu, ou deixe a fresta em `nenhuma`, a do estilo",
+          "ajustar": [
+            "inclinacaoDoParaBrisa",
+            "molduraDaJanela",
+            "comprimento",
+            "diametroPneu"
+          ]
+        },
+        {
+          "id": "van-duas-porta-da-frente-estreita",
+          "quando": {
+            "perfilDaTraseira": [
+              "van"
+            ],
+            "portas": [
+              "duas"
+            ]
+          },
+          "expressao": "0.430359 * comprimento * entreEixos * (1 - baseDoParaBrisa) - (0.86454 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela) * tan(inclinacaoDoParaBrisa) - 130 - 2 * molduraDaJanela >= 0",
+          "motivo": "na van de portas `duas`, a janela da frente tem no alto menos de uma moldura de largura; ponha o para-brisa mais em pé, estreite a moldura ou alongue o carro",
+          "ajustar": [
+            "inclinacaoDoParaBrisa",
+            "molduraDaJanela",
+            "comprimento"
+          ]
+        },
+        {
+          "id": "van-duas-porta-da-frente-estreita-com-fresta",
+          "quando": {
+            "perfilDaTraseira": [
+              "van"
+            ],
+            "portas": [
+              "duas"
+            ],
+            "fresta": [
+              "vinco",
+              "linha"
+            ]
+          },
+          "expressao": "min(0.430359 * comprimento * entreEixos * (1 - baseDoParaBrisa) - (0.86454 * (altura - picoDoTeto - alturaDaCintura * altura) - molduraDaJanela) * tan(inclinacaoDoParaBrisa) - 130 - 2 * molduraDaJanela, 0.430359 * comprimento * entreEixos * (1 - baseDoParaBrisa) + comprimento * entreEixos * baseDoParaBrisa - 1.15 * diametroPneu * altura / 2 * (1 + folgaDoArco) - 3 * molduraDaJanela) >= 0",
+          "motivo": "com a linha da porta desenhada, na van de portas `duas`, a janela da frente tem no alto menos de uma moldura de largura, ou a porta tem embaixo, atrás do arco, menos de três; ponha o para-brisa mais em pé, estreite a moldura, alongue o carro ou diminua o pneu, ou deixe a fresta em `nenhuma`, a do estilo",
+          "ajustar": [
+            "inclinacaoDoParaBrisa",
+            "molduraDaJanela",
+            "comprimento",
+            "diametroPneu"
+          ]
+        }
+      ],
+      "cores": {
+        "lataria": "#d9421f",
+        "vidro": "#2b5f78",
+        "paraChoque": "#e8e2d0",
+        "farol": "#ffe27a",
+        "grade": "#3a3a3a",
+        "aro": "#f0ead8",
+        "lanterna": "#b3122a",
+        "piso": "#3a3a3a"
+      }
+    },
+    "minimo": {
+      "descricao": "Poucas faces grandes: roda de oito lados, arco de seis, lateral lisa de quina reta e sem linha de porta. As medidas são as do perfil.",
+      "parametros": {
+        "ladosDoPneu": 8,
+        "ladosDoArco": 6,
+        "fresta": "nenhuma",
+        "aro": "liso",
+        "ombro": "reto"
+      },
+      "cores": {
+        "lataria": "#7fa08a",
+        "vidro": "#3b4a4f",
+        "farol": "#f1ecd6",
+        "grade": "#4c5a55",
+        "pneu": "#2f3436",
+        "lanterna": "#c0584a",
+        "paraChoque": "#5d6b66",
+        "piso": "#4c5a55"
       }
     }
   },

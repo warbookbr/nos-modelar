@@ -48,6 +48,15 @@
    (altura do pé do para-brisa entre a cintura e a borda do teto) e 0,908219 (o nariz entre o eixo dianteiro e a ponta), da
    frente, e 0,876471 (a cauda entre o eixo traseiro e a ponta), da traseira de três volumes.
 
+   Fora da ficha entrou, em 2026-12-26, a `escalaDaCabine`, que encolhe juntas as medidas de gente da cabine aberta: o conversível do estilo
+   `brinquedo` tem cerca de 0,7 do tamanho, e com bancos de gente ele não passava de 3,9 m para baixo. As restrições `conversivel-*` a
+   multiplicam em cada milímetro delas; em 1, o valor de todo perfil, a conta é a de antes.
+
+   Os estilos (`estilos`) são de 2026-12-26 (docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26). O `brinquedo` troca oito restrições
+   que guardam uma medida do estilo de hoje: as três da caçamba curta pedem 650 mm no lugar de 1.000, e as cinco da porta estreita do
+   SUV e da van perdem o termo de baixo, o da linha da porta atrás do arco, que ele não desenha; a versão `-com-fresta` de cada uma traz a
+   conta inteira de volta quando o pedido quer a fresta.
+
    A aprovação é por perfis (`"aprovacao": "por-perfis"`): o canto com todos os parâmetros no mínimo e o com todos no máximo não são
    carros que se constroem, e os perfis declarados, cada um com o motivo, tomam o lugar deles. */
 import contrato from './familia.json' with { type: 'json' };

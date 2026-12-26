@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.aprovacao-da-familia@1",
   "familia": "carro-lowpoly",
-  "versao": "0.13.0",
+  "versao": "0.14.0",
   "mecanica": {
     "data": "2026-12-26",
     "pontos": {
@@ -25,6 +25,7 @@
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.437,
           "entreEixos": 0.617,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -58,7 +59,7 @@
       }
     },
     "varredura": {
-      "sondas": 105,
+      "sondas": 107,
       "recusasDeclaradas": [
         {
           "ponto": "afunilamentoDaEstufa=69",
@@ -152,6 +153,7 @@
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.4,
           "entreEixos": 0.617,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -203,6 +205,7 @@
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.52,
           "entreEixos": 0.617,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -254,6 +257,7 @@
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.437,
           "entreEixos": 0.617,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -305,6 +309,7 @@
           "comprimentoDoTeto": 0.32,
           "diametroPneu": 0.4,
           "entreEixos": 0.66,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -356,6 +361,7 @@
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.46,
           "entreEixos": 0.5768,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -407,6 +413,7 @@
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.4286,
           "entreEixos": 0.6079,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -458,6 +465,7 @@
           "comprimentoDoTeto": 0.28,
           "diametroPneu": 0.437,
           "entreEixos": 0.6,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -509,6 +517,7 @@
           "comprimentoDoTeto": 0.44,
           "diametroPneu": 0.42,
           "entreEixos": 0.65,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.194,
@@ -560,6 +569,7 @@
           "comprimentoDoTeto": 0.5666,
           "diametroPneu": 0.3862,
           "entreEixos": 0.6041,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -611,6 +621,7 @@
           "comprimentoDoTeto": 0.4597,
           "diametroPneu": 0.42,
           "entreEixos": 0.5911,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.296,
@@ -662,6 +673,7 @@
           "comprimentoDoTeto": 0.143,
           "diametroPneu": 0.425,
           "entreEixos": 0.5848,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -713,6 +725,7 @@
           "comprimentoDoTeto": 0.259,
           "diametroPneu": 0.425,
           "entreEixos": 0.5848,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": 0.1268,
@@ -764,6 +777,7 @@
           "comprimentoDoTeto": 0.1996,
           "diametroPneu": 0.425,
           "entreEixos": 0.5848,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": 0.231,
@@ -815,6 +829,7 @@
           "comprimentoDoTeto": 0.297,
           "diametroPneu": 0.488,
           "entreEixos": 0.5922,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -866,6 +881,7 @@
           "comprimentoDoTeto": 0.4905,
           "diametroPneu": 0.4353,
           "entreEixos": 0.5877,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -917,6 +933,7 @@
           "comprimentoDoTeto": 0.5608,
           "diametroPneu": 0.427,
           "entreEixos": 0.589,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -968,6 +985,7 @@
           "comprimentoDoTeto": 0.5693,
           "diametroPneu": 0.427,
           "entreEixos": 0.5793,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -1019,6 +1037,7 @@
           "comprimentoDoTeto": 0.712,
           "diametroPneu": 0.345,
           "entreEixos": 0.5894,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -1070,6 +1089,7 @@
           "comprimentoDoTeto": 0.712,
           "diametroPneu": 0.345,
           "entreEixos": 0.5894,
+          "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
           "fimDaEstufa": -0.031,
@@ -1103,7 +1123,7 @@
       }
     },
     "escalasDosPerfis": {
-      "sondas": 1026,
+      "sondas": 1064,
       "recusasDeclaradas": [
         {
           "ponto": "alto: afunilamentoDaEstufa=69",
@@ -1350,6 +1370,10 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
+          "ponto": "conversivel: escalaDaCabine=0.6",
+          "restricao": "conversivel-para-brisa-sobre-o-banco"
+        },
+        {
           "ponto": "conversivel: inclinacaoDoParaBrisa=65",
           "restricao": "conversivel-para-brisa-sobre-o-banco"
         },
@@ -1412,6 +1436,10 @@
         {
           "ponto": "conversivel-compacto: entreEixos=0.72",
           "restricao": "arco-traseiro-longe-da-traseira"
+        },
+        {
+          "ponto": "conversivel-compacto: escalaDaCabine=0.6",
+          "restricao": "conversivel-para-brisa-sobre-o-banco"
         },
         {
           "ponto": "conversivel-compacto: folgaDoArco=0.06",
@@ -1874,6 +1902,10 @@
           "restricao": "arco-traseiro-longe-da-traseira"
         },
         {
+          "ponto": "roadster: escalaDaCabine=0.6",
+          "restricao": "conversivel-para-brisa-sobre-o-banco"
+        },
+        {
           "ponto": "roadster: inclinacaoDoParaBrisa=65",
           "restricao": "conversivel-para-brisa-sobre-o-banco"
         },
@@ -2126,6 +2158,126 @@
           "restricao": "suv-traseira-ate-42-graus"
         }
       ]
+    },
+    "estilos": {
+      "brinquedo": {
+        "alto": {
+          "hash": "sha256:b8a62588ad55d82c92f228af925b2235c80e2ee80ed05d9b3663772df7b27bf5"
+        },
+        "baixo": {
+          "hash": "sha256:40b21453c34d8a72be89403cd21da05016b5e8753fabc8ba2852fe818e60c87c"
+        },
+        "base": {
+          "hash": "sha256:c6582bea8e20d17aaaf81a66186e2539fdfab54256db28fb946b9e77d0e4f1f4"
+        },
+        "compacto": {
+          "hash": "sha256:12c7ed80e57c786e8b07cd11fdf78e56edf193b242b5c2f7b49d10cd45a0808f"
+        },
+        "conversivel": {
+          "hash": "sha256:8c76d4e343e8a1fe8ffe7eaa250b8500ef20996ac4ba4db1dad95261ed9f9e98"
+        },
+        "conversivel-compacto": {
+          "hash": "sha256:e679d03c8237f5bedd63a687dadea841018ed654d8076141359c9694f47b186f"
+        },
+        "grande": {
+          "hash": "sha256:9631b56d47542049c9da05d43c2bd34fd90221cbde84d7766252457d3c1cb3bc"
+        },
+        "hatch": {
+          "hash": "sha256:b199268b89434024831f331ea07ac654eb275bd11dee761eb9ac8281d7064ced"
+        },
+        "minivan": {
+          "hash": "sha256:4824b29de4aa75e5eb5cbbcf0c0bee894dbefa4281067573357da66db0f80619"
+        },
+        "perua": {
+          "hash": "sha256:3498c17c78b2c68f46b4fd394704cc67e5869b861e52b18ed64a294495f00039"
+        },
+        "picape": {
+          "hash": "sha256:cbacdcd1e9d63cb2092a234cb57ef96bdd239e2f7d15a87a6e2ade87551c64b4"
+        },
+        "picape-dupla": {
+          "hash": "sha256:9fe8600af0f2b23ee2158f9522db62f70a853ff096ddbf75abad3aac0c187ad1"
+        },
+        "picape-estendida": {
+          "hash": "sha256:bd96de288ce3320bbc9fcda5c7d41d41358994eee180ed8f353e26d3321b34cb"
+        },
+        "roadster": {
+          "hash": "sha256:aecb7d549bf9a4f18decef8876a7984d65ae5d8193171195d3323bc234804b44"
+        },
+        "suv": {
+          "hash": "sha256:0b564e8d976085adfc11507a9581755b3c5e6504dcab1540d6d6a48f87aeff6b"
+        },
+        "suv-curto": {
+          "hash": "sha256:4ef0a6d54b860a50a3f2b109c9cd96790d7aac34097036f0044ab3d646d339fe"
+        },
+        "suv-longo": {
+          "hash": "sha256:1483d525f5e9f5a17c32881978f0170398e8c59f83dc40e965afc9cb6f8a25b2"
+        },
+        "van": {
+          "hash": "sha256:df1ec8462c60205a04883cdc616dbeed8e99472dc819a32bc2bd08d398ba2d16"
+        },
+        "van-furgao": {
+          "hash": "sha256:a3ace44c5cc1b2b8340dc5f7b60b391cb103774df6acb64b8cc2abed3657185b"
+        }
+      },
+      "minimo": {
+        "alto": {
+          "hash": "sha256:09795a3c4c0a81fe96c8913874e7540e7a9f4b2da24399277d0ffd6862bc2735"
+        },
+        "baixo": {
+          "hash": "sha256:bee0b616d72776ec5504a8cd28afd8db17a8a1d21f67747b99aeefbcd5a7426c"
+        },
+        "base": {
+          "hash": "sha256:215112c7855ad7bcf7dcd8b0a00a3f0233fff9b13bf7aa9dcd591150cb48550d"
+        },
+        "compacto": {
+          "hash": "sha256:3ade8fc2c96c5c38c33325e7a4972675c1ee7b4d12f76cf53821c505e416e7fe"
+        },
+        "conversivel": {
+          "hash": "sha256:4086c80626ede4d634716bf2779378cb7f988a32d854b8174c2ebd5b91d5cb20"
+        },
+        "conversivel-compacto": {
+          "hash": "sha256:0531ccdb65381b156919b904e210c166a52da40a1fbaf9b94f96eae73a56505a"
+        },
+        "grande": {
+          "hash": "sha256:94646203653741fa3a143dd779bb7a4c8ee692d6d520e911bd6450eb9065a34f"
+        },
+        "hatch": {
+          "hash": "sha256:10aebfc1e97919632dff38c22e6cb0dddde151d441c3098d3780b95db3f91693"
+        },
+        "minivan": {
+          "hash": "sha256:7984a8686fa4d18cd2629abd93483b19823c973011367a583ec973211c81bedc"
+        },
+        "perua": {
+          "hash": "sha256:b96224013371586581450c6d5393ecfb85068ecae6d0ada0e16b3c8e8b7f55b0"
+        },
+        "picape": {
+          "hash": "sha256:1bf4f4294b70f3f5e505708e535cdda8157d850c4c4c5062c6fb462f5b6425dd"
+        },
+        "picape-dupla": {
+          "hash": "sha256:3bec172af1ff7e1eb612fdc9c09dc2ee0178a0b1a5ea947b24e4dae3f752e002"
+        },
+        "picape-estendida": {
+          "hash": "sha256:5a721b74ce44a9e9ba4259968464ba1251c87277af1d925bceb1a768bcb3b000"
+        },
+        "roadster": {
+          "hash": "sha256:808cd884cd0150e5fd9456ec93a99d89d0d5df12fb3de83a89a8b261bcd43f45"
+        },
+        "suv": {
+          "hash": "sha256:e8001b7a290591fd1134ebf23e0376e451c0ec614aaee27497b49d4c4056cad0"
+        },
+        "suv-curto": {
+          "hash": "sha256:717b1289bba45ab3639f8491b9a32f94f3ed440e33a41a16e5e80b87a1153095"
+        },
+        "suv-longo": {
+          "hash": "sha256:03dc08f66c6fe1474e1de45d31fcf94686f42fd55aa1be523c4f403ac5faf29f"
+        },
+        "van": {
+          "hash": "sha256:284adff426cc03189a254ebd9f0df30068b47d525b10600e7332117f9f0f2088"
+        },
+        "van-furgao": {
+          "hash": "sha256:74b126f8d4c19a0e25afb5fa7f5303e80cc9b6c04892c842410a4929a464d060"
+        }
+      }
     }
   },
   "critico": null,

@@ -5,11 +5,13 @@
    As medidas são as de gente, e não mudam com o carro. Para trás elas contam do pé do para-brisa (`d`); a altura do painel e do volante conta da
    borda do vão, e a dos bancos, do piso. O motorista fica do lado esquerdo do carro (x positivo).
 
+   Com a `escalaDaCabine` abaixo de 1, o interior é o da cabine de gente, com cada vértice vezes a escala.
+
    Cada peça sai de dois jeitos: `barraDeSecoes`, o sólido entre seções paralelas de mesma contagem de pontos, e a união das que se tocam num
    corpo só. Onde uma parte entra em outra (a coluna no painel, a alavanca no console), ela entra `ENGASTE` mm, e a receita declara o contato.
    Função pura e determinística. */
 import { triangularFace } from '../../nucleo/triangulacao-face.js';
-import { BARRA, CABINE } from './cabine-aberta.js';
+import { BARRA, CABINE, emEscala } from './cabine-aberta.js';
 
 export const ENGASTE = 8;
 /** As partes do interior, na ordem em que a composição as emite. */
@@ -205,11 +207,20 @@ function forro(M) {
 
 /** O interior pela cabine (`E.cabineAberta`): `{ <parte>: { <corpo>: [sólidos] } }`, os sólidos de cada corpo para unir num só. */
 export function interiorDaCabine(M) {
+  if (M.escala === 1) return interiorDeGente(M);
+  const menor = (solido) => ({ ...solido, vertices: solido.vertices.map((v) => v.map((c) => c * M.escala)) });
+  return Object.fromEntries(Object.entries(interiorDeGente(emEscala(M, 1 / M.escala))).map(([parte, corpos]) => [parte, Object.fromEntries(Object.entries(corpos).map(([nome, solidos]) => [nome, solidos.map(menor)]))]));
+}
+function interiorDeGente(M) {
   return { bancos: bancos(M), painel: painel(M), comandos: comandos(M), mostradores: mostradores(M), forro: forro(M) };
 }
 
 /** O raio que acha cada corpo do interior, da barra e da capota, `{ <corpo>: { de, dir } }`, em mm: de dentro da cabine, onde nada fica na frente dele. */
 export function raiosDoInterior(M) {
+  if (M.escala === 1) return raiosDeGente(M);
+  return Object.fromEntries(Object.entries(raiosDeGente(emEscala(M, 1 / M.escala))).map(([corpo, { de, dir }]) => [corpo, { de: de.map((c) => c * M.escala), dir }]));
+}
+function raiosDeGente(M) {
   const { x, centro, eixo } = eixoDoVolante(M);
   const c = M.borda;
   const z = (d) => M.zPB - d;

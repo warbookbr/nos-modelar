@@ -16,7 +16,7 @@ const BAIXO = -10;
 const FORA = 10;
 const meio = (pts, e) => (Math.min(...pts.map((q) => q[e])) + Math.max(...pts.map((q) => q[e]))) / 2;
 
-export function derivar(parametros) {
+export function derivar(parametros, { estilo = 'atual' } = {}) {
   const E = esqueletoDaFamilia(parametros);
   const { A } = E;
   const centros = { dianteiraEsq: [A.meiaBitola, A.zD], dianteiraDir: [-A.meiaBitola, A.zD], traseiraEsq: [A.meiaBitola, A.zT], traseiraDir: [-A.meiaBitola, A.zT] };
@@ -82,5 +82,5 @@ export function derivar(parametros) {
     }
   }
   const detalhes = { paraChoques, frestas, farois: Boolean(E.luzes.frente), lanternas: Boolean(E.luzes.traseira) };
-  return { composicao: idDaComposicao(detalhes, carroceria), argumentos: { ...parametros, ...sementes } };
+  return { composicao: idDaComposicao(detalhes, carroceria), argumentos: { ...parametros, ...(estilo === 'atual' ? {} : { estilo }), ...sementes } };
 }

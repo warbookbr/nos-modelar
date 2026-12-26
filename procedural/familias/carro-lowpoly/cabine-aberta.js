@@ -8,7 +8,9 @@
    `prateleira`, até o fim dele. A moldura é a faixa inclinada entre a reta do para-brisa e a paralela dela, com o vidro na abertura.
 
    As distâncias para trás (`d`) contam do pé do para-brisa, porque as medidas de quem dirige não mudam com o carro: o banco fica à mesma
-   distância do painel no carro curto e no comprido. O que muda com o carro é o fim da porta, o fim do vão e o banco de trás.
+   distância do painel no carro curto e no comprido. O que muda com o carro é o fim da porta, o fim do vão e o banco de trás. A
+   `escalaDaCabine` encolhe todas essas medidas juntas, para o carro que não é do tamanho de gente (o estilo `brinquedo`): a cabine é a de um
+   carro 1/escala vezes maior, trazida ao tamanho deste (`medidasDaCabine`, `interior.js`). Em 1, a de sempre, nada muda.
 
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. Função pura e
    determinística. */
@@ -45,7 +47,19 @@ const caixa = (pts, e) => [Math.min(...pts.map((q) => q[e])) - 1, Math.max(...pt
 
 /** As medidas da cabine aberta. `corpo` é a seção do corpo de baixo, `zCauda` o z da face de trás no alto e `lugares` a entrada da opção:
     o fim da porta (`colunaB`) e o do vão (`fimDoVao`) em fração do pé do para-brisa ao eixo de trás, e a `barra` e a `capota` quando há. */
-export function medidasDaCabine({ A, p, corpo, tanPB, zCauda, lugares }) {
+export function medidasDaCabine(dados) {
+  const escala = dados.p.escalaDaCabine ?? 1;
+  if (escala === 1) return medidasDeGente(dados);
+  const maior = 1 / escala;
+  const { A, corpo, zCauda } = dados;
+  return emEscala(medidasDeGente({ ...dados, A: Object.fromEntries(Object.entries(A).map(([k, v]) => [k, v * maior])), corpo: corpo.map(([x, y]) => [x * maior, y * maior]), zCauda: zCauda * maior }), escala);
+}
+/** As medidas da cabine vezes `e`: os comprimentos mudam, e as inclinações, não. `escala` guarda por quanto as de gente foram multiplicadas. */
+export function emEscala(M, e) {
+  const vezes = (v, nome) => (typeof v === 'number' ? (['tanPB', 'k', 'escala'].includes(nome) ? v : v * e) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, vezes(x, k)])) : v);
+  return { ...vezes(M), paredeDeTras: (y) => e * M.paredeDeTras(y / e), escala: M.escala * e };
+}
+function medidasDeGente({ A, p, corpo, tanPB, zCauda, lugares }) {
   const [xPe, borda] = corpo.at(-1);
   const zPB = A.zBasePB;
   const C = CABINE;
@@ -65,6 +79,7 @@ export function medidasDaCabine({ A, p, corpo, tanPB, zCauda, lugares }) {
   const ombros = cabeca - (C.ombros - C.cabeca);
   const fundoDaCapota = zPB - dFim - CAPOTA.atras;
   return {
+    escala: 1,
     zPB, tanPB, x, xPe, borda, piso, assento, k, ombros, cabeca, prateleira, paredeDeTras,
     yPB: A.yBasePB,
     alto: A.altura,
@@ -81,13 +96,13 @@ export function medidasDaCabine({ A, p, corpo, tanPB, zCauda, lugares }) {
 /* a moldura no lado: o z da face da frente e da de trás em cada altura */
 const naFrente = (M, y) => M.zPB - (y - M.yPB) * M.tanPB;
 const atrasDaMoldura = (M, y) => {
-  const [pe, alto] = [M.zPB - CABINE.colunaNoPe, naFrente(M, M.alto) - CABINE.colunaNoAlto];
+  const [pe, alto] = [M.zPB - CABINE.colunaNoPe * M.escala, naFrente(M, M.alto) - CABINE.colunaNoAlto * M.escala];
   return pe + ((alto - pe) * (y - M.yPB)) / (M.alto - M.yPB);
 };
 /** O lado da moldura, em trechos, para a camada dela (`camadas.js`), fechado embaixo em `yFundo`, por dentro do corpo. */
 export function ladoDaMoldura(M, yFundo) {
   const [pe, topo] = [[M.zPB, M.yPB], [naFrente(M, M.alto), M.alto]];
-  const zDeTras = M.zPB - CABINE.colunaNoPe;
+  const zDeTras = M.zPB - CABINE.colunaNoPe * M.escala;
   /* da altura do pé do vidro para baixo a face de trás desce em pé, e o pé da moldura cobre a linha da frente da porta */
   const [topoDeTras, noPeDoVidro, peDeTras] = [[atrasDaMoldura(M, M.alto), M.alto], [zDeTras, M.yPB], [zDeTras, M.borda]];
   return { paraBrisa: [pe, topo], travessa: [topo, topoDeTras], trasDaMoldura: [topoDeTras, noPeDoVidro, peDeTras], fundo: [peDeTras, [peDeTras[0], yFundo], [pe[0], yFundo], pe] };
@@ -99,7 +114,7 @@ function abertura(E) {
   const m = p.molduraDaJanela;
   const porAltura = (topo[0] - pe[0]) / (topo[1] - pe[1]);
   const x = (y) => pe[0] + porAltura * (y - pe[1]) - m * Math.hypot(1, porAltura);
-  const [y0, y1] = [M.yPB + CABINE.soleiraDoVidro, M.alto - m / Math.hypot(1, M.tanPB)];
+  const [y0, y1] = [M.yPB + CABINE.soleiraDoVidro * M.escala, M.alto - m / Math.hypot(1, M.tanPB)];
   return { y0, y1, pts: [[-x(y0), y0], [x(y0), y0], [x(y1), y1], [-x(y1), y1]] };
 }
 /** O vidro do para-brisa, de `espessura` mm, na face da frente da moldura, e a abertura que a moldura perde para ele, de um lado ao outro
@@ -180,17 +195,19 @@ export function vistasDaTampa(E, fundo, ate) {
 /** A barra e a capota, cada uma um sólido, pela parte da receita; sem elas, o campo não existe. */
 export function vistasDaBarraEDaCapota(E) {
   const M = E.cabineAberta;
+  const e = M.escala;
   const saida = {};
   if (M.barra) {
     const { z, x } = M.barra;
-    const y0 = M.borda - BARRA.engaste;
-    const y1 = M.alto - BARRA.abaixoDoAlto;
-    const t = BARRA.tubo;
+    const y0 = M.borda - BARRA.engaste * e;
+    const y1 = M.alto - BARRA.abaixoDoAlto * e;
+    const t = BARRA.tubo * e;
+    const entra = 18 * e;
     /* o alto afina para dentro: o arco em três retas, com a grossura do tubo */
     const quina = 0.3 * (y1 - M.borda);
-    const meio = [[x + t / 2, y0], [x + t / 2 - 18, y1 - quina], [x + t / 2 - 18 - quina, y1]];
-    const dentro = [[x - t / 2 - 18 - quina + 0.41 * t, y1 - t], [x - t / 2 - 18, y1 - quina - 0.41 * t], [x - t / 2, y0]];
-    const lado = [[z, y0], [z - BARRA.deita, y1], [z - BARRA.deita - BARRA.noAlto, y1], [z - BARRA.noPe, y0]];
+    const meio = [[x + t / 2, y0], [x + t / 2 - entra, y1 - quina], [x + t / 2 - entra - quina, y1]];
+    const dentro = [[x - t / 2 - entra - quina + 0.41 * t, y1 - t], [x - t / 2 - entra, y1 - quina - 0.41 * t], [x - t / 2, y0]];
+    const lado = [[z, y0], [z - BARRA.deita * e, y1], [z - BARRA.deita * e - BARRA.noAlto * e, y1], [z - BARRA.noPe * e, y0]];
     saida.barra = { barra: {
       lado: { trechos: anel('barra', lado) },
       frente: { trechos: anel('barraFrente', [...meio, ...espelhar(meio), ...espelhar(dentro), ...dentro]) },
@@ -199,13 +216,14 @@ export function vistasDaBarraEDaCapota(E) {
   }
   if (M.capota) {
     const { altura: h, zDe, zAte } = M.capota;
+    const afina = CAPOTA.afina * e;
     const { zFim, borda: c, x } = M;
     /* o tecido dobrado: a dobra da frente, mais alta, o vinco e a de trás, que desce à tampa. Dentro do vão ela desce à prateleira */
-    const lado = [[zDe, M.prateleira], [zDe, c + 0.35 * h], [zDe - 45, c + h], [zFim - 30, c + h], [zFim - 55, c + 0.72 * h], [zFim - 85, c + 0.86 * h], [zFim - 195, c + 0.7 * h], [zAte, c], [zFim, c], [zFim, M.prateleira]];
+    const lado = [[zDe, M.prateleira], [zDe, c + 0.35 * h], [zDe - 45 * e, c + h], [zFim - 30 * e, c + h], [zFim - 55 * e, c + 0.72 * h], [zFim - 85 * e, c + 0.86 * h], [zFim - 195 * e, c + 0.7 * h], [zAte, c], [zFim, c], [zFim, M.prateleira]];
     saida.capota = { capota: {
       lado: { trechos: anel('capota', lado) },
       frente: { trechos: anel('capotaFrente', [[-x, M.prateleira - 1], [x, M.prateleira - 1], [x, c], [x - 0.4 * h, c + h + 1], [-x + 0.4 * h, c + h + 1], [-x, c]]) },
-      planta: { trechos: anel('capotaPlanta', [[-x, zDe + 1], [x, zDe + 1], [x, zAte + CAPOTA.afina], [x - CAPOTA.afina, zAte - 1], [-x + CAPOTA.afina, zAte - 1], [-x, zAte + CAPOTA.afina]]) },
+      planta: { trechos: anel('capotaPlanta', [[-x, zDe + 1], [x, zDe + 1], [x, zAte + afina], [x - afina, zAte - 1], [-x + afina, zAte - 1], [-x, zAte + afina]]) },
     } };
   }
   return saida;

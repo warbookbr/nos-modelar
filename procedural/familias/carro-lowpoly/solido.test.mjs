@@ -67,8 +67,10 @@ describe('contrato da família carro-lowpoly', () => {
 
   it('com as opções de antes ditas por nome é o carro da prancha, e a chamada sem parâmetro tem as escolhas da TABELA do carro de base', () => {
     const { perfil: _perfil, ...daTabela } = TABELA;
-    expect(parametrosDoCarro({})).toEqual({ ...parametrosDoCarroDeBase(), ...daTabela });
-    expect(parametrosDeAntes({})).toEqual(parametrosDoCarroDeBase());
+    /* a escala da cabine entrou depois da ficha, e em 1 não muda carro nenhum */
+    const daPrancha = { ...parametrosDoCarroDeBase(), escalaDaCabine: 1 };
+    expect(parametrosDoCarro({})).toEqual({ ...daPrancha, ...daTabela });
+    expect(parametrosDeAntes({})).toEqual(daPrancha);
   });
 
   it('cada extremo de cada faixa e cada opção constrói um sólido fechado ou é recusado com a restrição ou a opção que serve', () => {
