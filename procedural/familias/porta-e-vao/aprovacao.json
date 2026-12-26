@@ -1,0 +1,881 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "porta-e-vao",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-12-26",
+    "pontos": {
+      "medio": {
+        "parametros": {
+          "aba": 40,
+          "altura": 2000,
+          "alturaDoMeio": 900,
+          "alturaDoPuxador": 1000,
+          "base": 0,
+          "batente": 40,
+          "centro": 0,
+          "chanfro": 4,
+          "enchimento": "papel",
+          "espessura": 40,
+          "lado": "esquerda",
+          "largura": 900,
+          "larguraDoVisor": 210,
+          "modelo": "folha-quadro",
+          "montante": 90,
+          "puxador": "redondo",
+          "recuo": 66,
+          "ripas": 1,
+          "ripasDeitadas": 2,
+          "rodape": 90,
+          "saliencia": 6,
+          "sobreposicao": 15,
+          "travessa": 90,
+          "travessaDoMeio": 80
+        },
+        "hash": "sha256:5d0fd797d78be921b34e2111267bcc1a268ceab194c6ccd40e9ef5e865a06e03",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 55,
+      "recusasDeclaradas": [
+        {
+          "ponto": "altura=1200",
+          "restricao": "puxador-cabe"
+        },
+        {
+          "ponto": "alturaDoMeio=2200",
+          "restricao": "meio-abaixo-do-topo"
+        },
+        {
+          "ponto": "espessura=16",
+          "restricao": "corpo-para-as-ripas"
+        },
+        {
+          "ponto": "modelo=folha-visor",
+          "restricao": "visor-acima-da-chapa"
+        },
+        {
+          "ponto": "modelo=marco-guarnicao",
+          "restricao": "guarnicao-com-chanfro"
+        },
+        {
+          "ponto": "modelo=marco-moldura",
+          "restricao": "moldura-saliente"
+        },
+        {
+          "ponto": "rodape=1100",
+          "restricao": "meio-acima-do-rodape"
+        },
+        {
+          "ponto": "saliencia=0",
+          "restricao": "puxador-com-volume"
+        },
+        {
+          "ponto": "travessaDoMeio=0",
+          "restricao": "dois-enchimentos-pedem-meio"
+        }
+      ]
+    },
+    "portas": [],
+    "perfis": {
+      "marco-largo": {
+        "parametros": {
+          "aba": 60,
+          "altura": 2360,
+          "alturaDoMeio": 760,
+          "alturaDoPuxador": 980,
+          "base": 0,
+          "batente": 45,
+          "centro": 0,
+          "chanfro": 0,
+          "enchimento": "papel",
+          "espessura": 100,
+          "lado": "esquerda",
+          "largura": 1790,
+          "larguraDoVisor": 0,
+          "modelo": "marco-guarnicao",
+          "montante": 105,
+          "puxador": "redondo",
+          "recuo": 66,
+          "ripas": 0,
+          "ripasDeitadas": 0,
+          "rodape": 0,
+          "saliencia": 15,
+          "sobreposicao": 45,
+          "travessa": 100,
+          "travessaDoMeio": 90
+        },
+        "hash": "sha256:c50a737e95af75ca78d5aab97c199118f920dade162f59996c6951ff932f5cd4",
+        "medidas": []
+      },
+      "porta-de-abrir-folha": {
+        "parametros": {
+          "aba": 60,
+          "altura": 2100,
+          "alturaDoMeio": 900,
+          "alturaDoPuxador": 1050,
+          "base": 0,
+          "batente": 40,
+          "centro": 410,
+          "chanfro": 4,
+          "enchimento": "painel",
+          "espessura": 36,
+          "lado": "direita",
+          "largura": 820,
+          "larguraDoVisor": 0,
+          "modelo": "folha-quadro",
+          "montante": 110,
+          "puxador": "redondo",
+          "recuo": -25,
+          "ripas": 1,
+          "ripasDeitadas": 2,
+          "rodape": 200,
+          "saliencia": 25,
+          "sobreposicao": 15,
+          "travessa": 110,
+          "travessaDoMeio": 120
+        },
+        "hash": "sha256:39395848afdfdea26c00ee8d15e114ed3e69204dd8fcedb9a884cf97042fd288",
+        "medidas": []
+      },
+      "porta-interna-folha": {
+        "parametros": {
+          "aba": 60,
+          "altura": 2000,
+          "alturaDoMeio": 760,
+          "alturaDoPuxador": 980,
+          "base": 0,
+          "batente": 40,
+          "centro": 0,
+          "chanfro": 4,
+          "enchimento": "papel",
+          "espessura": 20,
+          "lado": "esquerda",
+          "largura": 900,
+          "larguraDoVisor": 0,
+          "modelo": "folha-quadro",
+          "montante": 110,
+          "puxador": "redondo",
+          "recuo": 66,
+          "ripas": 1,
+          "ripasDeitadas": 2,
+          "rodape": 90,
+          "saliencia": 5,
+          "sobreposicao": 15,
+          "travessa": 90,
+          "travessaDoMeio": 90
+        },
+        "hash": "sha256:a6ac3b507ca661bd37a8b0e75a67e32613846938d3c05aa60ef80ceae348acbb",
+        "medidas": []
+      },
+      "porta-interna-marco": {
+        "parametros": {
+          "aba": 60,
+          "altura": 2045,
+          "alturaDoMeio": 760,
+          "alturaDoPuxador": 980,
+          "base": 0,
+          "batente": 40,
+          "centro": 0,
+          "chanfro": 4,
+          "enchimento": "papel",
+          "espessura": 100,
+          "lado": "esquerda",
+          "largura": 990,
+          "larguraDoVisor": 0,
+          "modelo": "marco-guarnicao",
+          "montante": 60,
+          "puxador": "redondo",
+          "recuo": 66,
+          "ripas": 0,
+          "ripasDeitadas": 0,
+          "rodape": 8,
+          "saliencia": 12,
+          "sobreposicao": 15,
+          "travessa": 60,
+          "travessaDoMeio": 90
+        },
+        "hash": "sha256:11cf29ec9fa0f6d457f65ab02b9fa68f48ab482a1983a894ded63efe50f308d3",
+        "medidas": []
+      },
+      "porta-maca-folha": {
+        "parametros": {
+          "aba": 60,
+          "altura": 2000,
+          "alturaDoMeio": 760,
+          "alturaDoPuxador": 1015,
+          "base": 0,
+          "batente": 40,
+          "centro": 0,
+          "chanfro": 4,
+          "enchimento": "papel",
+          "espessura": 30,
+          "lado": "direita",
+          "largura": 1100,
+          "larguraDoVisor": 210,
+          "modelo": "folha-visor",
+          "montante": 220,
+          "puxador": "barra",
+          "recuo": 66,
+          "ripas": 1,
+          "ripasDeitadas": 2,
+          "rodape": 900,
+          "saliencia": 5,
+          "sobreposicao": 15,
+          "travessa": 350,
+          "travessaDoMeio": 90
+        },
+        "hash": "sha256:f944a0813cbec7a76daa75f1376c0cfadefcb590803ee19baa51502ba263596b",
+        "medidas": []
+      },
+      "porta-maca-marco": {
+        "parametros": {
+          "aba": 60,
+          "altura": 2045,
+          "alturaDoMeio": 760,
+          "alturaDoPuxador": 980,
+          "base": 0,
+          "batente": 10,
+          "centro": 0,
+          "chanfro": 0,
+          "enchimento": "papel",
+          "espessura": 100,
+          "lado": "esquerda",
+          "largura": 1200,
+          "larguraDoVisor": 0,
+          "modelo": "marco-guarnicao",
+          "montante": 50,
+          "puxador": "redondo",
+          "recuo": 66,
+          "ripas": 0,
+          "ripasDeitadas": 0,
+          "rodape": 0,
+          "saliencia": 12,
+          "sobreposicao": 5,
+          "travessa": 45,
+          "travessaDoMeio": 90
+        },
+        "hash": "sha256:88bc3aa017fd7d72205c5b363f6374f504f59ae776a3b7652d03a8259df667ec",
+        "medidas": []
+      },
+      "porta-moderna-folha": {
+        "parametros": {
+          "aba": 60,
+          "altura": 2000,
+          "alturaDoMeio": 760,
+          "alturaDoPuxador": 1150,
+          "base": 0,
+          "batente": 40,
+          "centro": 0,
+          "chanfro": 4,
+          "enchimento": "papel",
+          "espessura": 24,
+          "lado": "esquerda",
+          "largura": 900,
+          "larguraDoVisor": 0,
+          "modelo": "folha-lisa",
+          "montante": 110,
+          "puxador": "comprido",
+          "recuo": 66,
+          "ripas": 1,
+          "ripasDeitadas": 3,
+          "rodape": 90,
+          "saliencia": 3,
+          "sobreposicao": 15,
+          "travessa": 90,
+          "travessaDoMeio": 90
+        },
+        "hash": "sha256:731c4ca44f78c00db75dd4b4f1f7f42a4b656942744e5b791eb4c6378923c0af",
+        "medidas": []
+      },
+      "porta-parede-grossa-marco": {
+        "parametros": {
+          "aba": 60,
+          "altura": 2245,
+          "alturaDoMeio": 760,
+          "alturaDoPuxador": 980,
+          "base": 0,
+          "batente": 45,
+          "centro": 0,
+          "chanfro": 4,
+          "enchimento": "papel",
+          "espessura": 200,
+          "lado": "esquerda",
+          "largura": 1140,
+          "larguraDoVisor": 0,
+          "modelo": "marco-guarnicao",
+          "montante": 80,
+          "puxador": "redondo",
+          "recuo": 66,
+          "ripas": 0,
+          "ripasDeitadas": 0,
+          "rodape": 10,
+          "saliencia": 15,
+          "sobreposicao": 15,
+          "travessa": 80,
+          "travessaDoMeio": 90
+        },
+        "hash": "sha256:80c9884a6bb206634a4891916a6aa852d6d687e8acf657df0d3d6025c2f55509",
+        "medidas": []
+      },
+      "porta-ripada-larga-folha": {
+        "parametros": {
+          "aba": 60,
+          "altura": 2200,
+          "alturaDoMeio": 760,
+          "alturaDoPuxador": 1000,
+          "base": 0,
+          "batente": 40,
+          "centro": 0,
+          "chanfro": 4,
+          "enchimento": "vidro",
+          "espessura": 36,
+          "lado": "esquerda",
+          "largura": 1200,
+          "larguraDoVisor": 0,
+          "modelo": "folha-quadro",
+          "montante": 80,
+          "puxador": "chapa",
+          "recuo": 66,
+          "ripas": 3,
+          "ripasDeitadas": 4,
+          "rodape": 200,
+          "saliencia": 6,
+          "sobreposicao": 15,
+          "travessa": 80,
+          "travessaDoMeio": 0
+        },
+        "hash": "sha256:3e68967d334a3a0101c90d6f167203001e05ceae08d83ec21744f53c4abb8d80",
+        "medidas": []
+      },
+      "porta-rua-folha": {
+        "parametros": {
+          "aba": 60,
+          "altura": 1900,
+          "alturaDoMeio": 620,
+          "alturaDoPuxador": 980,
+          "base": 50,
+          "batente": 40,
+          "centro": 402.5,
+          "chanfro": 4,
+          "enchimento": "painel",
+          "espessura": 24,
+          "lado": "esquerda",
+          "largura": 865,
+          "larguraDoVisor": 0,
+          "modelo": "folha-quadro",
+          "montante": 60,
+          "puxador": "nenhum",
+          "recuo": 36,
+          "ripas": 7,
+          "ripasDeitadas": 0,
+          "rodape": 0,
+          "saliencia": 5,
+          "sobreposicao": 15,
+          "travessa": 60,
+          "travessaDoMeio": 60
+        },
+        "hash": "sha256:b2531a5be37e1a2925b76bd33aae35790c83338f86697b9ca54c400d7399e0e3",
+        "medidas": []
+      },
+      "porta-rua-marco": {
+        "parametros": {
+          "aba": 60,
+          "altura": 2350,
+          "alturaDoMeio": 1950,
+          "alturaDoPuxador": 980,
+          "base": 0,
+          "batente": 40,
+          "centro": 0,
+          "chanfro": 8,
+          "enchimento": "papel",
+          "espessura": 80,
+          "lado": "esquerda",
+          "largura": 1850,
+          "larguraDoVisor": 0,
+          "modelo": "marco-moldura",
+          "montante": 90,
+          "puxador": "redondo",
+          "recuo": 160,
+          "ripas": 0,
+          "ripasDeitadas": 0,
+          "rodape": 50,
+          "saliencia": 5,
+          "sobreposicao": 15,
+          "travessa": 90,
+          "travessaDoMeio": 60
+        },
+        "hash": "sha256:caef29115e18716e55ea4dcf700be493ce84fa188b0328d02e0783968d4af499",
+        "medidas": []
+      },
+      "porta-sacada-folha": {
+        "parametros": {
+          "aba": 60,
+          "altura": 1940,
+          "alturaDoMeio": 760,
+          "alturaDoPuxador": 980,
+          "base": 40,
+          "batente": 40,
+          "centro": 380,
+          "chanfro": 4,
+          "enchimento": "vidro",
+          "espessura": 18,
+          "lado": "esquerda",
+          "largura": 800,
+          "larguraDoVisor": 230,
+          "modelo": "folha-quadro",
+          "montante": 60,
+          "puxador": "chapa",
+          "recuo": 34,
+          "ripas": 0,
+          "ripasDeitadas": 0,
+          "rodape": 60,
+          "saliencia": 2,
+          "sobreposicao": 15,
+          "travessa": 60,
+          "travessaDoMeio": 0
+        },
+        "hash": "sha256:b7323eb40945e8cffc319fc63d157cbe4ce2bf945a81ce5309602ea0730c9b69",
+        "medidas": []
+      },
+      "porta-sacada-marco": {
+        "parametros": {
+          "aba": 0,
+          "altura": 2050,
+          "alturaDoMeio": 760,
+          "alturaDoPuxador": 980,
+          "base": 0,
+          "batente": 40,
+          "centro": 0,
+          "chanfro": 6,
+          "enchimento": "papel",
+          "espessura": 64,
+          "lado": "esquerda",
+          "largura": 1700,
+          "larguraDoVisor": 0,
+          "modelo": "marco-moldura",
+          "montante": 70,
+          "puxador": "redondo",
+          "recuo": 120,
+          "ripas": 0,
+          "ripasDeitadas": 0,
+          "rodape": 40,
+          "saliencia": 5,
+          "sobreposicao": 15,
+          "travessa": 70,
+          "travessaDoMeio": 0
+        },
+        "hash": "sha256:b58c9ea9a78aab7cdfcc9a60fd8ff5a4008990ca53472a3e70cebdf36b503d37",
+        "medidas": []
+      },
+      "porta-vidro-folha": {
+        "parametros": {
+          "aba": 60,
+          "altura": 1900,
+          "alturaDoMeio": 930,
+          "alturaDoPuxador": 980,
+          "base": 50,
+          "batente": 40,
+          "centro": 402.5,
+          "chanfro": 4,
+          "enchimento": "vidro",
+          "espessura": 24,
+          "lado": "esquerda",
+          "largura": 865,
+          "larguraDoVisor": 0,
+          "modelo": "folha-quadro",
+          "montante": 55,
+          "puxador": "nenhum",
+          "recuo": 36,
+          "ripas": 0,
+          "ripasDeitadas": 0,
+          "rodape": 110,
+          "saliencia": 5,
+          "sobreposicao": 15,
+          "travessa": 55,
+          "travessaDoMeio": 80
+        },
+        "hash": "sha256:c6f679b855f2e81feee887e7690ac1cc924412e992fe6ff09b2ac222f8870445",
+        "medidas": []
+      },
+      "porta-vidro-marco": {
+        "parametros": {
+          "aba": 60,
+          "altura": 2350,
+          "alturaDoMeio": 1950,
+          "alturaDoPuxador": 980,
+          "base": 0,
+          "batente": 40,
+          "centro": 0,
+          "chanfro": 0,
+          "enchimento": "papel",
+          "espessura": 80,
+          "lado": "esquerda",
+          "largura": 1850,
+          "larguraDoVisor": 0,
+          "modelo": "marco-moldura",
+          "montante": 90,
+          "puxador": "redondo",
+          "recuo": 160,
+          "ripas": 0,
+          "ripasDeitadas": 0,
+          "rodape": 50,
+          "saliencia": 5,
+          "sobreposicao": 15,
+          "travessa": 90,
+          "travessaDoMeio": 90
+        },
+        "hash": "sha256:e610e151c87de4e4d14bc72cf6d9cb559bc0cac28e3247d377572e0e82e81c92",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 600,
+      "recusasDeclaradas": [
+        {
+          "ponto": "marco-largo: batente=8",
+          "restricao": "batente-sob-a-guarnicao"
+        },
+        {
+          "ponto": "marco-largo: chanfro=10",
+          "restricao": "guarnicao-com-chanfro"
+        },
+        {
+          "ponto": "marco-largo: espessura=16",
+          "restricao": "parede-do-marco"
+        },
+        {
+          "ponto": "marco-largo: largura=400",
+          "restricao": "passagem-do-marco"
+        },
+        {
+          "ponto": "marco-largo: montante=40",
+          "restricao": "guarnicao-cobre-o-batente"
+        },
+        {
+          "ponto": "marco-largo: rodape=1100",
+          "restricao": "soleira-baixa"
+        },
+        {
+          "ponto": "marco-largo: saliencia=0",
+          "restricao": "guarnicao-com-chanfro"
+        },
+        {
+          "ponto": "marco-largo: sobreposicao=60",
+          "restricao": "batente-sob-a-guarnicao"
+        },
+        {
+          "ponto": "porta-de-abrir-folha: altura=1200",
+          "restricao": "meio-abaixo-do-topo"
+        },
+        {
+          "ponto": "porta-de-abrir-folha: alturaDoMeio=2200",
+          "restricao": "meio-abaixo-do-topo"
+        },
+        {
+          "ponto": "porta-de-abrir-folha: espessura=16",
+          "restricao": "corpo-para-as-ripas"
+        },
+        {
+          "ponto": "porta-de-abrir-folha: rodape=1100",
+          "restricao": "meio-acima-do-rodape"
+        },
+        {
+          "ponto": "porta-de-abrir-folha: saliencia=0",
+          "restricao": "puxador-com-volume"
+        },
+        {
+          "ponto": "porta-de-abrir-folha: travessaDoMeio=0",
+          "restricao": "dois-enchimentos-pedem-meio"
+        },
+        {
+          "ponto": "porta-interna-folha: altura=1200",
+          "restricao": "puxador-cabe"
+        },
+        {
+          "ponto": "porta-interna-folha: alturaDoMeio=2200",
+          "restricao": "meio-abaixo-do-topo"
+        },
+        {
+          "ponto": "porta-interna-folha: espessura=16",
+          "restricao": "corpo-para-as-ripas"
+        },
+        {
+          "ponto": "porta-interna-folha: rodape=1100",
+          "restricao": "meio-acima-do-rodape"
+        },
+        {
+          "ponto": "porta-interna-folha: saliencia=0",
+          "restricao": "puxador-com-volume"
+        },
+        {
+          "ponto": "porta-interna-folha: travessaDoMeio=0",
+          "restricao": "dois-enchimentos-pedem-meio"
+        },
+        {
+          "ponto": "porta-interna-marco: batente=8",
+          "restricao": "batente-sob-a-guarnicao"
+        },
+        {
+          "ponto": "porta-interna-marco: chanfro=10",
+          "restricao": "guarnicao-com-chanfro"
+        },
+        {
+          "ponto": "porta-interna-marco: espessura=16",
+          "restricao": "parede-do-marco"
+        },
+        {
+          "ponto": "porta-interna-marco: largura=400",
+          "restricao": "passagem-do-marco"
+        },
+        {
+          "ponto": "porta-interna-marco: montante=320",
+          "restricao": "passagem-do-marco"
+        },
+        {
+          "ponto": "porta-interna-marco: rodape=1100",
+          "restricao": "soleira-baixa"
+        },
+        {
+          "ponto": "porta-interna-marco: saliencia=0",
+          "restricao": "guarnicao-com-chanfro"
+        },
+        {
+          "ponto": "porta-interna-marco: sobreposicao=60",
+          "restricao": "batente-sob-a-guarnicao"
+        },
+        {
+          "ponto": "porta-maca-folha: altura=1200",
+          "restricao": "puxador-cabe"
+        },
+        {
+          "ponto": "porta-maca-folha: largura=400",
+          "restricao": "visor-cabe"
+        },
+        {
+          "ponto": "porta-maca-folha: larguraDoVisor=0",
+          "restricao": "visor-visivel"
+        },
+        {
+          "ponto": "porta-maca-folha: montante=40",
+          "restricao": "barra-no-montante"
+        },
+        {
+          "ponto": "porta-maca-folha: rodape=0",
+          "restricao": "visor-acima-da-chapa"
+        },
+        {
+          "ponto": "porta-maca-marco: chanfro=10",
+          "restricao": "guarnicao-com-chanfro"
+        },
+        {
+          "ponto": "porta-maca-marco: espessura=16",
+          "restricao": "parede-do-marco"
+        },
+        {
+          "ponto": "porta-maca-marco: largura=400",
+          "restricao": "passagem-do-marco"
+        },
+        {
+          "ponto": "porta-maca-marco: rodape=1100",
+          "restricao": "soleira-baixa"
+        },
+        {
+          "ponto": "porta-maca-marco: saliencia=0",
+          "restricao": "guarnicao-com-chanfro"
+        },
+        {
+          "ponto": "porta-maca-marco: sobreposicao=60",
+          "restricao": "batente-sob-a-guarnicao"
+        },
+        {
+          "ponto": "porta-moderna-folha: altura=1200",
+          "restricao": "puxador-cabe"
+        },
+        {
+          "ponto": "porta-moderna-folha: saliencia=0",
+          "restricao": "puxador-com-volume"
+        },
+        {
+          "ponto": "porta-parede-grossa-marco: batente=8",
+          "restricao": "batente-sob-a-guarnicao"
+        },
+        {
+          "ponto": "porta-parede-grossa-marco: chanfro=10",
+          "restricao": "guarnicao-com-chanfro"
+        },
+        {
+          "ponto": "porta-parede-grossa-marco: espessura=16",
+          "restricao": "parede-do-marco"
+        },
+        {
+          "ponto": "porta-parede-grossa-marco: largura=400",
+          "restricao": "passagem-do-marco"
+        },
+        {
+          "ponto": "porta-parede-grossa-marco: rodape=1100",
+          "restricao": "soleira-baixa"
+        },
+        {
+          "ponto": "porta-parede-grossa-marco: saliencia=0",
+          "restricao": "guarnicao-com-chanfro"
+        },
+        {
+          "ponto": "porta-parede-grossa-marco: sobreposicao=60",
+          "restricao": "batente-sob-a-guarnicao"
+        },
+        {
+          "ponto": "porta-ripada-larga-folha: altura=1200",
+          "restricao": "puxador-cabe"
+        },
+        {
+          "ponto": "porta-ripada-larga-folha: espessura=16",
+          "restricao": "corpo-para-as-ripas"
+        },
+        {
+          "ponto": "porta-ripada-larga-folha: ripas=9",
+          "restricao": "grade-com-teto"
+        },
+        {
+          "ponto": "porta-ripada-larga-folha: saliencia=0",
+          "restricao": "puxador-com-volume"
+        },
+        {
+          "ponto": "porta-rua-folha: alturaDoMeio=2200",
+          "restricao": "meio-abaixo-do-topo"
+        },
+        {
+          "ponto": "porta-rua-folha: espessura=16",
+          "restricao": "corpo-para-as-ripas"
+        },
+        {
+          "ponto": "porta-rua-folha: largura=400",
+          "restricao": "ripas-em-pe-cabem"
+        },
+        {
+          "ponto": "porta-rua-folha: montante=320",
+          "restricao": "ripas-em-pe-cabem"
+        },
+        {
+          "ponto": "porta-rua-folha: ripasDeitadas=6",
+          "restricao": "grade-com-teto"
+        },
+        {
+          "ponto": "porta-rua-folha: rodape=1100",
+          "restricao": "meio-acima-do-rodape"
+        },
+        {
+          "ponto": "porta-rua-folha: travessaDoMeio=0",
+          "restricao": "dois-enchimentos-pedem-meio"
+        },
+        {
+          "ponto": "porta-rua-marco: altura=1200",
+          "restricao": "bandeira-com-vidro"
+        },
+        {
+          "ponto": "porta-rua-marco: alturaDoMeio=300",
+          "restricao": "bandeira-acima-do-vao"
+        },
+        {
+          "ponto": "porta-rua-marco: alturaDoMeio=2200",
+          "restricao": "bandeira-com-vidro"
+        },
+        {
+          "ponto": "porta-rua-marco: espessura=16",
+          "restricao": "moldura-saliente"
+        },
+        {
+          "ponto": "porta-rua-marco: largura=400",
+          "restricao": "passagem-da-moldura"
+        },
+        {
+          "ponto": "porta-rua-marco: recuo=-150",
+          "restricao": "soleira-com-fundo"
+        },
+        {
+          "ponto": "porta-rua-marco: rodape=0",
+          "restricao": "soleira-da-moldura"
+        },
+        {
+          "ponto": "porta-rua-marco: travessa=400",
+          "restricao": "bandeira-com-vidro"
+        },
+        {
+          "ponto": "porta-sacada-folha: altura=1200",
+          "restricao": "puxador-cabe"
+        },
+        {
+          "ponto": "porta-sacada-folha: largura=400",
+          "restricao": "cortina-cabe"
+        },
+        {
+          "ponto": "porta-sacada-folha: montante=320",
+          "restricao": "cortina-cabe"
+        },
+        {
+          "ponto": "porta-sacada-folha: saliencia=0",
+          "restricao": "puxador-com-volume"
+        },
+        {
+          "ponto": "porta-sacada-marco: espessura=16",
+          "restricao": "moldura-saliente"
+        },
+        {
+          "ponto": "porta-sacada-marco: largura=400",
+          "restricao": "passagem-da-moldura"
+        },
+        {
+          "ponto": "porta-sacada-marco: recuo=-150",
+          "restricao": "soleira-com-fundo"
+        },
+        {
+          "ponto": "porta-sacada-marco: rodape=0",
+          "restricao": "soleira-da-moldura"
+        },
+        {
+          "ponto": "porta-vidro-folha: alturaDoMeio=2200",
+          "restricao": "meio-abaixo-do-topo"
+        },
+        {
+          "ponto": "porta-vidro-folha: rodape=1100",
+          "restricao": "meio-acima-do-rodape"
+        },
+        {
+          "ponto": "porta-vidro-marco: altura=1200",
+          "restricao": "bandeira-com-vidro"
+        },
+        {
+          "ponto": "porta-vidro-marco: alturaDoMeio=300",
+          "restricao": "bandeira-acima-do-vao"
+        },
+        {
+          "ponto": "porta-vidro-marco: alturaDoMeio=2200",
+          "restricao": "bandeira-com-vidro"
+        },
+        {
+          "ponto": "porta-vidro-marco: espessura=16",
+          "restricao": "moldura-saliente"
+        },
+        {
+          "ponto": "porta-vidro-marco: largura=400",
+          "restricao": "passagem-da-moldura"
+        },
+        {
+          "ponto": "porta-vidro-marco: recuo=-150",
+          "restricao": "soleira-com-fundo"
+        },
+        {
+          "ponto": "porta-vidro-marco: rodape=0",
+          "restricao": "soleira-da-moldura"
+        },
+        {
+          "ponto": "porta-vidro-marco: travessa=400",
+          "restricao": "bandeira-com-vidro"
+        }
+      ]
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}

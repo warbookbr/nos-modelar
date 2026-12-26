@@ -199,8 +199,8 @@
       "automatiza": "faz parede com aberturas, laje, telhado de águas e escada por espelho e piso",
       "parametros": "planta, pé-direito, aberturas, inclinação, degraus",
       "referencias": ["Blender: Archimesh", "FreeCAD: BIM"],
-      "aqui": "não",
-      "onde": "nem esboço nem núcleo"
+      "aqui": "parcial",
+      "onde": "família `porta-e-vao`, com quinze perfis de folha, de correr ou de abrir, e de marco, com a origem da folha escolhida por parâmetro; porta camarão, pivotante, arco, parede, laje, telhado e escada não"
     },
     "movel": {
       "nome": "móvel modular",
@@ -209,7 +209,7 @@
       "parametros": "dimensões, vãos, tipo de cada vão, espessura do painel",
       "referencias": ["Blender: Archimesh (armários)"],
       "aqui": "parcial",
-      "onde": "família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, e família `cadeira`, com cinco perfis; mesa não, e o sofá está em tecido e estofado"
+      "onde": "família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, família `cadeira`, com cinco perfis, família `mesa`, com quinze perfis de mesa e escrivaninha sobre pés, coluna, cavalete ou painel e gaveteiro parado, família `balcao`, com dez perfis de balcão, vitrine e recepção que encostam lado a lado, e família `cama`, com cabeceira de madeira, estofada ou nenhuma; beliche e dossel não, e o sofá está em tecido e estofado"
     },
     "gabinete": {
       "nome": "gabinete",

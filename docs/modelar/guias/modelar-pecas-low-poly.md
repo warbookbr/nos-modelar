@@ -27,3 +27,9 @@ Um pano por cima de outro não existe: termine um onde o outro começa, como o l
 A peça pousada precisa de apoio, e medir só o atravessamento não vê a que está no ar ou encostada de um lado. Pouse-a com `assentar`, de `procedural/familias/tecido/apoio.js`, que também rola um rolo até o vão entre os de baixo, e confira o arquivo pronto com `npm run vestir -- <cena.glb> --pousado=<nome das partes>`, que diz para que lado tomba a que não fica em pé. O apoio declarado numa cena de várias peças se confere com `npm run conferir:cena`.
 
 A imagem de prévia só vale se usar o mesmo sombreado que o arquivo leva. Os primeiros panos chegaram facetados à Unity porque a prévia os desenhava macios e a receita não marcava o `liso`.
+
+## Móvel e porta por família
+
+Lições do plano das famílias do jogo (com os ensaios no [banco de provas](../banco-de-provas/familias-do-jogo-2026-12-25/TENTATIVAS.md)). Antes de escrever a receita de um sofá, cama, mesa, balcão ou porta, procure o perfil mais próximo com `npm run familia -- ver <id>`, nas famílias `estofado`, `cama`, `mesa`, `balcao` e `porta-e-vao`, e mude os parâmetros. As receitas prontas, com as cores, estão em `tools/fixtures/familias-do-jogo/`.
+
+O colchão, o assento, a almofada e a coberta que envolve o colchão são o `gomo` e a `almofada` de `procedural/familias/estofado/formas.js`. O pano da família `tecido` serve para o que cai solto: sobre um colchão, com aba dos lados e no pé, as quinas dele se abrem ou se cruzam. A folha de porta que o jogo gira ou corre se compara pelos limites mínimo e máximo, e não só pelo tamanho, porque a origem é o ponto do movimento.

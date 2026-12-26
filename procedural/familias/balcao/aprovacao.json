@@ -1,0 +1,662 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "balcao",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-12-26",
+    "pontos": {
+      "medio": {
+        "parametros": {
+          "altura": 1000,
+          "alturaDaBase": 380,
+          "alturaDaMesa": 0,
+          "alturaDoFilete": 0,
+          "alturaDoFriso": 0,
+          "alturaDoRodape": 90,
+          "chanfroDoCorpo": 0,
+          "chanfroDoTampo": 0,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 50,
+          "folgaDeBaixo": 40,
+          "folgaDeCima": 60,
+          "frente": "ripas",
+          "largura": 1000,
+          "larguraDaRipa": 90,
+          "margemDoPainel": 60,
+          "passoDasRipas": 125,
+          "prateleiras": 1,
+          "profundidade": 600,
+          "recuoDaFrente": 80,
+          "recuoDeTras": 40,
+          "recuoDeTrasDoRodape": 50,
+          "recuoDoRodape": 80,
+          "recuoLateralDoCorpo": 0,
+          "recuoLateralDoRodape": 0
+        },
+        "hash": "sha256:a864f45abaeaf72ad1ab4ba7f7304869e40f3f0e95aa690a59a14eef3cb7ce91",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 53,
+      "recusasDeclaradas": [
+        {
+          "ponto": "alturaDaMesa=900",
+          "restricao": "degrau-abaixo-do-tampo"
+        },
+        {
+          "ponto": "alturaDoFriso=80",
+          "restricao": "friso-acima-da-frente"
+        },
+        {
+          "ponto": "chanfroDoCorpo=30",
+          "restricao": "frente-na-face-plana"
+        },
+        {
+          "ponto": "chanfroDoTampo=15",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "largura=3200",
+          "restricao": "ripas-demais"
+        },
+        {
+          "ponto": "larguraDaRipa=200",
+          "restricao": "ripas-separadas"
+        },
+        {
+          "ponto": "passoDasRipas=60",
+          "restricao": "ripas-separadas"
+        },
+        {
+          "ponto": "recuoDeTras=500",
+          "restricao": "corpo-com-fundo"
+        }
+      ]
+    },
+    "portas": [],
+    "perfis": {
+      "modulo-com-faixa": {
+        "parametros": {
+          "altura": 1000,
+          "alturaDaBase": 380,
+          "alturaDaMesa": 0,
+          "alturaDoFilete": 20,
+          "alturaDoFriso": 0,
+          "alturaDoRodape": 90,
+          "chanfroDoCorpo": 0,
+          "chanfroDoTampo": 0,
+          "espessuraDaFrente": 20,
+          "espessuraDoTampo": 40,
+          "folgaDeBaixo": 0,
+          "folgaDeCima": 540,
+          "frente": "faixa",
+          "largura": 1000,
+          "larguraDaRipa": 86,
+          "margemDoPainel": 0,
+          "passoDasRipas": 122,
+          "prateleiras": 1,
+          "profundidade": 600,
+          "recuoDaFrente": 40,
+          "recuoDeTras": 0,
+          "recuoDeTrasDoRodape": 40,
+          "recuoDoRodape": 60,
+          "recuoLateralDoCorpo": 0,
+          "recuoLateralDoRodape": 0
+        },
+        "hash": "sha256:920b726b71ad53090d490f864031b4696a2924baf83cbc48d155a6992155d913",
+        "medidas": []
+      },
+      "modulo-com-painel": {
+        "parametros": {
+          "altura": 1000,
+          "alturaDaBase": 380,
+          "alturaDaMesa": 0,
+          "alturaDoFilete": 0,
+          "alturaDoFriso": 40,
+          "alturaDoRodape": 90,
+          "chanfroDoCorpo": 0,
+          "chanfroDoTampo": 0,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 50,
+          "folgaDeBaixo": 70,
+          "folgaDeCima": 70,
+          "frente": "painel",
+          "largura": 1000,
+          "larguraDaRipa": 86,
+          "margemDoPainel": 60,
+          "passoDasRipas": 122,
+          "prateleiras": 1,
+          "profundidade": 600,
+          "recuoDaFrente": 100,
+          "recuoDeTras": 40,
+          "recuoDeTrasDoRodape": 60,
+          "recuoDoRodape": 120,
+          "recuoLateralDoCorpo": 0,
+          "recuoLateralDoRodape": 0
+        },
+        "hash": "sha256:08e2f196b0ec7cf83c665fe463bd3c26d7368e6293d34a9d368ad3b472ccba03",
+        "medidas": []
+      },
+      "modulo-de-cafe": {
+        "parametros": {
+          "altura": 1000,
+          "alturaDaBase": 380,
+          "alturaDaMesa": 0,
+          "alturaDoFilete": 0,
+          "alturaDoFriso": 0,
+          "alturaDoRodape": 90,
+          "chanfroDoCorpo": 0,
+          "chanfroDoTampo": 0,
+          "espessuraDaFrente": 22,
+          "espessuraDoTampo": 60,
+          "folgaDeBaixo": 20,
+          "folgaDeCima": 20,
+          "frente": "ripas",
+          "largura": 1000,
+          "larguraDaRipa": 104,
+          "margemDoPainel": 0,
+          "passoDasRipas": 124,
+          "prateleiras": 1,
+          "profundidade": 600,
+          "recuoDaFrente": 130,
+          "recuoDeTras": 40,
+          "recuoDeTrasDoRodape": 60,
+          "recuoDoRodape": 140,
+          "recuoLateralDoCorpo": 0,
+          "recuoLateralDoRodape": 0
+        },
+        "hash": "sha256:1e30d3ee8ea8956ac323b28863af0387b370ea1fb3aa1ae85b9d430462b6e783",
+        "medidas": []
+      },
+      "modulo-de-ripas": {
+        "parametros": {
+          "altura": 1000,
+          "alturaDaBase": 380,
+          "alturaDaMesa": 0,
+          "alturaDoFilete": 0,
+          "alturaDoFriso": 0,
+          "alturaDoRodape": 100,
+          "chanfroDoCorpo": 0,
+          "chanfroDoTampo": 0,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 50,
+          "folgaDeBaixo": 20,
+          "folgaDeCima": 20,
+          "frente": "ripas",
+          "largura": 1000,
+          "larguraDaRipa": 86,
+          "margemDoPainel": 0,
+          "passoDasRipas": 122,
+          "prateleiras": 1,
+          "profundidade": 600,
+          "recuoDaFrente": 80,
+          "recuoDeTras": 40,
+          "recuoDeTrasDoRodape": 60,
+          "recuoDoRodape": 100,
+          "recuoLateralDoCorpo": 0,
+          "recuoLateralDoRodape": 0
+        },
+        "hash": "sha256:7cbc31a521adf9d52156c69e02f9a61e119a959db487e774ce91fb82473ed43d",
+        "medidas": []
+      },
+      "modulo-liso-estreito": {
+        "parametros": {
+          "altura": 900,
+          "alturaDaBase": 380,
+          "alturaDaMesa": 0,
+          "alturaDoFilete": 0,
+          "alturaDoFriso": 0,
+          "alturaDoRodape": 100,
+          "chanfroDoCorpo": 0,
+          "chanfroDoTampo": 8,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 50,
+          "folgaDeBaixo": 20,
+          "folgaDeCima": 20,
+          "frente": "lisa",
+          "largura": 500,
+          "larguraDaRipa": 86,
+          "margemDoPainel": 0,
+          "passoDasRipas": 122,
+          "prateleiras": 1,
+          "profundidade": 600,
+          "recuoDaFrente": 80,
+          "recuoDeTras": 40,
+          "recuoDeTrasDoRodape": 60,
+          "recuoDoRodape": 100,
+          "recuoLateralDoCorpo": 0,
+          "recuoLateralDoRodape": 0
+        },
+        "hash": "sha256:9a43ee58350a4837727958260ad42dace766e8e45ff2bbf4e63e381e7cd072ee",
+        "medidas": []
+      },
+      "recepcao-com-degrau": {
+        "parametros": {
+          "altura": 1100,
+          "alturaDaBase": 380,
+          "alturaDaMesa": 740,
+          "alturaDoFilete": 30,
+          "alturaDoFriso": 0,
+          "alturaDoRodape": 90,
+          "chanfroDoCorpo": 24,
+          "chanfroDoTampo": 0,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 40,
+          "folgaDeBaixo": 70,
+          "folgaDeCima": 160,
+          "frente": "painel",
+          "largura": 1900,
+          "larguraDaRipa": 86,
+          "margemDoPainel": 300,
+          "passoDasRipas": 122,
+          "prateleiras": 1,
+          "profundidade": 600,
+          "recuoDaFrente": 30,
+          "recuoDeTras": 340,
+          "recuoDeTrasDoRodape": 40,
+          "recuoDoRodape": 80,
+          "recuoLateralDoCorpo": 0,
+          "recuoLateralDoRodape": 40
+        },
+        "hash": "sha256:1df4938a9737783d1fae663a79bf2044f1aa7a7f87cc05af47b58dd567349382",
+        "medidas": []
+      },
+      "recepcao-de-ripas": {
+        "parametros": {
+          "altura": 1100,
+          "alturaDaBase": 380,
+          "alturaDaMesa": 0,
+          "alturaDoFilete": 0,
+          "alturaDoFriso": 0,
+          "alturaDoRodape": 90,
+          "chanfroDoCorpo": 0,
+          "chanfroDoTampo": 10,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 50,
+          "folgaDeBaixo": 40,
+          "folgaDeCima": 40,
+          "frente": "ripas",
+          "largura": 1900,
+          "larguraDaRipa": 116,
+          "margemDoPainel": 0,
+          "passoDasRipas": 208,
+          "prateleiras": 1,
+          "profundidade": 600,
+          "recuoDaFrente": 40,
+          "recuoDeTras": 40,
+          "recuoDeTrasDoRodape": 60,
+          "recuoDoRodape": 60,
+          "recuoLateralDoCorpo": 20,
+          "recuoLateralDoRodape": 40
+        },
+        "hash": "sha256:f264463948342fd6dc4dc2cba780dbff8ceaf1be811788cb71cc9112a5e63204",
+        "medidas": []
+      },
+      "recepcao-ripada-com-degrau": {
+        "parametros": {
+          "altura": 1150,
+          "alturaDaBase": 380,
+          "alturaDaMesa": 740,
+          "alturaDoFilete": 0,
+          "alturaDoFriso": 0,
+          "alturaDoRodape": 90,
+          "chanfroDoCorpo": 0,
+          "chanfroDoTampo": 0,
+          "espessuraDaFrente": 18,
+          "espessuraDoTampo": 50,
+          "folgaDeBaixo": 40,
+          "folgaDeCima": 40,
+          "frente": "ripas",
+          "largura": 2400,
+          "larguraDaRipa": 90,
+          "margemDoPainel": 0,
+          "passoDasRipas": 140,
+          "prateleiras": 1,
+          "profundidade": 750,
+          "recuoDaFrente": 40,
+          "recuoDeTras": 400,
+          "recuoDeTrasDoRodape": 60,
+          "recuoDoRodape": 60,
+          "recuoLateralDoCorpo": 0,
+          "recuoLateralDoRodape": 0
+        },
+        "hash": "sha256:3bd0495dfc59d8741c2cc5cc4c1e457cc272d4da83542e367b2cfd35f7d23f54",
+        "medidas": []
+      },
+      "vitrine": {
+        "parametros": {
+          "altura": 1000,
+          "alturaDaBase": 380,
+          "alturaDaMesa": 0,
+          "alturaDoFilete": 0,
+          "alturaDoFriso": 0,
+          "alturaDoRodape": 0,
+          "chanfroDoCorpo": 0,
+          "chanfroDoTampo": 8,
+          "espessuraDaFrente": 10,
+          "espessuraDoTampo": 40,
+          "folgaDeBaixo": 20,
+          "folgaDeCima": 20,
+          "frente": "vidro",
+          "largura": 1200,
+          "larguraDaRipa": 86,
+          "margemDoPainel": 0,
+          "passoDasRipas": 122,
+          "prateleiras": 1,
+          "profundidade": 600,
+          "recuoDaFrente": 20,
+          "recuoDeTras": 20,
+          "recuoDeTrasDoRodape": 60,
+          "recuoDoRodape": 100,
+          "recuoLateralDoCorpo": 0,
+          "recuoLateralDoRodape": 0
+        },
+        "hash": "sha256:6ee4ebd1037f8ce4a4a374b5930ca8063203df97b0b2ded57b2b58c5735d6902",
+        "medidas": []
+      },
+      "vitrine-alta": {
+        "parametros": {
+          "altura": 1200,
+          "alturaDaBase": 420,
+          "alturaDaMesa": 0,
+          "alturaDoFilete": 0,
+          "alturaDoFriso": 0,
+          "alturaDoRodape": 80,
+          "chanfroDoCorpo": 0,
+          "chanfroDoTampo": 8,
+          "espessuraDaFrente": 10,
+          "espessuraDoTampo": 40,
+          "folgaDeBaixo": 20,
+          "folgaDeCima": 20,
+          "frente": "vidro",
+          "largura": 1600,
+          "larguraDaRipa": 86,
+          "margemDoPainel": 0,
+          "passoDasRipas": 122,
+          "prateleiras": 2,
+          "profundidade": 600,
+          "recuoDaFrente": 20,
+          "recuoDeTras": 20,
+          "recuoDeTrasDoRodape": 60,
+          "recuoDoRodape": 60,
+          "recuoLateralDoCorpo": 0,
+          "recuoLateralDoRodape": 0
+        },
+        "hash": "sha256:5b642cc8f0dcb025e25f4d215390ffa1557fe4bc754c22705e83459fa99d77ac",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 480,
+      "recusasDeclaradas": [
+        {
+          "ponto": "modulo-com-faixa: altura=700",
+          "restricao": "frente-com-altura"
+        },
+        {
+          "ponto": "modulo-com-faixa: alturaDaMesa=900",
+          "restricao": "degrau-abaixo-do-tampo"
+        },
+        {
+          "ponto": "modulo-com-faixa: chanfroDoCorpo=30",
+          "restricao": "frente-na-face-plana"
+        },
+        {
+          "ponto": "modulo-com-faixa: chanfroDoTampo=15",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "modulo-com-faixa: folgaDeBaixo=400",
+          "restricao": "frente-com-altura"
+        },
+        {
+          "ponto": "modulo-com-faixa: folgaDeCima=0",
+          "restricao": "friso-acima-da-faixa"
+        },
+        {
+          "ponto": "modulo-com-faixa: margemDoPainel=500",
+          "restricao": "painel-com-largura"
+        },
+        {
+          "ponto": "modulo-com-faixa: recuoDeTras=500",
+          "restricao": "corpo-com-fundo"
+        },
+        {
+          "ponto": "modulo-com-painel: alturaDaMesa=900",
+          "restricao": "degrau-abaixo-do-tampo"
+        },
+        {
+          "ponto": "modulo-com-painel: alturaDoFriso=80",
+          "restricao": "friso-acima-da-frente"
+        },
+        {
+          "ponto": "modulo-com-painel: chanfroDoTampo=15",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "modulo-com-painel: folgaDeCima=0",
+          "restricao": "friso-acima-da-frente"
+        },
+        {
+          "ponto": "modulo-com-painel: margemDoPainel=500",
+          "restricao": "painel-com-largura"
+        },
+        {
+          "ponto": "modulo-com-painel: recuoDeTras=500",
+          "restricao": "corpo-com-fundo"
+        },
+        {
+          "ponto": "modulo-de-cafe: alturaDaMesa=900",
+          "restricao": "degrau-abaixo-do-tampo"
+        },
+        {
+          "ponto": "modulo-de-cafe: alturaDoFriso=80",
+          "restricao": "friso-acima-da-frente"
+        },
+        {
+          "ponto": "modulo-de-cafe: chanfroDoCorpo=30",
+          "restricao": "frente-na-face-plana"
+        },
+        {
+          "ponto": "modulo-de-cafe: largura=3200",
+          "restricao": "ripas-demais"
+        },
+        {
+          "ponto": "modulo-de-cafe: larguraDaRipa=200",
+          "restricao": "ripas-separadas"
+        },
+        {
+          "ponto": "modulo-de-cafe: passoDasRipas=60",
+          "restricao": "ripas-separadas"
+        },
+        {
+          "ponto": "modulo-de-cafe: profundidade=300",
+          "restricao": "corpo-com-fundo"
+        },
+        {
+          "ponto": "modulo-de-cafe: recuoDaFrente=20",
+          "restricao": "frente-dentro-do-tampo"
+        },
+        {
+          "ponto": "modulo-de-cafe: recuoDeTras=500",
+          "restricao": "corpo-com-fundo"
+        },
+        {
+          "ponto": "modulo-de-ripas: alturaDaMesa=900",
+          "restricao": "degrau-abaixo-do-tampo"
+        },
+        {
+          "ponto": "modulo-de-ripas: alturaDoFriso=80",
+          "restricao": "friso-acima-da-frente"
+        },
+        {
+          "ponto": "modulo-de-ripas: chanfroDoCorpo=30",
+          "restricao": "frente-na-face-plana"
+        },
+        {
+          "ponto": "modulo-de-ripas: chanfroDoTampo=15",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "modulo-de-ripas: largura=3200",
+          "restricao": "ripas-demais"
+        },
+        {
+          "ponto": "modulo-de-ripas: larguraDaRipa=200",
+          "restricao": "ripas-separadas"
+        },
+        {
+          "ponto": "modulo-de-ripas: passoDasRipas=60",
+          "restricao": "ripas-separadas"
+        },
+        {
+          "ponto": "modulo-de-ripas: recuoDeTras=500",
+          "restricao": "corpo-com-fundo"
+        },
+        {
+          "ponto": "modulo-liso-estreito: alturaDaMesa=900",
+          "restricao": "degrau-abaixo-do-tampo"
+        },
+        {
+          "ponto": "modulo-liso-estreito: chanfroDoTampo=15",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "modulo-liso-estreito: espessuraDoTampo=20",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "modulo-liso-estreito: recuoDeTras=500",
+          "restricao": "corpo-com-fundo"
+        },
+        {
+          "ponto": "recepcao-com-degrau: altura=700",
+          "restricao": "degrau-abaixo-do-tampo"
+        },
+        {
+          "ponto": "recepcao-com-degrau: chanfroDoTampo=15",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "recepcao-com-degrau: espessuraDaFrente=40",
+          "restricao": "frente-dentro-do-tampo"
+        },
+        {
+          "ponto": "recepcao-com-degrau: folgaDeBaixo=0",
+          "restricao": "filete-acima-do-rodape"
+        },
+        {
+          "ponto": "recepcao-com-degrau: largura=300",
+          "restricao": "painel-com-largura"
+        },
+        {
+          "ponto": "recepcao-com-degrau: profundidade=300",
+          "restricao": "corpo-com-fundo"
+        },
+        {
+          "ponto": "recepcao-com-degrau: recuoDaFrente=200",
+          "restricao": "corpo-com-fundo"
+        },
+        {
+          "ponto": "recepcao-com-degrau: recuoDeTras=0",
+          "restricao": "degrau-com-fundo"
+        },
+        {
+          "ponto": "recepcao-com-degrau: recuoDeTras=500",
+          "restricao": "corpo-com-fundo"
+        },
+        {
+          "ponto": "recepcao-de-ripas: alturaDaMesa=900",
+          "restricao": "degrau-com-fundo"
+        },
+        {
+          "ponto": "recepcao-de-ripas: alturaDoFriso=80",
+          "restricao": "friso-acima-da-frente"
+        },
+        {
+          "ponto": "recepcao-de-ripas: chanfroDoTampo=15",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "recepcao-de-ripas: espessuraDoTampo=20",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "recepcao-de-ripas: passoDasRipas=60",
+          "restricao": "ripas-demais"
+        },
+        {
+          "ponto": "recepcao-de-ripas: recuoDeTras=500",
+          "restricao": "corpo-com-fundo"
+        },
+        {
+          "ponto": "recepcao-ripada-com-degrau: altura=700",
+          "restricao": "degrau-abaixo-do-tampo"
+        },
+        {
+          "ponto": "recepcao-ripada-com-degrau: alturaDoFriso=80",
+          "restricao": "friso-acima-da-frente"
+        },
+        {
+          "ponto": "recepcao-ripada-com-degrau: chanfroDoTampo=15",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "recepcao-ripada-com-degrau: larguraDaRipa=200",
+          "restricao": "ripas-separadas"
+        },
+        {
+          "ponto": "recepcao-ripada-com-degrau: passoDasRipas=60",
+          "restricao": "ripas-demais"
+        },
+        {
+          "ponto": "recepcao-ripada-com-degrau: profundidade=300",
+          "restricao": "corpo-com-fundo"
+        },
+        {
+          "ponto": "recepcao-ripada-com-degrau: recuoDeTras=0",
+          "restricao": "degrau-com-fundo"
+        },
+        {
+          "ponto": "vitrine: alturaDaMesa=900",
+          "restricao": "degrau-abaixo-do-tampo"
+        },
+        {
+          "ponto": "vitrine: chanfroDoTampo=15",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "vitrine: espessuraDoTampo=20",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "vitrine: recuoDeTras=500",
+          "restricao": "corpo-com-fundo"
+        },
+        {
+          "ponto": "vitrine-alta: altura=700",
+          "restricao": "vao-da-vitrine"
+        },
+        {
+          "ponto": "vitrine-alta: alturaDaMesa=900",
+          "restricao": "degrau-com-fundo"
+        },
+        {
+          "ponto": "vitrine-alta: chanfroDoTampo=15",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "vitrine-alta: espessuraDoTampo=20",
+          "restricao": "chanfro-do-tampo-cabe"
+        },
+        {
+          "ponto": "vitrine-alta: recuoDeTras=500",
+          "restricao": "corpo-com-fundo"
+        }
+      ]
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}

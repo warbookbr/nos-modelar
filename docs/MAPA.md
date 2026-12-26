@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3041 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3117 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1453,6 +1453,15 @@
 - `servo.js` — servo.js — o atuador de caixa (forma 2, o servo de robô pequeno), em milímetro, com o eixo da saída em y.
 - `tabela.js` — tabela.js — os atuadores de junta cilíndricos, por diâmetro da carcaça, em milímetro. Não há norma pública de atuador de robô; os tamanhos são regra da famíl…
 
+## procedural/familias/balcao/
+
+- `balcao.js` — balcao.js — dos parâmetros da família às partes do balcão, em milímetro: x na largura, com o meio em zero, y para cima, com o chão em zero, e z do lado de qu…
+- `balcao.test.mjs` — A família `balcao`: as peças do jogo refeitas por perfil, com medida, triângulos, malha, apoio, encaixe dos módulos e o .glb. --- defeito: peça fora da medid…
+- `composicoes.js` — composicoes.js — as composições da família `balcao`, uma por conjunto de partes, porque a composição v1 só substitui valores. Cada uma chama a operação da fa…
+- `derivar.js` — derivar.js — a chamada da composição do balcão: os parâmetros vão em milímetro, como vieram, e a operação da família os converte. Cada parte leva o raio que …
+- `extensao.js` — extensao.js — a operação `balcao`, que a família traz: emite o balcão com cada parte numa caixa fechada, em metro. A quantidade de partes muda com os parâmet…
+- `index.js` — index.js — a família `balcao`: balcão em módulo e balcão de recepção de baixa contagem, com cada parte nomeada para a receita dar o material.
+
 ## procedural/familias/cabo/
 
 - `acessorios.js` — acessorios.js — a geometria dos acessórios do cabo, em milímetro: o terminal das pontas (capa cilíndrica ou olhal) e a braçadeira de uma passagem.
@@ -1479,6 +1488,15 @@
 - `derivar.js` — derivar.js — dos parâmetros da cadeira (milímetro) à chamada de composição (metro).
 - `geometria.js` — geometria.js — as caixas da cadeira a partir dos parâmetros da família, em milímetro.
 - `index.js` — index.js — a família `cadeira` carregada: o contrato `familia.json`, as composições e o `derivar`.
+
+## procedural/familias/cama/
+
+- `cama.js` — cama.js — dos parâmetros da família às partes da cama, em milímetro: x na largura, com o meio em zero, y para cima, com o chão em zero, e z da cabeceira (zer…
+- `cama.test.mjs` — A família `cama`: as peças do jogo refeitas por perfil, com medida, triângulos, malha, o colchão escondido pela coberta, o apoio dos travesseiros, pedido rec…
+- `composicoes.js` — composicoes.js — as composições da família `cama`, uma por conjunto de partes, porque a composição v1 só substitui valores. Cada uma chama a operação da famí…
+- `derivar.js` — derivar.js — a chamada da composição da cama: os parâmetros vão em milímetro, como vieram, e a operação da família os converte. Cada parte leva o raio que a …
+- `extensao.js` — extensao.js — a operação `cama`, que a família traz: emite a cama inteira, com cada parte numa malha fechada, em metro. A malha sai pronta porque o colchão, …
+- `index.js` — index.js — a família `cama`: cama de casal, de solteiro e de cela, com a estrutura, o colchão, a coberta e os travesseiros nomeados para a receita dar o mate…
 
 ## procedural/familias/carro-lowpoly/
 
@@ -1663,6 +1681,15 @@
 - `index.js` — index.js — a família `guia-linear`: o trilho de perfil com a furação e o carro de esferas montado sobre ele, por tamanho (15, 20, 25 e 30). A tabela está em …
 - `tabela.js` — tabela.js — a guia linear de esferas de perfil, por tamanho, em milímetro.
 
+## procedural/familias/mesa/
+
+- `composicoes.js` — composicoes.js — as composições da família `mesa`, uma por conjunto de partes que os parâmetros alcançam, porque a composição v1 só substitui valores. Cada u…
+- `derivar.js` — derivar.js — a chamada da composição da mesa: os parâmetros vão em milímetro, como vieram, e a operação da família os converte. Cada parte leva o raio que a …
+- `extensao.js` — extensao.js — a operação `mesa`, que a família traz: emite o tampo, o apoio e o gaveteiro, com cada parte numa malha fechada, em metro. A malha sai pronta po…
+- `index.js` — index.js — a família `mesa`: mesa de jantar, de centro, de reunião, de trabalho e escrivaninha de baixa contagem, com cada parte nomeada para a receita dar o…
+- `mesa.js` — A família `mesa`: dos parâmetros da família às partes do móvel, em milímetro: x na largura, com o meio em zero, y para cima, com o chão em zero, e z com o me…
+- `mesa.test.mjs` — A família `mesa`: as mesas e escrivaninhas do jogo refeitas por perfil, com medida, triângulos, malha, ligação ao chão, nomes e o .glb. --- defeito: peça for…
+
 ## procedural/familias/mola/
 
 - `composicoes.js` — composicoes.js — as três composições da família `mola`, uma por forma, porque a composição v1 só substitui valores e o número de passos muda com a forma (o g…
@@ -1697,6 +1724,15 @@
 - `geometria.js` — geometria.js — as medidas de uma polia da família `polia-e-correia`, em milímetro, a partir dos parâmetros.
 - `index.js` — index.js — a família `polia-e-correia`: polia dentada (GT2, HTD 3M, HTD 5M e T5), em V (Z, A e B, de um a quatro canais) e lisa, com cubo e furo. `chamar(POL…
 - `polia-e-correia.test.mjs` — polia-e-correia.test.mjs — a família `polia-e-correia`: cada perfil sai numa parte só e sem órfão, a dentada tem o externo e a raiz que o passo e os dentes p…
+
+## procedural/familias/porta-e-vao/
+
+- `composicoes.js` — composicoes.js — as composições da família `porta-e-vao`, uma por quantidade de partes: o nome, o raio e o sombreado de cada parte entram como argumento, por…
+- `derivar.js` — derivar.js — a chamada da composição da porta: os parâmetros vão em milímetro, como vieram, e a operação da família os converte. Cada parte leva o nome, o so…
+- `extensao.js` — extensao.js — a operação `porta`, que a família traz: emite a folha ou o marco, com cada parte numa malha fechada, em metro. A malha sai pronta para que uma …
+- `index.js` — index.js — a família `porta-e-vao`: folha de porta de correr ou de abrir e marco do vão, de baixa contagem, com cada parte nomeada para a receita dar o mater…
+- `porta-e-vao.test.mjs` — A família `porta-e-vao`: as folhas e os marcos do jogo refeitos por perfil, com a origem, os triângulos, a malha, o par fechado e o .glb. --- defeito: folha …
+- `porta.js` — porta.js — dos parâmetros da família às partes da folha ou do marco, em milímetro: x para a direita de quem olha a frente, y para cima e z para a frente. A o…
 
 ## procedural/familias/roda-dentada/
 
@@ -4456,11 +4492,63 @@
 ## tools/fixtures/familias-do-jogo/
 
 - `almofada-de-chao.receita.js` — almofada-de-chao.receita.js — a jp-almofada do jogo, pela família `estofado`.
+- `balcao-cafe.receita.js` — balcao-cafe.receita.js — o jp-balcao-cafe do jogo, pela família `balcao`.
+- `balcao-claro.receita.js` — balcao-claro.receita.js — o jp-balcao-claro do jogo, pela família `balcao`.
+- `balcao-do-jogo.js` — balcao-do-jogo.js — os balcões do jogo feitos pela família `balcao`: cada receita ao lado chama `receitaDoBalcao` com o perfil e as cores, com o nome dos mat…
+- `balcao-liso-estreito.receita.js` — balcao-liso-estreito.receita.js — um módulo de meio metro que o jogo não tem, pela família `balcao`.
+- `balcao-maid.receita.js` — balcao-maid.receita.js — o jp-balcao-maid do jogo, pela família `balcao`.
+- `balcao-maquina.receita.js` — balcao-maquina.receita.js — o jp-balcao-maquina do jogo, de mesmo móvel que o jp-balcao-cafe, pela família `balcao`.
+- `balcao-modulo.receita.js` — balcao-modulo.receita.js — o jp-balcao-modulo do jogo, pela família `balcao`.
+- `balcao-recepcao.receita.js` — balcao-recepcao.receita.js — o jp-balcao-recepcao do jogo, pela família `balcao`.
+- `balcao-vidro.receita.js` — balcao-vidro.receita.js — o jp-balcao-vidro do jogo, pela família `balcao`.
+- `balcao-vitrine-alta.receita.js` — balcao-vitrine-alta.receita.js — uma vitrine de duas prateleiras que o jogo não tem, pela família `balcao`.
 - `banco-de-espera-moderno.receita.js` — banco-de-espera-moderno.receita.js — o jp-espera-moderna do jogo, pela família `estofado`.
 - `banco-de-espera.receita.js` — banco-de-espera.receita.js — o jp-banco-espera do jogo, pela família `estofado`.
 - `banco-de-seis-lugares.receita.js` — banco-de-seis-lugares.receita.js — variante que o jogo não tem, pela família `estofado`.
+- `cama-casal-moderna.receita.js` — cama-casal-moderna.receita.js — o jp-cama-casal-moderna do jogo, pela família `cama`.
+- `cama-casal.receita.js` — cama-casal.receita.js — o jp-cama-casal do jogo, pela família `cama`.
+- `cama-de-cela.receita.js` — cama-de-cela.receita.js — a jp-cama-de-cela do jogo, pela família `cama`.
+- `cama-do-jogo.js` — cama-do-jogo.js — as camas do jogo feitas pela família `cama`: cada receita ao lado chama `receitaDaCama` com o perfil e as cores, com o nome dos materiais d…
+- `cama-king-estofada.receita.js` — cama-king-estofada.receita.js — cama larga de cabeceira estofada, que o jogo não tem, pela família `cama`.
+- `cama-moderna.receita.js` — cama-moderna.receita.js — o jp-cama-moderna do jogo, pela família `cama`.
+- `cama-sem-cabeceira.receita.js` — cama-sem-cabeceira.receita.js — cama sem cabeceira, que o jogo não tem, pela família `cama`.
+- `cama-solteiro.receita.js` — cama-solteiro.receita.js — o jp-cama-solteiro do jogo, pela família `cama`.
+- `escrivaninha-de-dois-paineis.receita.js` — escrivaninha-de-dois-paineis.receita.js — escrivaninha de dois painéis, que o jogo não tem, pela família `mesa`.
+- `escrivaninha-de-quatro-gavetas.receita.js` — escrivaninha-de-quatro-gavetas.receita.js — escrivaninha de quatro gavetas, que o jogo não tem, pela família `mesa`.
+- `escrivaninha-moderna.receita.js` — escrivaninha-moderna.receita.js — a jp-escrivaninha-moderna do jogo, sem o computador e os papéis, pela família `mesa`.
+- `escrivaninha.receita.js` — escrivaninha.receita.js — a jp-escrivaninha do jogo, pela família `mesa`.
 - `estofado-do-jogo.js` — estofado-do-jogo.js — as peças de estofado do jogo feitas pela família `estofado`: cada receita ao lado chama `receitaDoEstofado` com o perfil e as cores, co…
+- `marco-largo.receita.js` — marco-largo.receita.js — o jp-marco-largo do jogo, pela família `porta-e-vao`.
+- `mesa-alta.receita.js` — mesa-alta.receita.js — a jp-mesa-alta do jogo, sem a fruteira, pela família `mesa`.
+- `mesa-baixa.receita.js` — mesa-baixa.receita.js — a jp-mesa-baixa do jogo, pela família `mesa`.
+- `mesa-com-prateleira.receita.js` — mesa-com-prateleira.receita.js — mesa de saia e prateleira, que o jogo não tem, pela família `mesa`.
+- `mesa-de-centro-redonda.receita.js` — mesa-de-centro-redonda.receita.js — a jp-mesa-centro-moderna do jogo, sem os livros e a vela, pela família `mesa`.
+- `mesa-de-jantar-moderna.receita.js` — mesa-de-jantar-moderna.receita.js — a jp-mesa-jantar-moderna do jogo, sem o caminho e a fruteira, pela família `mesa`.
+- `mesa-de-jantar.receita.js` — mesa-de-jantar.receita.js — a jp-mesa-jantar do jogo, pela família `mesa`.
+- `mesa-de-reuniao.receita.js` — mesa-de-reuniao.receita.js — a jp-mesa-reuniao do jogo, sem a tomada e os blocos, pela família `mesa`.
+- `mesa-de-trabalho.receita.js` — mesa-de-trabalho.receita.js — a jp-mesa-trabalho do jogo, sem a massa, o rolo, a bacia e as latas, pela família `mesa`.
+- `mesa-do-jogo.js` — mesa-do-jogo.js — as mesas e escrivaninhas do jogo feitas pela família `mesa`: cada receita ao lado chama `receitaDaMesa` com o perfil, as cores, com o nome …
+- `mesa-quadrada-escura.receita.js` — mesa-quadrada-escura.receita.js — a mesa-quadrada-escura do jogo, pela família `mesa`.
+- `mesa-quadrada.receita.js` — mesa-quadrada.receita.js — a jp-mesa-quadrada do jogo, sem o que vai em cima, pela família `mesa`.
+- `mesa-redonda-de-jantar.receita.js` — mesa-redonda-de-jantar.receita.js — mesa redonda de jantar, que o jogo não tem, pela família `mesa`.
 - `poltrona.receita.js` — poltrona.receita.js — a jp-poltrona-moderna do jogo, pela família `estofado`.
+- `porta-de-abrir-folha.receita.js` — porta-de-abrir-folha.receita.js — variante: folha de abrir, com a origem na dobradiça, pela família `porta-e-vao`.
+- `porta-e-vao-do-jogo.js` — porta-e-vao-do-jogo.js — as folhas e os marcos do jogo feitos pela família `porta-e-vao`: cada receita ao lado chama `receitaDaPorta` com o perfil e os mater…
+- `porta-interna-folha.receita.js` — porta-interna-folha.receita.js — a jp-porta-interna-folha do jogo, pela família `porta-e-vao`.
+- `porta-interna-marco.receita.js` — porta-interna-marco.receita.js — o jp-porta-interna-marco do jogo, pela família `porta-e-vao`.
+- `porta-maca-folha.receita.js` — porta-maca-folha.receita.js — a jp-porta-maca-folha do jogo, pela família `porta-e-vao`.
+- `porta-maca-marco.receita.js` — porta-maca-marco.receita.js — o jp-porta-maca-marco do jogo, pela família `porta-e-vao`.
+- `porta-moderna-folha.receita.js` — porta-moderna-folha.receita.js — a jp-porta-moderna-folha do jogo, pela família `porta-e-vao`.
+- `porta-parede-grossa-marco.receita.js` — porta-parede-grossa-marco.receita.js — variante: marco interno para parede de 200 mm, pela família `porta-e-vao`.
+- `porta-ripada-larga-folha.receita.js` — porta-ripada-larga-folha.receita.js — variante: folha de correr larga de vidro com grade, pela família `porta-e-vao`.
+- `porta-rua-folha.receita.js` — porta-rua-folha.receita.js — a jp-porta-rua-folha do jogo, pela família `porta-e-vao`.
+- `porta-rua-marco.receita.js` — porta-rua-marco.receita.js — o jp-porta-rua-marco do jogo, pela família `porta-e-vao`.
+- `porta-sacada-folha.receita.js` — porta-sacada-folha.receita.js — a jp-porta-sacada-folha do jogo, pela família `porta-e-vao`.
+- `porta-sacada-marco.receita.js` — porta-sacada-marco.receita.js — o jp-porta-sacada-marco do jogo, pela família `porta-e-vao`.
+- `porta-vidro-folha.receita.js` — porta-vidro-folha.receita.js — a jp-porta-vidro-folha do jogo, pela família `porta-e-vao`.
+- `porta-vidro-marco.receita.js` — porta-vidro-marco.receita.js — o jp-porta-vidro-marco do jogo, pela família `porta-e-vao`.
+- `recepcao-moderna.receita.js` — recepcao-moderna.receita.js — a jp-recepcao-moderna do jogo, pela família `balcao`.
+- `recepcao-ripada-com-degrau.receita.js` — recepcao-ripada-com-degrau.receita.js — uma recepção comprida com degrau que o jogo não tem, pela família `balcao`.
 - `sofa-de-couro.receita.js` — sofa-de-couro.receita.js — o jp-sofa-couro do jogo, pela família `estofado`.
 - `sofa-de-tres-lugares.receita.js` — sofa-de-tres-lugares.receita.js — variante que o jogo não tem, pela família `estofado`.
 - `sofa-pequeno.receita.js` — sofa-pequeno.receita.js — o jp-sofa-dois do jogo, pela família `estofado`.

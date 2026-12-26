@@ -1,0 +1,589 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "cama",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-12-26",
+    "pontos": {
+      "medio": {
+        "parametros": {
+          "altura": 850,
+          "alturaDoColchao": 450,
+          "alturaDoEstrado": 280,
+          "alturaDoPe": 120,
+          "alturaDoTravesseiro": 140,
+          "apoio": "pes",
+          "cabeceira": "madeira",
+          "caimentoDaCoberta": 130,
+          "coberta": "cama",
+          "comprimento": 2000,
+          "eixo": "z",
+          "faixa": "dobra",
+          "folgaDoColchao": 50,
+          "inicioDaCoberta": 660,
+          "largura": 1200,
+          "larguraDoTravesseiro": 600,
+          "paineis": 1,
+          "pe": "bloco",
+          "profundidadeDoTravesseiro": 420,
+          "travesseiros": 1
+        },
+        "hash": "sha256:604a418926a64914e1586e38b68aa74b45b236e5d79239776fee3b63bf70e94e",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 44,
+      "recusasDeclaradas": [
+        {
+          "ponto": "altura=500",
+          "restricao": "cabeceira-acima-do-colchao"
+        },
+        {
+          "ponto": "alturaDoColchao=370",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "alturaDoColchao=650",
+          "restricao": "colchao-nao-vira-bloco"
+        },
+        {
+          "ponto": "alturaDoEstrado=380",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "alturaDoPe=330",
+          "restricao": "estrado-com-altura"
+        },
+        {
+          "ponto": "caimentoDaCoberta=180",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "folgaDoColchao=80",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "inicioDaCoberta=550",
+          "restricao": "coberta-depois-do-travesseiro"
+        },
+        {
+          "ponto": "largura=700",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "larguraDoTravesseiro=300",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "larguraDoTravesseiro=750",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "profundidadeDoTravesseiro=250",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "profundidadeDoTravesseiro=500",
+          "restricao": "coberta-depois-do-travesseiro"
+        }
+      ]
+    },
+    "portas": [],
+    "perfis": {
+      "cama-casal": {
+        "parametros": {
+          "altura": 850,
+          "alturaDoColchao": 460,
+          "alturaDoEstrado": 290,
+          "alturaDoPe": 90,
+          "alturaDoTravesseiro": 167,
+          "apoio": "pes",
+          "cabeceira": "madeira",
+          "caimentoDaCoberta": 156,
+          "coberta": "cama",
+          "comprimento": 1997,
+          "eixo": "z",
+          "faixa": "dobra",
+          "folgaDoColchao": 34,
+          "inicioDaCoberta": 663,
+          "largura": 1450,
+          "larguraDoTravesseiro": 630,
+          "paineis": 1,
+          "pe": "bloco",
+          "profundidadeDoTravesseiro": 430,
+          "travesseiros": 2
+        },
+        "hash": "sha256:1c846a9635f18f2af7a07b703c47c3a5a655f511b825448ae1b3080d35f06b2f",
+        "medidas": []
+      },
+      "cama-casal-moderna": {
+        "parametros": {
+          "altura": 847,
+          "alturaDoColchao": 446,
+          "alturaDoEstrado": 260,
+          "alturaDoPe": 140,
+          "alturaDoTravesseiro": 154,
+          "apoio": "plataforma",
+          "cabeceira": "estofada",
+          "caimentoDaCoberta": 146,
+          "coberta": "cama",
+          "comprimento": 2000,
+          "eixo": "z",
+          "faixa": "manta",
+          "folgaDoColchao": 19,
+          "inicioDaCoberta": 701,
+          "largura": 1452,
+          "larguraDoTravesseiro": 630,
+          "paineis": 2,
+          "pe": "bloco",
+          "profundidadeDoTravesseiro": 410,
+          "travesseiros": 2
+        },
+        "hash": "sha256:ec5d6ed893b223f8a8fb15b4c8f033c7b4b8894f2c35944716f7c4ca25c72b09",
+        "medidas": []
+      },
+      "cama-de-cela": {
+        "parametros": {
+          "altura": 540,
+          "alturaDoColchao": 452,
+          "alturaDoEstrado": 370,
+          "alturaDoPe": 320,
+          "alturaDoTravesseiro": 96,
+          "apoio": "parede",
+          "cabeceira": "nenhuma",
+          "caimentoDaCoberta": 156,
+          "coberta": "dobrada",
+          "comprimento": 1900,
+          "eixo": "x",
+          "faixa": "nenhuma",
+          "folgaDoColchao": 22,
+          "inicioDaCoberta": 663,
+          "largura": 800,
+          "larguraDoTravesseiro": 470,
+          "paineis": 1,
+          "pe": "bloco",
+          "profundidadeDoTravesseiro": 330,
+          "travesseiros": 1
+        },
+        "hash": "sha256:346d046adec115f44ae3b7aa4d5887026e4bb50071234569add080692ce39cf9",
+        "medidas": []
+      },
+      "cama-king-estofada": {
+        "parametros": {
+          "altura": 1150,
+          "alturaDoColchao": 500,
+          "alturaDoEstrado": 260,
+          "alturaDoPe": 100,
+          "alturaDoTravesseiro": 167,
+          "apoio": "plataforma",
+          "cabeceira": "estofada",
+          "caimentoDaCoberta": 170,
+          "coberta": "cama",
+          "comprimento": 2150,
+          "eixo": "z",
+          "faixa": "manta",
+          "folgaDoColchao": 24,
+          "inicioDaCoberta": 700,
+          "largura": 1960,
+          "larguraDoTravesseiro": 700,
+          "paineis": 2,
+          "pe": "bloco",
+          "profundidadeDoTravesseiro": 430,
+          "travesseiros": 2
+        },
+        "hash": "sha256:39c0924d5e245c76cccd1f54ce4613065ae9aa937c69fc4a53e9799249ee4569",
+        "medidas": []
+      },
+      "cama-moderna": {
+        "parametros": {
+          "altura": 847,
+          "alturaDoColchao": 446,
+          "alturaDoEstrado": 260,
+          "alturaDoPe": 140,
+          "alturaDoTravesseiro": 154,
+          "apoio": "pes",
+          "cabeceira": "estofada",
+          "caimentoDaCoberta": 146,
+          "coberta": "cama",
+          "comprimento": 2000,
+          "eixo": "z",
+          "faixa": "manta",
+          "folgaDoColchao": 19,
+          "inicioDaCoberta": 701,
+          "largura": 1003,
+          "larguraDoTravesseiro": 660,
+          "paineis": 1,
+          "pe": "torneado",
+          "profundidadeDoTravesseiro": 410,
+          "travesseiros": 1
+        },
+        "hash": "sha256:60c912dc9a28aca9869c72615e89c0a4796d6fd7f3de1fecd9a191f3afbb3304",
+        "medidas": []
+      },
+      "cama-sem-cabeceira": {
+        "parametros": {
+          "altura": 850,
+          "alturaDoColchao": 480,
+          "alturaDoEstrado": 320,
+          "alturaDoPe": 220,
+          "alturaDoTravesseiro": 144,
+          "apoio": "pes",
+          "cabeceira": "nenhuma",
+          "caimentoDaCoberta": 156,
+          "coberta": "cama",
+          "comprimento": 1900,
+          "eixo": "z",
+          "faixa": "nenhuma",
+          "folgaDoColchao": 34,
+          "inicioDaCoberta": 660,
+          "largura": 900,
+          "larguraDoTravesseiro": 560,
+          "paineis": 1,
+          "pe": "torneado",
+          "profundidadeDoTravesseiro": 400,
+          "travesseiros": 1
+        },
+        "hash": "sha256:f56b4bb666e559a9cfd225386caed685743c827fee86c234e8455cf98e207db5",
+        "medidas": []
+      },
+      "cama-solteiro": {
+        "parametros": {
+          "altura": 600,
+          "alturaDoColchao": 370,
+          "alturaDoEstrado": 240,
+          "alturaDoPe": 80,
+          "alturaDoTravesseiro": 157,
+          "apoio": "pes",
+          "cabeceira": "madeira",
+          "caimentoDaCoberta": 116,
+          "coberta": "cama",
+          "comprimento": 1997,
+          "eixo": "z",
+          "faixa": "dobra",
+          "folgaDoColchao": 33,
+          "inicioDaCoberta": 643,
+          "largura": 1000,
+          "larguraDoTravesseiro": 670,
+          "paineis": 1,
+          "pe": "bloco",
+          "profundidadeDoTravesseiro": 420,
+          "travesseiros": 1
+        },
+        "hash": "sha256:1dc6f4e17cf098c1891483e8671b823a49c0b3468751d8644ae69c6be02ee54a",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 196,
+      "recusasDeclaradas": [
+        {
+          "ponto": "cama-casal: altura=500",
+          "restricao": "cabeceira-acima-do-colchao"
+        },
+        {
+          "ponto": "cama-casal: alturaDoColchao=370",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-casal: alturaDoColchao=650",
+          "restricao": "colchao-nao-vira-bloco"
+        },
+        {
+          "ponto": "cama-casal: alturaDoEstrado=380",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-casal: alturaDoPe=330",
+          "restricao": "estrado-com-altura"
+        },
+        {
+          "ponto": "cama-casal: caimentoDaCoberta=180",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-casal: folgaDoColchao=80",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-casal: inicioDaCoberta=550",
+          "restricao": "coberta-depois-do-travesseiro"
+        },
+        {
+          "ponto": "cama-casal: largura=700",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-casal: larguraDoTravesseiro=300",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-casal: larguraDoTravesseiro=750",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-casal: profundidadeDoTravesseiro=250",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-casal: profundidadeDoTravesseiro=500",
+          "restricao": "coberta-depois-do-travesseiro"
+        },
+        {
+          "ponto": "cama-casal-moderna: altura=500",
+          "restricao": "cabeceira-acima-do-colchao"
+        },
+        {
+          "ponto": "cama-casal-moderna: alturaDoColchao=370",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-casal-moderna: alturaDoColchao=650",
+          "restricao": "colchao-nao-vira-bloco"
+        },
+        {
+          "ponto": "cama-casal-moderna: alturaDoEstrado=150",
+          "restricao": "estrado-com-altura"
+        },
+        {
+          "ponto": "cama-casal-moderna: alturaDoEstrado=380",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-casal-moderna: alturaDoPe=330",
+          "restricao": "estrado-com-altura"
+        },
+        {
+          "ponto": "cama-casal-moderna: alturaDoTravesseiro=170",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-casal-moderna: folgaDoColchao=80",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-casal-moderna: inicioDaCoberta=550",
+          "restricao": "coberta-depois-do-travesseiro"
+        },
+        {
+          "ponto": "cama-casal-moderna: largura=700",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-casal-moderna: larguraDoTravesseiro=300",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-casal-moderna: larguraDoTravesseiro=750",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-casal-moderna: profundidadeDoTravesseiro=250",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-de-cela: alturaDoColchao=370",
+          "restricao": "colchao-com-altura"
+        },
+        {
+          "ponto": "cama-de-cela: alturaDoEstrado=150",
+          "restricao": "estrado-com-altura"
+        },
+        {
+          "ponto": "cama-de-cela: alturaDoTravesseiro=170",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-de-cela: larguraDoTravesseiro=750",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-de-cela: travesseiros=2",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-king-estofada: altura=500",
+          "restricao": "cabeceira-acima-do-colchao"
+        },
+        {
+          "ponto": "cama-king-estofada: alturaDoColchao=370",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-king-estofada: alturaDoColchao=650",
+          "restricao": "colchao-nao-vira-bloco"
+        },
+        {
+          "ponto": "cama-king-estofada: alturaDoEstrado=150",
+          "restricao": "colchao-nao-vira-bloco"
+        },
+        {
+          "ponto": "cama-king-estofada: alturaDoEstrado=380",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-king-estofada: alturaDoPe=330",
+          "restricao": "estrado-com-altura"
+        },
+        {
+          "ponto": "cama-king-estofada: inicioDaCoberta=550",
+          "restricao": "coberta-depois-do-travesseiro"
+        },
+        {
+          "ponto": "cama-king-estofada: largura=700",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-king-estofada: larguraDoTravesseiro=300",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-king-estofada: profundidadeDoTravesseiro=250",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-moderna: altura=500",
+          "restricao": "cabeceira-acima-do-colchao"
+        },
+        {
+          "ponto": "cama-moderna: alturaDoColchao=370",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-moderna: alturaDoColchao=650",
+          "restricao": "colchao-nao-vira-bloco"
+        },
+        {
+          "ponto": "cama-moderna: alturaDoEstrado=150",
+          "restricao": "estrado-com-altura"
+        },
+        {
+          "ponto": "cama-moderna: alturaDoEstrado=380",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-moderna: alturaDoPe=330",
+          "restricao": "estrado-com-altura"
+        },
+        {
+          "ponto": "cama-moderna: alturaDoTravesseiro=170",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-moderna: inicioDaCoberta=550",
+          "restricao": "coberta-depois-do-travesseiro"
+        },
+        {
+          "ponto": "cama-moderna: largura=700",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-moderna: larguraDoTravesseiro=300",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-moderna: profundidadeDoTravesseiro=250",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-moderna: travesseiros=2",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-sem-cabeceira: alturaDoColchao=370",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-sem-cabeceira: alturaDoColchao=650",
+          "restricao": "colchao-nao-vira-bloco"
+        },
+        {
+          "ponto": "cama-sem-cabeceira: alturaDoEstrado=150",
+          "restricao": "colchao-nao-vira-bloco"
+        },
+        {
+          "ponto": "cama-sem-cabeceira: alturaDoEstrado=380",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-sem-cabeceira: alturaDoPe=330",
+          "restricao": "estrado-com-altura"
+        },
+        {
+          "ponto": "cama-sem-cabeceira: alturaDoTravesseiro=170",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-sem-cabeceira: caimentoDaCoberta=180",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-sem-cabeceira: inicioDaCoberta=550",
+          "restricao": "coberta-depois-do-travesseiro"
+        },
+        {
+          "ponto": "cama-sem-cabeceira: larguraDoTravesseiro=300",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-sem-cabeceira: profundidadeDoTravesseiro=250",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-sem-cabeceira: profundidadeDoTravesseiro=500",
+          "restricao": "coberta-depois-do-travesseiro"
+        },
+        {
+          "ponto": "cama-sem-cabeceira: travesseiros=2",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-solteiro: alturaDoColchao=650",
+          "restricao": "cabeceira-acima-do-colchao"
+        },
+        {
+          "ponto": "cama-solteiro: alturaDoEstrado=380",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-solteiro: alturaDoPe=330",
+          "restricao": "estrado-com-altura"
+        },
+        {
+          "ponto": "cama-solteiro: alturaDoTravesseiro=170",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-solteiro: caimentoDaCoberta=180",
+          "restricao": "coberta-acima-do-estrado"
+        },
+        {
+          "ponto": "cama-solteiro: inicioDaCoberta=550",
+          "restricao": "coberta-depois-do-travesseiro"
+        },
+        {
+          "ponto": "cama-solteiro: largura=700",
+          "restricao": "travesseiros-cabem"
+        },
+        {
+          "ponto": "cama-solteiro: larguraDoTravesseiro=300",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-solteiro: profundidadeDoTravesseiro=250",
+          "restricao": "travesseiro-baixo"
+        },
+        {
+          "ponto": "cama-solteiro: profundidadeDoTravesseiro=500",
+          "restricao": "coberta-depois-do-travesseiro"
+        },
+        {
+          "ponto": "cama-solteiro: travesseiros=2",
+          "restricao": "travesseiros-cabem"
+        }
+      ]
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}
