@@ -29,7 +29,8 @@ const hifens = (nome) => nome.replace(/[A-Z]/g, (l) => `-${l.toLowerCase()}`);
 const p = (nome) => ({ parametro: nome });
 const tipoNaComposicao = ({ tipo }) => (tipo === 'escolha' ? 'texto' : tipo);
 const PARAMETROS_DA_FAMILIA = Object.keys(contrato.parametros);
-const daFamilia = Object.fromEntries(PARAMETROS_DA_FAMILIA.map((nome) => [nome, p(nome)]));
+/* o estilo vai junto, porque a operação confere os parâmetros de novo, e as faixas e as restrições são as dele */
+const daFamilia = { ...Object.fromEntries(PARAMETROS_DA_FAMILIA.map((nome) => [nome, p(nome)])), estilo: p('estilo') };
 const BAIXO = -10;
 
 const conexo = (de, dir) => ({ onde: { conexo: { de, dir } } });
@@ -121,6 +122,7 @@ function composicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
     versao: '1.0.0',
     parametros: {
       ...Object.fromEntries(PARAMETROS_DA_FAMILIA.map((nome) => [nome, { tipo: tipoNaComposicao(contrato.parametros[nome]) }])),
+      estilo: { tipo: 'texto', padrao: 'atual' },
       ...Object.fromEntries(RODAS.map((roda) => [sementeDaRoda(roda), { tipo: 'vetor3' }])),
       ...Object.fromEntries(carroceria.vidros.map((vidro) => [sementeDoVidro(vidro), { tipo: 'vetor3' }])),
       ...(paraChoques ? Object.fromEntries(PARA_CHOQUES_DA_COMPOSICAO.map((nome) => [sementeDoParaChoque(nome), { tipo: 'vetor3' }])) : {}),

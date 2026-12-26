@@ -6,7 +6,7 @@
    lista (só as que têm forma construída) e a restrição violada, com as mensagens de `conferirParametros`
    (src/autoria/chamar-familia.js), as mesmas do `chamar`. `carroLowpoly` devolve o sólido, fora de uma receita, e
    `bolsoesDaCarroceria`, `arosDasRodas`, `pisoDaCacamba` e `interiorDoVao`, as seleções das faces a que a receita dá outro material. */
-import { conferirParametros, definirFamilia } from '../../../src/autoria/chamar-familia.js';
+import { conferirParametros, coresDoEstilo, definirFamilia } from '../../../src/autoria/chamar-familia.js';
 import { CONTRATO } from './contrato.js';
 import { COMPOSICOES } from './composicoes.js';
 import { derivar } from './derivar.js';
@@ -31,7 +31,16 @@ export function carroLowpoly(parametros = {}) {
 }
 
 /* os parâmetros da família numa chamada, sem as sementes */
-const daFamilia = (parametros) => Object.fromEntries(Object.entries(parametros).filter(([nome]) => nome === 'perfil' || Object.hasOwn(CONTRATO_LIDO.parametros, nome)));
+const daFamilia = (parametros) => Object.fromEntries(Object.entries(parametros).filter(([nome]) => nome === 'perfil' || nome === 'estilo' || Object.hasOwn(CONTRATO_LIDO.parametros, nome)));
+/**
+ * Os materiais do estilo para a receita, `{ lataria: { tipo: 'liso', cor }, ... }`, para pôr por cima dos `MATERIAIS` do carro de base:
+ * `{ ...MATERIAIS, ...materiaisDoEstilo('brinquedo', { lataria: '#2f9e63' }) }`. `trocas` são as cores que quem pede escolhe, a da lataria
+ * primeiro. O estilo `atual` devolve só elas.
+ */
+export function materiaisDoEstilo(estilo, trocas = {}) {
+  return Object.fromEntries(Object.entries(coresDoEstilo(CONTRATO_LIDO, estilo, trocas)).map(([material, cor]) => [material, { tipo: 'liso', cor }]));
+}
+
 /* o ângulo, em graus, até onde uma face do aro se afasta do eixo da roda: a borda inclinada chega a 65 no pneu mais largo da faixa */
 const ATE_DO_ARO = 80;
 /* de onde vem o raio que toca o centro da roda, em metro */

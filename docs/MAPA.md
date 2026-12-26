@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3284 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3286 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -141,7 +141,7 @@
 
 ## .claude/skills/modelar-carro-low-poly/
 
-- `SKILL.md` — Faz sedã, hatch, perua, picape, SUV, van ou conversível low poly novos pelo gerador de carros, sem prancha nem receita à mão, com uma rodada de crítica. Use …
+- `SKILL.md` — Faz sedã, hatch, perua, picape, SUV, van ou conversível low poly novos pelo gerador de carros, no estilo do carro de base, brinquedo ou mínimo, com uma rodad…
 
 ## .claude/skills/objeto-de-estudo/
 
@@ -547,6 +547,10 @@
 ## docs/modelar/banco-de-provas/esqueleto-de-proporcao-2026-11-26/
 
 - `README.md` — Esqueleto de proporção: o humanoide de 1.750 mm aprovado em 2026-11-26
+
+## docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/
+
+- `TENTATIVAS.md` — Estilos do carro low poly
 
 ## docs/modelar/banco-de-provas/etapas-pela-impressao-2026-11-17/
 
@@ -1612,6 +1616,7 @@
 - `derivar.js` — derivar.js — dos parâmetros completos da família à chamada da composição: os parâmetros passam como vieram, nas unidades do contrato, para a operação `carroL…
 - `detalhes.js` — detalhes.js — a camada 5 do carro low poly, os detalhes: as vistas, na entrada de `solidoPelasVistas` (procedural/nucleo/lacos-pelas-vistas.js), de cada deta…
 - `detalhes.test.mjs` — A camada de detalhes do carro low poly (`detalhes.js`), pedida pelo crítico da rodada 5 do carro de base: as escolhas `fresta` (as linhas das portas e da sol…
+- `estilos.test.mjs` — Os estilos do carro low poly (`estilos`, familia.json): cada estilo em cada perfil sai fechado, sem face fina, com as rodas dentro da lataria e no teto de tr…
 - `extensao.js` — extensao.js — a operação `carroLowpoly`, a extensão nativa que a família traz (`definirFamilia({ extensoes })`), porque o sólido do carro sai de uniões pela …
 - `extremos-do-padrao.test.mjs` — O carro com as escolhas do padrão nas sondas da aprovação (o ponto médio, a varredura, os cinco perfis e a escala deles), com os para-choques e os faróis int…
 - `faces-finas.test.mjs` — As faces finas da lataria (a régua `LIMITE_DE_FACE_FINA`) fora do tamanho dos perfis: nos perfis e em pedidos sorteados em volta de cada um, o acerto (`solid…

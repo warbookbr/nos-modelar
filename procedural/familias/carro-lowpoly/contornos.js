@@ -26,6 +26,8 @@ export const PARAMETROS = Object.freeze([
   'baseDoParaBrisa', 'inclinacaoDoParaBrisa', 'comprimentoDoTeto', 'faceCentralDoTeto', 'picoDoTeto', 'fimDaEstufa',
   'afunilamentoDaEstufa', 'molduraDaJanela', 'salienciaDoOmbro', 'alturaDoOmbro',
 ]);
+/* O que entrou depois da ficha, com o valor de quem não o traz: a escala das medidas de gente da cabine aberta (`cabine-aberta.js`). */
+export const PARAMETROS_DEPOIS_DA_FICHA = Object.freeze({ escalaDaCabine: 1 });
 
 /* As escolhas entre formas prontas, com as opções que já têm forma colhida. A primeira de cada uma é a da prancha
    aprovada em 2026-12-18, que vale para o esqueleto pedido sem a escolha; o padrão da família é o do contrato (`familia.json`), as
@@ -474,11 +476,15 @@ class ErroContornos extends Error {
 
 function lerParametros(parametros) {
   if (!parametros || typeof parametros !== 'object') throw new ErroContornos(`parametros: recebido ${typeof parametros}; esperado um objeto com ${PARAMETROS.join(', ')}, ${Object.keys(ESCOLHAS).join(', ')}`);
-  const conhecidos = new Set([...PARAMETROS, ...Object.keys(ESCOLHAS)]);
+  const conhecidos = new Set([...PARAMETROS, ...Object.keys(PARAMETROS_DEPOIS_DA_FICHA), ...Object.keys(ESCOLHAS)]);
   const estranhos = Object.keys(parametros).filter((k) => !conhecidos.has(k));
   if (estranhos.length) throw new ErroContornos(`parametros: ${estranhos.join(', ')} não são parâmetros da ficha; esperados ${PARAMETROS.join(', ')}, ${Object.keys(ESCOLHAS).join(', ')}`);
   for (const nome of PARAMETROS) {
     if (typeof parametros[nome] !== 'number' || !Number.isFinite(parametros[nome])) throw new ErroContornos(`parametros.${nome}: recebido ${JSON.stringify(parametros[nome])}; esperado um número finito, com a unidade da ficha do motor`);
+  }
+  for (const nome of Object.keys(PARAMETROS_DEPOIS_DA_FICHA)) {
+    const v = parametros[nome] ?? PARAMETROS_DEPOIS_DA_FICHA[nome];
+    if (!(Number.isFinite(v) && v > 0)) throw new ErroContornos(`parametros.${nome}: recebido ${JSON.stringify(v)}; esperado um número maior que zero, com a unidade do contrato`);
   }
   for (const nome of ['ladosDoArco', 'ladosDoPneu']) {
     if (!Number.isInteger(parametros[nome]) || parametros[nome] < 1) throw new ErroContornos(`parametros.${nome}: recebido ${parametros[nome]}; esperada uma contagem inteira, como 12`);

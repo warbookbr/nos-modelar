@@ -188,6 +188,8 @@ export const TESTES_LENTOS = [
   'procedural/familias/carro-lowpoly/conversivel.test.mjs',
   /* 2026-12-26: as faces finas da lataria em 95 pedidos sorteados em volta dos 19 perfis, cada um com e sem o acerto; uns 25 s sozinho */
   'procedural/familias/carro-lowpoly/faces-finas.test.mjs',
+  /* 2026-12-26: os dois estilos nos 19 perfis e em três pedidos sorteados em volta de cada um; uns 22 s sozinho */
+  'procedural/familias/carro-lowpoly/estilos.test.mjs',
   'procedural/pecas/carro-lowpoly-base/receita.test.mjs',
   'procedural/nucleo/friso-contato.test.mjs',
   'procedural/nucleo/paineis-por-vaos-grande.test.ts',

@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 909,
+  "verificacoes": 910,
   "gates": 46,
-  "testes": 863,
-  "completas": 132,
+  "testes": 864,
+  "completas": 133,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -812,6 +812,32 @@
     "teto": "40",
     "origem": "a camada de detalhes do carro de base, os pontos do crítico da rodada 5, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/detalhes.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/estilos.test",
+   "caminho": "procedural/familias/carro-lowpoly/estilos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "estilo que, num perfil, abre a lataria, deixa face fina, põe a roda para fora ou passa do teto de triângulos, ou cuja faixa ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/familia.json",
+     "procedural/familias/carro-lowpoly/index.js",
+     "procedural/familias/carro-lowpoly/derivar.js",
+     "procedural/familias/carro-lowpoly/extensao.js",
+     "procedural/familias/carro-lowpoly/solido.js",
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/cabine-aberta.js",
+     "procedural/familias/carro-lowpoly/interior.js",
+     "src/autoria/familia.js",
+     "src/autoria/chamar-familia.js"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "em 2026-12-26 os desenhos aprovados do brinquedo saíam com até 8 faces finas e passavam da faixa e de três restrições, e nada media o estilo nos outros 16 perfis",
+    "prova": "procedural/familias/carro-lowpoly/estilos.test.mjs"
    }
   },
   {

@@ -22,6 +22,11 @@
  * como resposta nessas sondas, mas o extremo de faixa recusado no padrão e em todos os perfis reprova (`extremo-nunca-construido`):
  * a faixa promete o que nenhuma sonda construiu. A família sem o campo é aprovada como antes, com os mesmos pontos e as mesmas sondas.
  *
+ * A família que declara `estilos` tem ainda cada estilo em cada perfil (`pontosDosEstilos`), medido como um perfil na aprovação e guardado só
+ * pelo hash em `mecanica.estilos[estilo][perfil]`; o gate executa cada um uma vez e compara o hash, porque a geometria igual já foi conferida
+ * inteira ao aprovar. A assinatura da pessoa entra em `pessoa.estilos[estilo]`, `{ data, prancha, perfis: { perfil: { hash } } }`, e segue a
+ * regra dos perfis: o hash assinado tem de ser o da camada mecânica, e o estilo sem assinatura só vira aviso.
+ *
  * Recusa por restrição que a família declara é resposta, não defeito: nos extremos da varredura ela é registrada. Nos
  * três pontos ela reprova, porque ponto aprovado precisa ser chamável.
  *
@@ -49,7 +54,7 @@ import { descreverEstrutura } from '../../procedural/extensoes/estrutura-de-barr
 import { EXTENSOES_NATIVAS, ErroChamadaDeFamilia, chamar } from '../../procedural/familias/index.js';
 import { descreverPeca } from '../../src/autoria/descrever-partes.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
-import { APROVACAO_POR_PERFIS, TIPO_ESCOLHA, lerFamilia, valorNoPonto } from '../../src/autoria/familia.js';
+import { APROVACAO_POR_PERFIS, PARAMETRO_DE_ESTILO, TIPO_ESCOLHA, contratoDoEstilo, lerFamilia, valorNoPonto } from '../../src/autoria/familia.js';
 import { resolverPortasDeMontagem } from '../../src/autoria/interfaces-montagem.js';
 import { receitaComParametros } from '../../src/autoria/parametros-vivos.js';
 import { conferirPortasNaForma } from '../../src/autoria/porta-confere-forma.js';
@@ -130,6 +135,16 @@ export function varreduraDaFamilia(contrato) {
 export function pontosDosPerfis(contrato) {
   const padroes = Object.fromEntries(Object.entries(contrato.parametros).map(([nome, { padrao }]) => [nome, padrao]));
   return Object.fromEntries(Object.entries(contrato.perfis ?? {}).map(([nome, perfil]) => [nome, { ...padroes, ...perfil.parametros }]));
+}
+
+/** Os pontos dos estilos, `[{ estilo, perfil, parametros }]`: cada estilo em cada perfil (na família sem perfis, no padrão), com os valores
+ *  completos e o nome do estilo, para a chamada valer com as faixas e as restrições dele. */
+export function pontosDosEstilos(contrato) {
+  return Object.keys(contrato.estilos ?? {}).flatMap((estilo) => {
+    const doEstilo = contratoDoEstilo(contrato, estilo);
+    const pontos = doEstilo.perfis ? pontosDosPerfis(doEstilo) : { padrao: Object.fromEntries(Object.entries(doEstilo.parametros).map(([nome, p]) => [nome, p.padrao])) };
+    return Object.entries(pontos).map(([perfil, valores]) => ({ estilo, perfil, parametros: { [PARAMETRO_DE_ESTILO]: estilo, ...valores } }));
+  });
 }
 
 /**
@@ -406,6 +421,11 @@ export function medirPonto(familia, parametros, rotulo = 'ponto', { montagem = '
   };
 }
 
+/** O hash da geometria de um ponto, com uma execução só e nenhuma outra conferência: `{ hash }` ou `{ erro }`. */
+export function hashDoPonto(familia, parametros) {
+  try { return { hash: hashDe(executar(familia, parametros, { medir: false }).neutro) }; } catch (erro) { return { erro: erro.message }; }
+}
+
 /* ---------- a aprovação ---------- */
 
 function lerAprovacaoGravada(pasta) {
@@ -459,6 +479,11 @@ export function aprovarFamilia(familia, { pasta = null, data = null, gravar = tr
   for (const ponto of escalas) {
     for (const p of ponto.problemas) problemas.push({ ponto: `escala ${ponto.rotulo}`, ...p });
   }
+  const estilos = pontosDosEstilos(familia.contrato).map(({ estilo, perfil, parametros }) => ({ ...medir(parametros, `estilo ${estilo} no perfil ${perfil}`), estilo, perfil }));
+  for (const ponto of estilos) {
+    if (ponto.estado === 'recusa-declarada') problemas.push({ ponto: ponto.rotulo, ...problema('ponto-aprovado-recusado', `o ${ponto.rotulo} é recusado pela restrição '${ponto.restricao}': ${ponto.motivo}`) });
+    for (const p of ponto.problemas) problemas.push({ ponto: ponto.rotulo, ...p });
+  }
   /* na família aprovada por perfis, o extremo de faixa que a varredura e a escala de todo perfil recusam nunca virou sólido: a faixa
      promete o que nenhuma sonda construiu, e a aprovação reprova até a faixa estreitar ou um perfil alcançá-lo */
   if (porPerfis(familia.contrato)) {
@@ -475,7 +500,7 @@ export function aprovarFamilia(familia, { pasta = null, data = null, gravar = tr
     }
   }
   const aprovada = problemas.length === 0;
-  const resultado = { aprovada, familia: id, pontos, varredura, perfis, escalas, problemas, gravada: false, esvaziou: false };
+  const resultado = { aprovada, familia: id, pontos, varredura, perfis, escalas, estilos, problemas, gravada: false, esvaziou: false };
   if (!aprovada || !gravar || !pasta) return resultado;
 
   const anterior = lerAprovacaoGravada(pasta);
@@ -507,6 +532,7 @@ export function aprovarFamilia(familia, { pasta = null, data = null, gravar = tr
           recusasDeclaradas: escalas.filter((p) => p.estado === 'recusa-declarada').map((p) => ({ ponto: p.rotulo, restricao: p.restricao })),
         },
       } : {}),
+      ...(estilos.length ? { estilos: Object.fromEntries(Object.keys(familia.contrato.estilos).map((nome) => [nome, Object.fromEntries(estilos.filter(({ estilo }) => estilo === nome).map(({ perfil, hash }) => [perfil, { hash }]))])) } : {}),
     },
     critico: mesmaGeometria ? (anterior.critico ?? null) : null,
     pessoa: pessoaSegue ? (anterior.pessoa ?? null) : null,
@@ -523,7 +549,7 @@ export function aprovarFamilia(familia, { pasta = null, data = null, gravar = tr
   };
 }
 
-/** As medições que `aprovarFamilia` pede, na ordem em que as pede: os pontos, a varredura, os perfis e a escala deles. */
+/** As medições que `aprovarFamilia` pede, na ordem em que as pede: os pontos, a varredura, os perfis, a escala deles e os estilos. */
 export function medicoesDaAprovacao(contrato) {
   const definidos = pontosDaFamilia(contrato);
   return [
@@ -531,6 +557,7 @@ export function medicoesDaAprovacao(contrato) {
     ...varreduraDaFamilia(contrato).map((sonda) => ({ parametros: sonda.parametros, rotulo: sonda.rotulo, opcoes: { montagem: 'nenhuma' } })),
     ...Object.entries(pontosDosPerfis(contrato)).map(([nome, parametros]) => ({ parametros, rotulo: `perfil ${nome}`, opcoes: undefined })),
     ...escalasDosPerfis(contrato).map((sonda) => ({ parametros: sonda.parametros, rotulo: sonda.rotulo, opcoes: { montagem: 'nenhuma' } })),
+    ...pontosDosEstilos(contrato).map(({ estilo, perfil, parametros }) => ({ parametros, rotulo: `estilo ${estilo} no perfil ${perfil}`, opcoes: undefined })),
   ];
 }
 
@@ -599,7 +626,7 @@ export async function aprovarFamiliaEmParalelo(familia, { origem = null, fios = 
  * Confere uma família registrada contra o `aprovacao.json` da pasta: contrato válido, pasta com o nome do id (quando
  * `exigirNomeDaPasta`), aprovação mecânica gravada para os mesmos pontos do contrato, e o hash da geometria de cada um
  * dos três pontos ainda igual, e o hash de cada perfil que a pessoa assinou igual ao da camada mecânica. Devolve
- * `{ ok, familia, problemas }`, com `avisos` quando há perfil sem assinatura ao lado dos assinados, que não reprova; cada
+ * `{ ok, familia, problemas }`, com `avisos` quando há perfil ou estilo sem assinatura ao lado dos assinados, que não reprova; cada
  * problema de geometria diz qual ponto mudou.
  */
 export function conferirAprovacao(familia, { pasta, exigirNomeDaPasta = true } = {}) {
@@ -699,6 +726,19 @@ export function conferirAprovacao(familia, { pasta, exigirNomeDaPasta = true } =
     conferirMontagemGravada(atual, aprovado, `o perfil '${nome}'`, rotulo);
     for (const p of atual.problemas) reprovar(p.codigo, `no perfil '${nome}': ${p.mensagem}`, rotulo);
   }
+  const doGate = pontosDosEstilos(familia.contrato);
+  const estilosAprovados = aprovacao.mecanica.estilos ?? {};
+  for (const [estilo, perfis] of Object.entries(estilosAprovados)) for (const perfil of Object.keys(perfis)) {
+    if (!doGate.some((p) => p.estilo === estilo && p.perfil === perfil)) reprovar('estilo-removido', `o estilo '${estilo}' no perfil '${perfil}' está na aprovação e o contrato não o declara mais; reaprove com npm run familia -- aprovar ${id}`, `estilo ${estilo}`);
+  }
+  for (const { estilo, perfil, parametros } of doGate) {
+    const rotulo = `estilo ${estilo} no perfil ${perfil}`;
+    const aprovado = estilosAprovados[estilo]?.[perfil]?.hash;
+    if (!aprovado) { reprovar('estilo-nao-aprovado', `o ${rotulo} não está na aprovação mecânica; reaprove com npm run familia -- aprovar ${id}`, rotulo); continue; }
+    const { hash, erro } = hashDoPonto(familia, parametros);
+    if (erro) reprovar('ponto-aprovado-recusado', `o ${rotulo} agora é recusado: ${erro}`, rotulo);
+    else if (hash !== aprovado) reprovar('geometria-mudou', `a geometria do ${rotulo} mudou desde a aprovação (aprovado ${aprovado.slice(0, 19)}, agora ${hash.slice(0, 19)}); reaprove com npm run familia -- aprovar ${id}`, rotulo);
+  }
   /* a assinatura da pessoa vale para a forma que ela viu: `familia aprovar` a conserva com o hash antigo no perfil que mudou,
      e é aqui que a forma não vista reprova. O perfil que saiu do contrato não tem forma a mostrar, e o conserto é tirar a entrada dele */
   const avisos = [];
@@ -716,6 +756,16 @@ export function conferirAprovacao(familia, { pasta, exigirNomeDaPasta = true } =
     }
     for (const nome of Object.keys(mecanicos)) {
       if (!assinados[nome]) avisos.push({ ponto: `perfil ${nome}`, ...problema('perfil-sem-assinatura', `a pessoa assinou a família e não o perfil '${nome}'`) });
+    }
+    const estilosAssinados = aprovacao.pessoa.estilos ?? {};
+    for (const estilo of new Set([...Object.keys(estilosAprovados), ...Object.keys(estilosAssinados)])) {
+      const [mecanico, assinado] = [estilosAprovados[estilo] ?? {}, estilosAssinados[estilo]?.perfis ?? {}];
+      for (const [perfil, { hash } = {}] of Object.entries(assinado)) {
+        if (hash && hash === mecanico[perfil]?.hash) continue;
+        reprovar('assinatura-de-outra-forma', `a pessoa assinou o estilo '${estilo}' no perfil '${perfil}' com ${hash?.slice(0, 19) ?? 'nenhum hash'}, e a camada mecânica tem ${mecanico[perfil]?.hash?.slice(0, 19) ?? 'nenhum'}; mostre a forma nova a ela, que assina de novo em pessoa.estilos.${estilo}.perfis, ou apague a entrada do que saiu do contrato`, `estilo ${estilo}`);
+      }
+      const faltam = Object.keys(mecanico).filter((perfil) => !assinado[perfil]);
+      if (faltam.length) avisos.push({ ponto: `estilo ${estilo}`, ...problema('estilo-sem-assinatura', `a pessoa assinou a família e não o estilo '${estilo}' em ${faltam.length} perfil(is); a assinatura dele entra em pessoa.estilos.${estilo}`) });
     }
   }
   return { ok: problemas.length === 0, familia: id, problemas, ...(avisos.length ? { avisos } : {}) };

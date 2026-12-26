@@ -94,6 +94,16 @@ describe('npm run familia -- ver', () => {
     expect((await ver('fixador')).saiu).toMatch(/: cabeca, haste, rosca$/);
   });
 
+  it('com estilo diz os valores e as faixas dele, e recusa o estilo e a opção que não existem', async () => {
+    const { codigo, saiu } = await ver('carro-lowpoly', '--perfil=suv', '--estilo=brinquedo');
+    expect(codigo).toBe(0);
+    expect(saiu).toMatch(/^carro-lowpoly, com os valores do perfil suv no estilo brinquedo$/m);
+    expect(saiu).toMatch(/^ {2}comprimento: 2900 mm, de 2200 a 5600$/m);
+    expect(saiu).toMatch(/^ {2}fresta: nenhuma, /m);
+    expect(await ver('carro-lowpoly', '--estilo=neon')).toMatchObject({ codigo: 2, erro: expect.stringMatching(/um estilo da família: atual, brinquedo, minimo/) });
+    expect(await ver('carro-lowpoly', '--estlo=brinquedo')).toMatchObject({ codigo: 2, erro: expect.stringMatching(/opção desconhecida em ver: --estlo/) });
+  });
+
   it('o perfil e a família que não existem saem com 2 e dizem os que existem', async () => {
     const semPerfil = await ver('cadeira', '--perfil=trono');
     expect(semPerfil.codigo).toBe(2);

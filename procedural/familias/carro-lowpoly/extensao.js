@@ -37,6 +37,7 @@ export const MANIFESTO = Object.freeze({
       campos: {
         peca: ['texto', `O que o passo emite: ${PECAS.join(' ou ')}.`],
         ...Object.fromEntries(Object.entries(LIDO.parametros).map(([nome, p]) => [nome, [tipoDoCampo(p), descricaoDoCampo(nome, p)]])),
+        estilo: ['texto', `Estilo da família, com as faixas e as restrições dele: ${['atual', ...Object.keys(LIDO.estilos ?? {})].join(', ')}; padrão 'atual'. Os valores já vêm com o estilo aplicado.`],
       },
       obrigatorios: ['peca'],
       passos: [['carroLowpoly', { peca: 'carroceria' }], ['carroLowpoly', { peca: 'rodas' }], ['carroLowpoly', { peca: 'vidros' }]],
@@ -62,7 +63,7 @@ function solidoDe(parametros) {
 export function implementar(contexto, argumentos = {}) {
   const { peca, ...brutos } = argumentos;
   if (!PECAS.includes(peca)) throw new Error(`carroLowpoly: peca recebeu ${JSON.stringify(peca)}; aceito: ${PECAS.join(' ou ')}`);
-  const lidos = Object.fromEntries(Object.entries(brutos).map(([nome, valor]) => [nome, LIDO.parametros[nome]?.tipo === 'escolha' ? valor : contexto.numero(valor)]));
+  const lidos = Object.fromEntries(Object.entries(brutos).map(([nome, valor]) => [nome, nome === 'estilo' || LIDO.parametros[nome]?.tipo === 'escolha' ? valor : contexto.numero(valor)]));
   const solido = solidoDe(conferirParametros(LIDO, lidos));
   const corpos = peca === 'carroceria' ? [solido.carroceria] : Object.values(solido[peca] ?? {});
   let base = 0;

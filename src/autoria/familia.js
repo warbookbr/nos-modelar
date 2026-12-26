@@ -48,8 +48,8 @@ export const FERRAMENTAS_DE_FAMILIA = Object.freeze([
   'ressalto', 'rodaPneu', 'rolamento', 'rosca', 'tecido', 'texto', 'textura', 'tubulacao', 'varre', 'vedacao',
 ].sort());
 
-const CAMPOS_DA_FAMILIA = ['formato', 'id', 'versao', 'nivel', 'parametros', 'restricoes', 'portas', 'ferramentas', 'perguntas', 'esboco', 'perfis', 'aprovacao'];
-const CAMPOS_OPCIONAIS = ['esboco', 'perfis', 'aprovacao'];
+const CAMPOS_DA_FAMILIA = ['formato', 'id', 'versao', 'nivel', 'parametros', 'restricoes', 'portas', 'ferramentas', 'perguntas', 'esboco', 'perfis', 'estilos', 'aprovacao'];
+const CAMPOS_OPCIONAIS = ['esboco', 'perfis', 'estilos', 'aprovacao'];
 const CAMPOS_OBRIGATORIOS = CAMPOS_DA_FAMILIA.filter((campo) => !CAMPOS_OPCIONAIS.includes(campo));
 const CAMPOS_DO_PERFIL = ['descricao', 'motivo', 'parametros'];
 const CAMPOS_OBRIGATORIOS_DO_PERFIL = ['descricao', 'parametros'];
@@ -61,6 +61,16 @@ export const APROVACAO_POR_PERFIS = 'por-perfis';
 export const MODOS_DE_APROVACAO = Object.freeze([APROVACAO_POR_PERFIS]);
 /* O nome reservado da chamada: `chamar(familia, id, { perfil: 'nome', ...ajustes })` parte dos valores do perfil. */
 export const PARAMETRO_DE_PERFIL = 'perfil';
+/* O estilo muda a aparência do objeto que o perfil diz: `chamar(familia, id, { perfil: 'nome', estilo: 'nome', ...ajustes })`. Cada estilo
+   da família troca valores (`parametros`), multiplica os do perfil (`fatores`), os dois também só para alguns objetos (`ajustes`, cada um com o
+   seu `quando`), e pode ter as suas `faixas`, as suas `restricoes` e as suas `cores`. `aplicarEstilo` diz a conta, e `contratoDoEstilo`, o
+   contrato que vale com ele. `ESTILO_ATUAL` é o nome reservado do objeto sem estilo: pedi-lo é o mesmo que não pedir. */
+export const PARAMETRO_DE_ESTILO = 'estilo';
+export const ESTILO_ATUAL = 'atual';
+const CAMPOS_DO_ESTILO = ['descricao', 'fatores', 'parametros', 'ajustes', 'faixas', 'restricoes', 'cores'];
+const CAMPOS_DO_AJUSTE = ['quando', 'fatores', 'parametros'];
+const CAMPOS_DA_FAIXA = ['minimo', 'maximo'];
+const COR = /^#[0-9a-f]{6}$/;
 const CAMPOS_DO_PARAMETRO = ['tipo', 'unidade', 'padrao', 'minimo', 'maximo', 'medio'];
 const CAMPOS_DA_ESCOLHA = ['tipo', 'opcoes', 'padrao'];
 /* `ajustar`, opcional: os parâmetros numéricos da conta cujo valor que serve a recusa calcula e diz (`conferirParametros`, em
@@ -110,10 +120,11 @@ const COMPARADORES = Object.freeze({
 });
 
 export class ErroFamilia extends Error {
-  constructor({ familia = null, campo, valor, aceito }) {
+  constructor({ familia = null, estilo = null, campo, valor, aceito }) {
     const recebido = valor === undefined ? 'nada (campo ausente)' : JSON.stringify(valor);
-    super(`família${familia ? ` '${familia}'` : ''}: ${campo} recebeu ${recebido}; aceito: ${aceito}.`);
+    super(`família${familia ? ` '${familia}'` : ''}${estilo ? ` no estilo '${estilo}'` : ''}: ${campo} recebeu ${recebido}; aceito: ${aceito}.`);
     this.name = 'ErroFamilia';
+    this.estilo = estilo;
     this.campo = campo;
     this.valor = valor;
     this.aceito = aceito;
@@ -346,7 +357,7 @@ export function lerFamilia(bruta, opcoes = {}) {
   const parametros = {};
   for (const nome of Object.keys(bruta.parametros).sort(comparar)) {
     const campo = `parametros.${nome}`;
-    if (!NOME_DE_PARAMETRO.test(nome) || Object.hasOwn(FUNCOES, nome) || nome === PARAMETRO_DE_PERFIL) recusar(campo, nome, `nome começando em minúscula, só letras e dígitos, que não seja função da expressão (${lista(Object.keys(FUNCOES))}) nem '${PARAMETRO_DE_PERFIL}', o nome reservado da chamada por perfil`);
+    if (!NOME_DE_PARAMETRO.test(nome) || Object.hasOwn(FUNCOES, nome) || nome === PARAMETRO_DE_PERFIL || nome === PARAMETRO_DE_ESTILO) recusar(campo, nome, `nome começando em minúscula, só letras e dígitos, que não seja função da expressão (${lista(Object.keys(FUNCOES))}) nem '${PARAMETRO_DE_PERFIL}' ou '${PARAMETRO_DE_ESTILO}', os nomes reservados da chamada`);
     if (plano(bruta.parametros[nome]) && bruta.parametros[nome].tipo === TIPO_ESCOLHA) { parametros[nome] = lerEscolha(bruta.parametros[nome], campo); continue; }
     if (plano(bruta.parametros[nome]) && Object.hasOwn(bruta.parametros[nome], 'opcoes')) recusar(`${campo}.opcoes`, bruta.parametros[nome].opcoes, `nada: só o tipo '${TIPO_ESCOLHA}' declara opções, e este parâmetro é '${bruta.parametros[nome].tipo}'; para uma escolha, declare ${EXEMPLO_DE_ESCOLHA}`);
     const p = objetoCom(bruta.parametros[nome], campo, CAMPOS_DO_PARAMETRO);
@@ -398,36 +409,39 @@ export function lerFamilia(bruta, opcoes = {}) {
   }
 
   /* Restrições */
-  if (!Array.isArray(bruta.restricoes)) recusar('restricoes', bruta.restricoes, 'lista de restrições (pode ser vazia)');
-  const idsDeRestricao = new Set();
-  const restricoes = bruta.restricoes.map((r, indice) => {
-    const campo = `restricoes[${indice}]`;
-    objetoCom(r, campo, CAMPOS_DA_RESTRICAO, CAMPOS_OBRIGATORIOS_DA_RESTRICAO);
-    const idDaRestricao = texto(r.id, `${campo}.id`, ID_DA_RESTRICAO, 'identificador em minúsculas com hífen entre as palavras');
-    if (idsDeRestricao.has(idDaRestricao)) recusar(`${campo}.id`, idDaRestricao, 'id que ainda não foi usado por outra restrição');
-    idsDeRestricao.add(idDaRestricao);
-    const expressao = textoLivre(r.expressao, `${campo}.expressao`, 'texto com a expressão');
-    const compilada = compilarExpressao(expressao, (problema) => recusar(`${campo}.expressao`, expressao, `expressão válida (${problema})`));
-    for (const nome of compilada.nomes) {
-      if (nomesDasEscolhas.includes(nome)) recusar(`${campo}.expressao`, expressao, `só parâmetros numéricos na conta (${lista(nomesNumericos)}); '${nome}' é uma escolha (${lista(parametros[nome].opcoes)}) e entra pela condição 'quando', por exemplo ${exemploDeQuando(nome, parametros[nome].opcoes.at(-1))}`);
-      if (!nomesDosParametros.includes(nome)) recusar(`${campo}.expressao`, expressao, `só parâmetros da família; '${nome}' não existe (parâmetros: ${lista(nomesDosParametros)})`);
-    }
-    const quando = Object.hasOwn(r, 'quando') ? lerQuando(r.quando, `${campo}.quando`) : undefined;
-    let ajustar;
-    if (Object.hasOwn(r, 'ajustar')) {
-      const citados = nomesNumericos.filter((nome) => compilada.nomes.includes(nome));
-      if (!Array.isArray(r.ajustar) || !r.ajustar.length) recusar(`${campo}.ajustar`, r.ajustar, `lista não vazia de parâmetros da conta cujo valor que serve a recusa diz: ${lista(citados)}`);
-      r.ajustar.forEach((nome, k) => {
-        if (!citados.includes(nome)) recusar(`${campo}.ajustar[${k}]`, nome, `parâmetro numérico que a expressão cita: ${lista(citados)}`);
-        if (r.ajustar.indexOf(nome) !== k) recusar(`${campo}.ajustar[${k}]`, nome, `parâmetro que ainda não foi listado; '${nome}' já está em ${JSON.stringify(r.ajustar)}`);
-      });
-      ajustar = [...r.ajustar];
-    }
-    return {
-      id: idDaRestricao, ...(quando ? { quando } : {}), expressao, motivo: textoLivre(r.motivo, `${campo}.motivo`, 'texto com o motivo da recusa'),
-      ...(ajustar ? { ajustar } : {}),
-    };
-  }).sort((a, b) => comparar(a.id, b.id));
+  function lerRestricoes(brutas, base) {
+    if (!Array.isArray(brutas)) recusar(base, brutas, 'lista de restrições (pode ser vazia)');
+    const idsDeRestricao = new Set();
+    return brutas.map((r, indice) => {
+      const campo = `${base}[${indice}]`;
+      objetoCom(r, campo, CAMPOS_DA_RESTRICAO, CAMPOS_OBRIGATORIOS_DA_RESTRICAO);
+      const idDaRestricao = texto(r.id, `${campo}.id`, ID_DA_RESTRICAO, 'identificador em minúsculas com hífen entre as palavras');
+      if (idsDeRestricao.has(idDaRestricao)) recusar(`${campo}.id`, idDaRestricao, 'id que ainda não foi usado por outra restrição');
+      idsDeRestricao.add(idDaRestricao);
+      const expressao = textoLivre(r.expressao, `${campo}.expressao`, 'texto com a expressão');
+      const compilada = compilarExpressao(expressao, (problema) => recusar(`${campo}.expressao`, expressao, `expressão válida (${problema})`));
+      for (const nome of compilada.nomes) {
+        if (nomesDasEscolhas.includes(nome)) recusar(`${campo}.expressao`, expressao, `só parâmetros numéricos na conta (${lista(nomesNumericos)}); '${nome}' é uma escolha (${lista(parametros[nome].opcoes)}) e entra pela condição 'quando', por exemplo ${exemploDeQuando(nome, parametros[nome].opcoes.at(-1))}`);
+        if (!nomesDosParametros.includes(nome)) recusar(`${campo}.expressao`, expressao, `só parâmetros da família; '${nome}' não existe (parâmetros: ${lista(nomesDosParametros)})`);
+      }
+      const quando = Object.hasOwn(r, 'quando') ? lerQuando(r.quando, `${campo}.quando`) : undefined;
+      let ajustar;
+      if (Object.hasOwn(r, 'ajustar')) {
+        const citados = nomesNumericos.filter((nome) => compilada.nomes.includes(nome));
+        if (!Array.isArray(r.ajustar) || !r.ajustar.length) recusar(`${campo}.ajustar`, r.ajustar, `lista não vazia de parâmetros da conta cujo valor que serve a recusa diz: ${lista(citados)}`);
+        r.ajustar.forEach((nome, k) => {
+          if (!citados.includes(nome)) recusar(`${campo}.ajustar[${k}]`, nome, `parâmetro numérico que a expressão cita: ${lista(citados)}`);
+          if (r.ajustar.indexOf(nome) !== k) recusar(`${campo}.ajustar[${k}]`, nome, `parâmetro que ainda não foi listado; '${nome}' já está em ${JSON.stringify(r.ajustar)}`);
+        });
+        ajustar = [...r.ajustar];
+      }
+      return {
+        id: idDaRestricao, ...(quando ? { quando } : {}), expressao, motivo: textoLivre(r.motivo, `${campo}.motivo`, 'texto com o motivo da recusa'),
+        ...(ajustar ? { ajustar } : {}),
+      };
+    }).sort((a, b) => comparar(a.id, b.id));
+  }
+  const restricoes = lerRestricoes(bruta.restricoes, 'restricoes');
   const escolhas = Object.fromEntries(nomesDasEscolhas.map((nome) => [nome, parametros[nome].opcoes]));
   const pontos = { padrao: 'o padrão', medio: 'o ponto médio' };
   const valoresNoPonto = (chave) => Object.fromEntries(nomesDosParametros.map((nome) => [nome, valorNoPonto(parametros[nome], chave)]));
@@ -609,6 +623,92 @@ export function lerFamilia(bruta, opcoes = {}) {
     recusar(`restricoes['${restricao.id}'].expressao`, restricao.expressao, `restrição condicionada que alguma chamada satisfaça: com os parâmetros numéricos no padrão ou no ponto médio e ${lista(Object.entries(restricao.quando).map(([n, o]) => `${n} em ${o.join(' ou ')}`))}, nenhuma combinação a satisfaz (com ${tentativa.descricao} e ${textoDaCondicao(tentativa.condicao)}, o lado esquerdo vale ${tentativa.resultado.esquerda} e o direito ${tentativa.resultado.direita}), e nenhum perfil a exercita. Declare um perfil que a ative e a satisfaça, por exemplo ${exemplo}, ou corrija a expressão`);
   }
 
+  /* Estilos: cada um lido no vocabulário da família e conferido em cada perfil (e sem perfil), com as faixas e as restrições dele. */
+  const numeroDe = (valor, campo, nome) => {
+    if (!Number.isFinite(valor)) recusar(campo, valor, 'número finito');
+    if (parametros[nome].tipo === 'inteiro' && !Number.isInteger(valor)) recusar(campo, valor, 'número inteiro, porque o parâmetro é uma contagem');
+    return semZeroNegativo(valor);
+  };
+  function mapaDe(bruto, campo, nomes, ler, exemplo) {
+    if (!plano(bruto) || !Object.keys(bruto).length) recusar(campo, bruto, `objeto com ao menos um parâmetro, por exemplo ${exemplo}; omita o campo se ele não muda nada`);
+    return Object.fromEntries(Object.keys(bruto).sort(comparar).map((nome) => {
+      if (!nomes.includes(nome)) recusar(`${campo}.${nome}`, bruto[nome], `um parâmetro da família entre: ${lista(nomes)}`);
+      return [nome, ler(bruto[nome], `${campo}.${nome}`, nome)];
+    }));
+  }
+  const lerTroca = (bruto, campo) => {
+    const troca = {
+      ...(Object.hasOwn(bruto, 'fatores') ? { fatores: mapaDe(bruto.fatores, `${campo}.fatores`, nomesNumericos, (valor, alvo) => {
+        if (!Number.isFinite(valor) || valor <= 0) recusar(alvo, valor, 'fator maior que zero, que multiplica o valor do perfil');
+        return valor;
+      }, '{ "comprimento": 0.65 }') } : {}),
+      ...(Object.hasOwn(bruto, 'parametros') ? { parametros: mapaDe(bruto.parametros, `${campo}.parametros`, nomesDosParametros, (valor, alvo, nome) => (parametros[nome].tipo === TIPO_ESCOLHA ? opcaoDaEscolha(alvo, nome, valor) : numeroDe(valor, alvo, nome)), '{ "lados": 8 }') } : {}),
+    };
+    const repetido = Object.keys(troca.fatores ?? {}).find((nome) => Object.hasOwn(troca.parametros ?? {}, nome));
+    if (repetido) recusar(`${campo}.fatores.${repetido}`, troca.fatores[repetido], `um só: ou o fator sobre o valor do perfil, ou o valor em 'parametros' (${troca.parametros[repetido]})`);
+    return troca;
+  };
+  function lerEstilo(bruto, base) {
+    objetoCom(bruto, base, CAMPOS_DO_ESTILO, ['descricao']);
+    const lido = { descricao: textoLivre(bruto.descricao, `${base}.descricao`, 'texto com o que o estilo muda na aparência'), ...lerTroca(bruto, base) };
+    if (Object.hasOwn(bruto, 'ajustes')) {
+      if (!Array.isArray(bruto.ajustes) || !bruto.ajustes.length) recusar(`${base}.ajustes`, bruto.ajustes, 'lista não vazia de ajustes { quando, fatores?, parametros? }; omita o campo se o estilo é o mesmo em todo objeto');
+      lido.ajustes = bruto.ajustes.map((ajuste, indice) => {
+        const campo = `${base}.ajustes[${indice}]`;
+        objetoCom(ajuste, campo, CAMPOS_DO_AJUSTE, ['quando']);
+        const { [PARAMETRO_DE_PERFIL]: dosPerfis, ...dasEscolhas } = plano(ajuste.quando) ? ajuste.quando : {};
+        if (dosPerfis !== undefined) {
+          const alvo = `${campo}.quando.${PARAMETRO_DE_PERFIL}`;
+          if (!Array.isArray(dosPerfis) || !dosPerfis.length) recusar(alvo, dosPerfis, 'lista com ao menos um perfil da família');
+          dosPerfis.forEach((nome, k) => { if (!Object.hasOwn(perfis ?? {}, nome) || dosPerfis.indexOf(nome) !== k) recusar(`${alvo}[${k}]`, nome, `um perfil da família, citado uma vez só: ${lista(Object.keys(perfis ?? {}))}`); });
+        }
+        const quando = { ...(dosPerfis === undefined || Object.keys(dasEscolhas).length ? lerQuando(dosPerfis === undefined ? ajuste.quando : dasEscolhas, `${campo}.quando`) : {}), ...(dosPerfis ? { [PARAMETRO_DE_PERFIL]: [...dosPerfis] } : {}) };
+        const troca = lerTroca(ajuste, campo);
+        if (!Object.keys(troca).length) recusar(campo, ajuste, "ajuste com 'fatores', 'parametros' ou os dois");
+        return { quando, ...troca };
+      });
+    }
+    if (Object.hasOwn(bruto, 'faixas')) lido.faixas = mapaDe(bruto.faixas, `${base}.faixas`, nomesNumericos, (faixa, alvo, nome) => {
+      objetoCom(faixa, alvo, CAMPOS_DA_FAIXA);
+      const [minimo, maximo] = CAMPOS_DA_FAIXA.map((chave) => numeroDe(faixa[chave], `${alvo}.${chave}`, nome));
+      if (!(minimo < maximo)) recusar(`${alvo}.minimo`, minimo, `número menor que o máximo (${maximo})`);
+      return { minimo, maximo };
+    }, '{ "comprimento": { "minimo": 2200, "maximo": 5600 } }');
+    if (Object.hasOwn(bruto, 'restricoes')) lido.restricoes = lerRestricoes(bruto.restricoes, `${base}.restricoes`);
+    if (Object.hasOwn(bruto, 'cores')) {
+      if (!plano(bruto.cores) || !Object.keys(bruto.cores).length) recusar(`${base}.cores`, bruto.cores, 'objeto { material: "#rrggbb" } com ao menos uma cor; omita o campo se o estilo não muda cor');
+      lido.cores = Object.fromEntries(Object.keys(bruto.cores).sort(comparar).map((nome) => {
+        if (!NOME_DA_PARTE.test(nome)) recusar(`${base}.cores.${nome}`, nome, 'nome do material que a receita declara: letras e dígitos, sem espaço');
+        return [nome, texto(bruto.cores[nome], `${base}.cores.${nome}`, COR, 'cor em minúsculas no formato "#rrggbb"')];
+      }));
+    }
+    if (Object.keys(lido).length === 1) recusar(base, bruto, `estilo que muda algo: ao menos um de ${lista(CAMPOS_DO_ESTILO.slice(1))}`);
+    return lido;
+  }
+  let estilos;
+  if (Object.hasOwn(bruta, 'estilos')) {
+    if (!plano(bruta.estilos) || !Object.keys(bruta.estilos).length) recusar('estilos', bruta.estilos, 'objeto { nome do estilo: { descricao, ... } } com ao menos um estilo; omita o campo se a família não tem estilos');
+    estilos = {};
+    for (const nome of Object.keys(bruta.estilos).sort(comparar)) {
+      if (!ID_DO_PERFIL.test(nome) || nome === ESTILO_ATUAL) recusar(`estilos.${nome}`, nome, `identificador em minúsculas com hífen entre as palavras, que não seja '${ESTILO_ATUAL}', o nome reservado de quem não pede estilo`);
+      estilos[nome] = lerEstilo(bruta.estilos[nome], `estilos.${nome}`);
+    }
+    for (const nome of Object.keys(estilos)) {
+      const doEstilo = contratoDoEstilo({ parametros, restricoes, ...(perfis ? { perfis } : {}), estilos }, nome);
+      const pontosDoEstilo = { 'sem perfil': Object.fromEntries(nomesDosParametros.map((p) => [p, doEstilo.parametros[p].padrao])), ...Object.fromEntries(Object.entries(doEstilo.perfis ?? {}).map(([perfil, { parametros: valores }]) => [`no perfil '${perfil}'`, valores])) };
+      for (const [onde, valores] of Object.entries(pontosDoEstilo)) {
+        for (const p of nomesNumericos) {
+          const { minimo, maximo } = doEstilo.parametros[p];
+          if (valores[p] < minimo || valores[p] > maximo) recusar(`estilos.${nome}`, { [p]: valores[p] }, `estilo que, ${onde}, deixe '${p}' na faixa [${minimo}, ${maximo}]; ajuste o fator ou o valor, ou declare a faixa dele em estilos.${nome}.faixas`);
+        }
+        for (const restricao of doEstilo.restricoes) {
+          const resultado = avaliarRestricao(restricao, valores, { escolhas });
+          if (!resultado.satisfeita) recusar(`estilos.${nome}`, estilos[nome].descricao, `estilo que, ${onde}, satisfaça a restrição '${restricao.id}' (${restricao.expressao}; o lado esquerdo vale ${resultado.esquerda} e o direito ${resultado.direita}): ${restricao.motivo}`);
+        }
+      }
+    }
+  }
+
   let aprovacao = null;
   if (Object.hasOwn(bruta, 'aprovacao')) {
     aprovacao = uma(bruta.aprovacao, 'aprovacao', MODOS_DE_APROVACAO);
@@ -617,9 +717,54 @@ export function lerFamilia(bruta, opcoes = {}) {
 
   return congelar({
     formato: FORMATO_FAMILIA, id, versao, nivel, parametros, restricoes, portas,
-    ferramentas: [...ferramentas].sort(comparar), perguntas, ...(esboco ? { esboco } : {}), ...(perfis ? { perfis } : {}),
+    ferramentas: [...ferramentas].sort(comparar), perguntas, ...(esboco ? { esboco } : {}), ...(perfis ? { perfis } : {}), ...(estilos ? { estilos } : {}),
     ...(aprovacao ? { aprovacao } : {}),
   });
+}
+
+const arredondarComo = ({ tipo, unidade }, valor) => (tipo === 'inteiro' || unidade === 'mm' ? Math.round(valor) : Number(valor.toFixed(4)));
+
+/**
+ * Os valores de um objeto com o estilo: `base` são os valores completos do perfil (ou do padrão), `perfil`, o nome dele, e `pedidos`, os que a
+ * chamada traz explícitos, que vencem o estilo e o perfil. O estilo põe os `fatores` (sempre sobre o valor de `base`) e os `parametros`
+ * dele, e depois, na ordem, os de cada ajuste cujo `quando` vale; o que vem depois troca o que veio antes. O `quando` olha as escolhas
+ * pedidas: quem pede outra traseira recebe o ajuste dela. O produto sai inteiro no milímetro e na contagem, e com quatro casas no resto.
+ */
+export function aplicarEstilo(contrato, estilo, base, { perfil = null, pedidos = {} } = {}) {
+  const valores = { ...base };
+  const trocar = ({ fatores = {}, parametros = {} }) => {
+    for (const [nome, fator] of Object.entries(fatores)) valores[nome] = arredondarComo(contrato.parametros[nome], base[nome] * fator);
+    Object.assign(valores, parametros);
+  };
+  const { ajustes = [], ...geral } = contrato.estilos[estilo];
+  trocar(geral);
+  const vale = (quando) => Object.entries(quando).every(([nome, aceitos]) => aceitos.includes(nome === PARAMETRO_DE_PERFIL ? perfil : pedidos[nome] ?? base[nome]));
+  for (const ajuste of ajustes) if (vale(ajuste.quando)) trocar(ajuste);
+  return { ...valores, ...pedidos };
+}
+
+const DO_ESTILO = new WeakMap();
+/**
+ * O contrato que vale com o estilo: as `faixas` e as `restricoes` dele no lugar das da família (a restrição de `id` novo entra a mais), e o
+ * padrão e cada perfil com o estilo aplicado, todos os parâmetros escritos. Sem estilo, com o nome reservado `atual`, é o mesmo contrato.
+ */
+export function contratoDoEstilo(contrato, estilo = ESTILO_ATUAL) {
+  if (estilo === ESTILO_ATUAL) return contrato;
+  if (!DO_ESTILO.has(contrato)) DO_ESTILO.set(contrato, new Map());
+  const feitos = DO_ESTILO.get(contrato);
+  if (!feitos.has(estilo)) {
+    const { faixas = {}, restricoes = [] } = contrato.estilos[estilo];
+    const padroes = Object.fromEntries(Object.entries(contrato.parametros).map(([nome, p]) => [nome, p.padrao]));
+    const semPerfil = aplicarEstilo(contrato, estilo, padroes);
+    const trocadas = new Set(restricoes.map(({ id }) => id));
+    feitos.set(estilo, congelar({
+      ...contrato,
+      parametros: Object.fromEntries(Object.entries(contrato.parametros).map(([nome, p]) => [nome, { ...p, ...faixas[nome], padrao: semPerfil[nome] }])),
+      restricoes: [...contrato.restricoes.filter(({ id }) => !trocadas.has(id)), ...restricoes].sort((a, b) => comparar(a.id, b.id)),
+      ...(contrato.perfis ? { perfis: Object.fromEntries(Object.entries(contrato.perfis).map(([perfil, dados]) => [perfil, { ...dados, parametros: aplicarEstilo(contrato, estilo, { ...padroes, ...dados.parametros }, { perfil }) }])) } : {}),
+    }));
+  }
+  return feitos.get(estilo);
 }
 
 /* O schema JSON da estrutura, gerado das mesmas tabelas que o validador usa. Ele confere forma e vocabulário; as
@@ -628,6 +773,20 @@ export function lerFamilia(bruta, opcoes = {}) {
 const textoNaoVazio = () => ({ type: 'string', minLength: 1, pattern: '\\S' });
 const objetoFechado = (properties, required = Object.keys(properties)) => ({ type: 'object', additionalProperties: false, required, properties });
 const numeroDoParametro = (tipo) => ({ type: tipo === 'inteiro' ? 'integer' : 'number' });
+
+const mapaNoSchema = (valor, nomes = NOME_DE_PARAMETRO) => ({ type: 'object', minProperties: 1, propertyNames: { pattern: nomes.source }, additionalProperties: valor });
+const QUANDO_NO_SCHEMA = mapaNoSchema({ type: 'array', minItems: 1, uniqueItems: true, items: { type: 'string', pattern: NOME_DA_OPCAO.source } });
+const RESTRICOES_NO_SCHEMA = {
+  type: 'array',
+  items: objetoFechado({
+    id: { type: 'string', pattern: ID_DA_RESTRICAO.source },
+    quando: QUANDO_NO_SCHEMA,
+    expressao: textoNaoVazio(), motivo: textoNaoVazio(),
+    ajustar: { type: 'array', minItems: 1, uniqueItems: true, items: { type: 'string', pattern: NOME_DE_PARAMETRO.source } },
+  }, CAMPOS_OBRIGATORIOS_DA_RESTRICAO),
+};
+const VALORES_NO_SCHEMA = mapaNoSchema({ oneOf: [{ type: 'number' }, { type: 'string', pattern: NOME_DA_OPCAO.source }] });
+const TROCA_NO_SCHEMA = { fatores: mapaNoSchema({ type: 'number', exclusiveMinimum: 0 }), parametros: VALORES_NO_SCHEMA };
 
 export const SCHEMA_FAMILIA = congelar({
   $schema: 'https://json-schema.org/draft/2020-12/schema',
@@ -657,18 +816,7 @@ export const SCHEMA_FAMILIA = congelar({
         ],
       },
     },
-    restricoes: {
-      type: 'array',
-      items: objetoFechado({
-        id: { type: 'string', pattern: ID_DA_RESTRICAO.source },
-        quando: {
-          type: 'object', minProperties: 1, propertyNames: { pattern: NOME_DE_PARAMETRO.source },
-          additionalProperties: { type: 'array', minItems: 1, uniqueItems: true, items: { type: 'string', pattern: NOME_DA_OPCAO.source } },
-        },
-        expressao: textoNaoVazio(), motivo: textoNaoVazio(),
-        ajustar: { type: 'array', minItems: 1, uniqueItems: true, items: { type: 'string', pattern: NOME_DE_PARAMETRO.source } },
-      }, CAMPOS_OBRIGATORIOS_DA_RESTRICAO),
-    },
+    restricoes: RESTRICOES_NO_SCHEMA,
     portas: {
       type: 'array',
       items: { oneOf: TIPOS_DE_PORTA.map((tipo) => objetoFechado({
@@ -715,6 +863,13 @@ export const SCHEMA_FAMILIA = congelar({
         },
       }, CAMPOS_OBRIGATORIOS_DO_PERFIL),
     },
+    estilos: mapaNoSchema(objetoFechado({
+      descricao: textoNaoVazio(), ...TROCA_NO_SCHEMA,
+      ajustes: { type: 'array', minItems: 1, items: objetoFechado({ quando: QUANDO_NO_SCHEMA, ...TROCA_NO_SCHEMA }, ['quando']) },
+      faixas: mapaNoSchema(objetoFechado({ minimo: { type: 'number' }, maximo: { type: 'number' } })),
+      restricoes: RESTRICOES_NO_SCHEMA,
+      cores: mapaNoSchema({ type: 'string', pattern: COR.source }, NOME_DA_PARTE),
+    }, ['descricao']), ID_DO_PERFIL),
     aprovacao: { enum: [...MODOS_DE_APROVACAO] },
   }, CAMPOS_OBRIGATORIOS),
 });

@@ -221,6 +221,7 @@ describe('a ficha curta', () => {
     const { comprimento } = FAMILIAS.find((f) => f.contrato.id === 'carro-lowpoly').contrato.parametros;
     expect(texto).toContain(`comprimento de ${comprimento.minimo} a ${comprimento.maximo}; largura de`);
     expect(texto).toContain('perfilDaTraseira (tres-volumes, hatch, perua, picape, suv, van, conversivel)');
+    expect(texto).toContain('em `estilo`: brinquedo (comprimento de 2200 a 5600, altura de 1100 a 2300); minimo');
   });
 
   it('a ficha geral ganhou até 300 bytes, com os geradores e o que faz quem está sem a pessoa', async () => {

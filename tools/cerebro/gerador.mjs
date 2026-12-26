@@ -82,11 +82,15 @@ export function linhasDoGerador(c) {
   const descritas = perfis.map(([nome, { descricao }]) => `${nome} (${descricao})`).join('; ');
   const formas = Buffer.byteLength(descritas) > TETO_DAS_DESCRICOES ? perfis.map(([nome]) => nome).join(', ') : descritas;
   const medidas = parametros.filter(([nome, p]) => p.unidade === 'mm' && DIMENSAO.test(nome)).sort(([, a], [, b]) => b.padrao - a.padrao).slice(0, MEDIDAS_NA_FICHA);
+  /* a medida que o estilo leva a outra faixa vai com ele, para a ficha não mandar parar num tamanho que ele aceita */
+  const doEstilo = ({ faixas = {} }) => medidas.filter(([nome]) => faixas[nome]).map(([nome]) => `${nome} de ${faixas[nome].minimo} a ${faixas[nome].maximo}`).join(', ');
+  const estilos = Object.entries(c.estilos ?? {}).map(([nome, e]) => `${nome}${doEstilo(e) ? ` (${doEstilo(e)})` : ''}`);
   const escolhas = parametros.filter(([, p]) => p.tipo === 'escolha' && p.opcoes.length > 1);
   return [
     `gerador: \`${c.id}\``,
     `formas prontas, em \`perfil\`: ${formas || 'nenhuma; os parâmetros dizem tudo'}`,
     ...(escolhas.length ? [`escolhas, com a padrão primeiro: ${escolhas.map(([nome, p]) => `${nome} (${[p.padrao, ...p.opcoes.filter((o) => o !== p.padrao)].join(', ')})`).join('; ')}`] : []),
     medidas.length ? `medidas principais, em mm: ${medidas.map(([nome, p]) => `${nome} de ${p.minimo} a ${p.maximo}`).join('; ')}` : 'medidas principais, em mm: nenhuma; a forma vem inteira do perfil escolhido',
+    ...(estilos.length ? [`em \`estilo\`: ${estilos.join('; ')}`] : []),
   ];
 }
