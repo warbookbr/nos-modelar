@@ -1,6 +1,6 @@
 # Tentativas: o conversível low poly
 
-Plano: [o gerador de carro low poly faz conversível](../../planos/2026-12-25-conversivel-no-gerador-de-carro.md).
+Plano: [o gerador de carro low poly faz conversível](../../decisoes/PLANOS-ENCERRADOS.md).
 
 ## Os desenhos de lado e de cima
 
