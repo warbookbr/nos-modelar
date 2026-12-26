@@ -10,7 +10,7 @@ prova: os defeitos plantados e as mudanças quebradoras, cada um sobre um pacote
 --- */
 import { describe, expect, it } from 'vitest';
 import { compararPacotes, montarPacote, sha256 } from '../src/index.js';
-import { PONTO, articulado, caixa, comArquivo, comImagem, comManifesto, conferir, mexer, montar } from './casos.js';
+import { PONTO, articulado, caixa, comArquivo, comImagem, comManifesto, comMovimentos, conferir, mexer, montar } from './casos.js';
 import { clipesSinteticos } from '../../exportador-gltf/tests/corpo-sintetico.js';
 
 const bom = montar().arquivos;
@@ -53,6 +53,24 @@ describe('pacote defeituoso', () => {
   it('o pacote de partida passa', async () => {
     expect((await conferir(bom)).problemas).toEqual([]);
   });
+  it('diz que o git converteu o fim de linha quando é só isso que mudou', async () => {
+    const chave = [...antes.arquivos.keys()].find((c) => c.endsWith('esqueleto.json'));
+    const a = new Map(antes.arquivos);
+    a.set(chave, new TextEncoder().encode(new TextDecoder().decode(a.get(chave)).replace(/\n/g, '\r\n')));
+    expect((await conferir(a)).problemas.map((e) => e.mensagem).join(' ')).toContain('Só o fim de linha mudou');
+  });
+
+  it('recusa o arquivo de movimentos que diz outra coisa que o .glb, ao montar e ao conferir', async () => {
+    const outro = movimentos((m) => { m.clipes[0].velocidade = [0, 0, 7]; });
+    expect(() => montarPacote({ id: 'objeto-a', versao: '1.0.0', classe: 'medio', niveis: [{ nome: 'perto', bytes: x.bytes }], movimentos: outro }))
+      .toThrow(/outra coisa que no \.glb: velocidade/);
+    const arquivo = [...antes.arquivos.keys()].find((c) => c.endsWith('movimentos.json'));
+    const trocado = comArquivo(antes.arquivos, arquivo, (j) => { j.clipes[0].velocidade = [0, 0, 7]; });
+    const r = await conferir(trocado);
+    expect(r.ok).toBe(false);
+    expect(r.problemas.map((e) => e.mensagem).join(' ')).toContain('outra coisa que no .glb: velocidade');
+  });
+
   it('recusa o sha256 do esqueleto inventado nos dois lugares e a diferença de cor registrada acima do teto', async () => {
     const falso = comManifesto(comArquivo(bom, 'esqueleto.json', (j) => { j.sha256 = 'e'.repeat(64); }), (m) => { m.esqueleto.sha256 = 'e'.repeat(64); });
     expect((await conferir(falso)).problemas.map((p) => p.codigo)).toEqual(['esqueleto-errado']);
@@ -91,7 +109,8 @@ describe('pacote defeituoso', () => {
 });
 
 const x = articulado();
-const versao = (bytes, extra = {}) => ({ arquivos: montarPacote({ id: 'objeto-a', versao: '2.0.0', classe: 'medio', niveis: [{ nome: 'perto', bytes }], movimentos: x.movimentos, ...extra }).arquivos, id: 'objeto-a' });
+/* o .glb sai dizendo o mesmo que o arquivo de movimentos do caso */
+const versao = (bytes, extra = {}) => ({ arquivos: montarPacote({ id: 'objeto-a', versao: '2.0.0', classe: 'medio', niveis: [{ nome: 'perto', bytes: comMovimentos(bytes, extra.movimentos ?? x.movimentos) }], movimentos: x.movimentos, ...extra }).arquivos, id: 'objeto-a' });
 const antes = versao(x.bytes, { versao: '1.0.0' });
 const comparar = (depois, tabela) => compararPacotes({ antes, depois, tabela });
 const renomear = (de, para) => mexer(x.bytes, (j) => { j.nodes.find((n) => n.name === de).name = para; });

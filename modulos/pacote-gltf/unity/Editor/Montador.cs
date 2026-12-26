@@ -26,30 +26,36 @@ namespace Modelar.Pacote.Editor
         {
             novo.name = Path.GetFileNameWithoutExtension(caminho);
             var antigo = AssetDatabase.LoadAssetAtPath<T>(caminho);
-            if (antigo == null) { AssetDatabase.CreateAsset(novo, caminho); return novo; }
+            if (antigo == null) { AssetDatabase.CreateAsset(novo, caminho); AssetDatabase.SaveAssetIfDirty(novo); return novo; }
             // o conteúdo muda e o guid fica
             EditorUtility.CopySerialized(novo, antigo);
             EditorUtility.SetDirty(antigo);
+            AssetDatabase.SaveAssetIfDirty(antigo);
             return antigo;
         }
 
-        public static void Montar(Pacote p, Dictionary<string, object> instalado, List<string> avisos)
+        static void GarantirPasta(string pasta)
         {
-            var pasta = Instalador.Gerado + "/" + p.id;
+            if (Directory.Exists(pasta) && AssetDatabase.IsValidFolder(pasta)) return;
             Directory.CreateDirectory(pasta);
-            AssetDatabase.ImportAsset(pasta, ImportAssetOptions.ForceSynchronousImport);
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        }
+
+        public static void Montar(Pacote p, Alvos a, Registro registro, List<string> avisos, bool removerOssos)
+        {
+            GarantirPasta(a.pasta);
+            GarantirPasta(Path.GetDirectoryName(a.prefab).Replace('\\', '/'));
             var niveis = L(C(p.manifesto, "niveis")).Select(O).ToList();
             var modelos = niveis.Select(n =>
             {
-                var caminho = Instalador.Pacotes + "/" + p.id + "/" + S(n, "arquivo");
+                var caminho = a.pastaDoPacote + "/" + S(n, "arquivo");
                 var m = AssetDatabase.LoadAssetAtPath<GameObject>(caminho);
-                if (m == null) throw new Recusa("o glTFast não importou '" + caminho + "'. Instale com.unity.cloud.gltfast e remonte.");
+                if (m == null) throw new Recusa("o glTFast não importou '" + caminho + "'. Instale com.unity.cloud.gltfast e remonte, ou monte o pacote de novo.");
                 return m;
             }).ToList();
 
-            var alvo = pasta + "/" + p.id + ".prefab";
-            var existe = File.Exists(alvo);
-            var raiz = existe ? PrefabUtility.LoadPrefabContents(alvo) : new GameObject(p.id);
+            var existe = File.Exists(a.prefab);
+            var raiz = existe ? PrefabUtility.LoadPrefabContents(a.prefab) : new GameObject(p.id);
             try
             {
                 var comp = raiz.GetComponent<PacoteModelar>();
@@ -57,20 +63,52 @@ namespace Modelar.Pacote.Editor
                 comp.id = p.id;
                 comp.versao = p.versao;
 
-                var porNome = Hierarquia(raiz, comp, p, modelos, avisos);
-                Malhas(raiz, comp, niveis, modelos, porNome);
-                Niveis(raiz, comp, niveis);
+                var antes = registro?.manifesto;
+                var porNome = Hierarquia(raiz, comp, p, antes, modelos, removerOssos, avisos);
+                RenomearNiveis(comp, p, antes, avisos);
+                Malhas(raiz, comp, a, niveis, modelos, porNome);
                 Pontos(comp, p, porNome, avisos);
                 Dados(comp, p);
-                var clipes = Clipes(comp, p, avisos);
-                Avatar(raiz, p, pasta, porNome, avisos);
+                var clipes = Clipes(comp, p, a);
+                Avatar(raiz, comp, p, a, porNome, avisos);
                 Limites(raiz, comp, clipes, porNome, p);
-                PrefabUtility.SaveAsPrefabAsset(raiz, alvo);
-                ControladorDeTeste(pasta + "/" + p.id + ".teste.controller", clipes);
+                // depois dos limites, para o tamanho do grupo ser o mesmo na primeira vez e nas seguintes
+                Niveis(raiz, comp, p, niveis, avisos);
+                PrefabUtility.SaveAsPrefabAsset(raiz, a.prefab, out var gravou);
+                if (!gravou) throw new Recusa("a Unity não gravou " + a.prefab + ". Veja o Console e corrija o prefab.");
+                ControladorDeTeste(a.controlador, clipes);
             }
             finally
             {
                 if (existe) PrefabUtility.UnloadPrefabContents(raiz); else UnityEngine.Object.DestroyImmediate(raiz);
+            }
+        }
+
+        // o nome que a tabela dá a um nó, dito como `nome` ou `nível/nome`
+        static string NovoNome(Pacote p, Dictionary<string, object> antes, string nome)
+        {
+            var chaves = new[] { nome }.Concat(L(C(antes, "niveis")).Select(O).Select(n => S(n, "nome") + "/" + nome));
+            foreach (var grupo in new[] { "nos", "ossos" })
+                foreach (var chave in chaves)
+                {
+                    var novo = Pacote.Destino(p.manifesto, grupo, chave, out var achou);
+                    if (achou && novo != null) return novo.Substring(novo.IndexOf('/') + 1);
+                }
+            return null;
+        }
+
+        // a malha de outro nível se chama `nó@nível`: acompanha o nó e o nível que a tabela renomeia
+        static void RenomearNiveis(PacoteModelar comp, Pacote p, Dictionary<string, object> antes, List<string> avisos)
+        {
+            foreach (var r in comp.renderizadores.Where(r => r != null && r.name.Contains("@")))
+            {
+                var corte = r.name.LastIndexOf('@');
+                string no = r.name.Substring(0, corte), nivel = r.name.Substring(corte + 1);
+                var nivelNovo = Pacote.Destino(p.manifesto, "niveis", nivel, out var achou);
+                var nome = (NovoNome(p, antes, no) ?? no) + "@" + (achou && nivelNovo != null ? nivelNovo : nivel);
+                if (nome == r.name) continue;
+                avisos.Add("'" + r.name + "' passou a se chamar '" + nome + "'");
+                r.gameObject.name = nome;
             }
         }
 
@@ -88,7 +126,7 @@ namespace Modelar.Pacote.Editor
 
         static string NomeDaRaiz(Dictionary<string, object> nivel) => L(C(nivel, "nos")).Select(O).Where(x => C(x, "pai") == null).Select(x => S(x, "nome")).First();
 
-        static Dictionary<string, Transform> Hierarquia(GameObject raiz, PacoteModelar comp, Pacote p, List<GameObject> modelos, List<string> avisos)
+        static Dictionary<string, Transform> Hierarquia(GameObject raiz, PacoteModelar comp, Pacote p, Dictionary<string, object> antes, List<GameObject> modelos, bool removerOssos, List<string> avisos)
         {
             var nossos = new Dictionary<string, Transform>();
             for (var i = 0; i < comp.nos.Count; i++)
@@ -96,19 +134,15 @@ namespace Modelar.Pacote.Editor
 
             // renomear pela tabela mantém o objeto, e com ele o que o jogo pendurou
             foreach (var chave in nossos.Keys.ToList())
-                foreach (var grupo in new[] { "nos", "ossos" })
-                {
-                    var novo = Pacote.Destino(p.manifesto, grupo, chave, out var achou);
-                    if (!achou || novo == null) continue;
-                    var curto = novo.Substring(novo.IndexOf('/') + 1);
-                    if (nossos.ContainsKey(curto)) continue;
-                    var t = nossos[chave];
-                    nossos.Remove(chave);
-                    t.name = curto;
-                    nossos[curto] = t;
-                    avisos.Add("'" + chave + "' passou a se chamar '" + curto + "'");
-                    break;
-                }
+            {
+                var curto = NovoNome(p, antes, chave);
+                if (curto == null || nossos.ContainsKey(curto)) continue;
+                var t = nossos[chave];
+                nossos.Remove(chave);
+                t.name = curto;
+                nossos[curto] = t;
+                avisos.Add("'" + chave + "' passou a se chamar '" + curto + "'");
+            }
 
             var modelo = Nos(modelos[0].transform, NomeDaRaiz(L(C(p.manifesto, "niveis")).Select(O).First()));
             var feitos = new Dictionary<string, Transform>();
@@ -123,27 +157,46 @@ namespace Modelar.Pacote.Editor
                 t.localScale = no.localScale;
                 feitos[chave] = t;
             }
-            foreach (var par in nossos)
+
+            var ossos = new HashSet<string>(L(C(O(C(antes, "esqueleto")), "ossos")).Select(o => S(O(o), "nome")));
+            var atuais = new HashSet<string>(L(C(O(C(p.manifesto, "esqueleto")), "ossos")).Select(o => S(O(o), "nome")));
+            var foraDoPacote = new HashSet<string>(ossos.Where(o => !atuais.Contains(o)));
+            // um renderizador que o instalador não pôs é do jogo, mesmo num objeto nosso
+            bool DoJogo(Component c) => !(c is Transform) && !(c is Renderer r && comp.renderizadores.Contains(r)) && !(c is MeshFilter f && comp.renderizadores.Contains(f.GetComponent<Renderer>())) && !comp.pontos.Contains(c.gameObject);
+            foreach (var par in nossos.OrderByDescending(x => x.Value == null ? 0 : x.Value.GetComponentsInParent<Transform>(true).Length).ToList())
             {
                 if (feitos.ContainsKey(par.Key) || par.Value == null) continue;
                 var t = par.Value;
-                var doJogo = t.GetComponentsInChildren<Component>(true).Any(c => !(c is Transform || c is SkinnedMeshRenderer || c is MeshFilter || c is MeshRenderer) && !comp.pontos.Contains(c.gameObject))
+                var eraOsso = foraDoPacote.Contains(par.Key) || !atuais.Contains(par.Key) && comp.ossosGuardados.Contains(par.Key);
+                var temDoJogo = t.GetComponentsInChildren<Component>(true).Any(DoJogo)
                     || t.GetComponentsInChildren<Transform>(true).Any(x => x != t && !comp.nos.Contains(x) && !comp.pontos.Contains(x.gameObject) && !comp.renderizadores.Any(r => r != null && r.transform == x));
-                if (doJogo)
+                if (eraOsso && !removerOssos)
+                {
+                    avisos.Add("o osso '" + par.Key + "' saiu do pacote e continua no prefab; para tirá-lo, instale com -modelarRemoverOssos");
+                    feitos[par.Key] = t;
+                    if (!comp.ossosGuardados.Contains(par.Key)) comp.ossosGuardados.Add(par.Key);
+                }
+                else if (temDoJogo || t.childCount > 0 && feitos.Values.Any(f => f != null && f.IsChildOf(t)))
                 {
                     avisos.Add("'" + par.Key + "' saiu do pacote e ficou no prefab, porque o jogo pôs algo nele");
                     feitos[par.Key] = t;
                 }
                 else UnityEngine.Object.DestroyImmediate(t.gameObject);
             }
+            comp.ossosGuardados.RemoveAll(o => atuais.Contains(o) || !feitos.ContainsKey(o));
             comp.chaves = feitos.Keys.ToList();
             comp.nos = feitos.Values.ToList();
             return feitos;
         }
 
-        static bool DoPacote(Material m) => m == null || AssetDatabase.GetAssetPath(m).StartsWith(Instalador.Pacotes + "/", StringComparison.Ordinal);
+        static bool DoPacote(Material m, Alvos a)
+        {
+            if (m == null) return true;
+            var c = AssetDatabase.GetAssetPath(m);
+            return c.StartsWith(a.pastaDoPacote + "/", StringComparison.Ordinal) || c.StartsWith(Instalador.Pacotes + "/", StringComparison.Ordinal);
+        }
 
-        static void Malhas(GameObject raiz, PacoteModelar comp, List<Dictionary<string, object>> niveis, List<GameObject> modelos, Dictionary<string, Transform> porNome)
+        static void Malhas(GameObject raiz, PacoteModelar comp, Alvos a, List<Dictionary<string, object>> niveis, List<GameObject> modelos, Dictionary<string, Transform> porNome)
         {
             var usados = new List<Renderer>();
             for (var n = 0; n < niveis.Count; n++)
@@ -189,7 +242,7 @@ namespace Modelar.Pacote.Editor
                     }
                     // material que o jogo trocou pelo dele continua
                     var atuais = meu.sharedMaterials;
-                    if (atuais.Length != origem.sharedMaterials.Length || atuais.All(DoPacote)) meu.sharedMaterials = origem.sharedMaterials;
+                    if (atuais.Length != origem.sharedMaterials.Length || atuais.All(m => DoPacote(m, a))) meu.sharedMaterials = origem.sharedMaterials;
                     usados.Add(meu);
                 }
             }
@@ -197,58 +250,133 @@ namespace Modelar.Pacote.Editor
             {
                 if (r == null || usados.Contains(r)) continue;
                 var t = r.gameObject;
-                if (!comp.nos.Contains(t.transform) && t.transform.childCount == 0 && t.GetComponents<Component>().All(c => c is Transform || c is Renderer || c is MeshFilter)) UnityEngine.Object.DestroyImmediate(t);
+                if (!comp.nos.Contains(t.transform) && t.transform.childCount == 0 && t.GetComponents<Component>().All(c => c is Transform || c == r || c is MeshFilter)) UnityEngine.Object.DestroyImmediate(t);
                 else { var f = t.GetComponent<MeshFilter>(); UnityEngine.Object.DestroyImmediate(r); if (f != null) UnityEngine.Object.DestroyImmediate(f); }
             }
             comp.renderizadores = usados;
         }
 
-        static void Niveis(GameObject raiz, PacoteModelar comp, List<Dictionary<string, object>> niveis)
+        static bool Perto(float x, float y) => Mathf.Abs(x - y) <= 1e-4f * Mathf.Max(1f, Mathf.Abs(x));
+
+        // o grupo é nosso só se o instalador o criou, e cada valor é trocado só enquanto é o que ele gravou
+        static void Niveis(GameObject raiz, PacoteModelar comp, Pacote p, List<Dictionary<string, object>> niveis, List<string> avisos)
         {
             var grupo = raiz.GetComponent<LODGroup>();
-            // com um nível só não há o que alternar, e a fração dele faria o corpo sumir
-            if (niveis.Count < 2) { if (grupo != null) UnityEngine.Object.DestroyImmediate(grupo); return; }
-            if (grupo == null) grupo = raiz.AddComponent<LODGroup>();
-            var antes = grupo.GetLODs();
-            var lods = niveis.Select((n, i) =>
+            var nomes = niveis.Select(n => S(n, "nome")).ToList();
+            List<Renderer> Nossos(int i) => comp.renderizadores.Where(r => i == 0 ? !r.name.Contains("@") : r.name.EndsWith("@" + nomes[i], StringComparison.Ordinal)).ToList();
+            // sem grupo nosso, os níveis a mais ficariam um sobre o outro
+            void SoOPrincipal(string porque)
             {
-                var nossos = comp.renderizadores.Where(r => (i == 0) == !r.name.Contains("@") && (i == 0 || r.name.EndsWith("@" + S(n, "nome"), StringComparison.Ordinal)));
-                var doJogo = i < antes.Length ? antes[i].renderers.Where(r => r != null && !comp.renderizadores.Contains(r)) : Enumerable.Empty<Renderer>();
-                return new LOD(F(C(n, "fracaoDaTela")), nossos.Concat(doJogo).ToArray());
-            }).ToArray();
+                for (var i = 1; i < nomes.Count; i++) foreach (var r in Nossos(i)) r.enabled = false;
+                if (nomes.Count > 1) avisos.Add(porque + "; as malhas dos outros níveis ficam desligadas");
+            }
+
+            if (grupo == null && comp.criouLod) { SoOPrincipal("o jogo tirou o LODGroup do pacote"); return; }
+            if (grupo != null && !comp.criouLod) { SoOPrincipal("o LODGroup é do jogo e não foi mexido"); return; }
+            // com um nível só não há o que alternar, e a fração dele faria o corpo sumir
+            if (niveis.Count < 2)
+            {
+                if (grupo == null) return;
+                if (grupo.GetLODs().SelectMany(l => l.renderers).Any(r => r != null && !comp.renderizadores.Contains(r))) { avisos.Add("o LODGroup ficou, porque o jogo pôs malha nele"); return; }
+                UnityEngine.Object.DestroyImmediate(grupo);
+                comp.criouLod = false;
+                comp.lodNiveis.Clear();
+                comp.lodAlturas.Clear();
+                return;
+            }
+            var novo = grupo == null;
+            if (novo) grupo = raiz.AddComponent<LODGroup>();
+            var antigos = novo ? new LOD[0] : grupo.GetLODs();
+            var lods = new LOD[niveis.Count];
+            var gravar = new float[niveis.Count];
+            for (var i = 0; i < niveis.Count; i++)
+            {
+                var doPacote = F(C(niveis[i], "fracaoDaTela"));
+                // o nível é o mesmo pelo nome, seguindo a tabela
+                var j = comp.lodNiveis.FindIndex(n => n == nomes[i] || Pacote.Destino(p.manifesto, "niveis", n, out _) == nomes[i]);
+                var antigo = j >= 0 && j < antigos.Length ? antigos[j] : (LOD?)null;
+                var altura = doPacote;
+                if (antigo is LOD l && !Perto(l.screenRelativeTransitionHeight, comp.lodAlturas[j]))
+                {
+                    altura = l.screenRelativeTransitionHeight;
+                    avisos.Add("a distância do nível '" + nomes[i] + "' é a do jogo e ficou");
+                    gravar[i] = comp.lodAlturas[j];
+                }
+                else gravar[i] = doPacote;
+                var doJogo = antigo is LOD a ? a.renderers.Where(r => r != null && !comp.renderizadores.Contains(r)) : Enumerable.Empty<Renderer>();
+                lods[i] = new LOD(altura, Nossos(i).Concat(doJogo).ToArray()) { fadeTransitionWidth = antigo?.fadeTransitionWidth ?? 0 };
+            }
+            for (var i = 1; i < lods.Length; i++)
+                if (!(lods[i].screenRelativeTransitionHeight < lods[i - 1].screenRelativeTransitionHeight))
+                    throw new Recusa("as distâncias que o jogo pôs no LODGroup não cabem com as do pacote no nível '" + nomes[i] + "'. Ajuste o LODGroup e instale de novo.");
+            var tamanhoDoJogo = !novo && !Perto(grupo.size, comp.lodTamanho);
+            var (tamanho, centro) = (grupo.size, grupo.localReferencePoint);
             grupo.SetLODs(lods);
-            grupo.RecalculateBounds();
+            if (tamanhoDoJogo) { grupo.size = tamanho; grupo.localReferencePoint = centro; }
+            else { grupo.RecalculateBounds(); comp.lodTamanho = grupo.size; }
+            comp.criouLod = true;
+            comp.lodNiveis = nomes;
+            comp.lodAlturas = gravar.ToList();
         }
 
+        static string Numeros(params float[] v) => string.Join(" ", v.Select(x => x.ToString("R", CultureInfo.InvariantCulture)));
+        static bool Iguais(string x, string y)
+        {
+            var a = x.Split(' ');
+            var b = y.Split(' ');
+            return a.Length == b.Length && a.Zip(b, (m, n) => Perto(float.Parse(m, CultureInfo.InvariantCulture), float.Parse(n, CultureInfo.InvariantCulture))).All(v => v);
+        }
+        static string Lido(GameObject g)
+        {
+            var t = g.transform;
+            var c = g.GetComponent<Collider>();
+            var m = c is SphereCollider e ? Numeros(e.radius) : c is CapsuleCollider k ? Numeros(k.radius, k.height) : c is BoxCollider b ? Numeros(b.size.x, b.size.y, b.size.z) : "";
+            var q = t.localRotation;
+            return (Numeros(t.localPosition.x, t.localPosition.y, t.localPosition.z, q.x, q.y, q.z, q.w) + " " + m).TrimEnd();
+        }
+
+        // encaixe e colisor são o mesmo objeto pelo id; o que o jogo mudou neles fica
         static void Pontos(PacoteModelar comp, Pacote p, Dictionary<string, Transform> porNome, List<string> avisos)
         {
             var antigos = comp.pontos.Where(g => g != null).ToDictionary(g => g.name, g => g);
+            var gravados = comp.gravados.Select(x => x.Split(new[] { '=' }, 2)).ToDictionary(x => x[0], x => x[1]);
             var novos = new List<GameObject>();
-            GameObject Ponto3(string nome, Dictionary<string, object> d)
+            comp.gravados = new List<string>();
+            void Um(string nome, Dictionary<string, object> d, Action<GameObject> forma)
             {
-                if (!porNome.TryGetValue(S(d, "osso"), out var osso)) throw new Recusa("'" + nome + "' cita o osso '" + S(d, "osso") + "', que o prefab não tem.");
-                if (!antigos.TryGetValue(nome, out var g)) g = new GameObject(nome);
+                var existia = antigos.TryGetValue(nome, out var g);
+                if (!existia) g = new GameObject(nome);
+                novos.Add(g);
+                var osso = porNome[S(d, "osso")];
+                var doJogo = existia && gravados.TryGetValue(nome, out var antes) && !Iguais(Lido(g), antes);
                 if (g.transform.parent != osso) g.transform.SetParent(osso, false);
+                if (doJogo) { avisos.Add("'" + nome + "' foi mudado pelo jogo e ficou como está"); comp.gravados.Add(nome + "=" + gravados[nome]); return; }
                 g.transform.localPosition = Ponto(C(d, "posicao"));
                 g.transform.localRotation = Giro(C(d, "giro"));
-                novos.Add(g);
-                return g;
+                forma?.Invoke(g);
+                comp.gravados.Add(nome + "=" + Lido(g));
             }
-            foreach (var e in L(C(p.manifesto, "encaixes")).Select(O)) Ponto3("encaixe:" + S(e, "id"), e);
-            var i = 0;
+            foreach (var e in L(C(p.manifesto, "encaixes")).Select(O)) Um("encaixe:" + S(e, "id"), e, null);
             foreach (var c in L(C(p.manifesto, "colisores")).Select(O))
-            {
-                var forma = S(c, "forma");
-                var g = Ponto3("colisor:" + S(c, "osso") + ":" + forma + ":" + i++, c);
-                var m = L(C(c, "medidas")).Select(F).ToArray();
-                if (forma == "esfera") { var s = g.GetComponent<SphereCollider>(); if (s == null) s = g.AddComponent<SphereCollider>(); s.radius = m[0]; }
-                else if (forma == "capsula") { var s = g.GetComponent<CapsuleCollider>(); if (s == null) s = g.AddComponent<CapsuleCollider>(); s.radius = m[0]; s.height = m[1]; s.direction = 1; }
-                else { var s = g.GetComponent<BoxCollider>(); if (s == null) s = g.AddComponent<BoxCollider>(); s.size = new Vector3(m[0], m[1], m[2]); }
-            }
+                Um("colisor:" + S(c, "id"), c, g =>
+                {
+                    var forma = S(c, "forma");
+                    var m = L(C(c, "medidas")).Select(F).ToArray();
+                    var tipo = forma == "esfera" ? typeof(SphereCollider) : forma == "capsula" ? typeof(CapsuleCollider) : typeof(BoxCollider);
+                    var antigo = g.GetComponent<Collider>();
+                    var gatilho = antigo != null && antigo.isTrigger;
+                    if (antigo != null && antigo.GetType() != tipo) { UnityEngine.Object.DestroyImmediate(antigo); antigo = null; }
+                    var feito = antigo != null ? antigo : (Collider)g.AddComponent(tipo);
+                    feito.isTrigger = gatilho;
+                    if (feito is SphereCollider e) e.radius = m[0];
+                    else if (feito is CapsuleCollider k) { k.radius = m[0]; k.height = m[1]; k.direction = 1; }
+                    else ((BoxCollider)feito).size = new Vector3(m[0], m[1], m[2]);
+                });
             foreach (var g in antigos.Values.Where(g => !novos.Contains(g)))
             {
-                if (g.transform.childCount == 0 && g.GetComponents<Component>().All(c => c is Transform || c is Collider)) UnityEngine.Object.DestroyImmediate(g);
-                else { avisos.Add("'" + g.name + "' saiu do pacote e ficou no prefab, porque o jogo pôs algo nele"); novos.Add(g); }
+                var mexido = g.layer != 0 || !g.CompareTag("Untagged") || g.GetComponents<Collider>().Any(c => c.isTrigger);
+                if (!mexido && g.transform.childCount == 0 && g.GetComponents<Component>().All(c => c is Transform || c is Collider)) UnityEngine.Object.DestroyImmediate(g);
+                else { avisos.Add("'" + g.name + "' saiu do pacote e ficou no prefab, porque o jogo mexeu nele"); novos.Add(g); }
             }
             comp.pontos = novos;
         }
@@ -263,27 +391,22 @@ namespace Modelar.Pacote.Editor
             comp.olhos = C(d, "olhos") != null ? Ponto(C(d, "olhos")) : Vector3.zero;
         }
 
-        static List<AnimationClip> Clipes(PacoteModelar comp, Pacote p, List<string> avisos)
+        static List<AnimationClip> Clipes(PacoteModelar comp, Pacote p, Alvos alvos)
         {
             var declarados = L(C(p.manifesto, "clipes")).Select(O).ToList();
             var prontos = new List<AnimationClip>();
             comp.clipes = new List<PacoteModelar.Clipe>();
             if (declarados.Count == 0) return prontos;
-            var pasta = Instalador.Gerado + "/comum/" + p.classe;
-            Directory.CreateDirectory(pasta);
-            AssetDatabase.ImportAsset(pasta, ImportAssetOptions.ForceSynchronousImport);
-            var origem = Instalador.Pacotes + "/comum/" + p.classe + "/clipes.glb";
+            var origem = p.destinos["comum/" + p.classe + "/clipes.glb"];
             var importados = AssetDatabase.LoadAllAssetsAtPath(origem).OfType<AnimationClip>().ToDictionary(c => c.name);
 
             // o clipe renomeado guarda o guid que o controlador do jogo usa
-            var tabela = O(C(O(C(p.manifesto, "tabela")), "clipes"));
-            if (tabela != null)
-                foreach (var par in tabela)
-                {
-                    var velho = pasta + "/" + par.Key + ".anim";
-                    if (par.Value is string novo && File.Exists(velho) && !File.Exists(pasta + "/" + novo + ".anim")) AssetDatabase.RenameAsset(velho, novo);
-                    else if (par.Value == null && File.Exists(velho)) avisos.Add("o clipe '" + par.Key + "' saiu do pacote; o arquivo fica, sem atualização");
-                }
+            foreach (var (de, para) in alvos.renomear)
+            {
+                if (!File.Exists(de)) continue;
+                var erro = AssetDatabase.RenameAsset(de, Path.GetFileNameWithoutExtension(para));
+                if (!string.IsNullOrEmpty(erro)) throw new Recusa("não foi possível renomear '" + de + "': " + erro);
+            }
 
             foreach (var c in declarados)
             {
@@ -310,7 +433,8 @@ namespace Modelar.Pacote.Editor
                     Evento((double)C(k, "ate"), "solta:" + onde);
                 }
                 foreach (var e in L(C(c, "eventos")).Select(O)) Evento((double)C(e, "tempo"), "evento:" + S(e, "nome"));
-                var caminho = pasta + "/" + id + ".anim";
+                var caminho = alvos.clipes[id];
+                GarantirPasta(Path.GetDirectoryName(caminho).Replace('\\', '/'));
                 // evento que o jogo pôs no clipe continua
                 var antigo = AssetDatabase.LoadAssetAtPath<AnimationClip>(caminho);
                 if (antigo != null) eventos.AddRange(AnimationUtility.GetAnimationEvents(antigo).Where(e => e.functionName != "ModelarEvento"));
@@ -324,7 +448,8 @@ namespace Modelar.Pacote.Editor
             return prontos;
         }
 
-        static void Avatar(GameObject raiz, Pacote p, string pasta, Dictionary<string, Transform> porNome, List<string> avisos)
+        // Montado sobre uma cópia só com os nós do pacote: o que o jogo pendurou não muda o avatar, nem repete nome de osso.
+        static void Avatar(GameObject raiz, PacoteModelar comp, Pacote p, Alvos a, Dictionary<string, Transform> porNome, List<string> avisos)
         {
             var e = O(C(p.manifesto, "esqueleto"));
             if (e == null) return;
@@ -336,21 +461,38 @@ namespace Modelar.Pacote.Editor
             }
             var ossos = L(C(e, "ossos")).Select(O).ToList();
             var ossoRaiz = S(ossos.First(o => C(o, "pai") == null), "nome");
-            UnityEngine.Avatar avatar = null;
-            if (S(e, "avatar") == "humanoid")
+            var copia = new GameObject(raiz.name);
+            try
             {
-                var humano = new HumanDescription
+                var feitas = new Dictionary<Transform, Transform> { [raiz.transform] = copia.transform };
+                var nossos = new HashSet<Transform>(comp.nos);
+                foreach (var t in raiz.GetComponentsInChildren<Transform>(true))
                 {
-                    human = O(C(e, "mapaDeOssos")).Select(par => new HumanBone { humanName = par.Key, boneName = par.Value as string, limit = new HumanLimit { useDefaultValues = true } }).ToArray(),
-                    skeleton = raiz.GetComponentsInChildren<Transform>(true).Select(t => new SkeletonBone { name = t.name, position = t.localPosition, rotation = t.localRotation, scale = t.localScale }).ToArray(),
-                };
-                avatar = AvatarBuilder.BuildHumanAvatar(raiz, humano);
-                if (!avatar.isValid) { avisos.Add("a Unity não aceitou o mapa como Humanoid; o avatar ficou Generic"); avatar = null; }
-                else avisos.Add("avatar Humanoid montado; o pacote não promete que animação de fora fique boa nele");
+                    if (t == raiz.transform || !nossos.Contains(t) || !feitas.TryGetValue(t.parent, out var pai)) continue;
+                    var c = new GameObject(t.name).transform;
+                    c.SetParent(pai, false);
+                    c.localPosition = t.localPosition;
+                    c.localRotation = t.localRotation;
+                    c.localScale = t.localScale;
+                    feitas[t] = c;
+                }
+                UnityEngine.Avatar avatar;
+                if (S(e, "avatar") == "humanoid")
+                {
+                    var humano = new HumanDescription
+                    {
+                        human = O(C(e, "mapaDeOssos")).Select(par => new HumanBone { humanName = par.Key, boneName = par.Value as string, limit = new HumanLimit { useDefaultValues = true } }).ToArray(),
+                        skeleton = copia.GetComponentsInChildren<Transform>(true).Select(t => new SkeletonBone { name = t.name, position = t.localPosition, rotation = t.localRotation, scale = t.localScale }).ToArray(),
+                    };
+                    avatar = AvatarBuilder.BuildHumanAvatar(copia, humano);
+                    if (!avatar.isValid) throw new Recusa("a Unity não aceitou o mapa de ossos como Humanoid (veja o Console). Corrija o --mapa e monte de novo, ou monte sem --avatar=humanoid.");
+                    avisos.Add("avatar Humanoid montado; o pacote não promete que animação de fora fique boa nele");
+                }
+                else avatar = AvatarBuilder.BuildGenericAvatar(copia, porNome[ossoRaiz].name);
+                if (!avatar.isValid) throw new Recusa("a Unity não montou o avatar do esqueleto.");
+                animator.avatar = Gravar(avatar, a.avatar);
             }
-            if (avatar == null) avatar = AvatarBuilder.BuildGenericAvatar(raiz, porNome[ossoRaiz].name);
-            if (!avatar.isValid) throw new Recusa("a Unity não montou o avatar do esqueleto.");
-            animator.avatar = Gravar(avatar, pasta + "/" + p.id + ".avatar.asset");
+            finally { UnityEngine.Object.DestroyImmediate(copia); }
         }
 
         // o corpo fora da tela: a caixa de cada malha em todos os clipes, no espaço do osso raiz dela
@@ -414,6 +556,7 @@ namespace Modelar.Pacote.Editor
                 estado.motion = clipe;
             }
             EditorUtility.SetDirty(c);
+            AssetDatabase.SaveAssetIfDirty(c);
         }
     }
 }

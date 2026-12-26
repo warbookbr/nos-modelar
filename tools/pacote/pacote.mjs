@@ -176,6 +176,8 @@ export async function montar(o, { mover = renameSync, avisar = () => {} } = {}) 
   const novos = [...r.arquivos.keys()].sort((a, b) => Number(a === `${o.id}/pacote.json`) - Number(b === `${o.id}/pacote.json`));
   trocar({ saida, provisorio, novos, retirados, mover });
   rmSync(provisorio, { recursive: true, force: true });
+  /* o sha256 é dos bytes: o git não pode converter o fim de linha na pasta */
+  if (!existsSync(join(saida, '.gitattributes'))) writeFileSync(join(saida, '.gitattributes'), '* -text\n');
   return { ...r, dir, comparacao, avisos };
 }
 

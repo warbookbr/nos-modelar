@@ -32,7 +32,14 @@ namespace Modelar.Pacote
         [HideInInspector] public List<Transform> nos = new List<Transform>();
         [HideInInspector] public List<string> chaves = new List<string>();
         [HideInInspector] public List<Renderer> renderizadores = new List<Renderer>();
+        [HideInInspector] public List<string> ossosGuardados = new List<string>();
         [HideInInspector] public List<GameObject> pontos = new List<GameObject>();
+        // o que o instalador gravou: um valor só é trocado enquanto continua sendo este
+        [HideInInspector] public List<string> gravados = new List<string>();
+        [HideInInspector] public bool criouLod;
+        [HideInInspector] public List<string> lodNiveis = new List<string>();
+        [HideInInspector] public List<float> lodAlturas = new List<float>();
+        [HideInInspector] public float lodTamanho;
 
         /// Nomes: "evento:<nome>", "contato:<apoio>/<ponto>" e "solta:<apoio>/<ponto>".
         public event Action<string> Evento;

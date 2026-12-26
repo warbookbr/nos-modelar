@@ -34,3 +34,21 @@ Medidas de 2026-12-26 num projeto limpo com `com.modelar.pacote` por caminho loc
 | atualizar para a versão com um osso a mais, com componentes, filhos, controlador, material e cena do jogo | 74 de 74 referências, 13 de 13 estados com clipe |
 | nó renomeado pela tabela | mesmo objeto, com o que o jogo pôs |
 | defeitos: arquivo adulterado, clipe faltando, versão rebaixada, classe mudando sem os outros, nome sumido sem tabela | 5 de 5 recusados, `Assets` igual byte a byte |
+
+### Correções da revisão do script
+
+Mesmos casos da revisão antes e depois, numa cópia do projeto dela. Depois das correções o projeto de prova acima foi refeito com os `.glb` acrescidos de `extras.movimento`, com os mesmos resultados da tabela, inclusive a imagem em URP.
+
+| Caso | Antes | Depois |
+| --- | --- | --- |
+| prefab com script faltando | diz MONTADO, prefab não gravado e `instalado.json` na versão nova | recusado com o nome do objeto, antes de copiar |
+| arquivo só de leitura | exceção, até 15 arquivos mudados | recusado, 0 mudados |
+| pacote que falha no meio, foto do personagem | 16.958 pontos viram 0 | 16.958 |
+| `LODGroup` e colisores ajustados pelo jogo | distâncias voltam, o grupo de um nível some, gatilho e camada trocam de colisor | ficam |
+| pasta ou prefab movido | duplicado, e o original invisível | atualizado onde está |
+| reinstalar o mesmo pacote | 1 arquivo muda nas duas primeiras vezes | 0 |
+| prefab aberto com alteração | ao salvar, volta a 1.0.0 com `instalado.json` em 1.1.0 | recusado |
+| pasta sem pacote | 0 montados, 0 recusados, saída 0 | recusado, saída 1 |
+| `.cs` ou `.meta` no manifesto | copiados para `Assets` | recusados |
+
+`modulos/pacote-gltf/prova-unity/rodar.mjs` é a prova versionada: 19 de 19 conferências.

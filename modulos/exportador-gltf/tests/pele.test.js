@@ -137,6 +137,13 @@ describe('exportador glTF: pele e clipes', () => {
     expect(desvio(exportar().r, outro, clipes[1], 0.3).vertices).toBeGreaterThan(0.1);
   });
 
+  it('cada animação do .glb leva nos extras o que o arquivo ao lado diz dela', () => {
+    const { r } = exportar();
+    const { json } = lerGlb(r.bytes);
+    expect(json.animations.map((x) => ({ id: x.name, ...x.extras.movimento }))).toEqual(r.movimentos.clipes);
+    expect(json.animations[0].extras.movimento.sha256).toBe(hashDoClipe(clipesSinteticos()[0]));
+  });
+
   it('o arquivo ao lado leva os campos de cada clipe e o sha256 dele com as chaves em ordem', () => {
     const { r } = exportar();
     const [andando, golpe] = clipesSinteticos();

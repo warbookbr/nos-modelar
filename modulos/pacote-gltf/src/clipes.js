@@ -102,6 +102,11 @@ export function clipesDoManifesto(doc, movimentos) {
   return movimentos.clipes.map((c) => {
     const { fim, canais, extras } = animacoes.get(c.id);
     if (!(Math.abs(fim - c.duracao) <= FOLGA_DA_DURACAO)) recusar('clipe-errado', `O clipe '${c.id}' declara ${c.duracao} s e a última chave está em ${fim} s.`, { clipe: c.id });
+    /* o .glb diz o mesmo que o arquivo de movimentos, clipe por clipe */
+    const { id, ...declarado } = c;
+    if (!extras?.movimento) recusar('clipe-errado', `O clipe '${id}' não traz o movimento no .glb; exporte o .glb de novo.`, { clipe: id });
+    const difere = [...new Set([...Object.keys(declarado), ...Object.keys(extras.movimento)])].filter((k) => canonico(declarado[k] ?? null) !== canonico(extras.movimento[k] ?? null)).sort(ordemDeTexto);
+    if (difere.length) recusar('clipe-errado', `O clipe '${id}' diz no arquivo de movimentos outra coisa que no .glb: ${difere.join(', ')}.`, { clipe: id });
     return { id: c.id, sha256: c.sha256, duracao: c.duracao, repete: c.repete, velocidade: c.velocidade ?? null, contatos: c.contatos ?? [], eventos: c.eventos ?? [], conteudo: sha256(canonico([canais, extras])) };
   });
 }
