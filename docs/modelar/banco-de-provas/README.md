@@ -67,6 +67,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Execução paralela: quanto as ferramentas ganham com mais núcleos](execucao-paralela-2026-11-26/README.md) — `execucao-paralela-2026-11-26`
 - `exportacao-2026-10-19`
 - [Exportar a receita para o nos — as medidas](exportar-receita-2026-12-21/README.md) — `exportar-receita-2026-12-21`
+- [Faces finas do carro low poly](faces-finas-do-carro-2026-12-26/TENTATIVAS.md) — `faces-finas-do-carro-2026-12-26`
 - `familias-2026-10-11`
 - `familias-2026-10-12`
 - `familias-de-desenho-2026-10-14`

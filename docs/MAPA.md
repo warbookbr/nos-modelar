@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3125 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3128 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -530,6 +530,11 @@
 ## docs/modelar/banco-de-provas/exportar-receita-2026-12-21/
 
 - `README.md` — Exportar a receita para o nos — as medidas
+
+## docs/modelar/banco-de-provas/faces-finas-do-carro-2026-12-26/
+
+- `TENTATIVAS.md` — Faces finas do carro low poly
+- `medir.mjs` — Faces finas da carroceria em pedidos sorteados perto de cada perfil: node medir.mjs <perfis por vírgula> <pedidos por perfil>.
 
 ## docs/modelar/banco-de-provas/familias-de-desenho-2026-10-14/braco/
 
@@ -1100,6 +1105,7 @@
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
 - `2026-12-25-familias-do-jogo.md` — Famílias de objetos do jogo: estofado, cama, mesa, balcão e porta
+- `2026-12-26-faces-finas-do-carro-low-poly.md` — O carro low poly sai sem face fina em qualquer tamanho
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
