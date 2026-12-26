@@ -1,0 +1,29 @@
+{
+ "origem": "pessoa-1",
+ "larguras": {
+  "corpo-090": 0.9,
+  "corpo-100": 1,
+  "corpo-115": 1.15
+ },
+ "clipes": {
+  "parado": "a4dcfed926c7f972d235a8b0a5ac46589d025d1c281d7144b56f8c0febc0f560",
+  "arrastado-a": "515b524351be76b401e818571902782b5b695881152b08a0c99e4c90f73e42f9",
+  "arrastado-b": "dd50610acaa8dca3d38759a98c11a017f6ea4555e969c8ec9b74c998c070dafa",
+  "arrastado-c": "8921caaab6805b5ff1bff12bb56949cdea31068e6bdbc99013905bceea84a4d5",
+  "trote-a": "34f8544d5ce8806c1c2bb8ca7406ec79476d2b757b2f8f55123e85c0092c6531",
+  "trote-b": "1002f2a9bfe9dfdb1f964a81cbc693e44ed2cd84896d9b3547d3216ff2cb17c5",
+  "trote-c": "5323ef5fbdc42c121b84c2f3ebcf275b033c98debbb4622d7f8c5709917e10bd",
+  "perseguir-a": "1e1879a3f5bab6ea0d42f4ed7ce8b38a92737c0bca002351dcc0a6ca45ba9e5c",
+  "perseguir-b": "471714aa30471be066a0af47e0969d921ea5fce747f53926d0a872d6363db3ff",
+  "perseguir-c": "f4c981c5e15db27fa8fbcba0205b1864aef8565575358fd5ca6b3571c978ff84",
+  "golpe-a": "b1cae8c83737802f4a1eefbd7c20595b9bfde7a2a1de05d10d2112e8ef1aa6c4",
+  "golpe-b": "4553bb28e377962c8bd708b08dbc5e9ee1a1695a9a25e7030ec41ad61eaa052e",
+  "golpe-c": "27d62fda3027e9af3c342fd459173e6d7bcff7df7e1fbacd5f62ea71c92aecb2"
+ },
+ "sha256": {
+  "esqueleto.json": "sha256:43310b8c965489fc21fd047732e9a303de79f861c854ada3ba14ec9ba88af5ef",
+  "corpo-090.json": "sha256:fd4c05212be61ee69fbada13e747930c8a13a6098ab1065d2b0aa6ece4156a34",
+  "corpo-100.json": "sha256:1545bcff20d6b9dcf1b4a5653bdfea2196c76e80b1f38a2c3e1a7b6d6a44de59",
+  "corpo-115.json": "sha256:94baaa411ce46c4e11020faf7088d2888843d155d303b50a97d312f1b387697f"
+ }
+}

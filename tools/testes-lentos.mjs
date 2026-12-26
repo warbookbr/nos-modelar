@@ -29,6 +29,8 @@ export const TESTES_LENTOS = [
   /* 2026-12-26: o corpo nas poses e nos 13 clipes, dois corpos, de perto e de longe, e o estado zumbi sobre as duas pessoas; 25 s e 15 s sozinhos (plano dos humanoides com variações, fatias 1 e 2) */
   'tools/corpo/deformacao.test.mjs',
   'tools/corpo/deformacao-do-estado.test.mjs',
+  /* 2026-12-26: as 12 pessoas do lote nas poses e nos 13 clipes, 22 s sozinho (plano do contrato da pessoa, fatia 2) */
+  'tools/humanoide/lote-medidas.test.mjs',
   /* 2026-12-26: cada campo da ficha do humanoide mexido e gerado, para achar o que ninguém lê; 19 s sozinho (revisão da fatia 2 dos humanoides com variações) */
   'procedural/familias/corpo/ficha-campos.test.mjs',
   /* 2026-12-26: um repositório de prova com dois commits, cada lado num processo, e a bancada aberta duas vezes; de 20 a 30 s sozinho (plano do aceite por perfil, fatia 2) */

@@ -69,6 +69,10 @@ ENVOLVER as medidas de deformação e a página do corpo. REFATORAR a ficha para
 - Se as posturas deixarem passar uma recusa, a lista cresce até 40; se nem assim, o lote usa os clipes inteiros a 5 quadros por segundo e o plano registra o custo.
 - Se a roupa precisar de mais que lugar, zona e peso, o contrato muda antes de o plano D passar da primeira peça.
 
+## Andamento
+
+Fatias 1 e 2, 2026-12-26: 26 lugares nomeados, a superfície e os três corpos de prova, com a pior distância de um lugar à malha em 0,007 mm e 16 contratos defeituosos recusados. A página do lote traz 12 pessoas que passam nas poses e nos 13 clipes, e a ferramenta lê a resposta. Falta a pessoa julgar um lote. Na cava, o vão livre entre braço e tronco é de 74, 30 e 3 mm nos corpos estreito, médio e largo, o que o plano da roupa precisa resolver.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

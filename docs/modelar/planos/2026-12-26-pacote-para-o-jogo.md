@@ -64,6 +64,10 @@ ENVOLVER o glTFast e o validador do glTF. USAR DIRETO a leitura e a geração de
 - Se a fusão mudar a imagem no projeto do jogo, que usa outro renderizador, a cor por vértice dá lugar a uma imagem pequena de paleta.
 - Se o glTFast mudar a regra dos nomes, a prova de troca acusa, e a versão dele fica escrita no manifesto.
 
+## Andamento
+
+Fatias 1 e 2, 2026-12-26: o Zumbi B passa de 712 para 194 KB, com 511 KB de clipes comuns à classe. Na Unity, a pior posição de osso difere 0,0015 mm, a imagem muda no máximo 1 de 255 e a troca pela pessoa 1 guarda 23 de 23 nós. 19 de 19 pacotes defeituosos são recusados.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

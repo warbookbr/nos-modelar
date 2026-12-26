@@ -1,0 +1,68 @@
+<!doctype html>
+<!-- lote.html — a moldura da página do lote, sem os dados e o programa, que pagina.mjs põe dentro. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lote de pessoas</title>
+<style>
+  :root { --fundo:#f3f5f8; --cartao:#fff; --texto:#20242b; --fraco:#5d6673; --linha:#d5dae2; --forte:#2257c4; --bom:#1d7a46; --ruim:#b4232f; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:16px/1.4 system-ui, sans-serif; background:var(--fundo); color:var(--texto); }
+  main { max-width:1100px; margin:0 auto; padding:12px; }
+  h1 { font-size:22px; margin:4px 0; } h2 { font-size:18px; margin:18px 0 6px; }
+  p { margin:4px 0; color:var(--fraco); }
+  button { font:inherit; min-height:40px; padding:6px 12px; border:1px solid var(--linha); border-radius:8px; background:var(--cartao); color:var(--texto); cursor:pointer; }
+  button[aria-pressed=true] { background:var(--forte); border-color:var(--forte); color:#fff; }
+  button.bom[aria-pressed=true] { background:var(--bom); border-color:var(--bom); }
+  button.ruim[aria-pressed=true] { background:var(--ruim); border-color:var(--ruim); }
+  .barra { display:flex; flex-wrap:wrap; gap:6px; align-items:center; margin:8px 0; }
+  .barra span { color:var(--fraco); min-width:5.5em; }
+  .barra input[type=range] { flex:1; min-width:160px; height:40px; }
+  #palco { position:relative; border:1px solid var(--linha); border-radius:10px; overflow:hidden; background:#e6eaef; }
+  #palco canvas { display:block; width:100%; touch-action:pan-y; }
+  .celula { position:absolute; border:0; background:transparent; padding:0; border-radius:0; box-shadow: inset 0 0 0 1px #fff; }
+  .celula span { position:absolute; left:0; right:0; bottom:0; background:rgba(255,255,255,.88); font-size:12px; line-height:1.2; padding:2px; text-align:center; white-space:pre-line; }
+  .marca { position:absolute; left:3px; font-size:12px; color:#3d4552; pointer-events:none; transform:translateY(-100%); }
+  .titulo { position:absolute; top:6px; transform:translateX(-50%); background:rgba(255,255,255,.9); border-radius:6px; padding:2px 8px; font-size:14px; pointer-events:none; }
+  .assunto { display:grid; grid-template-columns:6.5em 1fr 1fr; gap:6px; margin:6px 0; align-items:center; }
+  textarea { width:100%; font:inherit; padding:8px; border:1px solid var(--linha); border-radius:8px; min-height:70px; }
+  #texto { font:12px/1.3 ui-monospace, monospace; min-height:140px; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Lote de pessoas</h1>
+  <p>Toque numa pessoa para ver de perto e dizer o que achou. No fim, baixe ou copie a sua resposta e mande para quem pediu.</p>
+  <div class="barra" id="movimentos"><span>Movimento</span></div>
+  <div class="barra" id="ver"><span>Ver</span></div>
+  <div class="barra"><span>Girar</span><input type="range" id="giro" min="0" max="360" step="5" value="0" aria-label="Girar"><button id="sozinho">Girar sozinho</button></div>
+  <div class="barra"><span></span><button id="regua" aria-pressed="true">Régua de altura</button><button id="tocar">Parar</button></div>
+
+  <div id="navegar" class="barra" hidden><button id="voltar">Voltar a todos</button><button id="anterior">Anterior</button><button id="proxima">Próxima</button></div>
+  <h2 id="nome"></h2>
+  <div id="palco"><canvas></canvas></div>
+
+  <section id="opiniao" hidden>
+    <h2>O que você achou desta pessoa?</h2>
+    <div id="assuntos"></div>
+    <label for="observacao">Observação sobre ela</label>
+    <textarea id="observacao"></textarea>
+    <div class="barra"><button id="voltar2">Voltar a todos</button><button id="proxima2">Próxima pessoa</button></div>
+  </section>
+
+  <section>
+    <h2>Sua resposta</h2>
+    <p id="contagem"></p>
+    <label for="geral">Observação sobre o lote todo</label>
+    <textarea id="geral"></textarea>
+    <div class="barra"><button id="baixar">Baixar resposta</button><button id="copiar">Copiar resposta</button></div>
+    <p id="aviso" role="status"></p>
+    <textarea id="texto" readonly hidden></textarea>
+  </section>
+</main>
+<script type="application/json" id="dados">/*DADOS*/</script>
+<script>/*PROGRAMA*/</script>
+</body>
+</html>

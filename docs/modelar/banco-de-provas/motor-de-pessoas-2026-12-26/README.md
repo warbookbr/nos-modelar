@@ -11,3 +11,5 @@ Cinco análises feitas por agentes, em paralelo, para o [plano-raiz](../../plano
 | [5](5-motor-e-processo.md) | o que o motor de carros ensina, agentes e tempo de teste |
 
 Uma revisão adversária dos planos corrigiu três leituras destas análises. O nível médio foi medido só em repouso e nas poses, sem a exceção do braço: nos treze clipes o ombro cai a 0,56 do volume, contra o piso de 0,70. Os números do painel de pano valem com a perna recuada 15 mm e na variante "a" de cada marcha; nas outras variantes chegam a 0,35% no andar, 0,4% no trote e 1,2% na corrida. O tempo de um personagem inteiro nos clipes, dado como 19 s, foi medido em 8,7 s.
+
+As tentativas das fatias 1 e 2 do contrato estão em [TENTATIVAS.md](TENTATIVAS.md).
