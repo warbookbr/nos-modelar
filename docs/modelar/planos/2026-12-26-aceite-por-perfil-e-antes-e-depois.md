@@ -1,6 +1,6 @@
 # O aceite da pessoa não se perde, e o antes e depois mostra os dois lados
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -52,4 +52,14 @@ Se um commit antigo não puder executar a receita com as dependências instalada
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-26, no commit 08f20b558. Os cinco itens do gate:
+
+1. com 3 perfis assinados e 1 mudado, as 3 assinaturas e o texto ficam, e a conferência reprova só o mudado; sem mudança, 0 problemas;
+2. a assinatura sem perfis é esvaziada quando a forma muda;
+3. os quatro perfis saem com 1.842, 1.832, 1.818 e 1.842 faces antes e 1.818, 1.816, 1.806 e 1.840 depois, e a peça `carro-lowpoly-base`, com 1.842 e 1.818;
+4. o `compacto` é recusado, com 0 imagem gravada;
+5. 0 arquivo mudado na árvore da pessoa e 0 pasta temporária, em sucesso, recusa, falha e interrupção.
+
+O perfil assinado que saiu do contrato passa a reprovar com `assinatura-sem-perfil`, e a mensagem diz o conserto.
+
+Devolução ao Cérebro: o contrato da família, `docs/modelar/contratos/CONTRATO-DA-FAMILIA.md`, e o processo leve, `.claude/skills/laco-de-modelagem/processo-leve.md`, dizem o que acontece com a assinatura; o comando novo está em `tools/modelar/antes-e-depois.mjs` e no registro de ferramentas, `tools/registro-de-ferramentas.json`.

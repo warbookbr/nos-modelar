@@ -5,7 +5,6 @@
 **Planos ativos:**
 
 1. [Exportar a receita para o nos, com a lista de pendências para a IA](2026-12-21-exportar-receita-para-o-nos.md). Território: o módulo e a ferramenta do exportador de receita, a cópia assinada do contrato do `nos` e o banco de provas; a pasta do carro de base só na fatia 5.
-2. [O aceite da pessoa não se perde, e o antes e depois mostra os dois lados](2026-12-26-aceite-por-perfil-e-antes-e-depois.md). Território: a aprovação das famílias e o comando do antes e depois, em `tools/modelar/`.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 

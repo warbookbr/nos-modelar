@@ -84,7 +84,7 @@ robótico, e `npm run lugar -- <peça>` diz em que etapa cada uma está. Os gate
 vez por `npm run gates`, e `reguas:check` reprova quando a lista local e a do CI
 divergem.
 
-Planos ativos: <!-- planos-ativos:inicio -->[Exportar a receita para o nos, com a lista de pendências para a IA](docs/modelar/planos/2026-12-21-exportar-receita-para-o-nos.md) e [O aceite da pessoa não se perde, e o antes e depois mostra os dois lados](docs/modelar/planos/2026-12-26-aceite-por-perfil-e-antes-e-depois.md).<!-- planos-ativos:fim -->
+Planos ativos: <!-- planos-ativos:inicio -->[Exportar a receita para o nos, com a lista de pendências para a IA](docs/modelar/planos/2026-12-21-exportar-receita-para-o-nos.md).<!-- planos-ativos:fim -->
 
 Já fecharam [ajustes no núcleo dos veículos](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-30;
 Já fecharam [veículos de referência livre](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-20; [objetos externos
