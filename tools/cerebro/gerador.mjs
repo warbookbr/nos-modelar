@@ -87,6 +87,6 @@ export function linhasDoGerador(c) {
     `gerador: \`${c.id}\``,
     `formas prontas, em \`perfil\`: ${formas || 'nenhuma; os parâmetros dizem tudo'}`,
     ...(escolhas.length ? [`escolhas, com a padrão primeiro: ${escolhas.map(([nome, p]) => `${nome} (${[p.padrao, ...p.opcoes.filter((o) => o !== p.padrao)].join(', ')})`).join('; ')}`] : []),
-    `medidas principais, em mm: ${medidas.map(([nome, p]) => `${nome} de ${p.minimo} a ${p.maximo}`).join('; ')}`,
+    medidas.length ? `medidas principais, em mm: ${medidas.map(([nome, p]) => `${nome} de ${p.minimo} a ${p.maximo}`).join('; ')}` : 'medidas principais, em mm: nenhuma; a forma vem inteira do perfil escolhido',
   ];
 }

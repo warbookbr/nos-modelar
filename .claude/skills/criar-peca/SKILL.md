@@ -27,7 +27,7 @@ Esta skill diz como escrever UMA receita. Um objeto de várias partes é constru
 
 Nomes semânticos sempre: `origemId`, `ALIASES`, `parte`, `publicarPorta`. Identidade persistida nunca é índice nem posição de passo. `sel:{alias:...}` é nome de seleção, não nome de parte.
 
-<!-- operacoes-com-origem: aberturaPorContorno, aparar, arranja, arredondarAresta, arredondarCostura, casca, chamferBox, chapaDobrada, cilindro, cone, cubo, esfera, espelha, extrusao, filete, friso, furo, inflate, intersectar, lathe, loft, plano, subdivisao, subtrair, unir -->
+<!-- operacoes-com-origem: aberturaPorContorno, aparar, arranja, arredondarAresta, arredondarCostura, casca, chamferBox, chapaDobrada, cilindro, cone, cubo, esfera, espelha, extrusao, filete, friso, furo, gruposDaExtensao, inflate, intersectar, lathe, loft, plano, subdivisao, subtrair, unir -->
 
 Nenhuma operação de edição exige id numérico: use `sel`. Antes da primeira seleção, rotação, `loft` ou cópia da receita para testar outro `PARAMS`, leia [`references/selecao-e-orientacao.md`](references/selecao-e-orientacao.md), com a cardinalidade de cada operação e a tabela do sentido da rotação. Ao endereçar a `origem` de uma operação, consulte [`references/operacoes-procedurais.md`](references/operacoes-procedurais.md). Para uma placa com componentes, leia antes [`references/eletronica.md`](references/eletronica.md).
 
