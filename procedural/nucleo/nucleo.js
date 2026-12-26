@@ -451,7 +451,17 @@ function resolverEsqueleto(ESQUELETO, vec) {
       cur = ossos[idx.get(cur.pai)];
     }
   }
-  return { ossos, idx };
+  /* `par`: o osso do outro lado, que o `espelha` em x usa para trocar o peso; vale nas duas direções */
+  const par = new Map();
+  for (const o of ESQUELETO.ossos || []) {
+    if (o.par == null) continue;
+    if (!idx.has(o.par)) throw new Error(`oficina: osso '${o.nome}' tem par '${o.par}' que não existe no ESQUELETO`);
+    for (const [a, b] of [[o.nome, o.par], [o.par, o.nome]]) {
+      if (par.has(a) && par.get(a) !== b) throw new Error(`oficina: osso '${a}' com dois pares no ESQUELETO ('${par.get(a)}' e '${b}')`);
+      par.set(a, b);
+    }
+  }
+  return { ossos, idx, par, ...(ESQUELETO.id != null ? { id: ESQUELETO.id } : {}) };
 }
 
 /* ----------------------------------------------------------------------------
@@ -3907,6 +3917,7 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
       if (fn.nativaModelar) { try { const contexto = contextoNativo(st, i, { leitura: (registrada.artefatos?.entra ?? []).length > 0, op: registrada.nome }); fn(contexto, args); contexto.publicar(); } catch (erro) { grita(st, i, op, null, `extensão nativa recusou: ${erro.message}`); return; } }
       else comPassoNoErro(i, op, args, () => fn(st, args, i));
       leitura?.parar();
+      if (registrada.nome === 'extruda' && st.pesos.size) herdarPesosDaExtrusao(st, i);
       if (pose) aplicarPoseDeCriacao(st, antes, pose);
     } finally {
       for (const mapa of rastreados) { delete mapa.set; delete mapa.delete; delete mapa.clear; }
@@ -3992,6 +4003,7 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
 
   /* depois de tudo que lê as faces dos passos (a hierarquia das partes e o aviso da cópia no lugar): a junção dos filhos coplanares que nenhum passo tocou, só nas subdivisões com `juntar: true` (`operacoes/subdivisao.js`) */
   aplicarJuncaoDaSubdivisao(st);
+  recusarVerticeSemPeso(st);
 
   /* `materiais` faz parte do estado neutro: a face só guarda o NOME, mas uma
      revisão sem o dicionário não conseguiria dizer se uma alteração de cor ou
@@ -4038,6 +4050,26 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
     }
   }
   return saida;
+}
+
+/* `extruda` em malha pesada: cada vértice novo herda o peso do vértice de onde saiu. A parede k do passo é [a, b, novoB, novoA]. */
+function herdarPesosDaExtrusao(st, i) {
+  const b = baseDoPasso(i);
+  for (let k = 0; st.F.has(b + k); k++) {
+    const vs = st.F.get(b + k).vs;
+    const pesos = st.pesos.get(vs[0]);
+    if (pesos) st.pesos.set(vs[3], new Map(pesos));
+  }
+}
+
+/* Malha com ESQUELETO e pesos: todo vértice de face precisa de algum peso positivo, ou a parte sem peso fica parada no
+   repouso enquanto o resto anda. Sem esqueleto ou sem nenhum `pesar`, nada é conferido. */
+function recusarVerticeSemPeso(st) {
+  if (!st.esqueleto || !st.pesos.size) return;
+  const usados = new Set();
+  for (const f of st.F.values()) for (const v of f.vs) usados.add(v);
+  const sem = [...usados].filter((v) => ![...(st.pesos.get(v)?.values() ?? [])].some((w) => w > 0)).sort((x, y) => x - y);
+  if (sem.length) throw new Error(`oficina: ${sem.length} de ${usados.size} vértices da malha com ESQUELETO ficaram sem peso (ex.: vértice ${sem[0]}); pese todos com 'pesar', e depois dos passos que criam vértice`);
 }
 
 /* forma canônica e ORDENADA do neutro — a base de toda comparação (replay da

@@ -6,7 +6,10 @@
 import { describe, expect, it } from 'vitest';
 import { neutroCanonico, nucleo } from './entrada.js';
 
-const ESQUELETO = { ossos: [{ nome: 'raiz' }] };
+const ESQUELETO = { ossos: [{ nome: 'raiz' }, { nome: 'resto' }] };
+/* malha com peso não pode deixar vértice sem peso: estes passos pesam o resto em outro osso */
+const RESTO = ['pesar', { osso: 'resto', sel: { tudo: true }, peso: 1 }];
+const naRaiz = (n) => [...n.pesos].filter(([, m]) => m.has('raiz')).map(([v]) => v);
 const rodar = (passos) => nucleo(passos, {}, {}, {}, ESQUELETO, [], {});
 const canon = (n) => JSON.stringify(neutroCanonico(n));
 const CAIXA = [['cubo', { origemId: 1, larg: 2, alt: 1, prof: 3 }]];
@@ -160,11 +163,11 @@ describe('pesar com sel: um ou mais vértices', () => {
   const pesos = (n) => JSON.stringify([...n.pesos].sort((a, b) => a[0] - b[0]).map(([v, m]) => [v, [...m]]));
 
   it('os cantos da face de cima pesam igual a faces:[id] e a vs:[ids]', () => {
-    const porSel = rodar([...CAIXA, ['pesar', { osso: 'raiz', sel: TOPO, peso: 0.5 }]]);
-    const porFace = rodar([...CAIXA, ['pesar', { osso: 'raiz', faces: [topoId], peso: 0.5 }]]);
-    const porVs = rodar([...CAIXA, ['pesar', { osso: 'raiz', vs: base.F.get(topoId).vs, peso: 0.5 }]]);
+    const porSel = rodar([...CAIXA, RESTO, ['pesar', { osso: 'raiz', sel: TOPO, peso: 0.5 }]]);
+    const porFace = rodar([...CAIXA, RESTO, ['pesar', { osso: 'raiz', faces: [topoId], peso: 0.5 }]]);
+    const porVs = rodar([...CAIXA, RESTO, ['pesar', { osso: 'raiz', vs: base.F.get(topoId).vs, peso: 0.5 }]]);
     expect(porSel.orfaos).toEqual([]);
-    expect(porSel.pesos.size).toBe(4);
+    expect(naRaiz(porSel)).toHaveLength(4);
     expect(canon(porSel)).toBe(canon(porFace));
     expect(canon(porSel)).toBe(canon(porVs));
     expect(pesos(porSel)).toBe(pesos(porFace));
@@ -172,8 +175,8 @@ describe('pesar com sel: um ou mais vértices', () => {
 
   it('um canto escolhido por região pesa só ele, e os pesos acumulam como por id', () => {
     const v = idDoCanto(1, 1, 1.5);
-    const n = rodar([...CAIXA, ['pesar', { osso: 'raiz', sel: canto(1, 1, 1.5), peso: 0.25 }], ['pesar', { osso: 'raiz', vs: [v], peso: 0.25 }]]);
-    expect([...n.pesos.keys()]).toEqual([v]);
+    const n = rodar([...CAIXA, RESTO, ['pesar', { osso: 'raiz', sel: canto(1, 1, 1.5), peso: 0.25 }], ['pesar', { osso: 'raiz', vs: [v], peso: 0.25 }]]);
+    expect(naRaiz(n)).toEqual([v]);
     expect(n.pesos.get(v).get('raiz')).toBeCloseTo(0.5, 12);
   });
 
@@ -223,7 +226,7 @@ describe('filete com sel: exatamente uma aresta', () => {
 
 describe('a forma por sel é determinística', () => {
   it('o mesmo passo com sel dá o mesmo canon a cada execução', () => {
-    const passos = [...CAIXA, ['moveA', { sel: ARESTA_TOPO_FRENTE, d: [0, 0.25, 0] }], ['vira', { sel: TOPO }], ['pesar', { osso: 'raiz', sel: TOPO, peso: 1 }]];
+    const passos = [...CAIXA, ['moveA', { sel: ARESTA_TOPO_FRENTE, d: [0, 0.25, 0] }], ['vira', { sel: TOPO }], RESTO, ['pesar', { osso: 'raiz', sel: TOPO, peso: 1 }]];
     expect(canon(rodar(passos))).toBe(canon(rodar(passos)));
   });
 });

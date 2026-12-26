@@ -1,6 +1,6 @@
 {
   "formato": "mecanifica.schemas-operacoes@1",
-  "assinatura": "sha256:46d67273e2bb89859516d3c3aa60965e942e2ea6d8ea6f36b984ab63ea8dc959",
+  "assinatura": "sha256:5adfbc3c396a7cd51f5e2f9084bb7af28970f51a9361dc11f9959082a75800d0",
   "total": 44,
   "operacoes": [
     {
@@ -4547,18 +4547,7 @@
               {
                 "osso": "raiz",
                 "sel": {
-                  "regiao": {
-                    "min": [
-                      -0.6,
-                      -0.1,
-                      -0.6
-                    ],
-                    "max": [
-                      -0.4,
-                      0.1,
-                      -0.4
-                    ]
-                  }
+                  "tudo": true
                 },
                 "peso": 1
               }
@@ -5573,7 +5562,7 @@
       }
     }
   ],
-  "assinaturaComExtensoes": "sha256:13ed086c67116cb7c2be759e11437ff76dcf72549c32f22047f0f0023da42ee7",
+  "assinaturaComExtensoes": "sha256:151b4b33bba16a65ee033cf50b8fdb122f745749141819d4bc70d9f9c770dd4a",
   "totalExtensoes": 5,
   "extensoes": [
     {

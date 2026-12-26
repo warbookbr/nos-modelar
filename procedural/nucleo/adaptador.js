@@ -2,6 +2,7 @@
 import { N_INFLU, norm3, normalDaFace, temNomeDeParte } from './nucleo.js';
 import { anguloDoCanto, chaveDoCantoLiso, fatorDaFaceLisa, normalLisaDoCanto } from './liso-por-angulo.js';
 import { triangularFace } from './triangulacao-face.js';
+import { influenciasDoVertice } from './animacao.js';
 
 /* ----------------------------------------------------------------------------
    ADAPTADOR v3: neutro -> formato do motor. É a ÚNICA peça que muda de mundo
@@ -192,15 +193,7 @@ export function adaptarV3(neutro, ctx, MATERIAIS = {}) {
   if (skin) {
     const ordemOsso = new Map(neutro.esqueleto.ossos.map((o, k) => [o.nome, k]));
     const infoOssoPorV = new Map();
-    for (const [vid, m] of (neutro.pesos || new Map())) {
-      const arr = [...m.entries()].filter(([, w]) => w > 0)
-        .sort((a, b) => (b[1] - a[1]) || (ordemOsso.get(a[0]) - ordemOsso.get(b[0])));   // maior peso 1º; empate -> ordem do osso (determinístico)
-      const top = arr.slice(0, N_INFLU);
-      let soma = 0; for (const [, w] of top) soma += w;
-      const idx = [0, 0, 0, 0], w = [0, 0, 0, 0];
-      if (soma > 0) top.forEach(([osso, wt], k) => { idx[k] = ordemOsso.get(osso); w[k] = wt / soma; });   // TOP-N + NORMALIZA (somam 1)
-      infoOssoPorV.set(vid, { idx, w });
-    }
+    for (const [vid, m] of (neutro.pesos || new Map())) infoOssoPorV.set(vid, influenciasDoVertice(m, ordemOsso, N_INFLU));
     const ZERO = { idx: [0, 0, 0, 0], w: [0, 0, 0, 0] };
     infoV = (v) => infoOssoPorV.get(v) || ZERO;
   }

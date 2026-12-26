@@ -83,6 +83,7 @@ export const TOLERANCIAS = Object.freeze({
   folgaDaTampa: { valor: 1e-9, natureza: 'relativa', unidade: 'fração de max(1, |v|)', decide: 'folga do ponto da tampa em relação à face' },
   limparDoRaio: { valor: 0.005, natureza: 'relativa', unidade: 'fração do raio', decide: 'tolerância de limpeza de lascas do arredondar, quando `limpar` é true' },
   limparDaDiagonal: { valor: 6e-6, natureza: 'relativa', unidade: 'fração da diagonal do sólido aparado', decide: 'tolerância de limpeza de lascas do aparar, quando `limpar` é true' },
+  pesoDesprezivel: { valor: 1e-9, natureza: 'adimensional', unidade: 'fração da soma dos pesos de osso do vértice', decide: 'influência de osso que o vértice novo do corte não leva' },
 });
 
 /* O objeto de números, para quem só quer o valor; congelado como a tabela. */

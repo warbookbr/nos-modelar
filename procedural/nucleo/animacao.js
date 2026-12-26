@@ -56,51 +56,152 @@ function matrizLocal(a, piv) {
 
 const IDENT16 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
 
-/* PASSO 14a — SKINNING (linear blend skinning), determinístico e coluna-major como o
-   resto. localAnimBone(a): a transformada LOCAL do OSSO a partir dos canais, SEM o
-   pivô (diferente da parte rígida): num esqueleto o pivô do osso É a origem do frame
-   local do osso (embutida na cadeia de offsets), então a rotação já gira em torno
-   dele. M = T(pos)·Rz·Ry·Rx·S — identidade quando o osso não é animado. */
-function localAnimBone(a) {
-  const R = mMul(mRotZ(a.rotZ), mMul(mRotY(a.rotY), mRotX(a.rotX)));
-  let M = mMul(R, mScale(a.escala));                     // R·S em torno da ORIGEM (= o pivô do osso, no frame local)
-  M = mMul(mTranslate(a.posX, a.posY, a.posZ), M);       // T(pos)·R·S
-  return M;
+/* ----------------------------------------------------------------------------
+   PELE (linear blend skinning) e CLIPE `modelar.clipe@1` (modulos/movimento/FORMATO.md).
+   O repouso é a IDENTIDADE no pivô de cada osso:
+     global(osso) = global(pai) · T(pivô − pivôPai + translação) · R(quaternion)
+     pele(osso)   = global(osso) · T(−pivô)
+   Sem canal, pele = identidade. Tudo puro e determinístico, coluna-major. */
+
+/** As influências de um vértice: os N_INFLU maiores pesos, em índice de osso, normalizados (somam 1). Empate: a ordem do osso.
+ *  `pesos` = Map(osso -> peso cru acumulado) ou undefined. Sem peso positivo devolve tudo zero. Fonte única do adaptador, da
+ *  deformação e do exportador. */
+export function influenciasDoVertice(pesos, ordemOsso, maximo = 4) {
+  const arr = [...(pesos ?? [])].filter(([, w]) => w > 0)
+    .sort((a, b) => (b[1] - a[1]) || (ordemOsso.get(a[0]) - ordemOsso.get(b[0])));
+  const top = arr.slice(0, maximo);
+  let soma = 0; for (const [, w] of top) soma += w;
+  const idx = [0, 0, 0, 0], w = [0, 0, 0, 0];
+  if (soma > 0) top.forEach(([osso, wt], k) => { idx[k] = ordemOsso.get(osso); w[k] = wt / soma; });
+  return { idx, w };
 }
 
-/* calcularSkin(esqueleto, accOf) -> Float32Array de N mat4s: a matriz de SKIN de cada
-   osso, NA ORDEM do ESQUELETO (= a ordem do boneIndex que o adaptarV3 gravou no mesh).
-   LBS padrão, com o bind (repouso) = IDENTIDADE no pivô:
-     bindGlobal(osso)     = T(pivo)                                   (offsets telescopam)
-     globalCorrente(osso) = globalCorrente(pai) · T(pivo−pivoPai) · localAnim(osso)
-     skin(osso)           = globalCorrente(osso) · inverse(bindGlobal) = globalCorrente · T(−pivo)
-   Sem animação -> localAnim=I -> globalCorrente=T(pivo) -> skin=I (bind pose, deforma 0).
-   Osso-filho girado R -> skin = T(pivo)·R·T(−pivo): gira EM TORNO do pivô (a junta); os
-   vértices do pai (skin=I) ficam. inverse(bindGlobal) é T(−pivo) EXATO (bind é translação
-   pura) — sem inversa geral 4x4, sem erro numérico. globalDe é memoizado + recursivo: a
-   ordem de declaração não importa (ciclo já barrado no resolverEsqueleto). PURA. */
-function calcularSkin(esqueleto, accOf) {
-  const ossos = esqueleto.ossos, idx = esqueleto.idx;
-  const globalCache = new Array(ossos.length).fill(null);
-  const globalDe = (bi) => {
-    if (globalCache[bi]) return globalCache[bi];
-    const o = ossos[bi];
-    const paiIdx = o.pai != null ? idx.get(o.pai) : -1;
-    const paiG = paiIdx >= 0 ? globalDe(paiIdx) : IDENT16;
-    const paiPivo = paiIdx >= 0 ? ossos[paiIdx].pivo : [0, 0, 0];
-    const off = mTranslate(o.pivo[0] - paiPivo[0], o.pivo[1] - paiPivo[1], o.pivo[2] - paiPivo[2]);   // rest-relative ao pai
-    const a = accOf(o.nome);
-    const g = mMul(paiG, mMul(off, a ? localAnimBone(a) : IDENT16));
-    globalCache[bi] = g;
-    return g;
-  };
-  const out = new Float32Array(ossos.length * 16);
-  for (let bi = 0; bi < ossos.length; bi++) {
-    const o = ossos[bi];
-    const sk = mMul(globalDe(bi), mTranslate(-o.pivo[0], -o.pivo[1], -o.pivo[2]));   // skin = global · T(−pivo)
-    for (let k = 0; k < 16; k++) out[bi * 16 + k] = sk[k];
+const CAMPOS_DO_CLIPE = new Set(['formato', 'id', 'esqueleto', 'duracao', 'repete', 'velocidade', 'fase', 'canais', 'contatos', 'eventos', 'comanda', 'saiDe', 'voltaA', 'deslocamento']);
+const CAMPOS_DO_CANAL = new Set(['osso', 'caminho', 'interpolacao', 'tempos', 'valores']);
+const TAMANHO_DO_VALOR = { rotacao: 4, translacao: 3 };
+
+/** Recusa (throw, com o nome do que está errado) o clipe fora do contrato `modelar.clipe@1`. */
+export function validarClipe(clipe, esqueleto) {
+  const nao = (m) => { throw new Error(`clipe '${clipe?.id ?? '?'}': ${m}`); };
+  if (!clipe || typeof clipe !== 'object') nao('não é um objeto');
+  for (const k of Object.keys(clipe)) if (!CAMPOS_DO_CLIPE.has(k)) nao(`campo desconhecido '${k}'`);
+  if (clipe.formato !== 'modelar.clipe@1') nao(`formato '${clipe.formato}' não é modelar.clipe@1`);
+  if (typeof clipe.id !== 'string' || !clipe.id) nao("falta 'id'");
+  if (esqueleto.id != null && clipe.esqueleto !== esqueleto.id) nao(`é do esqueleto '${clipe.esqueleto}', e o esqueleto dado é '${esqueleto.id}'`);
+  if (!(Number.isFinite(clipe.duracao) && clipe.duracao > 0)) nao("'duracao' precisa ser um número positivo");
+  if (typeof clipe.repete !== 'boolean') nao("'repete' precisa ser true ou false");
+  if (!Array.isArray(clipe.canais)) nao("'canais' precisa ser uma lista");
+  const ossos = new Set(esqueleto.ossos.map((o) => o.nome));
+  const vistos = new Set();
+  for (const c of clipe.canais) {
+    for (const k of Object.keys(c)) if (!CAMPOS_DO_CANAL.has(k)) nao(`campo desconhecido '${k}' num canal`);
+    const rotulo = `canal ${c.osso}.${c.caminho}`;
+    if (!ossos.has(c.osso)) nao(`o osso '${c.osso}' não existe no esqueleto`);
+    const n = TAMANHO_DO_VALOR[c.caminho];
+    if (!n) nao(`${rotulo}: caminho só aceita rotacao ou translacao`);
+    if (c.interpolacao !== 'linear' && c.interpolacao !== 'degrau') nao(`${rotulo}: interpolacao só aceita linear ou degrau`);
+    if (vistos.has(`${c.osso}\u0000${c.caminho}`)) nao(`${rotulo} aparece duas vezes`);
+    vistos.add(`${c.osso}\u0000${c.caminho}`);
+    if (!Array.isArray(c.tempos) || !c.tempos.length || !Array.isArray(c.valores) || c.valores.length !== c.tempos.length) nao(`${rotulo}: tempos e valores precisam ser listas do mesmo tamanho, com ao menos um`);
+    c.tempos.forEach((t, k) => {
+      if (!Number.isFinite(t) || t < 0 || t > clipe.duracao || (k && t <= c.tempos[k - 1])) nao(`${rotulo}: os tempos sobem, dentro de 0 e ${clipe.duracao}`);
+      const v = c.valores[k];
+      if (!Array.isArray(v) || v.length !== n || !v.every(Number.isFinite)) nao(`${rotulo}: cada valor tem ${n} números`);
+      if (n === 4 && Math.abs(Math.hypot(...v) - 1) > 1e-5) nao(`${rotulo}: quaternion sem norma 1 no tempo ${t}`);
+    });
+    if (clipe.repete && c.valores[0].some((x, k) => x !== c.valores[c.valores.length - 1][k])) nao(`${rotulo}: o clipe repete, e o último valor é diferente do primeiro`);
   }
-  return out;
+}
+
+/* quaternion [x,y,z,w]: a mesma interpolação esférica do glTF para LINEAR, pelo caminho curto */
+function slerp(a, b, u) {
+  let cos = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3];
+  const sinal = cos < 0 ? -1 : 1;
+  cos *= sinal;
+  let ka = 1 - u, kb = u;
+  if (cos < 0.9995) {
+    const ang = Math.acos(cos), s = Math.sin(ang);
+    ka = Math.sin((1 - u) * ang) / s; kb = Math.sin(u * ang) / s;
+  }
+  const q = [0, 1, 2, 3].map((i) => ka * a[i] + kb * sinal * b[i]);
+  const m = Math.hypot(...q);
+  return q.map((c) => c / m);
+}
+
+function amostrarCanal(c, t) {
+  const { tempos, valores } = c;
+  const n = tempos.length;
+  if (t <= tempos[0]) return valores[0];
+  if (t >= tempos[n - 1]) return valores[n - 1];
+  let i = 0; while (t >= tempos[i + 1]) i++;
+  if (c.interpolacao === 'degrau') return valores[i];
+  const u = (t - tempos[i]) / (tempos[i + 1] - tempos[i]);
+  if (c.caminho === 'rotacao') return slerp(valores[i], valores[i + 1], u);
+  return valores[i].map((v, k) => v + (valores[i + 1][k] - v) * u);
+}
+
+function mQuat([x, y, z, w]) {
+  return [
+    1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0,
+    2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0,
+    2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0,
+    0, 0, 0, 1,
+  ];
+}
+
+/** As matrizes de pele (16 números por osso, na ordem do esqueleto) e a posição no mundo de cada osso, no instante `t` do clipe.
+ *  Fora de [0, duracao], o clipe que repete dá a volta e o que não repete fica na ponta. `esqueleto` = { ossos: [{nome, pai, pivo}] }. */
+export function poseDoClipe(esqueleto, clipe, t) {
+  validarClipe(clipe, esqueleto);
+  const d = clipe.duracao;
+  const tempo = clipe.repete ? (t < 0 || t > d ? ((t % d) + d) % d : t) : Math.min(Math.max(t, 0), d);
+  const ossos = esqueleto.ossos;
+  const idx = new Map(ossos.map((o, i) => [o.nome, i]));
+  const amostra = new Map();
+  for (const c of clipe.canais) amostra.set(`${c.osso}\u0000${c.caminho}`, amostrarCanal(c, tempo));
+  const globais = new Array(ossos.length).fill(null);
+  const globalDe = (i) => {
+    if (globais[i]) return globais[i];
+    const o = ossos[i];
+    const pai = o.pai != null ? idx.get(o.pai) : -1;
+    const pp = pai >= 0 ? ossos[pai].pivo : [0, 0, 0];
+    const tr = amostra.get(`${o.nome}\u0000translacao`) ?? [0, 0, 0];
+    const q = amostra.get(`${o.nome}\u0000rotacao`);
+    const local = mMul(mTranslate(o.pivo[0] - pp[0] + tr[0], o.pivo[1] - pp[1] + tr[1], o.pivo[2] - pp[2] + tr[2]), q ? mQuat(q) : IDENT16);
+    globais[i] = pai >= 0 ? mMul(globalDe(pai), local) : local;
+    return globais[i];
+  };
+  const matrizes = new Float64Array(ossos.length * 16);
+  const posicoes = new Map();
+  ossos.forEach((o, i) => {
+    const g = globalDe(i);
+    posicoes.set(o.nome, [g[12], g[13], g[14]]);
+    matrizes.set(mMul(g, mTranslate(-o.pivo[0], -o.pivo[1], -o.pivo[2])), i * 16);
+  });
+  return { matrizes, posicoes };
+}
+
+/** A malha do neutro deformada pelo clipe no instante `t`: { V: Map id -> posição, ossos: Map nome -> posição, matrizes }.
+ *  Vértice de face sem peso é recusado; vértice solto (sem face) fica onde está. */
+export function deformarNoInstante(neutro, clipe, t, esqueleto = neutro.esqueleto) {
+  if (!esqueleto) throw new Error('deformarNoInstante: a peça não tem ESQUELETO');
+  const { matrizes, posicoes } = poseDoClipe(esqueleto, clipe, t);
+  const ordem = new Map(esqueleto.ossos.map((o, i) => [o.nome, i]));
+  const usados = new Set([...neutro.F.values()].flatMap((f) => f.vs));
+  const V = new Map();
+  for (const [id, p] of neutro.V) {
+    if (!usados.has(id)) { V.set(id, [...p]); continue; }
+    const { idx, w } = influenciasDoVertice(neutro.pesos?.get(id), ordem);
+    if (!(w[0] > 0)) throw new Error(`deformarNoInstante: o vértice ${id} não tem peso`);
+    const s = [0, 0, 0];
+    for (let k = 0; k < 4; k++) {
+      if (!w[k]) continue;
+      const m = idx[k] * 16;
+      for (let r = 0; r < 3; r++) s[r] += w[k] * (matrizes[m + r] * p[0] + matrizes[m + 4 + r] * p[1] + matrizes[m + 8 + r] * p[2] + matrizes[m + 12 + r]);
+    }
+    V.set(id, s);
+  }
+  return { V, ossos: posicoes, matrizes };
 }
 
 /* bind pose (N identidades): o L.ossos inicial de um lote skinado — o que o render sobe
@@ -131,11 +232,7 @@ export function montarAnimar(ANIMACOES = {}, infoPorLote = [], partes = {}, esqu
   const lotesDaParte = new Map();
   infoPorLote.forEach((p, i) => { if (!p) return; let a = lotesDaParte.get(p); if (!a) { a = []; lotesDaParte.set(p, a); } a.push(i); });
 
-  /* PASSO 14a — esqueleto: o alvo de uma trilha pode ser um OSSO (nome no ESQUELETO) ou
-     uma PARTE (13a). `ossoSet` resolve os dois: alvo em ossoSet dirige o SKINNING (as
-     matrizes de osso do quadro, escritas em L.ossos de TODO lote skinado); alvo fora
-     dele segue a parte rígida (L.matriz). Sem esqueleto (1..13), ossoSet vazio -> tudo
-     idêntico ao 13a. */
+  /* A trilha de ANIMACOES move só PARTE rígida. Osso se move por clipe `modelar.clipe@1`, e a trilha que aponta um é recusada. */
   const ossoSet = esqueleto ? new Set(esqueleto.ossos.map((o) => o.nome)) : new Set();
 
   /* pré-processa: valida canais (GRITA cedo), ordena as chaves, deriva a duração
@@ -143,6 +240,8 @@ export function montarAnimar(ANIMACOES = {}, infoPorLote = [], partes = {}, esqu
   const anims = nomes.map((nome) => {
     const A = ANIMACOES[nome] || {};
     const trilhas = (A.trilhas || []).map((tr) => {
+      const osso = tr.osso ?? (ossoSet.has(tr.parte) ? tr.parte : null);
+      if (osso != null) throw new Error(`oficina: a trilha da animação '${nome}' aponta o osso '${osso}'; ANIMACOES move só parte rígida, e osso se move por um clipe modelar.clipe@1 (ver modulos/movimento/FORMATO.md)`);
       if (!CANAIS.has(tr.canal)) throw new Error(`oficina: canal '${tr.canal}' desconhecido na animação '${nome}' (parte '${tr.parte}') — só ${[...CANAIS].join('/')}`);
       const chaves = (tr.chaves || []).slice().sort((x, y) => x[0] - y[0]);
       return { parte: tr.parte, canal: tr.canal, chaves };
@@ -163,20 +262,16 @@ export function montarAnimar(ANIMACOES = {}, infoPorLote = [], partes = {}, esqu
       }
     }
     for (const [parte, a] of acc) {
-      if (ossoSet.has(parte)) continue;   // 14a: alvo é um OSSO -> vai pelo skinning abaixo, não como parte rígida
       const idx = lotesDaParte.get(parte);
       if (!idx || !idx.length) continue;   // trilha aponta pra parte sem lote (nenhuma face) -> nada a mover
       const piv = (partes[parte] && partes[parte].pivo) || [0, 0, 0];
       const M = matrizLocal(a, piv);
       for (const i of idx) if (lotes[i]) lotes[i].matriz = M;   // escreve por ÍNDICE; o render lê L.matriz como uModel
     }
-    /* 14a: as matrizes de osso do quadro (mesmo que NENHUM osso seja animado — a bind
-       pose = identidades) num Float32Array, escrito em L.ossos de TODO lote skinado. O
-       render sobe L.ossos em uOssos[] e usa o programa skinado. accOf lê o acc por NOME
-       de osso (undefined = osso não animado -> localAnim identidade). */
+    /* peça com esqueleto: os lotes skinados ficam na pose de repouso (o clipe é quem move osso) */
     if (esqueleto) {
-      const skinBuf = calcularSkin(esqueleto, (nome) => acc.get(nome));
-      for (let i = 0; i < infoPorLote.length; i++) if (lotes[i]) lotes[i].ossos = skinBuf;   // todo lote de peça skinada é skinado
+      const repouso = bindPoseOssos(esqueleto.ossos.length);
+      for (let i = 0; i < infoPorLote.length; i++) if (lotes[i]) lotes[i].ossos = repouso;
     }
   };
 }

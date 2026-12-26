@@ -10,7 +10,12 @@
  *   neutro: a malha neutra { V, F } que a receita gera; toda face precisa de parte, e a parte vira uma malha com o nome dela.
  *   materiais: o MATERIAIS da receita; passa pelo normalizador, que recusa campo desconhecido com o nome do campo.
  *   ambiente: 'estudio' (padrão) ou 'ceu'; sai em scenes[0].extras.ambiente, porque o glTF não leva luz de ambiente.
- * devolve: { bytes, json, bin, extensao: '.glb', mime: 'model/gltf-binary', diagnostico }; a mesma entrada dá os mesmos bytes.
+ *   esqueleto: opcional; o ESQUELETO resolvido (neutro.esqueleto) ou um modelar.esqueleto@1 com pivôs numéricos. Todo vértice precisa
+ *     de peso. Saem os ossos em árvore de nós, a pele, JOINTS_0 e WEIGHTS_0 (até 4, somando 1); não vale com montagem.
+ *   clipes: opcional, só com esqueleto; lista de modelar.clipe@1 (modulos/movimento/FORMATO.md), uma animação por clipe, LINEAR ou STEP.
+ * devolve: { bytes, json, bin, extensao: '.glb', mime: 'model/gltf-binary', diagnostico }; a mesma entrada dá os mesmos bytes. Com
+ *   clipes vem também `movimentos`, o conteúdo do <nome>.movimentos.json que acompanha o .glb. Peça com pesos sem `esqueleto`
+ *   sai parada, e diagnostico.avisos diz isso.
  * extensões: KHR_materials_clearcoat (verniz), KHR_materials_transmission e KHR_materials_volume (vidro e o tom dele),
  *   KHR_materials_ior (índice diferente de 1,5 ou vidro), KHR_materials_emissive_strength (emissivo acima de 1), KHR_texture_transform
  *   (relevo e flocos juntos); a transparência simples é alphaMode BLEND.
@@ -36,8 +41,9 @@ export { NOME_DO_ZIP_DO_ADDON, arquivosDoAddonDoCabo, zipDoAddonDoCabo, zipar } 
 export { CAMINHO_DO_SCRIPT_DO_CABO, NOME_DO_SCRIPT_DO_CABO, lerScriptDoCaboVivo } from './script-do-blender.js';
 
 export function exportarGltf(opcoes) {
-  const { bytes, json, bin, diagnostico } = gerarGltf(opcoes);
+  const { bytes, json, bin, diagnostico, movimentos } = gerarGltf(opcoes);
   return {
+    ...(movimentos ? { movimentos } : {}),
     formato: 'glTF 2.0 binário',
     bytes,
     json,

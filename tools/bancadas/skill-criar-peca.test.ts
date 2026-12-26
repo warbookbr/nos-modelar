@@ -62,7 +62,9 @@ const SONDAS: Record<string, Record<string, unknown>> = {
   filete: { origemId: 9, raio: 0.1, sel: ARESTA },
   arredondarAresta: { origemId: 9, raio: 0.1, paineis: 2, sel: ARESTA },
 };
-const ESQUELETO = { ossos: [{ nome: 'raiz' }] };
+const ESQUELETO = { ossos: [{ nome: 'raiz' }, { nome: 'resto' }] };
+/* malha com peso não pode deixar vértice sem peso: a sonda do `pesar` parte do cubo inteiro pesado em outro osso */
+const PESADO = ['pesar', { osso: 'resto', sel: { tudo: true }, peso: 1 }];
 
 function foto(neutro: any) {
   return JSON.stringify({
@@ -73,7 +75,7 @@ function foto(neutro: any) {
 }
 /* Uma op ACEITA `sel` quando, citada SÓ com `sel`, ela muda a malha (ou os pesos) sem gritar. */
 function aceitaSel(op: string) {
-  const base = [['cubo', { origemId: 1, lado: 1 }]];
+  const base = [['cubo', { origemId: 1, lado: 1 }], ...(op === 'pesar' ? [PESADO] : [])];
   const semOp = nucleo(base, {}, {}, {}, ESQUELETO);
   const comOp = nucleo([...base, [op, SONDAS[op]]], {}, {}, {}, ESQUELETO);
   return comOp.orfaos.length === 0 && foto(semOp) !== foto(comOp);

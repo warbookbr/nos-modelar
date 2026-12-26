@@ -292,6 +292,9 @@ export function criarOperacoesTransformacoes(servicos) {
       const novo = idDoPasso(i, cursorV); cursorV++;
       addV(st, novo, q);
       mapa.set(v, novo);
+      /* a cópia leva o peso; no espelho em x (o plano esquerda/direita do corpo), o osso vira o `par` dele */
+      const pesos = st.pesos.get(v);
+      if (pesos) st.pesos.set(novo, new Map([...pesos].map(([osso, w]) => [(eixo === 'x' && st.esqueleto?.par.get(osso)) || osso, w])));
     }
 
     // faces novas: cursor de face PRÓPRIO, cantos revertidos (desfaz a troca de mão do espelho)
