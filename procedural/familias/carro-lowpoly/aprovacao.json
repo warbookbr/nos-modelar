@@ -3,7 +3,7 @@
   "familia": "carro-lowpoly",
   "versao": "0.13.0",
   "mecanica": {
-    "data": "2026-12-25",
+    "data": "2026-12-26",
     "pontos": {
       "medio": {
         "parametros": {
@@ -377,7 +377,7 @@
           "perfilDaTraseira": "conversivel",
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
-          "portas": "quatro",
+          "portas": "duas",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -428,7 +428,7 @@
           "perfilDaTraseira": "conversivel",
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
-          "portas": "quatro",
+          "portas": "duas",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -836,7 +836,7 @@
           "perfilDaTraseira": "conversivel",
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
-          "portas": "quatro",
+          "portas": "duas",
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
