@@ -1,0 +1,970 @@
+{
+ "formato": "mecanifica.familia@1",
+ "id": "porta-e-vao",
+ "versao": "1.0.0",
+ "nivel": "componente",
+ "aprovacao": "por-perfis",
+ "parametros": {
+  "modelo": {
+   "tipo": "escolha",
+   "opcoes": [
+    "folha-lisa",
+    "folha-quadro",
+    "folha-visor",
+    "marco-guarnicao",
+    "marco-moldura"
+   ],
+   "padrao": "folha-quadro"
+  },
+  "enchimento": {
+   "tipo": "escolha",
+   "opcoes": [
+    "papel",
+    "painel",
+    "vidro"
+   ],
+   "padrao": "papel"
+  },
+  "puxador": {
+   "tipo": "escolha",
+   "opcoes": [
+    "nenhum",
+    "redondo",
+    "chapa",
+    "comprido",
+    "barra"
+   ],
+   "padrao": "redondo"
+  },
+  "lado": {
+   "tipo": "escolha",
+   "opcoes": [
+    "esquerda",
+    "direita"
+   ],
+   "padrao": "esquerda"
+  },
+  "largura": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 900,
+   "minimo": 400,
+   "maximo": 2400,
+   "medio": 900
+  },
+  "altura": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 2000,
+   "minimo": 1200,
+   "maximo": 2600,
+   "medio": 2000
+  },
+  "espessura": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 20,
+   "minimo": 16,
+   "maximo": 300,
+   "medio": 40
+  },
+  "montante": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 110,
+   "minimo": 40,
+   "maximo": 320,
+   "medio": 90
+  },
+  "travessa": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 90,
+   "minimo": 40,
+   "maximo": 400,
+   "medio": 90
+  },
+  "rodape": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 90,
+   "minimo": 0,
+   "maximo": 1100,
+   "medio": 90
+  },
+  "travessaDoMeio": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 90,
+   "minimo": 0,
+   "maximo": 200,
+   "medio": 80
+  },
+  "alturaDoMeio": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 760,
+   "minimo": 300,
+   "maximo": 2200,
+   "medio": 900
+  },
+  "ripas": {
+   "tipo": "inteiro",
+   "unidade": "contagem",
+   "padrao": 1,
+   "minimo": 0,
+   "maximo": 9,
+   "medio": 1
+  },
+  "ripasDeitadas": {
+   "tipo": "inteiro",
+   "unidade": "contagem",
+   "padrao": 2,
+   "minimo": 0,
+   "maximo": 6,
+   "medio": 2
+  },
+  "larguraDoVisor": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 0,
+   "minimo": 0,
+   "maximo": 600,
+   "medio": 210
+  },
+  "centro": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 0,
+   "minimo": -1000,
+   "maximo": 1000,
+   "medio": 0
+  },
+  "base": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 0,
+   "minimo": 0,
+   "maximo": 100,
+   "medio": 0
+  },
+  "recuo": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 66,
+   "minimo": -150,
+   "maximo": 200,
+   "medio": 66
+  },
+  "saliencia": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 5,
+   "minimo": 0,
+   "maximo": 30,
+   "medio": 6
+  },
+  "alturaDoPuxador": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 980,
+   "minimo": 700,
+   "maximo": 1300,
+   "medio": 1000
+  },
+  "chanfro": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 4,
+   "minimo": 0,
+   "maximo": 10,
+   "medio": 4
+  },
+  "batente": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 40,
+   "minimo": 8,
+   "maximo": 60,
+   "medio": 40
+  },
+  "sobreposicao": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 15,
+   "minimo": 2,
+   "maximo": 60,
+   "medio": 15
+  },
+  "aba": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 60,
+   "minimo": 0,
+   "maximo": 100,
+   "medio": 40
+  }
+ },
+ "restricoes": [
+  {
+   "id": "vao-do-quadro",
+   "expressao": "largura - 2 * montante >= 120",
+   "motivo": "sobram menos de 120 mm entre os montantes; alargue a folha ou afine o montante",
+   "ajustar": [
+    "largura",
+    "montante"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-quadro"
+    ]
+   }
+  },
+  {
+   "id": "travessas-cabem",
+   "expressao": "altura - travessa - rodape >= 200",
+   "motivo": "sobram menos de 200 mm entre as travessas; suba a folha ou baixe as travessas",
+   "ajustar": [
+    "altura",
+    "travessa",
+    "rodape"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-quadro"
+    ]
+   }
+  },
+  {
+   "id": "rodape-visivel",
+   "expressao": "min(rodape, 4 - rodape) <= 0",
+   "motivo": "a travessa de baixo ou a soleira tem 0 mm (não existe) ou ao menos 4 mm",
+   "ajustar": [
+    "rodape"
+   ]
+  },
+  {
+   "id": "meio-visivel",
+   "expressao": "min(travessaDoMeio, 20 - travessaDoMeio) <= 0",
+   "motivo": "a travessa do meio tem 0 mm (não existe) ou ao menos 20 mm",
+   "ajustar": [
+    "travessaDoMeio"
+   ]
+  },
+  {
+   "id": "dois-enchimentos-pedem-meio",
+   "expressao": "travessaDoMeio >= 20",
+   "motivo": "o painel embaixo com papel ou vidro em cima pede a travessa do meio; dê a ela ao menos 20 mm ou use o enchimento vidro",
+   "ajustar": [
+    "travessaDoMeio"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-quadro"
+    ],
+    "enchimento": [
+     "papel",
+     "painel"
+    ]
+   }
+  },
+  {
+   "id": "meio-acima-do-rodape",
+   "expressao": "min(1, travessaDoMeio) * (rodape + 60 - alturaDoMeio) <= 0",
+   "motivo": "a travessa do meio fica a menos de 60 mm da de baixo; suba a do meio",
+   "ajustar": [
+    "alturaDoMeio",
+    "rodape"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-quadro"
+    ]
+   }
+  },
+  {
+   "id": "meio-abaixo-do-topo",
+   "expressao": "min(1, travessaDoMeio) * (alturaDoMeio + travessaDoMeio + travessa + 100 - altura) <= 0",
+   "motivo": "sobram menos de 100 mm acima da travessa do meio; baixe-a ou suba a folha",
+   "ajustar": [
+    "alturaDoMeio",
+    "altura"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-quadro"
+    ]
+   }
+  },
+  {
+   "id": "ripas-em-pe-cabem",
+   "expressao": "largura - 2 * montante >= ripas * 42 + 20",
+   "motivo": "as ripas em pé ficam a menos de 20 mm umas das outras; tire ripas ou alargue a folha",
+   "ajustar": [
+    "ripas",
+    "largura"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-quadro"
+    ]
+   }
+  },
+  {
+   "id": "ripas-deitadas-cabem",
+   "expressao": "altura - travessa - rodape - min(1, travessaDoMeio) * (alturaDoMeio + travessaDoMeio - rodape) >= ripasDeitadas * 42 + 20",
+   "motivo": "as ripas deitadas ficam a menos de 20 mm umas das outras; tire ripas ou aumente o vão de cima",
+   "ajustar": [
+    "ripasDeitadas",
+    "alturaDoMeio",
+    "altura"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-quadro"
+    ]
+   }
+  },
+  {
+   "id": "grade-com-teto",
+   "expressao": "ripas * (ripasDeitadas + 1) <= 30",
+   "motivo": "a grade passa de 30 pedaços de ripa em pé por face; tire ripas",
+   "ajustar": [
+    "ripas",
+    "ripasDeitadas"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-quadro"
+    ]
+   }
+  },
+  {
+   "id": "corpo-para-as-ripas",
+   "expressao": "min(1, ripas + ripasDeitadas) * (18 - espessura) <= 0",
+   "motivo": "com ripas o corpo precisa de ao menos 18 mm; engrosse a folha ou tire as ripas",
+   "ajustar": [
+    "espessura"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-quadro"
+    ]
+   }
+  },
+  {
+   "id": "cortina-cabe",
+   "expressao": "min(1, larguraDoVisor) * (larguraDoVisor + 2 * montante + 60 - largura) <= 0",
+   "motivo": "a faixa de cortina não deixa 60 mm de vidro claro; estreite a faixa ou alargue a folha",
+   "ajustar": [
+    "larguraDoVisor",
+    "largura"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-quadro"
+    ],
+    "enchimento": [
+     "vidro"
+    ]
+   }
+  },
+  {
+   "id": "visor-visivel",
+   "expressao": "larguraDoVisor >= 60",
+   "motivo": "o visor tem menos de 60 mm; alargue-o",
+   "ajustar": [
+    "larguraDoVisor"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-visor"
+    ]
+   }
+  },
+  {
+   "id": "visor-cabe",
+   "expressao": "largura - montante - larguraDoVisor >= 200",
+   "motivo": "sobram menos de 200 mm ao lado do visor; estreite o visor ou alargue a folha",
+   "ajustar": [
+    "larguraDoVisor",
+    "largura",
+    "montante"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-visor"
+    ]
+   }
+  },
+  {
+   "id": "visor-acima-da-chapa",
+   "expressao": "rodape >= 340",
+   "motivo": "o painel de baixo do visor não cobre a chapa de 300 mm; suba-o",
+   "ajustar": [
+    "rodape"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-visor"
+    ]
+   }
+  },
+  {
+   "id": "visor-com-altura",
+   "expressao": "altura - travessa - rodape >= 200",
+   "motivo": "o visor fica com menos de 200 mm de altura; suba a folha ou baixe os painéis",
+   "ajustar": [
+    "altura",
+    "travessa",
+    "rodape"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-visor"
+    ]
+   }
+  },
+  {
+   "id": "faixa-do-visor-dentro",
+   "expressao": "altura - rodape >= 100",
+   "motivo": "o painel de baixo passa da folha",
+   "ajustar": [
+    "altura",
+    "rodape"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-visor"
+    ]
+   }
+  },
+  {
+   "id": "puxador-com-volume",
+   "expressao": "saliencia >= 2",
+   "motivo": "o puxador salta menos de 2 mm; aumente a saliência ou tire o puxador",
+   "ajustar": [
+    "saliencia"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-lisa",
+     "folha-quadro",
+     "folha-visor"
+    ],
+    "puxador": [
+     "redondo",
+     "chapa",
+     "comprido"
+    ]
+   }
+  },
+  {
+   "id": "puxador-cabe",
+   "expressao": "altura - alturaDoPuxador >= 240",
+   "motivo": "o puxador passa do topo da folha; baixe-o ou suba a folha",
+   "ajustar": [
+    "alturaDoPuxador",
+    "altura"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-lisa",
+     "folha-quadro",
+     "folha-visor"
+    ],
+    "puxador": [
+     "redondo",
+     "chapa",
+     "comprido",
+     "barra"
+    ]
+   }
+  },
+  {
+   "id": "barra-no-montante",
+   "expressao": "montante >= 100",
+   "motivo": "a barra pede ao menos 100 mm de montante; alargue-o ou troque o puxador",
+   "ajustar": [
+    "montante"
+   ],
+   "quando": {
+    "modelo": [
+     "folha-lisa",
+     "folha-quadro",
+     "folha-visor"
+    ],
+    "puxador": [
+     "barra"
+    ]
+   }
+  },
+  {
+   "id": "passagem-do-marco",
+   "expressao": "largura - 2 * montante - 2 * batente >= 400",
+   "motivo": "a passagem fica com menos de 400 mm; alargue o marco",
+   "ajustar": [
+    "largura",
+    "montante",
+    "batente"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-guarnicao"
+    ]
+   }
+  },
+  {
+   "id": "batente-sob-a-guarnicao",
+   "expressao": "batente - sobreposicao >= 0",
+   "motivo": "a sobreposição passa da espessura do batente",
+   "ajustar": [
+    "sobreposicao",
+    "batente"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-guarnicao"
+    ]
+   }
+  },
+  {
+   "id": "guarnicao-cobre-o-batente",
+   "expressao": "montante - sobreposicao >= 0",
+   "motivo": "o batente passa da guarnição; diminua a sobreposição",
+   "ajustar": [
+    "sobreposicao",
+    "montante"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-guarnicao"
+    ]
+   }
+  },
+  {
+   "id": "guarnicao-com-chanfro",
+   "expressao": "saliencia >= 2 * chanfro + 3",
+   "motivo": "a guarnição é fina demais para o chanfro; engrosse-a ou diminua o chanfro",
+   "ajustar": [
+    "saliencia",
+    "chanfro"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-guarnicao"
+    ]
+   }
+  },
+  {
+   "id": "parede-do-marco",
+   "expressao": "espessura >= 40",
+   "motivo": "a parede tem menos de 40 mm",
+   "ajustar": [
+    "espessura"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-guarnicao"
+    ]
+   }
+  },
+  {
+   "id": "soleira-baixa",
+   "expressao": "rodape <= 60",
+   "motivo": "a soleira do marco passa de 60 mm",
+   "ajustar": [
+    "rodape"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-guarnicao"
+    ]
+   }
+  },
+  {
+   "id": "passagem-da-moldura",
+   "expressao": "largura - 2 * montante >= 400",
+   "motivo": "a passagem fica com menos de 400 mm; alargue o marco",
+   "ajustar": [
+    "largura",
+    "montante"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-moldura"
+    ]
+   }
+  },
+  {
+   "id": "soleira-da-moldura",
+   "expressao": "rodape >= 20",
+   "motivo": "a soleira de quina chanfrada pede ao menos 20 mm de altura",
+   "ajustar": [
+    "rodape"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-moldura"
+    ]
+   }
+  },
+  {
+   "id": "soleira-com-fundo",
+   "expressao": "recuo >= 20",
+   "motivo": "a soleira pede ao menos 20 mm de fundo (parâmetro recuo)",
+   "ajustar": [
+    "recuo"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-moldura"
+    ]
+   }
+  },
+  {
+   "id": "moldura-saliente",
+   "expressao": "espessura >= 30",
+   "motivo": "a moldura salta menos de 30 mm da parede",
+   "ajustar": [
+    "espessura"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-moldura"
+    ]
+   }
+  },
+  {
+   "id": "aba-visivel",
+   "expressao": "min(aba, 10 - aba) <= 0",
+   "motivo": "a aba da soleira tem 0 mm (não existe) ou ao menos 10 mm",
+   "ajustar": [
+    "aba"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-moldura"
+    ]
+   }
+  },
+  {
+   "id": "bandeira-acima-do-vao",
+   "expressao": "min(1, travessaDoMeio) * (rodape + 600 - alturaDoMeio) <= 0",
+   "motivo": "a travessa da bandeira deixa menos de 600 mm de vão; suba-a",
+   "ajustar": [
+    "alturaDoMeio"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-moldura"
+    ]
+   }
+  },
+  {
+   "id": "bandeira-com-vidro",
+   "expressao": "min(1, travessaDoMeio) * (alturaDoMeio + travessaDoMeio + travessa + 60 - altura) <= 0",
+   "motivo": "sobram menos de 60 mm de vidro na bandeira; baixe a travessa do meio ou suba o marco",
+   "ajustar": [
+    "alturaDoMeio",
+    "altura"
+   ],
+   "quando": {
+    "modelo": [
+     "marco-moldura"
+    ]
+   }
+  }
+ ],
+ "portas": [],
+ "ferramentas": [
+  "arquitetura"
+ ],
+ "perguntas": {
+  "folha": [
+   "A folha se lê como porta: quadro ou tábuas, enchimento e puxador no lugar certo, sem peça solta?",
+   "A grade, o visor e a faixa ficam dentro do quadro, sem entrar nele?"
+  ],
+  "marco": [
+   "O marco fecha o vão nos dois lados e no alto, sem fresta entre a moldura e a soleira?"
+  ]
+ },
+ "perfis": {
+  "porta-moderna-folha": {
+   "descricao": "folha de correr lisa, de tábuas com frisos e puxador comprido",
+   "motivo": "a jp-porta-moderna-folha do jogo",
+   "parametros": {
+    "modelo": "folha-lisa",
+    "puxador": "comprido",
+    "espessura": 24,
+    "saliencia": 3,
+    "ripasDeitadas": 3,
+    "alturaDoPuxador": 1150
+   }
+  },
+  "porta-interna-folha": {
+   "descricao": "folha de correr de quadro com papel, grade e puxador redondo",
+   "motivo": "a jp-porta-interna-folha do jogo",
+   "parametros": {
+    "modelo": "folha-quadro"
+   }
+  },
+  "porta-rua-folha": {
+   "descricao": "folha de correr de entrada, com painel embaixo e vidro ripado em cima",
+   "motivo": "a jp-porta-rua-folha do jogo",
+   "parametros": {
+    "modelo": "folha-quadro",
+    "recuo": 36,
+    "base": 50,
+    "centro": 402.5,
+    "altura": 1900,
+    "largura": 865,
+    "espessura": 24,
+    "puxador": "nenhum",
+    "enchimento": "painel",
+    "montante": 60,
+    "travessa": 60,
+    "rodape": 0,
+    "travessaDoMeio": 60,
+    "alturaDoMeio": 620,
+    "ripas": 7,
+    "ripasDeitadas": 0
+   }
+  },
+  "porta-sacada-folha": {
+   "descricao": "folha de vidro da sacada, com faixa de cortina e puxadores chatos",
+   "motivo": "a jp-porta-sacada-folha do jogo",
+   "parametros": {
+    "modelo": "folha-quadro",
+    "enchimento": "vidro",
+    "puxador": "chapa",
+    "largura": 800,
+    "altura": 1940,
+    "espessura": 18,
+    "centro": 380,
+    "base": 40,
+    "recuo": 34,
+    "saliencia": 2,
+    "montante": 60,
+    "travessa": 60,
+    "rodape": 60,
+    "travessaDoMeio": 0,
+    "ripas": 0,
+    "ripasDeitadas": 0,
+    "larguraDoVisor": 230,
+    "alturaDoPuxador": 980
+   }
+  },
+  "porta-vidro-folha": {
+   "descricao": "folha de vidro de loja, com faixa de cor",
+   "motivo": "a jp-porta-vidro-folha do jogo",
+   "parametros": {
+    "modelo": "folha-quadro",
+    "recuo": 36,
+    "base": 50,
+    "centro": 402.5,
+    "altura": 1900,
+    "largura": 865,
+    "espessura": 24,
+    "puxador": "nenhum",
+    "enchimento": "vidro",
+    "montante": 55,
+    "travessa": 55,
+    "rodape": 110,
+    "travessaDoMeio": 80,
+    "alturaDoMeio": 930,
+    "ripas": 0,
+    "ripasDeitadas": 0
+   }
+  },
+  "porta-maca-folha": {
+   "descricao": "folha larga de hospital, com visor e barra",
+   "motivo": "a jp-porta-maca-folha do jogo",
+   "parametros": {
+    "modelo": "folha-visor",
+    "puxador": "barra",
+    "lado": "direita",
+    "largura": 1100,
+    "espessura": 30,
+    "montante": 220,
+    "travessa": 350,
+    "rodape": 900,
+    "larguraDoVisor": 210,
+    "alturaDoPuxador": 1015
+   }
+  },
+  "porta-interna-marco": {
+   "descricao": "marco interno com soleira e guarnição chanfrada nas duas faces",
+   "motivo": "o jp-porta-interna-marco do jogo",
+   "parametros": {
+    "modelo": "marco-guarnicao",
+    "ripas": 0,
+    "ripasDeitadas": 0,
+    "largura": 990,
+    "altura": 2045,
+    "espessura": 100,
+    "montante": 60,
+    "travessa": 60,
+    "saliencia": 12,
+    "rodape": 8
+   }
+  },
+  "porta-rua-marco": {
+   "descricao": "marco da porta de entrada, com moldura, soleira e bandeira",
+   "motivo": "o jp-porta-rua-marco do jogo",
+   "parametros": {
+    "modelo": "marco-moldura",
+    "ripas": 0,
+    "ripasDeitadas": 0,
+    "largura": 1850,
+    "altura": 2350,
+    "espessura": 80,
+    "montante": 90,
+    "travessa": 90,
+    "rodape": 50,
+    "recuo": 160,
+    "travessaDoMeio": 60,
+    "alturaDoMeio": 1950,
+    "chanfro": 8
+   }
+  },
+  "porta-sacada-marco": {
+   "descricao": "marco da porta da sacada, de metal",
+   "motivo": "o jp-porta-sacada-marco do jogo",
+   "parametros": {
+    "modelo": "marco-moldura",
+    "ripas": 0,
+    "ripasDeitadas": 0,
+    "largura": 1700,
+    "altura": 2050,
+    "espessura": 64,
+    "montante": 70,
+    "travessa": 70,
+    "rodape": 40,
+    "recuo": 120,
+    "aba": 0,
+    "travessaDoMeio": 0,
+    "chanfro": 6
+   }
+  },
+  "porta-vidro-marco": {
+   "descricao": "marco da porta de loja, com trilho e bandeira de vidro",
+   "motivo": "o jp-porta-vidro-marco do jogo",
+   "parametros": {
+    "modelo": "marco-moldura",
+    "ripas": 0,
+    "ripasDeitadas": 0,
+    "largura": 1850,
+    "altura": 2350,
+    "espessura": 80,
+    "montante": 90,
+    "travessa": 90,
+    "rodape": 50,
+    "recuo": 160,
+    "travessaDoMeio": 90,
+    "alturaDoMeio": 1950,
+    "chanfro": 0
+   }
+  },
+  "porta-maca-marco": {
+   "descricao": "moldura da porta larga de hospital",
+   "motivo": "o jp-porta-maca-marco do jogo",
+   "parametros": {
+    "modelo": "marco-guarnicao",
+    "ripas": 0,
+    "ripasDeitadas": 0,
+    "largura": 1200,
+    "altura": 2045,
+    "espessura": 100,
+    "montante": 50,
+    "travessa": 45,
+    "saliencia": 12,
+    "rodape": 0,
+    "chanfro": 0,
+    "batente": 10,
+    "sobreposicao": 5
+   }
+  },
+  "marco-largo": {
+   "descricao": "moldura larga de aço, sem folha",
+   "motivo": "o jp-marco-largo do jogo",
+   "parametros": {
+    "modelo": "marco-guarnicao",
+    "ripas": 0,
+    "ripasDeitadas": 0,
+    "largura": 1790,
+    "altura": 2360,
+    "espessura": 100,
+    "montante": 105,
+    "travessa": 100,
+    "saliencia": 15,
+    "rodape": 0,
+    "chanfro": 0,
+    "batente": 45,
+    "sobreposicao": 45
+   }
+  },
+  "porta-de-abrir-folha": {
+   "descricao": "folha de abrir de almofada e vidro, com a origem na dobradiça e o puxador na borda oposta",
+   "motivo": "variante que o jogo não tem",
+   "parametros": {
+    "modelo": "folha-quadro",
+    "enchimento": "painel",
+    "lado": "direita",
+    "largura": 820,
+    "altura": 2100,
+    "espessura": 36,
+    "centro": 410,
+    "recuo": -25,
+    "saliencia": 25,
+    "montante": 110,
+    "travessa": 110,
+    "rodape": 200,
+    "travessaDoMeio": 120,
+    "alturaDoMeio": 900,
+    "ripas": 1,
+    "ripasDeitadas": 2,
+    "alturaDoPuxador": 1050
+   }
+  },
+  "porta-ripada-larga-folha": {
+   "descricao": "folha de correr de loja toda de vidro, larga, com grade",
+   "motivo": "variante que o jogo não tem",
+   "parametros": {
+    "modelo": "folha-quadro",
+    "enchimento": "vidro",
+    "puxador": "chapa",
+    "largura": 1200,
+    "altura": 2200,
+    "espessura": 36,
+    "recuo": 66,
+    "saliencia": 6,
+    "montante": 80,
+    "travessa": 80,
+    "rodape": 200,
+    "travessaDoMeio": 0,
+    "ripas": 3,
+    "ripasDeitadas": 4,
+    "alturaDoPuxador": 1000
+   }
+  },
+  "porta-parede-grossa-marco": {
+   "descricao": "marco interno para parede de 200 mm e vão de 1000 mm",
+   "motivo": "variante que o jogo não tem",
+   "parametros": {
+    "modelo": "marco-guarnicao",
+    "ripas": 0,
+    "ripasDeitadas": 0,
+    "largura": 1140,
+    "altura": 2245,
+    "espessura": 200,
+    "montante": 80,
+    "travessa": 80,
+    "saliencia": 15,
+    "rodape": 10,
+    "batente": 45,
+    "sobreposicao": 15
+   }
+  }
+ }
+}

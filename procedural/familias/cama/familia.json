@@ -1,0 +1,55 @@
+{
+  "formato": "mecanifica.familia@1",
+  "id": "cama",
+  "versao": "1.0.0",
+  "nivel": "objeto",
+  "aprovacao": "por-perfis",
+  "parametros": {
+    "cabeceira": { "tipo": "escolha", "opcoes": [ "madeira", "estofada", "nenhuma" ], "padrao": "madeira" },
+    "apoio": { "tipo": "escolha", "opcoes": [ "pes", "plataforma", "parede" ], "padrao": "pes" },
+    "pe": { "tipo": "escolha", "opcoes": [ "bloco", "torneado" ], "padrao": "bloco" },
+    "eixo": { "tipo": "escolha", "opcoes": [ "z", "x" ], "padrao": "z" },
+    "coberta": { "tipo": "escolha", "opcoes": [ "cama", "dobrada", "nenhuma" ], "padrao": "cama" },
+    "faixa": { "tipo": "escolha", "opcoes": [ "dobra", "manta", "nenhuma" ], "padrao": "dobra" },
+    "paineis": { "tipo": "inteiro", "unidade": "contagem", "padrao": 1, "minimo": 1, "maximo": 2, "medio": 1 },
+    "largura": { "tipo": "numero", "unidade": "mm", "padrao": 1450, "minimo": 700, "maximo": 2000, "medio": 1200 },
+    "comprimento": { "tipo": "numero", "unidade": "mm", "padrao": 1997, "minimo": 1600, "maximo": 2200, "medio": 2000 },
+    "altura": { "tipo": "numero", "unidade": "mm", "padrao": 850, "minimo": 500, "maximo": 1300, "medio": 850 },
+    "alturaDoPe": { "tipo": "numero", "unidade": "mm", "padrao": 90, "minimo": 50, "maximo": 330, "medio": 120 },
+    "alturaDoEstrado": { "tipo": "numero", "unidade": "mm", "padrao": 290, "minimo": 150, "maximo": 380, "medio": 280 },
+    "alturaDoColchao": { "tipo": "numero", "unidade": "mm", "padrao": 460, "minimo": 370, "maximo": 650, "medio": 450 },
+    "folgaDoColchao": { "tipo": "numero", "unidade": "mm", "padrao": 34, "minimo": 14, "maximo": 80, "medio": 50 },
+    "travesseiros": { "tipo": "inteiro", "unidade": "contagem", "padrao": 2, "minimo": 0, "maximo": 2, "medio": 1 },
+    "larguraDoTravesseiro": { "tipo": "numero", "unidade": "mm", "padrao": 630, "minimo": 300, "maximo": 750, "medio": 600 },
+    "profundidadeDoTravesseiro": { "tipo": "numero", "unidade": "mm", "padrao": 430, "minimo": 250, "maximo": 500, "medio": 420 },
+    "alturaDoTravesseiro": { "tipo": "numero", "unidade": "mm", "padrao": 167, "minimo": 70, "maximo": 170, "medio": 140 },
+    "inicioDaCoberta": { "tipo": "numero", "unidade": "mm", "padrao": 663, "minimo": 550, "maximo": 900, "medio": 660 },
+    "caimentoDaCoberta": { "tipo": "numero", "unidade": "mm", "padrao": 156, "minimo": 100, "maximo": 180, "medio": 130 }
+  },
+  "restricoes": [
+    {"id": "travesseiros-cabem", "expressao": "largura - 2 * folgaDoColchao >= travesseiros * (larguraDoTravesseiro + 20)", "motivo": "os travesseiros não cabem lado a lado no colchão; estreite o travesseiro, tire um ou alargue a cama", "ajustar": ["largura", "larguraDoTravesseiro", "travesseiros", "folgaDoColchao"]},
+    {"id": "travesseiro-baixo", "expressao": "alturaDoTravesseiro <= 0.4 * min(larguraDoTravesseiro, profundidadeDoTravesseiro)", "motivo": "o travesseiro fica mais alto que 40% do lado menor; baixe a altura ou aumente os lados", "ajustar": ["alturaDoTravesseiro"]},
+    {"id": "colchao-com-altura", "expressao": "alturaDoColchao - alturaDoEstrado >= 70", "motivo": "o colchão fica com menos de 70 mm; suba o colchão ou baixe o estrado", "ajustar": ["alturaDoColchao", "alturaDoEstrado"]},
+    {"id": "colchao-nao-vira-bloco", "expressao": "alturaDoColchao - alturaDoEstrado <= 320", "motivo": "o colchão fica com mais de 320 mm; baixe o colchão ou suba o estrado", "ajustar": ["alturaDoColchao", "alturaDoEstrado"]},
+    {"id": "estrado-com-altura", "expressao": "alturaDoEstrado - alturaDoPe >= 40", "motivo": "o estrado fica com menos de 40 mm de altura; baixe o pé ou suba o estrado", "ajustar": ["alturaDoPe", "alturaDoEstrado"]},
+    {"id": "cabeceira-acima-do-colchao", "expressao": "altura - alturaDoColchao >= 100", "motivo": "a cabeceira sobe menos de 100 mm acima do colchão; aumente a altura ou baixe o colchão", "ajustar": ["altura", "alturaDoColchao"], "quando": {"cabeceira": ["madeira", "estofada"]}},
+    {"id": "coberta-acima-do-estrado", "expressao": "alturaDoColchao - alturaDoEstrado >= caimentoDaCoberta", "motivo": "a coberta desce abaixo do alto do estrado e entra nele; encurte o caimento ou engrosse o colchão", "ajustar": ["caimentoDaCoberta", "alturaDoColchao", "alturaDoEstrado"], "quando": {"coberta": ["cama"]}},
+    {"id": "coberta-depois-do-travesseiro", "expressao": "inicioDaCoberta >= min(travesseiros, 1) * (profundidadeDoTravesseiro + 180)", "motivo": "a coberta começa debaixo do travesseiro; comece a coberta mais para os pés ou diminua a profundidade do travesseiro", "ajustar": ["inicioDaCoberta", "profundidadeDoTravesseiro"], "quando": {"coberta": ["cama"]}}
+  ],
+  "portas": [],
+  "ferramentas": [ "tecido", "movel" ],
+  "perguntas": {
+    "leito": [ "O colchão parece cheio e macio, assentado no estrado, sem flutuar?", "Os travesseiros pousam no colchão em toda a base, sem um lado no ar?" ],
+    "coberta": [ "A coberta veste o colchão nos lados, no pé e por cima, sem o colchão aparecer através dela?", "A dobra do lençol ou a manta acompanha a coberta, por fora dela?" ],
+    "apoio": [ "A cama tem peso e fica firme no chão ou presa na parede, com os pés ligados ao estrado?" ]
+  },
+  "perfis": {
+    "cama-casal": {"descricao":"cama de casal de madeira, com dois travesseiros e a dobra do lençol","motivo":"o jp-cama-casal do jogo","parametros":{"largura":1450}},
+    "cama-solteiro": {"descricao":"cama de solteiro de madeira, com um travesseiro","motivo":"o jp-cama-solteiro do jogo","parametros":{"largura":1000,"altura":600,"alturaDoPe":80,"alturaDoEstrado":240,"alturaDoColchao":370,"travesseiros":1,"larguraDoTravesseiro":670,"profundidadeDoTravesseiro":420,"alturaDoTravesseiro":157,"folgaDoColchao":33,"inicioDaCoberta":643,"caimentoDaCoberta":116}},
+    "cama-casal-moderna": {"descricao":"cama de casal baixa, de base recuada, cabeceira estofada em dois painéis e manta nos pés","motivo":"o jp-cama-casal-moderna do jogo","parametros":{"cabeceira":"estofada","paineis":2,"apoio":"plataforma","faixa":"manta","largura":1452,"comprimento":2000,"altura":847,"alturaDoPe":140,"alturaDoEstrado":260,"alturaDoColchao":446,"alturaDoTravesseiro":154,"profundidadeDoTravesseiro":410,"folgaDoColchao":19,"inicioDaCoberta":701,"caimentoDaCoberta":146}},
+    "cama-moderna": {"descricao":"cama de solteiro de cabeceira estofada e pés finos, com manta nos pés","motivo":"o jp-cama-moderna do jogo","parametros":{"cabeceira":"estofada","pe":"torneado","faixa":"manta","largura":1003,"comprimento":2000,"altura":847,"alturaDoPe":140,"alturaDoEstrado":260,"alturaDoColchao":446,"travesseiros":1,"larguraDoTravesseiro":660,"profundidadeDoTravesseiro":410,"alturaDoTravesseiro":154,"folgaDoColchao":19,"inicioDaCoberta":701,"caimentoDaCoberta":146}},
+    "cama-king-estofada": {"descricao":"cama larga de cabeceira estofada alta em dois painéis, sobre base recuada","motivo":"variante que o jogo não tem","parametros":{"cabeceira":"estofada","paineis":2,"apoio":"plataforma","faixa":"manta","largura":1960,"comprimento":2150,"altura":1150,"alturaDoPe":100,"alturaDoEstrado":260,"alturaDoColchao":500,"larguraDoTravesseiro":700,"folgaDoColchao":24,"inicioDaCoberta":700,"caimentoDaCoberta":170}},
+    "cama-sem-cabeceira": {"descricao":"cama estreita sem cabeceira, de quatro pés torneados altos, sem faixa na coberta","motivo":"variante que o jogo não tem","parametros":{"cabeceira":"nenhuma","pe":"torneado","faixa":"nenhuma","largura":900,"comprimento":1900,"alturaDoPe":220,"alturaDoEstrado":320,"alturaDoColchao":480,"travesseiros":1,"larguraDoTravesseiro":560,"profundidadeDoTravesseiro":400,"alturaDoTravesseiro":144,"inicioDaCoberta":660}},
+    "cama-de-cela": {"descricao":"cama de cela presa na parede, com a coberta dobrada nos pés","motivo":"a jp-cama-de-cela do jogo, de comprimento em x","parametros":{"cabeceira":"nenhuma","apoio":"parede","eixo":"x","coberta":"dobrada","faixa":"nenhuma","largura":800,"comprimento":1900,"altura":540,"alturaDoPe":320,"alturaDoEstrado":370,"alturaDoColchao":452,"folgaDoColchao":22,"travesseiros":1,"larguraDoTravesseiro":470,"profundidadeDoTravesseiro":330,"alturaDoTravesseiro":96}}
+  }
+}

@@ -1,0 +1,1093 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "mesa",
+  "versao": "1.0.0",
+  "mecanica": {
+    "data": "2026-12-26",
+    "pontos": {
+      "medio": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaTravessa": 150,
+          "apoio": "pes",
+          "cantoneiras": 0,
+          "chanfroDoPe": 4,
+          "chanfroDoTampo": 8,
+          "espessuraDaSaia": 25,
+          "espessuraDaTravessa": 30,
+          "espessuraDoTampo": 40,
+          "gavetas": 0,
+          "largura": 1200,
+          "larguraDaBase": 450,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 400,
+          "origem": "centro",
+          "profundidade": 700,
+          "recuoDaFrente": 50,
+          "recuoDaSaia": 15,
+          "recuoLateral": 50,
+          "redondo": 0,
+          "saia": 0,
+          "secaoDoPe": 60,
+          "travessaAlta": 0,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:2e159381709b3ab99143361c784e2b54c22dfe2ebde230186b8100b342b22fbc",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 50,
+      "recusasDeclaradas": [
+        {
+          "ponto": "cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "espessuraDoTampo=18",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "largura=400",
+          "restricao": "pes-cabem-na-largura"
+        },
+        {
+          "ponto": "redondo=1",
+          "restricao": "redondo-sem-achatar"
+        }
+      ]
+    },
+    "portas": [],
+    "perfis": {
+      "escrivaninha": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaTravessa": 100,
+          "apoio": "painel",
+          "cantoneiras": 0,
+          "chanfroDoPe": 6,
+          "chanfroDoTampo": 12,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 40,
+          "espessuraDoTampo": 45,
+          "gavetas": 3,
+          "largura": 1200,
+          "larguraDaBase": 440,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 380,
+          "origem": "parede",
+          "profundidade": 600,
+          "recuoDaFrente": 50,
+          "recuoDaSaia": 25,
+          "recuoLateral": 30,
+          "redondo": 0,
+          "saia": 0,
+          "secaoDoPe": 50,
+          "travessaAlta": 0,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:d3fed2f3ae7f65495c3bf556bc96da04265a6e0177d9eeef0a24a27c86d1bb97",
+        "medidas": []
+      },
+      "escrivaninha-de-dois-paineis": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaTravessa": 100,
+          "apoio": "painel",
+          "cantoneiras": 0,
+          "chanfroDoPe": 4,
+          "chanfroDoTampo": 12,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 40,
+          "espessuraDoTampo": 40,
+          "gavetas": 0,
+          "largura": 1600,
+          "larguraDaBase": 440,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 380,
+          "origem": "parede",
+          "profundidade": 650,
+          "recuoDaFrente": 40,
+          "recuoDaSaia": 25,
+          "recuoLateral": 40,
+          "redondo": 0,
+          "saia": 0,
+          "secaoDoPe": 40,
+          "travessaAlta": 0,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:fde36a6410a7c4f639df67531c32141a02071dbcac3a8aafb34185bf7bbac8a1",
+        "medidas": []
+      },
+      "escrivaninha-de-quatro-gavetas": {
+        "parametros": {
+          "altura": 780,
+          "alturaDaTravessa": 100,
+          "apoio": "painel",
+          "cantoneiras": 0,
+          "chanfroDoPe": 6,
+          "chanfroDoTampo": 12,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 40,
+          "espessuraDoTampo": 45,
+          "gavetas": 4,
+          "largura": 1500,
+          "larguraDaBase": 440,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 450,
+          "origem": "parede",
+          "profundidade": 700,
+          "recuoDaFrente": 50,
+          "recuoDaSaia": 25,
+          "recuoLateral": 30,
+          "redondo": 0,
+          "saia": 0,
+          "secaoDoPe": 50,
+          "travessaAlta": 0,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:9619e70ae8b611c6988fc5edc4167fb399b6151deea0ccee3d44f484aaeff8e9",
+        "medidas": []
+      },
+      "escrivaninha-moderna": {
+        "parametros": {
+          "altura": 730,
+          "alturaDaTravessa": 100,
+          "apoio": "pes",
+          "cantoneiras": 0,
+          "chanfroDoPe": 0,
+          "chanfroDoTampo": 0,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 40,
+          "espessuraDoTampo": 30,
+          "gavetas": 3,
+          "largura": 1200,
+          "larguraDaBase": 440,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 380,
+          "origem": "parede",
+          "profundidade": 600,
+          "recuoDaFrente": 40,
+          "recuoDaSaia": 25,
+          "recuoLateral": 30,
+          "redondo": 0,
+          "saia": 0,
+          "secaoDoPe": 40,
+          "travessaAlta": 0,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:8f9e1bbf78bdca1fa5896615717679e8bc6dc8b93f2c231c8de6c21f91b18997",
+        "medidas": []
+      },
+      "mesa-alta": {
+        "parametros": {
+          "altura": 995,
+          "alturaDaTravessa": 100,
+          "apoio": "coluna",
+          "cantoneiras": 0,
+          "chanfroDoPe": 8,
+          "chanfroDoTampo": 0,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 40,
+          "espessuraDoTampo": 35,
+          "gavetas": 0,
+          "largura": 700,
+          "larguraDaBase": 480,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 380,
+          "origem": "centro",
+          "profundidade": 700,
+          "recuoDaFrente": 45,
+          "recuoDaSaia": 25,
+          "recuoLateral": 45,
+          "redondo": 1,
+          "saia": 0,
+          "secaoDoPe": 70,
+          "travessaAlta": 0,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:0994f6873efea075048d2445b7881b115af3db930f6850cbcf286a971054299f",
+        "medidas": []
+      },
+      "mesa-baixa": {
+        "parametros": {
+          "altura": 400,
+          "alturaDaTravessa": 95,
+          "apoio": "pes",
+          "cantoneiras": 0,
+          "chanfroDoPe": 0,
+          "chanfroDoTampo": 16,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 60,
+          "espessuraDoTampo": 60,
+          "gavetas": 0,
+          "largura": 1000,
+          "larguraDaBase": 440,
+          "larguraDaTravessa": 40,
+          "larguraDoGaveteiro": 380,
+          "origem": "centro",
+          "profundidade": 550,
+          "recuoDaFrente": 40,
+          "recuoDaSaia": 25,
+          "recuoLateral": 40,
+          "redondo": 0,
+          "saia": 0,
+          "secaoDoPe": 70,
+          "travessaAlta": 0,
+          "travessaBaixa": 2
+        },
+        "hash": "sha256:f0294128d3fd498bdf366bd7c1aba1301c9ea51aca11b16d13738e604a2fa145",
+        "medidas": []
+      },
+      "mesa-com-prateleira": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaTravessa": 180,
+          "apoio": "pes",
+          "cantoneiras": 0,
+          "chanfroDoPe": 6,
+          "chanfroDoTampo": 12,
+          "espessuraDaSaia": 25,
+          "espessuraDaTravessa": 30,
+          "espessuraDoTampo": 50,
+          "gavetas": 0,
+          "largura": 1100,
+          "larguraDaBase": 440,
+          "larguraDaTravessa": 60,
+          "larguraDoGaveteiro": 380,
+          "origem": "centro",
+          "profundidade": 650,
+          "recuoDaFrente": 45,
+          "recuoDaSaia": 15,
+          "recuoLateral": 45,
+          "redondo": 0,
+          "saia": 70,
+          "secaoDoPe": 60,
+          "travessaAlta": 0,
+          "travessaBaixa": 2
+        },
+        "hash": "sha256:0826f354bb4d1facdcf838ce073424fed43ddda34cf5b32ecaed63dc795ae31b",
+        "medidas": []
+      },
+      "mesa-de-centro-redonda": {
+        "parametros": {
+          "altura": 380,
+          "alturaDaTravessa": 100,
+          "apoio": "coluna",
+          "cantoneiras": 0,
+          "chanfroDoPe": 8,
+          "chanfroDoTampo": 13,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 40,
+          "espessuraDoTampo": 40,
+          "gavetas": 0,
+          "largura": 760,
+          "larguraDaBase": 420,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 380,
+          "origem": "centro",
+          "profundidade": 760,
+          "recuoDaFrente": 45,
+          "recuoDaSaia": 25,
+          "recuoLateral": 45,
+          "redondo": 1,
+          "saia": 0,
+          "secaoDoPe": 60,
+          "travessaAlta": 0,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:34149beb871ddd7bb1da2ddbcd8fcc944b6d4876c651c0b72755087eafe2db1e",
+        "medidas": []
+      },
+      "mesa-de-jantar": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaTravessa": 100,
+          "apoio": "pes",
+          "cantoneiras": 0,
+          "chanfroDoPe": 8,
+          "chanfroDoTampo": 12,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 40,
+          "espessuraDoTampo": 50,
+          "gavetas": 0,
+          "largura": 1400,
+          "larguraDaBase": 440,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 380,
+          "origem": "centro",
+          "profundidade": 800,
+          "recuoDaFrente": 45,
+          "recuoDaSaia": 25,
+          "recuoLateral": 45,
+          "redondo": 0,
+          "saia": 90,
+          "secaoDoPe": 80,
+          "travessaAlta": 0,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:15b2625b030d971b34c2dcb3184225fccd83df455d87dc3b690ee71158c8b740",
+        "medidas": []
+      },
+      "mesa-de-jantar-moderna": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaTravessa": 100,
+          "apoio": "pes",
+          "cantoneiras": 0,
+          "chanfroDoPe": 0,
+          "chanfroDoTampo": 10,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 25,
+          "espessuraDoTampo": 35,
+          "gavetas": 0,
+          "largura": 1400,
+          "larguraDaBase": 440,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 380,
+          "origem": "centro",
+          "profundidade": 800,
+          "recuoDaFrente": 90,
+          "recuoDaSaia": 25,
+          "recuoLateral": 140,
+          "redondo": 0,
+          "saia": 0,
+          "secaoDoPe": 50,
+          "travessaAlta": 1,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:d19fc90baf5b0152dcc92249e936d00ec9698c59a532f815f982b70051a0ad69",
+        "medidas": []
+      },
+      "mesa-de-reuniao": {
+        "parametros": {
+          "altura": 745,
+          "alturaDaTravessa": 100,
+          "apoio": "cavalete",
+          "cantoneiras": 0,
+          "chanfroDoPe": 0,
+          "chanfroDoTampo": 0,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 40,
+          "espessuraDoTampo": 35,
+          "gavetas": 0,
+          "largura": 1200,
+          "larguraDaBase": 440,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 380,
+          "origem": "centro",
+          "profundidade": 760,
+          "recuoDaFrente": 60,
+          "recuoDaSaia": 25,
+          "recuoLateral": 180,
+          "redondo": 0,
+          "saia": 0,
+          "secaoDoPe": 40,
+          "travessaAlta": 0,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:6d5dd7e76b3dfd4520f42f37518b4da9d70dc5ebf9247749829467d43b973885",
+        "medidas": []
+      },
+      "mesa-de-trabalho": {
+        "parametros": {
+          "altura": 900,
+          "alturaDaTravessa": 220,
+          "apoio": "pes",
+          "cantoneiras": 0,
+          "chanfroDoPe": 0,
+          "chanfroDoTampo": 8,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 25,
+          "espessuraDoTampo": 60,
+          "gavetas": 0,
+          "largura": 1800,
+          "larguraDaBase": 440,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 380,
+          "origem": "parede",
+          "profundidade": 700,
+          "recuoDaFrente": 30,
+          "recuoDaSaia": 25,
+          "recuoLateral": 30,
+          "redondo": 0,
+          "saia": 0,
+          "secaoDoPe": 50,
+          "travessaAlta": 0,
+          "travessaBaixa": 2
+        },
+        "hash": "sha256:2eed694dfb0c724ea78531b4f2e5454df6f1766f4eb245de7cff742f626ec01e",
+        "medidas": []
+      },
+      "mesa-quadrada": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaTravessa": 100,
+          "apoio": "coluna",
+          "cantoneiras": 0,
+          "chanfroDoPe": 6,
+          "chanfroDoTampo": 10,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 40,
+          "espessuraDoTampo": 40,
+          "gavetas": 0,
+          "largura": 700,
+          "larguraDaBase": 440,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 380,
+          "origem": "centro",
+          "profundidade": 700,
+          "recuoDaFrente": 45,
+          "recuoDaSaia": 25,
+          "recuoLateral": 45,
+          "redondo": 0,
+          "saia": 0,
+          "secaoDoPe": 80,
+          "travessaAlta": 0,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:e66789475d0bec49848f2115d57a2ca2755d2f74fc57f587ffbc2b14f578b58b",
+        "medidas": []
+      },
+      "mesa-quadrada-escura": {
+        "parametros": {
+          "altura": 720,
+          "alturaDaTravessa": 100,
+          "apoio": "pes",
+          "cantoneiras": 1,
+          "chanfroDoPe": 4,
+          "chanfroDoTampo": 8,
+          "espessuraDaSaia": 22,
+          "espessuraDaTravessa": 40,
+          "espessuraDoTampo": 40,
+          "gavetas": 0,
+          "largura": 980,
+          "larguraDaBase": 440,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 380,
+          "origem": "centro",
+          "profundidade": 980,
+          "recuoDaFrente": 50,
+          "recuoDaSaia": 6,
+          "recuoLateral": 50,
+          "redondo": 0,
+          "saia": 115,
+          "secaoDoPe": 80,
+          "travessaAlta": 0,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:523b8691c13cb6129b420122528db3ddbece66075b54e60aebab1082616b3581",
+        "medidas": []
+      },
+      "mesa-redonda-de-jantar": {
+        "parametros": {
+          "altura": 750,
+          "alturaDaTravessa": 100,
+          "apoio": "coluna",
+          "cantoneiras": 0,
+          "chanfroDoPe": 8,
+          "chanfroDoTampo": 10,
+          "espessuraDaSaia": 30,
+          "espessuraDaTravessa": 40,
+          "espessuraDoTampo": 40,
+          "gavetas": 0,
+          "largura": 1120,
+          "larguraDaBase": 620,
+          "larguraDaTravessa": 50,
+          "larguraDoGaveteiro": 380,
+          "origem": "centro",
+          "profundidade": 1120,
+          "recuoDaFrente": 45,
+          "recuoDaSaia": 25,
+          "recuoLateral": 45,
+          "redondo": 1,
+          "saia": 0,
+          "secaoDoPe": 110,
+          "travessaAlta": 0,
+          "travessaBaixa": 0
+        },
+        "hash": "sha256:fb88f1ae0c616feff02bd9363c1b681cb6b428ab52bd136f6f5e5b88d2778c43",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 660,
+      "recusasDeclaradas": [
+        {
+          "ponto": "escrivaninha: altura=250",
+          "restricao": "altura-das-gavetas"
+        },
+        {
+          "ponto": "escrivaninha: cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "escrivaninha: espessuraDoTampo=18",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "escrivaninha: largura=400",
+          "restricao": "vao-das-pernas"
+        },
+        {
+          "ponto": "escrivaninha: recuoDaFrente=0",
+          "restricao": "frente-do-gaveteiro"
+        },
+        {
+          "ponto": "escrivaninha: recuoLateral=300",
+          "restricao": "vao-das-pernas"
+        },
+        {
+          "ponto": "escrivaninha: redondo=1",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "escrivaninha: saia=200",
+          "restricao": "gaveteiro-sem-saia"
+        },
+        {
+          "ponto": "escrivaninha: travessaAlta=1",
+          "restricao": "gaveteiro-sem-travessa"
+        },
+        {
+          "ponto": "escrivaninha: travessaBaixa=2",
+          "restricao": "gaveteiro-sem-travessa"
+        },
+        {
+          "ponto": "escrivaninha-de-dois-paineis: cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "escrivaninha-de-dois-paineis: chanfroDoTampo=20",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "escrivaninha-de-dois-paineis: espessuraDoTampo=18",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "escrivaninha-de-dois-paineis: redondo=1",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "escrivaninha-de-dois-paineis: saia=200",
+          "restricao": "saia-dentro-do-pe"
+        },
+        {
+          "ponto": "escrivaninha-de-dois-paineis: travessaAlta=1",
+          "restricao": "travessa-na-largura-do-pe"
+        },
+        {
+          "ponto": "escrivaninha-de-dois-paineis: travessaBaixa=2",
+          "restricao": "travessa-na-largura-do-pe"
+        },
+        {
+          "ponto": "escrivaninha-de-quatro-gavetas: altura=250",
+          "restricao": "altura-das-gavetas"
+        },
+        {
+          "ponto": "escrivaninha-de-quatro-gavetas: cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "escrivaninha-de-quatro-gavetas: espessuraDoTampo=18",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "escrivaninha-de-quatro-gavetas: largura=400",
+          "restricao": "vao-das-pernas"
+        },
+        {
+          "ponto": "escrivaninha-de-quatro-gavetas: recuoDaFrente=0",
+          "restricao": "frente-do-gaveteiro"
+        },
+        {
+          "ponto": "escrivaninha-de-quatro-gavetas: redondo=1",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "escrivaninha-de-quatro-gavetas: saia=200",
+          "restricao": "gaveteiro-sem-saia"
+        },
+        {
+          "ponto": "escrivaninha-de-quatro-gavetas: travessaAlta=1",
+          "restricao": "gaveteiro-sem-travessa"
+        },
+        {
+          "ponto": "escrivaninha-de-quatro-gavetas: travessaBaixa=2",
+          "restricao": "gaveteiro-sem-travessa"
+        },
+        {
+          "ponto": "escrivaninha-moderna: altura=250",
+          "restricao": "altura-das-gavetas"
+        },
+        {
+          "ponto": "escrivaninha-moderna: cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "escrivaninha-moderna: chanfroDoTampo=20",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "escrivaninha-moderna: largura=400",
+          "restricao": "vao-das-pernas"
+        },
+        {
+          "ponto": "escrivaninha-moderna: recuoDaFrente=0",
+          "restricao": "frente-do-gaveteiro"
+        },
+        {
+          "ponto": "escrivaninha-moderna: recuoLateral=300",
+          "restricao": "vao-das-pernas"
+        },
+        {
+          "ponto": "escrivaninha-moderna: redondo=1",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "escrivaninha-moderna: saia=200",
+          "restricao": "gaveteiro-sem-saia"
+        },
+        {
+          "ponto": "escrivaninha-moderna: travessaAlta=1",
+          "restricao": "gaveteiro-sem-travessa"
+        },
+        {
+          "ponto": "escrivaninha-moderna: travessaBaixa=2",
+          "restricao": "gaveteiro-sem-travessa"
+        },
+        {
+          "ponto": "mesa-alta: cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "mesa-alta: chanfroDoTampo=20",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-alta: gavetas=4",
+          "restricao": "gaveteiro-so-com-pes-ou-painel"
+        },
+        {
+          "ponto": "mesa-alta: largura=400",
+          "restricao": "base-cabe-na-largura"
+        },
+        {
+          "ponto": "mesa-alta: largura=2600",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "mesa-alta: larguraDaBase=900",
+          "restricao": "base-cabe-na-largura"
+        },
+        {
+          "ponto": "mesa-alta: profundidade=300",
+          "restricao": "base-cabe-na-profundidade"
+        },
+        {
+          "ponto": "mesa-alta: profundidade=1300",
+          "restricao": "redondo-sem-comprimento"
+        },
+        {
+          "ponto": "mesa-alta: saia=200",
+          "restricao": "saia-so-com-pes"
+        },
+        {
+          "ponto": "mesa-alta: travessaAlta=1",
+          "restricao": "travessa-so-com-pes"
+        },
+        {
+          "ponto": "mesa-alta: travessaBaixa=2",
+          "restricao": "travessa-so-com-pes"
+        },
+        {
+          "ponto": "mesa-baixa: altura=250",
+          "restricao": "travessa-baixa-com-altura"
+        },
+        {
+          "ponto": "mesa-baixa: alturaDaTravessa=700",
+          "restricao": "travessa-baixa-com-altura"
+        },
+        {
+          "ponto": "mesa-baixa: cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "mesa-baixa: espessuraDoTampo=18",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-baixa: gavetas=4",
+          "restricao": "altura-das-gavetas"
+        },
+        {
+          "ponto": "mesa-baixa: larguraDaTravessa=120",
+          "restricao": "travessa-na-largura-do-pe"
+        },
+        {
+          "ponto": "mesa-baixa: recuoDaFrente=200",
+          "restricao": "pes-cabem-na-profundidade"
+        },
+        {
+          "ponto": "mesa-baixa: redondo=1",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "mesa-baixa: saia=200",
+          "restricao": "apoio-com-altura"
+        },
+        {
+          "ponto": "mesa-baixa: secaoDoPe=30",
+          "restricao": "travessa-na-largura-do-pe"
+        },
+        {
+          "ponto": "mesa-baixa: travessaAlta=1",
+          "restricao": "uma-travessa-so"
+        },
+        {
+          "ponto": "mesa-com-prateleira: altura=250",
+          "restricao": "apoio-com-altura"
+        },
+        {
+          "ponto": "mesa-com-prateleira: alturaDaTravessa=700",
+          "restricao": "travessa-baixa-com-altura"
+        },
+        {
+          "ponto": "mesa-com-prateleira: espessuraDoTampo=18",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-com-prateleira: gavetas=4",
+          "restricao": "gaveteiro-sem-saia"
+        },
+        {
+          "ponto": "mesa-com-prateleira: larguraDaTravessa=120",
+          "restricao": "travessa-na-largura-do-pe"
+        },
+        {
+          "ponto": "mesa-com-prateleira: recuoDaSaia=45",
+          "restricao": "saia-dentro-do-pe"
+        },
+        {
+          "ponto": "mesa-com-prateleira: redondo=1",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "mesa-com-prateleira: secaoDoPe=30",
+          "restricao": "saia-dentro-do-pe"
+        },
+        {
+          "ponto": "mesa-com-prateleira: travessaAlta=1",
+          "restricao": "saia-ou-travessa-alta"
+        },
+        {
+          "ponto": "mesa-de-centro-redonda: cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "mesa-de-centro-redonda: chanfroDoTampo=20",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-de-centro-redonda: espessuraDoTampo=18",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-de-centro-redonda: gavetas=4",
+          "restricao": "altura-das-gavetas"
+        },
+        {
+          "ponto": "mesa-de-centro-redonda: largura=400",
+          "restricao": "base-cabe-na-largura"
+        },
+        {
+          "ponto": "mesa-de-centro-redonda: largura=2600",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "mesa-de-centro-redonda: larguraDaBase=900",
+          "restricao": "base-cabe-na-largura"
+        },
+        {
+          "ponto": "mesa-de-centro-redonda: profundidade=300",
+          "restricao": "base-cabe-na-profundidade"
+        },
+        {
+          "ponto": "mesa-de-centro-redonda: profundidade=1300",
+          "restricao": "redondo-sem-comprimento"
+        },
+        {
+          "ponto": "mesa-de-centro-redonda: saia=200",
+          "restricao": "apoio-com-altura"
+        },
+        {
+          "ponto": "mesa-de-centro-redonda: travessaAlta=1",
+          "restricao": "travessa-so-com-pes"
+        },
+        {
+          "ponto": "mesa-de-centro-redonda: travessaBaixa=2",
+          "restricao": "travessa-so-com-pes"
+        },
+        {
+          "ponto": "mesa-de-jantar: altura=250",
+          "restricao": "apoio-com-altura"
+        },
+        {
+          "ponto": "mesa-de-jantar: espessuraDoTampo=18",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-de-jantar: gavetas=4",
+          "restricao": "gaveteiro-sem-saia"
+        },
+        {
+          "ponto": "mesa-de-jantar: largura=400",
+          "restricao": "pes-cabem-na-largura"
+        },
+        {
+          "ponto": "mesa-de-jantar: redondo=1",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "mesa-de-jantar: secaoDoPe=30",
+          "restricao": "saia-dentro-do-pe"
+        },
+        {
+          "ponto": "mesa-de-jantar: travessaAlta=1",
+          "restricao": "saia-ou-travessa-alta"
+        },
+        {
+          "ponto": "mesa-de-jantar-moderna: cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "mesa-de-jantar-moderna: chanfroDoTampo=20",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-de-jantar-moderna: espessuraDoTampo=18",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-de-jantar-moderna: gavetas=4",
+          "restricao": "gaveteiro-sem-travessa"
+        },
+        {
+          "ponto": "mesa-de-jantar-moderna: largura=400",
+          "restricao": "pes-cabem-na-largura"
+        },
+        {
+          "ponto": "mesa-de-jantar-moderna: larguraDaTravessa=120",
+          "restricao": "travessa-na-largura-do-pe"
+        },
+        {
+          "ponto": "mesa-de-jantar-moderna: profundidade=300",
+          "restricao": "pes-cabem-na-profundidade"
+        },
+        {
+          "ponto": "mesa-de-jantar-moderna: redondo=1",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "mesa-de-jantar-moderna: saia=200",
+          "restricao": "saia-dentro-do-pe"
+        },
+        {
+          "ponto": "mesa-de-jantar-moderna: secaoDoPe=30",
+          "restricao": "travessa-na-largura-do-pe"
+        },
+        {
+          "ponto": "mesa-de-jantar-moderna: travessaBaixa=2",
+          "restricao": "uma-travessa-so"
+        },
+        {
+          "ponto": "mesa-de-reuniao: cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "mesa-de-reuniao: chanfroDoTampo=20",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-de-reuniao: gavetas=4",
+          "restricao": "gaveteiro-so-com-pes-ou-painel"
+        },
+        {
+          "ponto": "mesa-de-reuniao: largura=400",
+          "restricao": "pes-cabem-na-largura"
+        },
+        {
+          "ponto": "mesa-de-reuniao: redondo=1",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "mesa-de-reuniao: saia=200",
+          "restricao": "saia-dentro-do-pe"
+        },
+        {
+          "ponto": "mesa-de-reuniao: travessaAlta=1",
+          "restricao": "travessa-na-largura-do-pe"
+        },
+        {
+          "ponto": "mesa-de-reuniao: travessaBaixa=2",
+          "restricao": "travessa-na-largura-do-pe"
+        },
+        {
+          "ponto": "mesa-de-trabalho: altura=250",
+          "restricao": "travessa-baixa-com-altura"
+        },
+        {
+          "ponto": "mesa-de-trabalho: cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "mesa-de-trabalho: gavetas=4",
+          "restricao": "frente-do-gaveteiro"
+        },
+        {
+          "ponto": "mesa-de-trabalho: larguraDaTravessa=120",
+          "restricao": "travessa-na-largura-do-pe"
+        },
+        {
+          "ponto": "mesa-de-trabalho: redondo=1",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "mesa-de-trabalho: saia=200",
+          "restricao": "saia-dentro-do-pe"
+        },
+        {
+          "ponto": "mesa-de-trabalho: secaoDoPe=30",
+          "restricao": "travessa-na-largura-do-pe"
+        },
+        {
+          "ponto": "mesa-de-trabalho: travessaAlta=1",
+          "restricao": "uma-travessa-so"
+        },
+        {
+          "ponto": "mesa-quadrada: cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "mesa-quadrada: chanfroDoTampo=20",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-quadrada: espessuraDoTampo=18",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-quadrada: gavetas=4",
+          "restricao": "gaveteiro-so-com-pes-ou-painel"
+        },
+        {
+          "ponto": "mesa-quadrada: largura=400",
+          "restricao": "base-cabe-na-largura"
+        },
+        {
+          "ponto": "mesa-quadrada: larguraDaBase=900",
+          "restricao": "base-cabe-na-largura"
+        },
+        {
+          "ponto": "mesa-quadrada: profundidade=300",
+          "restricao": "base-cabe-na-profundidade"
+        },
+        {
+          "ponto": "mesa-quadrada: saia=200",
+          "restricao": "saia-so-com-pes"
+        },
+        {
+          "ponto": "mesa-quadrada: travessaAlta=1",
+          "restricao": "travessa-so-com-pes"
+        },
+        {
+          "ponto": "mesa-quadrada: travessaBaixa=2",
+          "restricao": "travessa-so-com-pes"
+        },
+        {
+          "ponto": "mesa-quadrada-escura: altura=250",
+          "restricao": "apoio-com-altura"
+        },
+        {
+          "ponto": "mesa-quadrada-escura: chanfroDoTampo=20",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-quadrada-escura: gavetas=4",
+          "restricao": "gaveteiro-sem-saia"
+        },
+        {
+          "ponto": "mesa-quadrada-escura: largura=400",
+          "restricao": "pes-cabem-na-largura"
+        },
+        {
+          "ponto": "mesa-quadrada-escura: profundidade=300",
+          "restricao": "cantoneiras-cabem-na-profundidade"
+        },
+        {
+          "ponto": "mesa-quadrada-escura: redondo=1",
+          "restricao": "redondo-so-com-coluna"
+        },
+        {
+          "ponto": "mesa-quadrada-escura: saia=0",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "mesa-quadrada-escura: travessaAlta=1",
+          "restricao": "saia-ou-travessa-alta"
+        },
+        {
+          "ponto": "mesa-redonda-de-jantar: cantoneiras=1",
+          "restricao": "cantoneira-pede-saia"
+        },
+        {
+          "ponto": "mesa-redonda-de-jantar: chanfroDoTampo=20",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-redonda-de-jantar: espessuraDoTampo=18",
+          "restricao": "chanfro-do-tampo"
+        },
+        {
+          "ponto": "mesa-redonda-de-jantar: gavetas=4",
+          "restricao": "gaveteiro-so-com-pes-ou-painel"
+        },
+        {
+          "ponto": "mesa-redonda-de-jantar: largura=400",
+          "restricao": "base-cabe-na-largura"
+        },
+        {
+          "ponto": "mesa-redonda-de-jantar: largura=2600",
+          "restricao": "redondo-sem-achatar"
+        },
+        {
+          "ponto": "mesa-redonda-de-jantar: larguraDaBase=200",
+          "restricao": "coluna-menor-que-a-base"
+        },
+        {
+          "ponto": "mesa-redonda-de-jantar: profundidade=300",
+          "restricao": "base-cabe-na-profundidade"
+        },
+        {
+          "ponto": "mesa-redonda-de-jantar: profundidade=1300",
+          "restricao": "redondo-sem-comprimento"
+        },
+        {
+          "ponto": "mesa-redonda-de-jantar: saia=200",
+          "restricao": "saia-so-com-pes"
+        },
+        {
+          "ponto": "mesa-redonda-de-jantar: travessaAlta=1",
+          "restricao": "travessa-so-com-pes"
+        },
+        {
+          "ponto": "mesa-redonda-de-jantar: travessaBaixa=2",
+          "restricao": "travessa-so-com-pes"
+        }
+      ]
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}

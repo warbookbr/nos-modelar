@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 887,
+  "verificacoes": 891,
   "gates": 46,
-  "testes": 841,
-  "completas": 110,
+  "testes": 845,
+  "completas": 114,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -467,6 +467,28 @@
    }
   },
   {
+   "id": "procedural/familias/balcao/balcao.test",
+   "caminho": "procedural/familias/balcao/balcao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça fora da medida ou pesada demais, corpo aberto, parte que entra em outra ou flutua, lateral de módulo que deixa fresta, ripa solta ou fora do",
+    "escopo": [
+     "procedural/familias/balcao/balcao.js",
+     "procedural/familias/balcao/composicoes.js",
+     "procedural/familias/balcao/derivar.js",
+     "procedural/familias/balcao/extensao.js",
+     "procedural/familias/balcao/familia.json",
+     "procedural/familias/balcao/index.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "fatia 5 do plano das famílias do jogo, 2026-12-25",
+    "prova": "procedural/familias/balcao/balcao.test.mjs"
+   }
+  },
+  {
    "id": "procedural/familias/cabo/cabo.test",
    "caminho": "procedural/familias/cabo/cabo.test.mjs",
    "tipo": "teste",
@@ -524,6 +546,28 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "429278944 2026-10-19"
+   }
+  },
+  {
+   "id": "procedural/familias/cama/cama.test",
+   "caminho": "procedural/familias/cama/cama.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça fora da medida ou pesada demais, corpo aberto ou que se atravessa, travesseiro com um lado no ar, colchão aparecendo através da coberta ou coberta através da faixa,",
+    "escopo": [
+     "procedural/familias/cama/cama.js",
+     "procedural/familias/cama/composicoes.js",
+     "procedural/familias/cama/derivar.js",
+     "procedural/familias/cama/extensao.js",
+     "procedural/familias/cama/familia.json",
+     "procedural/familias/cama/index.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "fatia 3 do plano das famílias do jogo, 2026-12-25",
+    "prova": "procedural/familias/cama/cama.test.mjs"
    }
   },
   {
@@ -1313,6 +1357,28 @@
    }
   },
   {
+   "id": "procedural/familias/mesa/mesa.test",
+   "caminho": "procedural/familias/mesa/mesa.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça fora da medida ou pesada demais, corpo aberto ou que se atravessa, parte flutuando, sem nome ou trocada, conjunto de partes sem composição,",
+    "escopo": [
+     "procedural/familias/mesa/mesa.js",
+     "procedural/familias/mesa/composicoes.js",
+     "procedural/familias/mesa/derivar.js",
+     "procedural/familias/mesa/extensao.js",
+     "procedural/familias/mesa/familia.json",
+     "procedural/familias/mesa/index.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "fatia 4 do plano das famílias do jogo, 2026-12-25",
+    "prova": "procedural/familias/mesa/mesa.test.mjs"
+   }
+  },
+  {
    "id": "procedural/familias/mola/mola.test",
    "caminho": "procedural/familias/mola/mola.test.mjs",
    "tipo": "teste",
@@ -1359,6 +1425,28 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "4ba73d9f2 2026-11-23"
+   }
+  },
+  {
+   "id": "procedural/familias/porta-e-vao/porta-e-vao.test",
+   "caminho": "procedural/familias/porta-e-vao/porta-e-vao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "folha com a origem deslocada (o jogo a anima por ela), peça fora da medida ou pesada demais, corpo aberto ou que se atravessa, parte solta,",
+    "escopo": [
+     "procedural/familias/porta-e-vao/porta.js",
+     "procedural/familias/porta-e-vao/composicoes.js",
+     "procedural/familias/porta-e-vao/derivar.js",
+     "procedural/familias/porta-e-vao/extensao.js",
+     "procedural/familias/porta-e-vao/familia.json",
+     "procedural/familias/porta-e-vao/index.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "fatia 6 do plano das famílias do jogo, 2026-12-25",
+    "prova": "procedural/familias/porta-e-vao/porta-e-vao.test.mjs"
    }
   },
   {

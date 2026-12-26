@@ -38,7 +38,7 @@ Os tipos são três. O modificador age sobre uma forma que já existe; o gerador
 | 24 | texto e escala gravados (`texto`) | modificador | 19 (5%) | 9 | não | grava ou põe em relevo letras, números e escalas graduadas (paquímetro, mostrador, placa) |
 | 25 | polia e correia (`polia`) | especializado | 18 (5%) | 7 | parcial | gera polias em V ou dentadas e a correia fechada que as envolve na posição certa |
 | 26 | perfil aerodinâmico e pás (`aerofolio`) | gerador | 17 (5%) | 6 | parcial | gera asa, empenagem, pá de hélice, rotor e ventoinha por perfil NACA, corda, torção, enflechamento e número de pás |
-| 27 | elementos de construção (`arquitetura`) | gerador | 13 (4%) | 6 | não | faz parede com aberturas, laje, telhado de águas e escada por espelho e piso |
+| 27 | elementos de construção (`arquitetura`) | gerador | 13 (4%) | 6 | parcial | faz parede com aberturas, laje, telhado de águas e escada por espelho e piso |
 | 28 | corte e união gerais (`booleana`) | modificador | 11 (3%) | 9 | parcial | subtrai, une ou intersecta formas quaisquer, para rasgos, janelas, cavidades e peças fundidas |
 | 29 | dobrar, torcer e afunilar (`deforma`) | modificador | 11 (3%) | 9 | não | deforma uma forma pronta ao longo de um eixo (shape de skate, lâmina curva, escudo abaulado, cabide) |
 | 30 | rolamentos e buchas (`rolamento`) | especializado | 11 (3%) | 4 | parcial | gera rolamento por série com anéis, corpos rolantes, gaiola e vedação, e bucha e mancal com furação |
@@ -76,14 +76,14 @@ As ferramentas que não existem ou existem em parte, na mesma ordem, com o que j
 - molas (`parcial`, 26 objetos): família `mola`: compressão de pontas encostadas, tração com gancho em cada ponta e torção com braços retos, por fio, diâmetro externo, comprimento livre e espiras; ponta retificada, gancho de outros tipos e mola montada entre dois pontos não.
 - rosca (`parcial`, 26 objetos): a rosca externa do parafuso da família `fixador`: o filete de perfil trapezoidal varrido pela `helice` do `friso` sobre o núcleo no diâmetro menor, cosmética (sólido à parte, `rosca` 1) ou fundida num corpo só que passa no STEP (`rosca` 2, cerca de 1 s por parafuso); rosca interna e rosca fina não.
 - tecido e estofado (`parcial`, 26 objetos): `procedural/familias/tecido/` solta um pano sobre cama, mesa ou banco e faz cortina, toalha dobrada e enrolada, pela família na receita; `npm run vestir` mostra e confere o apoio; `procedural/familias/estofado/` faz sofá, poltrona, banco de espera e almofada, e a almofada e o gomo dela servem a outras famílias; lona, vela, rede e capitonê não.
-- móvel modular (`parcial`, 23 objetos): família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, e família `cadeira`, com cinco perfis; mesa não, e o sofá está em tecido e estofado.
+- móvel modular (`parcial`, 23 objetos): família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, família `cadeira`, com cinco perfis, família `mesa`, com quinze perfis de mesa e escrivaninha sobre pés, coluna, cavalete ou painel e gaveteiro parado, família `balcao`, com dez perfis de balcão, vitrine e recepção que encostam lado a lado, e família `cama`, com cabeceira de madeira, estofada ou nenhuma; beliche e dossel não, e o sofá está em tecido e estofado.
 - fixadores normalizados (`parcial`, 21 objetos): família `fixador`: parafuso de cabeça sextavada, allen ou abaulada, porca sextavada e arruela lisa, de M3 a M24 pela tabela ISO de rosca grossa; rebite, pino, porca de outros tipos e normas além da ISO métrica não.
 - relevo funcional (`parcial`, 21 objetos): núcleo: displace com ruído; padrão regular não existe.
 - elos ao longo de caminho fechado (`parcial`, 19 objetos): famílias `roda-dentada` (ISO 606 série B), `corrente` (corrente de rolos fechada em volta de duas rodas, com `transmissaoPorCorrente`) e `esteira` (sapatas de aço com garra em volta da motriz e da guia, com roletes); corrente dupla, série A, esteira de borracha, porta-cabos e degraus de escada rolante não.
 - texto e escala gravados (`não`, 19 objetos): nem esboço nem núcleo.
 - polia e correia (`parcial`, 18 objetos): família `polia-e-correia`: polia dentada GT2, HTD 3M, HTD 5M e T5 por dentes, com ou sem flanges, polia em V das seções Z, A e B da ISO 4183 de um a quatro canais e polia lisa, com cubo, furo e a porta do eixo; a correia dentada fechada entre duas polias dentadas (`transmissaoDentada`, `geometriaDaCorreia` e `passosDaCorreia` em `correia.js`), com número inteiro de dentes e a distância entre centros recalculada, e a correia em V (seção da DIN 2215, uma volta por canal) e a lisa entre duas polias do mesmo tipo (`transmissaoPorAtrito` e `passosDaCorreiaPorAtrito`); o comprimento comercial da correia em V, o tensor e mais de duas polias não.
 - perfil aerodinâmico e pás (`parcial`, 17 objetos): família `superficie-aerodinamica`: asa, estabilizador, deriva, pá de hélice e hélice de até 9 pás por perfil de quatro dígitos, corda, espessura, torção, enflechamento, diedro e ponta levantada, com a superfície de comando (flap, aileron, leme) em vão com fresta e deflexão; rotor de turbina, ventoinha carenada e perfil de catálogo não.
-- elementos de construção (`não`, 13 objetos): nem esboço nem núcleo.
+- elementos de construção (`parcial`, 13 objetos): família `porta-e-vao`, com quinze perfis de folha, de correr ou de abrir, e de marco, com a origem da folha escolhida por parâmetro; porta camarão, pivotante, arco, parede, laje, telhado e escada não.
 - corte e união gerais (`parcial`, 11 objetos): núcleo: subtrair, unir, intersectar e aparar, também no esboço 2.0 pelos passos crus; o esboço 2.0 não tem atalho de recorte entre formas.
 - dobrar, torcer e afunilar (`não`, 11 objetos): nem esboço nem núcleo.
 - rolamentos e buchas (`parcial`, 11 objetos): família `rolamento`: rígido de esferas das séries 60 e 62 da ISO 15, aberto, vedado ou no mancal de pedestal; rolos, axial, agulhas e bucha não.
@@ -105,10 +105,6 @@ As ferramentas que não existem ou existem em parte, na mesma ordem, com o que j
 ### texto e escala gravados (`texto`)
 
 Grava ou põe em relevo letras, números e escalas graduadas (paquímetro, mostrador, placa). Parâmetros: texto ou divisões, fonte, altura, profundidade. Referências: BOSL2: text3d; CadQuery: text; Blender: objeto Text. Aqui: não, nem esboço nem núcleo. Atende 19 objetos em 9 famílias.
-
-### elementos de construção (`arquitetura`)
-
-Faz parede com aberturas, laje, telhado de águas e escada por espelho e piso. Parâmetros: planta, pé-direito, aberturas, inclinação, degraus. Referências: Blender: Archimesh; FreeCAD: BIM. Aqui: não, nem esboço nem núcleo. Atende 13 objetos em 6 famílias.
 
 ### dobrar, torcer e afunilar (`deforma`)
 
@@ -208,7 +204,7 @@ Faz almofada inflada com costura, lona esticada, vela e rede a partir de contorn
 
 ### móvel modular (`movel`)
 
-Faz caixaria de móvel com laterais, prateleiras, portas e gavetas por vãos. Parâmetros: dimensões, vãos, tipo de cada vão, espessura do painel. Referências: Blender: Archimesh (armários). Aqui: parcial, família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, e família `cadeira`, com cinco perfis; mesa não, e o sofá está em tecido e estofado. Atende 23 objetos em 6 famílias.
+Faz caixaria de móvel com laterais, prateleiras, portas e gavetas por vãos. Parâmetros: dimensões, vãos, tipo de cada vão, espessura do painel. Referências: Blender: Archimesh (armários). Aqui: parcial, família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, família `cadeira`, com cinco perfis, família `mesa`, com quinze perfis de mesa e escrivaninha sobre pés, coluna, cavalete ou painel e gaveteiro parado, família `balcao`, com dez perfis de balcão, vitrine e recepção que encostam lado a lado, e família `cama`, com cabeceira de madeira, estofada ou nenhuma; beliche e dossel não, e o sofá está em tecido e estofado. Atende 23 objetos em 6 famílias.
 
 ### fixadores normalizados (`fixador`)
 
@@ -229,6 +225,10 @@ Gera polias em V ou dentadas e a correia fechada que as envolve na posição cer
 ### perfil aerodinâmico e pás (`aerofolio`)
 
 Gera asa, empenagem, pá de hélice, rotor e ventoinha por perfil NACA, corda, torção, enflechamento e número de pás. Parâmetros: perfil, corda e torção ao longo do raio ou da envergadura, pás. Referências: OpenVSP; gerador de perfis NACA; Blender: Extra Objects. Aqui: parcial, família `superficie-aerodinamica`: asa, estabilizador, deriva, pá de hélice e hélice de até 9 pás por perfil de quatro dígitos, corda, espessura, torção, enflechamento, diedro e ponta levantada, com a superfície de comando (flap, aileron, leme) em vão com fresta e deflexão; rotor de turbina, ventoinha carenada e perfil de catálogo não. Atende 17 objetos em 6 famílias.
+
+### elementos de construção (`arquitetura`)
+
+Faz parede com aberturas, laje, telhado de águas e escada por espelho e piso. Parâmetros: planta, pé-direito, aberturas, inclinação, degraus. Referências: Blender: Archimesh; FreeCAD: BIM. Aqui: parcial, família `porta-e-vao`, com quinze perfis de folha, de correr ou de abrir, e de marco, com a origem da folha escolhida por parâmetro; porta camarão, pivotante, arco, parede, laje, telhado e escada não. Atende 13 objetos em 6 famílias.
 
 ### corte e união gerais (`booleana`)
 

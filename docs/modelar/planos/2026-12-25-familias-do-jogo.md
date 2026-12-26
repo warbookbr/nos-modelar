@@ -92,7 +92,16 @@ Parar e voltar à pessoa se a almofada feita aqui não ficar ao menos igual à d
 
 Ativado em 2026-12-25. Fatia 1 concluída no mesmo dia: 44 das 46 peças confirmadas, com tamanho, triângulos e partes na linha de base. 
 
-Fatia 2, `estofado`, em 2026-12-25: as 8 peças do jogo saem por 7 perfis (os sofás de couro e reto são o mesmo, com outras cores), com cada medida a menos de 3 mm da peça do jogo e no máximo 2,6% a mais de triângulos, e mais duas variantes, o sofá de três lugares e o banco de seis. A família tem 18 parâmetros e passou na aprovação mecânica. Os critérios de forma são os de `assento`, que já cobre sofá e poltrona, e por isso não há `estofado.json`. O sofá, a poltrona, o banco de espera e a almofada entraram na Unity numa cena de teste, sem aviso, com o estofado macio e as cores do jogo. A forma foi aprovada pela pessoa pela [prancha lado a lado](../banco-de-provas/familias-do-jogo-2026-12-25/estofado-prancha.png): "Aprovo os estofados" (por: Tiago, 2026-12-25). A fatia 3 espera o pedido dela.
+Fatia 2, `estofado`, em 2026-12-25: as 8 peças do jogo saem por 7 perfis (os sofás de couro e reto são o mesmo, com outras cores), com cada medida a menos de 3 mm da peça do jogo e no máximo 2,6% a mais de triângulos, e mais duas variantes, o sofá de três lugares e o banco de seis. A família tem 18 parâmetros e passou na aprovação mecânica. Os critérios de forma são os de `assento`, que já cobre sofá e poltrona, e por isso não há `estofado.json`. O sofá, a poltrona, o banco de espera e a almofada entraram na Unity numa cena de teste, sem aviso, com o estofado macio e as cores do jogo. A forma foi aprovada pela pessoa pela [prancha lado a lado](../banco-de-provas/familias-do-jogo-2026-12-25/estofado-prancha.png): "Aprovo os estofados" (por: Tiago, 2026-12-25).
+
+Fatias 3 a 6, em 2026-12-25: a pessoa pediu agentes em paralelo para agilizar ("dispara agentes sonnet 5.6 para agilizar e continuar o trabalho"), e por isso as quatro famílias saíram juntas, com a aprovação da forma e o teste na Unity no fim, e não entre uma e outra. As 36 peças do jogo que faltavam saem por perfil, com cada medida a menos de 2 mm e nenhuma com mais triângulos que a do jogo:
+
+- `cama`: 5 peças e 2 variantes, com 20 parâmetros ([prancha](../banco-de-provas/familias-do-jogo-2026-12-25/cama-prancha.png)). A coberta é o gomo do estofado, e não o pano da família `tecido` como o filtro previa, porque o pano com aba nos lados e no pé se atravessa ou abre nas quinas;
+- `mesa`: 11 peças e 4 variantes, com 24 parâmetros ([prancha](../banco-de-provas/familias-do-jogo-2026-12-25/mesa-prancha.png));
+- `balcao`: 8 peças e 3 variantes, com 25 parâmetros ([prancha](../banco-de-provas/familias-do-jogo-2026-12-25/balcao-prancha.png)). As ripas do módulo ficam centradas, a 10 mm do lugar delas no jogo;
+- `porta-e-vao`: 12 peças e 3 variantes, com 24 parâmetros ([prancha](../banco-de-provas/familias-do-jogo-2026-12-25/porta-e-vao-prancha.png)). A origem de cada folha é a da peça do jogo.
+
+As quatro passaram na aprovação mecânica. As perguntas de forma estão no contrato de cada uma, e por isso não há arquivo novo em `procedural/criterios/`. Quinze peças entraram na Unity numa cena de teste, sem aviso, com o sombreado e o vidro como os do jogo, os módulos de balcão encostados sem vão e as portas correndo no lugar das do jogo; o tom do tampo da mesa de jantar estava errado e foi corrigido. Falta a pessoa aprovar as formas.
 
 ## Fechamento
 
