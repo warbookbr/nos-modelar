@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3130 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3132 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -517,6 +517,10 @@
 ## docs/modelar/banco-de-provas/esqueleto-de-proporcao-2026-11-26/
 
 - `README.md` — Esqueleto de proporção: o humanoide de 1.750 mm aprovado em 2026-11-26
+
+## docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/
+
+- `TENTATIVAS.md` — Estilos do carro low poly
 
 ## docs/modelar/banco-de-provas/etapas-pela-impressao-2026-11-17/
 
@@ -1104,6 +1108,7 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
+- `2026-12-26-estilos-low-poly.md` — O motor muda o estilo do low poly sem mudar o modelo
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
