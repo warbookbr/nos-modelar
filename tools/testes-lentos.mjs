@@ -26,8 +26,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
-  /* 2026-12-26: o corpo nas poses e nos 13 clipes, dois corpos, de perto e de longe; 38 s sozinho (plano dos humanoides com variações, fatia 1) */
+  /* 2026-12-26: o corpo nas poses e nos 13 clipes, dois corpos, de perto e de longe; 77 s sozinho (plano dos humanoides com variações, fatia 1) */
   'tools/corpo/deformacao.test.mjs',
+  /* 2026-12-26: cada campo da ficha do humanoide mexido e gerado, para achar o que ninguém lê; 19 s sozinho (revisão da fatia 2 dos humanoides com variações) */
+  'procedural/familias/corpo/ficha-campos.test.mjs',
   /* 2026-12-26: um repositório de prova com dois commits, cada lado num processo, e a bancada aberta duas vezes; de 20 a 30 s sozinho (plano do aceite por perfil, fatia 2) */
   'tools/modelar/antes-e-depois.test.mjs',
   /* 2026-12-25: cada opção de teto do carro low poly nos treze perfis; uns 6 s sozinho e de 14 a 17 s no CI, contra sete perfis antes das picapes e dos SUVs (plano das famílias do jogo, fatia 2) */

@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 911,
+  "verificacoes": 912,
   "gates": 46,
-  "testes": 865,
-  "completas": 134,
+  "testes": 866,
+  "completas": 135,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1373,6 +1373,23 @@
     "teto": "20",
     "origem": "plano de corpo com ossos e movimento, fatia 3, 2026-12-26",
     "prova": "procedural/familias/corpo/corpo.test.mjs, casos \"acusa\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/ficha-campos.test",
+   "caminho": "procedural/familias/corpo/ficha-campos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "campo que a ficha aceita e o gerador não lê",
+    "escopo": [
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "40",
+    "origem": "revisão adversária da fatia 2 dos humanoides com variações, 2026-12-26",
+    "prova": "procedural/familias/corpo/ficha-campos.test.mjs, caso \"acusa o campo que ninguém lê\""
    }
   },
   {

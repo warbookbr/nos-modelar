@@ -1,7 +1,7 @@
 {
   "camadas": {
     "cabeca": {
-      "altura": 1694,
+      "altura": 94,
       "avanco": 0,
       "boca": { "abre": 1.6, "altura": 66, "canto": 0, "largura": 54, "salta": 0 },
       "bochecha": { "funda": 4 },
@@ -24,10 +24,6 @@
     },
     "cabelo": {
       "lados": { "D": { "cabelo": { "recorte": { "h0": 2, "h1": -6, "h2": 10, "h3": 6, "h4": -4, "h6": 4, "h7": 5, "h8": 4, "p1": 8, "p2": 6, "p3": -6 } } } },
-      "longe": [
-        { "ate": "olhos-alto", "de": "nariz", "lados": [6, 10], "tubo": "tronco", "zona": "cabelo" },
-        { "ate": "alto-da-testa", "de": "olhos-alto", "lados": [5, 12], "tubo": "tronco", "zona": "cabelo" }
-      ],
       "mechas": [],
       "volume": {
         "avanca": 2,
@@ -122,12 +118,7 @@
           }
         ],
         "feridasDoRosto": [],
-        "pintas": [
-          { "ate": "olhos-alto", "de": "olhos-baixo", "lados": [1, 2], "tubo": "tronco", "zona": "orbita" },
-          { "ate": "olhos-alto", "de": "olhos-baixo", "lados": [-2, -1], "tubo": "tronco", "zona": "orbita" }
-        ],
         "relevos": [
-          { "em": "sob-o-queixo", "move": [9, -7, 0], "nome": "queixo-torto", "raio": 70 },
           { "em": "ombro.E", "move": [4, -16, 6], "nome": "ombro-caido", "raio": 130 },
           { "em": "escapula.D", "move": [0, 6, -20], "nome": "escapula-saltada", "raio": 95 },
           { "em": "escapula.E", "move": [0, 0, -8], "nome": "escapula-funda", "raio": 80 },
@@ -170,7 +161,7 @@
             "testa": { "desloca": [0, 11], "frente": -5, "largura": -2, "tras": -2 }
           }
         },
-        "relevos": { "nariz": { "em": [0, 0, 4], "move": [0, 0, -7], "raio": -2 }, "orbita": { "em": [-2, 0, 7], "move": [0, 0, -8], "raio": 2 } }
+        "relevos": {}
       },
       "tinta": {
         "boca": { "cor": "#2E1513", "peso": 1 },
@@ -201,7 +192,7 @@
           "pescoco": 0.82,
           "tornozelo": 0.9
         },
-        "relevos": { "gluteo": 0, "peitoral": 0, "ponta-do-nariz": 0 }
+        "relevos": { "gluteo": 0, "peitoral": 0 }
       }
     },
     "pintura": {
@@ -239,13 +230,15 @@
       ]
     }
   },
+  "cores": "sha256:8a5768d3c74ae06d527f99868ecae023980405c49acf80d891eda449010711a3",
   "forma": "sem-aprovacao",
   "formato": "modelar.humanoide@1",
   "id": "zumbi-a",
   "malha": {
     "longe": "sha256:ce8e06f53fd5bd17de640c629b306acec208a4758ba741b48d661c28dee3f27c",
     "perto": "sha256:cbbfa0fb88dc8f20d509952166f3f118770ac617f23020938ce9a7a551d225e7",
-    "rigido": "sha256:692d080f85ada149f8f71734497b4ab3bb53044270c05c729a8339c23c8bf69f"
+    "rigido": "sha256:692d080f85ada149f8f71734497b4ab3bb53044270c05c729a8339c23c8bf69f",
+    "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
   },
   "semente": 0,
   "titulo": "Zumbi A"

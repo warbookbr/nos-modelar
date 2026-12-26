@@ -4,6 +4,9 @@
 import { ESQUELETO_DO_CORPO } from './esqueleto.js';
 import { REGIOES } from './corpo-de-base.js';
 
+/** A versão do formato da ficha, e o único lugar dela. */
+export const VERSAO = 1;
+export const FORMATO = `modelar.humanoide@${VERSAO}`;
 /** Os portes que existem: o esqueleto e os clipes são de cada um. */
 export const PORTES = Object.freeze({ '1.80': { esqueleto: ESQUELETO_DO_CORPO } });
 const semMudar = Object.fromEntries(Object.keys(REGIOES).map((r) => [r, 1]));
@@ -29,9 +32,7 @@ export const CABECAS = Object.freeze({
   },
 });
 
-/* Os anéis da cabeça de tubo que a versão de longe em partes pinta de cabelo. */
-const PINTAS = (...l) => l.map(([de, ate, a, b]) => ({ tubo: 'tronco', de, ate, lados: [a, b], zona: 'cabelo' }));
-/** O cabelo: o volume e o recorte, as mechas, o que um lado tem de diferente e a pintura de longe. */
+/** O cabelo: o volume e o recorte, as mechas e o que um lado tem de diferente. */
 export const CABELOS = Object.freeze({
   'pessoa-1': {
     volume: { frente: 15, topo: 13, lado: 8, nuca: 6, avanca: 3, recorte: { h0: 5, h1: -5, p2: -10, h2: -13, p3: -9, h3: -5, h4: -8, h6: 4, p7: -4, h7: -8, p8: 2, h8: -6 }, tufos: 4 },
@@ -40,13 +41,11 @@ export const CABELOS = Object.freeze({
       { volta: 1, de: 'p6', ate: 'p7', lado: 'D', desce: 14, sai: 9 }, { volta: 1, de: 'h7', ate: 'h8', lado: 'E', desce: 16, sai: 10 }, { volta: 0, de: 'p8', ate: 'h8', lado: 'E', desce: 14, sai: 6, suja: 1 }, { volta: 2, de: 'h3', ate: 'h5', lado: 'E', desce: 12, sai: 10 },
     ],
     lados: { E: { cabelo: { recorte: { h0: 5, p1: 9, h1: 6, p2: 1, h2: 3, p3: -5, h3: -2, h4: -6, h7: -8, h8: -4 } } } },
-    longe: PINTAS(['boca', 'olhos-alto', 5, 11], ['olhos-alto', 'alto-da-testa', 4, 12]),
   },
-  'pessoa-2': { volume: { frente: 6, topo: 6, lado: 6, nuca: 6, avanca: 1, recorte: { h1: 1, p2: -2, h2: 2, p3: 4, h3: 6, h4: -4 } }, longe: PINTAS(['boca', 'olhos-alto', 5, 11], ['olhos-alto', 'alto-da-testa', 4, 12]) },
+  'pessoa-2': { volume: { frente: 6, topo: 6, lado: 6, nuca: 6, avanca: 1, recorte: { h1: 1, p2: -2, h2: 2, p3: 4, h3: 6, h4: -4 } } },
   'do-zumbi-a': {
     volume: { frente: 7, topo: 7, lado: 7, nuca: 7, avanca: 2, recorte: { h0: 2, p1: -9, h1: 12, p2: 6, h2: 14, h3: 8, h4: -4, h6: 3, h7: -7, h8: 4 }, tufos: 5 },
     lados: { D: { cabelo: { recorte: { h0: 2, p1: 8, h1: -6, p2: 6, h2: 10, p3: -6, h3: 6, h4: -4, h6: 4, h7: 5, h8: 4 } } } },
-    longe: PINTAS(['nariz', 'olhos-alto', 6, 10], ['olhos-alto', 'alto-da-testa', 5, 12]),
   },
   'do-zumbi-b': {
     volume: { frente: 11, topo: 13, lado: 9, nuca: 6, avanca: 2, recorte: { h0: 4, p1: -2, h1: 4, p2: -2, h2: 4, p3: -8, h3: 4, h4: -4, h6: -8, p7: 10, h7: -14, p8: 6, h8: -10 }, tufos: 7 },
@@ -56,7 +55,6 @@ export const CABELOS = Object.freeze({
       { volta: 0, de: 'p7', ate: 'p8', lado: 'D', desce: 20, sai: 14 }, { volta: 2, de: 'p6', ate: 'p7', lado: 'D', desce: 20, sai: 14, suja: 1 },
     ],
     lados: { D: { cabelo: { recorte: { h0: 4, p1: 9, h1: 8, p2: 13, h2: 6, p3: 4, h3: 2, h4: -5, h6: -4, h7: -16, h8: -8 } } } },
-    longe: PINTAS(['nariz', 'olhos-alto', 6, 10], ['olhos-alto', 'alto-da-testa', 5, 12]),
   },
 });
 
@@ -73,14 +71,14 @@ export const ROUPAS = Object.freeze({
 
 /* O zumbi é um estado: o que ele multiplica (`vezes`), soma (`soma`) e põe de novo (`novos`), e o que um lado tem a mais (`lados`). Magro e torto: costela aberta
    sobre a barriga funda, pescoço fino com a cabeça à frente, membros finos com junta grossa; a mandíbula caída e torta, o olho quase fechado e o osso à mostra.
-   O torto está nos relevos sem par (um ombro caído, a escápula do outro lado saltada, o queixo para o lado), nos lados do rosto e nas manchas. */
+   O torto está nos relevos sem par (um ombro caído, a escápula do outro lado saltada, a mandíbula para o lado), nos lados do rosto e nas feridas. */
 const p = (largura, frente, tras, resto = {}) => ({ ...(largura ? { largura } : {}), ...(frente ? { frente } : {}), ...(tras ? { tras } : {}), ...resto });
 const ZUMBI = {
   nome: 'zumbi',
   vezes: {
     cabeca: { olho: { iris: 0.6 }, supercilio: { sobrancelha: 0 } },
     regioes: { bacia: 0.93, pescoco: 0.82, ombro: 0.9, braco: 0.78, cotovelo: 0.88, antebraco: 0.78, mao: 0.94, 'coxa-alta': 0.93, coxa: 0.84, joelho: 0.93, panturrilha: 0.86, tornozelo: 0.9 },
-    relevos: { 'ponta-do-nariz': 0, peitoral: 0, gluteo: 0 },
+    relevos: { peitoral: 0, gluteo: 0 },
   },
   soma: {
     cabeca: {
@@ -95,19 +93,15 @@ const ZUMBI = {
         'alto-da-testa': p(0, 0, 0, { desloca: [0, 9] }), cocuruto: p(0, 0, 0, { desloca: [0, 7] }),
       },
     },
-    relevos: { orbita: { em: [-2, 0, 7], raio: 2, move: [0, 0, -8] }, nariz: { em: [0, 0, 4], raio: -2, move: [0, 0, -7] } },
+    relevos: {},
   },
   lados: { E: { vezes: { olho: { cima: 0.2 } }, soma: { olho: { baixo: -3.5 }, supercilio: { altura: -6, carrega: 6 }, orbita: { cai: 4 } } }, D: { vezes: {}, soma: {} } },
   novos: {
     relevos: [
-      { nome: 'queixo-torto', em: 'sob-o-queixo', raio: 70, move: [9, -7, 0] },
       { nome: 'ombro-caido', em: 'ombro.E', raio: 130, move: [4, -16, 6] },
       { nome: 'escapula-saltada', em: 'escapula.D', raio: 95, move: [0, 6, -20] },
       { nome: 'escapula-funda', em: 'escapula.E', raio: 80, move: [0, 0, -8] },
       { nome: 'barriga-funda', em: 'barriga', raio: 70, move: [0, 0, -8] },
-    ],
-    pintas: [
-      { tubo: 'tronco', de: 'olhos-baixo', ate: 'olhos-alto', lados: [1, 2], zona: 'orbita' }, { tubo: 'tronco', de: 'olhos-baixo', ate: 'olhos-alto', lados: [-2, -1], zona: 'orbita' },
     ],
     feridas: [
       { tubo: 'tronco', de: 'cintura', ate: 'peito-baixo', lados: [0, 3], comprido: 68, largo: 46, eixo: 65, irregular: 0.45, borda: 6, fundo: 14, talude: 9, barras: 3 },
@@ -126,7 +120,7 @@ const ZUMBI = {
     olho: { cor: '#E8DFB4', peso: 1 }, labio: { cor: '#6B5C4F', peso: 1 }, boca: { cor: '#2E1513', peso: 1 }, dente: { cor: '#D9CDA0', peso: 1 }, osso: { cor: '#CFC6A2', peso: 1 }, ferida: { cor: '#8E3A32', peso: 1 },
   },
 };
-const VIVO = { nome: 'vivo', vezes: { cabeca: {}, regioes: {}, relevos: {} }, soma: { cabeca: {}, pontos: {}, relevos: {} }, lados: { E: { vezes: {}, soma: {} }, D: { vezes: {}, soma: {} } }, novos: { relevos: [], pintas: [], feridas: [], feridasDoRosto: [], falhas: [] }, tinta: {} };
+const VIVO = { nome: 'vivo', vezes: { cabeca: {}, regioes: {}, relevos: {} }, soma: { cabeca: {}, pontos: {}, relevos: {} }, lados: { E: { vezes: {}, soma: {} }, D: { vezes: {}, soma: {} } }, novos: { relevos: [], feridas: [], feridasDoRosto: [], falhas: [] }, tinta: {} };
 
 /* O zumbi A tem o corpo do B e o rosto próprio: a boca menos caída, os dois olhos abertos, sem ferida no rosto. */
 const ZUMBI_A = {
@@ -155,7 +149,7 @@ export const PINTURAS = Object.freeze({
 });
 
 const curta = (id, titulo, forma, quem, estado = 'vivo') => ({
-  formato: 'modelar.humanoide@1', id, titulo, semente: 0, forma,
+  formato: FORMATO, id, titulo, semente: 0, forma,
   camadas: { porte: { altura: '1.80' }, compleicao: 'media', cabeca: quem, cabelo: quem, roupa: 'camiseta-calca-sapato', estado, pintura: quem },
 });
 /** As fichas curtas das salvas em `personagens/`. `forma` diz o que a pessoa já julgou dela. */

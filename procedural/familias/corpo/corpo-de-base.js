@@ -88,10 +88,7 @@ function perna() {
 }
 
 /** Os pontos da pele que não são anel, em milímetro, no porte de 1,80 m: é neles que os relevos se ancoram. */
-export const PONTOS = Object.freeze({
-  'orbita.E': [30, 1716, 97], nariz: [0, 1684, 104], 'ponta-do-nariz': [0, 1674, 103], 'peito.E': [62, 1330, 112], 'gluteo.E': [70, 930, -112],
-  'sob-o-queixo': [0, 1608, 90], 'ombro.E': [190, 1480, 0], 'escapula.D': [-90, 1420, -112], 'escapula.E': [80, 1420, -112], barriga: [0, 1290, 100],
-});
+export const PONTOS = Object.freeze({ 'peito.E': [62, 1330, 112], 'gluteo.E': [70, 930, -112], 'ombro.E': [190, 1480, 0], 'escapula.D': [-90, 1420, -112], 'escapula.E': [80, 1420, -112], barriga: [0, 1290, 100] });
 
 /** As regiões do corpo, cada uma com os anéis dela, pelos nomes do primeiro e do último. A compleição e o estado engrossam e afinam por região. */
 export const REGIOES = Object.freeze({
@@ -99,8 +96,18 @@ export const REGIOES = Object.freeze({
   ombro: ['braco', 'ombro', 'boca-da-manga'], braco: ['braco', 'barra-da-manga', 'braco-baixo'], cotovelo: ['braco', 'cotovelo-alto', 'cotovelo-baixo'], antebraco: ['braco', 'antebraco', 'punho'], mao: ['braco', 'palma', 'ponta-da-mao'],
   polegar: ['polegar', 'raiz-do-polegar', 'ponta-do-polegar'],
   'coxa-alta': ['perna', 'coxa-alta', 'coxa'], coxa: ['perna', 'coxa-meio', 'coxa-baixa'], joelho: ['perna', 'joelho-alto', 'joelho-baixo'], panturrilha: ['perna', 'abaixo-do-joelho', 'panturrilha'], canela: ['perna', 'canela', 'boca-da-calca'],
-  tornozelo: ['perna', 'barra-da-calca', 'barra-da-calca'], pe: ['perna', 'tornozelo', 'ponta-do-pe'],
+  tornozelo: ['perna', 'barra-da-calca', 'barra-da-calca'], pe: ['perna', 'peito-do-pe', 'ponta-do-pe'],
 });
+
+/** Quanto o polegar sai, em milímetro por unidade de mão acima de 1: a palma engorda e, parado, ele ficava dentro dela. */
+export const AFASTA_DO_POLEGAR = Object.freeze([0, 0, 30]);
+
+/** As regiões que se encostam: a compleição de uma não pode diferir da vizinha mais que o degrau, senão a passagem entre elas vira um ressalto. */
+export const DEGRAU_DA_COMPLEICAO = 0.35;
+export const VIZINHAS = Object.freeze([
+  ['bacia', 'barriga'], ['barriga', 'peito'], ['peito', 'pescoco'], ['pescoco', 'cranio'], ['peito', 'ombro'], ['ombro', 'braco'], ['braco', 'cotovelo'], ['cotovelo', 'antebraco'], ['antebraco', 'mao'], ['mao', 'polegar'],
+  ['bacia', 'coxa-alta'], ['coxa-alta', 'coxa'], ['coxa', 'joelho'], ['joelho', 'panturrilha'], ['panturrilha', 'canela'], ['canela', 'tornozelo'], ['tornozelo', 'pe'],
+]);
 
 /** O corpo de base: os tubos e os relevos, cada relevo com o nome dele e o ponto em que se ancora. */
 export function corpoDeBase() {
@@ -108,9 +115,6 @@ export function corpoDeBase() {
     suaviza: 1,
     tubos: [tronco(), braco(), polegar(), perna()],
     relevos: [
-      { nome: 'orbita', em: 'orbita.E', raio: 22, move: [0, 0, -11], espelha: true },
-      { nome: 'nariz', em: 'nariz', raio: 22, move: [0, 0, 22] },
-      { nome: 'ponta-do-nariz', em: 'ponta-do-nariz', raio: 8, move: [0, 2, 12] },
       { nome: 'peitoral', em: 'peito.E', raio: 90, move: [0, 0, 10], espelha: true },
       { nome: 'gluteo', em: 'gluteo.E', raio: 90, move: [0, 0, -14], espelha: true },
     ],

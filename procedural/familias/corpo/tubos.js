@@ -233,7 +233,7 @@ export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertic
   empurrar(M, perfil.relevos ?? []);
   for (const passadas of [...new Set(costuras.map((c) => c.passadas))].sort((a, b) => a - b)) suavizarCosturas(M, costuras.filter((c) => c.passadas === passadas).map((c) => c.vs), passadas);
   /* depois dos relevos e da mistura dos pesos, para a ferida nascer da pele como ela ficou */
-  for (const { f, faces } of abertas) ferirParede(M, f, faces, feridasPintadas);
+  for (const { f, faces } of abertas) { if (!faces.length) nao(`a ferida dos anéis ${f.aneis} e dos lados ${f.lados} não tem parede: está em cima de outra ferida ou da janela de um ramo`); ferirParede(M, f, faces, feridasPintadas); }
   const pronta = compactar(M, aneis, (w) => limitarPesos(w, ossosPorVertice, ordem)); conferirPele(pronta, esqueleto); return pronta;
 }
 

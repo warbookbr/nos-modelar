@@ -1,7 +1,7 @@
 {
   "camadas": {
     "cabeca": {
-      "altura": 1694,
+      "altura": 94,
       "avanco": 0,
       "boca": { "abre": 1.6, "altura": 63, "canto": 0, "largura": 60, "salta": 0 },
       "bochecha": { "funda": 4 },
@@ -24,10 +24,6 @@
     },
     "cabelo": {
       "lados": { "D": { "cabelo": { "recorte": { "h0": 4, "h1": 8, "h2": 6, "h3": 2, "h4": -5, "h6": -4, "h7": -16, "h8": -8, "p1": 9, "p2": 13, "p3": 4 } } } },
-      "longe": [
-        { "ate": "olhos-alto", "de": "nariz", "lados": [6, 10], "tubo": "tronco", "zona": "cabelo" },
-        { "ate": "alto-da-testa", "de": "olhos-alto", "lados": [5, 12], "tubo": "tronco", "zona": "cabelo" }
-      ],
       "mechas": [
         { "ate": "h2", "de": "p1", "desce": 18, "lado": "E", "sai": 16, "suja": 0, "vira": -6, "volta": 0 },
         { "ate": "h5", "de": "h3", "desce": 14, "lado": "E", "sai": 6, "suja": 1, "vira": 0, "volta": 0 },
@@ -172,12 +168,7 @@
             "talude": 5
           }
         ],
-        "pintas": [
-          { "ate": "olhos-alto", "de": "olhos-baixo", "lados": [1, 2], "tubo": "tronco", "zona": "orbita" },
-          { "ate": "olhos-alto", "de": "olhos-baixo", "lados": [-2, -1], "tubo": "tronco", "zona": "orbita" }
-        ],
         "relevos": [
-          { "em": "sob-o-queixo", "move": [9, -7, 0], "nome": "queixo-torto", "raio": 70 },
           { "em": "ombro.E", "move": [4, -16, 6], "nome": "ombro-caido", "raio": 130 },
           { "em": "escapula.D", "move": [0, 6, -20], "nome": "escapula-saltada", "raio": 95 },
           { "em": "escapula.E", "move": [0, 0, -8], "nome": "escapula-funda", "raio": 80 },
@@ -220,7 +211,7 @@
             "testa": { "desloca": [0, 11], "frente": -5, "largura": -2, "tras": -2 }
           }
         },
-        "relevos": { "nariz": { "em": [0, 0, 4], "move": [0, 0, -7], "raio": -2 }, "orbita": { "em": [-2, 0, 7], "move": [0, 0, -8], "raio": 2 } }
+        "relevos": {}
       },
       "tinta": {
         "boca": { "cor": "#2E1513", "peso": 1 },
@@ -251,7 +242,7 @@
           "pescoco": 0.82,
           "tornozelo": 0.9
         },
-        "relevos": { "gluteo": 0, "peitoral": 0, "ponta-do-nariz": 0 }
+        "relevos": { "gluteo": 0, "peitoral": 0 }
       }
     },
     "pintura": {
@@ -289,13 +280,15 @@
       ]
     }
   },
+  "cores": "sha256:8a5768d3c74ae06d527f99868ecae023980405c49acf80d891eda449010711a3",
   "forma": "escolhida",
   "formato": "modelar.humanoide@1",
   "id": "zumbi-b",
   "malha": {
     "longe": "sha256:6f666b3ab627b462544dd6b57d0c79aeae8b12dcb4da9fa5ad7d2e7956f3517c",
     "perto": "sha256:b5d365f7396d01b886ef5c0fd804b5702b9c347124dda7271d5c9e264c2de22d",
-    "rigido": "sha256:14fce4462cf1639967693ec275a5b378cf27a199a4808d3b7398e6d61ed8408f"
+    "rigido": "sha256:14fce4462cf1639967693ec275a5b378cf27a199a4808d3b7398e6d61ed8408f",
+    "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
   },
   "semente": 0,
   "titulo": "Zumbi B"
