@@ -81,7 +81,7 @@ describe('npm run familia -- ver', () => {
     expect((await ver()).saiu).toMatch(/^cadeira: .*cadeira-rustica/m);
     const { codigo, saiu } = await ver('cadeira', '--perfil=cadeira-rustica');
     expect(codigo).toBe(0);
-    expect(saiu).toMatch(/^ {2}larguraDoAssento: 600 mm, de 440 a 640$/m);
+    expect(saiu).toMatch(/^ {2}larguraDoAssento: 600 mm, de 340 a 640$/m);
     expect(saiu).toMatch(/^ {2}numeroDeRipas: 3, de 1 a 5, inteiro$/m);
     expect(saiu).toMatch(/^restrições:\n {2}\S/m);
     expect(saiu).toMatch(/^partes, .*: tabuaAssento1, .*pernaFrenteEsq/m);
