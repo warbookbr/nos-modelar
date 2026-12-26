@@ -1,6 +1,7 @@
 /* perfis.js — os corpos, como dados dos tubos de `tubos.js`, em milímetro, sobre o esqueleto `palito-humanoide` de 1,80 m. A roupa é cor e volume do próprio corpo:
-   cada junta que dobra muito tem um anel de cada lado, a cerca de um terço do raio; a barra da manga e a da calça são dois anéis no mesmo lugar, o de fora mais largo. */
+   a seção e o tubo com `soPerto` saem da versão de longe. Cada junta que dobra muito tem um anel de cada lado, a cerca de um terço do raio; a barra da manga e a da calça são dois anéis no mesmo lugar, o de fora mais largo. */
 import { ESQUELETO_DO_CORPO } from './esqueleto.js';
+import { ROSTOS } from './rostos.js';
 
 const s = (osso, em, largura, frente, tras, resto = {}) => ({ osso, em, largura, frente, tras, ...resto });
 
@@ -11,11 +12,11 @@ function tronco() {
     secoes: [
       s('quadril', -0.42, 162, 92, 112, { sobe: 72, zona: 'calca' }),
       s('quadril', 0.32, 159, 96, 114, { sobe: 38, zona: 'calca' }),
-      s('lombar', 0, 146, 94, 96, { sobe: 8, zona: 'calca' }),
+      s('lombar', 0, 146, 94, 96, { sobe: 8, zona: 'calca', soPerto: true }),
       s('lombar', 0.14, 147, 98, 96, { zona: 'camisa' }),
       s('lombar', 0.55, 139, 95, 88, { zona: 'camisa' }),
       s('torax', 0.02, 144, 100, 94, { zona: 'camisa' }),
-      s('torax', 0.26, 154, 110, 104, { zona: 'camisa' }),
+      s('torax', 0.26, 154, 110, 104, { zona: 'camisa', soPerto: true }),
       s('torax', 0.5, 160, 114, 110, { quina: 2.3, zona: 'camisa', marca: 'axila' }),
       s('torax', 0.71, 152, 103, 110, { quina: 2.3, zona: 'camisa' }),
       s('torax', 0.92, 116, 72, 92, { sobe: 20, zona: 'camisa', marca: 'alto-do-ombro' }),
@@ -47,18 +48,18 @@ function braco() {
       s('braco.E', 0.95, 38, 41, 41, { zona: 'pele' }),
       s('antebraco.E', 0.055, 38, 41, 41, { zona: 'pele' }),
       s('antebraco.E', 0.2, 41, 43, 42, { zona: 'pele' }),
-      s('antebraco.E', 0.55, 34, 38, 37, { zona: 'pele' }),
+      s('antebraco.E', 0.55, 34, 38, 37, { zona: 'pele', soPerto: true }),
       s('antebraco.E', 0.9, 24, 30, 29, { zona: 'pele' }),
       s('mao.E', 0.05, 21, 33, 30, { quina: 2.6, zona: 'pele', marca: 'polegar-de' }),
       s('mao.E', 0.3, 19, 43, 39, { quina: 3, zona: 'pele', marca: 'polegar-ate' }),
-      s('mao.E', 0.55, 17, 43, 41, { quina: 3, zona: 'pele' }),
-      s('mao.E', 0.8, 14, 39, 38, { quina: 3, desloca: [-5, 0], zona: 'pele' }),
+      s('mao.E', 0.55, 17, 43, 41, { quina: 3, zona: 'pele', soPerto: true }),
+      s('mao.E', 0.8, 14, 39, 38, { quina: 3, desloca: [-5, 0], zona: 'pele', soPerto: true }),
       s('mao.E', 1.02, 9, 31, 31, { quina: 3, desloca: [-13, 0], zona: 'pele' }),
     ],
   };
 }
 const polegar = () => ({
-  id: 'polegar', lados: 6, espelha: true, ossos: ['mao.E'], de: [604, 1034, 40], ponta: [646, 978, 92], frente: [0.7, 0.7, 0], lado: [-1, 1, 0], incha: 3, inicio: { janela: { tubo: 'braco', aneis: ['polegar-de', 'polegar-ate'], lados: [-1, 1] } },
+  id: 'polegar', soPerto: true, lados: 6, espelha: true, ossos: ['mao.E'], de: [604, 1034, 40], ponta: [646, 978, 92], frente: [0.7, 0.7, 0], lado: [-1, 1, 0], incha: 3, inicio: { janela: { tubo: 'braco', aneis: ['polegar-de', 'polegar-ate'], lados: [-1, 1] } },
   secoes: [s('mao.E', 0.3, 15, 13, 13, { eixo: [0.25, -0.25, 1], zona: 'pele' }), s('mao.E', 0.64, 13, 13, 13, { zona: 'pele' }), s('mao.E', 1, 9, 9, 9, { zona: 'pele' })],
 });
 function perna() {
@@ -68,20 +69,20 @@ function perna() {
     inicio: { metade: { tubo: 'tronco' } },
     secoes: [
       s('coxa.E', 0.16, 75, 86, 100, { tomba: -34, zona: 'calca' }),
-      s('coxa.E', 0.32, 76, 85, 92, { tomba: -14, zona: 'calca' }),
-      s('coxa.E', 0.6, 70, 76, 78, { zona: 'calca' }),
+      s('coxa.E', 0.32, 76, 85, 92, { tomba: -14, zona: 'calca', soPerto: true }),
+      s('coxa.E', 0.6, 70, 76, 78, { zona: 'calca', soPerto: true }),
       s('coxa.E', 0.83, 61, 65, 65, { zona: 'calca' }),
       s('coxa.E', 0.953, 57, 61, 58, { zona: 'calca' }),
       s('canela.E', 0.047, 56, 60, 57, { zona: 'calca' }),
-      s('canela.E', 0.17, 56, 56, 62, { zona: 'calca' }),
+      s('canela.E', 0.17, 56, 56, 62, { zona: 'calca', soPerto: true }),
       s('canela.E', 0.36, 56, 53, 67, { zona: 'calca' }),
-      s('canela.E', 0.7, 51, 50, 58, { zona: 'calca' }),
-      s('canela.E', 0.93, 52, 52, 60, { zona: 'calca' }),
+      s('canela.E', 0.7, 51, 50, 58, { zona: 'calca', soPerto: true }),
+      s('canela.E', 0.93, 52, 52, 60, { zona: 'calca', soPerto: true }),
       s('canela.E', 0.935, 38, 42, 46, { zona: 'sapato' }),
       s('pe.E', 0.02, 42, 50, 74, { eixo: [0, -1, 1], desloca: [0, -14], quina: 2.6, zona: 'sapato' }),
-      s('pe.E', 0.36, 45, 24, 62, { eixo: Z, quina: 3, zona: 'sapato' }),
+      s('pe.E', 0.36, 45, 24, 62, { eixo: Z, quina: 3, zona: 'sapato', soPerto: true }),
       s('pe.E', 0.68, 50, 14, 46, { eixo: Z, quina: 3, zona: 'sapato' }),
-      s('pe.E', 0.9, 44, 12, 35, { eixo: Z, quina: 3, zona: 'sapato' }),
+      s('pe.E', 0.9, 44, 12, 35, { eixo: Z, quina: 3, zona: 'sapato', soPerto: true }),
       s('pe.E', 1, 32, 6, 28, { eixo: Z, quina: 3, zona: 'sapato' }),
     ],
   };
@@ -94,7 +95,7 @@ const comAjustes = (tubo, { muda = {}, escala = [], ...resto }) => ({
 });
 
 const NEUTRO = {
-  esqueleto: ESQUELETO_DO_CORPO, suaviza: 1,
+  esqueleto: ESQUELETO_DO_CORPO, suaviza: 1, rosto: ROSTOS['pessoa-1'].rosto,
   tubos: [tronco(), braco(), polegar(), perna()],
   relevos: [
     { em: [30, 1716, 97], raio: 22, move: [0, 0, -11], espelha: true },
@@ -108,7 +109,7 @@ const NEUTRO = {
 /* Magro e torto: costela aberta sobre a barriga funda, pescoço fino com a cabeça à frente, membros finos com junta grossa e mão comprida. O esqueleto é o mesmo e
    simétrico; o torto está nos relevos sem par (um ombro caído, a escápula do outro lado saltada, o queixo para o lado) e nas manchas. */
 const ZUMBI = {
-  esqueleto: ESQUELETO_DO_CORPO, suaviza: 1,
+  esqueleto: ESQUELETO_DO_CORPO, suaviza: 1, rosto: ROSTOS['zumbi-b'].rosto,
   tubos: [
     comAjustes(tronco(), {
       escala: [{ de: 0, ate: 3, vezes: 0.93 }, { de: 10, ate: 13, vezes: 0.82 }],
@@ -121,17 +122,17 @@ const ZUMBI = {
       },
       pintas: [
         { aneis: [15, 17], lados: [6, 10], zona: 'cabelo' }, { aneis: [17, 19], lados: [5, 12], zona: 'cabelo' }, { aneis: [16, 17], lados: [1, 2], zona: 'orbita' }, { aneis: [16, 17], lados: [-2, -1], zona: 'orbita' },
-        { aneis: [13, 14], lados: [-1, 2], zona: 'ferida' }, { aneis: [5, 7], lados: [2, 4], zona: 'ferida' },
       ],
+      feridas: [{ aneis: [4, 6], lados: [0, 3], comprido: 68, largo: 46, eixo: 65, irregular: 0.45, borda: 6, fundo: 14, talude: 9, barras: 3 }],
     }),
     comAjustes(braco(), {
       escala: [{ de: 0, ate: 3, vezes: 0.9 }, { de: 3, ate: 5, vezes: 0.78 }, { de: 5, ate: 7, vezes: 0.88 }, { de: 7, ate: 10, vezes: 0.78 }, { de: 10, ate: 15, vezes: 0.94 }],
-      pintas: [{ aneis: [7, 9], lados: [-2, 1], zona: 'ferida', so: 'par' }],
+      feridas: [{ aneis: [7, 9], lados: [-2, 2], so: 'par', comprido: 52, largo: 23, eixo: 80, irregular: 0.1, borda: 3, fundo: 4, talude: 6, miolo: 'osso' }],
     }),
     polegar(),
     comAjustes(perna(), {
       escala: [{ de: 0, ate: 2, vezes: 0.93 }, { de: 2, ate: 4, vezes: 0.84 }, { de: 4, ate: 6, vezes: 0.93 }, { de: 6, ate: 8, vezes: 0.86 }, { de: 10, ate: 11, vezes: 0.9 }],
-      pintas: [{ aneis: [3, 6], lados: [-2, 2], zona: 'ferida', so: 'proprio' }],
+      feridas: [{ aneis: [6, 8], lados: [-2, 2], so: 'proprio', comprido: 66, largo: 30, eixo: 85, irregular: 0.45, borda: 5, fundo: 5, talude: 8, miolo: 'osso' }],
     }),
   ],
   relevos: [
@@ -144,4 +145,6 @@ const ZUMBI = {
     { em: [0, 1290, 100], raio: 70, move: [0, 0, -8] },
   ],
 };
+/** O rosto de cada corpo, entre os de `rostos.js`. */
+export const ROSTO_DO_CORPO = Object.freeze({ neutro: 'pessoa-1', zumbi: 'zumbi-b' });
 export const PERFIS = { neutro: NEUTRO, zumbi: ZUMBI };

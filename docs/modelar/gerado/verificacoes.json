@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 907,
+  "verificacoes": 909,
   "gates": 46,
-  "testes": 861,
-  "completas": 130,
+  "testes": 863,
+  "completas": 132,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1315,13 +1315,30 @@
    }
   },
   {
+   "id": "procedural/familias/corpo/cabeca.test",
+   "caminho": "procedural/familias/corpo/cabeca.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "rosto com parte fora do lugar ou campo desconhecido que passa, cabeça aberta, que se atravessa ou acima do teto de triângulos, ferida que atrapalha a dobra do joelho, queixo que entra no pescoço",
+    "escopo": [
+     "procedural/familias/corpo/"
+    ],
+    "camada": "rapido",
+    "teto": "15",
+    "origem": "plano dos humanoides com variações, fatia 1, 2026-12-26",
+    "prova": "procedural/familias/corpo/cabeca.test.mjs, casos \"recusa\""
+   }
+  },
+  {
    "id": "procedural/familias/corpo/corpo.test",
    "caminho": "procedural/familias/corpo/corpo.test.mjs",
    "tipo": "teste",
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "malha aberta ou que se atravessa em repouso, vértice sem peso ou com ossos demais, triângulos fora do teto, zona ou osso sem parte, junta abaixo do piso que passa, malha que muda com o último bit, e medida da deformação que não acusa o defeito",
+    "defeito": "malha gerada ao importar a família, zona declarada que a malha não tem, malha aberta ou que se atravessa em repouso, vértice sem peso ou com ossos demais, triângulos fora do teto, zona ou osso sem parte, junta abaixo do piso que passa, malha que muda com o último bit, e medida da deformação que não acusa o defeito",
     "escopo": [
      "procedural/familias/corpo/",
      "procedural/nucleo/nucleo.js"
@@ -6407,7 +6424,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "página que pede arquivo de fora ou sem movimento, medida que não sai, junta abaixo do piso que passa, comando que aceita nome ou opção errada",
+    "defeito": "página que pede arquivo de fora ou sem movimento, comando que aceita nome ou opção errada",
     "escopo": [
      "tools/corpo/",
      "procedural/familias/corpo/"
@@ -6416,6 +6433,25 @@
     "teto": "20",
     "origem": "plano de corpo com ossos e movimento, fatia 3, 2026-12-26",
     "prova": "tools/corpo/corpo.test.mjs, caso \"recusa corpo e comando que não existem\""
+   }
+  },
+  {
+   "id": "tools/corpo/deformacao.test",
+   "caminho": "tools/corpo/deformacao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "medida que não sai, junta abaixo do piso que passa em alguma pose ou clipe, na versão de perto ou na de longe",
+    "escopo": [
+     "tools/corpo/",
+     "procedural/familias/corpo/",
+     "procedural/movimentos/"
+    ],
+    "camada": "lento",
+    "teto": "120",
+    "origem": "a varredura dos clipes passou do teto da camada rápida no CI, 24,5 s contra 20 s, 2026-12-26",
+    "prova": "tools/corpo/deformacao.test.mjs, caso \"mede os clipes dos dois lados, acusa a mão que entra na coxa e escolhe os piores instantes\""
    }
   },
   {

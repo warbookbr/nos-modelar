@@ -1,0 +1,64 @@
+/* cabeca-no-corpo.js — o corpo de um perfil inteiro: os tubos de `tubos.js` até o pescoço, com a cabeça de `cabeca.js` costurada ponto a ponto no último anel
+   deles. No corpo em partes rígidas a cabeça é uma peça fechada, a da versão de longe. O perfil diz o rosto em `rosto`; sem ele, o corpo é só dos tubos. */
+import { cabeca, completar } from './cabeca.js';
+import { conferirPele } from './medidas.js';
+import { conferirRosto } from './medidas-do-rosto.js';
+import { corpoContinuo, corpoRigido, limitarPesos } from './tubos.js';
+
+/* a última seção do tronco que fica: a do meio do pescoço, 40 mm abaixo do pivô da cabeça */
+const atePescoco = (secoes) => secoes.findLastIndex((s) => s.osso === 'pescoco') + 1;
+/* a largura do pescoço é do rosto: a seção de cima fica com ela, e a da base muda pela metade */
+function semCabeca(perfil) {
+  const { largura } = completar(perfil.rosto).pescoco; return { ...perfil, tubos: perfil.tubos.map((t) => {
+    if (t.id !== 'tronco') return t; const n = atePescoco(t.secoes), k = largura / 2 / t.secoes[n - 1].largura;
+    return { ...t, secoes: t.secoes.slice(0, n).map((q, i) => { if (q.osso !== 'pescoco') return q; const e = i === n - 1 ? k : (1 + k) / 2; return { ...q, largura: q.largura * e, frente: q.frente * Math.sqrt(e), tras: q.tras * Math.sqrt(e) }; }) };
+  }) };
+}
+/* O perfil visto de longe: sem as seções e os tubos marcados com `soPerto`, com as pintas e as feridas nos anéis que ficam. */
+function deLonge(perfil) {
+  return { ...perfil, tubos: perfil.tubos.filter((t) => !t.soPerto).map((t) => {
+    const nova = (i) => t.secoes.slice(0, i).filter((q) => !q.soPerto).length; const muda = (l) => l?.map((q) => ({ ...q, aneis: [nova(q.aneis[0]), Math.max(nova(q.aneis[0]) + 1, nova(q.aneis[1]))] }));
+    return { ...t, secoes: t.secoes.filter((q) => !q.soPerto), ...(t.pintas ? { pintas: muda(t.pintas) } : {}), ...(t.feridas ? { feridas: muda(t.feridas) } : {}) };
+  }) };
+}
+const degrau = (u) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };
+/* meia altura, em milímetro, da faixa em volta do pivô da cabeça em que o peso passa do pescoço para ela */
+const MEIA_TROCA = 52;
+/* até onde o sombreado é macio, em graus: o plano do rosto e a massa do cabelo aparecem, e o corpo segue redondo */
+export const VINCO = Object.freeze({ corpo: 62, cabelo: 28 });
+const vincoDaCabeca = (C, i) => (['cabelo', 'mecha'].includes(C.zonas[i]) ? VINCO.cabelo : C.medidas.vinco);
+
+function comCabeca(perfil, esqueleto, opcoes) {
+  const corpo = corpoContinuo(semCabeca(perfil), esqueleto, opcoes); const anel = corpo.aneis.filter((a) => a.tubo === 'tronco').at(-1); const noAnel = new Set(anel.vs);
+  /* a tampa do pescoço é o vértice que só toca o anel */
+  const vizinhos = corpo.vertices.map(() => new Set()); for (const f of corpo.faces) for (const a of f) for (const b of f) if (a !== b) vizinhos[a].add(b);
+  const tampa = vizinhos.findIndex((v) => v.size === noAnel.size && [...v].every((x) => noAnel.has(x))); const tira = (v) => (v > tampa ? v - 1 : v); const fica = corpo.faces.map((f) => !f.includes(tampa));
+  const m = {
+    vertices: corpo.vertices.filter((_, i) => i !== tampa), pesos: corpo.pesos.filter((_, i) => i !== tampa), faces: corpo.faces.filter((_, i) => fica[i]).map((f) => f.map(tira)), zonas: corpo.zonas.filter((_, i) => fica[i]),
+    ossosDasFaces: corpo.ossosDasFaces.filter((_, i) => fica[i]), aneis: corpo.aneis.map((a) => ({ ...a, vs: a.vs.map(tira) })),
+  };
+  const C = cabeca(perfil.rosto, anel.vs.map((v) => corpo.vertices[v]), opcoes); const costura = anel.vs.map(tira), de = m.vertices.length - 16, novo = (v) => (v < 16 ? costura[v] : v + de);
+  const pivo = esqueleto.ossos.find((o) => o.nome === 'cabeca').pivo[1] * 1000, ordem = new Map(esqueleto.ossos.map((o, i) => [o.nome, i])), doPescoco = new Set(C.pescoco);
+  C.vertices.slice(16).forEach((p, i) => {
+    const u = doPescoco.has(i + 16) ? degrau((p[1] - pivo + MEIA_TROCA) / (2 * MEIA_TROCA)) : 1; m.vertices.push(p); m.pesos.push(u < 1 ? limitarPesos(new Map([['pescoco', 1 - u], ['cabeca', u]]), opcoes.ossosPorVertice ?? 2, ordem) : new Map([['cabeca', 1]]));
+  });
+  m.vincos = m.faces.map(() => VINCO.corpo); C.faces.forEach((f, i) => { m.faces.push(f.map(novo)); m.zonas.push(C.zonas[i]); m.ossosDasFaces.push(null); m.vincos.push(vincoDaCabeca(C, i)); });
+  m.aneis.splice(m.aneis.findLastIndex((a) => a.tubo === 'tronco') + 1, 0, { tubo: 'tronco', s: anel.s + 32, osso: 'cabeca', vs: C.pescoco.map(novo) });
+  m.nomes = new Map([...C.nomes].map(([n, v]) => [n, novo(v)])); conferirPele(m, esqueleto); conferirRosto(m); return m;
+}
+
+/** O corpo contínuo de um perfil, no formato de `tubos.js`, com `vincos`, o ângulo de sombreado de cada face, e `nomes`, os pontos do rosto. */
+export function corpoDoPerfil(inteiro, esqueleto, { detalhe = 'perto', ...resto } = {}) {
+  const longe = detalhe === 'longe', perfil = longe ? deLonge(inteiro) : inteiro, opcoes = { ...resto, feridasPintadas: longe };
+  if (perfil.rosto) return comCabeca(perfil, esqueleto, { ...opcoes, detalhe }); const m = corpoContinuo(perfil, esqueleto, opcoes); return { ...m, vincos: m.faces.map(() => VINCO.corpo) };
+}
+
+/** O corpo em partes rígidas de um perfil. De perto a cabeça é a da malha própria, na versão de longe dela; de longe, é o trecho do tubo. */
+export function corpoRigidoDoPerfil(perfil, esqueleto, { detalhe = 'perto' } = {}) {
+  const m = corpoRigido(perfil, esqueleto); if (!perfil.rosto || detalhe === 'longe') return { ...m, vincos: m.faces.map(() => VINCO.corpo) };
+  const fica = m.faces.map((_, i) => m.ossosDasFaces[i] !== 'cabeca'), usa = new Set(m.faces.filter((_, i) => fica[i]).flat()), novo = new Map(); m.vertices.forEach((_, v) => { if (usa.has(v)) novo.set(v, novo.size); });
+  const r = { vertices: m.vertices.filter((_, v) => usa.has(v)), pesos: m.pesos.filter((_, v) => usa.has(v)), faces: m.faces.filter((_, i) => fica[i]).map((f) => f.map((v) => novo.get(v))), zonas: m.zonas.filter((_, i) => fica[i]), ossosDasFaces: m.ossosDasFaces.filter((_, i) => fica[i]), aneis: [] };
+  r.vincos = r.faces.map(() => VINCO.corpo); const tubos = corpoContinuo(semCabeca(perfil), esqueleto, {}); const anel = tubos.aneis.filter((a) => a.tubo === 'tronco').at(-1).vs.map((v) => tubos.vertices[v]); const C = cabeca(perfil.rosto, anel, { detalhe: 'longe' }), de = r.vertices.length;
+  const poe = (f, zona, vinco) => { r.faces.push(f); r.zonas.push(zona); r.ossosDasFaces.push('cabeca'); r.vincos.push(vinco); }; C.vertices.forEach((p) => { r.vertices.push(p); r.pesos.push(new Map([['cabeca', 1]])); }); C.faces.forEach((f, i) => poe(f.map((v) => v + de), C.zonas[i], vincoDaCabeca(C, i)));
+  for (let k = 1; k + 1 < 16; k += 1) poe([de, de + k + 1, de + k], 'pele', C.medidas.vinco); conferirPele(r, esqueleto, { encaixes: true }); return r;
+}

@@ -11,14 +11,14 @@ export const NOME_DA_OPERACAO = 'corpoDeTubos';
 const LIDO = lerFamilia(contrato);
 
 export const MANIFESTO = Object.freeze({
-  formato: FORMATO_EXTENSAO_NATIVA, id: 'mecanifica.extensao.corpo-de-tubos', versao: '1.0.0',
+  formato: FORMATO_EXTENSAO_NATIVA, id: 'mecanifica.extensao.corpo-de-tubos', versao: '1.1.0',
   operacao: {
-    id: 'mecanifica.operacao.corpo-de-tubos', nome: NOME_DA_OPERACAO, versao: '1.0.0', categoria: 'extensao',
+    id: 'mecanifica.operacao.corpo-de-tubos', nome: NOME_DA_OPERACAO, versao: '1.1.0', categoria: 'extensao',
     artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1'] }, efeitos: ['cria-geometria'], identidade: 'cria-por-passo',
     uso: criarContratoUsoOperacao(NOME_DA_OPERACAO, {
-      intencao: 'Fazer um corpo com ossos: tubos por cadeia costurados numa malha só, com os pesos de cada vértice, ou partes rígidas, uma por osso.',
+      intencao: 'Fazer um corpo com ossos: tubos por cadeia costurados numa malha só, com a cabeça de malha própria, com os pesos de cada vértice, ou partes rígidas, uma por osso.',
       campos: {
-        origemId: ['inteiro', `Identidade da malha, para citar em sel:{origem:{op:'gruposDaExtensao',id,grupo}} as zonas de aparência ('zona.pele') e as peças de cada osso ('osso.coxa.E').`],
+        origemId: ['inteiro', `Identidade da malha, para citar em sel:{origem:{op:'gruposDaExtensao',id,grupo}} as zonas de aparência ('zona.pele'), as faces de cada ângulo de sombreado ('vinco.62') e as peças de cada osso ('osso.coxa.E').`],
         ...Object.fromEntries(Object.entries(LIDO.parametros).map(([nome, p]) => [nome, p.tipo === 'escolha' ? ['texto', `Opção '${nome}': ${p.opcoes.join(', ')}; padrão '${p.padrao}'.`] : [p.tipo === 'inteiro' ? 'inteiro' : 'escalar', `Parâmetro '${nome}' da família corpo, em ${p.unidade}, de ${p.minimo} a ${p.maximo}; padrão ${p.padrao}.`]])),
       },
       obrigatorios: [],
@@ -31,12 +31,12 @@ export const MANIFESTO = Object.freeze({
 });
 
 export function implementar(contexto, { origemId, ...brutos } = {}) {
-  const { vertices, faces, pesos, zonas, ossosDasFaces } = corpo(conferirParametros(LIDO, Object.fromEntries(Object.entries(brutos).map(([n, v]) => [n, LIDO.parametros[n]?.tipo === 'escolha' ? v : contexto.numero(v)]))));
+  const { vertices, faces, pesos, zonas, ossosDasFaces, vincos } = corpo(conferirParametros(LIDO, Object.fromEntries(Object.entries(brutos).map(([n, v]) => [n, LIDO.parametros[n]?.tipo === 'escolha' ? v : contexto.numero(v)]))));
   contexto.conferirEsqueleto(ESQUELETO_DO_CORPO.ossos);
   vertices.forEach((p, k) => contexto.emitirVertice(k, p.map((c) => c / 1000), { pesos: pesos[k] }));
   faces.forEach((f, k) => contexto.emitirFace(k, f));
   if (origemId === undefined) return; const grupos = { faces: faces.map((_, k) => k) };
-  faces.forEach((_, k) => { (grupos[`zona.${zonas[k]}`] ??= []).push(k); if (ossosDasFaces[k]) (grupos[`osso.${ossosDasFaces[k]}`] ??= []).push(k); });
+  faces.forEach((_, k) => { (grupos[`zona.${zonas[k]}`] ??= []).push(k); (grupos[`vinco.${vincos[k]}`] ??= []).push(k); if (ossosDasFaces[k]) (grupos[`osso.${ossosDasFaces[k]}`] ??= []).push(k); });
   contexto.declararGrupos(origemId, grupos);
 }
 

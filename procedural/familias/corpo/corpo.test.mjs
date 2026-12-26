@@ -1,23 +1,27 @@
-/* A família `corpo`: a malha dos dois corpos nos dois níveis, os pesos, o .glb com movimento e as medidas da deformação, num corpo certo e em corpos com defeito plantado.
+/* A família `corpo`: a malha dos dois corpos nos dois níveis e nos dois detalhes, os pesos, o .glb com movimento e as medidas da deformação, num corpo certo e em corpos com defeito plantado.
  * ---
- * defeito: malha aberta ou que se atravessa em repouso, vértice sem peso ou com ossos demais, triângulos fora do teto, zona ou osso sem parte, junta abaixo do piso que passa, malha que muda com o último bit, e medida da deformação que não acusa o defeito
+ * defeito: malha gerada ao importar a família, zona declarada que a malha não tem, malha aberta ou que se atravessa em repouso, vértice sem peso ou com ossos demais, triângulos fora do teto, zona ou osso sem parte, junta abaixo do piso que passa, malha que muda com o último bit, e medida da deformação que não acusa o defeito
  * escopo: [procedural/familias/corpo/, procedural/nucleo/nucleo.js]
  * camada: rapido
  * teto: 20
  * origem: plano de corpo com ossos e movimento, fatia 3, 2026-12-26
  * prova: procedural/familias/corpo/corpo.test.mjs, casos "acusa"
  * --- */
+import { spawnSync } from 'node:child_process';
+import validador from 'gltf-validator';
 import { describe, expect, it } from 'vitest';
 import { exportarGltf } from '../../../modulos/exportador-gltf/src/index.js';
 import { executarReceita } from '../../../src/autoria/executar-receita.js';
 import { escolher, resolver } from '../../../tools/movimento/biblioteca.mjs';
-import { ESQUELETO_DO_CORPO, corpo } from './corpo.js';
+import { corpoDoPerfil, corpoRigidoDoPerfil } from './cabeca-no-corpo.js';
+import { ESQUELETO_DO_CORPO, corpo, gruposDoCorpo } from './corpo.js';
+import { GRUPOS } from './grupos.js';
 import { EXCECOES, PISOS, abaixoDoPiso } from './limites.js';
 import { atravessamentos, conferirPele, deformar, diferencaDePeso, facesCruzadas, juntasDaMalha, lerClipeDoCorpo, medirPostura, ossosDasFaces, posturaDosGiros, prepararEsqueleto } from './medidas.js';
 import { PERFIS } from './perfis.js';
 import { POSES_EXTREMAS } from './poses-extremas.js';
 import { receitaDoCorpo } from './receita.js';
-import { corpoContinuo, corpoRigido } from './tubos.js';
+import { corpoContinuo } from './tubos.js';
 
 const prep = prepararEsqueleto(ESQUELETO_DO_CORPO);
 const CORPOS = ['neutro', 'zumbi'];
@@ -26,11 +30,16 @@ const pose = (id) => posturaDosGiros(prep, POSES_EXTREMAS.find((p) => p.id === i
 const junta = (r, osso) => r.juntas.find((j) => j.osso === osso);
 
 describe('a malha', () => {
-  it.each(CORPOS)('%s contínuo: fechado, sem cruzar em repouso, de 1.500 a 2.500 triângulos e até 2 ossos por vértice', (qual) => {
-    const m = malha(qual); conferirPele(m, ESQUELETO_DO_CORPO); expect(facesCruzadas(m.vertices, m.faces)).toEqual([]);
-    expect(m.faces.length).toBeGreaterThanOrEqual(1500); expect(m.faces.length).toBeLessThanOrEqual(2500);
+  it('importar a família não gera malha nenhuma, e pedir um corpo gera uma', () => {
+    const conta = (extra) => { const r = spawnSync(process.execPath, ['--input-type=module', '-e', `import { malhasFeitas, corpo } from './procedural/familias/corpo/corpo.js'; await import('./procedural/familias/index.js'); ${extra} console.log(malhasFeitas());`], { cwd: process.cwd(), encoding: 'utf8' }); expect(r.stderr).toBe(''); return Number(r.stdout); };
+    expect(conta('')).toBe(0); expect(conta("corpo({ corpo: 'neutro', nivel: 0, transicao: 1, ossosPorVertice: 2 });")).toBe(1);
+  });
+  it.each(CORPOS.flatMap((c) => [0, 1].flatMap((n) => ['perto', 'longe'].map((d) => [c, n, d]))))('os grupos declarados de %s, nível %i, %s, são os da malha', (c, n, d) => { expect(GRUPOS[c][n][d]).toEqual(gruposDoCorpo(c, n, d)); });
+  it.each(CORPOS.flatMap((c) => [[c, 'perto', 2500, 3200], [c, 'longe', 1500, 2000]]))('%s contínuo, %s: fechado, sem cruzar em repouso, de %i a %i triângulos e até 2 ossos por vértice', (qual, detalhe, de, ate) => {
+    const m = malha(qual, { detalhe }); conferirPele(m, ESQUELETO_DO_CORPO); expect(facesCruzadas(m.vertices, m.faces)).toEqual([]);
+    expect(m.faces.length).toBeGreaterThanOrEqual(de); expect(m.faces.length).toBeLessThanOrEqual(ate);
     for (const p of m.pesos) { expect(p.size).toBeLessThanOrEqual(2); expect([...p.values()].reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9); }
-    const y = m.vertices.map((v) => v[1]); expect(Math.min(...y)).toBeCloseTo(0, 6); expect(Math.max(...y)).toBeGreaterThan(1780); expect(Math.max(...y)).toBeLessThan(1810);
+    const y = m.vertices.map((v) => v[1]); expect(Math.min(...y)).toBeCloseTo(0, 6); expect(Math.max(...y)).toBeGreaterThan(1780); expect(Math.max(...y)).toBeLessThan(1820);
   });
   it.each(CORPOS)('%s em partes: fechado e com um osso só por vértice', (qual) => {
     const m = malha(qual, { nivel: 0 }); conferirPele(m, ESQUELETO_DO_CORPO, { encaixes: true }); expect(m.pesos.every((p) => p.size === 1 && !/^meio/.test([...p.keys()][0]))).toBe(true);
@@ -38,8 +47,8 @@ describe('a malha', () => {
   it('é a mesma em duas construções, e o zumbi é outro corpo', () => {
     const [a, b] = [0, 1].map(() => corpoContinuo(PERFIS.zumbi, ESQUELETO_DO_CORPO)); expect(a).toEqual(b); expect(a.vertices).not.toEqual(malha('neutro').vertices);
   });
-  it('não muda com o último bit do seno, do cosseno e da raiz, nos quatro perfis', () => {
-    const texto = () => Object.values(PERFIS).flatMap((P) => [corpoContinuo, corpoRigido].map((f) => { const m = f(P, ESQUELETO_DO_CORPO); return JSON.stringify([m.vertices, m.faces, m.pesos.map((p) => [...p])]); }));
+  it('não muda com o último bit do seno, do cosseno e da raiz, em nenhum corpo, nível e detalhe', () => {
+    const texto = () => Object.values(PERFIS).flatMap((P) => [corpoDoPerfil, corpoRigidoDoPerfil].flatMap((f) => ['perto', 'longe'].map((detalhe) => { const m = f(P, ESQUELETO_DO_CORPO, { detalhe }); return JSON.stringify([m.vertices, m.faces, m.pesos.map((p) => [...p])]); })));
     const certo = texto(); const reais = ['sin', 'cos', 'hypot'].map((n) => [n, Math[n]]); let k = 0;
     try { for (const [n, f] of reais) Math[n] = (...a) => { k += 1; return f(...a) * (1 + [-1, 0, 1][k % 3] * Number.EPSILON); }; expect(texto()).toEqual(certo); } finally { for (const [n, f] of reais) Math[n] = f; }
     expect(k).toBeGreaterThan(1000);
@@ -61,10 +70,12 @@ describe('a malha', () => {
 });
 
 describe('a receita e o .glb', () => {
-  it.each(['neutro', 'zumbi', 'neutro-rigido', 'zumbi-rigido'])('%s sai com pele e movimento', (perfil) => {
+  it.each(['neutro', 'zumbi', 'neutro-longe', 'zumbi-longe', 'neutro-rigido', 'zumbi-rigido'])('%s sai com pele, cor em toda zona e movimento, sem erro no validador do glTF', async (perfil) => {
     const r = receitaDoCorpo({ perfil }); const { neutro } = executarReceita(r); expect(neutro.orfaos ?? []).toEqual([]);
-    const { json } = exportarGltf({ nome: perfil, neutro, materiais: r.MATERIAIS, esqueleto: r.ESQUELETO, clipes: resolver(escolher(['parado', 'golpe-c'])).map((x) => x.clipe) });
+    expect(Object.values(r.MATERIAIS).every((m) => /^#[0-9A-F]{6}$/i.test(m.cor))).toBe(true);
+    const { json, bytes } = exportarGltf({ nome: perfil, neutro, materiais: r.MATERIAIS, esqueleto: r.ESQUELETO, clipes: resolver(escolher(['parado', 'golpe-c'])).map((x) => x.clipe) });
     expect(json.skins[0].joints).toHaveLength(ESQUELETO_DO_CORPO.ossos.length); expect(json.animations).toHaveLength(2); expect(json.nodes.filter((n) => n.mesh !== undefined && n.skin === undefined)).toEqual([]);
+    const { issues } = await validador.validateBytes(new Uint8Array(bytes)); expect(issues.numErrors).toBe(0);
   });
 });
 

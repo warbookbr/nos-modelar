@@ -12,6 +12,9 @@ const DADOS = JSON.parse($('dados').textContent);
 const QUADRO = 1 / 30, PAUSA_NO_FIM = 0.9, META_DO_CHAO = 6;
 const PARTES = { quadril: 'bacia', lombar: 'cintura', torax: 'peito', pescoco: 'pescoço', cabeca: 'cabeça', ombro: 'ombro', 'meio-braco': 'ombro', braco: 'braço', antebraco: 'antebraço', mao: 'mão', coxa: 'coxa', canela: 'canela', pe: 'pé' };
 const VISTAS = { frente: ['frente', 0, 0.08], lado: ['lado', -Math.PI / 2, 0.08], tres: ['três quartos', -Math.PI / 4, 0.22], costas: ['costas', Math.PI * 0.85, 0.15] };
+/* de onde a câmera olha: o corpo inteiro, o rosto de perto, ou a distância do jogo em metros */
+const OLHARES = [['corpo inteiro', null], ['rosto de perto', 'rosto'], ['a 1 m', 1], ['a 4 m', 4], ['a 15 m', 15]];
+const CAMPO = 28, CAMPO_DO_JOGO = 60, LINHAS_DO_JOGO = 1080, MEIO_ROSTO = 0.17;
 const lado = (osso) => (osso.endsWith('.E') ? ', lado esquerdo dele' : osso.endsWith('.D') ? ', lado direito dele' : '');
 const parte = (osso) => (PARTES[osso.replace(/\.[ED]$/, '')] ?? osso) + lado(osso);
 const segundos = (t) => `${t.toFixed(2).replace('.', ',')} s`;
@@ -21,7 +24,7 @@ const ehPose = (item) => Boolean(item.variantes[0].postura);
 
 const estado = {
   corpo: (DADOS.corpos.find((c) => c.id === 'zumbi') ?? DADOS.corpos[0]).id, item: ITENS[0], qual: 'todas', tocando: true, velocidade: 1, posicao: 0, voltas: 0, fim: 0, ossos: false, marcando: false,
-  rumo: VISTAS.tres[1], altura: VISTAS.tres[2], zoom: 1, rascunho: null, escolhas: {}, marcas: [], geral: '',
+  rumo: VISTAS.tres[1], altura: VISTAS.tres[2], zoom: 1, olhar: null, rascunho: null, escolhas: {}, marcas: [], geral: '',
 };
 const GUARDADO = `corpo:${DADOS.corpos.map((c) => c.versao).join('')}`.slice(0, 120);
 try { Object.assign(estado, JSON.parse(localStorage.getItem(GUARDADO) ?? '{}')); } catch { /* sem armazenamento, as respostas valem até fechar */ }
@@ -35,7 +38,7 @@ desenhista.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
 desenhista.shadowMap.enabled = true;
 desenhista.shadowMap.type = PCFShadowMap;
 desenhista.setScissorTest(true);
-const camera = new PerspectiveCamera(28, 1, 0.1, 60);
+const camera = new PerspectiveCamera(CAMPO, 1, 0.1, 60);
 
 const arquivos = new Map();
 async function abrirCorpo(id) {
@@ -110,15 +113,21 @@ function atualizar(c) {
   if (c.alfinete.visible) c.alfinete.position.copy(c.ossos.get(r.nomeDoOsso).localToWorld(new Vector3(...r.noOsso)));
 }
 
-function porCamera(proporcao, caixas) {
+/* o meio do rosto, que anda com o osso da cabeça */
+const doRosto = (c) => c.ossos.get('cabeca').localToWorld(new Vector3(0, 0.08, 0.05));
+function porCamera(proporcao, caixas, cena, linhas) {
   const min = [0, 1, 2].map((e) => Math.min(...caixas.map((b) => b[0][e]))), max = [0, 1, 2].map((e) => Math.max(...caixas.map((b) => b[1][e])));
   const meio = min.map((x, e) => (x + max[e]) / 2), alto = Math.max(1.95, max[1] + 0.25);
   const s = Math.abs(Math.sin(estado.rumo)), co = Math.abs(Math.cos(estado.rumo));
   const largo = Math.hypot((max[0] - min[0] + 0.3) * co, (max[2] - min[2] + 0.3) * s);
+  /* na distância do jogo, cada ponto da imagem vale o mesmo que numa tela de 1080 linhas com 60 graus de campo */
+  const noJogo = typeof estado.olhar === 'number'; camera.fov = noJogo ? (Math.atan(Math.tan((CAMPO_DO_JOGO * Math.PI) / 360) * Math.min(1, linhas / LINHAS_DO_JOGO)) * 360) / Math.PI : CAMPO;
   const abre = Math.tan((camera.fov * Math.PI) / 360);
-  const longe = (Math.max(alto * 0.56, (largo * 0.54) / proporcao) / abre + (max[2] - min[2]) * 0.3 * co) / estado.zoom;
+  let longe = (Math.max(alto * 0.56, (largo * 0.54) / proporcao) / abre + (max[2] - min[2]) * 0.3 * co) / estado.zoom;
   const alvo = new Vector3(meio[0], alto * 0.47, meio[2]);
   if (estado.foco) alvo.set(...estado.foco);
+  else if (estado.olhar === 'rosto') { alvo.copy(doRosto(cena)); longe = MEIO_ROSTO / abre / Math.min(1, proporcao) / estado.zoom; }
+  else if (noJogo) { const r = doRosto(cena); alvo.set(r.x, estado.olhar > 2 ? 0.95 : r.y - 0.05, r.z); longe = estado.olhar; }
   camera.aspect = proporcao;
   camera.position.set(alvo.x + longe * Math.sin(estado.rumo) * Math.cos(estado.altura), alvo.y + longe * Math.sin(estado.altura), alvo.z + longe * Math.cos(estado.rumo) * Math.cos(estado.altura));
   camera.lookAt(alvo); camera.updateProjectionMatrix(); camera.updateMatrixWorld();
@@ -130,9 +139,8 @@ function desenhar() {
   if (!l.length) return;
   const tamanho = desenhista.getSize(new Vector2());
   if (tamanho.x !== w || tamanho.y !== h) desenhista.setSize(w, h, false);
-  porCamera(cada / h, caixasDasCenas());
   l.forEach((c, i) => {
-    atualizar(c);
+    atualizar(c); porCamera(cada / h, caixasDasCenas(), c, h);
     desenhista.setViewport(i * cada, 0, cada, h); desenhista.setScissor(i * cada + (i ? 1 : 0), 0, cada - (i ? 1 : 0), h);
     desenhista.render(c.cena, camera);
   });
@@ -190,12 +198,13 @@ function mostrar() {
   refazer('velocidades', [['normal', 1], ['metade', 0.5], ['um quarto', 0.25]].map(([n, v]) => botao(n, estado.velocidade === v, () => { estado.velocidade = v; mostrar(); })));
   const vista = Object.keys(VISTAS).find((k) => VISTAS[k][1] === estado.rumo && VISTAS[k][2] === estado.altura);
   refazer('vistas', Object.entries(VISTAS).map(([k, [n, rumo, altura]]) => botao(n, k === vista, () => { Object.assign(estado, { rumo, altura, zoom: 1 }); mostrar(); })));
+  refazer('olhares', OLHARES.map(([n, olhar]) => botao(n, !estado.foco && estado.olhar === olhar, () => { Object.assign(estado, { olhar, foco: null, zoom: 1, ...(olhar === null ? {} : { altura: 0.05 }) }); $('piores').value = ''; mostrar(); })));
   $('quais').hidden = !varias; $('pequeno').hidden = !varias || estado.qual !== 'todas';
   refazer('quais', ['todas', ...g.variantes.map((v) => v.letra)].map((q) => botao(q === 'todas' ? 'todas juntas' : `só a ${q}`, estado.qual === q, () => { estado.qual = q; mostrar(); })));
   palco.querySelectorAll('.letra').forEach((n) => n.remove());
   if (varias) visiveis().forEach((c, i, l) => { const n = document.createElement('div'); n.className = 'letra'; n.textContent = c.variante.letra; n.style.left = `calc(${(100 * i) / l.length}% + 8px)`; palco.append(n); });
   $('cartoes').replaceChildren(...(varias ? g.variantes : []).map((v) => { const n = document.createElement('div'); n.className = 'cartao'; n.textContent = `${v.letra}: ${v.diz}`; return n; }));
-  refazer('outras', [opcao('O corpo dobra bem', 'dobra bem'), opcao('Precisa mudar', 'precisa mudar'), opcao('Não sei', 'não sei')]);
+  refazer('outras', [opcao('Está bom', 'está bom'), opcao('Precisa mudar', 'precisa mudar'), opcao('Não sei', 'não sei')]);
   $('marcas').replaceChildren(...estado.marcas.map((m) => {
     const li = document.createElement('li');
     li.append(`${m.onde}, ${m.parte}: ${m.frase || '(sem texto)'} `, botao('Ver', false, () => verMarca(m)), ' ', botao('Apagar', false, () => { estado.marcas = estado.marcas.filter((x) => x !== m); guardar(); mostrar(); }));
@@ -212,7 +221,7 @@ for (const p of DADOS.piores) $('piores').append(new Option(`${p.titulo}, em ${s
 $('piores').onchange = async (e) => {
   const p = DADOS.piores.find((x) => x.id === e.target.value); if (!p) return;
   await escolher(ITENS.find((x) => x.id === p.item), 'zumbi');
-  Object.assign(estado, { qual: p.letra, posicao: p.posicao, voltas: 0, zoom: 2.2, rumo: p.ossos[0].endsWith('.D') ? VISTAS.tres[1] : -VISTAS.tres[1], altura: VISTAS.tres[2] });
+  Object.assign(estado, { qual: p.letra, posicao: p.posicao, voltas: 0, zoom: 2.2, olhar: null, rumo: p.ossos[0].endsWith('.D') ? VISTAS.tres[1] : -VISTAS.tres[1], altura: VISTAS.tres[2] });
   parar(); const c = visiveis()[0]; atualizar(c); estado.foco = meioDosOssos(c, p.ossos); mostrar(); $('piores').value = p.id;
 };
 function meioDosOssos(c, nomes) { const l = nomes.map((n) => c.ossos.get(n).getWorldPosition(new Vector3()).toArray()); return [0, 1, 2].map((e) => l.reduce((s, p) => s + p[e], 0) / l.length); }
@@ -251,7 +260,7 @@ function ossoDoToque({ object: m, face }) {
 }
 function tocarNoCorpo(x, y) {
   const l = visiveis(), r = tela.getBoundingClientRect(), cada = r.width / l.length, i = Math.min(l.length - 1, Math.max(0, Math.floor((x - r.left) / cada))), c = l[i];
-  porCamera(cada / r.height, caixasDasCenas()); atualizar(c); c.cena.updateMatrixWorld(true);
+  atualizar(c); porCamera(cada / r.height, caixasDasCenas(), c, r.height); c.cena.updateMatrixWorld(true);
   const raio = new Raycaster();
   raio.setFromCamera(new Vector2((((x - r.left) - i * cada) / cada) * 2 - 1, 1 - ((y - r.top) / r.height) * 2), camera);
   for (const m of c.malhas) { m.computeBoundingSphere(); m.computeBoundingBox(); }
@@ -290,7 +299,7 @@ tela.addEventListener('wheel', (e) => { e.preventDefault(); estado.zoom = Math.m
 
 /* ---- as respostas em texto ---- */
 function respostas() {
-  const L = ['Respostas sobre como o corpo dobra', ''];
+  const L = ['Respostas sobre o rosto e o corpo', ''];
   for (const c of DADOS.corpos) {
     const ditas = ITENS.filter((g) => estado.escolhas[`${c.id}/${g.id}`]);
     L.push(`${c.titulo} [${c.id}, versão ${c.versao}]: ${ditas.length ? '' : 'sem resposta'}`);
@@ -311,19 +320,19 @@ $('copiar').onclick = async () => {
   $('copiado').textContent = foi ? 'Copiado.' : 'Não consegui copiar sozinho. Selecione o texto abaixo e copie.';
 };
 
-/* A folha de quadros: cada foto é { corpo, item, letra?, t?, rumo, altura, zoom?, foco?, texto }. Devolve o PNG em texto. */
+/* A folha de quadros: cada foto é { corpo, item, letra?, t?, rumo, altura, zoom?, foco?, olhar?, texto }. Devolve o PNG em texto. */
 window.fotografar = async (fotos, { colunas, largura, altura }) => {
   fotografando = true;
-  const antesDaFoto = { rumo: estado.rumo, altura: estado.altura, zoom: estado.zoom, ossos: estado.ossos }, folha = document.createElement('canvas'), c2 = folha.getContext('2d');
+  const antesDaFoto = { rumo: estado.rumo, altura: estado.altura, zoom: estado.zoom, ossos: estado.ossos, olhar: estado.olhar }, folha = document.createElement('canvas'), c2 = folha.getContext('2d');
   folha.width = colunas * largura; folha.height = Math.ceil(fotos.length / colunas) * altura;
   desenhista.setPixelRatio(1); desenhista.setSize(largura, altura, false);
   desenhista.setViewport(0, 0, largura, altura); desenhista.setScissor(0, 0, largura, altura);
   for (const [i, f] of fotos.entries()) {
     const item = ITENS.find((x) => x.id === f.item) ?? { variantes: [{ letra: 'A', postura: {}, duracao: 1, velocidade: 0 }] };
     const cena = montarCena(await abrirCorpo(f.corpo), item.variantes.find((v) => v.letra === (f.letra ?? 'A')));
-    Object.assign(estado, { rumo: f.rumo, altura: f.altura ?? 0.08, zoom: f.zoom ?? 1, foco: f.foco ?? null });
+    Object.assign(estado, { rumo: f.rumo, altura: f.altura ?? 0.08, zoom: f.zoom ?? 1, foco: f.foco ?? null, olhar: f.olhar ?? null });
     porNoTempo(cena, (f.t ?? 0) * cena.variante.duracao); if (f.osso) estado.foco = meioDosOssos(cena, [f.osso]); cena.riscos.position.z = -((cena.t * cena.variante.velocidade) % 1);
-    porCamera(largura / altura, [cena.caixa]); desenhista.render(cena.cena, camera);
+    porCamera(largura / altura, [cena.caixa], cena, altura); desenhista.render(cena.cena, camera);
     const x = (i % colunas) * largura, y = Math.floor(i / colunas) * altura;
     c2.drawImage(tela, x, y, largura, altura); c2.strokeStyle = '#fff'; c2.strokeRect(x, y, largura, altura);
     c2.fillStyle = '#20242b'; c2.font = '15px sans-serif'; c2.fillText(f.texto ?? '', x + 8, y + 20);

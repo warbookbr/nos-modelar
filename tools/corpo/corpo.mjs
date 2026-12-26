@@ -11,7 +11,7 @@ import contrato from '../../procedural/familias/corpo/familia.json' with { type:
 import { abaixoDoPiso } from '../../procedural/familias/corpo/limites.js';
 import { atravessamentos, conferirPele, diferencaDePeso, juntasDaMalha, lerClipeDoCorpo, medirPostura, ossosDasFaces, posturaDosGiros, prepararEsqueleto } from '../../procedural/familias/corpo/medidas.js';
 import { POSES_EXTREMAS } from '../../procedural/familias/corpo/poses-extremas.js';
-import { CORPOS, clipesDoZumbi, exportarCorpo } from './biblioteca.mjs';
+import { CORPOS, DO_ZUMBI, clipesDoZumbi, exportarCorpo } from './biblioteca.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SAIDA = join(REPO, 'tmp/movimento');
@@ -24,19 +24,20 @@ export const AJUDA = `npm run corpo -- <medir|exportar|imagens|pagina> [corpo] [
   imagens    grava as poses extremas, as tiras de andar, perseguir e golpear e os piores instantes em tmp/movimento/corpo/
   pagina     grava a página que toca os corpos exportados em tmp/movimento/corpo.html
 
-  corpo      neutro ou zumbi (em exportar, também neutro-rigido e zumbi-rigido); sem ele, todos. A página leva sempre os quatro
+  corpo      neutro ou zumbi (em exportar, também os que terminam em -longe e -rigido); sem ele, todos. A página leva sempre os seis
   --transicao=<n>   em medir: a meia largura da troca de peso, em raios da junta, de ${FAIXA.minimo} a ${FAIXA.maximo} (padrão ${FAIXA.padrao})
+  --detalhe=<d>     em medir: ${contrato.parametros.detalhe.opcoes.join(' ou ')} (padrão ${contrato.parametros.detalhe.padrao})
   --json            em medir: o resultado inteiro em JSON
   --ajuda           esta mensagem`;
 
 const preparar = () => prepararEsqueleto(ESQUELETO_DO_CORPO);
-const malhaDe = (qual, transicao, ossosPorVertice = 2) => corpo({ corpo: qual, nivel: 1, transicao, ossosPorVertice });
+const malhaDe = (qual, { transicao = 1, detalhe = 'perto' }, ossosPorVertice = 2) => corpo({ corpo: qual, nivel: 1, transicao, ossosPorVertice, detalhe });
 const ATRAVESSA_A_CADA = 2;
 export const QUADROS_POR_SEGUNDO = 30;
 
 /** As medidas das poses extremas de um corpo, com 2 e com 4 ossos por vértice. */
-export function medirCorpo(qual, { transicao = 1 } = {}) {
-  const prep = preparar(), [dois, quatro] = [2, 4].map((n) => malhaDe(qual, transicao, n));
+export function medirCorpo(qual, opcoes = {}) {
+  const prep = preparar(), [dois, quatro] = [2, 4].map((n) => malhaDe(qual, opcoes, n));
   conferirPele(dois, ESQUELETO_DO_CORPO); conferirPele(quatro, ESQUELETO_DO_CORPO); const juntas = juntasDaMalha(dois, ESQUELETO_DO_CORPO);
   return {
     corpo: qual, triangulos: dois.faces.length, vertices: dois.vertices.length,
@@ -48,13 +49,13 @@ export function medirCorpo(qual, { transicao = 1 } = {}) {
   };
 }
 
-/** O pior instante de cada junta nos clipes, a 30 quadros por segundo, e o mais fundo que uma parte entra na outra, a 15. */
-export function medirClipes(qual, resolvidas, { transicao = 1 } = {}) {
-  const prep = preparar(), m = malhaDe(qual, transicao), juntas = juntasDaMalha(m, ESQUELETO_DO_CORPO), donos = ossosDasFaces(m, ESQUELETO_DO_CORPO);
+/** O pior instante de cada junta nos clipes, a 30 quadros por segundo, e o mais fundo que uma parte entra na outra, a 15. Sem `atravessa`, mede só as juntas. */
+export function medirClipes(qual, resolvidas, { atravessa = true, ...opcoes } = {}) {
+  const prep = preparar(), m = malhaDe(qual, opcoes), juntas = juntasDaMalha(m, ESQUELETO_DO_CORPO), donos = ossosDasFaces(m, ESQUELETO_DO_CORPO);
   return resolvidas.map(({ clipe, grupo, letra }) => {
     const leitor = lerClipeDoCorpo(prep, clipe), n = Math.ceil(clipe.duracao * QUADROS_POR_SEGUNDO), pior = new Map(), fundo = new Map(); let virados = 0;
     for (let i = 0; i <= n; i += 1) {
-      const t = (clipe.duracao * i) / n, r = medirPostura(m, prep, leitor.postura(t), juntas, { cruzamento: i % ATRAVESSA_A_CADA === 0 }); virados = Math.max(virados, r.virados.length);
+      const t = (clipe.duracao * i) / n, r = medirPostura(m, prep, leitor.postura(t), juntas, { cruzamento: atravessa && i % ATRAVESSA_A_CADA === 0 }); virados = Math.max(virados, r.virados.length);
       for (const j of r.juntas) {
         if (!pior.has(j.osso)) pior.set(j.osso, { osso: j.osso, graus: 0, volume: null, secao: null, cintura: null, em: {} });
         const p = pior.get(j.osso); p.graus = Math.max(p.graus, j.graus); for (const k of ['volume', 'secao', 'cintura']) if (j[k] !== null && (p[k] === null || j[k] < p[k])) { p[k] = j[k]; p.em[k] = t; }
@@ -109,6 +110,7 @@ export function folhasDoCorpo(qual, piores) {
       ['cotovelo-90', [0.27, 1.22, 0.05], FRENTE], ['cotovelo-130', [0.27, 1.22, 0.05], TRES * -1.6], ['joelho-130', [0.1, 0.62, 0.22], -LADO], ['quadril-90', [0.09, 0.92, 0.08], TRES * -1.2], ['quadril-90', [0.05, 0.9, 0], COSTAS],
     ].map(([item, foco, r]) => ({ corpo: qual, item, foco, rumo: r, altura: 0.1, zoom: 3.2, texto: item })) },
     { nome: `${qual}-piores`, colunas: 4, largura: 400, altura: 400, fotos: piores.flatMap((p) => [[FRENTE, 'frente'], [LADO, 'direita dele'], [-LADO, 'esquerda dele'], [Math.PI, 'costas']].map(([r, t]) => ({ corpo: qual, item: p.item, letra: p.letra, t: p.posicao, osso: p.ossos[0], rumo: r, altura: 0.12, zoom: 2.6, texto: `${p.clipe} ${p.instante.toFixed(2)} s, ${t}` }))) },
+    { nome: `${qual}-rosto`, colunas: 5, largura: 400, altura: 400, fotos: [...DO_ZUMBI.map((item) => [item, 'A', 0.35, TRES]), ...DO_ZUMBI.map((item) => [item, 'A', 0.6, LADO])].map(([item, letra, t, r]) => ({ corpo: qual, item, letra, t, rumo: r, altura: 0.05, olhar: 'rosto', texto: item })) },
     ...[['arrastado', 'a'], ['perseguir', 'a'], ['golpe', 'c']].map(([item, l]) => ({ nome: `${qual}-${item}-${l}`, colunas: 8, largura: 260, altura: 380, fotos: [LADO, TRES].flatMap((r) => Array.from({ length: 8 }, (_, i) => ({ corpo: qual, item, letra: l.toUpperCase(), t: i / (item === 'golpe' ? 7 : 8), rumo: r, texto: String(i + 1) }))) })),
   ];
 }
@@ -120,7 +122,7 @@ async function montar(quais, resolvidas) {
   return { corpos, html: (piores) => montarPagina(REPO, { corpos, poses, resolvidas, piores }) };
 }
 
-const USA = { medir: ['transicao', 'json'], exportar: [], imagens: [], pagina: [] };
+const USA = { medir: ['transicao', 'detalhe', 'json'], exportar: [], imagens: [], pagina: [] };
 /** A linha de comando conferida: `{ comando, quais, opcoes }`, ou a recusa com o que serve. */
 export function lerArgumentos(argumentos) {
   const opcoes = {}, soltos = [], nao = (m) => { throw new Error(`${m}; veja npm run corpo -- --ajuda`); };
@@ -135,14 +137,15 @@ export function lerArgumentos(argumentos) {
   if (opcoes.json !== undefined && opcoes.json !== true) nao('--json não recebe valor');
   let transicao = FAIXA.padrao;
   if (opcoes.transicao !== undefined) { transicao = opcoes.transicao === true || opcoes.transicao.trim() === '' ? NaN : Number(opcoes.transicao); if (!(transicao >= FAIXA.minimo && transicao <= FAIXA.maximo)) nao(`--transicao é ${opcoes.transicao === true ? 'vazia' : opcoes.transicao}; use um número de ${FAIXA.minimo} a ${FAIXA.maximo}`); }
-  return { comando, quais: qual ? [qual] : aceitos, transicao, json: Boolean(opcoes.json) };
+  const { detalhe = contrato.parametros.detalhe.padrao } = opcoes; if (!contrato.parametros.detalhe.opcoes.includes(detalhe)) nao(`--detalhe é ${detalhe === true ? 'vazio' : detalhe}; use ${contrato.parametros.detalhe.opcoes.join(' ou ')}`);
+  return { comando, quais: qual ? [qual] : aceitos, transicao, detalhe, json: Boolean(opcoes.json) };
 }
 
 async function principal(argumentos) {
-  const { comando, quais, transicao, json } = lerArgumentos(argumentos); if (comando === 'ajuda') { console.log(AJUDA); return 0; }
+  const { comando, quais, transicao, detalhe, json } = lerArgumentos(argumentos); if (comando === 'ajuda') { console.log(AJUDA); return 0; }
   const resolvidas = clipesDoZumbi();
   if (comando === 'medir') {
-    const l = quais.map((c) => ({ ...medirCorpo(c, { transicao }), clipes: medirClipes(c, resolvidas, { transicao }) })); const recusas = l.flatMap((m) => [...m.poses, ...m.clipes].flatMap((x) => x.recusas.map((q) => `${m.corpo}, ${q}`)));
+    const l = quais.map((c) => ({ ...medirCorpo(c, { transicao, detalhe }), clipes: medirClipes(c, resolvidas, { transicao, detalhe }) })); const recusas = l.flatMap((m) => [...m.poses, ...m.clipes].flatMap((x) => x.recusas.map((q) => `${m.corpo}, ${q}`)));
     console.log(json ? JSON.stringify(l, (k, v) => (v instanceof Map ? [...v] : v), 1) : l.map((m) => `${tabela(m)}\n${tabelaDosClipes(m.corpo, m.clipes)}`).join('\n'));
     if (recusas.length) console.error(`abaixo do piso (${recusas.length}):\n  ${recusas.join('\n  ')}`); return recusas.length ? 1 : 0;
   }

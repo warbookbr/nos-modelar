@@ -7,6 +7,7 @@ import { escolher, resolver } from '../movimento/biblioteca.mjs';
 
 export const CORPOS = [
   { id: 'neutro', titulo: 'Pessoa comum' }, { id: 'zumbi', titulo: 'Zumbi' },
+  { id: 'neutro-longe', titulo: 'Pessoa para longe' }, { id: 'zumbi-longe', titulo: 'Zumbi para longe' },
   { id: 'neutro-rigido', titulo: 'Pessoa em partes' }, { id: 'zumbi-rigido', titulo: 'Zumbi em partes' },
 ];
 /** Os movimentos do primeiro zumbi, com as variantes: os que saem no `.glb`. */

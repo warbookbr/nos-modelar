@@ -96,11 +96,13 @@ function fura(V, f, t) {
     const s = menos(o, a), u = escalar(s, h) / det, q = cruz(s, e1), v = escalar(d, q) / det, r = escalar(e2, q) / det, m = 1e-4; return u > m && v > m && u + v < 1 - m && r > m && r < 1 - m;
   });
 }
-/** Os pares de faces que se atravessam, sem vértice em comum. Varre em x, para não comparar cada face com todas. */
+/** Os pares de faces que se atravessam, sem vértice em comum. Varre no eixo em que a malha é mais comprida, para não comparar cada face com todas. */
 export function facesCruzadas(V, faces) {
-  const caixas = faces.map((f, i) => ({ i, min: [0, 1, 2].map((e) => Math.min(...f.map((v) => V[v][e]))), max: [0, 1, 2].map((e) => Math.max(...f.map((v) => V[v][e]))) })).sort((a, b) => a.min[0] - b.min[0] || a.i - b.i); const pares = [];
-  for (let x = 0; x < caixas.length; x += 1) for (let y = x + 1; y < caixas.length && caixas[y].min[0] <= caixas[x].max[0]; y += 1) {
-    const [A, B] = [caixas[x], caixas[y]]; if (A.min[1] > B.max[1] || B.min[1] > A.max[1] || A.min[2] > B.max[2] || B.min[2] > A.max[2]) continue;
+  const caixas = faces.map(([a, b, c], i) => { const [p, q, r] = [V[a], V[b], V[c]]; return { i, min: [Math.min(p[0], q[0], r[0]), Math.min(p[1], q[1], r[1]), Math.min(p[2], q[2], r[2])], max: [Math.max(p[0], q[0], r[0]), Math.max(p[1], q[1], r[1]), Math.max(p[2], q[2], r[2])] }; });
+  const vao = [0, 1, 2].map((e) => { let [a, b] = [Infinity, -Infinity]; for (const c of caixas) { a = Math.min(a, c.min[e]); b = Math.max(b, c.max[e]); } return b - a; }); const k = vao.indexOf(Math.max(...vao)), [m, n] = [0, 1, 2].filter((e) => e !== k);
+  caixas.sort((a, b) => a.min[k] - b.min[k] || a.i - b.i); const pares = [];
+  for (let x = 0; x < caixas.length; x += 1) for (let y = x + 1; y < caixas.length && caixas[y].min[k] <= caixas[x].max[k]; y += 1) {
+    const [A, B] = [caixas[x], caixas[y]]; if (A.min[m] > B.max[m] || B.min[m] > A.max[m] || A.min[n] > B.max[n] || B.min[n] > A.max[n]) continue;
     const [f, g] = [faces[A.i], faces[B.i]]; if (f.some((v) => g.includes(v))) continue;
     if (fura(V, f, g) || fura(V, g, f)) pares.push([Math.min(A.i, B.i), Math.max(A.i, B.i)]);
   }
@@ -115,15 +117,17 @@ const menorDe = (l) => (l.length ? Math.min(...l) : null);
  */
 export function medirPostura(malha, prep, postura, juntas = juntasDaMalha(malha, prep.esqueleto), { cruzamento = true } = {}) {
   const { vertices: V, faces, pesos } = malha; const D = deformar(malha, prep, postura); const { orientacoes } = cinematicaDireta(prep, postura);
-  const virados = [], sumidos = [];
+  const virados = [], sumidos = [], giros = new Map(prep.nomes.map((n, i) => [n, orientacoes[i]]));
   faces.forEach((f, i) => {
     const n = normalDe(V, f), d = normalDe(D, f); if (tamanho(d) < SOME * tamanho(n)) { sumidos.push(i); return; }
-    const espera = f.map((v) => [...pesos[v]].reduce((s, [o, w]) => soma(s, vezes(girar(orientacoes[prep.indice.get(o)], n), w)), [0, 0, 0])).reduce(soma, [0, 0, 0]); if (escalar(d, espera) < 0) virados.push(i);
+    /* o peso de cada osso na face inteira, para girar a normal uma vez por osso */
+    const w = new Map(); for (const v of f) for (const [o, x] of pesos[v]) w.set(o, (w.get(o) ?? 0) + x); let espera = [0, 0, 0]; for (const [o, x] of w) espera = soma(espera, vezes(girar(giros.get(o), n), x)); if (escalar(d, espera) < 0) virados.push(i);
   });
   const graus = (n) => { const q = postura.giros[prep.indice.get(n)]; return 2 * Math.atan2(Math.hypot(q[0], q[1], q[2]), Math.abs(q[3])) * 180 / Math.PI; };
   const giram = juntas.filter((j) => graus(j.osso) > 1).map((j) => ({ osso: j.osso, graus: graus(j.osso), volume: volumeDoPedaco(D, j.faces.map((i) => faces[i])) / j.volume, secao: menorDe(j.secoes.map((x) => areaDaVolta(D, x.vs) / x.area)), cintura: menorDe(j.trechos.map((x) => cinturaDe(D, x))) }));
   /* dois tubos de raio r dobrados num ângulo se tocam até r·tan(ângulo/2) da junta: a dobra vai até lá, e o que se atravessa depois disso é outra coisa */
-  const da = faces.map(() => new Set()); juntas.forEach((j, k) => { const ate = Math.max(j.alcance, j.raio * (1 + Math.tan(Math.min(150, graus(j.osso)) * Math.PI / 360))); faces.forEach((f, i) => { if (distancia(centroDe(V, f), j.pivo) < ate) da[i].add(k); }); }); const cruzadas = cruzamento ? facesCruzadas(D, faces) : [];
+  const cruzadas = cruzamento ? facesCruzadas(D, faces) : [];
+  const da = faces.map(() => new Set()); if (cruzadas.length) juntas.forEach((j, k) => { const ate = Math.max(j.alcance, j.raio * (1 + Math.tan(Math.min(150, graus(j.osso)) * Math.PI / 360))); faces.forEach((f, i) => { if (distancia(centroDe(V, f), j.pivo) < ate) da[i].add(k); }); });
   const longe = cruzadas.filter(([a, b]) => ![...da[a]].some((k) => da[b].has(k)));
   return { vertices: D, juntas: giram, virados, sumidos, longe, perto: cruzadas.length - longe.length };
 }
