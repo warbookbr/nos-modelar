@@ -28,6 +28,8 @@ O estilo é o do jogo, decisão D-035 da pessoa, informada pela sessão de lá e
 
 Continuam valendo as do plano de corpo e movimento: corpo contínuo, mão em bloco com polegar e nada pronto de terceiros no produto.
 
+Em 2026-12-26 a pessoa aprovou o [motor de pessoas](rascunhos/2026-12-26-motor-de-pessoas.md): "Aprovo o plano". Este plano termina na fatia 5, com o primeiro zumbi nos treze clipes. As fatias 6 e 7 e os itens 2, 4, 6, 7 e 10 do gate, com a parte do lote do item 9, passam aos planos que ele lista. A fatia 5 ganha a conferência dos treze clipes em `corpo -- guardar`, que hoje aceita personagem que falha no golpe.
+
 ## Relação com o plano de corpo e movimento
 
 Dois planos ativos não dividem território. O plano de corpo e movimento fechou na fatia 3, com a junta aprovada, e este ficou ativo no mesmo envio. Passaram para cá, e o Fechamento de lá os lista: a fatia 4, o primeiro zumbi com os treze clipes; o item 7, o custo dentro da parte do jogo; a parte do item 8 que trata do zumbi e da visita ao jogo; e, da fatia 5, o guia, as fichas do `modelador`, a ficha em `npm run lugar` e a correção da skill `criar-peca`.

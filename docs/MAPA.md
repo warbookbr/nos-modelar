@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3305 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3315 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -745,6 +745,15 @@
 
 - `README.md` — Material com transparência — as medidas
 
+## docs/modelar/banco-de-provas/motor-de-pessoas-2026-12-26/
+
+- `1-corpo.md` — Frente 1 — gerador de corpo e rosto
+- `2-esqueleto.md` — Frente 2: esqueleto, rig e movimento em qualquer estatura
+- `3-roupa.md` — Frente 3: gerador de roupa, tecido, acessório e armadura
+- `4-exportacao.md` — Frente 4: exportação do pacote humanoide
+- `5-motor-e-processo.md` — 5. O que o motor de carros ensina, e o processo para fazer pessoas com agentes
+- `README.md` — Motor de pessoas: as análises de 2026-12-26
+
 ## docs/modelar/banco-de-provas/navegacao-de-receitas-2026-11-05/
 
 - `README.md` — Navegação de receitas, 2026-11-05
@@ -1145,7 +1154,9 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
+- `2026-12-26-contrato-da-pessoa.md` — Contrato da pessoa e lote de prova
 - `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
+- `2026-12-26-pacote-para-o-jogo.md` — Pacote pronto para o jogo
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -1200,6 +1211,8 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
+- `2026-12-26-gerador-de-roupa.md` — Gerador de roupa
+- `2026-12-26-motor-de-pessoas.md` — Motor de pessoas: plano-raiz do corpo, esqueleto, roupa e pacote
 
 ## docs/modelar/usar/
 
