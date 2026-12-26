@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 929,
+  "verificacoes": 930,
   "gates": 46,
-  "testes": 883,
-  "completas": 152,
+  "testes": 884,
+  "completas": 153,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -526,6 +526,23 @@
     "teto": "15",
     "origem": "2026-12-26, plano do pacote para o jogo, fatia 1",
     "prova": "a ida e volta contra o arquivo de origem, o validador oficial e a varredura do código do módulo"
+   }
+  },
+  {
+   "id": "modulos/pacote-gltf/tests/unity.test",
+   "caminho": "modulos/pacote-gltf/tests/unity.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o instalador lê um campo que o formato não tem, desconhece um que ele tem, ou o pacote UPM perde um .meta e o prefab do jogo perde o script",
+    "escopo": [
+     "modulos/pacote-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "2026-12-26, fatia 3 do plano do pacote para o jogo",
+    "prova": "a comparação é com FORMA e FORMATO, do próprio módulo"
    }
   },
   {

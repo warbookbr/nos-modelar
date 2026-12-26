@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3374 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3375 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1467,6 +1467,7 @@
 - `casos.js` — casos.js — o material dos testes do pacote: uma caixa sem ossos, o objeto sintético com pele e clipes do exportador e os modos de estragar um pacote já montado.
 - `defeitos.test.js` — defeitos.test.js — o pacote defeituoso é recusado e a versão que quebraria o jogo é acusada. Cada defeito refaz o sha256 quando o que está em teste é o conte…
 - `pacote.test.js` — pacote.test.js — o que entra num pacote sai igual: clipes numa pasta comum, um material por superfície lisa, a mesma entrada com os mesmos bytes, e o módulo …
+- `unity.test.js` — unity.test.js — o que se confere do instalador da Unity sem a Unity: a forma do pacote UPM e os nomes que o C# lê do manifesto. --- defeito: o instalador lê …
 
 ## modulos/pesquisa/
 
