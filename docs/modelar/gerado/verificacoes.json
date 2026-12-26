@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 912,
+  "verificacoes": 913,
   "gates": 46,
-  "testes": 866,
-  "completas": 135,
+  "testes": 867,
+  "completas": 136,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -6497,6 +6497,25 @@
    }
   },
   {
+   "id": "tools/corpo/deformacao-do-estado.test",
+   "caminho": "tools/corpo/deformacao-do-estado.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "estado que serve ao zumbi salvo e deforma outra pessoa, com junta abaixo do piso ou pescoço esticado em alguma pose ou clipe",
+    "escopo": [
+     "tools/corpo/",
+     "procedural/familias/corpo/",
+     "procedural/movimentos/"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "junto dos corpos da família, os dois passavam de 75 s, perto do teto de 120 s no CI, 2026-12-26",
+    "prova": "tools/corpo/deformacao-do-estado.test.mjs, caso \"o cotovelo grosso demais para o antebraço é recusado\""
+   }
+  },
+  {
    "id": "tools/corpo/deformacao.test",
    "caminho": "tools/corpo/deformacao.test.mjs",
    "tipo": "teste",
@@ -6510,7 +6529,7 @@
      "procedural/movimentos/"
     ],
     "camada": "lento",
-    "teto": "120",
+    "teto": "60",
     "origem": "a varredura dos clipes passou do teto da camada rápida no CI, 24,5 s contra 20 s, 2026-12-26",
     "prova": "tools/corpo/deformacao.test.mjs, caso \"mede os clipes dos dois lados, acusa a mão que entra na coxa e escolhe os piores instantes\""
    }

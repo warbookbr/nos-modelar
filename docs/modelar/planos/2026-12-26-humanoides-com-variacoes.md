@@ -4,7 +4,7 @@
 
 **Núcleo:** sim
 
-**Território:** `procedural/familias/corpo/`, `procedural/movimentos/`, `modulos/movimento/`, `modulos/textura/`, `modulos/exportador-gltf/`, `tools/corpo/`, `tools/movimento/`, `tools/cerebro/lugar.mjs`, `procedural/nucleo/nucleo.js`, `procedural/nucleo/adaptador.js`, `procedural/nucleo/animacao.js`, `src/autoria/coordenada-de-textura.js`, `src/autoria/material-da-receita.js`, `.claude/skills/criar-humanoide/`, `.claude/skills/criar-peca/`, `.claude/agents/modelador.md`, `docs/modelar/banco-de-provas/humanoides-2026-12-26/`, `docs/modelar/guias/modelar-corpo-com-ossos.md`
+**Território:** `procedural/familias/corpo/`, `procedural/movimentos/`, `modulos/movimento/`, `modulos/textura/`, `modulos/exportador-gltf/`, `tools/corpo/`, `tools/movimento/`, `tools/cerebro/lugar.mjs`, `procedural/nucleo/nucleo.js`, `procedural/nucleo/adaptador.js`, `procedural/nucleo/animacao.js`, `src/autoria/coordenada-de-textura.js`, `src/autoria/material-da-receita.js`, `src/autoria/adaptar-three.js`, `src/bancada/sessao/trocar-materiais.js`, `.claude/skills/criar-humanoide/`, `.claude/skills/criar-peca/`, `.claude/agents/modelador.md`, `docs/modelar/banco-de-provas/humanoides-2026-12-26/`, `docs/modelar/guias/modelar-corpo-com-ossos.md`
 
 **Responsável:** a IA da sessão conduz, mede e decide o técnico de forma reversível; a pessoa aprova o plano e cada forma. Aprovado e ativado pela pessoa em 2026-12-26: "Aprovo os dois", em resposta à pergunta sobre as juntas do corpo e o plano de humanoides com a passagem do zumbi para ele.
 
@@ -127,7 +127,9 @@ Quem conduz despacha e integra. O `implementador` faz camadas, pintor e sorteio.
 
 Fatia 1, 2026-12-26: três rostos de zumbi e dois de pessoa viva, com cabeça de malha própria de 744 a 944 triângulos, mostrados lado a lado. A pessoa escolheu a direção: "Quero o Zumbi B", o de mandíbula caída e torta, olho quase fechado e osso à mostra na testa. Antes de a fatia fechar, a cabeça entra na família com o cabelo, a orelha, o pescoço e as feridas do corpo corrigidos. Os rostos A, 1 e 2 seguem como dados para as variações, sem aprovação de forma.
 
-Fatia 2, 2026-12-26: a ficha `modelar.humanoide@1` com as sete camadas, os quatro personagens salvos e os comandos `ficha`, `guardar` e `conferir`. Os seis perfis dão a mesma malha de antes, com diferença de 0 mm. O estado zumbi, aplicado às pessoas 1 e 2 sem editá-las, fica acima dos pisos nas 17 poses e nos 13 clipes. Falta a revisão adversária.
+Fatia 2, 2026-12-26: a ficha `modelar.humanoide@1` com as sete camadas, os quatro personagens salvos e os comandos `ficha`, `guardar` e `conferir`. Os seis perfis dão a mesma malha de antes, com diferença de 0 mm. O estado zumbi, aplicado às pessoas 1 e 2 sem editá-las, fica acima dos pisos nas 17 poses e nos 13 clipes. A revisão adversária achou onze pontos, corrigidos: a ficha ruim é recusada, a cor entra na conferência e a edição e a aprovação não se perdem. As larguras sorteadas de 0,85 a 1,20 passam em 74% dos vivos, por causa da pele do pescoço, e em 95% dos zumbis, depois que a ferida passou a acompanhar a largura do corpo. O cabelo, a camiseta e a calça rasgadas e as costelas foram refeitos, à espera do olho da pessoa.
+
+Fatia 3, 2026-12-26: o território ganhou a bancada (`adaptar-three.js` e `trocar-materiais.js`), que precisa mostrar a imagem de cor e ficou de fora do plano aprovado por engano.
 
 ## Fechamento
 

@@ -17,6 +17,7 @@ const salva = (nome) => JSON.parse(readFileSync(join(process.cwd(), 'procedural/
 const EXCECOES = {
   'porte.altura': 'só há o porte 1.80 (os outros são da fatia 6)',
   'roupa.pecas.peca': 'é o nome da peça, que as recusas citam',
+  'estado.novos.feridasDoRosto.barras': 'só a ferida do corpo tem ossos; o campo fica porque a versão 1 do formato o tem',
   'estado.nome': 'é o nome do estado, que as recusas citam',
   'estado.novos.relevos.nome': 'é o nome do relevo, que as recusas citam',
 };
@@ -67,7 +68,7 @@ function campos(ficha) {
   ];
 }
 /* a primeira versão que muda basta; as cores saem sem gerar nada */
-function mede(ficha) { const feitas = {}; return (versao) => (feitas[versao] ??= versao === 'cores' ? JSON.stringify(montar(ficha).cores) : (({ vertices, faces, pesos, zonas, vincos }) => JSON.stringify([vertices, faces, pesos.map((p) => [...p]), zonas, vincos]))(malhaDaFicha(ficha, VERSOES[versao]))); }
+function mede(ficha) { const feitas = {}; return (versao) => (feitas[versao] ??= versao === 'cores' ? JSON.stringify(montar(ficha).cores) : (({ vertices, faces, pesos, zonas, vincos }) => JSON.stringify([vertices, faces, pesos.map((p) => [...p]), zonas, vincos]))(malhaDaFicha(ficha, { ...VERSOES[versao], explica: false }))); }
 function semEfeito(fichas, quais = () => true) {
   const pontos = PONTOS_DO_TUBO(); const vivos = new Set(); const vistos = new Map();
   for (const ficha of fichas) {

@@ -23,7 +23,7 @@ export function conferirPele({ vertices, faces, pesos }, esqueleto, { encaixes =
     for (const [n, w] of m) { if (!ossos.has(n)) nao(`o vértice ${v} pesa no osso '${n}', que o esqueleto não tem`); if (!Number.isFinite(w) || w <= 0) nao(`o vértice ${v} tem peso ${w} no osso '${n}'; o peso é um número maior que zero`); }
     const total = [...m.values()].reduce((a, b) => a + b, 0); if (Math.abs(total - 1) > 1e-6) nao(`os pesos do vértice ${v} somam ${total}, e precisam somar 1`);
   });
-  const arestas = new Set(faces.flatMap(([a, b, c]) => [`${a}>${b}`, `${b}>${c}`, `${c}>${a}`])); const soltas = [...arestas].filter((a) => !arestas.has(a.split('>').reverse().join('>')));
+  const total = vertices.length, arestas = new Set(); for (const [a, b, c] of faces) arestas.add(a * total + b).add(b * total + c).add(c * total + a); const soltas = []; for (const x of arestas) { const b = x % total, a = (x - b) / total; if (!arestas.has(b * total + a)) soltas.push(`${a}>${b}`); }
   if (soltas.length || arestas.size !== 3 * faces.length) nao(`a malha está aberta ou tem aresta com mais de duas faces (${soltas.length} arestas sem par${soltas.length ? `, a primeira ${soltas[0]}` : ''})`);
   const pedacos = pedacosDe(faces);
   for (const pedaco of pedacos) { const v = pedaco.reduce((s, f) => s + triplo(...f.map((k) => menos(vertices[k], vertices[pedaco[0][0]]))), 0); if (!(v > 0)) nao(`o pedaço fechado da face ${faces.indexOf(pedaco[0])} tem volume ${v.toFixed(0)} mm³: as faces estão viradas para dentro`); }
@@ -48,19 +48,30 @@ export const lerClipeDoCorpo = (prep, clipe) => lerClipe(prep, comAuxiliares(cli
 /** Os vértices na postura, pela mistura linear que o glTF manda. */
 export function deformar({ vertices, pesos }, prep, postura) {
   const { posicoes, orientacoes } = cinematicaDireta(prep, postura); const pivos = prep.esqueleto.ossos.map((o) => vezes(o.pivo, 1000)); const lugares = posicoes.map((p) => vezes(p, 1000));
-  return vertices.map((p, v) => [...pesos[v]].reduce((s, [n, w]) => { const i = prep.indice.get(n); return soma(s, vezes(soma(lugares[i], girar(orientacoes[i], menos(p, pivos[i]))), w)); }, [0, 0, 0]));
+  /* a mesma conta de `girar`, escrita por extenso: são alguns milhares de vértices por quadro */
+  return vertices.map((p, v) => {
+    let [sx, sy, sz] = [0, 0, 0];
+    for (const [n, w] of pesos[v]) {
+      const i = prep.indice.get(n), q = orientacoes[i], o = pivos[i], l = lugares[i]; const x = p[0] - o[0], y = p[1] - o[1], z = p[2] - o[2];
+      const tx = (q[1] * z - q[2] * y) * 2, ty = (q[2] * x - q[0] * z) * 2, tz = (q[0] * y - q[1] * x) * 2;
+      sx += (l[0] + (x + tx * q[3] + (q[1] * tz - q[2] * ty))) * w; sy += (l[1] + (y + ty * q[3] + (q[2] * tx - q[0] * tz))) * w; sz += (l[2] + (z + tz * q[3] + (q[0] * ty - q[1] * tx))) * w;
+    }
+    return [sx, sy, sz];
+  });
 }
 
-/* as tampas de um pedaço da malha: cada beira fechada por um leque no centro dela */
-function tampasDe(V, faces) {
+/* as beiras de um pedaço da malha, cada uma uma lista de arestas; não dependem de onde os vértices estão */
+function beirasDe(faces) {
   const beira = new Map(); for (const f of faces) f.forEach((a, i) => { const b = f[(i + 1) % 3]; if (!beira.delete(`${b}>${a}`)) beira.set(`${a}>${b}`, [a, b]); });
   const grupo = new Map(); const raiz = (x) => { let r = x; while (grupo.get(r) !== r) r = grupo.get(r); return r; };
   for (const [a, b] of beira.values()) { for (const x of [a, b]) if (!grupo.has(x)) grupo.set(x, x); grupo.set(raiz(a), raiz(b)); }
   const voltas = new Map(); for (const [a, b] of beira.values()) { const r = raiz(a); if (!voltas.has(r)) voltas.set(r, []); voltas.get(r).push([a, b]); }
-  return [...voltas.values()].flatMap((l) => { const c = centroDe(V, l.map(([a]) => a)); return l.map(([a, b]) => [V[b], V[a], c]); });
+  return [...voltas.values()];
 }
-function volumeDoPedaco(V, faces) {
-  const c0 = centroDe(V, faces[0]); return [...faces.map((f) => f.map((v) => V[v])), ...tampasDe(V, faces)].reduce((s, f) => s + triplo(...f.map((p) => menos(p, c0))), 0);
+/* as tampas: cada beira fechada por um leque no centro dela */
+const tampasDe = (V, faces, beiras = beirasDe(faces)) => beiras.flatMap((l) => { const c = centroDe(V, l.map(([a]) => a)); return l.map(([a, b]) => [V[b], V[a], c]); });
+function volumeDoPedaco(V, faces, beiras) {
+  const c0 = centroDe(V, faces[0]); return [...faces.map((f) => f.map((v) => V[v])), ...tampasDe(V, faces, beiras)].reduce((s, f) => s + triplo(...f.map((p) => menos(p, c0))), 0);
 }
 
 /* o osso de que cada um é parte: o próprio, ou o do auxiliar */
@@ -85,7 +96,7 @@ export function juntasDaMalha(malha, esqueleto) {
     const dentro = faces.map((f, i) => i).filter((i) => distancia(centroDe(V, faces[i]), p) < alcance); if (!dentro.length) return [];
     const daJunta = new Set(perto.filter((x) => x.d < alcance).map((x) => x.i)); const secoes = [...daJunta].map((i) => ({ vs: aneis[i].vs, area: areaDaVolta(V, aneis[i].vs) })); const trechos = [];
     aneis.forEach((a, i) => { const b = aneis[i + 1]; if (b && b.tubo === a.tubo && b.vs.length === a.vs.length && (daJunta.has(i) || daJunta.has(i + 1))) trechos.push({ de: a.vs, ate: b.vs, area: areaDoMeio(V, a.vs, b.vs), angulo: anguloDosAneis(V, a.vs, b.vs) }); });
-    return [{ osso: o.nome, pivo: p, raio, alcance, faces: dentro, volume: volumeDoPedaco(V, dentro.map((i) => faces[i])), secoes, trechos }];
+    const pedaco = dentro.map((i) => faces[i]), beiras = beirasDe(pedaco); return [{ osso: o.nome, pivo: p, raio, alcance, pedaco, beiras, volume: volumeDoPedaco(V, pedaco, beiras), secoes, trechos }];
   });
 }
 
@@ -98,13 +109,17 @@ function fura(V, f, t) {
 }
 /** Os pares de faces que se atravessam, sem vértice em comum. Varre no eixo em que a malha é mais comprida, para não comparar cada face com todas. */
 export function facesCruzadas(V, faces) {
-  const caixas = faces.map(([a, b, c], i) => { const [p, q, r] = [V[a], V[b], V[c]]; return { i, min: [Math.min(p[0], q[0], r[0]), Math.min(p[1], q[1], r[1]), Math.min(p[2], q[2], r[2])], max: [Math.max(p[0], q[0], r[0]), Math.max(p[1], q[1], r[1]), Math.max(p[2], q[2], r[2])] }; });
-  const vao = [0, 1, 2].map((e) => { let [a, b] = [Infinity, -Infinity]; for (const c of caixas) { a = Math.min(a, c.min[e]); b = Math.max(b, c.max[e]); } return b - a; }); const k = vao.indexOf(Math.max(...vao)), [m, n] = [0, 1, 2].filter((e) => e !== k);
-  caixas.sort((a, b) => a.min[k] - b.min[k] || a.i - b.i); const pares = [];
-  for (let x = 0; x < caixas.length; x += 1) for (let y = x + 1; y < caixas.length && caixas[y].min[k] <= caixas[x].max[k]; y += 1) {
-    const [A, B] = [caixas[x], caixas[y]]; if (A.min[m] > B.max[m] || B.min[m] > A.max[m] || A.min[n] > B.max[n] || B.min[n] > A.max[n]) continue;
-    const [f, g] = [faces[A.i], faces[B.i]]; if (f.some((v) => g.includes(v))) continue;
-    if (fura(V, f, g) || fura(V, g, f)) pares.push([Math.min(A.i, B.i), Math.max(A.i, B.i)]);
+  const N = faces.length, min = [0, 1, 2].map(() => new Float64Array(N)), max = [0, 1, 2].map(() => new Float64Array(N));
+  faces.forEach(([a, b, c], i) => { const [p, q, r] = [V[a], V[b], V[c]]; for (let e = 0; e < 3; e += 1) { min[e][i] = Math.min(p[e], q[e], r[e]); max[e][i] = Math.max(p[e], q[e], r[e]); } });
+  const vao = [0, 1, 2].map((e) => { let [a, b] = [Infinity, -Infinity]; for (let i = 0; i < N; i += 1) { a = Math.min(a, min[e][i]); b = Math.max(b, max[e][i]); } return b - a; }); const k = vao.indexOf(Math.max(...vao)), [m, n] = [0, 1, 2].filter((e) => e !== k);
+  const ordem = Array.from({ length: N }, (_, i) => i).sort((a, b) => min[k][a] - min[k][b] || a - b); const [de, m0, m1, n0, n1] = [min[k], min[m], max[m], min[n], max[n]].map((l) => Float64Array.from(ordem, (i) => l[i])); const pares = [];
+  for (let x = 0; x < N; x += 1) {
+    const A = ordem[x], f = faces[A], ate = max[k][A], [a0, a1, b0, b1] = [m0[x], m1[x], n0[x], n1[x]];
+    for (let y = x + 1; y < N && de[y] <= ate; y += 1) {
+      if (a0 > m1[y] || m0[y] > a1 || b0 > n1[y] || n0[y] > b1) continue;
+      const B = ordem[y], g = faces[B]; if (g.includes(f[0]) || g.includes(f[1]) || g.includes(f[2])) continue;
+      if (fura(V, f, g) || fura(V, g, f)) pares.push([Math.min(A, B), Math.max(A, B)]);
+    }
   }
   return pares.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
 }
@@ -118,6 +133,14 @@ export function esticaoDoPescoco({ vertices: V, faces, pesos }, D) {
   let maior = 1; for (const f of faces) f.forEach((a, i) => { const b = f[(i + 1) % f.length]; if (!dele[a] || !dele[b] || (!pesos[a].has('pescoco') && !pesos[b].has('pescoco'))) return; const l = distancia(V[a], V[b]); if (l > ARESTA) maior = Math.max(maior, distancia(D[a], D[b]) / l); });
   return maior;
 }
+/* A normal de cada face no repouso e o peso de cada osso na face inteira, para girar a normal uma vez por osso. É a mesma em todas as posturas, e fica guardada
+   enquanto a malha existir; a malha com outros vértices, faces ou pesos é outra. */
+const repousos = new WeakMap();
+function repousoDe({ vertices: V, faces, pesos }) {
+  const g = repousos.get(faces); if (g && g.V === V && g.pesos === pesos) return g;
+  const novo = { V, pesos, normais: faces.map((f) => normalDe(V, f)), donos: faces.map((f) => { const w = new Map(); for (const v of f) for (const [o, x] of pesos[v]) w.set(o, (w.get(o) ?? 0) + x); return [...w]; }) };
+  repousos.set(faces, novo); return novo;
+}
 const menorDe = (l) => (l.length ? Math.min(...l) : null);
 /**
  * As medidas de uma postura: `juntas` traz só as que giram mais de 1 grau, com o volume, a menor seção e a menor cintura em fração do repouso (nulas na junta sem anel perto); `virados` e `sumidos` são faces;
@@ -126,13 +149,14 @@ const menorDe = (l) => (l.length ? Math.min(...l) : null);
 export function medirPostura(malha, prep, postura, juntas = juntasDaMalha(malha, prep.esqueleto), { cruzamento = true } = {}) {
   const { vertices: V, faces, pesos } = malha; const D = deformar(malha, prep, postura); const { orientacoes } = cinematicaDireta(prep, postura);
   const virados = [], sumidos = [], giros = new Map(prep.nomes.map((n, i) => [n, orientacoes[i]]));
+  const { normais, donos } = repousoDe(malha);
+  /* a face de um osso só gira inteira com ele: não vira nem some */
   faces.forEach((f, i) => {
-    const n = normalDe(V, f), d = normalDe(D, f); if (tamanho(d) < SOME * tamanho(n)) { sumidos.push(i); return; }
-    /* o peso de cada osso na face inteira, para girar a normal uma vez por osso */
-    const w = new Map(); for (const v of f) for (const [o, x] of pesos[v]) w.set(o, (w.get(o) ?? 0) + x); let espera = [0, 0, 0]; for (const [o, x] of w) espera = soma(espera, vezes(girar(giros.get(o), n), x)); if (escalar(d, espera) < 0) virados.push(i);
+    if (donos[i].length === 1) return; const n = normais[i], d = normalDe(D, f); if (tamanho(d) < SOME * tamanho(n)) { sumidos.push(i); return; }
+    let espera = 0; for (const [o, x] of donos[i]) espera += escalar(d, girar(giros.get(o), n)) * x; if (espera < 0) virados.push(i);
   });
   const graus = (n) => { const q = postura.giros[prep.indice.get(n)]; return 2 * Math.atan2(Math.hypot(q[0], q[1], q[2]), Math.abs(q[3])) * 180 / Math.PI; };
-  const giram = juntas.filter((j) => graus(j.osso) > 1).map((j) => ({ osso: j.osso, graus: graus(j.osso), volume: volumeDoPedaco(D, j.faces.map((i) => faces[i])) / j.volume, secao: menorDe(j.secoes.map((x) => areaDaVolta(D, x.vs) / x.area)), cintura: menorDe(j.trechos.map((x) => cinturaDe(D, x))) }));
+  const giram = juntas.filter((j) => graus(j.osso) > 1).map((j) => ({ osso: j.osso, graus: graus(j.osso), volume: volumeDoPedaco(D, j.pedaco, j.beiras) / j.volume, secao: menorDe(j.secoes.map((x) => areaDaVolta(D, x.vs) / x.area)), cintura: menorDe(j.trechos.map((x) => cinturaDe(D, x))) }));
   /* dois tubos de raio r dobrados num ângulo se tocam até r·tan(ângulo/2) da junta: a dobra vai até lá, e o que se atravessa depois disso é outra coisa */
   const cruzadas = cruzamento ? facesCruzadas(D, faces) : [];
   const da = faces.map(() => new Set()); if (cruzadas.length) juntas.forEach((j, k) => { const ate = Math.max(j.alcance, j.raio * (1 + Math.tan(Math.min(150, graus(j.osso)) * Math.PI / 360))); faces.forEach((f, i) => { if (distancia(centroDe(V, f), j.pivo) < ate) da[i].add(k); }); });

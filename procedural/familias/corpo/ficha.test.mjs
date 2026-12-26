@@ -25,7 +25,7 @@ describe('o formato', () => {
   it('as fichas salvas estão resolvidas, no texto estável, e passam de novo sem mudar', () => {
     expect(nomesSalvos()).toEqual(['pessoa-1', 'pessoa-2', 'zumbi-a', 'zumbi-b']);
     for (const nome of nomesSalvos()) { const f = salva(nome); expect(resolver(f), nome).toEqual(f); expect(serializar(f), nome).toBe(readFileSync(join(PASTA, `${nome}.json`), 'utf8').replaceAll('\r\n', '\n')); }
-    expect(nomesSalvos().map((n) => salva(n).forma)).toEqual(['sem-aprovacao', 'sem-aprovacao', 'sem-aprovacao', 'escolhida']);
+    expect(nomesSalvos().map((n) => salva(n).forma)).toEqual(Array(4).fill('sem-aprovacao'));
   });
   it('a ficha curta resolve na salva, com todos os valores escritos', () => {
     for (const [nome, curta] of Object.entries(FICHAS)) { const { malha, ...f } = salva(nome); expect(resolver(curta), nome).toEqual((({ cores, ...resto }) => resto)(f)); }
@@ -110,7 +110,17 @@ describe('o estado', () => {
     expect(() => malhaDaFicha(com((c) => { c.compleicao.regioes.peito = 1.3; }))).toThrow(/camada 'compleicao', campo 'regioes\.peito' = 1\.3: 'pessoa-1' não serve: .*atravessam em repouso/);
     /* a faixa vale também para o lado que o estado mexe sozinho */
     expect(() => montar(comEstado(P1, { de: 'zumbi', lados: { E: { soma: { supercilio: { altura: -15 } } } } }))).toThrow(/camada 'estado', campo 'cabeca\.lados\.E\.supercilio\.altura'.*fora da faixa de 10 a 30/);
+    /* a ferida que não cabe é citada, e não outra coisa do estado que também mude a malha */
+    const z = resolver(comEstado(P1, 'zumbi')); z.camadas.estado.novos.feridas[2] = { ...z.camadas.estado.novos.feridas[2], fundo: 0, borda: 0, talude: 12, largo: 60 }; expect(() => malhaDaFicha(z)).toThrow(/campo 'novos\.feridas\[2\]' = .*não cabe em 'pessoa-1-zumbi'/);
     for (const [soma, diz] of [[{ pontos: { tronco: { asa: { largura: 1 } } } }, /cita o ponto 'asa', que o tubo 'tronco' não tem/], [{ relevos: { cauda: { raio: 1 } } }, /o relevo 'cauda' não existe/]]) expect(() => montar(comEstado(P1, { de: 'zumbi', soma }))).toThrow(diz);
+  });
+  it('a ferida do corpo acompanha a compleição do lugar dela: a largura e o fundo mudam, e o comprimento ao longo do osso não', () => {
+    const feridas = (k) => { const f = resolver(comEstado(P1, 'zumbi')); for (const r of ['barriga', 'peito', 'panturrilha', 'canela']) f.camadas.compleicao.regioes[r] = k; return montar(f).perfil.tubos.flatMap((t) => t.feridas ?? []); };
+    const [[tronco, , canela], [troncoLargo, , canelaLarga]] = [1, 1.15].map(feridas); expect(troncoLargo.fundo / tronco.fundo).toBeCloseTo(1.15, 6); expect(troncoLargo.largo / tronco.largo).toBeGreaterThan(1.1); expect(troncoLargo.comprido / tronco.comprido).toBeLessThan(1.08);
+    /* o osso da canela corre na largura da ferida, e por isso é ela que não muda */
+    expect(canelaLarga.largo / canela.largo).toBeLessThan(1.02); expect(canelaLarga.comprido / canela.comprido).toBeGreaterThan(1.1);
+    /* barriga e peito diferentes: com a ferida medida só em milímetro, as paredes dela se atravessavam */
+    for (const [barriga, peito] of [[0.85, 1.2], [1.2, 0.85]]) { const f = resolver(comEstado(P1, 'zumbi')); Object.assign(f.camadas.compleicao.regioes, { barriga, peito }); expect(() => malhaDaFicha(f), `${barriga} e ${peito}`).not.toThrow(); }
   });
   it('não se desloca quando o corpo de base ganha anéis: os pontos continuam os mesmos', () => {
     const base = corpoDeBase(); const depoisDe = [['tronco', 'barra-da-camisa'], ['braco', 'antebraco'], ['perna', 'panturrilha']];
@@ -163,8 +173,8 @@ describe('as fichas salvas', () => {
   });
   it('guardar parte do arquivo editado, tira a aprovação do que mudou e não sobrescreve a escolhida sem a opção', () => {
     emPastaDeProva((pasta, poe) => {
-      const antes = readFileSync(join(pasta, 'zumbi-b.json'), 'utf8');
-      poe('zumbi-b', (c) => { c.cabeca.nariz.salta += 1; });
+      const arquivo = join(pasta, 'zumbi-b.json'), antes = readFileSync(arquivo, 'utf8');
+      poe('zumbi-b', (c) => { c.cabeca.nariz.salta += 1; }); writeFileSync(arquivo, serializar({ ...JSON.parse(readFileSync(arquivo, 'utf8')), forma: 'escolhida' }));
       expect(() => guardar('zumbi-b', { pasta })).toThrow(/'zumbi-b' está escolhida e mudaria em .*--substituir/);
       const feito = guardar('zumbi-b', { pasta, substituir: true }); expect(feito.aviso).toMatch(/voltou a sem-aprovacao/);
       const depois = JSON.parse(readFileSync(join(pasta, 'zumbi-b.json'), 'utf8')); expect(depois.forma).toBe('sem-aprovacao'); expect(depois.camadas.cabeca.nariz.salta).toBe(JSON.parse(antes).camadas.cabeca.nariz.salta + 1);

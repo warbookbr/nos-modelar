@@ -24,14 +24,18 @@
     },
     "cabelo": {
       "lados": {},
+      "massas": [
+        { "ate": "h8", "cheia": 0, "de": "h4", "lado": "E", "pico": 0.5, "ponta": 0, "suja": 1, "vira": 0 },
+        { "ate": "h8", "cheia": 0, "de": "h4", "lado": "D", "pico": 0.5, "ponta": 0, "suja": 1, "vira": 0 }
+      ],
       "mechas": [],
       "volume": {
-        "avanca": 1,
-        "frente": 6,
-        "lado": 6,
-        "nuca": 6,
-        "recorte": { "h0": 0, "h1": 1, "h2": 2, "h3": 6, "h4": -4, "h5": 0, "h6": 0, "h7": 0, "h8": 0, "p1": 0, "p2": -2, "p3": 4, "p6": 0, "p7": 0, "p8": 0 },
-        "topo": 6,
+        "avanca": 0,
+        "frente": 2.5,
+        "lado": 3,
+        "nuca": 2.5,
+        "recorte": { "h0": 0, "h1": 1, "h2": 9, "h3": -6, "h4": -4, "h5": 4, "h6": 0, "h7": 4, "h8": 6, "p1": 0, "p2": 4, "p3": 6, "p6": 2, "p7": 0, "p8": 6 },
+        "topo": 5,
         "tufos": 0
       }
     },
@@ -74,7 +78,7 @@
         "dente": "#EDE6D6",
         "iris": "#2E1D14",
         "labio": "#7A4038",
-        "mecha": "#5C4133",
+        "mecha": "#33271F",
         "olho": "#F1EDE4",
         "orbita": "#6B432E",
         "orelha": "#6B432E",
@@ -100,14 +104,14 @@
       ]
     }
   },
-  "cores": "sha256:99d9625d617e3f3f162bdd957479dcdca260b5e684f9a966c2c11310c93c45cd",
+  "cores": "sha256:d207b34ce5f02b86872238afb27e8fe569979fa8a742617c006cb1ebab0e37c4",
   "forma": "sem-aprovacao",
   "formato": "modelar.humanoide@1",
   "id": "pessoa-2",
   "malha": {
-    "longe": "sha256:dd1ff2107b3985ed44aaf4948ccede0bb63e7a0cd07fdebe28a0ea09e6d18570",
-    "perto": "sha256:4372fb5a99a2661d1fb129c374b492b5f5abdc690c30bb2f933aa98ebf83e370",
-    "rigido": "sha256:6ef7b4bfc18e8337e10dd8b01ba8b8ae96933545c67fc393e7939547396f3be6",
+    "longe": "sha256:ec146fbfd275956fb70ba5ac03d4bcc83fed406db4ce9d3abbb4ba7c93e95f60",
+    "perto": "sha256:032ff10ab9b1f56f1707afcbb8c0d33ce6104f5c67fd788243eb8176730e31c8",
+    "rigido": "sha256:e50253a2e98e19c118c8c13bd1987c26c6675723c79121791fcb7a2496bd6541",
     "rigido-longe": "sha256:c476594ae8c70cf46b82375b25520ce1d56fc341b08280f838b366b1677fee9c"
   },
   "semente": 0,

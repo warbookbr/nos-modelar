@@ -5,7 +5,7 @@ import { PADRAO, completar } from './cabeca.js';
 import { corpoDoPerfil, corpoRigidoDoPerfil } from './cabeca-no-corpo.js';
 import { CABECAS, CABELOS, COMPLEICOES, ESTADOS, FORMATO, PINTURAS, PORTES, ROUPAS, VERSAO } from './camadas.js';
 import { AFASTA_DO_POLEGAR, DEGRAU_DA_COMPLEICAO, PONTOS, REGIOES, VIZINHAS, corpoDeBase } from './corpo-de-base.js';
-import { FERIDA } from './ferida.js';
+import { FERIDA, FERIDA_DO_CORPO } from './ferida.js';
 
 export { FORMATO };
 /** `MIGRACOES[v]` leva a ficha da versão v à v + 1; a 1 é a primeira, e por isso não há nenhuma. */
@@ -60,7 +60,8 @@ const CABECA = {
 };
 const CABELO = obj({ frente: n(0, 25), topo: n(0, 25), lado: n(0, 25), nuca: n(0, 25), avanca: n(-4, 8), tufos: n(0, 12), recorte: obj(Object.fromEntries(PARTES_DO_CABELO.map((p) => [p, n(-25, 25)]))) });
 const MECHA_ = obj({ volta: i(0, 2), de: um(...PARTES_DO_CABELO), ate: um(...PARTES_DO_CABELO), lado: um('E', 'D'), desce: n(0, 50), sai: n(0, 30), vira: n(-15, 15), suja: i(0, 1) });
-const FERIDA_ = { comprido: n(4, 80), largo: n(3, 60), eixo: n(-180, 180), irregular: n(0, 1), giro: i(0, 9), borda: n(0, 10), fundo: n(0, 25), talude: n(0, 12), parede: ZONA, miolo: ZONA, barras: i(0, 6) };
+const MASSA_ = obj({ de: um(...PARTES_DO_CABELO), ate: um(...PARTES_DO_CABELO), lado: um('E', 'D'), cheia: n(-6, 20), ponta: n(-10, 30), pico: n(0, 1), vira: n(-4, 4), suja: i(0, 1) });
+const FERIDA_ = { comprido: n(4, 80), largo: n(3, 80), eixo: n(-180, 180), irregular: n(0, 1), giro: i(0, 9), borda: n(0, 10), fundo: n(0, 25), talude: n(0, 12), parede: ZONA, miolo: ZONA, barras: i(0, 6) };
 const FERIDA_DO_ROSTO = obj({ lugar: um('testa', 'tempora', 'bochecha', 'couro'), lado: um('E', 'D'), ...FERIDA_, beira: ZONA, dentes: { ...obj({ quantos: i(1, 8), largura: n(3, 12), altura: n(3, 14), fundo: n(1, 10) }), nulo: true } });
 const ANEIS = { tubo: um('tronco', 'braco', 'polegar', 'perna'), de: NOME, ate: NOME };
 const LADOS = lista(i(-16, 16), 2);
@@ -82,14 +83,14 @@ export const FORMAS = {
   porte: obj({ altura: um(...Object.keys(PORTES)) }),
   compleicao: obj({ regioes: obj(Object.fromEntries(Object.keys(REGIOES).map((r) => [r, n(0.75, 1.3)]))) }),
   cabeca: obj({ ...CABECA, lados: mapa(['E', 'D'], PARCIAL(DE_UM_LADO)) }),
-  cabelo: obj({ volume: CABELO, mechas: lista(MECHA_), lados: mapa(['E', 'D'], obj({ cabelo: PARCIAL(CABELO) }, ['cabelo'])) }),
+  cabelo: obj({ volume: CABELO, massas: lista(MASSA_), mechas: lista(MECHA_), lados: mapa(['E', 'D'], obj({ cabelo: PARCIAL(CABELO) }, ['cabelo'])) }, ['massas']),
   roupa: obj({ pecas: lista(obj({ peca: NOME, zona: ZONA, trechos: lista(obj(ANEIS, ['ate'])) })) }),
   estado: obj({
     nome: NOME,
     vezes: obj({ cabeca: DA_CABECA, regioes: REGIOES_, relevos: obj({}, []) }),
     soma: obj({ cabeca: DA_CABECA, pontos: mapa(['tronco', 'braco', 'polegar', 'perna'], { tipo: 'livre', valor: PONTO }), relevos: { tipo: 'livre', valor: obj({ em: lista(n(-60, 60), 3), raio: n(-60, 60), move: lista(n(-60, 60), 3) }, ['em', 'raio', 'move']) } }),
     lados: obj({ E: ESTADO_DE_UM_LADO, D: ESTADO_DE_UM_LADO }),
-    novos: obj({ relevos: lista(RELEVO), feridas: lista(obj({ ...ANEIS, lados: LADOS, so: um('proprio', 'par'), ...FERIDA_ }, ['so'])), feridasDoRosto: lista(FERIDA_DO_ROSTO), falhas: CABECA.dentes.campos.falhas }),
+    novos: obj({ relevos: lista(RELEVO), feridas: lista(obj({ ...ANEIS, lados: LADOS, so: um('proprio', 'par'), ...FERIDA_, rasgo: n(0, 30) }, ['so', 'rasgo'])), feridasDoRosto: lista(FERIDA_DO_ROSTO), falhas: CABECA.dentes.campos.falhas }),
     tinta: mapa(ZONAS, obj({ cor: COR, peso: n(0, 1) })),
   }),
   pintura: obj({ cores: mapa(ZONAS, COR) }),
@@ -158,15 +159,15 @@ const completa = (dado, onde) => { try { return completar(dado); } catch (e) { r
 /* cada camada: os dados prontos dela, por nome, e como eles viram todos os valores */
 const PRONTOS = { porte: {}, compleicao: COMPLEICOES, cabeca: CABECAS, cabelo: CABELOS, roupa: ROUPAS, estado: ESTADOS, pintura: PINTURAS };
 const INTEIRA = {
-  cabeca: (d) => ({ ...sem(completa(sem(d, 'altura'), 'camadas.cabeca'), 'cabelo', 'mechas', 'feridas'), altura: d.altura ?? ALTURA_DOS_OLHOS, lados: d.lados ?? {} }),
-  cabelo: (d) => ({ volume: completa({ cabelo: d.volume ?? {} }, 'camadas').cabelo, mechas: completa({ mechas: d.mechas ?? [] }, 'camadas.cabelo').mechas, lados: d.lados ?? {} }),
-  estado: (d) => ({ ...d, novos: { ...d.novos, feridas: d.novos.feridas.map((f) => ({ ...sem(FERIDA, 'beira'), ...f })), feridasDoRosto: completa({ feridas: d.novos.feridasDoRosto }, 'camadas.estado.novos').feridas } }),
+  cabeca: (d) => ({ ...sem(completa(sem(d, 'altura'), 'camadas.cabeca'), 'cabelo', 'massas', 'mechas', 'feridas'), altura: d.altura ?? ALTURA_DOS_OLHOS, lados: d.lados ?? {} }),
+  cabelo: (d) => ({ volume: completa({ cabelo: d.volume ?? {} }, 'camadas').cabelo, massas: completa({ massas: d.massas ?? [] }, 'camadas.cabelo').massas, mechas: completa({ mechas: d.mechas ?? [] }, 'camadas.cabelo').mechas, lados: d.lados ?? {} }),
+  estado: (d) => ({ ...d, novos: { ...d.novos, feridas: d.novos.feridas.map((f) => ({ ...sem(FERIDA_DO_CORPO, 'beira'), ...f })), feridasDoRosto: completa({ feridas: d.novos.feridasDoRosto }, 'camadas.estado.novos').feridas } }),
 };
 /* os campos da cabeça e do cabelo são conferidos por `completar` antes de mais nada, para o desconhecido não se perder */
 const conferirEscolha = (camada, d) => {
   const desconhecidos = camada === 'cabelo' ? Object.keys(d).filter((k) => !Object.hasOwn(FORMAS.cabelo.campos, k)) : [];
   if (desconhecidos.length) nao(`camadas.cabelo.${desconhecidos[0]} não existe; existem: ${Object.keys(FORMAS.cabelo.campos).join(', ')}`);
-  if (camada === 'cabeca') for (const k of ['cabelo', 'mechas', 'feridas']) if (Object.hasOwn(d, k)) nao(`camadas.cabeca.${k} não existe; ele é da camada ${k === 'feridas' ? 'estado' : 'cabelo'}`);
+  if (camada === 'cabeca') for (const k of ['cabelo', 'massas', 'mechas', 'feridas']) if (Object.hasOwn(d, k)) nao(`camadas.cabeca.${k} não existe; ele é da camada ${k === 'feridas' ? 'estado' : 'cabelo'}`);
 };
 function resolverCamada(camada, escolha) {
   const prontos = PRONTOS[camada]; const acha = (nome) => (Object.hasOwn(prontos, nome) ? prontos[nome] : nao(`camada '${camada}': '${nome}' não existe; existem: ${Object.keys(prontos).join(', ') || 'nenhum'}`));
@@ -218,7 +219,7 @@ function rostoDa({ cabeca, cabelo, estado }) {
     const junto = fundir(l, cabelo.lados[s] ?? {});
     if (Object.keys(junto).length) lados[s] = junto;
   }
-  const rosto = { ...mudado, cabelo: cabelo.volume, mechas: cabelo.mechas, feridas: estado.novos.feridasDoRosto, lados };
+  const rosto = { ...mudado, cabelo: cabelo.volume, massas: cabelo.massas ?? [], mechas: cabelo.mechas, feridas: estado.novos.feridasDoRosto, lados };
   /* o que não cabe naquele rosto é do estado: a pessoa já passou pela mesma faixa */
   const faixa = (v, f, campo) => { if (f.tipo === 'objeto') for (const [k, x] of Object.entries(v)) faixa(x, f.campos[k], [...campo, k]); else if ((f.tipo === 'numero' || f.tipo === 'inteiro') && !(v >= f.de && v <= f.ate && (f.tipo === 'numero' || Number.isInteger(v)))) nao(`camada 'estado', campo 'cabeca.${campo.join('.')}': com o estado '${estado.nome}' fica ${v}, fora da faixa de ${f.de} a ${f.ate}`); };
   faixa(sem(mudado, 'lados'), obj(CABECA), []);
@@ -251,10 +252,10 @@ function conferirFeridas(tubos, feridas) {
 }
 function tubosDa({ compleicao, roupa, estado }, base) {
   const tubos = base.tubos;
-  const fatores = new Map(tubos.map((t) => [t.id, t.secoes.map(() => 1)]));
+  const [fatores, larguras] = [0, 1].map(() => new Map(tubos.map((t) => [t.id, t.secoes.map(() => 1)])));
   for (const [regiao, [tubo, de, ate]] of Object.entries(REGIOES)) {
     const t = tuboDe(tubos, tubo, `a região '${regiao}'`); const [a, b] = [de, ate].map((p) => indiceDe(t, p, `a região '${regiao}'`));
-    for (let k = a; k <= b; k += 1) fatores.get(tubo)[k] = compleicao.regioes[regiao] * (estado.vezes.regioes[regiao] ?? 1);
+    for (let k = a; k <= b; k += 1) { larguras.get(tubo)[k] = compleicao.regioes[regiao]; fatores.get(tubo)[k] = compleicao.regioes[regiao] * (estado.vezes.regioes[regiao] ?? 1); }
   }
   for (const [id, pontos] of Object.entries(estado.soma.pontos)) for (const p of Object.keys(pontos)) indiceDe(tuboDe(tubos, id, `o estado '${estado.nome}'`), p, `o estado '${estado.nome}'`);
   const zonas = new Map(tubos.map((t) => [t.id, t.secoes.map((s) => s.zona ?? 'pele')]));
@@ -281,7 +282,12 @@ function tubosDa({ compleicao, roupa, estado }, base) {
       if (mais.empina) r.empina = (s.empina ?? 0) + mais.empina;
       return r;
     });
-    const feridas = estado.novos.feridas.flatMap(({ tubo, de, ate, lados, ...medidas }) => (tubo === t.id ? [{ aneis: [indiceDe(t, de, 'uma ferida'), indiceDe(t, ate, 'uma ferida')], lados, ...medidas }] : []));
+    /* a ferida é medida no corpo médio: o que corre em volta do osso e o fundo acompanham a compleição dos anéis dela, e o que corre ao longo dele, não */
+    const feridas = estado.novos.feridas.flatMap(({ tubo, de, ate, lados, ...medidas }) => {
+      if (tubo !== t.id) return []; const aneis = [indiceDe(t, de, 'uma ferida'), indiceDe(t, ate, 'uma ferida')]; const meus = larguras.get(t.id).slice(aneis[0], aneis[1] + 1); const k = meus.reduce((a, b) => a + b, 0) / meus.length;
+      const g = medidas.eixo * Math.PI / 180, emVolta = (parte) => 1 + (k - 1) * Math.abs(parte);
+      return [{ aneis, lados, ...medidas, comprido: medidas.comprido * emVolta(Math.cos(g)), largo: medidas.largo * emVolta(Math.sin(g)), fundo: medidas.fundo * k }];
+    });
     const sai = t.id === 'polegar' ? Math.max(0, compleicao.regioes.mao - 1) : 0;
     const eixo = sai ? Object.fromEntries(['de', 'ponta'].map((c) => [c, t[c].map((x, e) => x + sai * AFASTA_DO_POLEGAR[e])])) : {};
     return { ...t, ...eixo, secoes, ...(feridas.length ? { feridas } : {}) };
@@ -324,7 +330,7 @@ const gerar = (ficha, { nivel = 1, detalhe = 'perto', base, ...resto } = {}) => 
 };
 /* Cada coisa em que a ficha sai do comum, com o peso de quanto sai e como voltar. No estado, o comum é não fazer nada; na pessoa, o rosto de `PADRAO`,
    a compleição 1 e o cabelo sem mecha. O que difere do estado pronto de mesmo nome, ou seja, o que quem escreveu a ficha mexeu, vem na frente. */
-const COMUM = () => ({ cabeca: { ...sem(completar({}), 'cabelo', 'mechas', 'feridas'), altura: ALTURA_DOS_OLHOS, lados: {} }, cabelo: { volume: PADRAO.cabelo, mechas: [], lados: {} }, compleicao: COMPLEICOES.media });
+const COMUM = () => ({ cabeca: { ...sem(completar({}), 'cabelo', 'massas', 'mechas', 'feridas'), altura: ALTURA_DOS_OLHOS, lados: {} }, cabelo: { volume: PADRAO.cabelo, massas: [], mechas: [], lados: {} }, compleicao: COMPLEICOES.media });
 const igual = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const largura = (forma) => (forma?.tipo === 'numero' || forma?.tipo === 'inteiro' ? forma.ate - forma.de : 1);
 function desviosDaPessoa(camadas) {
@@ -363,16 +369,19 @@ function culpado(camadas, desvios, serve) {
   const sozinho = ordem.slice(0, 5).find((d) => serve(semEles([d]))); if (sozinho) return sozinho;
   let [falha, passa] = [0, ordem.length]; if (!ordem.length || !serve(semEles(ordem))) return null;
   while (passa - falha > 1) { const meio = (falha + passa) >> 1; if (serve(semEles(ordem.slice(0, meio)))) passa = meio; else falha = meio; }
-  return ordem[passa - 1];
+  /* tirar os da frente pode criar outro defeito, e a busca então para no desvio errado: o que ela achou é conferido sozinho, e se não basta, o que o estado pôs de novo também */
+  const achado = ordem[passa - 1]; if (serve(semEles([achado]))) return achado;
+  return ordem.slice(5).find((d) => d.campo.startsWith('novos.') && serve(semEles([d]))) ?? achado;
 }
 /**
  * A malha de uma ficha. Recusa a aberta, a que se atravessa em repouso, a de rosto fora do lugar e o que a ficha não admite, com a camada, o campo e o valor.
  * Não confere a deformação: os pisos das poses e o esticão do pescoço são de `conferirFicha`, em `conferencia.js`, que `guardar` exige.
+ * Achar o campo culpado gera até umas vinte malhas; `explica: false` devolve a recusa como o gerador a deu, para quem sorteia ou mexe em muitas fichas.
  */
-export function malhaDaFicha(ficha, opcoes) {
+export function malhaDaFicha(ficha, { explica = true, ...opcoes } = {}) {
   const r = resolver(ficha);
   try { return gerar(r, opcoes); } catch (erro) {
-    if (erro instanceof ErroDaFicha) throw erro;
+    if (erro instanceof ErroDaFicha || !explica) throw erro;
     const serve = (camadas) => { try { gerar({ ...r, camadas }, opcoes); return true; } catch { return false; } };
     const { nome } = r.camadas.estado; const vivo = resolverCamada('estado', 'vivo');
     const doEstado = nome !== 'vivo' && serve({ ...r.camadas, estado: vivo });

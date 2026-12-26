@@ -13,7 +13,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:4b3fbfd0c702222580f0db505744256a7a105814f12ceecd14460a6cb1254725",
+        "hash": "sha256:c75e8421e3d2165a1d26025ad48f260d8bae41d6567735c83c0ff4363dd61cf6",
         "medidas": []
       }
     },
@@ -31,7 +31,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:4b3fbfd0c702222580f0db505744256a7a105814f12ceecd14460a6cb1254725",
+        "hash": "sha256:c75e8421e3d2165a1d26025ad48f260d8bae41d6567735c83c0ff4363dd61cf6",
         "medidas": []
       },
       "neutro-longe": {
@@ -42,7 +42,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:b64b941a677d7f1bd541bd49539885f671f38743599305abcef99295d417aec9",
+        "hash": "sha256:8a44f91541579c049b0c0c9e552a39ae964ecc5ec6e04372a9c232ac481b3d0f",
         "medidas": []
       },
       "neutro-rigido": {
@@ -53,7 +53,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:af82efa4c5fa8f202ab2b94b5c3fcb1e33bf29f675cc0c01c0ea8d109a0dd335",
+        "hash": "sha256:d592b934692273a47de9943dac014a8f64d7b4dddd81dc12dd5b9dc186ffb7af",
         "medidas": []
       },
       "zumbi": {
@@ -64,7 +64,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:77d853ef9d22f09406affb64b028a8d97f98e3e25e3162da3f606453dc4e1408",
+        "hash": "sha256:a74d3d8037ea5892861a22fe22673a5e9baad37f3a9882279cf09d61cda69f83",
         "medidas": []
       },
       "zumbi-longe": {
@@ -75,7 +75,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:fd466027590087eb9e2592ca2c8dfd7d4e4c45ac536cf67b3fc3484f7b207a64",
+        "hash": "sha256:e44f26b51e5834a47552157b776a89534ac6771332373c9551e003be9e4ed66d",
         "medidas": []
       },
       "zumbi-rigido": {
@@ -86,7 +86,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:882d2930e7de912039a86fdf57fd59c6e1cd70dbb3459178ac6a43bddb636a30",
+        "hash": "sha256:33de38d67d9085d3deaf043492413b5d5fa227d32bacddc49ffd1da392b8da17",
         "medidas": []
       }
     },

@@ -35,14 +35,22 @@ export const CABECAS = Object.freeze({
 /** O cabelo: o volume e o recorte, as mechas e o que um lado tem de diferente. */
 export const CABELOS = Object.freeze({
   'pessoa-1': {
-    volume: { frente: 15, topo: 13, lado: 8, nuca: 6, avanca: 3, recorte: { h0: 5, h1: -5, p2: -10, h2: -13, p3: -9, h3: -5, h4: -8, h6: 4, p7: -4, h7: -8, p8: 2, h8: -6 }, tufos: 4 },
+    volume: { frente: 9, topo: 12, lado: 5, nuca: 4, avanca: 2, recorte: { h0: 5, h1: -5, p2: -10, h2: -13, p3: -9, h3: -5, h4: -8, h6: 4, p7: -4, h7: -8, p8: 2, h8: -6 }, tufos: 2 },
+    massas: [
+      { lado: 'D', de: 'h0', ate: 'p3', cheia: 10, ponta: 9, pico: 0.6, vira: -1 }, { lado: 'D', de: 'p3', ate: 'h5', cheia: 6, ponta: 4 }, { lado: 'D', de: 'h5', ate: 'p7', cheia: 9, ponta: 6, vira: 1 }, { lado: 'D', de: 'p7', ate: 'h8', cheia: 13, ponta: 22, pico: 0.65, vira: -1 },
+      { lado: 'E', de: 'h1', ate: 'h3', cheia: 8, ponta: 2, vira: 1 }, { lado: 'E', de: 'h3', ate: 'p6', cheia: 5, ponta: 3 }, { lado: 'E', de: 'p6', ate: 'h7', cheia: 14, ponta: 14, pico: 0.6, vira: -1 }, { lado: 'E', de: 'h7', ate: 'h8', cheia: 7, ponta: 14 },
+    ],
     mechas: [
-      { volta: 0, de: 'p1', ate: 'h2', lado: 'D', desce: 16, sai: 8, vira: 8 }, { volta: 0, de: 'h2', ate: 'h3', lado: 'D', desce: 12, sai: 6 }, { volta: 0, de: 'h6', ate: 'h7', lado: 'E', desce: 12, sai: 5 }, { volta: 0, de: 'p7', ate: 'p8', lado: 'D', desce: 14, sai: 11, suja: 1 },
-      { volta: 1, de: 'p6', ate: 'p7', lado: 'D', desce: 14, sai: 9 }, { volta: 1, de: 'h7', ate: 'h8', lado: 'E', desce: 16, sai: 10 }, { volta: 0, de: 'p8', ate: 'h8', lado: 'E', desce: 14, sai: 6, suja: 1 }, { volta: 2, de: 'h3', ate: 'h5', lado: 'E', desce: 12, sai: 10 },
+      { volta: 0, de: 'p1', ate: 'h2', lado: 'D', desce: 16, sai: 8, vira: 8 }, { volta: 2, de: 'h3', ate: 'h5', lado: 'E', desce: 12, sai: 10 },
+      { volta: 1, de: 'h6', ate: 'p8', lado: 'D', desce: 30, sai: 20, vira: -8 }, { volta: 1, de: 'p7', ate: 'h8', lado: 'E', desce: 22, sai: 23, vira: 6, suja: 1 }, { volta: 2, de: 'h5', ate: 'p7', lado: 'E', desce: 22, sai: 13, vira: 6 },
     ],
     lados: { E: { cabelo: { recorte: { h0: 5, p1: 9, h1: 6, p2: 1, h2: 3, p3: -5, h3: -2, h4: -6, h7: -8, h8: -4 } } } },
   },
-  'pessoa-2': { volume: { frente: 6, topo: 6, lado: 6, nuca: 6, avanca: 1, recorte: { h1: 1, p2: -2, h2: 2, p3: 4, h3: 6, h4: -4 } } },
+  /* rente: quase sem volume, com a linha da testa reta até o canto da têmpora, e os lados e a nuca no segundo tom */
+  'pessoa-2': {
+    volume: { frente: 2.5, topo: 5, lado: 3, nuca: 2.5, avanca: 0, recorte: { h1: 1, p2: 4, h2: 9, p3: 6, h3: -6, h4: -4, h5: 4, p6: 2, h7: 4, p8: 6, h8: 6 } },
+    massas: [{ lado: 'E', de: 'h4', ate: 'h8', cheia: 0, suja: 1 }, { lado: 'D', de: 'h4', ate: 'h8', cheia: 0, suja: 1 }],
+  },
   'do-zumbi-a': {
     volume: { frente: 7, topo: 7, lado: 7, nuca: 7, avanca: 2, recorte: { h0: 2, p1: -9, h1: 12, p2: 6, h2: 14, h3: 8, h4: -4, h6: 3, h7: -7, h8: 4 }, tufos: 5 },
     lados: { D: { cabelo: { recorte: { h0: 2, p1: 8, h1: -6, p2: 6, h2: 10, p3: -6, h3: 6, h4: -4, h6: 4, h7: 5, h8: 4 } } } },
@@ -50,9 +58,12 @@ export const CABELOS = Object.freeze({
   'do-zumbi-b': {
     volume: { frente: 11, topo: 13, lado: 9, nuca: 6, avanca: 2, recorte: { h0: 4, p1: -2, h1: 4, p2: -2, h2: 4, p3: -8, h3: 4, h4: -4, h6: -8, p7: 10, h7: -14, p8: 6, h8: -10 }, tufos: 7 },
     mechas: [
-      { volta: 0, de: 'p1', ate: 'h2', lado: 'E', desce: 18, sai: 16, vira: -6 }, { volta: 0, de: 'h3', ate: 'h5', lado: 'E', desce: 14, sai: 6, suja: 1 }, { volta: 0, de: 'h6', ate: 'h7', lado: 'E', desce: 34, sai: 9 }, { volta: 0, de: 'p8', ate: 'h8', lado: 'D', desce: 30, sai: 8, suja: 1 },
-      { volta: 0, de: 'h6', ate: 'p7', lado: 'D', desce: 26, sai: 10 }, { volta: 1, de: 'p6', ate: 'p7', lado: 'E', desce: 16, sai: 14, suja: 1 }, { volta: 1, de: 'h7', ate: 'h8', lado: 'D', desce: 18, sai: 15 }, { volta: 2, de: 'p1', ate: 'h2', lado: 'D', desce: 8, sai: 17, vira: 8 }, { volta: 2, de: 'h3', ate: 'h5', lado: 'E', desce: 12, sai: 16 },
-      { volta: 0, de: 'p7', ate: 'p8', lado: 'D', desce: 20, sai: 14 }, { volta: 2, de: 'p6', ate: 'p7', lado: 'D', desce: 20, sai: 14, suja: 1 },
+      { volta: 0, de: 'p1', ate: 'h2', lado: 'E', desce: 18, sai: 16, vira: -6 }, { volta: 0, de: 'h3', ate: 'h5', lado: 'E', desce: 14, sai: 6, suja: 1 }, { volta: 2, de: 'p1', ate: 'h2', lado: 'D', desce: 8, sai: 17, vira: 8 }, { volta: 2, de: 'h3', ate: 'h5', lado: 'E', desce: 12, sai: 16 },
+      { volta: 1, de: 'p7', ate: 'h8', lado: 'D', desce: 34, sai: 22, vira: 10 }, { volta: 1, de: 'h6', ate: 'p8', lado: 'E', desce: 26, sai: 20, suja: 1 }, { volta: 2, de: 'h5', ate: 'p7', lado: 'D', desce: 22, sai: 14 },
+    ],
+    massas: [
+      { lado: 'E', de: 'h5', ate: 'p7', cheia: 11, ponta: 12, pico: 0.6, vira: 1 }, { lado: 'E', de: 'p7', ate: 'h8', cheia: 9, ponta: 10, pico: 0.4, vira: -1 },
+      { lado: 'D', de: 'h5', ate: 'p7', cheia: 8, ponta: 8, vira: 1 }, { lado: 'D', de: 'p7', ate: 'h8', cheia: 13, ponta: 15, pico: 0.6, vira: -1 },
     ],
     lados: { D: { cabelo: { recorte: { h0: 4, p1: 9, h1: 8, p2: 13, h2: 6, p3: 4, h3: 2, h4: -5, h6: -4, h7: -16, h8: -8 } } } },
   },
@@ -104,9 +115,9 @@ const ZUMBI = {
       { nome: 'barriga-funda', em: 'barriga', raio: 70, move: [0, 0, -8] },
     ],
     feridas: [
-      { tubo: 'tronco', de: 'cintura', ate: 'peito-baixo', lados: [0, 3], comprido: 68, largo: 46, eixo: 65, irregular: 0.45, borda: 6, fundo: 14, talude: 9, barras: 3 },
+      { tubo: 'tronco', de: 'cintura', ate: 'axila', lados: [-1, 4], comprido: 62, largo: 40, eixo: 65, irregular: 0.35, borda: 7, fundo: 16, talude: 8, barras: 3, rasgo: 22 },
       { tubo: 'braco', de: 'antebraco', ate: 'punho', lados: [-2, 2], so: 'par', comprido: 52, largo: 23, eixo: 80, irregular: 0.1, borda: 3, fundo: 4, talude: 6, miolo: 'osso' },
-      { tubo: 'perna', de: 'abaixo-do-joelho', ate: 'canela', lados: [-2, 2], so: 'proprio', comprido: 66, largo: 30, eixo: 85, irregular: 0.45, borda: 5, fundo: 5, talude: 8, miolo: 'osso' },
+      { tubo: 'perna', de: 'abaixo-do-joelho', ate: 'canela', lados: [-2, 2], so: 'proprio', comprido: 20, largo: 56, eixo: -5, irregular: 0.35, borda: 5, fundo: 9, talude: 5, miolo: 'ferida', barras: 1, rasgo: 20 },
     ],
     feridasDoRosto: [
       { lugar: 'couro', lado: 'D', comprido: 30, largo: 17, eixo: 30, borda: 0, fundo: 5, talude: 4, beira: 'cabelo', parede: 'orelha', miolo: 'pele' },
@@ -143,7 +154,7 @@ const CORES = { pele: '#D0A283', orbita: '#A97B62', palpebra: '#BC8D71', orelha:
 const DO_ZUMBI = { ...CORES, cabelo: '#3B352E', mecha: '#5A5145', camisa: '#7B6A58', calca: '#474A4F', sapato: '#38322D' };
 export const PINTURAS = Object.freeze({
   'pessoa-1': { cores: CORES },
-  'pessoa-2': { cores: { ...CORES, pele: '#8A5A3E', orbita: '#6B432E', palpebra: '#7A4D35', orelha: '#6B432E', labio: '#7A4038', cabelo: '#231C1A', iris: '#2E1D14' } },
+  'pessoa-2': { cores: { ...CORES, pele: '#8A5A3E', orbita: '#6B432E', palpebra: '#7A4D35', orelha: '#6B432E', labio: '#7A4038', cabelo: '#231C1A', mecha: '#33271F', iris: '#2E1D14' } },
   'do-zumbi-a': { cores: DO_ZUMBI },
   'do-zumbi-b': { cores: DO_ZUMBI },
 });
@@ -157,5 +168,5 @@ export const FICHAS = Object.freeze({
   'pessoa-1': curta('pessoa-1', 'Pessoa 1', 'sem-aprovacao', 'pessoa-1'),
   'pessoa-2': curta('pessoa-2', 'Pessoa 2', 'sem-aprovacao', 'pessoa-2'),
   'zumbi-a': curta('zumbi-a', 'Zumbi A', 'sem-aprovacao', 'do-zumbi-a', 'zumbi-a'),
-  'zumbi-b': curta('zumbi-b', 'Zumbi B', 'escolhida', 'do-zumbi-b', 'zumbi'),
+  'zumbi-b': curta('zumbi-b', 'Zumbi B', 'sem-aprovacao', 'do-zumbi-b', 'zumbi'),
 });

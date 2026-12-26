@@ -24,24 +24,31 @@
     },
     "cabelo": {
       "lados": { "E": { "cabelo": { "recorte": { "h0": 5, "h1": 6, "h2": 3, "h3": -2, "h4": -6, "h7": -8, "h8": -4, "p1": 9, "p2": 1, "p3": -5 } } } },
+      "massas": [
+        { "ate": "p3", "cheia": 10, "de": "h0", "lado": "D", "pico": 0.6, "ponta": 9, "suja": 0, "vira": -1 },
+        { "ate": "h5", "cheia": 6, "de": "p3", "lado": "D", "pico": 0.5, "ponta": 4, "suja": 0, "vira": 0 },
+        { "ate": "p7", "cheia": 9, "de": "h5", "lado": "D", "pico": 0.5, "ponta": 6, "suja": 0, "vira": 1 },
+        { "ate": "h8", "cheia": 13, "de": "p7", "lado": "D", "pico": 0.65, "ponta": 22, "suja": 0, "vira": -1 },
+        { "ate": "h3", "cheia": 8, "de": "h1", "lado": "E", "pico": 0.5, "ponta": 2, "suja": 0, "vira": 1 },
+        { "ate": "p6", "cheia": 5, "de": "h3", "lado": "E", "pico": 0.5, "ponta": 3, "suja": 0, "vira": 0 },
+        { "ate": "h7", "cheia": 14, "de": "p6", "lado": "E", "pico": 0.6, "ponta": 14, "suja": 0, "vira": -1 },
+        { "ate": "h8", "cheia": 7, "de": "h7", "lado": "E", "pico": 0.5, "ponta": 14, "suja": 0, "vira": 0 }
+      ],
       "mechas": [
         { "ate": "h2", "de": "p1", "desce": 16, "lado": "D", "sai": 8, "suja": 0, "vira": 8, "volta": 0 },
-        { "ate": "h3", "de": "h2", "desce": 12, "lado": "D", "sai": 6, "suja": 0, "vira": 0, "volta": 0 },
-        { "ate": "h7", "de": "h6", "desce": 12, "lado": "E", "sai": 5, "suja": 0, "vira": 0, "volta": 0 },
-        { "ate": "p8", "de": "p7", "desce": 14, "lado": "D", "sai": 11, "suja": 1, "vira": 0, "volta": 0 },
-        { "ate": "p7", "de": "p6", "desce": 14, "lado": "D", "sai": 9, "suja": 0, "vira": 0, "volta": 1 },
-        { "ate": "h8", "de": "h7", "desce": 16, "lado": "E", "sai": 10, "suja": 0, "vira": 0, "volta": 1 },
-        { "ate": "h8", "de": "p8", "desce": 14, "lado": "E", "sai": 6, "suja": 1, "vira": 0, "volta": 0 },
-        { "ate": "h5", "de": "h3", "desce": 12, "lado": "E", "sai": 10, "suja": 0, "vira": 0, "volta": 2 }
+        { "ate": "h5", "de": "h3", "desce": 12, "lado": "E", "sai": 10, "suja": 0, "vira": 0, "volta": 2 },
+        { "ate": "p8", "de": "h6", "desce": 30, "lado": "D", "sai": 20, "suja": 0, "vira": -8, "volta": 1 },
+        { "ate": "h8", "de": "p7", "desce": 22, "lado": "E", "sai": 23, "suja": 1, "vira": 6, "volta": 1 },
+        { "ate": "p7", "de": "h5", "desce": 22, "lado": "E", "sai": 13, "suja": 0, "vira": 6, "volta": 2 }
       ],
       "volume": {
-        "avanca": 3,
-        "frente": 15,
-        "lado": 8,
-        "nuca": 6,
+        "avanca": 2,
+        "frente": 9,
+        "lado": 5,
+        "nuca": 4,
         "recorte": { "h0": 5, "h1": -5, "h2": -13, "h3": -5, "h4": -8, "h5": 0, "h6": 4, "h7": -8, "h8": -6, "p1": 0, "p2": -10, "p3": -9, "p6": 0, "p7": -4, "p8": 2 },
-        "topo": 13,
-        "tufos": 4
+        "topo": 12,
+        "tufos": 2
       }
     },
     "compleicao": {
@@ -114,9 +121,9 @@
   "formato": "modelar.humanoide@1",
   "id": "pessoa-1",
   "malha": {
-    "longe": "sha256:146fcd5b9ae8cd4219cf4f48037cdd511aeed70ab9adcbe83eec9722d328dc82",
-    "perto": "sha256:2bdbf3a5ed614461a20de3d88eb025452329cb9f86b5d1b122874688a34fd1f0",
-    "rigido": "sha256:1b18b05234bae909d4d1a57cb5a5f2bba9597ac5b9447ebd722b452b13383625",
+    "longe": "sha256:1e5434d5fbba6b42ccb773740420cd491f66a9351380895703474fef86ba6a20",
+    "perto": "sha256:58f4b08b1afcf1d1e91430dd24c08cd13ebb71a54c6082ae4814ceabf4e94f16",
+    "rigido": "sha256:d997105cb502b034f0a01979774bf97b771849c5b36b3c5dca2b433ed845d4ad",
     "rigido-longe": "sha256:c476594ae8c70cf46b82375b25520ce1d56fc341b08280f838b366b1677fee9c"
   },
   "semente": 0,

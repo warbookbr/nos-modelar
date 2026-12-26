@@ -39,10 +39,15 @@ export const PADRAO = {
   /* o volume do cabelo em cada região, o quanto a franja desce, e o recorte do contorno: quanto cada parte dele sobe */
   cabelo: { frente: 9, topo: 9, lado: 9, nuca: 7, avanca: 4, tufos: 0, recorte: Object.fromEntries(PARTES_DO_CABELO.map((n) => [n, 0])) },
   dentes: { cima: 0, baixo: 0, comprimento: 9, falhas: [] },
-  mechas: [], feridas: [], lados: {},
+  massas: [], mechas: [], feridas: [], lados: {},
   /* até quantos graus de dobra o sombreado do rosto é macio: menos deixa os planos à vista */
   vinco: 48,
 };
+/* Uma massa é um gomo grande do cabelo, do contorno ao alto, entre as partes `de` e `ate` do contorno: `cheia` é quanto ele sai no meio, `ponta` quanto a beira dele
+   desce ali, `pico` onde fica o meio, de 0 (em `de`) a 1 (em `ate`), e `vira` quantas partes o meio anda por volta até o alto. Nas beiras dela o cabelo fica no volume
+   de base, e por isso duas massas vizinhas têm um vale entre elas. Não gasta triângulo. `suja` pinta a parte de baixo dela no segundo tom. */
+const MASSA = { de: '', ate: '', lado: '', cheia: 8, ponta: 0, pico: 0.5, vira: 0, suja: 0 };
+const naMassa = (m, i) => { const [a, b] = [m.de, m.ate].map((n) => PARTES_DO_CABELO.indexOf(n)), u = (i - a) / (b - a); return u < 0 || u > 1 ? 0 : u <= m.pico ? (m.pico ? u / m.pico : 1) : (1 - u) / (1 - m.pico); };
 /* Uma mecha é uma cunha de cabelo que sai de `de` até `ate`, na faixa que começa na `volta` 0 (o contorno), 1 ou 2, passa `desce` da beira de baixo e se afasta `sai`. */
 const MECHA = { volta: 0, de: '', ate: '', lado: '', desce: 14, sai: 6, vira: 0, suja: 0 };
 const DENTES_DA_FERIDA = { quantos: 4, largura: 7, altura: 8, fundo: 4 };
@@ -62,10 +67,13 @@ const LADOS = ['E', 'D'];
 const conferirLado = (x, onde) => { if (!LADOS.includes(x.lado)) nao(`${onde}.lado é '${x.lado}'; use E ou D`); return x; };
 /** O rosto completo, com o que ele não diz vindo de `PADRAO`. Campo desconhecido é recusado em qualquer nível, com o nome dele. */
 export function completar(rosto) {
-  const q = juntar(PADRAO, rosto); const { lados, mechas, feridas, vinco, ...umLado } = q;
+  const q = juntar(PADRAO, rosto); const { lados, massas, mechas, feridas, vinco, ...umLado } = q;
   const outros = Object.keys(lados).filter((s) => !LADOS.includes(s)); if (outros.length) nao(`rosto.lados.${outros[0]} não existe; existem: E, D`); for (const s of Object.keys(lados)) juntar(umLado, lados[s], `rosto.lados.${s}`);
   for (const d of q.dentes.falhas) if (!/^(cima|baixo)-\d+$/.test(d)) nao(`rosto.dentes.falhas tem '${d}'; use cima-1, baixo-2 e assim por diante`);
-  q.mechas = mechas.map((m, i) => { const onde = `rosto.mechas[${i}]`, c = conferirLado(juntar(MECHA, m, onde), onde); const [a, b] = [c.de, c.ate].map((n) => PARTES_DO_CABELO.indexOf(n)); if (a < 0 || b <= a) nao(`${onde} vai de '${c.de}' a '${c.ate}'; use duas partes em ordem de ${PARTES_DO_CABELO.join(', ')}`); if (![0, 1, 2].includes(c.volta)) nao(`${onde}.volta é ${c.volta}; use 0, 1 ou 2`); return c; });
+  const partes = (c, onde) => { const [a, b] = [c.de, c.ate].map((n) => PARTES_DO_CABELO.indexOf(n)); if (a < 0 || b <= a) nao(`${onde} vai de '${c.de}' a '${c.ate}'; use duas partes em ordem de ${PARTES_DO_CABELO.join(', ')}`); return [a, b]; };
+  q.massas = massas.map((m, i) => { const onde = `rosto.massas[${i}]`, c = conferirLado(juntar(MASSA, m, onde), onde); partes(c, onde); if (!(c.pico >= 0 && c.pico <= 1)) nao(`${onde}.pico é ${c.pico}; use de 0 a 1`); return c; });
+  q.massas.forEach((m, i) => { const [a, b] = partes(m, ''); const j = q.massas.slice(0, i).findIndex((o) => { const [c, d] = partes(o, ''); return o.lado === m.lado && a < d && c < b; }); if (j >= 0) nao(`rosto.massas[${i}] está em cima da massa ${j}; elas só dividem a beira`); });
+  q.mechas = mechas.map((m, i) => { const onde = `rosto.mechas[${i}]`, c = conferirLado(juntar(MECHA, m, onde), onde); partes(c, onde); if (![0, 1, 2].includes(c.volta)) nao(`${onde}.volta é ${c.volta}; use 0, 1 ou 2`); return c; });
   q.feridas = feridas.map((f, i) => { const onde = `rosto.feridas[${i}]`, c = conferirLado(juntar(FERIDA_DO_ROSTO, f, onde), onde); if (!LUGARES.includes(c.lugar)) nao(`${onde}.lugar é '${c.lugar}'; existem: ${LUGARES.join(', ')}`); if (c.dentes) c.dentes = juntar(DENTES_DA_FERIDA, c.dentes, `${onde}.dentes`); return c; });
   return q;
 }
@@ -163,7 +171,7 @@ const TUFOS = [1, -0.6, 0.8, -0.3, 0.5, -0.8, 0.9, -0.4, 0.6, -0.7, 0.3];
 const ARTICULACAO = [0, -18, 2];
 
 /* os pontos de um lado, com x para fora. `anel` são os nove pontos da costura daquele lado, no mesmo sistema */
-function pontosDoLado(q, anel, longe) {
+function pontosDoLado(q, anel, longe, massas) {
   const P = {}; const W = q.cranio.largura / 2, kx = W / 75, F = q.cranio.frente; const { olho, orbita, nariz, maca, boca, labio, queixo, supercilio: sc } = q;
   const ponha = (n, x, y, z) => { P[n] = [x, y, z]; };
   /* testa */
@@ -231,12 +239,12 @@ function pontosDoLado(q, anel, longe) {
   const noElipsoide = (d, v) => { const raio = [W + v, q.cranio.topo - 22 + v], rz = d[2] > 0 ? 100 - 4 + v * 0.6 : q.cranio.tras - 5 + v; return 1 / Math.sqrt((d[0] / raio[0]) ** 2 + (d[1] / raio[1]) ** 2 + (d[2] / rz) ** 2); };
   const alto = unitario([0, 1, -0.22]);
   CABELO.forEach((n, i) => {
-    const v = i < 5 ? cb.frente : i < 7 ? (cb.frente + cb.lado) / 2 : i < 11 ? cb.lado : cb.nuca; const h = P[n]; const r = menos(h, C), t = tamanho(r), d = vezes(r, 1 / t); const desce = cb.avanca * (i < 7 ? 1 : i < 10 ? 0.2 : 0.5);
-    const fora = soma(C, vezes(d, t + v * [1, 1, 1, 1, 1, 1, 0.9, 0.7, 0.5, 0.3, 0.3, 0.6, 1, 1, 1][i])); fora[1] -= desce; ponha(NO_CABELO('ha', i), ...fora);
+    const v = i < 5 ? cb.frente : i < 7 ? (cb.frente + cb.lado) / 2 : i < 11 ? cb.lado : cb.nuca; const h = P[n]; const r = menos(h, C), t = tamanho(r), d = vezes(r, 1 / t); const daMassa = (campo, volta) => massas.reduce((x, m) => x + m[campo] * naMassa(m, i - m.vira * volta / 3), 0), cheia = daMassa('cheia', 0); const desce = cb.avanca * (i < 7 ? 1 : i < 10 ? 0.2 : 0.5) + daMassa('ponta', 0);
+    const fora = soma(C, vezes(d, t + (v + cheia) * [1, 1, 1, 1, 1, 1, 0.9, 0.7, 0.5, 0.3, 0.3, 0.6, 1, 1, 1][i])); fora[1] -= desce; ponha(NO_CABELO('ha', i), ...fora);
     const rf = menos(fora, C), tf = tamanho(rf), df = vezes(rf, 1 / tf);
     (longe ? [[0.72, 'hb'], [0.4, 'hc']] : [[0.76, 'hb'], [0.5, 'hc'], [0.24, 'hd']]).forEach(([u, volta], k) => {
       const e = unitario(mistura(alto, df, u)); const ang = Math.acos(Math.max(-1, Math.min(1, escalar(alto, df)))); const g = Math.sin(ang) > 1e-6 ? soma(vezes(alto, Math.sin((1 - u) * ang) / Math.sin(ang)), vezes(df, Math.sin(u * ang) / Math.sin(ang))) : e;
-      const tufo = cb.tufos * TUFOS[(i * 2 + k * 5) % TUFOS.length] * [1, 0.8, 0.25][k];
+      const tufo = cb.tufos * TUFOS[(i * 2 + k * 5) % TUFOS.length] * [1, 0.8, 0.25][k] + daMassa('cheia', k + 1) * [0.95, 0.65, 0.25][k] * (1 - u ** 4);
       const re = noElipsoide(g, mistura([cb.topo], [v], u)[0]); ponha(NO_CABELO(volta, i), ...soma(C, vezes(g, re + (tf - re) * u ** 4 + tufo)));
     });
   });
@@ -329,10 +337,10 @@ const emBlocos = (d) => ({ ...d, cima: Math.floor(d.cima / 2), baixo: Math.floor
 export function cabeca(rosto, anel, { detalhe = 'perto' } = {}) {
   if (!Object.hasOwn(PLACAS, detalhe)) nao(`o detalhe '${detalhe}' não existe; use perto ou longe`); const longe = detalhe === 'longe'; const placas = placasDe(detalhe);
   const base = completar(rosto); if (anel.length !== 16) nao(`o pescoço tem ${anel.length} lados; a costura é de 16`);
-  const origem = [0, base.altura, base.avanco]; const local = anel.map((p) => menos(p, origem)); const P = {}; const { lados, ...semLados } = base;
+  const origem = [0, base.altura, base.avanco]; const local = anel.map((p) => menos(p, origem)); const P = {}; const { lados, massas, ...semLados } = base;
   for (const s of LADOS) {
     const sinal = s === 'E' ? 1 : -1; const dele = PESCOCO.map((_, i) => { const p = local[(sinal * i + 16) % 16]; return [sinal * p[0], p[1], p[2]]; }); const q = lados[s] ? juntar(semLados, lados[s], `rosto.lados.${s}`) : semLados;
-    for (const [n, p] of Object.entries(pontosDoLado(q, dele, longe))) { const nome = doLado(n, s); const meu = [sinal * p[0] + 0, p[1], p[2]]; P[nome] = n.startsWith('m-') && P[nome] ? mistura(P[nome], meu, 0.5) : meu; }
+    for (const [n, p] of Object.entries(pontosDoLado(q, dele, longe, massas.filter((m) => m.lado === s)))) { const nome = doLado(n, s); const meu = [sinal * p[0] + 0, p[1], p[2]]; P[nome] = n.startsWith('m-') && P[nome] ? mistura(P[nome], meu, 0.5) : meu; }
   }
   moverMandibula(P, base.mandibula);
   const M = new Feitio(); for (let i = 0; i < 16; i += 1) M.ponto(local[i], i === 0 || i === 8 ? `m-n${i}` : i < 8 ? `n${i}.E` : `n${16 - i}.D`);
@@ -341,7 +349,8 @@ export function cabeca(rosto, anel, { detalhe = 'perto' } = {}) {
   const feridas = base.feridas.map((f, i) => ({ f, placas: tirar(placas.filter((q) => q.lugar === f.lugar && q.lado === f.lado), `rosto.feridas[${i}]`) }));
   const mechas = longe ? [] : base.mechas.map((m, i) => { const [de, ate] = [m.de, m.ate].map((n) => PARTES_DO_CABELO.indexOf(n)); return { m, placas: tirar(placas.filter((q) => q.lado === m.lado && q.fio?.[0] === m.volta && q.fio[1] >= de && q.fio[1] < ate), `rosto.mechas[${i}]`) }; });
   for (const q of placas) if (!tiradas.has(q)) {
-    const v = q.pontos.map((n) => M.nomes.get(n)); const zona = q.zona === 'sobrancelha' ? ((lados[q.lado]?.supercilio?.sobrancelha ?? base.supercilio.sobrancelha) ? 'cabelo' : 'pele') : q.zona;
+    const suja = !longe && q.fio && q.fio[0] < 1 && massas.some((m) => m.suja && m.lado === q.lado && q.fio[1] >= PARTES_DO_CABELO.indexOf(m.de) && q.fio[1] < PARTES_DO_CABELO.indexOf(m.ate));
+    const v = q.pontos.map((n) => M.nomes.get(n)); const zona = suja ? 'mecha' : q.zona === 'sobrancelha' ? ((lados[q.lado]?.supercilio?.sobrancelha ?? base.supercilio.sobrancelha) ? 'cabelo' : 'pele') : q.zona;
     M.face([v[0], v[1], v[2]], zona); if (v.length === 4) M.face([v[0], v[2], v[3]], zona);
   }
   for (const { m, placas: l } of mechas) porMecha(M, m, l);

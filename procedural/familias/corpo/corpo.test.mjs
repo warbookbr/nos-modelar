@@ -35,7 +35,7 @@ describe('a malha', () => {
     expect(conta('')).toBe(0); expect(conta("corpo({ corpo: 'neutro', nivel: 0, transicao: 1, ossosPorVertice: 2 });")).toBe(1);
   });
   it.each(CORPOS.flatMap((c) => [0, 1].flatMap((n) => ['perto', 'longe'].map((d) => [c, n, d]))))('os grupos declarados de %s, nível %i, %s, são os da malha', (c, n, d) => { expect(GRUPOS[c][n][d]).toEqual(gruposDoCorpo(c, n, d)); });
-  it.each(CORPOS.flatMap((c) => [[c, 'perto', 2500, 3200], [c, 'longe', 1500, 2000]]))('%s contínuo, %s: fechado, sem cruzar em repouso, de %i a %i triângulos e até 2 ossos por vértice', (qual, detalhe, de, ate) => {
+  it.each(CORPOS.flatMap((c) => [[c, 'perto', 2500, 3500], [c, 'longe', 1500, 2000]]))('%s contínuo, %s: fechado, sem cruzar em repouso, de %i a %i triângulos e até 2 ossos por vértice', (qual, detalhe, de, ate) => {
     const m = malha(qual, { detalhe }); conferirPele(m, ESQUELETO_DO_CORPO); expect(facesCruzadas(m.vertices, m.faces)).toEqual([]);
     expect(m.faces.length).toBeGreaterThanOrEqual(de); expect(m.faces.length).toBeLessThanOrEqual(ate);
     for (const p of m.pesos) { expect(p.size).toBeLessThanOrEqual(2); expect([...p.values()].reduce((a, b) => a + b, 0)).toBeCloseTo(1, 9); }

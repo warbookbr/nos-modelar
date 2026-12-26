@@ -24,18 +24,20 @@
     },
     "cabelo": {
       "lados": { "D": { "cabelo": { "recorte": { "h0": 4, "h1": 8, "h2": 6, "h3": 2, "h4": -5, "h6": -4, "h7": -16, "h8": -8, "p1": 9, "p2": 13, "p3": 4 } } } },
+      "massas": [
+        { "ate": "p7", "cheia": 11, "de": "h5", "lado": "E", "pico": 0.6, "ponta": 12, "suja": 0, "vira": 1 },
+        { "ate": "h8", "cheia": 9, "de": "p7", "lado": "E", "pico": 0.4, "ponta": 10, "suja": 0, "vira": -1 },
+        { "ate": "p7", "cheia": 8, "de": "h5", "lado": "D", "pico": 0.5, "ponta": 8, "suja": 0, "vira": 1 },
+        { "ate": "h8", "cheia": 13, "de": "p7", "lado": "D", "pico": 0.6, "ponta": 15, "suja": 0, "vira": -1 }
+      ],
       "mechas": [
         { "ate": "h2", "de": "p1", "desce": 18, "lado": "E", "sai": 16, "suja": 0, "vira": -6, "volta": 0 },
         { "ate": "h5", "de": "h3", "desce": 14, "lado": "E", "sai": 6, "suja": 1, "vira": 0, "volta": 0 },
-        { "ate": "h7", "de": "h6", "desce": 34, "lado": "E", "sai": 9, "suja": 0, "vira": 0, "volta": 0 },
-        { "ate": "h8", "de": "p8", "desce": 30, "lado": "D", "sai": 8, "suja": 1, "vira": 0, "volta": 0 },
-        { "ate": "p7", "de": "h6", "desce": 26, "lado": "D", "sai": 10, "suja": 0, "vira": 0, "volta": 0 },
-        { "ate": "p7", "de": "p6", "desce": 16, "lado": "E", "sai": 14, "suja": 1, "vira": 0, "volta": 1 },
-        { "ate": "h8", "de": "h7", "desce": 18, "lado": "D", "sai": 15, "suja": 0, "vira": 0, "volta": 1 },
         { "ate": "h2", "de": "p1", "desce": 8, "lado": "D", "sai": 17, "suja": 0, "vira": 8, "volta": 2 },
         { "ate": "h5", "de": "h3", "desce": 12, "lado": "E", "sai": 16, "suja": 0, "vira": 0, "volta": 2 },
-        { "ate": "p8", "de": "p7", "desce": 20, "lado": "D", "sai": 14, "suja": 0, "vira": 0, "volta": 0 },
-        { "ate": "p7", "de": "p6", "desce": 20, "lado": "D", "sai": 14, "suja": 1, "vira": 0, "volta": 2 }
+        { "ate": "h8", "de": "p7", "desce": 34, "lado": "D", "sai": 22, "suja": 0, "vira": 10, "volta": 1 },
+        { "ate": "p8", "de": "h6", "desce": 26, "lado": "E", "sai": 20, "suja": 1, "vira": 0, "volta": 1 },
+        { "ate": "p7", "de": "h5", "desce": 22, "lado": "D", "sai": 14, "suja": 0, "vira": 0, "volta": 2 }
       ],
       "volume": {
         "avanca": 2,
@@ -79,20 +81,21 @@
         "falhas": ["cima-2", "baixo-4"],
         "feridas": [
           {
-            "ate": "peito-baixo",
+            "ate": "axila",
             "barras": 3,
-            "borda": 6,
-            "comprido": 68,
+            "borda": 7,
+            "comprido": 62,
             "de": "cintura",
             "eixo": 65,
-            "fundo": 14,
+            "fundo": 16,
             "giro": 0,
-            "irregular": 0.45,
-            "lados": [0, 3],
-            "largo": 46,
+            "irregular": 0.35,
+            "lados": [-1, 4],
+            "largo": 40,
             "miolo": "boca",
             "parede": "ferida",
-            "talude": 9,
+            "rasgo": 22,
+            "talude": 8,
             "tubo": "tronco"
           },
           {
@@ -109,26 +112,28 @@
             "largo": 23,
             "miolo": "osso",
             "parede": "ferida",
+            "rasgo": 0,
             "so": "par",
             "talude": 6,
             "tubo": "braco"
           },
           {
             "ate": "canela",
-            "barras": 0,
+            "barras": 1,
             "borda": 5,
-            "comprido": 66,
+            "comprido": 20,
             "de": "abaixo-do-joelho",
-            "eixo": 85,
-            "fundo": 5,
+            "eixo": -5,
+            "fundo": 9,
             "giro": 0,
-            "irregular": 0.45,
+            "irregular": 0.35,
             "lados": [-2, 2],
-            "largo": 30,
-            "miolo": "osso",
+            "largo": 56,
+            "miolo": "ferida",
             "parede": "ferida",
+            "rasgo": 20,
             "so": "proprio",
-            "talude": 8,
+            "talude": 5,
             "tubo": "perna"
           }
         ],
@@ -281,13 +286,13 @@
     }
   },
   "cores": "sha256:8a5768d3c74ae06d527f99868ecae023980405c49acf80d891eda449010711a3",
-  "forma": "escolhida",
+  "forma": "sem-aprovacao",
   "formato": "modelar.humanoide@1",
   "id": "zumbi-b",
   "malha": {
-    "longe": "sha256:6f666b3ab627b462544dd6b57d0c79aeae8b12dcb4da9fa5ad7d2e7956f3517c",
-    "perto": "sha256:b5d365f7396d01b886ef5c0fd804b5702b9c347124dda7271d5c9e264c2de22d",
-    "rigido": "sha256:14fce4462cf1639967693ec275a5b378cf27a199a4808d3b7398e6d61ed8408f",
+    "longe": "sha256:1ff78f67ff7f63c760b5916d46b66f8f2d961bfbcb938ada3c5840174f70e918",
+    "perto": "sha256:c4ac6848f3ae9f864791467f06a65a3d1bbf1a7396c1cc5544c3e6a94dde1e20",
+    "rigido": "sha256:eb78488f9f5b537b02a84bf2ff1e5af921157cbbc9d0527a149ae11d3415d0f0",
     "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
   },
   "semente": 0,
