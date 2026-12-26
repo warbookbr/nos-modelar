@@ -38,7 +38,7 @@ As imagens de cada perfil trazem o carro de lado, de frente, de trás, de cima, 
 | barra e capota | 48 | 44 | 92 |
 | total | 2.524 | 2.352 | 2.584 |
 
-O total passa dos 2.000 dos irmãos, e o limite do conversível é decisão da pessoa. Os testes comuns da família cobram os 2.000 do carro sem a cabine.
+O total passa dos 2.000 dos irmãos. Diante das imagens, a pessoa respondeu: "sim, aceito os três conversíveis e o limite de 2.700" (por: brigsd, 2026-12-26). Os testes comuns da família cobram os 2.000 do carro sem a cabine.
 
 `conversivel.test.mjs` confere, em cada perfil, em vários tamanhos e nos extremos de faixa, o que se apoia e o que se atravessa, o volante, a coluna do para-brisa e os bancos, cada um com defeito plantado. Uma busca de 1.106 pedidos ao acaso construiu 815 carros, nenhum com esses defeitos.
 

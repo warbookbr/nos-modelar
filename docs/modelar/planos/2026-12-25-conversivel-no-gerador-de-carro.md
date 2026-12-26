@@ -39,7 +39,7 @@ Uma forma a mais na família que já existe: **CONSTRUIR O MÍNIMO**. A lataria 
 ## Gate de saída
 
 1. a forma aprovada pela pessoa, em `aprovacao.json`;
-2. malha fechada, até 2.000 triângulos, 0 face fina, sem aba nem canto oblíquo, nenhuma parte do interior solta ou atravessando a lataria, e defeito plantado para cada conferência;
+2. malha fechada, até 2.700 triângulos ("sim, aceito os três conversíveis e o limite de 2.700", por: brigsd, 2026-12-26), 0 face fina, sem aba nem canto oblíquo, nenhuma parte do interior solta ou atravessando a lataria, e defeito plantado para cada conferência;
 3. os 16 perfis anteriores e o carro de base com 0 mudança de geometria;
 4. `familias:check` verde, 0 extremo sem perfil, e a ficha curta do gerador em até 4.000 bytes;
 5. um conversível de outro tamanho feito por 1 agente novo só com a ficha e a skill, com as medidas a até 5 mm.

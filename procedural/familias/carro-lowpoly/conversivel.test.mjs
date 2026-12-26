@@ -2,7 +2,7 @@
    compacto: a malha fechada e cada posição por fora contra o desenho, e a cabine aberta conferida corpo a corpo pela Manifold, com o que se
    apoia, o que se atravessa, o volante, a moldura do para-brisa e os bancos dentro do vão, em vários tamanhos e nos extremos de faixa.
  * ---
- * defeito: parte do interior, barra ou capota no ar ou atravessando a lataria, o vidro ou outra parte; volante do lado do passageiro, sem os
+ * defeito: conversível acima de 2.700 triângulos; parte do interior, barra ou capota no ar ou atravessando a lataria, o vidro ou outra parte; volante do lado do passageiro, sem os
  *   vãos entre os raios, ou perto do encosto ou do assento; coluna do para-brisa que afina ou alarga; banco para fora do vão; assento na altura
  *   errada; parte da cabine sem face na receita ou com o raio na parte vizinha; posição fora do desenho, malha aberta, face fina ou canto
  *   oblíquo; extremo de faixa que quebra o conversível sem recusa, e conta de restrição que se afasta da geometria
@@ -25,6 +25,7 @@ import { alturaDoAssento, atravessados, colunaDoParaBrisa, corposDe, foraDoVao, 
 import { finas, obliquas } from './medir-picape.js';
 import { solidoDoCarro } from './solido.js';
 
+const TETO_DO_CONVERSIVEL = 2700;
 const escolhas = escolhasDaFamilia(CONTRATO_LIDO);
 /* A tabela de TENTATIVAS.md (docs/modelar/banco-de-provas/conversivel-lowpoly-2026-12-25), em mm atrás da ponta da lataria; as alturas, do chão.
    Os encostos ficam fora: a pessoa aprovou a forma por fora, e o interior sai das medidas de gente. */
@@ -67,10 +68,13 @@ for (const [perfil, { medida, partes, desenho }] of Object.entries(PERFIS)) desc
     expect([obliquas(s), finas(s)]).toEqual([0, 0]);
     expect(finas(carro({ fresta: 'linha' }))).toBe(0);
     expect(foraDoDesenho(s, desenho), JSON.stringify(posicoesDaCabine(s))).toEqual([]);
-    /* o carro por fora, sem o interior, a barra e a capota, cabe nos 2.000 dos irmãos; o total passa deles, e o limite dele é decisão da pessoa */
+    /* o carro por fora, sem o interior, a barra e a capota, cabe nos 2.000 dos irmãos; o total, em 2.700: "sim, aceito os três conversíveis e o
+       limite de 2.700" (por: brigsd, 2026-12-26) */
     const { carro: porFora, cabine } = triangulosDaCabine(s);
     expect(porFora).toBeLessThanOrEqual(2000);
     expect(porFora + cabine).toBe(s.numeroDeTriangulos);
+    expect(s.numeroDeTriangulos).toBeLessThanOrEqual(TETO_DO_CONVERSIVEL);
+    expect(carro({ ladosDoPneu: 24 }).numeroDeTriangulos).toBeGreaterThan(TETO_DO_CONVERSIVEL);
     /* defeitos plantados: o canto cortado, o carro de base e o para-brisa levado para trás */
     expect(obliquas(carro({ cantos: 'chanfro-ate-o-ombro' }))).toBeGreaterThan(0);
     expect(finas(carroLowpoly())).toBeGreaterThan(0);
