@@ -289,6 +289,7 @@
   "forma": "aprovada",
   "formato": "modelar.humanoide@1",
   "id": "zumbi-b",
+  "imagem": "sha256:769aac6c2e1e37f8d8e0ec5b71cee23ccbec697ab60cdf9af29da3e33af1d167",
   "malha": {
     "longe": "sha256:1ff78f67ff7f63c760b5916d46b66f8f2d961bfbcb938ada3c5840174f70e918",
     "perto": "sha256:c4ac6848f3ae9f864791467f06a65a3d1bbf1a7396c1cc5544c3e6a94dde1e20",

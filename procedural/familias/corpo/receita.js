@@ -3,6 +3,8 @@ import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
 import { chamar, criarRegistroDeFamilias } from '../index.js';
 import { ESQUELETO_DO_CORPO } from './corpo.js';
 import { CORES_DO_CORPO } from './perfis.js';
+/* apresenta o gerador `personagem`, a pintura, a quem declara a imagem de um corpo */
+import './pintor.js';
 
 /** O material único do corpo com imagem: as zonas ficam na origem, e a cor de todas sai da mesma imagem. */
 export const MATERIAL_DA_IMAGEM = 'corpo';

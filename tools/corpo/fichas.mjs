@@ -1,5 +1,5 @@
-/* fichas.mjs — as fichas salvas de `procedural/familias/corpo/personagens/`: mostra, grava com o sha256 da malha e das cores, e confere que o gerador ainda faz
-   as mesmas. O arquivo salvo é a origem de si mesmo: `guardar` nunca o troca pelo catálogo. */
+/* fichas.mjs — as fichas salvas de `procedural/familias/corpo/personagens/`: mostra, grava com o sha256 da malha, das cores e da imagem pintada, e confere que o
+   gerador ainda faz as mesmas. O arquivo salvo é a origem de si mesmo: `guardar` nunca o troca pelo catálogo. */
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
@@ -8,6 +8,9 @@ import { FICHAS } from '../../procedural/familias/corpo/camadas.js';
 import { conferirFicha } from '../../procedural/familias/corpo/conferencia.js';
 import { VERSOES, malhaDaFicha, montar, resolver, serializar, serveDeId } from '../../procedural/familias/corpo/ficha.js';
 import { medirRosto } from '../../procedural/familias/corpo/medidas-do-rosto.js';
+import { pintarPersonagem } from '../../procedural/familias/corpo/pintor.js';
+import { pngInteiro } from '../../modulos/textura/src/png.js';
+import { clipesDoZumbi } from './biblioteca.mjs';
 
 export const PASTA = join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'procedural/familias/corpo/personagens');
 export const nomesSalvos = (pasta = PASTA) => readdirSync(pasta).filter((n) => n.endsWith('.json')).map((n) => n.slice(0, -5)).sort();
@@ -32,43 +35,53 @@ const sha = (x) => `sha256:${createHash('sha256').update(x).digest('hex')}`;
 export const sha256DaMalha = ({ vertices, faces, pesos, zonas, vincos }) => sha(JSON.stringify([vertices, faces, pesos.map((p) => [...p]), zonas, vincos]));
 export const shasDa = (ficha) => Object.fromEntries(Object.entries(VERSOES).map(([v, opcoes]) => [v, sha256DaMalha(malhaDaFicha(ficha, opcoes))]));
 export const shaDasCores = (ficha) => sha(JSON.stringify(Object.entries(montar(ficha).cores).sort()));
-/* o que mudou entre a ficha gravada e a de agora: as versões da malha e as cores */
-const diferencas = (gravada, agora) => [...Object.keys(VERSOES).filter((v) => gravada.malha?.[v] !== agora.malha[v]), ...(gravada.cores === agora.cores ? [] : ['cores'])];
+/** O sha256 do PNG da imagem pintada: o arquivo que vai ao jogo. */
+export const shaDaImagem = (ficha) => sha(pngInteiro(pintarPersonagem(ficha)));
+const shasDeTudo = (ficha) => ({ malha: shasDa(ficha), cores: shaDasCores(ficha), imagem: shaDaImagem(ficha) });
+/* o que mudou entre a ficha gravada e a de agora: as versões da malha, as cores e a imagem */
+const diferencas = (gravada, agora) => [...Object.keys(VERSOES).filter((v) => gravada.malha?.[v] !== agora.malha[v]), ...['cores', 'imagem'].filter((c) => gravada[c] !== agora[c])];
 const JULGADA = ['escolhida', 'aprovada'];
+/* os treze movimentos que valem, resolvidos uma vez */
+let movimentos = null;
+const conferirInteira = (ficha) => conferirFicha(ficha, { clipes: (movimentos ??= clipesDoZumbi().map((r) => r.clipe)) });
+const lista = (recusas) => `${recusas.slice(0, 12).join('\n  ')}${recusas.length > 12 ? `\n  e mais ${recusas.length - 12}` : ''}`;
 
 /**
- * Grava a ficha resolvida com o sha256 de cada malha e o das cores, depois de conferi-la inteira. A origem é `de` (um arquivo, que vira personagem novo com o
+ * Grava a ficha resolvida com o sha256 de cada malha, o das cores e o da imagem, depois de conferi-la inteira. A origem é `de` (um arquivo, que vira personagem novo com o
  * nome dado), ou o arquivo salvo, ou, na falta dele, a ficha curta de `camadas.js`. A que muda de malha ou de cor volta a `sem-aprovacao`, e sobrescrever a
- * escolhida ou a aprovada pede `substituir`.
+ * escolhida ou a aprovada pede `substituir`. A imagem pintada ainda não é o que a pessoa julga, que é a cor lisa: gravá-la onde não havia não conta como mudança,
+ * e a que muda pede `substituir` na julgada sem tirar a aprovação da forma.
  */
 export function guardar(nome, { pasta = PASTA, de, substituir = false } = {}) {
   const arquivo = arquivoDe(nome, pasta); const salva = existsSync(arquivo) ? ler(arquivo) : null;
   const origem = de ? { ...ler(de), id: nome, forma: 'sem-aprovacao' } : salva ?? (Object.hasOwn(FICHAS, nome) ? FICHAS[nome] : null);
   if (!origem) throw new Error(`corpo: não há ficha '${nome}' salva nem no catálogo; para um personagem novo, dê o arquivo de origem (--de=<arquivo>)`);
   if (origem.id !== nome) throw new Error(`corpo: o arquivo é '${nome}', e a ficha diz id '${origem.id}'`);
-  const { malha: _, cores: __, ...semSha } = origem; const ficha = resolver(semSha);
-  const recusas = conferirFicha(ficha); if (recusas.length) throw new Error(`corpo: '${nome}' não passa na conferência (${recusas.length}):\n  ${recusas.slice(0, 12).join('\n  ')}`);
-  const agora = { malha: shasDa(ficha), cores: shaDasCores(ficha) };
+  const { malha: _, cores: __, imagem: ___, ...semSha } = origem; const ficha = resolver(semSha);
+  const recusas = conferirInteira(ficha); if (recusas.length) throw new Error(`corpo: '${nome}' não passa na conferência (${recusas.length}):\n  ${lista(recusas)}`);
+  const agora = shasDeTudo(ficha);
   /* o que vale contra é o gravado: no arquivo que vai ser escrito, e não no de origem */
-  const mudou = salva ? diferencas(salva, agora) : [...Object.keys(VERSOES), 'cores'];
+  const mudou = salva ? diferencas(salva, agora).filter((c) => c !== 'imagem' || salva.imagem) : [...Object.keys(VERSOES), 'cores', 'imagem'];
   let aviso = null;
   if (salva && mudou.length) {
     if (JULGADA.includes(salva.forma) && !substituir) throw new Error(`corpo: '${nome}' está ${salva.forma} e mudaria em ${mudou.join(', ')}; para sobrescrever, use --substituir`);
-    if (JULGADA.includes(ficha.forma)) { aviso = `'${nome}' mudou em ${mudou.join(', ')} e voltou a sem-aprovacao; a pessoa precisa ver de novo`; ficha.forma = 'sem-aprovacao'; }
+    if (JULGADA.includes(ficha.forma) && mudou.some((c) => c !== 'imagem')) { aviso = `'${nome}' mudou em ${mudou.join(', ')} e voltou a sem-aprovacao; a pessoa precisa ver de novo`; ficha.forma = 'sem-aprovacao'; }
   }
   writeFileSync(arquivo, serializar({ ...ficha, ...agora }));
   return { arquivo, mudou, aviso };
 }
 
-/** Uma linha por personagem salvo: `{ nome, recusa }`, com a recusa nula quando a malha e as cores são as gravadas. */
+/** Uma linha por personagem salvo: `{ nome, recusa }`, com a recusa nula quando a malha, as cores e a imagem são as gravadas e a ficha passa nas poses e nos movimentos. */
 export function conferirSalvas(pasta = PASTA) {
   return nomesSalvos(pasta).map((nome) => {
     try {
       const salva = lerSalva(nome, pasta); if (salva.id !== nome) return { nome, recusa: `o arquivo é '${nome}', e a ficha diz id '${salva.id}'` };
-      if (!salva.malha || !salva.cores) return { nome, recusa: `sem sha256 gravado; rode npm run corpo -- guardar ${nome}` };
-      const agora = { malha: shasDa(salva), cores: shaDasCores(salva) }; const difere = diferencas(salva, agora);
-      const de = (x, v) => (v === 'cores' ? x.cores : x.malha[v])?.slice(7, 19);
-      return { nome, recusa: difere.length ? `mudou em ${difere.join(', ')} (${difere.map((v) => `${de(salva, v)} virou ${de(agora, v)}`).join(', ')})` : null };
+      if (!salva.malha || !salva.cores || !salva.imagem) return { nome, recusa: `sem sha256 gravado; rode npm run corpo -- guardar ${nome}` };
+      const agora = shasDeTudo(salva); const difere = diferencas(salva, agora);
+      const de = (x, v) => (v === 'cores' || v === 'imagem' ? x[v] : x.malha[v])?.slice(7, 19);
+      if (difere.length) return { nome, recusa: `mudou em ${difere.join(', ')} (${difere.map((v) => `${de(salva, v)} virou ${de(agora, v)}`).join(', ')})` };
+      const { malha: _, cores: __, imagem: ___, ...semSha } = salva; const recusas = conferirInteira(resolver(semSha));
+      return { nome, recusa: recusas.length ? `não passa na conferência (${recusas.length}):\n  ${lista(recusas)}` : null };
     } catch (e) { return { nome, recusa: e.message }; }
   });
 }

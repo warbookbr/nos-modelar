@@ -12,7 +12,7 @@ export const CORPOS = [
 ];
 /** Os movimentos do primeiro zumbi, com as variantes: os que saem no `.glb`. */
 export const DO_ZUMBI = ['parado', 'arrastado', 'trote', 'perseguir', 'golpe'];
-export const clipesDoZumbi = () => resolver(escolher(DO_ZUMBI));
+export const clipesDoZumbi = (opcoes) => resolver(escolher(DO_ZUMBI), opcoes);
 
 /** Os corpos que levam imagem: os contínuos de perto. */
 export const COM_IMAGEM = CORPOS.map((c) => c.id).filter((id) => !/-(longe|rigido)$/.test(id));
