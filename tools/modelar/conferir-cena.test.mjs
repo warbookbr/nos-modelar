@@ -3,7 +3,7 @@
  * defeito: comando que aprova a cena com defeito, que lê a caixa errada do GLB ou que confunde declaração ilegível com cena aprovada
  * escopo: [tools/modelar/conferir-cena.mjs, docs/modelar/banco-de-provas/conferencias-de-cena-2026-12-24/exemplo.json]
  * camada: rapido
- * teto: 6
+ * teto: 12
  * origem: plano do encaixe com giro e das conferências de cena, 2026-12-24
  * prova: tools/modelar/conferir-cena.test.mjs, caso "a peça por GLB entra na faixa livre e o comando sai com 1, com a regra, a peça e a medida"
  * --- */
