@@ -1,0 +1,154 @@
+/* quinas-arredondadas.test.mjs — as quinas arredondadas de `solidoPelasVistas`, num gabinete de máquina: o raio medido na malha, a faixa que
+   dobra com a face inclinada, o encontro de três quinas, e as recusas com a medida.
+ * ---
+ * defeito: raio que sai diferente do pedido, faixa que acaba num triângulo comprido ou se cruza em lascas com outra de raio diferente, e raio
+ *   grande demais aceito, com sólido fechado e nenhuma face fina
+ * escopo: [procedural/nucleo/quinas-arredondadas.js, procedural/nucleo/lacos-pelas-vistas.js]
+ * camada: rapido
+ * teto: 5
+ * origem: em 2026-12-26 a pessoa viu conflito entre os cantos num desenho que passava por fechado e sem face fina
+ * prova: procedural/nucleo/quinas-arredondadas.test.mjs
+ * --- */
+import { createHash } from 'node:crypto';
+import { describe, expect, it } from 'vitest';
+import { solidoPelasVistas } from './lacos-pelas-vistas.js';
+import { PONTA_MAXIMA, cantoArredondado, planosDaQuina, pontaDaFaixa } from './quinas-arredondadas.js';
+
+/* um gabinete de 500 x 700 x 800 mm; com `recuo`, a base da porta entra para dentro abaixo de 200 mm de altura */
+const gabinete = (recuo = 0) => ({
+  lado: { trechos: { base: [[recuo, 0], [800, 0]], fundo: [[800, 0], [800, 700]], tampa: [[800, 700], [0, 700]], porta: [[0, 700], [0, 200]], rodape: [[0, 200], [recuo, 0]] } },
+  frente: { trechos: { base: [[-250, 0], [250, 0]], dir: [[250, 0], [250, 700]], topo: [[250, 700], [-250, 700]], esq: [[-250, 700], [-250, 0]] } },
+  planta: { trechos: { porta: [[-250, -1], [250, -1]], dir: [[250, -1], [250, 800]], fundo: [[250, 800], [-250, 800]], esq: [[-250, 800], [-250, -1]] } },
+});
+const TAMPA_PORTA = { nome: 'tampaPorta', entre: ['lado.tampa', 'lado.porta'] };
+const TAMPA_DIR = { nome: 'tampaDir', entre: ['lado.tampa', 'frente.dir'] };
+const PORTA_DIR = { nome: 'portaDir', entre: ['lado.porta', 'frente.dir'] };
+const RODAPE_DIR = { nome: 'rodapeDir', entre: ['lado.rodape', 'frente.dir'] };
+const com = (quinas, raio, faces = 2) => quinas.map((q) => ({ raio, faces, ...q }));
+const feito = (recuo, quinas) => solidoPelasVistas({ ...gabinete(recuo), quinas });
+const impressao = (s) => createHash('sha256').update(JSON.stringify(s)).digest('hex');
+const escalar = (a, b) => a.reduce((t, v, i) => t + v * b[i], 0);
+/* os triângulos de cada face de nome começado por `nome` */
+const triangulosDe = (s, nome) => s.triangulos.filter((_, i) => s.faces[s.faceDoTriangulo[i]].nomes.some((n) => n.startsWith(nome))).map((t) => t.map((k) => s.vertices[k]));
+
+const normalDe = ([a, b, c]) => {
+  const [u, w] = [b.map((v, e) => v - a[e]), c.map((v, e) => v - a[e])];
+  const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+  return n.map((v) => v / Math.hypot(...n));
+};
+/* o raio de cada faixa, só da malha: a face tangente a um cilindro tem 2 r tan(g / 2) de largura, com g o giro até a seguinte. A distância
+   a um centro posto pelo raio esperado não serve: 5% de erro no raio aparece nela como 1,7% */
+function raiosMedidos(s, nome, faces, primeira) {
+  let antes = primeira;
+  return Array.from({ length: faces }, (_, k) => {
+    const tris = triangulosDe(s, `quina.${nome}.${k + 1}`);
+    const normal = normalDe(tris[0]);
+    const giro = Math.acos(escalar(antes, normal));
+    antes = normal;
+    return pontaDaFaixa(tris, [0, 0, 1]).largura / (2 * Math.tan(giro / 2));
+  });
+}
+
+describe('as quinas arredondadas de solidoPelasVistas', () => {
+  it('o raio medido na malha fica a até 2% do pedido, de 1 a 7 faces, e o corpo sai fechado', () => {
+    for (const faces of [1, 2, 3, 7]) for (const raio of [20, 60, 150]) {
+      const s = feito(0, com([TAMPA_DIR], raio, faces));
+      expect(s.fechado).toBe(true);
+      expect(s.faces.filter((f) => f.nomes[0].startsWith('quina.tampaDir.'))).toHaveLength(faces);
+      for (const r of raiosMedidos(s, 'tampaDir', faces, [0, 1, 0])) expect(Math.abs(r / raio - 1)).toBeLessThan(0.02);
+    }
+  });
+
+  it('a medida do raio acusa o raio errado plantado: 60 pedido, 63 construído', () => {
+    const erros = raiosMedidos(feito(0, com([TAMPA_DIR], 63)), 'tampaDir', 2, [0, 1, 0]).map((r) => Math.abs(r / 60 - 1));
+    expect(Math.min(...erros)).toBeGreaterThan(0.02);
+  });
+
+  it('sem o campo a saída não muda, e a lista vazia dá a mesma malha', () => {
+    const semCampo = solidoPelasVistas(gabinete(60));
+    expect(semCampo).not.toHaveProperty('quinas');
+    const { quinas, ...vazia } = feito(60, []);
+    expect(quinas).toEqual([]);
+    expect(impressao(vazia)).toBe(impressao(semCampo));
+  });
+
+  it('é determinístico', () => {
+    const pedido = com([TAMPA_PORTA, TAMPA_DIR, PORTA_DIR], 60, 3);
+    expect(impressao(feito(0, pedido))).toBe(impressao(feito(0, pedido)));
+  });
+
+  it('três quinas no mesmo vértice se fecham num remendo tangente à esfera, com as faixas inteiras até ele', () => {
+    for (const [faces, noRemendo] of [[1, 0], [2, 1], [3, 3]]) {
+      const s = feito(0, com([TAMPA_PORTA, TAMPA_DIR, PORTA_DIR], 60, faces));
+      const doRemendo = s.faces.filter((f) => f.nomes[0].startsWith('encontro.'));
+      expect(s.fechado).toBe(true);
+      expect(doRemendo).toHaveLength(noRemendo);
+      if (noRemendo) expect(doRemendo[0].nomes[0]).toBe('encontro.portaDir+tampaDir+tampaPorta');
+      for (const q of s.quinas) expect(q.ponta).toBeLessThan(0.6);
+    }
+  });
+
+  it('três quinas de raios diferentes no mesmo vértice são recusadas antes do corte', () => {
+    expect(() => feito(0, [{ ...TAMPA_PORTA, raio: 60 }, { ...TAMPA_DIR, raio: 40 }, { ...PORTA_DIR, raio: 60 }]))
+      .toThrow(/portaDir, tampaDir, tampaPorta chegam ao mesmo vértice.*dê às três o mesmo raio/);
+  });
+
+  it('a faixa que segue reta sobre a face inclinada é recusada pela ponta, e com a quina dela dobra e chega ao fundo', () => {
+    expect(() => feito(60, com([PORTA_DIR], 60))).toThrow(/portaDir.*acaba em ponta, afinando por [\d,]+ larguras.*arredonde também a quina dessa face/);
+    const s = feito(60, com([PORTA_DIR, RODAPE_DIR], 60));
+    expect(s.fechado).toBe(true);
+    for (const q of s.quinas) expect(q.ponta).toBeLessThan(0.3);
+    expect(Math.min(...triangulosDe(s, 'quina.rodapeDir.').flat().map((p) => p[1]))).toBeCloseTo(0, 3);
+  });
+
+  it('a medida da ponta: o controle reto dá 0, a esquadria de 45 graus dá até 1, e a ponta plantada por `cortes` passa do limite', () => {
+    const reto = feito(0, com([TAMPA_DIR], 60));
+    expect(reto.quinas[0].ponta).toBeCloseTo(0, 3);
+    const esquadria = [[[0, 0, 0], [300, 0, 0], [240, 60, 0]], [[0, 0, 0], [240, 60, 0], [0, 60, 0]]];
+    expect(pontaDaFaixa(esquadria, [1, 0, 0]).ponta).toBeCloseTo(0.95, 2);
+    /* os mesmos planos da quina reta, postos como cortes de três pontos, que nada conferem: o defeito do desenho de 2026-12-26 */
+    const { planos } = planosDaQuina([{ normal: [0, 0, -1], d: 0 }, { normal: [1, 0, 0], d: 250 }], 60, 2);
+    const cortes = planos.map(({ normal, d }, k) => {
+      const p = (y, t) => [normal[0] * d - normal[2] * t, y, normal[2] * d + normal[0] * t];
+      return { nome: `reta${k}`, pontos: [['a', p(0, 0)], ['b', p(0, -50)], ['c', p(500, 0)]] };
+    });
+    const s = solidoPelasVistas({ ...gabinete(60), cortes });
+    expect(s.fechado).toBe(true);
+    const pontas = [0, 1].map((k) => pontaDaFaixa(triangulosDe(s, `corte.reta${k}`), [0, 1, 0]).ponta);
+    expect(Math.max(...pontas)).toBeGreaterThan(PONTA_MAXIMA);
+  });
+
+  it('o raio que não cabe é recusado com o que serve, e o que serve é aceito', () => {
+    let texto = '';
+    try { feito(0, com([TAMPA_DIR, { nome: 'tampaEsq', entre: ['lado.tampa', 'frente.esq'] }], 300)); } catch (e) { texto = e.message; }
+    expect(texto).toMatch(/quina tampaDir: o raio de 300 mm não cabe.*Serve até [\d,]+ mm/);
+    const serve = Number(/Serve até ([\d,]+) mm/.exec(texto)[1].replace(',', '.'));
+    const esq = { nome: 'tampaEsq', entre: ['lado.tampa', 'frente.esq'], raio: 300 };
+    expect(feito(0, [{ ...TAMPA_DIR, raio: serve }, esq]).fechado).toBe(true);
+    expect(() => feito(0, [{ ...TAMPA_DIR, raio: serve + 1 }, esq])).toThrow('não cabe');
+  });
+
+  it('recusa pelo nome a face que não existe, as que não se encontram, o canto para dentro e a quina repetida', () => {
+    expect(() => feito(0, com([{ nome: 'x', entre: ['lado.tanpa', 'frente.dir'] }], 20))).toThrow(/a face lado\.tanpa não existe neste corpo; as que têm face são .*lado\.tampa/);
+    expect(() => feito(0, com([{ nome: 'x', entre: ['lado.tampa', 'lado.base'] }], 20))).toThrow(/não se encontram em nenhuma aresta; lado\.tampa faz quina com .*lado\.porta/);
+    expect(() => feito(0, com([TAMPA_DIR, { ...TAMPA_DIR, nome: 'outra' }], 20))).toThrow(/já é da quina tampaDir/);
+    const degrau = gabinete();
+    degrau.lado.trechos = { base: [[0, 0], [800, 0]], fundo: [[800, 0], [800, 700]], tampa: [[800, 700], [300, 700]], espelho: [[300, 700], [300, 400]], piso: [[300, 400], [0, 400]], porta: [[0, 400], [0, 0]] };
+    expect(() => solidoPelasVistas({ ...degrau, quinas: com([{ nome: 'x', entre: ['lado.espelho', 'lado.piso'] }], 20) })).toThrow('canto para dentro');
+    for (const [q, texto] of [[{ ...TAMPA_DIR, raio: 0 }, 'maior que zero'], [{ ...TAMPA_DIR, raio: 20, faces: 13 }, 'inteiro de 1 a 12'], [{ ...TAMPA_DIR, nome: 'a.b', raio: 20 }, 'sem ponto']]) expect(() => feito(0, [q])).toThrow(texto);
+  });
+});
+
+describe('cantoArredondado', () => {
+  it('dá na planta os mesmos planos da quina do sólido', () => {
+    const { planos } = planosDaQuina([{ normal: [0, -1, 0], d: 0 }, { normal: [1, 0, 0], d: 500 }], 80, 2);
+    const pts = cantoArredondado([0, 0], [500, 0], [500, 300], { raio: 80, faces: 2 });
+    expect(pts).toHaveLength(3);
+    planos.forEach(({ normal, d }, k) => { for (const p of [pts[k], pts[k + 1]]) expect(escalar(normal, [...p, 0])).toBeCloseTo(d, 6); });
+  });
+
+  it('recusa o raio que passa do lado, com o que serve, e o canto que não vira', () => {
+    expect(() => cantoArredondado([0, 0], [500, 0], [500, 30], { raio: 80 })).toThrow('serve até 30 mm');
+    expect(() => cantoArredondado([0, 0], [500, 0], [900, 0], { raio: 80 })).toThrow('não há canto');
+  });
+});

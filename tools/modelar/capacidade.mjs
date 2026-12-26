@@ -43,6 +43,8 @@ export const CAPACIDADES = Object.freeze({
   gaiolaAneis: { arquivo: 'procedural/nucleo/gaiola-aneis.js', funcao: 'gaiolaPorEstacoes', de: ESTACOES },
   gaiolaPorLacos: { arquivo: 'procedural/nucleo/gaiola-por-lacos.js', funcao: 'gaiolaPorLacos', de: 'procedural/nucleo/gaiola-por-lacos.js' },
   lacosPelasVistas: { arquivo: 'procedural/nucleo/lacos-pelas-vistas.js', funcao: 'lacosPelasVistas', de: 'procedural/nucleo/lacos-pelas-vistas.js' },
+  quinasArredondadas: { arquivo: 'procedural/nucleo/quinas-arredondadas.js', funcao: 'solidoPelasVistas', de: 'procedural/nucleo/lacos-pelas-vistas.js' },
+  cantoArredondado: { arquivo: 'procedural/nucleo/quinas-arredondadas.js', funcao: 'cantoArredondado', de: 'procedural/nucleo/quinas-arredondadas.js' },
   paineisPorVaos: { arquivo: 'procedural/nucleo/paineis-por-vaos.js', funcao: 'paineisPorVaos', de: 'procedural/nucleo/paineis-por-vaos.js' },
   curvaDaGaiola: { arquivo: 'procedural/nucleo/curva-da-gaiola.js', funcao: 'curvaDaGaiola', de: 'procedural/nucleo/curva-da-gaiola.js', usa: { gaiolaPorLacos: 'procedural/nucleo/gaiola-por-lacos.js' } },
   normalDaGaiola: { arquivo: 'procedural/nucleo/normal-da-gaiola.js', funcao: 'conferirNormalDaGaiola', de: 'procedural/nucleo/normal-da-gaiola.js' },

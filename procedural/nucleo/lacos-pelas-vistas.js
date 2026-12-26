@@ -55,6 +55,9 @@
  *     único, o de cada ponto é único no corte, e nenhum dos dois leva ponto. São recusados com a medida os três pontos numa
  *     reta, o plano que tira o sólido inteiro e o que deixa sem face um trecho (de vista ou de corte anterior) que tinha face
  *     antes dele, que é o sentido trocado ou o plano que passa do canto.
+ *   quinas: opcional, [{ nome, entre: [<face>, <face>], raio, faces }, ...], as quinas que saem arredondadas, depois dos cortes, por faces
+ *     planas tangentes a um cilindro de `raio` mm: a ficha `quinasArredondadas` (`npm run capacidade -- quinasArredondadas`). O resultado
+ *     ganha o campo `quinas`, com a medida de cada uma.
  * devolve: { vertices, triangulos, faceDoTriangulo, faces, numeroDeTriangulos, volume, fechado, arestasAbertas, areaPorTrecho,
  *   semFace, projecoes }. Cada face é { nomes, area, triangulos }, com nomes `<vista>.<trecho>` na ordem lado, frente, planta e
  *   na ordem dos trechos. A face de encontro, a que fica no plano de trechos de duas vistas (o chão que o lado e a frente
@@ -108,6 +111,7 @@
  * menos de três pontos são recusados com a medida. */
 
 import { manifoldCarregada, erroDaCargaDaManifold } from './manifold.js';
+import { arredondarQuinas } from './quinas-arredondadas.js';
 
 const erro = (texto) => { throw new Error(`lacosPelasVistas: ${texto}`); };
 /* a diferença, em mm, entre o quanto a planta vai para cada lado do centro a partir da qual ela entra em `avisos` */
@@ -419,6 +423,18 @@ function ponto3d(vista, [u, v], w) {
   return p;
 }
 
+/* o plano de uma entrada, { normal unitária para fora, d }: o de um corte, ou o do lado de um anel, que é anti-horário no desenho */
+function planoDaEntrada(e) {
+  if (e.plano) return e.plano;
+  const { eixos } = VISTAS[e.vista];
+  const [du, dv] = [e.ate[0] - e.de[0], e.ate[1] - e.de[1]];
+  const L = Math.hypot(du, dv);
+  const normal = [0, 0, 0];
+  normal[eixos[0]] = dv / L;
+  normal[eixos[1]] = -du / L;
+  return { normal, d: normal[eixos[0]] * e.de[0] + normal[eixos[1]] * e.de[1] };
+}
+
 /* as faces nomeadas da malha da Manifold: os cantos soldados, cada triângulo na entrada do faceID que entrou (ou na do corte que
    criou o trecho da malha dele), a área de cada face e a área de cada nome de trecho */
 function lerFaces(resultado, entradas, origensDosCortes) {
@@ -448,7 +464,7 @@ function lerFaces(resultado, entradas, origensDosCortes) {
     const tri = [0, 1, 2].map((c) => indiceDe(malha.triVerts[3 * t + c]));
     while (3 * t >= malha.runIndex[corrida + 1]) corrida += 1;
     const id = origensDosCortes.get(malha.runOriginalID[corrida]) ?? malha.faceID[t];
-    if (!entradas[id]?.trecho && !entradas[id]?.corte) { resultado.delete(); erroDoSolido('sobrou face da tampa de um prisma: uma vista passa do alcance das outras'); }
+    if (!entradas[id]?.trecho && !entradas[id]?.corte && !entradas[id]?.nome) { resultado.delete(); erroDoSolido('sobrou face da tampa de um prisma: uma vista passa do alcance das outras'); }
     if (!porFace.has(id)) porFace.set(id, []);
     porFace.get(id).push(triangulos.length);
     triangulos.push(tri);
@@ -467,7 +483,7 @@ function lerFaces(resultado, entradas, origensDosCortes) {
       const w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
       area += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
     }
-    const nomes = e.corte ? [`corte.${e.corte}`] : [];
+    const nomes = e.nome ? [e.nome] : e.corte ? [`corte.${e.corte}`] : [];
     for (const outra of entradas) {
       if (!outra.trecho) continue;
       const nome = `${outra.vista}.${outra.trecho}`;
@@ -591,6 +607,21 @@ export function solidoPelasVistas(o) {
     antes = depois;
   }
 
+  /* as quinas arredondadas, sobre o corpo já cortado: as faces novas entram como as dos cortes, pela origem que o plano cria */
+  let arredondadas = null;
+  if (o.quinas !== undefined) {
+    const ler = (solido) => {
+      const lido = lerFaces(solido, entradas, origensDosCortes);
+      const ids = [...lido.porFace.keys()].sort((a, b) => a - b);
+      return { vertices: lido.vertices, triangulos: lido.triangulos, ids: lido.faceDoTriangulo, nomes: Object.fromEntries(ids.map((id, k) => [id, lido.faces[k].nomes])) };
+    };
+    const planos = (id) => planoDaEntrada(entradas[id]);
+    const entrada = (nome, plano) => entradas.push({ nome, plano }) - 1;
+    const marcar = (solido, id) => { for (const origem of solido.getMesh().runOriginalID) if (!origensVistas.has(origem)) { origensVistas.add(origem); origensDosCortes.set(origem, id); } };
+    ({ solido: resultado, quinas: arredondadas } = arredondarQuinas({ solido: resultado, quinas: o.quinas, ler, planos, entrada, marcar }));
+    antes = null;
+  }
+
   const { vertices, triangulos, faceDoTriangulo, porFace, faces, areaPorTrecho } = antes ?? lerFaces(resultado, entradas, origensDosCortes);
 
   /* a projeção do sólido em cada vista, no desenho dela */
@@ -630,5 +661,6 @@ export function solidoPelasVistas(o) {
     areaPorTrecho,
     semFace,
     projecoes,
+    ...(arredondadas ? { quinas: arredondadas } : {}),
   };
 }
