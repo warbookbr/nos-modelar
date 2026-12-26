@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3215 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3248 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -450,6 +450,7 @@
 
 ## docs/modelar/banco-de-provas/corpo-e-movimento-2026-12-26/ensaios/
 
+- `corpo-de-teste.mjs` — corpo-de-teste.mjs — grava em tmp/movimento/unity/ o que o teste na Unity abre: o corpo sintético de 22 ossos em duas densidades (.glb e .movimentos.json) e …
 - `ensaio-ops.mjs` — Peso sobrevive a unir/arranja/subdivisao-posterior? E a receita com pele passa pelo descrever e pela bancada neutra (adaptar-three)?
 - `ensaio-pele.mjs` — Ensaio: braço de dois ossos passa por receita -> núcleo -> adaptador -> animação -> glTF?
 - `ensaio-uniao-e-doc.mjs` — Peso apos uniao booleana; formas de ESQUELETO/ANIMACOES que a skill criar-peca documenta.
@@ -1296,14 +1297,17 @@
 - `glb.js` — glb.js — o contêiner glTF binário (.glb): cabeçalho de 12 bytes, o pedaço JSON (preenchido com espaços até múltiplo de 4) e o pedaço BIN (preenchido com zero…
 - `index.js` — index.js — porta pública do exportador glTF 2.0 binário (.glb) da malha neutra.
 - `montagem.js` — montagem.js — junta as instâncias posicionadas de uma montagem num glTF só: um nó por instância, com o nome dela, a malha da peça no referencial da própria p…
+- `pele.js` — pele.js — o que o .glb ganha com `esqueleto` e `clipes`: os ossos em árvore de nós, a pele (matrizes inversas de ligação), JOINTS_0 e WEIGHTS_0 por vértice, …
 - `script-do-blender.js` — script-do-blender.js — o script do Blender que monta o cabo vivo (`blender/cabo-vivo.py`), lido do disco para quem o grava ao lado do .glb.
 
 ## modulos/exportador-gltf/tests/
 
 - `articulacao.test.js` — articulacao.test.js — o glTF da montagem com junta e cabo (gate 6 do plano dos cabos), na fixture dos dois atuadores com o cabo de 150 mm entre as portas `ca…
 - `caixas.js` — caixas.js — a conferência do glTF de montagem: a caixa de cada nó lida do ARQUIVO (bytes, com a matriz do nó aplicada) e a da mesma instância posicionada pel…
+- `corpo-sintetico.js` — corpo-sintetico.js — o corpo de prova da pele e dos clipes: um humanoide de 22 ossos (a `raiz` sem malha e 21 com um tubo cada), em repouso com os braços a 4…
 - `exportador-gltf.test.js` — exportador-gltf.test.js — estrutura do glTF, extensões, TEXCOORD só com relevo, determinismo, unidade e o validador oficial.
 - `montagem.test.js` — montagem.test.js — o glTF de uma montagem pequena, de fixture: três instâncias (a peça de prova duas vezes, uma delas girada 90° em y e deslocada, e a peça d…
+- `pele.test.js` — pele.test.js — ossos, pele e clipes no .glb. A conferência lê o ARQUIVO (nós, JOINTS_0, WEIGHTS_0, matrizes inversas e animações, com interpolação própria da…
 
 ## modulos/exportador-obj/
 
@@ -1379,6 +1383,28 @@
 ## modulos/movimento/
 
 - `FORMATO.md` — Formato de esqueleto, movimento e clipe
+- `README.md` — Movimento
+
+## modulos/movimento/src/
+
+- `cinematica.js` — cinematica.js — onde cada osso está (cinemática direta) e que giros levam a ponta ao alvo (cinemática inversa).
+- `hash.js` — hash.js — o sha256 do clipe em JSON com as chaves em ordem, que a aprovação guarda. Fica à parte porque usa `node:crypto`.
+- `index.js` — index.js — a porta pública do módulo de movimento: validar, resolver e medir.
+- `marcha.js` — marcha.js — o corpo em qualquer fase de um ciclo de apoios, com qualquer número de pés.
+- `medidas.js` — medidas.js — os defeitos de um clipe em número, com o osso e o pior instante.
+- `poses.js` — poses.js — o corpo em qualquer instante de uma lista de poses-chave.
+- `quadro.js` — quadro.js — um instante do corpo: os giros declarados primeiro, e depois cada cadeia com alvo resolvida sobre eles.
+- `resolver.js` — resolver.js — do movimento descrito ao clipe gravado (`modelar.clipe@1`), sempre com os mesmos bytes para a mesma entrada.
+- `validar.js` — validar.js — a recusa do esqueleto, do movimento e do clipe (../FORMATO.md), com o caminho do campo e o nome que não existe.
+- `vetor.js` — vetor.js — vetor de três, quaternion `[x, y, z, w]` e curvas, sem estado e sem dependência. Ângulo entra em radiano.
+
+## modulos/movimento/tests/
+
+- `cinematica.test.js` — cinematica.test.js — a ponta chega ao alvo, a dobra vai para o lado pedido e os ângulos voltam iguais. --- defeito: ponta da cadeia que não chega ao alvo, jo…
+- `corpo-de-prova.js` — Duas pernas e uma bacia, sem nenhum corpo do produto: o bastante para a marcha, as poses e as medidas.
+- `medidas.test.js` — medidas.test.js — cada medida num clipe certo e num com o defeito plantado. --- defeito: medida que não vê o pé que escorrega, entra no chão ou flutua, o cic…
+- `resolver.test.js` — resolver.test.js — determinismo, ciclo fechado, velocidade do pé, herança de poses e contato preso. --- defeito: clipe que muda entre duas execuções, ciclo q…
+- `validar.test.js` — validar.test.js — o que é recusado sai com o nome do campo ou da referência. --- defeito: campo desconhecido ou referência inexistente aceitos, ou recusados …
 
 ## modulos/pesquisa/
 
@@ -1874,6 +1900,13 @@
 - `tabela.js` — tabela.js — as bitolas da tubulação, em milímetro, por material.
 - `tracado.js` — tracado.js — a leitura e a conferência do traçado de uma rede de tubos, em milímetro.
 
+## procedural/movimentos/
+
+- `esqueletos.js` — esqueletos.js — os dois corpos de palitos em que os movimentos são julgados antes de existir corpo de verdade.
+- `index.js` — index.js — a biblioteca de movimentos em palitos: cada grupo é um movimento que a pessoa julga, com as variantes dele.
+- `marchas.js` — marchas.js — andar arrastado (1,0 m/s), andar rápido (2,5 m/s), perseguir (5,5 m/s) e o andar de quatro apoios.
+- `poses.js` — poses.js — parado, golpe e queda, escritos como poses-chave. O golpe e a queda saem da primeira pose de `parado`.
+
 ## procedural/nucleo/
 
 - `CLAUDE.md` — Núcleo: o que só vale nesta pasta
@@ -2013,6 +2046,7 @@
 - `pedacos-da-divisao.js` — pedacos-da-divisao.js — os pedaços que a `divisaoPorContorno` deixa de cada face que corta, para quem lê faces por origem.
 - `perfil2d.js` — perfil2d.js — perfil 2D com furos e deslocamento de contorno, sobre a CrossSection da Manifold (Clipper2).
 - `perfil2d.test.mjs` — perfil2d.test.mjs — perfil 2D com furos e deslocamento de contorno sobre a CrossSection da Manifold.
+- `pesos-e-clipe.test.mjs` — pesos-e-clipe.test.mjs — malha com ESQUELETO e pesos: a recusa de vértice sem peso, o peso que acompanha `extruda`, `espelha` e `unir`, a recusa de trilha em…
 - `ponto-na-malha.js` — ponto-na-malha.js — o ponto mais próximo de uma malha de triângulos, com grade espacial
 - `ponto-na-malha.test.mjs` — ponto-na-malha.test.mjs — o ponto mais próximo de uma malha, com a grade, dá o mesmo que a varredura de todos os triângulos.
 - `ponto-nomeado.test.ts` — ponto-nomeado.test.ts — um nome pode guardar um ponto inteiro (A-8 e A-29).
@@ -5630,6 +5664,20 @@
 - `triangulo-fino.test.mjs` — triangulo-fino.test.mjs — a régua conta o leque que cruza uma região plana e deixa passar o que a triangulação não pode evitar.
 - `triangulo-invertido.mjs` — triangulo-invertido.mjs — régua de malha: a face que sai da triangulação com um triângulo de giro contrário ao dela (fatia 4 do plano "gaiola rala na origem").
 - `triangulo-invertido.test.mjs` — triangulo-invertido.test.mjs — a régua acusa o leque do canto 0 de uma face côncava e deixa passar a face que a triangulação do núcleo parte certo.
+
+## tools/movimento/
+
+- `biblioteca.mjs` — biblioteca.mjs — resolve e mede os movimentos de `procedural/movimentos/`, para a linha de comando, a tira e a página.
+- `movimento.mjs` — movimento.mjs — mede, desenha e mostra os movimentos de `procedural/movimentos/` (`npm run movimento`).
+- `movimento.test.mjs` — movimento.test.mjs — a biblioteca inteira dentro dos limites, a tira, a página e a linha de comando. --- defeito: movimento da biblioteca fora dos limites do…
+- `navegador.mjs` — navegador.mjs — grava os SVG das tiras como PNG no Chromium do Playwright, que o repositório já usa.
+- `pagina.mjs` — pagina.mjs — monta a página única que toca os clipes: o programa de `pagina/`, com o three dentro, e os clipes em texto.
+- `tira.mjs` — tira.mjs — a tira de quadros de um clipe em SVG: de lado, de frente e o rastro, com o chão que anda e os contatos.
+
+## tools/movimento/pagina/
+
+- `modelo.html` — modelo.html — a página dos movimentos em palitos, sem os dados e o programa, que pagina.mjs põe dentro.
+- `palco.js` — palco.js — a página que toca os clipes em palitos. O lugar de cada osso vem do mesmo leitor de clipe das medidas (`modulos/movimento/`), e o three só desenha…
 
 ## tools/oficina/
 

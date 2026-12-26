@@ -1,6 +1,6 @@
 {
   "formato": "mecanifica.schemas-operacoes@1",
-  "assinatura": "sha256:5adfbc3c396a7cd51f5e2f9084bb7af28970f51a9361dc11f9959082a75800d0",
+  "assinatura": "sha256:2a436f7fa931e1124c6d491513fac003d670cbb81ddd6627cc1b46e89696c1e6",
   "total": 44,
   "operacoes": [
     {
@@ -4510,6 +4510,10 @@
               ],
               "description": "Peso acumulado."
             },
+            "substitui": {
+              "type": "boolean",
+              "description": "true: apaga os pesos anteriores dos vértices antes de pesar; sem ele o peso acumula."
+            },
             "sel": {
               "type": "object",
               "description": "Seleção de um ou mais vértices (os cantos de uma face ou aresta entram). Seleção vazia grita."
@@ -5562,7 +5566,7 @@
       }
     }
   ],
-  "assinaturaComExtensoes": "sha256:151b4b33bba16a65ee033cf50b8fdb122f745749141819d4bc70d9f9c770dd4a",
+  "assinaturaComExtensoes": "sha256:1ca581a94458321d5a1f3f6384b8ff518a68b82adf979e5428afd13bdfdb5d0b",
   "totalExtensoes": 5,
   "extensoes": [
     {

@@ -87,15 +87,18 @@ export function adensarRotacao(tempos, valores, maximoEmGraus = GIRO_MAXIMO_ENTR
   const v = [valores[0]];
   for (let i = 1; i < tempos.length; i += 1) {
     const a = valores[i - 1];
-    const cos = a.reduce((soma, x, k) => soma + x * valores[i][k], 0);
-    const b = cos < 0 ? valores[i].map((x) => 0 - x) : valores[i];
-    const meio = Math.acos(Math.min(1, Math.abs(cos)));
+    const b = valores[i];
+    /* o clipe conferido tem o sinal do vizinho, e o produto não é negativo */
+    const meio = Math.acos(Math.min(1, a.reduce((soma, x, k) => soma + x * b[k], 0)));
     const partes = Math.max(1, Math.ceil((meio * 360) / Math.PI / maximoEmGraus - 1e-6));
     for (let k = 1; k < partes; k += 1) {
       const u = k / partes;
       const pa = Math.sin((1 - u) * meio) / Math.sin(meio);
       const pb = Math.sin(u * meio) / Math.sin(meio);
-      t.push(arredonda(tempos[i - 1] + (tempos[i] - tempos[i - 1]) * u));
+      const tempo = arredonda(tempos[i - 1] + (tempos[i] - tempos[i - 1]) * u);
+      /* onde o trecho é curto demais, o tempo não cabe em precisão simples e a chave não entra */
+      if (!temposSobem([t[t.length - 1], tempo, tempos[i]])) continue;
+      t.push(tempo);
       v.push(a.map((x, j) => arredonda(x * pa + b[j] * pb)));
     }
     t.push(tempos[i]);
@@ -103,6 +106,9 @@ export function adensarRotacao(tempos, valores, maximoEmGraus = GIRO_MAXIMO_ENTR
   }
   return { tempos: t, valores: v };
 }
+
+/** Os tempos continuam crescentes na precisão simples em que o `.glb` os grava. */
+export const temposSobem = (tempos) => tempos.every((t, i) => !i || Math.fround(t) > Math.fround(tempos[i - 1]));
 
 /** As animações do glTF. `acessor(tipado, tipo, comLimites)` grava no pacote e devolve o índice. */
 export function animacoesDe(clipes, esqueleto, pele, juntas, acessor, Erro) {
@@ -112,16 +118,13 @@ export function animacoesDe(clipes, esqueleto, pele, juntas, acessor, Erro) {
     try { validarClipe(clipe, esqueleto); } catch (e) { throw new Erro('clipe-invalido', e.message, { clipe: clipe?.id }); }
     if (ids.has(clipe.id)) throw new Erro('clipe-invalido', `Dois clipes se chamam '${clipe.id}'.`, { clipe: clipe.id });
     ids.add(clipe.id);
-    /* a duração do glTF é a do último tempo: sem um canal que chegue a `duracao`, o clipe tocaria mais curto */
-    if (!clipe.canais.some((c) => c.tempos[c.tempos.length - 1] === clipe.duracao)) {
-      throw new Erro('clipe-invalido', `Nenhum canal do clipe '${clipe.id}' tem chave no tempo ${clipe.duracao}, a duração dele.`, { clipe: clipe.id });
-    }
     const samplers = [];
     const channels = [];
     const entradas = new Map();
     for (const canal of clipe.canais) {
       const c = canal.caminho === 'rotacao' && canal.interpolacao !== 'degrau' ? { ...canal, ...adensarRotacao(canal.tempos, canal.valores) } : canal;
       const chave = c.tempos.join(' ');
+      if (!temposSobem(c.tempos)) throw new Erro('clipe-invalido', `No clipe '${clipe.id}', os tempos de '${c.osso}' empatam em precisão simples.`, { clipe: clipe.id });
       if (!entradas.has(chave)) entradas.set(chave, acessor(Float32Array.from(c.tempos), 'SCALAR', true));
       const i = pele.idx.get(c.osso);
       const rotacao = c.caminho === 'rotacao';

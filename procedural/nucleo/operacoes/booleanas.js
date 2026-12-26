@@ -391,6 +391,7 @@ export function criarOperacoesBooleanas(servicos) {
     /* o rastreio declarado do retrato: a booleana reescreve no lugar só o `vs` e as `quebras` das faces dos operandos (as cortadas e as mantidas); o que ela cria ou apaga o despacho vê pelo mapa. Ela não reescreve vértice no lugar (só cria, com `addV`, e apaga): a soma dos vértices dos operandos abaixo é defesa declarada, para o dia em que uma variante o fizer. */
     somarFacesTocadas(st, 'booleana', operandos.flat());
     somarVerticesTocados(st, 'booleana', idsDasEntradas);
+    const verticesDaPeca = [...new Set(operandos[0].flatMap((f) => st.F.get(f).vs))];
     const repPorChave = new Map(), repDe = new Map();
     for (const v of idsDasEntradas) {
       const chave = chaveDoPonto(st.V.get(v));
@@ -1432,7 +1433,8 @@ export function criarOperacoesBooleanas(servicos) {
     }
     /* o vértice que ainda ficou sem peso (o do refino da faixa, o do tubo do arredondamento) leva a média dos vizinhos */
     if (st.pesos.size) {
-      const antigos = new Set(idsDasEntradas);
+      /* no subtrair de peça pesada, o canto da ferramenta sem peso vira parede do vão e herda da borda como um vértice novo */
+      const antigos = new Set(op === 'subtrair' && verticesDaPeca.some((v) => st.pesos.has(v)) ? verticesDaPeca : idsDasEntradas);
       const vizinhos = new Map();
       for (const fid of faces) {
         const vs = st.F.get(fid).vs;

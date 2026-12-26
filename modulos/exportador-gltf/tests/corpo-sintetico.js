@@ -34,6 +34,8 @@ export const ESQUELETO = {
   formato: 'modelar.esqueleto@1',
   id: 'corpo-sintetico',
   ossos: [{ nome: 'raiz', pai: null, pivo: [0, 0, 0] }, ...TUBOS.map(({ nome, pai, pivo, par }) => ({ nome, pai, pivo, ...(par ? { par } : {}) }))],
+  cadeias: Object.fromEntries(['E', 'D'].map((l) => [`perna.${l}`, { ossos: [`coxa.${l}`, `canela.${l}`, `pe.${l}`] }])),
+  apoios: Object.fromEntries(['E', 'D'].map((l) => [`pe.${l}`, { cadeia: `perna.${l}`, pontos: { calcanhar: [0, 0, 0] } }])),
 };
 
 /* lados e anéis de cada tubo: cada um dá 2 * lados * aneis - 4 triângulos, em 21 tubos */

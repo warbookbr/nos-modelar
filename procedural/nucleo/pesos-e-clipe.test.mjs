@@ -95,6 +95,7 @@ const clipe = (extra = {}) => ({
     { osso: 'b.E', caminho: 'rotacao', interpolacao: 'linear', tempos: [0, 2], valores: [[0, 0, 0, 1], quarto] },
     { osso: 'a', caminho: 'translacao', interpolacao: 'degrau', tempos: [0, 2], valores: [[0, 0, 0], [3, 0, 0]] },
   ],
+  velocidade: [0, 0, 0], fase: null, contatos: [], eventos: [], comanda: null, saiDe: null, voltaA: null, deslocamento: [],
   ...extra,
 });
 const perto = (a, b) => a.forEach((v, k) => expect(v).toBeCloseTo(b[k], 5));
@@ -125,17 +126,116 @@ describe('clipe: matrizes dos ossos e deformação', () => {
     perto(poseDoClipe(esq(), clipe(), 9).posicoes.get('a'), [3, 0, 0]);
   });
 
-  it('recusa o clipe fora do contrato, com o nome do que está errado', () => {
-    const e = esq();
-    expect(() => validarClipe(clipe(), e)).not.toThrow();
-    const canal = (c) => clipe({ canais: [{ ...clipe().canais[0], ...c }] });
-    expect(() => validarClipe(clipe({ ritmo: 1 }), e)).toThrow(/'ritmo'/);
-    expect(() => validarClipe(canal({ osso: 'x' }), e)).toThrow(/'x'/);
-    expect(() => validarClipe(canal({ interpolacao: 'suave' }), e)).toThrow(/interpolacao/);
-    expect(() => validarClipe(canal({ tempos: [2, 0] }), e)).toThrow(/tempos sobem/);
-    expect(() => validarClipe(canal({ valores: [[0, 0, 0, 1], [0, 0, 1, 1]] }), e)).toThrow(/norma 1/);
-    expect(() => validarClipe(clipe({ repete: true }), e)).toThrow(/diferente do primeiro/);
-    expect(() => validarClipe(clipe({ esqueleto: 'outro' }), e)).toThrow(/'outro'/);
+  const ESQ_DO_CLIPE = { ...ESQ, cadeias: { perna: { ossos: ['b.E'] } }, apoios: { pe: { cadeia: 'perna', pontos: { calcanhar: [0, 0, 0] } } } };
+  const bom = () => clipe({
+    velocidade: [0, 0, 1], fase: { pe: 0.5 }, contatos: [{ apoio: 'pe', ponto: 'calcanhar', de: 0, ate: 1, arrasta: false }],
+    eventos: [{ nome: 'passo', tempo: 2 }], comanda: ['perna', 'a'], saiDe: 'parado', voltaA: 'parado', deslocamento: [[0, [0, 0, 0]], [2, [0, 0, 1]]],
+  });
+  const com = (mudar) => { const c = bom(); mudar(c); return c; };
+  const giro = (c) => c.canais[0];
+
+  it('aceita o clipe com todos os campos preenchidos, contra o esqueleto que o núcleo resolve', () => {
+    const e = roda([cubo], ESQ_DO_CLIPE).esqueleto;
+    const c = bom();
+    expect(validarClipe(c, e)).toBe(c);
+  });
+
+  it.each([
+    ['campo desconhecido', (c) => { c.ritmo = 1; }, /desconhecido "ritmo"/],
+    ['campo que falta', (c) => { delete c.eventos; }, /falta o campo "eventos"/],
+    ['campo que falta no canal', (c) => { delete giro(c).interpolacao; }, /falta o campo "interpolacao"/],
+    ['outro esqueleto', (c) => { c.esqueleto = 'outro'; }, /"outro"/],
+    ['duração zero', (c) => { c.duracao = 0; }, /duracao .* veio 0/],
+    ['repete que não é lógico', (c) => { c.repete = 1; }, /repete .* veio 1/],
+    ['velocidade texto', (c) => { c.velocidade = 'rapido'; }, /velocidade .*rapido/],
+    ['fase de apoio inexistente', (c) => { c.fase = { fantasma: 0 }; }, /"fantasma"/],
+    ['fase fora de 0 a 1', (c) => { c.fase = { pe: 7 }; }, /fase\["pe"\] .* veio 7/],
+    ['osso inexistente', (c) => { giro(c).osso = 'x'; }, /"x"/],
+    ['interpolação desconhecida', (c) => { giro(c).interpolacao = 'suave'; }, /interpolacao "suave"/],
+    ['tempo que desce', (c) => { giro(c).tempos = [2, 0]; }, /os tempos sobem/],
+    ['tempos iguais em precisão simples', (c) => { c.duracao = 101; giro(c).tempos = [100, 100.000001]; }, /precisão simples; tempos\[1\] 100\.000001/],
+    ['rotação sem norma 1', (c) => { giro(c).valores[1] = [0, 0, 1, 1]; }, /norma 1/],
+    ['sinal trocado', (c) => { giro(c).valores[1] = giro(c).valores[1].map((x) => 0 - x); }, /sinal trocado/],
+    ['emenda aberta', (c) => { c.repete = true; }, /último valor/],
+    ['sem canal nenhum', (c) => { c.canais = []; }, /chave em 0/],
+    ['nenhum canal de 0 a duracao', (c) => { c.duracao = 3; }, /chave em 0 e outra em duracao \(3\)/],
+    ['contato em apoio inexistente', (c) => { c.contatos[0].apoio = 'mao'; }, /"mao"/],
+    ['contato em ponto inexistente', (c) => { c.contatos[0].ponto = 'dedo'; }, /"dedo"/],
+    ['contato fora do clipe', (c) => { c.contatos[0].ate = 9; }, /ate .* veio 9/],
+    ['contato que termina antes de começar', (c) => { c.contatos[0].ate = 0; }, /não vem depois/],
+    ['contato sem arrasta', (c) => { delete c.contatos[0].arrasta; }, /"arrasta"/],
+    ['evento fora do clipe', (c) => { c.eventos[0].tempo = 99; }, /eventos\[0\]\.tempo .* veio 99/],
+    ['comanda inexistente', (c) => { c.comanda = ['nada']; }, /"nada"/],
+    ['comanda de tipo errado', (c) => { c.comanda = 'perna'; }, /comanda .* lista/],
+    ['saiDe número', (c) => { c.saiDe = 3; }, /saiDe .* veio 3/],
+    ['voltaA vazio', (c) => { c.voltaA = ''; }, /voltaA/],
+    ['deslocamento texto', (c) => { c.deslocamento = 'x'; }, /deslocamento .* lista/],
+    ['deslocamento fora de ordem', (c) => { c.deslocamento[1][0] = 0; }, /fora de ordem/],
+    ['deslocamento sem vetor', (c) => { c.deslocamento[1][1] = [0, 0]; }, /deslocamento\[1\]\[1\]/],
+  ])('recusa %s, com o campo e o valor', (_, mudar, mensagem) => {
+    expect(() => validarClipe(com(mudar), ESQ_DO_CLIPE)).toThrow(mensagem);
+  });
+});
+
+describe('o peso na solda do espelho, no arranja, no pesar e no subtrair', () => {
+  const metade = ['transladar', { d: [0.5, 0, 0] }];
+  const dosLados = (n, x) => [...usados(n)].filter((v) => n.V.get(v)[0] === x);
+
+  it('espelha: o vértice soldado no plano fica com a média dos dois lados', () => {
+    const semFace = ['apagaFace', { sel: { origem: { op: 'cubo', id: 1 }, onde: { extremo: { eixo: 'x', lado: 'min' } } } }];
+    const n = roda([['cubo', { origemId: 1, lado: 1 }], metade, pesar('b.E', [0, 1, 2, 3, 4, 5, 6, 7]), semFace, ['espelha', { eixo: 'x' }]]);
+    expect(dosLados(n, 0).length).toBe(4);
+    for (const v of dosLados(n, 0)) expect([fracao(n, v, 'b.E'), fracao(n, v, 'b.D')]).toEqual([0.5, 0.5]);
+    for (const v of dosLados(n, 1)) expect(fracao(n, v, 'b.E')).toBe(1);
+    for (const v of dosLados(n, -1)) expect(fracao(n, v, 'b.D')).toBe(1);
+    expect(n.avisos).toEqual([]);
+  });
+
+  it('espelha em x de osso sem par avisa e não recusa; com par ou em outro eixo, sem aviso', () => {
+    const faz = (osso, eixo) => roda([cubo, ['transladar', { d: [1, 0, 1] }], pesar(osso, todos), ['espelha', { eixo }]]);
+    expect(faz('a', 'x').avisos.map((v) => [v.op, v.ref])).toEqual([['espelha', 'a']]);
+    expect(faz('a', 'x').orfaos).toEqual([]);
+    expect(faz('b.E', 'x').avisos).toEqual([]);
+    expect(faz('a', 'z').avisos).toEqual([]);
+  });
+
+  it('arranja leva o peso do vértice de origem', () => {
+    const n = roda([['cubo', { origemId: 1, lado: 1 }], pesar('b.E', todos), ['arranja', { modo: 'linear', total: 3, d: [2, 0, 0], origemId: 9, derivaDe: { op: 'cubo', id: 1 }, sel: { origem: { op: 'cubo', id: 1 } } }]]);
+    expect(n.orfaos).toEqual([]);
+    expect(usados(n).size).toBe(24);
+    for (const v of usados(n)) expect(fracao(n, v, 'b.E')).toBe(1);
+  });
+
+  it('a recusa diz o passo que criou os vértices', () => {
+    expect(() => roda([cubo, pesar('a', todos), ['cubo', { id: 2000, origemId: 31, lado: 1 }]])).toThrow(/criados no passo 2 \(cubo\)/);
+  });
+
+  it('pesar acumula; com substitui apaga o que havia; substitui que não é lógico não entra', () => {
+    const troca = (substitui) => roda([cubo, pesar('a', todos), ['pesar', { osso: 'b.E', vs: todos, peso: 1, ...(substitui === undefined ? {} : { substitui }) }]]);
+    expect(fracao(troca(), 0, 'a')).toBe(0.5);
+    expect(fracao(troca(false), 0, 'a')).toBe(0.5);
+    expect([...troca(true).pesos.get(0)]).toEqual([['b.E', 1]]);
+    const errado = troca('sim');
+    expect(errado.orfaos.map((o) => o.motivo).join()).toMatch(/substitui/);
+    expect(errado.pesos.get(0).has('b.E')).toBe(false);
+  });
+
+  const par = [['cubo', { origemId: 1, lado: 1 }], ['cubo', { origemId: 2, lado: 0.6, em: [0.5, 0.3, 0.2] }]];
+  const sel = (id) => ({ origem: { op: 'cubo', id } });
+  const tirar = ['subtrair', { origemId: 9, solidos: [sel(1), sel(2)] }];
+
+  it('subtrair com ferramenta sem peso: a parede do vão herda da borda', () => {
+    for (const passos of [[...par, ['pesar', { osso: 'b.E', sel: sel(1), peso: 1 }], tirar], [par[0], pesar('b.E', todos), par[1], tirar]]) {
+      const n = roda(passos);
+      expect(n.orfaos).toEqual([]);
+      expect(usados(n).size).toBe(16);
+      for (const v of usados(n)) expect(fracao(n, v, 'b.E')).toBeCloseTo(1, 12);
+    }
+  });
+
+  it('subtrair de peça sem peso continua recusado, e unir com sólido sem peso também', () => {
+    expect(() => roda([...par, ['pesar', { osso: 'b.E', sel: sel(2), peso: 1 }], tirar])).toThrow(/sem peso/);
+    expect(() => roda([...par, ['pesar', { osso: 'b.E', sel: sel(1), peso: 1 }], ['unir', { origemId: 9, solidos: [sel(1), sel(2)] }]])).toThrow(/sem peso/);
   });
 });
 

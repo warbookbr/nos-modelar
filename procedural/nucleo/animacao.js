@@ -78,39 +78,107 @@ export function influenciasDoVertice(pesos, ordemOsso, maximo = 4) {
 
 const CAMPOS_DO_CLIPE = new Set(['formato', 'id', 'esqueleto', 'duracao', 'repete', 'velocidade', 'fase', 'canais', 'contatos', 'eventos', 'comanda', 'saiDe', 'voltaA', 'deslocamento']);
 const CAMPOS_DO_CANAL = new Set(['osso', 'caminho', 'interpolacao', 'tempos', 'valores']);
+const CAMPOS_DO_CONTATO = new Set(['apoio', 'ponto', 'de', 'ate', 'arrasta']);
+const CAMPOS_DO_EVENTO = new Set(['nome', 'tempo']);
 const TAMANHO_DO_VALOR = { rotacao: 4, translacao: 3 };
 
-/** Recusa (throw, com o nome do que está errado) o clipe fora do contrato `modelar.clipe@1`. */
+/** A única conferência do clipe `modelar.clipe@1`: recusa (throw) o que sai do contrato de modulos/movimento/FORMATO.md, com o
+ *  campo e o valor, e devolve o clipe. `esqueleto` = { id, ossos, cadeias?, apoios? }. `saiDe` e `voltaA` são nomes de fora do
+ *  clipe: aqui só se confere o tipo. */
 export function validarClipe(clipe, esqueleto) {
-  const nao = (m) => { throw new Error(`clipe '${clipe?.id ?? '?'}': ${m}`); };
-  if (!clipe || typeof clipe !== 'object') nao('não é um objeto');
-  for (const k of Object.keys(clipe)) if (!CAMPOS_DO_CLIPE.has(k)) nao(`campo desconhecido '${k}'`);
-  if (clipe.formato !== 'modelar.clipe@1') nao(`formato '${clipe.formato}' não é modelar.clipe@1`);
-  if (typeof clipe.id !== 'string' || !clipe.id) nao("falta 'id'");
-  if (esqueleto.id != null && clipe.esqueleto !== esqueleto.id) nao(`é do esqueleto '${clipe.esqueleto}', e o esqueleto dado é '${esqueleto.id}'`);
-  if (!(Number.isFinite(clipe.duracao) && clipe.duracao > 0)) nao("'duracao' precisa ser um número positivo");
-  if (typeof clipe.repete !== 'boolean') nao("'repete' precisa ser true ou false");
-  if (!Array.isArray(clipe.canais)) nao("'canais' precisa ser uma lista");
-  const ossos = new Set(esqueleto.ossos.map((o) => o.nome));
+  const nao = (m) => { throw new Error(`clipe "${clipe?.id ?? '?'}": ${m}`); };
+  const dito = (v) => (typeof v === 'number' ? String(v) : JSON.stringify(v) ?? String(v));
+  const objeto = (v, onde) => { if (!v || typeof v !== 'object' || Array.isArray(v)) nao(`${onde} precisa ser um objeto, e veio ${dito(v)}`); };
+  const campos = (v, onde, todos) => {
+    objeto(v, onde);
+    for (const k of Object.keys(v)) if (!todos.has(k)) nao(`campo desconhecido "${k}" em ${onde}`);
+    for (const k of todos) if (v[k] === undefined) nao(`falta o campo "${k}" em ${onde}`);
+  };
+  const lista = (v, onde) => { if (!Array.isArray(v)) nao(`${onde} precisa ser uma lista, e veio ${dito(v)}`); };
+  const texto = (v, onde) => { if (typeof v !== 'string' || !v) nao(`${onde} precisa ser um texto não vazio, e veio ${dito(v)}`); };
+  const booleano = (v, onde) => { if (typeof v !== 'boolean') nao(`${onde} precisa ser true ou false, e veio ${dito(v)}`); };
+  const numero = (v, onde, min, max) => { if (!Number.isFinite(v) || v < min || v > max) nao(`${onde} precisa ser um número de ${min} a ${max}, e veio ${dito(v)}`); };
+  const vetor = (v, onde, n = 3) => { if (!Array.isArray(v) || v.length !== n || !v.every(Number.isFinite)) nao(`${onde} precisa ter ${n} números, e veio ${dito(v)}`); };
+  const existe = (nome, nomes, oQue, onde) => { if (!nomes.includes(nome)) nao(`${onde}: ${oQue} "${nome}" não existe no esqueleto`); };
+
+  campos(clipe, 'clipe', CAMPOS_DO_CLIPE);
+  if (clipe.formato !== 'modelar.clipe@1') nao(`formato ${dito(clipe.formato)} não é modelar.clipe@1`);
+  texto(clipe.id, 'id');
+  if (clipe.esqueleto !== esqueleto.id) nao(`esqueleto: é do esqueleto "${clipe.esqueleto}", e o esqueleto dado é "${esqueleto.id}"`);
+  const d = clipe.duracao;
+  if (!(Number.isFinite(d) && d > 0)) nao(`duracao precisa ser um número positivo, e veio ${dito(d)}`);
+  booleano(clipe.repete, 'repete');
+  vetor(clipe.velocidade, 'velocidade');
+
+  const ossos = esqueleto.ossos.map((o) => o.nome);
+  const cadeias = Object.keys(esqueleto.cadeias ?? {});
+  const apoios = esqueleto.apoios ?? {};
+  if (clipe.fase !== null) {
+    objeto(clipe.fase, 'fase');
+    for (const [n, f] of Object.entries(clipe.fase)) { existe(n, Object.keys(apoios), 'o apoio', 'fase'); numero(f, `fase["${n}"]`, 0, 1); }
+  }
+
+  lista(clipe.canais, 'canais');
   const vistos = new Set();
-  for (const c of clipe.canais) {
-    for (const k of Object.keys(c)) if (!CAMPOS_DO_CANAL.has(k)) nao(`campo desconhecido '${k}' num canal`);
+  let inteiro = false;
+  clipe.canais.forEach((c, i) => {
+    campos(c, `canais[${i}]`, CAMPOS_DO_CANAL);
     const rotulo = `canal ${c.osso}.${c.caminho}`;
-    if (!ossos.has(c.osso)) nao(`o osso '${c.osso}' não existe no esqueleto`);
+    existe(c.osso, ossos, 'o osso', `canais[${i}].osso`);
     const n = TAMANHO_DO_VALOR[c.caminho];
-    if (!n) nao(`${rotulo}: caminho só aceita rotacao ou translacao`);
-    if (c.interpolacao !== 'linear' && c.interpolacao !== 'degrau') nao(`${rotulo}: interpolacao só aceita linear ou degrau`);
+    if (!n) nao(`${rotulo}: caminho ${dito(c.caminho)} não existe; só rotacao ou translacao`);
+    if (c.interpolacao !== 'linear' && c.interpolacao !== 'degrau') nao(`${rotulo}: interpolacao ${dito(c.interpolacao)} não existe; só linear ou degrau`);
     if (vistos.has(`${c.osso}\u0000${c.caminho}`)) nao(`${rotulo} aparece duas vezes`);
     vistos.add(`${c.osso}\u0000${c.caminho}`);
-    if (!Array.isArray(c.tempos) || !c.tempos.length || !Array.isArray(c.valores) || c.valores.length !== c.tempos.length) nao(`${rotulo}: tempos e valores precisam ser listas do mesmo tamanho, com ao menos um`);
+    lista(c.tempos, `${rotulo}: tempos`);
+    lista(c.valores, `${rotulo}: valores`);
+    if (!c.tempos.length || c.valores.length !== c.tempos.length) nao(`${rotulo}: ${c.tempos.length} tempos e ${c.valores.length} valores`);
     c.tempos.forEach((t, k) => {
-      if (!Number.isFinite(t) || t < 0 || t > clipe.duracao || (k && t <= c.tempos[k - 1])) nao(`${rotulo}: os tempos sobem, dentro de 0 e ${clipe.duracao}`);
+      numero(t, `${rotulo}: tempos[${k}]`, 0, d);
+      /* o .glb grava o tempo em precisão simples: dois vizinhos que lá empatam são arquivo inválido */
+      if (k && !(Math.fround(t) > Math.fround(c.tempos[k - 1]))) nao(`${rotulo}: os tempos sobem também em precisão simples; tempos[${k}] ${t} vem depois de ${c.tempos[k - 1]}`);
       const v = c.valores[k];
-      if (!Array.isArray(v) || v.length !== n || !v.every(Number.isFinite)) nao(`${rotulo}: cada valor tem ${n} números`);
-      if (n === 4 && Math.abs(Math.hypot(...v) - 1) > 1e-5) nao(`${rotulo}: quaternion sem norma 1 no tempo ${t}`);
+      vetor(v, `${rotulo}: valores[${k}]`, n);
+      if (n !== 4) return;
+      if (Math.abs(Math.hypot(...v) - 1) > 1e-5) nao(`${rotulo}: valores[${k}] ${dito(v)} não tem norma 1`);
+      if (k && v.reduce((s, x, j) => s + x * c.valores[k - 1][j], 0) < 0) nao(`${rotulo}: valores[${k}] ${dito(v)} tem o sinal trocado em relação ao anterior`);
     });
-    if (clipe.repete && c.valores[0].some((x, k) => x !== c.valores[c.valores.length - 1][k])) nao(`${rotulo}: o clipe repete, e o último valor é diferente do primeiro`);
+    if (c.tempos[0] === 0 && c.tempos[c.tempos.length - 1] === d) inteiro = true;
+    const ultimo = c.valores[c.valores.length - 1];
+    if (clipe.repete && c.valores[0].some((x, k) => x !== ultimo[k])) nao(`${rotulo}: o clipe repete, e o último valor ${dito(ultimo)} é diferente do primeiro`);
+  });
+  if (!inteiro) nao(`canais: nenhum canal tem chave em 0 e outra em duracao (${d})`);
+
+  lista(clipe.contatos, 'contatos');
+  clipe.contatos.forEach((c, i) => {
+    const onde = `contatos[${i}]`;
+    campos(c, onde, CAMPOS_DO_CONTATO);
+    existe(c.apoio, Object.keys(apoios), 'o apoio', `${onde}.apoio`);
+    existe(c.ponto, Object.keys(apoios[c.apoio].pontos ?? {}), 'o ponto', `${onde}.ponto`);
+    numero(c.de, `${onde}.de`, 0, d);
+    numero(c.ate, `${onde}.ate`, 0, d);
+    if (c.ate <= c.de) nao(`${onde}.ate ${c.ate} não vem depois de de ${c.de}`);
+    booleano(c.arrasta, `${onde}.arrasta`);
+  });
+  lista(clipe.eventos, 'eventos');
+  clipe.eventos.forEach((e, i) => {
+    campos(e, `eventos[${i}]`, CAMPOS_DO_EVENTO);
+    texto(e.nome, `eventos[${i}].nome`);
+    numero(e.tempo, `eventos[${i}].tempo`, 0, d);
+  });
+  if (clipe.comanda !== null) {
+    lista(clipe.comanda, 'comanda');
+    for (const n of clipe.comanda) existe(n, [...ossos, ...cadeias], 'a cadeia ou o osso', 'comanda');
   }
+  for (const k of ['saiDe', 'voltaA']) if (clipe[k] !== null) texto(clipe[k], k);
+  lista(clipe.deslocamento, 'deslocamento');
+  clipe.deslocamento.forEach((par, i) => {
+    if (!Array.isArray(par) || par.length !== 2) nao(`deslocamento[${i}] precisa ser [tempo, [x, y, z]], e veio ${dito(par)}`);
+    numero(par[0], `deslocamento[${i}][0]`, 0, d);
+    if (i && par[0] <= clipe.deslocamento[i - 1][0]) nao(`deslocamento[${i}][0] ${par[0]} está fora de ordem`);
+    vetor(par[1], `deslocamento[${i}][1]`);
+  });
+  return clipe;
 }
 
 /* quaternion [x,y,z,w]: a mesma interpolação esférica do glTF para LINEAR, pelo caminho curto */

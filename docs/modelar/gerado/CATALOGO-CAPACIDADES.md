@@ -2,7 +2,7 @@
 
 > Gerado por `npm run catalogo:gerar`; não edite à mão. A fonte é o registro explícito do motor e as cinco extensões nativas.
 
-Assinatura do registro: `sha256:5adfbc3c396a7cd51f5e2f9084bb7af28970f51a9361dc11f9959082a75800d0`.
+Assinatura do registro: `sha256:2a436f7fa931e1124c6d491513fac003d670cbb81ddd6627cc1b46e89696c1e6`.
 
 Há 44 operações em 1 módulo(s).
 
@@ -55,7 +55,7 @@ Há 44 operações em 1 módulo(s).
 
 ## Extensões
 
-Há 5 extensões nativas em `procedural/extensoes/`. Elas não estão em `REGISTRO_OPERACOES`: só existem num registro montado por `criarRegistroComExtensoes({ registroBase, extensoes })`, e a receita que as usa precisa ser executada com esse registro. Assinatura do registro com extensões: `sha256:151b4b33bba16a65ee033cf50b8fdb122f745749141819d4bc70d9f9c770dd4a`.
+Há 5 extensões nativas em `procedural/extensoes/`. Elas não estão em `REGISTRO_OPERACOES`: só existem num registro montado por `criarRegistroComExtensoes({ registroBase, extensoes })`, e a receita que as usa precisa ser executada com esse registro. Assinatura do registro com extensões: `sha256:1ca581a94458321d5a1f3f6384b8ff518a68b82adf979e5428afd13bdfdb5d0b`.
 
 | extensão | intenção | entra/sai | interfaces | custo | schema | liga-se por |
 |---|---|---|---|---:|---|---|

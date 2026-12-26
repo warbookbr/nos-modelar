@@ -144,7 +144,8 @@ export function criarOperacoesAtributos(servicos) {
   },
 
   /* pesar (passo 14a): soma `peso` de influência do OSSO aos VÉRTICES dados (`vs`)
-     ou aos vértices das `faces`. Ops `pesar` ACUMULAM por (vértice, osso) — o
+     ou aos vértices das `faces`. Com `substitui: true`, os pesos anteriores desses
+     vértices são apagados antes. Sem ele, ops `pesar` ACUMULAM por (vértice, osso) — o
      adaptarV3 depois NORMALIZA (somam 1) e mantém as TOP-N (N=4) influências. O
      peso viaja com o ID do vértice (V): toda cópia dele no mesh loose herda o
      mesmo índice+peso. Identidade posicional (lei do envelope): osso fora do
@@ -157,6 +158,7 @@ export function criarOperacoesAtributos(servicos) {
     if (osso === undefined || osso === null) return grita(st, i, 'pesar', 'osso', "falta o argumento 'osso', o nome de um osso do ESQUELETO");
     if (!st.ossoSet || !st.ossoSet.has(osso)) return grita(st, i, 'pesar', osso, st.ossoSet ? `osso '${osso}' não existe em ESQUELETO` : 'peça sem ESQUELETO (nenhum osso pra pesar)');
     const peso = st.num(a.peso ?? 0);
+    if (a.substitui !== undefined && typeof a.substitui !== 'boolean') return grita(st, i, 'pesar', 'substitui', `'substitui' é true ou false; veio ${JSON.stringify(a.substitui)}`);
     const alvos = new Set();
     if (a.sel != null) {
       if (a.vs != null || a.faces != null) return grita(st, i, 'pesar', a.vs != null ? 'vs+sel' : 'faces+sel', 'seleção ambígua: use vs/faces (ids legados) OU sel:{...}, nunca os dois');
@@ -167,7 +169,7 @@ export function criarOperacoesAtributos(servicos) {
     }
     for (const v of a.vs ?? []) { if (!st.V.has(v)) { grita(st, i, 'pesar', v, 'vértice inexistente'); continue; } alvos.add(v); }
     for (const fid of a.faces ?? []) { const f = st.F.get(fid); if (!f) { grita(st, i, 'pesar', fid, 'face inexistente'); continue; } for (const v of f.vs) if (st.V.has(v)) alvos.add(v); }
-    for (const v of alvos) { let m = st.pesos.get(v); if (!m) { m = new Map(); st.pesos.set(v, m); } m.set(osso, (m.get(osso) || 0) + peso); }   // ACUMULA por (vértice, osso)
+    for (const v of alvos) { let m = a.substitui ? null : st.pesos.get(v); if (!m) { m = new Map(); st.pesos.set(v, m); } m.set(osso, (m.get(osso) || 0) + peso); }   // ACUMULA por (vértice, osso)
   },
   };
 }

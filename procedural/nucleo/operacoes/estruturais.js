@@ -300,6 +300,7 @@ export function criarOperacoesEstruturais(servicos) {
         const novo = idDoPasso(i, cursorV); cursorV++;
         addV(st, novo, q);
         mapa.set(v, novo);
+        if (st.pesos.has(v)) st.pesos.set(novo, new Map(st.pesos.get(v)));
       }
       const copiaDaFace = new Map();
       for (const fid of faceIds) {

@@ -456,14 +456,15 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
       if (!semNormais) atributos.NORMAL = acessor(normal, 'VEC3', COMPONENTE_FLOAT, ALVO_VERTICES, false);
       if (coord) atributos.TEXCOORD_0 = acessor(coord, 'VEC2', COMPONENTE_FLOAT, ALVO_VERTICES, false);
       if (pele) {
-        const juntasDoVertice = new Uint8Array(ordem.length * 4);
+        const juntasLargas = esqueleto.ossos.length > 255;
+        const juntasDoVertice = new (juntasLargas ? Uint16Array : Uint8Array)(ordem.length * 4);
         const pesosDoVertice = new Float32Array(ordem.length * 4);
         ordem.forEach((c, i) => {
           const inf = pele.influencias.get(lote.cantos[c]);
           juntasDoVertice.set(inf.idx, 4 * i);
           pesosDoVertice.set(inf.w, 4 * i);
         });
-        atributos.JOINTS_0 = acessor(juntasDoVertice, 'VEC4', COMPONENTE_U8, ALVO_VERTICES, false);
+        atributos.JOINTS_0 = acessor(juntasDoVertice, 'VEC4', juntasLargas ? COMPONENTE_U16 : COMPONENTE_U8, ALVO_VERTICES, false);
         atributos.WEIGHTS_0 = acessor(pesosDoVertice, 'VEC4', COMPONENTE_FLOAT, ALVO_VERTICES, false);
       }
       const curto = semNormais && ordem.length <= 65535;

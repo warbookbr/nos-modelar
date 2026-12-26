@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import validator from 'gltf-validator';
 import { exportarGltf, lerGlb } from '../src/index.js';
-import { adensarRotacao, hashDoClipe } from '../src/pele.js';
+import { adensarRotacao, hashDoClipe, temposSobem } from '../src/pele.js';
 import { deformarNoInstante } from '../../../procedural/nucleo/animacao.js';
 import { ESQUELETO, clipesSinteticos, corpoSintetico } from './corpo-sintetico.js';
 
@@ -144,6 +144,19 @@ describe('exportador glTF: pele e clipes', () => {
     expect(Buffer.from(exportar().r.bytes).equals(Buffer.from(exportar().r.bytes))).toBe(true);
   });
 
+  it('JOINTS_0 passa a 16 bits acima de 255 ossos, e a junta alta chega inteira', () => {
+    for (const [extras, componente] of [[0, 5121], [300, 5123]]) {
+      const neutro = corpoSintetico(1500);
+      const ossos = [...neutro.esqueleto.ossos, ...Array.from({ length: extras }, (_, i) => ({ nome: `x${i}`, pai: 'raiz', pivo: [0, 0, 0] }))];
+      const ultimo = ossos.at(-1).nome;
+      for (const v of neutro.pesos.keys()) neutro.pesos.set(v, new Map([[ultimo, 1]]));
+      const r = exportarGltf({ neutro, esqueleto: { ...neutro.esqueleto, ossos } });
+      const i = r.json.meshes[0].primitives[0].attributes.JOINTS_0;
+      expect(r.json.accessors[i].componentType).toBe(componente);
+      expect(new Set(ler(r, i).map((j) => j[0]))).toEqual(new Set([ossos.length - 1]));
+    }
+  });
+
   it('recusa vértice sem peso, osso que o esqueleto não tem, clipe torto, montagem e nome repetido', () => {
     const com = (mexe, extra = {}) => () => {
       const neutro = corpoSintetico(1500);
@@ -152,8 +165,8 @@ describe('exportador glTF: pele e clipes', () => {
     };
     expect(com((n) => n.pesos.delete(7))).toThrow(/1 de 756 vértices.*vértice 7/);
     expect(com((n) => n.pesos.set(7, new Map([['cauda', 1]])))).toThrow(/'cauda'/);
-    expect(com(() => {}, { clipes: [{ ...clipesSinteticos()[0], ritmo: 2 }] })).toThrow(/'ritmo'/);
-    expect(com(() => {}, { clipes: [{ ...clipesSinteticos()[0], duracao: 5 }] })).toThrow(/duração/);
+    expect(com(() => {}, { clipes: [{ ...clipesSinteticos()[0], ritmo: 2 }] })).toThrow(/"ritmo"/);
+    expect(com(() => {}, { clipes: [{ ...clipesSinteticos()[0], duracao: 5 }] })).toThrow(/duracao \(5\)/);
     expect(com(() => {}, { arvore: { pais: new Map() } })).toThrow(/pele|transformação/);
     expect(com((n) => { n.F.get(0).parte = 'cabeca'; })).toThrow(/'cabeca'/);
     expect(() => exportarGltf({ neutro: corpoSintetico(1500), clipes: clipesSinteticos() })).toThrow(/esqueleto/);
@@ -208,5 +221,17 @@ describe('o trecho de giro grande', () => {
   it('o trecho pequeno e o parado ficam como estão', () => {
     const v = [giro(0), giro(10), giro(10)];
     expect(adensarRotacao([0, 0.5, 1], v)).toEqual({ tempos: [0, 0.5, 1], valores: v });
+  });
+
+  it('o trecho curto demais só se divide até onde a precisão simples permite', () => {
+    const v = [giro(0), giro(170)];
+    for (const tempos of [[0, 0.000003], [20, 20.000004], [100, 100.000016], [0, 0.0000004]]) {
+      const denso = adensarRotacao(tempos, v);
+      expect(temposSobem(denso.tempos), denso.tempos.join(' ')).toBe(true);
+      expect(denso.valores.length).toBe(denso.tempos.length);
+      expect([denso.tempos[0], denso.tempos.at(-1)]).toEqual(tempos);
+    }
+    expect(adensarRotacao([0, 1], v).tempos.length).toBe(13);
+    expect(temposSobem([0, 100, 100.000001])).toBe(false);
   });
 });

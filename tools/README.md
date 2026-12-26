@@ -127,6 +127,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `vistas:superficie` | A luz rasante e a curvatura da lataria de uma peça, e a conferência de que o pacote do crítico as trouxe. |
 | `vistas:critica` | Monta, numa chamada, o pacote que a crítica visual precisa receber. |
 | `zebra` | Conta as ilhas de reflexo e os laços fechados de listra da zebra em cada região da chapa, por faixa de comprimento de onda. |
+| `movimento` | Mede, desenha e mostra os movimentos de procedural/movimentos/ (npm run movimento). |
 
 ## De gate
 

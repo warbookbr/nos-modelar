@@ -44,7 +44,7 @@ As `poses` declaram uma lista de `{ tempo, corpo, cadeias, giros, contatos }`: `
 }
 ```
 
-`caminho` é `rotacao` (relativa ao pai) ou `translacao` (soma ao repouso, em metro). `interpolacao` é `linear` ou `degrau`; curva suave é amostrada antes de gravar. Os quaternions vêm com norma 1 e com o sinal do vizinho anterior, os tempos sobem, e os valores são arredondados a 6 casas. No clipe que repete, o último valor é igual ao primeiro. O hash da aprovação é o sha256 do clipe em JSON com as chaves em ordem.
+`caminho` é `rotacao` (relativa ao pai) ou `translacao` (soma ao repouso, em metro). `interpolacao` é `linear` ou `degrau`; curva suave é amostrada antes de gravar. Os quaternions vêm com norma 1 e com o sinal do vizinho anterior, os tempos sobem, e os valores são arredondados a 6 casas. No clipe que repete, o último valor é igual ao primeiro. Todo clipe tem ao menos um canal com chave em 0 e outra em `duracao`, e os tempos vizinhos continuam diferentes em precisão simples, que é a do `.glb`. O osso que dá uma volta inteira num ciclo não cabe num clipe que repete, porque o quaternion volta com o sinal oposto. A conferência do clipe é uma só, a `validarClipe` do núcleo; o módulo de movimento e o exportador a usam. O hash da aprovação é o sha256 do clipe em JSON com as chaves em ordem.
 
 ## Arquivo ao lado do `.glb`
 

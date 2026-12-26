@@ -461,7 +461,9 @@ function resolverEsqueleto(ESQUELETO, vec) {
       par.set(a, b);
     }
   }
-  return { ossos, idx, par, ...(ESQUELETO.id != null ? { id: ESQUELETO.id } : {}) };
+  /* `cadeias` e `apoios` seguem como declarados: é contra eles que o clipe é conferido */
+  const { id, cadeias, apoios } = ESQUELETO;
+  return { ossos, idx, par, ...(id != null ? { id } : {}), ...(cadeias ? { cadeias } : {}), ...(apoios ? { apoios } : {}) };
 }
 
 /* ----------------------------------------------------------------------------
@@ -4069,7 +4071,11 @@ function recusarVerticeSemPeso(st) {
   const usados = new Set();
   for (const f of st.F.values()) for (const v of f.vs) usados.add(v);
   const sem = [...usados].filter((v) => ![...(st.pesos.get(v)?.values() ?? [])].some((w) => w > 0)).sort((x, y) => x - y);
-  if (sem.length) throw new Error(`oficina: ${sem.length} de ${usados.size} vértices da malha com ESQUELETO ficaram sem peso (ex.: vértice ${sem[0]}); pese todos com 'pesar', e depois dos passos que criam vértice`);
+  if (!sem.length) return;
+  /* o id posicional diz o passo que criou o vértice */
+  const passos = new Set(sem.map((v) => (v < BASE_ESTENDIDA ? Math.floor(v / BLOCO) : Math.floor((v - BASE_ESTENDIDA) / FAIXA_ESTENDIDA))));
+  const criadores = [...passos].sort((x, y) => x - y).map((i) => `passo ${i} (${st.passos[i]?.[0]})`).join(', ');
+  throw new Error(`oficina: ${sem.length} de ${usados.size} vértices da malha com ESQUELETO ficaram sem peso (ex.: vértice ${sem[0]}), criados no ${criadores}; pese-os com 'pesar' depois desse passo`);
 }
 
 /* forma canônica e ORDENADA do neutro — a base de toda comparação (replay da

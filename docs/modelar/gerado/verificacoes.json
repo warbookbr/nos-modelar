@@ -10,11 +10,11 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 897,
+  "verificacoes": 904,
   "gates": 46,
-  "testes": 851,
-  "completas": 120,
-  "pendentes": 777,
+  "testes": 858,
+  "completas": 125,
+  "pendentes": 779,
   "gatesPendentes": 0
  },
  "verificacoes": [
@@ -249,6 +249,13 @@
    }
   },
   {
+   "id": "modulos/exportador-gltf/tests/pele.test",
+   "caminho": "modulos/exportador-gltf/tests/pele.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": false
+  },
+  {
    "id": "modulos/exportador-obj/tests/canto-colinear.test",
    "caminho": "modulos/exportador-obj/tests/canto-colinear.test.js",
    "tipo": "teste",
@@ -390,6 +397,74 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "43c72472b 2026-11-13"
+   }
+  },
+  {
+   "id": "modulos/movimento/tests/cinematica.test",
+   "caminho": "modulos/movimento/tests/cinematica.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "ponta da cadeia que não chega ao alvo, joelho que dobra para o lado errado, ângulo de junta lido errado",
+    "escopo": [
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
+    "prova": "modulos/movimento/tests/cinematica.test.js, caso \"a ponta chega ao alvo e a dobra vai para o lado pedido\""
+   }
+  },
+  {
+   "id": "modulos/movimento/tests/medidas.test",
+   "caminho": "modulos/movimento/tests/medidas.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "medida que não vê o pé que escorrega, entra no chão ou flutua, o ciclo aberto, a junta além do limite, o tranco, a velocidade errada ou a mistura que patina",
+    "escopo": [
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
+    "prova": "modulos/movimento/tests/medidas.test.js, caso \"salto de velocidade: o tranco de um quadro aparece no instante dele\""
+   }
+  },
+  {
+   "id": "modulos/movimento/tests/resolver.test",
+   "caminho": "modulos/movimento/tests/resolver.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "clipe que muda entre duas execuções, ciclo que não fecha, pé preso que sai do lugar, contato declarado e ignorado",
+    "escopo": [
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
+    "prova": "modulos/movimento/tests/resolver.test.js, caso \"recusa o ponto preso de uma cadeia que nenhuma pose leva a lugar algum\""
+   }
+  },
+  {
+   "id": "modulos/movimento/tests/validar.test",
+   "caminho": "modulos/movimento/tests/validar.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "campo desconhecido ou referência inexistente aceitos, ou recusados sem o nome",
+    "escopo": [
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
+    "prova": "modulos/movimento/tests/validar.test.js, caso \"clipe: recusa\""
    }
   },
   {
@@ -3414,6 +3489,13 @@
     "camada": "rapido",
     "origem": "19173ed90 2026-10-10"
    }
+  },
+  {
+   "id": "procedural/nucleo/pesos-e-clipe.test",
+   "caminho": "procedural/nucleo/pesos-e-clipe.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": false
   },
   {
    "id": "procedural/nucleo/planejador/armazem-em-pasta.test",
@@ -11761,6 +11843,25 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "c4ea33fd9 2026-11-17"
+   }
+  },
+  {
+   "id": "tools/movimento/movimento.test",
+   "caminho": "tools/movimento/movimento.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "movimento da biblioteca fora dos limites do plano, página que pede arquivo de fora, comando que aceita nome errado",
+    "escopo": [
+     "tools/movimento/",
+     "procedural/movimentos/",
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
+    "prova": "tools/movimento/movimento.test.mjs, caso \"nenhum clipe passa dos limites que recusam\""
    }
   },
   {
