@@ -110,6 +110,14 @@ export function facesCruzadas(V, faces) {
 }
 
 const SOME = 0.05;
+/* a aresta menor que isto, em milímetro, dobra de tamanho sem que se veja */
+const ARESTA = 6;
+/** O maior esticão da pele do pescoço: a aresta que mais cresce entre os pontos presos só ao pescoço e à cabeça, com ao menos um no pescoço, em vezes o tamanho do repouso. O volume e a seção da junta não a mostram. */
+export function esticaoDoPescoco({ vertices: V, faces, pesos }, D) {
+  const dele = pesos.map((p) => [...p.keys()].every((n) => n === 'pescoco' || n === 'cabeca'));
+  let maior = 1; for (const f of faces) f.forEach((a, i) => { const b = f[(i + 1) % f.length]; if (!dele[a] || !dele[b] || (!pesos[a].has('pescoco') && !pesos[b].has('pescoco'))) return; const l = distancia(V[a], V[b]); if (l > ARESTA) maior = Math.max(maior, distancia(D[a], D[b]) / l); });
+  return maior;
+}
 const menorDe = (l) => (l.length ? Math.min(...l) : null);
 /**
  * As medidas de uma postura: `juntas` traz só as que giram mais de 1 grau, com o volume, a menor seção e a menor cintura em fração do repouso (nulas na junta sem anel perto); `virados` e `sumidos` são faces;
@@ -129,7 +137,7 @@ export function medirPostura(malha, prep, postura, juntas = juntasDaMalha(malha,
   const cruzadas = cruzamento ? facesCruzadas(D, faces) : [];
   const da = faces.map(() => new Set()); if (cruzadas.length) juntas.forEach((j, k) => { const ate = Math.max(j.alcance, j.raio * (1 + Math.tan(Math.min(150, graus(j.osso)) * Math.PI / 360))); faces.forEach((f, i) => { if (distancia(centroDe(V, f), j.pivo) < ate) da[i].add(k); }); });
   const longe = cruzadas.filter(([a, b]) => ![...da[a]].some((k) => da[b].has(k)));
-  return { vertices: D, juntas: giram, virados, sumidos, longe, perto: cruzadas.length - longe.length };
+  return { vertices: D, esticao: esticaoDoPescoco(malha, D), juntas: giram, virados, sumidos, longe, perto: cruzadas.length - longe.length };
 }
 
 /* a distância de um ponto a um triângulo */

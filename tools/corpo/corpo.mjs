@@ -8,7 +8,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ESQUELETO_DO_CORPO, corpo } from '../../procedural/familias/corpo/corpo.js';
 import contrato from '../../procedural/familias/corpo/familia.json' with { type: 'json' };
-import { abaixoDoPiso } from '../../procedural/familias/corpo/limites.js';
+import { abaixoDoPiso, acimaDoEsticao } from '../../procedural/familias/corpo/limites.js';
 import { atravessamentos, conferirPele, diferencaDePeso, juntasDaMalha, lerClipeDoCorpo, medirPostura, ossosDasFaces, posturaDosGiros, prepararEsqueleto } from '../../procedural/familias/corpo/medidas.js';
 import { POSES_EXTREMAS } from '../../procedural/familias/corpo/poses-extremas.js';
 import { CORPOS, DO_ZUMBI, clipesDoZumbi, exportarCorpo } from './biblioteca.mjs';
@@ -44,7 +44,7 @@ export function medirCorpo(qual, opcoes = {}) {
     poses: POSES_EXTREMAS.map((p) => {
       const postura = posturaDosGiros(prep, p.giros); const { vertices: _, ...m } = medirPostura(dois, prep, postura, juntas); const m4 = medirPostura(quatro, prep, postura, juntas, { cruzamento: false });
       const com4 = (o) => { const { volume, secao, cintura } = m4.juntas.find((x) => x.osso === o); return { volume, secao, cintura }; };
-      return { pose: p.id, ...m, juntas: m.juntas.map((j) => ({ ...j, com4: com4(j.osso) })), diferenca2e4: diferencaDePeso(dois, quatro, prep, postura), recusas: abaixoDoPiso(p.id, m.juntas) };
+      return { pose: p.id, ...m, juntas: m.juntas.map((j) => ({ ...j, com4: com4(j.osso) })), diferenca2e4: diferencaDePeso(dois, quatro, prep, postura), recusas: [...abaixoDoPiso(p.id, m.juntas), ...acimaDoEsticao(p.id, m.esticao)] };
     }),
   };
 }
@@ -53,16 +53,16 @@ export function medirCorpo(qual, opcoes = {}) {
 export function medirClipes(qual, resolvidas, { atravessa = true, ...opcoes } = {}) {
   const prep = preparar(), m = malhaDe(qual, opcoes), juntas = juntasDaMalha(m, ESQUELETO_DO_CORPO), donos = ossosDasFaces(m, ESQUELETO_DO_CORPO);
   return resolvidas.map(({ clipe, grupo, letra }) => {
-    const leitor = lerClipeDoCorpo(prep, clipe), n = Math.ceil(clipe.duracao * QUADROS_POR_SEGUNDO), pior = new Map(), fundo = new Map(); let virados = 0;
+    const leitor = lerClipeDoCorpo(prep, clipe), n = Math.ceil(clipe.duracao * QUADROS_POR_SEGUNDO), pior = new Map(), fundo = new Map(); let virados = 0, esticao = 1, quando = 0;
     for (let i = 0; i <= n; i += 1) {
-      const t = (clipe.duracao * i) / n, r = medirPostura(m, prep, leitor.postura(t), juntas, { cruzamento: atravessa && i % ATRAVESSA_A_CADA === 0 }); virados = Math.max(virados, r.virados.length);
+      const t = (clipe.duracao * i) / n, r = medirPostura(m, prep, leitor.postura(t), juntas, { cruzamento: atravessa && i % ATRAVESSA_A_CADA === 0 }); virados = Math.max(virados, r.virados.length); if (r.esticao > esticao) [esticao, quando] = [r.esticao, t];
       for (const j of r.juntas) {
         if (!pior.has(j.osso)) pior.set(j.osso, { osso: j.osso, graus: 0, volume: null, secao: null, cintura: null, em: {} });
         const p = pior.get(j.osso); p.graus = Math.max(p.graus, j.graus); for (const k of ['volume', 'secao', 'cintura']) if (j[k] !== null && (p[k] === null || j[k] < p[k])) { p[k] = j[k]; p.em[k] = t; }
       }
       if (r.longe.length) for (const a of atravessamentos(r.vertices, m.faces, donos, r.longe)) { const k = a.ossos.join(' x '), q = fundo.get(k); if (!q || a.profundidade > q.profundidade || (a.profundidade === q.profundidade && a.pares > q.pares)) fundo.set(k, { ...a, instante: t }); }
     }
-    const l = [...pior.values()]; return { clipe: clipe.id, grupo: grupo.id, letra, titulo: grupo.titulo, duracao: clipe.duracao, virados, juntas: l, atravessa: [...fundo.values()].sort((a, b) => b.profundidade - a.profundidade), recusas: abaixoDoPiso(clipe.id, l) };
+    const l = [...pior.values()]; return { clipe: clipe.id, grupo: grupo.id, letra, titulo: grupo.titulo, duracao: clipe.duracao, virados, esticao, juntas: l, atravessa: [...fundo.values()].sort((a, b) => b.profundidade - a.profundidade), recusas: [...abaixoDoPiso(clipe.id, l), ...acimaDoEsticao(clipe.id, esticao, quando)] };
   });
 }
 

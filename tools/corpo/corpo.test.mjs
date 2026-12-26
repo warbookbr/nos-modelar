@@ -22,7 +22,7 @@ describe('a ferramenta do corpo', () => {
   it('a página leva o corpo, os 13 movimentos e as poses, sem pedir nada à rede', async () => {
     const resolvidas = clipesDoZumbi(); expect(resolvidas).toHaveLength(13); const { bytes, json } = exportarCorpo('zumbi', resolvidas); expect(json.animations).toHaveLength(13);
     const html = await montarPagina(REPO, { corpos: [{ id: 'zumbi', titulo: 'Zumbi', versao: 'x', bytes }], poses: POSES_EXTREMAS.map((p) => ({ id: p.id, titulo: p.titulo, vista: p.vista, postura: {} })), resolvidas, piores: [{ id: 'pior-1', titulo: 'x' }] });
-    const dados = JSON.parse(/<script[^>]*id="dados"[^>]*>([\s\S]*?)<\/script>/.exec(html)[1]); expect(dados.poses).toHaveLength(14); expect(dados.piores).toHaveLength(1); expect(html).toContain('id="piores"'); expect(dados.grupos.flatMap((g) => g.variantes)).toHaveLength(13);
+    const dados = JSON.parse(/<script[^>]*id="dados"[^>]*>([\s\S]*?)<\/script>/.exec(html)[1]); expect(dados.poses).toHaveLength(17); expect(dados.piores).toHaveLength(1); expect(html).toContain('id="piores"'); expect(dados.grupos.flatMap((g) => g.variantes)).toHaveLength(13);
     expect(Buffer.from(dados.corpos[0].glb, 'base64').equals(Buffer.from(bytes))).toBe(true); const moldura = html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/g, '$1');
     expect([...moldura.matchAll(/<\w+[^>]*\s(?:src|href)="([^"]*)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('data:'))).toEqual([]);
   });

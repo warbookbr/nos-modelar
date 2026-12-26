@@ -16,7 +16,7 @@ import { escolher, resolver } from '../../../tools/movimento/biblioteca.mjs';
 import { corpoDoPerfil, corpoRigidoDoPerfil } from './cabeca-no-corpo.js';
 import { ESQUELETO_DO_CORPO, corpo, gruposDoCorpo } from './corpo.js';
 import { GRUPOS } from './grupos.js';
-import { EXCECOES, PISOS, abaixoDoPiso } from './limites.js';
+import { EXCECOES, PISOS, abaixoDoPiso, acimaDoEsticao } from './limites.js';
 import { atravessamentos, conferirPele, deformar, diferencaDePeso, facesCruzadas, juntasDaMalha, lerClipeDoCorpo, medirPostura, ossosDasFaces, posturaDosGiros, prepararEsqueleto } from './medidas.js';
 import { PERFIS } from './perfis.js';
 import { POSES_EXTREMAS } from './poses-extremas.js';
@@ -122,6 +122,11 @@ describe('o ombro e os pisos', () => {
     const P = structuredClone(PERFIS.zumbi); P.tubos.find((t) => t.id === 'braco').secoes[0].pesos = { 'ombro.E': 0.6, 'braco.E': 0.4 };
     const certo = ombro(malha('zumbi')), ruim = ombro(corpoContinuo(P, ESQUELETO_DO_CORPO)); expect(certo.volume).toBeGreaterThan(0.7); expect(certo.cintura).toBeGreaterThan(0.6); expect(ruim.volume).toBeLessThan(0.5);
     expect(abaixoDoPiso('golpe-a', [certo])).toEqual([]); expect(abaixoDoPiso('golpe-a', [ruim])[0]).toMatch(/golpe-a, braco\.D: volume 0\.\d\d, abaixo de 0\.70/);
+  });
+  it('a garganta acompanha a cabeça girada, e a que fica no pescoço estica e é recusada', () => {
+    const m = malha('zumbi'), presa = { ...m, pesos: m.pesos.map((p) => (p.has('pescoco') && p.has('cabeca') ? new Map([['pescoco', 1]]) : p)) };
+    const [certo, ruim] = [m, presa].map((x) => medirPostura(x, prep, pose('cabeca-girada'), undefined, { cruzamento: false }).esticao); expect(acimaDoEsticao('cabeca-girada', certo)).toEqual([]);
+    expect(acimaDoEsticao('cabeca-girada', ruim)[0]).toMatch(/cabeca-girada, pescoço: a pele estica \d\.\d\d vezes, acima de 1\.80/); expect(acimaDoEsticao('x', NaN)).toHaveLength(1);
   });
   it('a cintura acusa a torção que os anéis não mostram, e a dobra sozinha não a baixa', () => {
     const anel = (x) => Array.from({ length: 12 }, (_, i) => [x, 50 * Math.cos(i * Math.PI / 6), 50 * Math.sin(i * Math.PI / 6)]); const E = { id: 'dois', ossos: [{ nome: 'a', pai: null, pivo: [0, 0, 0], eixos: {} }, { nome: 'b', pai: 'a', pivo: [0, 0, 0], eixos: { torcao: [1, 0, 0], flexao: [0, 0, 1] } }] };

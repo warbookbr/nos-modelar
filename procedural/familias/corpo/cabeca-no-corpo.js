@@ -22,8 +22,10 @@ function deLonge(perfil) {
   }) };
 }
 const degrau = (u) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };
-/* meia altura, em milímetro, da faixa em volta do pivô da cabeça em que o peso passa do pescoço para ela */
-const MEIA_TROCA = 52;
+/* A faixa em que o peso passa do pescoço para a cabeça, em milímetro a partir do pivô dela: o centro, a meia altura e quanto a frente troca mais embaixo que o lado, porque
+   a garganta fica entre o pescoço e o queixo, que é só da cabeça. Com a faixa no pivô, a pele sob o queixo esticava 2,2 vezes com a cabeça girada. */
+const TROCA = Object.freeze({ centro: -10, meia: 50, frente: 20, raio: 65 });
+const daCabeca = (p, pivo) => degrau((p[1] - pivo - TROCA.centro + TROCA.frente * Math.max(-1, Math.min(1, p[2] / TROCA.raio)) + TROCA.meia) / (2 * TROCA.meia));
 /* até onde o sombreado é macio, em graus: o plano do rosto e a massa do cabelo aparecem, e o corpo segue redondo */
 export const VINCO = Object.freeze({ corpo: 62, cabelo: 28 });
 const vincoDaCabeca = (C, i) => (['cabelo', 'mecha'].includes(C.zonas[i]) ? VINCO.cabelo : C.medidas.vinco);
@@ -39,8 +41,10 @@ function comCabeca(perfil, esqueleto, opcoes) {
   };
   const C = cabeca(perfil.rosto, anel.vs.map((v) => corpo.vertices[v]), opcoes); const costura = anel.vs.map(tira), de = m.vertices.length - 16, novo = (v) => (v < 16 ? costura[v] : v + de);
   const pivo = esqueleto.ossos.find((o) => o.nome === 'cabeca').pivo[1] * 1000, ordem = new Map(esqueleto.ossos.map((o, i) => [o.nome, i])), doPescoco = new Set(C.pescoco);
+  const troca = (p) => { const u = daCabeca(p, pivo); return limitarPesos(new Map([['pescoco', 1 - u], ['cabeca', u]].filter(([, w]) => w > 0)), opcoes.ossosPorVertice ?? 2, ordem); };
+  m.pesos = m.pesos.map((q, v) => ([...q.keys()].every((n) => n === 'pescoco' || n === 'cabeca') ? troca(m.vertices[v]) : q));
   C.vertices.slice(16).forEach((p, i) => {
-    const u = doPescoco.has(i + 16) ? degrau((p[1] - pivo + MEIA_TROCA) / (2 * MEIA_TROCA)) : 1; m.vertices.push(p); m.pesos.push(u < 1 ? limitarPesos(new Map([['pescoco', 1 - u], ['cabeca', u]]), opcoes.ossosPorVertice ?? 2, ordem) : new Map([['cabeca', 1]]));
+    m.vertices.push(p); m.pesos.push(doPescoco.has(i + 16) ? troca(p) : new Map([['cabeca', 1]]));
   });
   m.vincos = m.faces.map(() => VINCO.corpo); C.faces.forEach((f, i) => { m.faces.push(f.map(novo)); m.zonas.push(C.zonas[i]); m.ossosDasFaces.push(null); m.vincos.push(vincoDaCabeca(C, i)); });
   m.aneis.splice(m.aneis.findLastIndex((a) => a.tubo === 'tronco') + 1, 0, { tubo: 'tronco', s: anel.s + 32, osso: 'cabeca', vs: C.pescoco.map(novo) });

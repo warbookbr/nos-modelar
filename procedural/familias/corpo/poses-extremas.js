@@ -17,4 +17,7 @@ export const POSES_EXTREMAS = [
   { id: 'pe-esticado', titulo: 'Pé esticado', vista: 'lado', giros: dosDois({ pe: { flexao: 60 } }) },
   { id: 'braco-torcido', titulo: 'Braço torcido', vista: 'frente', giros: dosDois({ braco: { torcao: 90 } }) },
   { id: 'braco-190', titulo: 'Braços para trás da cabeça', vista: 'lado', giros: dosDois({ braco: { flexao: 190 } }) },
+  { id: 'cabeca-girada', titulo: 'Cabeça virada', vista: 'tres', giros: { pescoco: { torcao: 45 }, cabeca: { torcao: 45 } } },
+  { id: 'cabeca-baixa', titulo: 'Cabeça abaixada', vista: 'lado', giros: { pescoco: { flexao: 45 }, cabeca: { flexao: 35 } } },
+  { id: 'cabeca-para-tras', titulo: 'Cabeça para trás', vista: 'lado', giros: { pescoco: { flexao: -40 }, cabeca: { flexao: -30 } } },
 ];

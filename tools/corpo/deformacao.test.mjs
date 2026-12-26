@@ -13,7 +13,7 @@ import { medirClipes, medirCorpo, pioresInstantes, tabela, tabelaDosClipes } fro
 
 describe('a deformação do corpo', () => {
   it('mede as poses, com 2 e 4 ossos por vértice, sem nenhuma abaixo do piso', () => {
-    const m = medirCorpo('zumbi'); expect(m.poses).toHaveLength(14); expect(m.poses.flatMap((p) => p.recusas)).toEqual([]); expect(tabela(m)).toMatch(/joelho-130.*canela\.E 130° 0\.\d\d\/0\.\d\d\/0\.\d\d \(0\.\d\d/);
+    const m = medirCorpo('zumbi'); expect(m.poses).toHaveLength(17); expect(m.poses.flatMap((p) => p.recusas)).toEqual([]); expect(tabela(m)).toMatch(/joelho-130.*canela\.E 130° 0\.\d\d\/0\.\d\d\/0\.\d\d \(0\.\d\d/);
   });
   it('a versão de longe também fica acima do piso, nas poses e nos 13 clipes dos dois corpos', () => {
     for (const qual of ['neutro', 'zumbi']) { expect(medirCorpo(qual, { detalhe: 'longe' }).poses.flatMap((p) => p.recusas), qual).toEqual([]); expect(medirClipes(qual, clipesDoZumbi(), { detalhe: 'longe', atravessa: false }).flatMap((c) => c.recusas), qual).toEqual([]); }
