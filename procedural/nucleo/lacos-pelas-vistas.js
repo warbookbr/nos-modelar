@@ -73,6 +73,7 @@
  *     topo: [[250, 700], [-250, 700]], esq: [[-250, 700], [-250, 0]] } }, planta: { trechos: { frente: [[-190, 0], [190, 0]],
  *     chanfro: [[190, 0], [250, 60]], dir: [[250, 60], [250, 800]], fundo: [[250, 800], [-250, 800]], esq: [[-250, 800], [-250, 60]],
  *     chanfroEsq: [[-250, 60], [-190, 0]] } } })
+ * peça: procedural/familias/carro-lowpoly/solido.js (as camadas de um corpo, unidas depois).
  * FIM DA FICHA
  *
  * ONDE MORA E POR QUÊ. O ajudante fica ao lado de `lacosPelasVistas`, no mesmo arquivo, e não o estende: as duas funções leem as
@@ -464,7 +465,7 @@ function lerFaces(resultado, entradas, origensDosCortes) {
     const tri = [0, 1, 2].map((c) => indiceDe(malha.triVerts[3 * t + c]));
     while (3 * t >= malha.runIndex[corrida + 1]) corrida += 1;
     const id = origensDosCortes.get(malha.runOriginalID[corrida]) ?? malha.faceID[t];
-    if (!entradas[id]?.trecho && !entradas[id]?.corte && !entradas[id]?.nome) { resultado.delete(); erroDoSolido('sobrou face da tampa de um prisma: uma vista passa do alcance das outras'); }
+    if (!entradas[id]?.trecho && !entradas[id]?.corte && !entradas[id]?.nomes) { resultado.delete(); erroDoSolido('sobrou face da tampa de um prisma: uma vista passa do alcance das outras'); }
     if (!porFace.has(id)) porFace.set(id, []);
     porFace.get(id).push(triangulos.length);
     triangulos.push(tri);
@@ -483,7 +484,7 @@ function lerFaces(resultado, entradas, origensDosCortes) {
       const w = [c[0] - a[0], c[1] - a[1], c[2] - a[2]];
       area += Math.hypot(u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]) / 2;
     }
-    const nomes = e.nome ? [e.nome] : e.corte ? [`corte.${e.corte}`] : [];
+    const nomes = e.nomes ? [...e.nomes] : e.corte ? [`corte.${e.corte}`] : [];
     for (const outra of entradas) {
       if (!outra.trecho) continue;
       const nome = `${outra.vista}.${outra.trecho}`;
@@ -616,9 +617,14 @@ export function solidoPelasVistas(o) {
       return { vertices: lido.vertices, triangulos: lido.triangulos, ids: lido.faceDoTriangulo, nomes: Object.fromEntries(ids.map((id, k) => [id, lido.faces[k].nomes])) };
     };
     const planos = (id) => planoDaEntrada(entradas[id]);
-    const entrada = (nome, plano) => entradas.push({ nome, plano }) - 1;
+    const entrada = (nomes, plano) => entradas.push({ nomes, plano }) - 1;
     const marcar = (solido, id) => { for (const origem of solido.getMesh().runOriginalID) if (!origensVistas.has(origem)) { origensVistas.add(origem); origensDosCortes.set(origem, id); } };
-    ({ solido: resultado, quinas: arredondadas } = arredondarQuinas({ solido: resultado, quinas: o.quinas, ler, planos, entrada, marcar }));
+    try {
+      ({ solido: resultado, quinas: arredondadas } = arredondarQuinas({ solido: resultado, quinas: o.quinas, ler, planos, entrada, marcar }));
+    } catch (e) {
+      if (!resultado.isDeleted()) resultado.delete();
+      throw e;
+    }
     antes = null;
   }
 

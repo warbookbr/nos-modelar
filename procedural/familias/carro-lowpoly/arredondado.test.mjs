@@ -5,7 +5,7 @@
  * escopo: [procedural/familias/carro-lowpoly/arredondado.js, procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/detalhes.js, procedural/nucleo/quinas-arredondadas.js, procedural/nucleo/encontro-das-faixas.js]
  * camada: rapido
  * teto: 5
- * origem: em 2026-12-26 a pessoa viu conflito entre os cantos do sedã num desenho fechado e com 0 face fina; nele a conferência acusa quatro dos seis pontos
+ * origem: em 2026-12-26 a pessoa viu conflito entre os cantos do sedã num desenho fechado e com 0 face fina; nele a conferência acusa cinco dos seis pontos
  * prova: procedural/familias/carro-lowpoly/arredondado.test.mjs
  * --- */
 import { describe, expect, it } from 'vitest';

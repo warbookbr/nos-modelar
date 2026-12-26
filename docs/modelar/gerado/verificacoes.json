@@ -655,7 +655,7 @@
     ],
     "camada": "rapido",
     "teto": "5",
-    "origem": "em 2026-12-26 a pessoa viu conflito entre os cantos do sedã num desenho fechado e com 0 face fina; nele a conferência acusa quatro dos seis pontos",
+    "origem": "em 2026-12-26 a pessoa viu conflito entre os cantos do sedã num desenho fechado e com 0 face fina; nele a conferência acusa cinco dos seis pontos",
     "prova": "procedural/familias/carro-lowpoly/arredondado.test.mjs"
    }
   },
@@ -2049,6 +2049,7 @@
     "defeito": "conferência que deixa passar a faixa que acaba em ponta, a lasca, a faixa morta no meio de uma face ou a sobra, ou que acusa o corpo limpo",
     "escopo": [
      "procedural/nucleo/encontro-das-faixas.js",
+     "procedural/nucleo/faixa-da-quina.js",
      "procedural/nucleo/quinas-arredondadas.js"
     ],
     "camada": "rapido",
@@ -3624,6 +3625,7 @@
     "defeito": "raio que sai diferente do pedido, faixa que acaba num triângulo comprido ou se cruza em lascas com outra de raio diferente, e raio",
     "escopo": [
      "procedural/nucleo/quinas-arredondadas.js",
+     "procedural/nucleo/faixa-da-quina.js",
      "procedural/nucleo/lacos-pelas-vistas.js"
     ],
     "camada": "rapido",

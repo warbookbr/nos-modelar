@@ -1,8 +1,8 @@
 /* encontro-das-faixas.test.mjs — a conferência das faixas de quina arredondada num corpo pronto: calada num gabinete limpo e na união de dois, e cada
-   um dos quatro defeitos plantado e acusado pelo tipo.
+   um dos cinco defeitos plantado e acusado pelo tipo.
  * ---
  * defeito: conferência que deixa passar a faixa que acaba em ponta, a lasca, a faixa morta no meio de uma face ou a sobra, ou que acusa o corpo limpo
- * escopo: [procedural/nucleo/encontro-das-faixas.js, procedural/nucleo/quinas-arredondadas.js]
+ * escopo: [procedural/nucleo/encontro-das-faixas.js, procedural/nucleo/faixa-da-quina.js, procedural/nucleo/quinas-arredondadas.js]
  * camada: rapido
  * teto: 5
  * origem: em 2026-12-26 a pessoa marcou seis encontros sujos num corpo fechado e sem face fina, e nenhuma medida os acusava
@@ -14,7 +14,7 @@ import { solidoPelasVistas } from './lacos-pelas-vistas.js';
 import { planosDaQuina } from './quinas-arredondadas.js';
 
 const gabinete = (recuo = 0) => ({
-  lado: { trechos: { base: [[recuo, 0], [800, 0]], fundo: [[800, 0], [800, 700]], tampa: [[800, 700], [0, 700]], porta: [[0, 700], [0, 200]], rodape: [[0, 200], [recuo, 0]] } },
+  lado: { trechos: { base: [[recuo, 0], [800, 0]], fundo: [[800, 0], [800, 700]], tampa: [[800, 700], [0, 700]], ...(recuo ? { porta: [[0, 700], [0, 200]], rodape: [[0, 200], [recuo, 0]] } : { porta: [[0, 700], [0, 0]] }) } },
   frente: { trechos: { base: [[-250, 0], [250, 0]], dir: [[250, 0], [250, 700]], topo: [[250, 700], [-250, 700]], esq: [[-250, 700], [-250, 0]] } },
   planta: { trechos: { porta: [[-250, -1], [250, -1]], dir: [[250, -1], [250, 800]], fundo: [[250, 800], [-250, 800]], esq: [[-250, 800], [-250, -1]] } },
 });
@@ -50,6 +50,9 @@ describe('conferirFaixas', () => {
     expect(tipos(conferirFaixas(s, laterais))).toContain('sobra');
     expect(tipos(conferirFaixas(s, (n) => (/chanfro/.test(n) ? 340 : null)))).toEqual([]);
     expect(tipos(conferirFaixas(s, (n) => (/chanfro/.test(n) ? 800 : null)))).toEqual(['estreita']);
+    /* o chanfro tem 339 mm: 0,47 e 0,51 da largura pedida */
+    expect(tipos(conferirFaixas(s, (n) => (/chanfro/.test(n) ? 720 : null)))).toEqual(['estreita']);
+    expect(tipos(conferirFaixas(s, (n) => (/chanfro/.test(n) ? 660 : null)))).toEqual([]);
   });
 
   it('acusa a faixa que morre no meio de uma face', () => {
@@ -59,5 +62,66 @@ describe('conferirFaixas', () => {
     const resto = [[0, 1, 6], [2, 3, 6], [3, 4, 6], [4, 5, 6], [5, 0, 6]];
     const corpo = { vertices, triangulos: [faixa, ...resto], faceDoTriangulo: [0, 1, 1, 1, 1, 1], faces: [{ nomes: ['faixa'] }, { nomes: ['tampo'] }] };
     expect(tipos(conferirFaixas(corpo, (n) => (n === 'faixa' ? 60 : null)))).toEqual(['noMeio', 'ponta']);
+  });
+
+  it('acusa a faixa que morre no meio de uma face também quando a irmã dela morre junto', () => {
+    const vertices = [[0, 0, 0], [140, 0, 0], [200, 0, 0], [260, 0, 0], [400, 0, 0], [400, 0, 400], [0, 0, 400], [200, 0, 230]];
+    const corpo = { vertices, triangulos: [[1, 2, 7], [2, 3, 7], [0, 1, 7], [3, 4, 7], [4, 5, 7], [5, 6, 7], [6, 0, 7]], faceDoTriangulo: [0, 1, 2, 2, 2, 2, 2], faces: [{ nomes: ['x.1'] }, { nomes: ['x.2'] }, { nomes: ['tampo'] }] };
+    expect(conferirFaixas(corpo, (n) => (/^x/.test(n) ? 60 : null)).filter((d) => d.tipo === 'noMeio' && d.onde[2] === 230).map((d) => d.face)).toEqual(['x.1', 'x.2']);
+  });
+
+  it('a ponta que encosta no começo de uma quina viva não morre no meio: a face dobra 12 graus dali em diante', () => {
+    const h = 200 * Math.tan((6 * Math.PI) / 180);
+    const corpo = (cume) => ({ vertices: [[0, -cume, 0], [170, 0, 0], [230, 0, 0], [400, -cume, 0], [400, -cume, 400], [0, -cume, 400], [200, 0, 230], [200, 0, 400]],
+      triangulos: [[1, 2, 6], [0, 1, 6], [2, 3, 6], [3, 4, 6], [4, 7, 6], [7, 5, 6], [5, 0, 6]], faceDoTriangulo: [0, 1, 2, 2, 2, 1, 1], faces: [{ nomes: ['faixa'] }, { nomes: ['esq'] }, { nomes: ['dir'] }] });
+    const noMeio = (c) => conferirFaixas(c, (n) => (n === 'faixa' ? 60 : null)).filter((d) => d.tipo === 'noMeio' && d.onde[2] === 230).length;
+    expect(noMeio(corpo(h))).toBe(0);
+    expect(noMeio(corpo(0))).toBeGreaterThan(0);
+  });
+
+  it('acusa os raios diferentes na aresta que duas quinas dividem, na esquadria e depois da união, e cala com 2% ou menos', () => {
+    const par = (a, b) => conferir(solidoPelasVistas({ ...gabinete(), quinas: [{ ...TODAS[0], raio: a }, { ...TODAS[1], raio: b }] }));
+    const achados = par(60, 50);
+    expect(tipos(achados)).toEqual(['raios']);
+    expect(achados[0]).toMatchObject({ medida: 1.2, face: 'quina.tp.1' });
+    expect(achados[0].com).toMatch(/^quina\.td\./);
+    expect(par(60, 60)).toEqual([]);
+    expect(par(60, 59)).toEqual([]);
+    expect(tipos(par(60, 58))).toEqual(['raios']);
+  });
+
+  it('a mesma quina em arestas de giros diferentes não é estreita, nem a faixa curta de uma chapa fina', () => {
+    const p = [[-300, 0], [300, 0], [330, 60], [330, 700], [-300, 700]];
+    const giros = { ...gabinete(), planta: { trechos: { casca: p.slice(0, 4), resto: [p[3], p[4], p[0]] } } };
+    giros.frente.trechos = { base: [[-400, 0], [400, 0]], dir: [[400, 0], [400, 700]], topo: [[400, 700], [-400, 700]], esq: [[-400, 700], [-400, 0]] };
+    const s = solidoPelasVistas({ ...giros, quinas: [{ nome: 'c', entre: ['planta.casca', 'planta.casca'], raio: 30 }] });
+    expect(s.quinas[0].arestas.map((a) => Math.round(a.giro))).toEqual([63, 27]);
+    expect(conferir(s)).toEqual([]);
+    const chapa = gabinete();
+    chapa.lado.trechos = { base: [[0, 0], [800, 0]], fundo: [[800, 0], [800, 12]], tampa: [[800, 12], [0, 12]], porta: [[0, 12], [0, 0]] };
+    expect(conferir(solidoPelasVistas({ ...chapa, quinas: [TODAS[2]] }))).toEqual([]);
+  });
+
+  it('o canto agudo de um corpo arredondado por inteiro fica calado: a esquadria comprida entre faixas do mesmo raio está certa', () => {
+    const lado = { trechos: { base: [[-300, 0], [300, 0]], a: [[300, 0], [0, 400]], b: [[0, 400], [-300, 0]] } };
+    const frente = { trechos: { base: [[-300, 0], [300, 0]], c: [[300, 0], [0, 400]], d: [[0, 400], [-300, 0]] } };
+    const planta = { trechos: { t: [[-310, -310], [310, -310], [310, 310], [-310, 310], [-310, -310]] } };
+    const quinas = [['ac', 'lado.a', 'frente.c'], ['cb', 'frente.c', 'lado.b'], ['bd', 'lado.b', 'frente.d'], ['da', 'frente.d', 'lado.a']].map(([n, a, b]) => ({ ...quina(n, a, b), raio: 20 }));
+    const s = solidoPelasVistas({ lado, frente, planta, quinas });
+    expect(Math.max(...s.quinas.map((q) => q.ponta))).toBeGreaterThan(1.3);
+    expect(conferir(s)).toEqual([]);
+  });
+
+  it('o remendo do vértice conta como faixa: a face de fora cercada dele e das faixas é sobra, e ele mesmo nunca é acusado', () => {
+    const faixas = largurasDasFaixas({ '': [] });
+    expect(faixas('encontro.a+b+c', [0, 1, 0])).toBe(Infinity);
+    expect(faixas('corpo:encontro.a+b+c', [0, 1, 0])).toBe(Infinity);
+    expect(faixas('lado.tampa', [0, 1, 0])).toBe(null);
+  });
+
+  it('recusa o prefixo que o corpo não tem, e o do corpo que não foi dado', () => {
+    const s = solidoPelasVistas({ ...gabinete(), quinas: TODAS.slice(0, 1) });
+    expect(() => conferirFaixas(s, largurasDasFaixas({ 'corpo:': s.quinas }))).toThrow("os prefixos dados são 'corpo:', e as faixas do corpo têm ''");
+    expect(() => conferirFaixas(s, largurasDasFaixas({}))).toThrow("os prefixos dados são nenhum, e as faixas do corpo têm ''");
   });
 });

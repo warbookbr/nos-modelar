@@ -1,126 +1,121 @@
-/* encontro-das-faixas.js — onde as faixas de quina arredondada de um corpo pronto acabam em ponta, saem estreitas, morrem no meio de uma face ou deixam
- * uma sobra entre elas
+/* encontro-das-faixas.js — onde as faixas de quina arredondada de um corpo pronto acabam em ponta, saem estreitas, morrem no meio de uma face,
+ * encontram faixa de outro raio ou deixam uma sobra entre elas
  *
- * `conferirFaixas(corpo, larguraDe)` lê a malha depois da união e dos recortes: `corpo` é { vertices, triangulos, faceDoTriangulo, faces }, e
- * `larguraDe(nome)` diz, em mm, a largura que o raio e o giro pedem à face de nome `nome`, `Infinity` no remendo de um vértice e null na face
- * que não é de curva (`largurasDasFaixas`, abaixo, para o resultado de `solidoPelasVistas`). Nenhum limite é de tamanho: todos são em larguras da
- * própria faixa. Devolve [{ tipo, face, medida, onde: [x, y, z] }], com os tipos:
- *   ponta: a faixa afina até acabar em ponta por mais de 1 largura, o comprimento da meia-esquadria de 45 graus;
+ * `conferirFaixas(corpo, faixaDe)` lê a malha depois da união e dos recortes: `corpo` é { vertices, triangulos, faceDoTriangulo, faces }, e
+ * `faixaDe(nome, normal)` diz o que a face de nome `nome` é: null na que não é de curva, `Infinity` no remendo de um vértice, e na faixa a largura
+ * dela em mm, ou { largura, raio, eixo, quina } (`largurasDasFaixas`, abaixo, para o resultado de `solidoPelasVistas`). Nenhum limite é de tamanho:
+ * todos são em larguras da própria faixa, e o da ponta é o do ajudante (`faixa-da-quina.js`). Devolve [{ tipo, face, medida, onde: [x, y, z] }]:
+ *   ponta: a faixa afina por mais de `PONTA_MAXIMA` larguras contra uma face que continua a dela, ou contra uma faixa de outro raio;
  *   estreita: um pedaço dela nunca chega a meia largura;
  *   noMeio: a ponta dela não encosta em outra faixa nem numa quina viva;
+ *   raios: ela divide uma aresta com a faixa de outra quina, de raio mais de 2% diferente; `com` é essa faixa, e a medida, a razão dos raios;
  *   sobra: uma face de fora da curva cercada só de faixas, com menos de meia largura.
- * Ensaiada em 2026-12-26 sobre um desenho em que a pessoa marcou seis pontos de encontro sujo: acusa quatro, e nada no corpo corrigido.
- * O que ela não vê: faixas inteiras que se encontram com raios diferentes, e a faixa que muda de direção numa quina viva.
+ * O prefixo de `largurasDasFaixas` que não está no corpo, e o do corpo que não foi dado, são recusados: sem isso a conferência se cala.
+ *
+ * O QUE ELA NÃO VÊ: faixas de raios diferentes que ficam em dois degraus, com uma face entre elas, sem aresta em comum; e a faixa que muda de
+ * direção numa quina viva. Num desenho em que a pessoa marcou seis encontros sujos (2026-12-26), acusa cinco.
  *
  * Função pura, determinística e sem domínio. */
-import { pontaDaFaixa } from './quinas-arredondadas.js';
+import { MESMO_RAIO, escalar, finsSujos, menos, normaisDaMalha, pedacosDaMalha, pontaDaFaixa, unitario, vetorial } from './faixa-da-quina.js';
+import { larguraDaFaixa } from './quinas-arredondadas.js';
 
-const escalar = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
-const menos = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
-const vetorial = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
-const unitario = (v) => { const L = Math.hypot(...v) || 1; return v.map((c) => c / L); };
-const PONTA = 1;
 const ESTREITA = 0.5;
 /* a ponta: a largura no fim, em larguras, abaixo da qual a faixa acabou em ponta */
 const NA_PONTA = 0.1;
 /* o giro, em graus, a partir do qual duas faces fazem quina viva */
 const QUINA_VIVA = 10;
+const recusar = (texto) => { throw new Error(`conferirFaixas: ${texto}`); };
 
-/** `larguraDe` do resultado de `solidoPelasVistas`, ou de vários, com o prefixo que a união põe nos nomes: { prefixo: quinas }. */
+/** `faixaDe` do resultado de `solidoPelasVistas`, ou de vários, com o prefixo que a união põe nos nomes: { prefixo: quinas }. */
 export function largurasDasFaixas(quinasPorPrefixo) {
-  const larguras = new Map();
-  for (const [prefixo, quinas] of Object.entries(quinasPorPrefixo)) for (const { nome, raio, faces, arestas } of quinas) {
-    const giro = Math.max(...arestas.map((a) => a.giro)) * (Math.PI / 180);
-    for (let k = 1; k <= faces; k += 1) larguras.set(`${prefixo}quina.${nome}.${k}`, 2 * raio * Math.tan(giro / (2 * (faces + 1))));
+  const faixas = new Map();
+  for (const [prefixo, quinas] of Object.entries(quinasPorPrefixo)) for (const { nome, raio, faces, arestas } of quinas) for (let k = 0; k < faces; k += 1) {
+    /* a mesma quina em arestas de giros diferentes tem larguras diferentes com o mesmo nome: a normal da face diz de qual aresta ela é */
+    faixas.set(`${prefixo}quina.${nome}.${k + 1}`, arestas.map((a) => ({ largura: larguraDaFaixa(raio, (a.giro * Math.PI) / 180, faces), raio, eixo: a.eixo, normal: a.normais[k], quina: prefixo + nome })));
   }
-  return (nome) => larguras.get(nome) ?? (/(^|:)encontro\./.test(nome) ? Infinity : null);
+  const faixaDe = (nome, normal) => {
+    const arestas = faixas.get(nome);
+    if (!arestas) return /(^|:)encontro\./.test(nome) ? Infinity : null;
+    return arestas.reduce((m, a) => (escalar(a.normal, normal) > escalar(m.normal, normal) ? a : m));
+  };
+  return Object.assign(faixaDe, { prefixos: Object.keys(quinasPorPrefixo).filter((p) => quinasPorPrefixo[p].length) });
 }
 
-export function conferirFaixas(corpo, larguraDe) {
+export function conferirFaixas(corpo, faixaDe) {
   const { vertices, triangulos, faceDoTriangulo, faces } = corpo;
+  if (faixaDe.prefixos) {
+    const noCorpo = [...new Set(faces.flatMap((f) => f.nomes).flatMap((n) => /^(.*?)quina\./.exec(n)?.[1] ?? []))];
+    const texto = (ps) => (ps.length ? ps.map((p) => `'${p}'`).join(', ') : 'nenhum');
+    const [semFace, semQuina] = [faixaDe.prefixos.filter((p) => !noCorpo.includes(p)), noCorpo.filter((p) => !faixaDe.prefixos.includes(p))];
+    if (semFace.length || semQuina.length) recusar(`os prefixos dados são ${texto(faixaDe.prefixos)}, e as faixas do corpo têm ${texto(noCorpo)}; dê as quinas de cada camada com o prefixo que a união põe nos nomes dela`);
+  }
   const nomeDe = (t) => faces[faceDoTriangulo[t]].nomes[0];
-  const normal = triangulos.map(([a, b, c]) => unitario(vetorial(menos(vertices[b], vertices[a]), menos(vertices[c], vertices[a]))));
-  const dono = new Map();
-  triangulos.forEach((t, i) => t.forEach((a, j) => dono.set(`${a},${t[(j + 1) % 3]}`, i)));
-  const larguraDoTriangulo = triangulos.map((_, i) => larguraDe(nomeDe(i)));
-  /* os pedaços ligados de cada face, com as arestas da borda: { tris, borda: [{ a, b, vizinho }] } */
-  const visto = new Set();
-  const pedacos = [];
-  triangulos.forEach((_, inicio) => {
-    if (visto.has(inicio)) return;
-    const tris = [inicio];
-    const borda = [];
-    visto.add(inicio);
-    for (let k = 0; k < tris.length; k += 1) triangulos[tris[k]].forEach((a, j) => {
-      const b = triangulos[tris[k]][(j + 1) % 3];
-      const o = dono.get(`${b},${a}`);
-      if (o !== undefined && faceDoTriangulo[o] === faceDoTriangulo[inicio]) { if (!visto.has(o)) { visto.add(o); tris.push(o); } } else borda.push({ a, b, vizinho: o });
-    });
-    pedacos.push({ tris, borda, face: faceDoTriangulo[inicio], nome: nomeDe(inicio), largura: larguraDoTriangulo[inicio] });
+  const normal = normaisDaMalha(corpo);
+  const pedacos = pedacosDaMalha(corpo).map((p) => {
+    const dita = faixaDe(nomeDe(p.tris[0]), normal[p.tris[0]]);
+    return { ...p, nome: nomeDe(p.tris[0]), faixa: typeof dita === 'number' ? { largura: dita } : dita };
   });
+  const pedacoDe = [];
+  for (const p of pedacos) for (const t of p.tris) pedacoDe[t] = p;
+  const larguraEm = (t) => pedacoDe[t]?.faixa?.largura ?? null;
   const comprimento = ({ a, b }) => Math.hypot(...menos(vertices[b], vertices[a]));
   const giroEm = (i, o) => (Math.acos(Math.max(-1, Math.min(1, escalar(normal[i], normal[o])))) * 180) / Math.PI;
-  /* o eixo de cada faixa: a aresta mais comprida de todos os pedaços da mesma face */
+  /* o eixo de cada faixa: o dito, ou a aresta mais comprida de todos os pedaços da mesma face */
   const eixo = new Map();
-  for (const p of pedacos) if (p.largura) for (const e of p.borda) if (!(eixo.get(p.face)?.L >= comprimento(e))) eixo.set(p.face, { L: comprimento(e), u: unitario(menos(vertices[e.b], vertices[e.a])) });
+  for (const p of pedacos) if (p.faixa) for (const e of p.borda) if (!(eixo.get(p.face)?.L >= comprimento(e))) eixo.set(p.face, { L: comprimento(e), u: unitario(menos(vertices[e.b], vertices[e.a])) });
   /* as quinas vivas que saem de cada vértice: as que não têm faixa de nenhum lado */
   const vivas = new Set();
-  triangulos.forEach((t, i) => t.forEach((a, j) => {
-    const b = t[(j + 1) % 3];
-    const o = dono.get(`${b},${a}`);
-    if (o !== undefined && larguraDoTriangulo[i] === null && larguraDoTriangulo[o] === null && giroEm(i, o) >= QUINA_VIVA) { vivas.add(a); vivas.add(b); }
-  }));
-  const defeitos = [];
-  const arred = (v) => Math.round(v * 100) / 100;
-  const acusar = (tipo, p, medida, onde) => defeitos.push({ tipo, face: p.nome, medida: arred(medida), onde: onde.map((v) => Math.round(v)) });
-  const meio = (p) => { const vs = p.tris.flatMap((t) => triangulos[t]); return [0, 1, 2].map((e) => vs.reduce((s, v) => s + vertices[v][e], 0) / vs.length); };
+  for (const p of pedacos) for (const { a, b, vizinho } of p.borda) if (!p.faixa && vizinho !== undefined && larguraEm(vizinho) === null && giroEm(p.tris[0], vizinho) >= QUINA_VIVA) { vivas.add(a); vivas.add(b); }
 
+  const defeitos = [];
+  const acusar = (tipo, p, medida, onde, mais = {}) => defeitos.push({ tipo, face: p.nome, medida: Math.round(medida * 100) / 100, onde: onde.map((v) => Math.round(v)), ...mais });
+  const meio = (p) => { const vs = p.tris.flatMap((t) => triangulos[t]); return [0, 1, 2].map((e) => vs.reduce((s, v) => s + vertices[v][e], 0) / vs.length); };
+  /* o que uma faixa é para outra: outra face da mesma curva, faixa do mesmo raio (ou o remendo), ou faixa de outro raio */
+  const relacaoEntre = (p, o) => {
+    if (!o?.faixa) return null;
+    if (irmas(p.nome, o.nome)) return 'irma';
+    const [m, n] = [p.faixa.raio, o.faixa.raio];
+    return m && n && Math.max(m, n) / Math.min(m, n) - 1 > MESMO_RAIO ? 'outra' : 'igual';
+  };
+
+  const paresDeRaios = new Set();
   for (const p of pedacos) {
-    if (p.largura === null) {
-      const faixas = p.borda.map((e) => larguraDoTriangulo[e.vizinho] ?? null);
+    if (!p.faixa) {
+      const faixas = p.borda.map((e) => larguraEm(e.vizinho));
       if (!faixas.every((w) => w !== null)) continue;
       const area = p.tris.reduce((s, t) => { const [a, b, c] = triangulos[t].map((v) => vertices[v]); return s + Math.hypot(...vetorial(menos(b, a), menos(c, a))) / 2; }, 0);
       const medida = (2 * area) / p.borda.reduce((s, e) => s + comprimento(e), 0) / Math.min(...faixas);
       if (medida < ESTREITA) acusar('sobra', p, medida, meio(p));
       continue;
     }
-    if (p.largura === Infinity) continue;
-    const { u } = eixo.get(p.face);
-    const tris = p.tris.map((t) => triangulos[t].map((v) => vertices[v]));
-    const perfil = pontaDaFaixa(tris, u);
-    if (perfil.largura < ESTREITA * p.largura) { acusar('estreita', p, perfil.largura / p.largura, meio(p)); continue; }
-    for (const sentido of [1, -1]) {
-      const { afina, noFim, fim } = afinando(tris, u, sentido, p.largura);
+    const { largura } = p.faixa;
+    if (largura === Infinity) continue;
+    /* cada par de quinas que se encontra com raios diferentes sai uma vez por lugar: por pedaço de faixa e quina do outro lado */
+    for (const { a, b, vizinho } of p.borda) {
+      const o = pedacoDe[vizinho];
+      if (relacaoEntre(p, o) !== 'outra') continue;
+      const chave = [`${pedacos.indexOf(p)}`, `${pedacos.indexOf(o)}`].sort().join();
+      if (paresDeRaios.has(chave)) continue;
+      paresDeRaios.add(chave);
+      acusar('raios', p, Math.max(p.faixa.raio, o.faixa.raio) / Math.min(p.faixa.raio, o.faixa.raio), vertices[a].map((v, e) => (v + vertices[b][e]) / 2), { com: o.nome });
+    }
+    const u = p.faixa.eixo ?? eixo.get(p.face).u;
+    const perfil = pontaDaFaixa(p.tris.map((t) => triangulos[t].map((v) => vertices[v])), u, largura);
+    if (perfil.largura < ESTREITA * largura) { acusar('estreita', p, perfil.largura / largura, meio(p)); continue; }
+    for (const { afina, fim } of finsSujos(p, corpo, normal, { u, largura, relacao: (t) => relacaoEntre(p, pedacoDe[t]) })) acusar('ponta', p, afina, fim);
+    for (const { noFim, fim } of perfil.fins) {
       if (noFim > NA_PONTA) continue;
-      if (afina > PONTA) acusar('ponta', p, afina, fim);
       const v = p.borda.map((e) => e.a).find((k) => Math.hypot(...menos(vertices[k], fim)) < 1e-6);
-      const emFaixa = pedacos.some((o) => o !== p && o.largura !== null && !irmas(o.nome, p.nome) && o.borda.some((e) => e.a === v));
+      const emFaixa = pedacos.some((o) => o !== p && o.faixa && !irmas(o.nome, p.nome) && o.borda.some((e) => e.a === v));
       /* a base ou a parede que corta a faixa também é quina viva: a aresta do fim, fora do eixo, contra uma face que não é de curva */
-      const cortada = p.borda.some((e) => (e.a === v || e.b === v) && larguraDoTriangulo[e.vizinho] === null && giroEm(p.tris[0], e.vizinho) >= QUINA_VIVA
+      const cortada = p.borda.some((e) => (e.a === v || e.b === v) && e.vizinho !== undefined && larguraEm(e.vizinho) === null && giroEm(p.tris[0], e.vizinho) >= QUINA_VIVA
         && Math.abs(escalar(unitario(menos(vertices[e.b], vertices[e.a])), u)) < 0.98);
       if (!emFaixa && !cortada && !vivas.has(v)) acusar('noMeio', p, 0, fim);
     }
   }
-  return defeitos.sort((a, b) => a.tipo.localeCompare(b.tipo) || a.face.localeCompare(b.face) || a.onde[0] - b.onde[0]);
+  return defeitos.sort((a, b) => a.tipo.localeCompare(b.tipo) || a.face.localeCompare(b.face) || a.onde[0] - b.onde[0] || a.onde[2] - b.onde[2]);
 }
 
 /* as faces vizinhas da mesma curva, que têm só o número diferente; a de mesmo número é a continuação da faixa, do outro lado de uma dobra */
 const semNumero = (nome) => nome.replace(/\.\d+$/, '');
 const irmas = (a, b) => a !== b && semNumero(a) === semNumero(b);
-/* o fim da faixa no sentido dado: em quantas larguras ela vai da largura do fim a 95% da inteira, e a largura do fim, em larguras */
-function afinando(tris, u, sentido, inteira) {
-  const pts = tris.flat();
-  const s = (p) => sentido * escalar(p, u);
-  const fim = pts.reduce((m, p) => (s(p) > s(m) ? p : m));
-  const lista = [...new Set(pts.map((p) => Math.round(s(p) * 1e4) / 1e4))].sort((a, b) => b - a);
-  const larguraEm = (em) => tris.reduce((soma, t) => {
-    const c = [0, 1, 2].flatMap((i) => { const [p, q] = [t[i], t[(i + 1) % 3]]; const [sp, sq] = [s(p) - em, s(q) - em]; return sp * sq < 0 ? [p.map((v, e) => v + (sp / (sp - sq)) * (q[e] - v))] : []; });
-    return c.length === 2 ? soma + Math.hypot(...menos(c[0], c[1])) : soma;
-  }, 0);
-  const amostras = lista.slice(1).flatMap((b, i) => { const e = (lista[i] - b) * 1e-3; return [[lista[i], larguraEm(lista[i] - e)], [b, larguraEm(b + e)]]; });
-  const alvo = 0.95 * Math.min(inteira, Math.max(...amostras.map(([, w]) => w)));
-  const k = amostras.findIndex(([, w]) => w >= alvo);
-  const [a, b] = [amostras[Math.max(0, k - 1)], amostras[k]];
-  const em = b[1] > a[1] && a[0] !== b[0] ? a[0] + ((b[0] - a[0]) * (alvo - a[1])) / (b[1] - a[1]) : b[0];
-  return { afina: (lista[0] - em) / inteira, noFim: amostras[0][1] / inteira, fim };
-}

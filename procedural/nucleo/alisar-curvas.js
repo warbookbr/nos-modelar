@@ -19,7 +19,7 @@
  * devolve: { pontos, deslocamentos, limitados, duros, variacaoAntes, variacaoDepois, maiorDeslocamento, voltas }.
  * exemplo:
  *   alisarPontosDaCurva([[0, 0, 0], [100, 1.5, 0], [200, -1, 0], [300, 0.8, 0], [400, -0.6, 0], [500, 1.2, 0], [600, 0, 0]], { tolerancia: 2 })
- * peça: tools/fixtures/correcao-de-superficie/rede-com-ruido (a rede com ruído de 2 mm, alisada pela opção alisarCurvas da gaiolaPorRede).
+ * peça: tools/fixtures/correcao-de-superficie/rede-com-ruido/receita.js (a rede com ruído de 2 mm, alisada pela opção alisarCurvas da gaiolaPorRede).
  * FIM DA FICHA
  *
  * Função pura, sem Three.js e sem domínio.
