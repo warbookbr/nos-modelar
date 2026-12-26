@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 898,
+  "verificacoes": 901,
   "gates": 46,
-  "testes": 852,
-  "completas": 121,
+  "testes": 855,
+  "completas": 124,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -636,6 +636,27 @@
     "teto": "20",
     "origem": "fatia 3 do plano das famílias do jogo, 2026-12-25",
     "prova": "procedural/familias/cama/cama.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/arredondado.test",
+   "caminho": "procedural/familias/carro-lowpoly/arredondado.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "faixa arredondada que acaba em ponta ou é cortada em lasca onde a cabine, o para-choque e o corpo de baixo se encontram",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/arredondado.js",
+     "procedural/familias/carro-lowpoly/camadas.js",
+     "procedural/familias/carro-lowpoly/detalhes.js",
+     "procedural/nucleo/quinas-arredondadas.js",
+     "procedural/nucleo/encontro-das-faixas.js"
+    ],
+    "camada": "rapido",
+    "teto": "5",
+    "origem": "em 2026-12-26 a pessoa viu conflito entre os cantos do sedã num desenho fechado e com 0 face fina; nele a conferência acusa quatro dos seis pontos",
+    "prova": "procedural/familias/carro-lowpoly/arredondado.test.mjs"
    }
   },
   {
@@ -2016,6 +2037,24 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "8545875e0 2026-10-10"
+   }
+  },
+  {
+   "id": "procedural/nucleo/encontro-das-faixas.test",
+   "caminho": "procedural/nucleo/encontro-das-faixas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "conferência que deixa passar a faixa que acaba em ponta, a lasca, a faixa morta no meio de uma face ou a sobra, ou que acusa o corpo limpo",
+    "escopo": [
+     "procedural/nucleo/encontro-das-faixas.js",
+     "procedural/nucleo/quinas-arredondadas.js"
+    ],
+    "camada": "rapido",
+    "teto": "5",
+    "origem": "em 2026-12-26 a pessoa marcou seis encontros sujos num corpo fechado e sem face fina, e nenhuma medida os acusava",
+    "prova": "procedural/nucleo/encontro-das-faixas.test.mjs"
    }
   },
   {
@@ -3573,6 +3612,24 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "c970cc398 2026-09-22"
+   }
+  },
+  {
+   "id": "procedural/nucleo/quinas-arredondadas.test",
+   "caminho": "procedural/nucleo/quinas-arredondadas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "raio que sai diferente do pedido, faixa que acaba num triângulo comprido ou se cruza em lascas com outra de raio diferente, e raio",
+    "escopo": [
+     "procedural/nucleo/quinas-arredondadas.js",
+     "procedural/nucleo/lacos-pelas-vistas.js"
+    ],
+    "camada": "rapido",
+    "teto": "5",
+    "origem": "em 2026-12-26 a pessoa viu conflito entre os cantos num desenho que passava por fechado e sem face fina",
+    "prova": "procedural/nucleo/quinas-arredondadas.test.mjs"
    }
   },
   {

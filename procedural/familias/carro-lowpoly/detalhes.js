@@ -25,6 +25,7 @@
 import { LARGURA_DA_FRESTA, menorXDasCadeias } from './contornos.js';
 import { vistasDaTampa, vistasDoFimDaPorta } from './cabine-aberta.js';
 import { ESPESSURA, deslocar, tira } from './vidros.js';
+import { contornoDaLuz, paraChoqueArredondado } from './arredondado.js';
 
 /* a largura do sulco da fresta, em mm: as paredes ficam a 4 mm da linha da folha na vista de lado, dentro dos 5 mm do gate do trecho */
 export { LARGURA_DA_FRESTA };
@@ -237,7 +238,7 @@ function vistasDaLuz(nome, luz, peca, { recorte = false } = {}) {
   const F = FOLGA_DO_RECORTE;
   /* a superfície em [x, z], de dentro para fora, 1 mm além da borda de dentro e 5 mm além do fim da dobra: a frente e o lado cortam as
      pontas */
-  const superficie = peca.dobra
+  const superficie = peca.dobra?.contorno ? contornoDaLuz(x0 - 1, peca.dobra) : peca.dobra
     ? [[x0 - 1, zF], [xF, zF], alem([xF, zF], [peca.dobra.x, peca.dobra.z], 5)]
     : [[x0 - 1, zF], [x1 + 1, zF]];
   /* subindo o x pela face, a direita é para dentro na frente e para fora atrás */
@@ -298,7 +299,7 @@ export function vistasDosDetalhes(E, camadas) {
     for (const nome of PARA_CHOQUES) {
       const pc = E.paraChoques[nome];
       const chave = `paraChoque${maiuscula(nome)}`;
-      paraChoques[chave] = vistasDoParaChoque(chave, pc, camadas.corpoDeBaixo);
+      paraChoques[chave] = E.raio ? paraChoqueArredondado(chave, pc, E) : vistasDoParaChoque(chave, pc, camadas.corpoDeBaixo);
       recortes[chave] = vistasDoRecorteDoParaChoque(`recorte${maiuscula(chave)}`, pc, E.A.meiaLargura);
     }
   }

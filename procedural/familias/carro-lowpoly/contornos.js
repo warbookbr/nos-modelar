@@ -17,6 +17,7 @@
    docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md. */
 
 import { ladoDaMoldura, medidasDaCabine } from './cabine-aberta.js';
+import { cinturaArredondada, molduraComRaio } from './arredondado.js';
 
 /* Os 27 parâmetros numéricos da ficha, na ordem dela. */
 export const PARAMETROS = Object.freeze([
@@ -26,8 +27,9 @@ export const PARAMETROS = Object.freeze([
   'baseDoParaBrisa', 'inclinacaoDoParaBrisa', 'comprimentoDoTeto', 'faceCentralDoTeto', 'picoDoTeto', 'fimDaEstufa',
   'afunilamentoDaEstufa', 'molduraDaJanela', 'salienciaDoOmbro', 'alturaDoOmbro',
 ]);
-/* O que entrou depois da ficha, com o valor de quem não o traz: a escala das medidas de gente da cabine aberta (`cabine-aberta.js`). */
-export const PARAMETROS_DEPOIS_DA_FICHA = Object.freeze({ escalaDaCabine: 1 });
+/* O que entrou depois da ficha, com o valor de quem não o traz: a escala das medidas de gente da cabine aberta (`cabine-aberta.js`)
+   e o raio das quinas da lataria (`arredondado.js`). */
+export const PARAMETROS_DEPOIS_DA_FICHA = Object.freeze({ escalaDaCabine: 1, raioDosCantos: 0 });
 
 /* As escolhas entre formas prontas, com as opções que já têm forma colhida. A primeira de cada uma é a da prancha
    aprovada em 2026-12-18, que vale para o esqueleto pedido sem a escolha; o padrão da família é o do contrato (`familia.json`), as
@@ -484,7 +486,7 @@ function lerParametros(parametros) {
   }
   for (const nome of Object.keys(PARAMETROS_DEPOIS_DA_FICHA)) {
     const v = parametros[nome] ?? PARAMETROS_DEPOIS_DA_FICHA[nome];
-    if (!(Number.isFinite(v) && v > 0)) throw new ErroContornos(`parametros.${nome}: recebido ${JSON.stringify(v)}; esperado um número maior que zero, com a unidade do contrato`);
+    if (!(Number.isFinite(v) && (v > 0 || v === PARAMETROS_DEPOIS_DA_FICHA[nome]))) throw new ErroContornos(`parametros.${nome}: recebido ${JSON.stringify(v)}; esperado um número maior que zero, com a unidade do contrato`);
   }
   for (const nome of ['ladosDoArco', 'ladosDoPneu']) {
     if (!Number.isInteger(parametros[nome]) || parametros[nome] < 1) throw new ErroContornos(`parametros.${nome}: recebido ${parametros[nome]}; esperada uma contagem inteira, como 12`);
@@ -878,7 +880,7 @@ function portaDoConversivel(A, zB, yAlto) {
    os contornos das três vistas e as camadas do sólido (`camadas.js`) leem. O `acerto` (`solido.js`) é o do carro que saiu com face fina: com
    ele, os encontros que caem a poucos milímetros um do outro se alinham (`arcoNaQuina`, aqui, `cortesDoOmbro` e `espessuraDaRampa`). */
 export function esqueletoDaFamilia(parametros, acerto = false) {
-  const p = lerParametros(parametros);
+  const p = molduraComRaio(lerParametros(parametros));
   const doPerfil = TRASEIRA[p.perfilDaTraseira ?? ESCOLHAS.perfilDaTraseira[0]];
   /* na picape, o que é da cabine entra na forma da traseira */
   const traseira = doPerfil.cabines ? { ...doPerfil, ...doPerfil.cabines[p.cabine ?? ESCOLHAS.cabine[0]] } : doPerfil;
@@ -1024,7 +1026,7 @@ export function esqueletoDaFamilia(parametros, acerto = false) {
   };
   const faceFDaPlanta = faceDaPlanta(faceF, 'farois', FRENTE.planta.chanfroGraus, A.zFrente - nomeados(FRENTE, linhaFrente).nariz[0]);
   const faceTDaPlanta = faceDaPlanta(faceT, 'lanternas', traseira.planta.chanfroGraus, nomeados(formaDaTraseira, linhaTraseira).altoDaFaceTraseira[0] - A.zTras);
-  return {
+  const E = {
     p,
     A,
     acerto,
@@ -1106,6 +1108,7 @@ export function esqueletoDaFamilia(parametros, acerto = false) {
        resolvia a diferença com uma prateleira, uma parede e dois degraus na carroceria (2026-12-19) */
     xCinturaDaEstufa: Math.max(peDaEstufa[0], bordaLateral[0]),
   };
+  return p.raioDosCantos > 0 ? cinturaArredondada(E) : E;
 }
 
 /* os trechos da lateral do conversível acima da cintura: a moldura do para-brisa, a borda do vão e a traseira */

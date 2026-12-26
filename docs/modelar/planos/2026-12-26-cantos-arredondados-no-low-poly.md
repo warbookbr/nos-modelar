@@ -49,8 +49,8 @@ O arredondamento por planos: **ENVOLVER** o corte por plano que `solidoPelasVist
 ## Fatias
 
 1. Os desenhos e a escolha da pessoa. Feita em 2026-12-26: "sim, pode construir com o canto médio" (por: brigsd, 2026-12-26). Os desenhos estão no [banco de provas](../banco-de-provas/cantos-arredondados-2026-12-26/TENTATIVAS.md).
-2. O ajudante do núcleo, com a prova geral e o `revisor-adversarial`.
-3. O raio na família do carro e o `brinquedo` nos 19 perfis.
+2. O ajudante do núcleo, com a prova geral e o `revisor-adversarial`. Escrito em 2026-12-26, no campo `quinas` de `solidoPelasVistas`; falta o `revisor-adversarial`.
+3. O raio na família do carro e o `brinquedo` nos 19 perfis. A pessoa viu defeito no canto do sedã e a ordem mudou: o parâmetro `raioDosCantos` existe e o sedã está refeito, à espera do aceite dela; os outros 18 perfis e o `brinquedo` com o raio por padrão vêm depois.
 4. O aceite, a skill, a prova com um agente novo e o fechamento.
 
 ## Riscos e parada
