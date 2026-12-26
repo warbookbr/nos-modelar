@@ -49,7 +49,7 @@ O estilo como campo do contrato da família: **REFATORAR** a chamada, no mesmo l
 1. Os desenhos e a escolha da pessoa. Feita em 2026-12-26: "sim, aprovo os desenhos dos dois estilos e pode construir" (por: brigsd, 2026-12-26).
 2. O estilo no contrato e na chamada, com o `minimo`. Feita em 2026-12-26: o contrato tem o campo `estilos`, com fatores, valores, ajustes por escolha ou perfil, faixas, restrições e cores, e a chamada aceita `estilo` ao lado do `perfil`. Os 19 perfis sem estilo e com `atual` saem com o hash aprovado antes, e as 19 assinaturas da pessoa valem. O `minimo` faz os 19 perfis com 672 a 800 triângulos, 768 no sedã, e 1.524 a 1.752 nos conversíveis.
 3. O `brinquedo`, com as faixas que ele pede, e os 38 carros medidos. Feita em 2026-12-26: os 38 carros saem fechados, com 0 face fina, 0 recusa e as rodas 20 mm dentro da lataria; o `brinquedo` tem de 1.328 a 1.456 triângulos, e de 2.204 a 2.420 nos conversíveis. Ele pediu um parâmetro novo na família, `escalaDaCabine`, que encolhe os bancos do conversível e em 1 não muda nada, e nenhuma mudança no núcleo. Em 190 pedidos sorteados a até 7% das medidas, o `brinquedo` teve 0 recusa e 8 com face fina, e o `minimo`, 16 recusas e 0 com face fina. O `familias:check` confere os 38 pelo hash, em 9 s a mais, e a assinatura da pessoa para eles entra em `pessoa.estilos`, vazia até o aceite. As imagens estão no [banco de provas](../banco-de-provas/estilos-low-poly-2026-12-26/TENTATIVAS.md).
-4. O aceite, a skill, a prova com um agente novo e o fechamento.
+4. O aceite, a skill, a prova com um agente novo e o fechamento. Aceite em 2026-12-26: "sim, aceito os dois estilos e pode fechar e enviar" (por: brigsd, 2026-12-26).
 
 ## Riscos e parada
 

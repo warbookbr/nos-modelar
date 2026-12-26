@@ -2344,6 +2344,134 @@
         "hash": "sha256:91018fed2f2c8fc790fc2f76e9e676e31e8fa32885091d6fbeab0b7b3a29d9c3"
       }
     },
-    "observacao": "a pessoa viu os cinco tamanhos nas variantes da receita do carro de base, com a mesma geometria dos perfis; sobre o de base: \"sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia.\"; sobre o compacto, o grande, o baixo e o alto: \"sim, aceito os quatro tamanhos do carro\" (por: brigsd, 2026-12-22); o aceite vale para o formato geral; sobre o hatch: \"sim, aprovo a forma do hatch e pode encurtar os limites\"; sobre o canto reto corrigido no hatch, no compacto e no baixo (docs/modelar/banco-de-provas/hatch-lowpoly-2026-12-23/tres-quartos-antes-depois.png): \"sim, aceito o canto corrigido nos três e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/isometrica-traseira.png): \"sim, aprovo a forma da perua e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua de 4.770 mm, no lugar da de 4.200 (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/nova-tras.png): \"sim, aprovo a perua de 4,77 m e pode enviar\" (por: brigsd, 2026-12-24); sobre a ponta do para-choque de trás do hatch e do compacto (docs/modelar/banco-de-provas/para-choque-perto-do-arco-2026-12-24/de-perto.png): \"sim, aceito a nova ponta do para-choque e pode enviar\" (por: brigsd, 2026-12-24); sobre a roda nova nos sete perfis de antes (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/roda-antes-e-depois.png) e sobre as picapes simples, estendida e dupla, com o piso escuro da caçamba (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/simples-tras.png, estendida-tras.png e dupla-tras.png): \"sim, aceito as três picapes, a roda nova e o limite\" (por: brigsd, 2026-12-24) SUV, SUV longo e SUV curto, vistos em docs/modelar/banco-de-provas/suv-lowpoly-2026-12-25/suv-frente.png, suv-tras.png, suv-lateral.png e nas imagens irmãs dos outros dois: \"sim, aceito os três SUVs e o novo limite do teto\" (por: brigsd, 2026-12-25). Van, furgão de carga (com vidro atrás) e minivan, vistos em docs/modelar/banco-de-provas/van-lowpoly-2026-12-25/van-frente.png, van-tras.png, van-lateral.png, van-frontal.png e nas imagens irmãs dos outros dois: \"sim, aceito as três vans e os dois limites novos\" (por: brigsd, 2026-12-25). Conversível de quatro lugares, roadster e conversível compacto, vistos em docs/modelar/banco-de-provas/conversivel-lowpoly-2026-12-25/conversivel-frente.png, conversivel-tras.png, conversivel-lateral.png, conversivel-cima.png, conversivel-interior.png e nas imagens irmãs dos outros dois: \"sim, aceito os três conversíveis e o limite de 2.700\" (por: brigsd, 2026-12-26). Sedã de base, sedã grande, hatch e sedã baixo sem face fina, com a lataria andando até 1,24 mm, vistos em docs/modelar/banco-de-provas/faces-finas-do-carro-2026-12-26/antes-e-depois.png: \"sim, aceito os quatro e pode enviar\" (por: brigsd, 2026-12-26)."
+    "observacao": "a pessoa viu os cinco tamanhos nas variantes da receita do carro de base, com a mesma geometria dos perfis; sobre o de base: \"sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia.\"; sobre o compacto, o grande, o baixo e o alto: \"sim, aceito os quatro tamanhos do carro\" (por: brigsd, 2026-12-22); o aceite vale para o formato geral; sobre o hatch: \"sim, aprovo a forma do hatch e pode encurtar os limites\"; sobre o canto reto corrigido no hatch, no compacto e no baixo (docs/modelar/banco-de-provas/hatch-lowpoly-2026-12-23/tres-quartos-antes-depois.png): \"sim, aceito o canto corrigido nos três e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/isometrica-traseira.png): \"sim, aprovo a forma da perua e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua de 4.770 mm, no lugar da de 4.200 (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/nova-tras.png): \"sim, aprovo a perua de 4,77 m e pode enviar\" (por: brigsd, 2026-12-24); sobre a ponta do para-choque de trás do hatch e do compacto (docs/modelar/banco-de-provas/para-choque-perto-do-arco-2026-12-24/de-perto.png): \"sim, aceito a nova ponta do para-choque e pode enviar\" (por: brigsd, 2026-12-24); sobre a roda nova nos sete perfis de antes (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/roda-antes-e-depois.png) e sobre as picapes simples, estendida e dupla, com o piso escuro da caçamba (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/simples-tras.png, estendida-tras.png e dupla-tras.png): \"sim, aceito as três picapes, a roda nova e o limite\" (por: brigsd, 2026-12-24) SUV, SUV longo e SUV curto, vistos em docs/modelar/banco-de-provas/suv-lowpoly-2026-12-25/suv-frente.png, suv-tras.png, suv-lateral.png e nas imagens irmãs dos outros dois: \"sim, aceito os três SUVs e o novo limite do teto\" (por: brigsd, 2026-12-25). Van, furgão de carga (com vidro atrás) e minivan, vistos em docs/modelar/banco-de-provas/van-lowpoly-2026-12-25/van-frente.png, van-tras.png, van-lateral.png, van-frontal.png e nas imagens irmãs dos outros dois: \"sim, aceito as três vans e os dois limites novos\" (por: brigsd, 2026-12-25). Conversível de quatro lugares, roadster e conversível compacto, vistos em docs/modelar/banco-de-provas/conversivel-lowpoly-2026-12-25/conversivel-frente.png, conversivel-tras.png, conversivel-lateral.png, conversivel-cima.png, conversivel-interior.png e nas imagens irmãs dos outros dois: \"sim, aceito os três conversíveis e o limite de 2.700\" (por: brigsd, 2026-12-26). Sedã de base, sedã grande, hatch e sedã baixo sem face fina, com a lataria andando até 1,24 mm, vistos em docs/modelar/banco-de-provas/faces-finas-do-carro-2026-12-26/antes-e-depois.png: \"sim, aceito os quatro e pode enviar\" (por: brigsd, 2026-12-26). Os 19 perfis nos estilos brinquedo e mínimo, vistos em docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/brinquedo-19.png e docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/minimo-19.png, e as picapes também de trás, com a janela pequena da simples, a janela estreita e a falta da faixa clara na estendida e a caçamba curta da dupla ditas antes: \"sim, aceito os dois estilos e pode fechar e enviar\" (por: brigsd, 2026-12-26).",
+    "estilos": {
+      "brinquedo": {
+        "data": "2026-12-26",
+        "prancha": "docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/brinquedo-19.png",
+        "perfis": {
+          "alto": {
+            "hash": "sha256:b8a62588ad55d82c92f228af925b2235c80e2ee80ed05d9b3663772df7b27bf5"
+          },
+          "baixo": {
+            "hash": "sha256:40b21453c34d8a72be89403cd21da05016b5e8753fabc8ba2852fe818e60c87c"
+          },
+          "base": {
+            "hash": "sha256:c6582bea8e20d17aaaf81a66186e2539fdfab54256db28fb946b9e77d0e4f1f4"
+          },
+          "compacto": {
+            "hash": "sha256:12c7ed80e57c786e8b07cd11fdf78e56edf193b242b5c2f7b49d10cd45a0808f"
+          },
+          "conversivel": {
+            "hash": "sha256:8c76d4e343e8a1fe8ffe7eaa250b8500ef20996ac4ba4db1dad95261ed9f9e98"
+          },
+          "conversivel-compacto": {
+            "hash": "sha256:e679d03c8237f5bedd63a687dadea841018ed654d8076141359c9694f47b186f"
+          },
+          "grande": {
+            "hash": "sha256:9631b56d47542049c9da05d43c2bd34fd90221cbde84d7766252457d3c1cb3bc"
+          },
+          "hatch": {
+            "hash": "sha256:b199268b89434024831f331ea07ac654eb275bd11dee761eb9ac8281d7064ced"
+          },
+          "minivan": {
+            "hash": "sha256:4824b29de4aa75e5eb5cbbcf0c0bee894dbefa4281067573357da66db0f80619"
+          },
+          "perua": {
+            "hash": "sha256:3498c17c78b2c68f46b4fd394704cc67e5869b861e52b18ed64a294495f00039"
+          },
+          "picape": {
+            "hash": "sha256:cbacdcd1e9d63cb2092a234cb57ef96bdd239e2f7d15a87a6e2ade87551c64b4"
+          },
+          "picape-dupla": {
+            "hash": "sha256:9fe8600af0f2b23ee2158f9522db62f70a853ff096ddbf75abad3aac0c187ad1"
+          },
+          "picape-estendida": {
+            "hash": "sha256:bd96de288ce3320bbc9fcda5c7d41d41358994eee180ed8f353e26d3321b34cb"
+          },
+          "roadster": {
+            "hash": "sha256:aecb7d549bf9a4f18decef8876a7984d65ae5d8193171195d3323bc234804b44"
+          },
+          "suv": {
+            "hash": "sha256:0b564e8d976085adfc11507a9581755b3c5e6504dcab1540d6d6a48f87aeff6b"
+          },
+          "suv-curto": {
+            "hash": "sha256:4ef0a6d54b860a50a3f2b109c9cd96790d7aac34097036f0044ab3d646d339fe"
+          },
+          "suv-longo": {
+            "hash": "sha256:1483d525f5e9f5a17c32881978f0170398e8c59f83dc40e965afc9cb6f8a25b2"
+          },
+          "van": {
+            "hash": "sha256:df1ec8462c60205a04883cdc616dbeed8e99472dc819a32bc2bd08d398ba2d16"
+          },
+          "van-furgao": {
+            "hash": "sha256:a3ace44c5cc1b2b8340dc5f7b60b391cb103774df6acb64b8cc2abed3657185b"
+          }
+        }
+      },
+      "minimo": {
+        "data": "2026-12-26",
+        "prancha": "docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/minimo-19.png",
+        "perfis": {
+          "alto": {
+            "hash": "sha256:09795a3c4c0a81fe96c8913874e7540e7a9f4b2da24399277d0ffd6862bc2735"
+          },
+          "baixo": {
+            "hash": "sha256:bee0b616d72776ec5504a8cd28afd8db17a8a1d21f67747b99aeefbcd5a7426c"
+          },
+          "base": {
+            "hash": "sha256:215112c7855ad7bcf7dcd8b0a00a3f0233fff9b13bf7aa9dcd591150cb48550d"
+          },
+          "compacto": {
+            "hash": "sha256:3ade8fc2c96c5c38c33325e7a4972675c1ee7b4d12f76cf53821c505e416e7fe"
+          },
+          "conversivel": {
+            "hash": "sha256:4086c80626ede4d634716bf2779378cb7f988a32d854b8174c2ebd5b91d5cb20"
+          },
+          "conversivel-compacto": {
+            "hash": "sha256:0531ccdb65381b156919b904e210c166a52da40a1fbaf9b94f96eae73a56505a"
+          },
+          "grande": {
+            "hash": "sha256:94646203653741fa3a143dd779bb7a4c8ee692d6d520e911bd6450eb9065a34f"
+          },
+          "hatch": {
+            "hash": "sha256:10aebfc1e97919632dff38c22e6cb0dddde151d441c3098d3780b95db3f91693"
+          },
+          "minivan": {
+            "hash": "sha256:7984a8686fa4d18cd2629abd93483b19823c973011367a583ec973211c81bedc"
+          },
+          "perua": {
+            "hash": "sha256:b96224013371586581450c6d5393ecfb85068ecae6d0ada0e16b3c8e8b7f55b0"
+          },
+          "picape": {
+            "hash": "sha256:1bf4f4294b70f3f5e505708e535cdda8157d850c4c4c5062c6fb462f5b6425dd"
+          },
+          "picape-dupla": {
+            "hash": "sha256:3bec172af1ff7e1eb612fdc9c09dc2ee0178a0b1a5ea947b24e4dae3f752e002"
+          },
+          "picape-estendida": {
+            "hash": "sha256:5a721b74ce44a9e9ba4259968464ba1251c87277af1d925bceb1a768bcb3b000"
+          },
+          "roadster": {
+            "hash": "sha256:808cd884cd0150e5fd9456ec93a99d89d0d5df12fb3de83a89a8b261bcd43f45"
+          },
+          "suv": {
+            "hash": "sha256:e8001b7a290591fd1134ebf23e0376e451c0ec614aaee27497b49d4c4056cad0"
+          },
+          "suv-curto": {
+            "hash": "sha256:717b1289bba45ab3639f8491b9a32f94f3ed440e33a41a16e5e80b87a1153095"
+          },
+          "suv-longo": {
+            "hash": "sha256:03dc08f66c6fe1474e1de45d31fcf94686f42fd55aa1be523c4f403ac5faf29f"
+          },
+          "van": {
+            "hash": "sha256:284adff426cc03189a254ebd9f0df30068b47d525b10600e7332117f9f0f2088"
+          },
+          "van-furgao": {
+            "hash": "sha256:74b126f8d4c19a0e25afb5fa7f5303e80cc9b6c04892c842410a4929a464d060"
+          }
+        }
+      }
+    }
   }
 }
