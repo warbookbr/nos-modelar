@@ -18,4 +18,16 @@ Além do que o pacote sempre leva, o manifesto aceita `encaixes`, `colisores`, `
 
 Campo novo opcional sobe a versão menor do formato (`modelar.pacote@1.1`); o leitor de `@1` recusa dizendo que não conhece a versão ou o campo. Mudar o que um campo quer dizer, ou tornar um obrigatório, é `@2`.
 
+## Como o jogo instala
+
+`unity/` é um pacote UPM (`com.modelar.pacote`). O projeto o acrescenta pelo Package Manager, com "Add package from disk" no `unity/package.json`, ou copiando a pasta para `Packages/`; ele pede o glTFast 6.22.0 ou mais novo. Os `.meta` de `unity/` são parte do pacote: sem eles o prefab perde o script numa cópia nova.
+
+O menu "Modelar/Instalar pacotes de uma pasta..." recebe a pasta que tem os pacotes e a `comum/`. Em lote é `Unity -batchmode -projectPath <jogo> -executeMethod Modelar.Pacote.Editor.Instalador.EmLote -modelarOrigem <pasta> [-modelarPacotes a,b] [-modelarRelatorio <arquivo>]`, sem `-quit`; sai com 1 quando algum pacote é recusado, e o relatório fica em `Logs/modelar-pacote.txt`. "Modelar/Remontar os pacotes instalados" refaz os prefabs do que já está no projeto.
+
+Antes de copiar qualquer arquivo, o instalador confere formato, campos, sha256, clipes declarados contra `clipes.glb`, versão não rebaixada e, para nome que sumiu, o destino na tabela. Os arquivos vão para `Assets/Modelar/`, e o que se monta vai para `Assets/ModelarGerado/`: o prefab de cada pacote, o avatar, os `.anim` por classe e um controlador de teste que só serve para ver os clipes. O prefab sai sem controlador; o jogo põe o dele no Animator e usa os `.anim`.
+
+O prefab leva um esqueleto só, com as malhas de todos os níveis e um `LODGroup` pelas frações (nenhum quando há um nível), o avatar Generic no osso raiz, `loopTime` conforme o manifesto, os eventos `contato:<apoio>/<ponto>`, `solta:<apoio>/<ponto>` e `evento:<nome>`, recebidos em `PacoteModelar.Evento`, a velocidade de cada clipe em `PacoteModelar.clipes`, os limites para fora da tela medidos nos clipes, e os encaixes, colisores e dados quando o manifesto os traz. `boneco`, `pecas` e `zonas` ainda não são montados. Humanoid só com `--avatar=humanoid` e `--mapa` na montagem, sem promessa de que animação de fora sirva.
+
+Instalar uma versão nova edita o mesmo prefab: guid, objetos, componentes e filhos que o jogo pôs, controlador, eventos próprios nos `.anim` e material trocado pelo jogo continuam. Nó ou clipe renomeado pela tabela mantém a identidade. O que saiu do pacote e tem algo do jogo fica, e o relatório avisa. Um osso novo pede montar de novo todos os pacotes da classe, e o instalador recusa mudar a pasta comum se algum instalado dela não vier junto.
+
 O módulo não conhece objeto nenhum: não importa família, e um teste recusa palavra de domínio no código dele. O que o pacote ainda não leva é câmera, alvo de morfo, compressão e arquivo de fora, e cada um é recusado.

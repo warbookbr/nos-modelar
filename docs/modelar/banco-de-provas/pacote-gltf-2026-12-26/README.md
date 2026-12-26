@@ -18,3 +18,19 @@ Medidas de 2026-12-26 na Unity 6000.6.11f1 com glTFast 6.22.0, no renderizador e
 | controle: troca dos arquivos exportados, sem o pacote | 0 de 23 nós |
 
 A revisão adversária das duas fatias achou a conferência aceitando manifesto e arquivo alterados. Depois da correção, `campos.test.js` altera um de cada vez cerca de 470 campos do manifesto e cada propriedade dos `.glb` sem sobrevivente, e 42 mutações do código (conferência, ida e volta, fusão e comparação) derrubam ao menos um teste.
+
+## Fatia 3, instalador da Unity
+
+Medidas de 2026-12-26 num projeto limpo com `com.modelar.pacote` por caminho local, sobre o Zumbi B (corpo pintado da fatia 5 de humanoides de perto e cor lisa de longe, com 2 encaixes, colisores e dados declarados), a pessoa 1 e uma caixa sem ossos. O projeto e o roteiro de prova ficam em `tmp/pacote/` e não são versionados.
+
+| Medida | Resultado |
+| --- | --- |
+| instalar os 3 pacotes em lote, sem passo manual | 2,5 s no instalador e 14 s com a Unity abrindo |
+| ossos do prefab pelos clipes dele, 1.365 posições | pior 0,0015 mm |
+| imagem do prefab contra o `.glb` de origem, 4 rumos | perto, pessoa e caixa: nenhum ponto muda mais de 4/255; longe: 1 ponto em 239.695 muda 22 |
+| a mesma imagem numa cópia com URP 17.6.0, sem nada baixado | nenhum ponto muda mais de 4/255 |
+| malha fora dos limites para fora da tela, 38 instantes de cada clipe | 0 mm |
+| eventos em execução | golpe 12 de 12, trote 8 de 8 |
+| atualizar para a versão com um osso a mais, com componentes, filhos, controlador, material e cena do jogo | 74 de 74 referências, 13 de 13 estados com clipe |
+| nó renomeado pela tabela | mesmo objeto, com o que o jogo pôs |
+| defeitos: arquivo adulterado, clipe faltando, versão rebaixada, classe mudando sem os outros, nome sumido sem tabela | 5 de 5 recusados, `Assets` igual byte a byte |

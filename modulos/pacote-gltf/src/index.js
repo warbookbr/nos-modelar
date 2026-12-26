@@ -6,7 +6,7 @@
  * quando: para levar um objeto exportado a um motor de jogo sem repetir os clipes em cada cópia e com nomes que não mudam entre versões.
  * campos: id e versao (maior.menor.correção); niveis, lista de { nome, bytes, fracaoDaTela? }, com a fração obrigatória fora de perto,
  *   medio e longe; movimentos, obrigatório quando o .glb tem clipes; classe (nome da pasta comum), obrigatória quando há esqueleto;
- *   perfil (só registrado), commit, ficha { nome, sha256 }, licenca, autoria, mapaDeOssos { nomeDeFora: osso }, importador,
+ *   perfil (só registrado), commit, ficha { nome, sha256 }, licenca, autoria, mapaDeOssos { nomeDeFora: osso }, avatar ('generico', o de sempre, ou o do motor para bípede, com o mapa), importador,
  *   versaoAnterior, tabela e declaracoes { encaixes, colisores, boneco, dados, pecas, zonas }, opcionais.
  * devolve: { arquivos, manifesto, relatorio }; `arquivos` leva os bytes por caminho relativo à pasta de saída.
  * recusa: nome ausente ou repetido, esqueleto ou clipes diferentes entre níveis, clipe sem par no movimentos.json ou de duração

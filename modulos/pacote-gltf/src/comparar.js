@@ -49,6 +49,7 @@ function quebrasDe(a, b) {
   if (a.nomeDaCena !== b.nomeDaCena) quebrar('cena', `o nome de cena mudou de '${a.nomeDaCena}' para '${b.nomeDaCena}'`);
   if (Boolean(a.esqueleto) !== Boolean(b.esqueleto)) quebrar('esqueleto', 'o esqueleto apareceu ou sumiu');
   else if (a.esqueleto && a.esqueleto.classe !== b.esqueleto.classe) quebrar('classe', `a classe mudou de '${a.esqueleto.classe}' para '${b.esqueleto.classe}', e os clipes mudam de pasta`);
+  if ((a.esqueleto?.avatar ?? 'generico') !== (b.esqueleto?.avatar ?? 'generico')) quebrar('avatar', 'o tipo de avatar mudou');
   for (const o of a.esqueleto?.ossos ?? []) {
     const n = b.esqueleto?.ossos.find((x) => x.nome === o.nome);
     if (!n) continue;

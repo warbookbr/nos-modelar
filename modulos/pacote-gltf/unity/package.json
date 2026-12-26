@@ -1,0 +1,12 @@
+{
+  "name": "com.modelar.pacote",
+  "version": "1.0.0",
+  "displayName": "Modelar Pacote",
+  "description": "Instala as pastas modelar.pacote@1: confere, copia para o projeto e monta e atualiza o prefab.",
+  "unity": "6000.0",
+  "dependencies": {
+    "com.unity.cloud.gltfast": "6.22.0",
+    "com.unity.modules.animation": "1.0.0",
+    "com.unity.modules.physics": "1.0.0"
+  }
+}

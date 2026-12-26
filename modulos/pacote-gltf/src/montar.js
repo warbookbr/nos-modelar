@@ -25,7 +25,7 @@ export const PASSAGENS = Object.freeze([
  * @param {object} [o.declaracoes] encaixes, colisores, boneco, dados, pecas, zonas
  * @returns {{arquivos: Map<string, Uint8Array>, manifesto: object, relatorio: object}} caminhos relativos à pasta de saída, com `/`
  */
-export function montarPacote({ id, versao, perfil = 'pc', niveis, movimentos = null, classe = null, commit = null, ficha = null, licenca = LICENCA_PADRAO, autoria = null, mapaDeOssos = null, importador = null, versaoAnterior = null, tabela = null, declaracoes = {} }) {
+export function montarPacote({ id, versao, perfil = 'pc', niveis, movimentos = null, classe = null, commit = null, ficha = null, licenca = LICENCA_PADRAO, autoria = null, mapaDeOssos = null, avatar = null, importador = null, versaoAnterior = null, tabela = null, declaracoes = {} }) {
   if (!ID.test(id ?? '') || id === 'comum') recusar('id-invalido', `'${id}' não serve de id; use minúsculas, números e hífen, menos 'comum'.`);
   if (!niveis?.length) recusar('sem-nivel', 'O pacote precisa de ao menos um arquivo.');
   if (new Set(niveis.map((n) => n.nome)).size !== niveis.length) recusar('id-repetido', 'Dois níveis têm o mesmo nome.');
@@ -94,7 +94,7 @@ export function montarPacote({ id, versao, perfil = 'pc', niveis, movimentos = n
     },
     nomeDaCena: NOME_DA_CENA,
     arquivos: lista,
-    esqueleto: esqueleto ? { classe, sha256: esqueleto.sha256, ossos: esqueleto.ossos, ...(mapaDeOssos ? { mapaDeOssos } : {}) } : null,
+    esqueleto: esqueleto ? { classe, sha256: esqueleto.sha256, ossos: esqueleto.ossos, ...(avatar ? { avatar } : {}), ...(mapaDeOssos ? { mapaDeOssos } : {}) } : null,
     clipes,
     niveis: doNivel,
     materiais,

@@ -58,7 +58,7 @@ export const FORMA = obj({
   origem: obj({ gerador: texto, commit: texto, ficha: obj({ nome: texto, sha256: sha }), movimentos: obj({ sha256: sha }), entradas: lista(obj({ nivel: id, bytes: inteiro, sha256: sha }), 1) }, ['commit', 'ficha', 'movimentos']),
   nomeDaCena: texto,
   arquivos: lista(obj({ papel: um(...PAPEIS), caminho: texto, bytes: inteiro, sha256: sha }), 1),
-  esqueleto: ouNulo(obj({ classe: id, sha256: sha, ossos: lista(OSSO, 1), mapaDeOssos: mapa(texto) }, ['mapaDeOssos'])),
+  esqueleto: ouNulo(obj({ classe: id, sha256: sha, ossos: lista(OSSO, 1), avatar: um('generico', 'humanoid'), mapaDeOssos: mapa(texto) }, ['avatar', 'mapaDeOssos'])),
   clipes: lista(CLIPE),
   niveis: lista(obj({ nome: id, arquivo: texto, fracaoDaTela: fracao, triangulos: inteiro, vertices: inteiro, conteudo: sha, nos: lista(NO, 1), malhas: lista(obj({ nome: texto, materiais: nomes }), 1) }), 1),
   materiais: lista(obj({ id: texto, classe: um('opaco', 'emissivo', 'recorte', 'transparente'), imagem: ouNulo(sha), arquivo: texto, cor: um('vertice', 'material'), fundidos: nomes, niveis: nomes }, ['arquivo']), 1),
@@ -92,6 +92,7 @@ function conferirCitacoes(m) {
   m.niveis.forEach((n, i) => { if (i && !(n.fracaoDaTela < m.niveis[i - 1].fracaoDaTela)) nao('fracao-invalida', `a fração da tela de '${n.nome}' não é menor que a do nível antes dele`); });
   const ossos = new Set(m.esqueleto?.ossos.map((o) => o.nome) ?? []);
   for (const [campo, l] of [['encaixes', m.encaixes], ['colisores', m.colisores], ['boneco', m.boneco]]) for (const x of l ?? []) if (!ossos.has(x.osso)) nao('osso-ausente', `'${campo}' cita o osso '${x.osso}', que o esqueleto não tem`);
+  if (m.esqueleto?.avatar === 'humanoid' && !m.esqueleto.mapaDeOssos) nao('manifesto-invalido', 'o avatar Humanoid pede o mapa de ossos');
   for (const nome of Object.values(m.esqueleto?.mapaDeOssos ?? {})) if (!ossos.has(nome)) nao('osso-ausente', `o mapa de ossos aponta para '${nome}'`);
   for (const z of m.zonas ?? []) if (!m.materiais.some((x) => x.id === z.material)) nao('material-ausente', `a zona '${z.nome}' cita o material '${z.material}'`);
   for (const p of m.pecas ?? []) for (const o of p.naoCombina ?? []) if (o === p.id || !m.pecas.some((x) => x.id === o)) nao('peca-ausente', `a peça '${p.id}' não combina com '${o}', que não é outra peça`);
@@ -117,7 +118,7 @@ export function validarTabela(t) {
 /** O que o manifesto traz de declaração, e que o relatório repete para uma contradição aparecer. */
 export function declaradoDe(m) {
   const d = {
-    perfil: m.perfil, licenca: m.licenca, autoria: m.autoria, commit: m.origem.commit, ficha: m.origem.ficha, classe: m.esqueleto?.classe, mapaDeOssos: m.esqueleto?.mapaDeOssos,
+    perfil: m.perfil, licenca: m.licenca, autoria: m.autoria, commit: m.origem.commit, ficha: m.origem.ficha, classe: m.esqueleto?.classe, avatar: m.esqueleto?.avatar, mapaDeOssos: m.esqueleto?.mapaDeOssos,
     entradas: m.origem.entradas, importador: m.importador, versaoAnterior: m.versaoAnterior, tabela: m.tabela, fracoes: Object.fromEntries(m.niveis.map((n) => [n.nome, n.fracaoDaTela])),
     ...Object.fromEntries(DECLARACOES.map((k) => [k, m[k]])),
     imagens: m.materiais.some((x) => x.arquivo) ? Object.fromEntries(m.materiais.filter((x) => x.arquivo).map((x) => [x.id, x.arquivo])) : undefined,

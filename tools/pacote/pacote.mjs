@@ -15,6 +15,7 @@ export const AJUDA = `npm run pacote -- <montar|conferir|comparar> [pastas] [op�
              --fracao=<nome>=<0 a 1>        obrigatória em nível que não se chame perto, medio ou longe
              --perfil=<${PERFIS.join('|')}>   --commit=<hash>   --ficha=<arquivo>   --licenca=<texto>   --autoria=<texto>
              --mapa=<arquivo.json>          nomes de fora para os ossos
+             --avatar=<generico|humanoid>  o avatar que o motor faz; humanoid pede --mapa e não se promete
              --declaracoes=<arquivo.json>   encaixes, colisores, boneco, dados, pecas e zonas
              --importador=<nome>@<versão>   o importador em que o pacote foi provado
              --tabela=<arquivo.json>        obrigatória quando a mudança sobre o pacote já gravado é maior
@@ -24,7 +25,7 @@ export const AJUDA = `npm run pacote -- <montar|conferir|comparar> [pastas] [op�
              sai com código 1 quando a mudança é maior e a tabela não a cobre, ou a versão é rebaixada`;
 
 const USA = {
-  montar: ['id', 'versao', 'saida', 'nivel', 'fracao', 'classe', 'movimentos', 'perfil', 'commit', 'ficha', 'licenca', 'autoria', 'mapa', 'declaracoes', 'importador', 'tabela', 'trocar-classe'],
+  montar: ['id', 'versao', 'saida', 'nivel', 'fracao', 'classe', 'movimentos', 'perfil', 'commit', 'ficha', 'licenca', 'autoria', 'mapa', 'avatar', 'declaracoes', 'importador', 'tabela', 'trocar-classe'],
   conferir: ['nivel'], comparar: ['tabela', 'json'],
 };
 const SEM_VALOR = ['trocar-classe', 'json'];
@@ -135,7 +136,7 @@ export async function montar(o, { mover = renameSync, avisar = () => {} } = {}) 
     niveis: [...entradas].map(([n, bytes]) => ({ nome: n, bytes, ...(fracoes[n] === undefined ? {} : { fracaoDaTela: Number(fracoes[n]) }) })),
     movimentos: o.movimentos ? lerJsonDe(o.movimentos) : null, classe: o.classe ?? null,
     commit: o.commit ?? null, ficha: o.ficha ? { nome: basename(o.ficha), sha256: sha256(ler(o.ficha)) } : null,
-    ...(o.licenca ? { licenca: o.licenca } : {}), autoria: o.autoria ?? null, mapaDeOssos: o.mapa ? lerJsonDe(o.mapa) : null,
+    ...(o.licenca ? { licenca: o.licenca } : {}), autoria: o.autoria ?? null, mapaDeOssos: o.mapa ? lerJsonDe(o.mapa) : null, avatar: o.avatar ?? null,
     importador: o.importador ? { nome, versao } : null, declaracoes: o.declaracoes ? lerJsonDe(o.declaracoes) : {},
   };
   let r = montarPacote(pedido), comparacao = null;
