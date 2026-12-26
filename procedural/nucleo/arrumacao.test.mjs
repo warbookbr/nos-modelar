@@ -9,7 +9,8 @@
        medido no arquivo: todos os imports locais dele apontam para
        `procedural/`, e ele não lê arquivo nenhum. Teste que importa o núcleo e
        também uma ferramenta, ou que lê um documento para cobrar dele o que o
-       núcleo faz, prova a ferramenta ou o documento e fica onde está.
+       núcleo faz, prova a ferramenta ou o documento e fica onde está, e
+       teste que importa código de uma família prova a família.
 
    (2) Pasta chamada `motor`. A palavra servia a duas coisas diferentes, o
        núcleo e o motor de prancha, e a mesma palavra em dois lugares foi o que
@@ -58,6 +59,8 @@ export function provaSoONucleo(arquivo, texto) {
   if (alvos.length === 0) return false;
   if (!alvos.some((alvo) => alvo.startsWith(`procedural${sep}nucleo${sep}`))) return false;
   if (LE_ARQUIVO.test(texto)) return false;
+  /* quem importa código de uma família prova a família, e mora com ela */
+  if (alvos.some((alvo) => alvo.startsWith(`procedural${sep}familias${sep}`))) return false;
   return alvos.every((alvo) => alvo.startsWith(`procedural${sep}`));
 }
 
@@ -89,5 +92,8 @@ describe('a arrumação do núcleo', () => {
     expect(provaSoONucleo('tools/x/a.test.ts', `${soNucleo}\nimport { f } from './ferramenta.mjs';`)).toBe(false);
     expect(provaSoONucleo('tools/x/a.test.ts', `${soNucleo}\nreadFileSync(DOC, 'utf8');`)).toBe(false);
     expect(provaSoONucleo('tools/x/a.test.ts', "import { f } from './ferramenta.mjs';")).toBe(false);
+    const comPeca = "import { nucleo } from '../../nucleo/entrada.js';\nimport { r } from '../../pecas/x/receita.js';";
+    expect(provaSoONucleo('procedural/familias/x/a.test.mjs', comPeca)).toBe(true);
+    expect(provaSoONucleo('procedural/familias/x/a.test.mjs', `${comPeca}\nimport { f } from './index.js';`)).toBe(false);
   });
 });
