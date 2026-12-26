@@ -6,6 +6,6 @@ Medido nos aparelhos de caixa (2026-10-16): uma família que já cobre o objeto,
 
 O processo leve não depende de laço por unidade. Um `modelador` escreve a família e os perfis, o `critico-visual` cego olha uma prancha com os perfis lado a lado em uma ou duas rodadas, e o processo para na terceira rodada sem chegar a 8; o laço completo de uma peça vai até 6 rodadas, como diz a definição única em `docs/modelar/usar/REFERENCIA-E-CRITICA-VISUAL.md`. A forma continua sendo aprovada pela pessoa em imagem, com `npm run familia -- aprovar <id>`.
 
-Ao mudar uma faixa ou uma opção da família depois da aprovação, o hash dos pontos extremos muda e a aprovação da pessoa se esvazia. Termine as mudanças de faixa antes de pedir o aceite, e peça o aceite uma vez só, com a prancha final.
+Ao mudar uma faixa ou uma opção da família depois da aprovação, o hash dos pontos extremos muda, a aprovação da pessoa sem assinatura por perfil se esvazia e cada perfil assinado que mudou pede assinatura nova. Termine as mudanças de faixa antes de pedir o aceite, e peça o aceite uma vez só, com a prancha final.
 
 O custo medido: a família levou cerca de 294 mil tokens (91 chamadas, 100 mil só de leitura), os ajustes depois da primeira prancha 285 mil, e os três perfis seguintes 184 mil (60 chamadas), contra 400 mil a 1,5 milhão por peça do avião. Quase todo o custo está na primeira família; cada perfil novo custa uma fração.

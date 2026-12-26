@@ -29,6 +29,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `validar:modelagem` | Valida um pacote de modelagem: bytes canônicos e o alvo conferido pela régua sem navegador. |
 | `absorver` | Mede se a receita reescrita chega onde a pessoa deixou a peça ao arrastar os cantos na bancada. |
 | `alisar` | Calcula quanto mover cada valor editável de uma receita para tirar a ondulação da superfície de subdivisão sem afastá-la dos pontos medidos. |
+| `antes-e-depois` | Mostra a peça, ou os perfis de uma família, em dois commits lado a lado, cada lado pelo código do seu commit. |
 | `malha:assinatura` | A assinatura de cada parte e da peça inteira, e a comparação de duas rodadas. |
 | `ativar:bancada` | Ativa uma peça ou montagem procedural na sessão aberta da bancada. |
 | `capacidade` | Lista os ajudantes de gaiola e imprime a ficha de um deles, recortada do cabeçalho do arquivo. |
@@ -109,7 +110,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `reguas:malha:acervo` | Roda as três réguas de malha sobre o acervo inteiro e imprime a tabela. |
 | `crista:regularidade` | Percorre cada crista da superfície de subdivisão e acusa onde o que ela mede varia de repente, com a posição em mm. |
 | `residente` | Mantém vivo, para uma cópia do repositório, o que o descrever, a guarda e a captura da bancada pagariam a cada comando, e encerra sozinho. |
-| `esboco:nucleo` | Faz a cópia isolada achar na raiz do repositório principal o pacote que ela não tem. |
+| `antes-e-depois`, `esboco:nucleo` | Faz a cópia isolada achar na raiz do repositório principal o pacote que ela não tem. |
 | `retrato:acervo` | Mede cada peça do acervo e compara dois retratos, para saber o que uma mudança no núcleo fez com as peças que já estavam aprovadas. |
 | `rodada` | Mede a receita, registra a rodada do laço de modelagem com a decisão da pessoa e diz a próxima ação. |
 | `silhueta:desvio` | O desvio da silhueta de uma peça contra um contorno de referência, em milímetro, por trecho. |

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3129 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3131 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -5007,6 +5007,8 @@
 - `alterar-montagem.test.ts` — alterar-montagem.test.ts — alteração semântica compacta de montagem.
 - `analise-da-peca.mjs` — analise-da-peca.mjs — o passo "Pare e analise": a matriz de vistas que a IA precisa olhar antes de declarar uma forma pronta, o manifesto que prova que ela f…
 - `analise-da-peca.test.mjs` — analise-da-peca.test.mjs — a matriz do "Pare e analise", o manifesto e o zoom.
+- `antes-e-depois.mjs` — antes-e-depois.mjs — a peça, ou os perfis de uma família, em dois commits, lado a lado numa imagem, com a mesma câmera.
+- `antes-e-depois.test.mjs` — A imagem de antes e depois entre dois commits, num repositório de prova: a receita e o contrato são iguais nos dois commits, e só o código que os expande mud…
 - `aprovacao-da-familia-fio.mjs` — aprovacao-da-familia-fio.mjs — o processo de medição de `aprovarFamiliaEmParalelo`: carrega a família do módulo e do nome que recebe na linha de comando e de…
 - `aprovacao-da-familia.mjs` — aprovacao-da-familia.mjs — a camada mecânica da aprovação de uma família, sem gastar token.
 - `aprovacao-da-familia.test.mjs` — aprovacao-da-familia.test.mjs — a camada mecânica da aprovação de uma família e o hash preso ao `aprovacao.json`. A prova: a família de fixture aprovada; a b…

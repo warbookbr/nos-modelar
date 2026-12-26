@@ -36,6 +36,7 @@ import { basename, dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { PNG } from 'pngjs';
 import { neutroCanonico } from '../../procedural/nucleo/nucleo.js';
+import { FORMATO_DO_NEUTRO_EM_TEXTO, impressaoDaReceita, neutroEmTexto } from '../../procedural/nucleo/planejador/neutro-em-texto.js';
 import { VISTAS_BANCADA } from '../../src/autoria/vistas-da-bancada.js';
 import { lerEsboco } from '../../modulos/esboco-nucleo/src/ler-esboco.js';
 import { receitaDaOpcao, RecusaDoEsboco, caixaDaMalha } from '../../modulos/esboco-nucleo/src/opcao.js';
@@ -228,9 +229,11 @@ const ESTILO = '.p{background:#fff;border:1px solid #ddd}.i{position:relative}.i
  * @param {string} o.saida       o PNG a gravar
  * @param {string} [o.referencia]  a imagem de referência, no primeiro painel, na proporção dela e não na escala das opções
  * @param {string} o.titulo      a linha de cima da imagem
+ * @param {boolean} [o.malhaPronta]  a bancada desenha o `neutro` de cada painel, sem executar a receita; a página que não o ler é erro
+ * @param {number} [o.colunas]   quantos painéis por linha, com uma vista só (padrão: todos numa linha)
  * @returns {Promise<{ saida, cameras, telas: Array, largura, altura }>}
  */
-export async function capturarLadoALado({ paineis, vista, vistas = null, saida, titulo, largura = null, cores = true, rodape = '', referencia = null, logger = () => {} }) {
+export async function capturarLadoALado({ paineis, vista, vistas = null, saida, titulo, largura = null, cores = true, rodape = '', referencia = null, malhaPronta = false, colunas = null, logger = () => {} }) {
   if (!paineis.length) throw new Error('nada a capturar');
   const lista = vistas?.length ? vistas : [vista];
   const grade = lista.length > 1;
@@ -239,6 +242,8 @@ export async function capturarLadoALado({ paineis, vista, vistas = null, saida, 
   const H = Math.min(1400, Math.max(320, Math.max(...cameras.map((c) => Math.round((W * c.meiaAltura) / c.meiaLargura / 2) * 2))));
   mkdirSync(SESSOES, { recursive: true });
   const arquivos = paineis.map((p, i) => join(SESSOES, `esboco-nucleo-${process.pid}-${i + 1}.json`));
+  const arquivosDasMalhas = malhaPronta ? arquivos.map((a) => a.replace(/\.json$/, '.neutro.json')) : [];
+  const daRaiz = (arquivo) => relative(REPO, arquivo).replaceAll('\\', '/');
   paineis.forEach((p, i) => {
     const payload = {
       status: 'conectado',
@@ -247,6 +252,10 @@ export async function capturarLadoALado({ paineis, vista, vistas = null, saida, 
       referencias: { pranchas: [], imagens: [], criterios: [] },
       receita: p.receita,
     };
+    if (malhaPronta) {
+      writeFileSync(arquivosDasMalhas[i], neutroEmTexto(p.neutro, { impressao: impressaoDaReceita(p.receita) }), 'utf8');
+      payload.neutro = { formato: FORMATO_DO_NEUTRO_EM_TEXTO, arquivo: daRaiz(arquivosDasMalhas[i]) };
+    }
     writeFileSync(arquivos[i], JSON.stringify(payload), 'utf8');
   });
   const captura = await abrirCapturaCompartilhada({ logger: null, dependencias: DEPENDENCIAS_DA_CAPTURA });
@@ -256,9 +265,14 @@ export async function capturarLadoALado({ paineis, vista, vistas = null, saida, 
     const erros = [];
     page.on('pageerror', (e) => erros.push(e.message));
     for (const [i, p] of paineis.entries()) {
-      const params = new URLSearchParams({ sessao: relative(REPO, arquivos[i]).replaceAll('\\', '/'), projecao: 'ortografica', vista: lista[0] });
+      const params = new URLSearchParams({ sessao: daRaiz(arquivos[i]), projecao: 'ortografica', vista: lista[0] });
       await page.goto(`${captura.base}?${params}`, { waitUntil: 'load', timeout: PRAZO_DE_CARGA_MS });
       await page.waitForFunction(() => { const b = window.__mecanificaBancada; if (b?.erro) throw new Error(String(b.erro)); return b?.carregado === true; }, undefined, { timeout: PRAZO_DE_CARGA_MS });
+      if (malhaPronta) {
+        /* a página que não lê a malha executa a receita e só avisa no console: aqui isso desenharia outra forma */
+        const origem = await page.evaluate(() => window.__mecanificaBancada.neutroDaSessao);
+        if (origem?.origem !== 'gravado') throw new Error(`${p.titulo}: a bancada não desenhou a malha pronta (${origem?.motivo ?? 'sem motivo'})`);
+      }
       await page.evaluate((c) => window.__mecanificaBancada.auditoria({ cores: c }), cores);
       await page.evaluate(esperarQuadros, 3);
       const imagens = [];
@@ -276,19 +290,19 @@ export async function capturarLadoALado({ paineis, vista, vistas = null, saida, 
     await page.close();
     const texto = (p) => `<div class="t">${esc(p.titulo)}</div><div class="n">${esc(p.nota)}</div>${legenda(p.rotulos)}`;
     const alvo = referencia ? `<div class="p"${grade ? ` style="width:${W}px;margin-bottom:10px"` : ''}><div class="i" style="width:${W}px;height:${H}px"><img src="data:image/${/\.png$/i.test(referencia) ? 'png' : /\.webp$/i.test(referencia) ? 'webp' : 'jpeg'};base64,${readFileSync(referencia).toString('base64')}" width="${W}" height="${H}" style="object-fit:contain"></div><div class="t">referência</div><div class="n">a imagem do objeto, fora da escala das opções</div></div>` : '';
+    const porLinha = colunas ?? paineis.length + (alvo ? 1 : 0);
     const corpo = grade
       ? alvo + blocos.map(({ p, imagens }) => `<div class="p" style="margin-bottom:10px"><div style="display:grid;grid-template-columns:repeat(${imagens.length},${W}px);gap:6px">${imagens.map((im) => `<div>${im.html}<div class="v">vista ${esc(VISTAS_BANCADA[im.vista].nome.toLowerCase())}</div></div>`).join('')}</div>${texto(p)}</div>`).join('')
-      : `<div style="display:grid;grid-template-columns:repeat(${paineis.length + (alvo ? 1 : 0)},${W}px);gap:10px">${alvo}${blocos.map(({ p, imagens }) => `<div class="p">${imagens[0].html}${texto(p)}</div>`).join('')}</div>`;
+      : `<div style="display:grid;grid-template-columns:repeat(${porLinha},${W}px);gap:10px">${alvo}${blocos.map(({ p, imagens }) => `<div class="p">${imagens[0].html}${texto(p)}</div>`).join('')}</div>`;
     const html = `<html><head><meta charset="utf-8"></head><body style="margin:0;background:#f4f2ee;font-family:sans-serif;color:#222"><div style="padding:10px 14px;font-size:20px"><b>${esc(titulo)}</b></div><div style="padding:0 14px">${corpo}</div><div style="padding:8px 14px 12px;font-size:13px;color:#555">${esc(rodape)}</div><style>${ESTILO}</style></body></html>`;
-    const colunas = grade ? lista.length : paineis.length + (referencia ? 1 : 0);
-    const folha = await captura.browser.newPage({ viewport: { width: colunas * (W + 10) + 30, height: H + 200 } });
+    const folha = await captura.browser.newPage({ viewport: { width: (grade ? lista.length : porLinha) * (W + 10) + 30, height: H + 200 } });
     await folha.setContent(html);
     mkdirSync(dirname(saida), { recursive: true });
     await folha.screenshot({ path: saida, fullPage: true });
     await folha.close();
   } finally {
     await captura.fechar();
-    for (const a of arquivos) rmSync(a, { force: true });
+    for (const a of [...arquivos, ...arquivosDasMalhas]) rmSync(a, { force: true });
   }
   const png = PNG.sync.read(readFileSync(saida));
   return { saida, camera: cameras[0], cameras, telas, largura: png.width, altura: png.height, quadro: [W, H] };
