@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3203 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3214 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -438,6 +438,22 @@
 ## docs/modelar/banco-de-provas/conversivel-lowpoly-2026-12-25/
 
 - `TENTATIVAS.md` — Tentativas: o conversível low poly
+
+## docs/modelar/banco-de-provas/corpo-e-movimento-2026-12-26/
+
+- `1-inventario.md` — Inventário: o que há para personagem com ossos e animação
+- `2-corpo-e-pele.md` — Corpo, esqueleto e pele em níveis de detalhe
+- `3-movimento-e-fisica.md` — Movimento e física sem captura de movimento
+- `4-auditoria-e-agentes.md` — Como uma IA entende, audita e corrige movimento, e que agentes e ferramentas isso pede
+- `5-revisao.md` — Revisão adversarial da proposta
+- `README.md` — Corpo com ossos e movimento
+
+## docs/modelar/banco-de-provas/corpo-e-movimento-2026-12-26/ensaios/
+
+- `ensaio-ops.mjs` — Peso sobrevive a unir/arranja/subdivisao-posterior? E a receita com pele passa pelo descrever e pela bancada neutra (adaptar-three)?
+- `ensaio-pele.mjs` — Ensaio: braço de dois ossos passa por receita -> núcleo -> adaptador -> animação -> glTF?
+- `ensaio-uniao-e-doc.mjs` — Peso apos uniao booleana; formas de ESQUELETO/ANIMACOES que a skill criar-peca documenta.
+- `perna.mjs` — Ensaio: perna de 2 ossos, caminhada no lugar, escorregao do tornozelo no apoio. Sem dependencias.
 
 ## docs/modelar/banco-de-provas/correcao-de-superficie-2026-11-16/
 
@@ -1165,6 +1181,7 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
+- `2026-12-26-corpo-com-ossos-e-movimento.md` — Corpo com ossos e movimento: do boneco simples ao primeiro zumbi
 
 ## docs/modelar/usar/
 
