@@ -182,6 +182,8 @@ export const TESTES_LENTOS = [
   'procedural/familias/carro-lowpoly/van.test.mjs',
   /* 2026-12-25: o conversível nos três perfis, com a cabine pela Manifold em cada extremo de faixa; 41 s sozinho */
   'procedural/familias/carro-lowpoly/conversivel.test.mjs',
+  /* 2026-12-26: as faces finas da lataria em 95 pedidos sorteados em volta dos 19 perfis, cada um com e sem o acerto; uns 25 s sozinho */
+  'procedural/familias/carro-lowpoly/faces-finas.test.mjs',
   'procedural/pecas/carro-lowpoly-base/receita.test.mjs',
   'procedural/nucleo/friso-contato.test.mjs',
   'procedural/nucleo/paineis-por-vaos-grande.test.ts',

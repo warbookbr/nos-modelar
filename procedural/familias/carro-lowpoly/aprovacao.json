@@ -53,7 +53,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:140f20dfae27c40530a165008f63590103066b8df5bfd6a7b70b8e667b4220a4",
+        "hash": "sha256:a0654c2f0a55c2061dd7a72eab4ebc20cd6670084b90ecd7db838075dc29b674",
         "medidas": []
       }
     },
@@ -231,7 +231,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:0fbb37522ef62ccf22ab9c5fd59bf71367e74573d5214093748669d82e9fb611",
+        "hash": "sha256:8d1bd2d4df22885c3c302a1200e3d36b4660fbf077ba0d156f8e7332d5fabc88",
         "medidas": []
       },
       "base": {
@@ -282,7 +282,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:140f20dfae27c40530a165008f63590103066b8df5bfd6a7b70b8e667b4220a4",
+        "hash": "sha256:a0654c2f0a55c2061dd7a72eab4ebc20cd6670084b90ecd7db838075dc29b674",
         "medidas": []
       },
       "compacto": {
@@ -486,7 +486,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:46d960f30b1abcc8a2adaca50701f6e7774d5f8588dc18a1359338ee28bf9ba9",
+        "hash": "sha256:50cc0225e4e33846ac94338d4afd7de1d15519606232ccf626382a6a0502973f",
         "medidas": []
       },
       "hatch": {
@@ -537,7 +537,7 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:3cba50536a606ef3a50410a3699b21b95ed8183176d174b1486adbe70bc20954",
+        "hash": "sha256:bfa82c266917239804e20e2e3481dd071889b24e65cb66e8ea6de915de83a83d",
         "medidas": []
       },
       "minivan": {

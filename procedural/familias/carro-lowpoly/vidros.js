@@ -22,6 +22,7 @@
 
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. x
    positivo é o lado esquerdo (`Esq`). Função pura e determinística. */
+import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { menorXDasCadeias, yDoAltoDoVidro } from './contornos.js';
 import { vistasDoParaBrisa } from './cabine-aberta.js';
 
@@ -189,10 +190,19 @@ function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo, topo = 'no-teto') {
   return { lado: { trechos: lado }, frente: { trechos: frente }, planta: { trechos: planta } };
 }
 
+/* a espessura do vidro de rampa de pé `pe`, em mm: a dos outros vidros ou, no acerto do carro com face fina, a que a parede do recorte no pé
+   pede: ela é uma tira da largura do carro, e com 10 mm sai em triângulos finos acima de 1.667 mm (o dobro do limite da régua, com 2% de
+   margem, dá 12,3 mm em 2 m). A face de fora não anda, e a de dentro fica sob o vidro */
+function espessuraDaRampa(E, pe) {
+  if (!E.acerto) return ESPESSURA;
+  const largura = 2 * Math.min(naAltura(E.estufa[0], E.estufa[1], pe[1]), E.xCinturaDaEstufa);
+  return Math.max(ESPESSURA, 1.02 * 2 * LIMITE_DE_FACE_FINA * largura);
+}
+
 /* a tira de cada técnica, em mm para fora da face: o vidro e, no rebaixado, o recorte */
-function tiras(tecnica, recuo) {
+function tiras(tecnica, recuo, espessura = ESPESSURA) {
   if (tecnica === 'placa') return { vidro: [0, SALIENCIA], recorte: null };
-  if (tecnica === 'rebaixado') return { vidro: [-(recuo + ESPESSURA), -recuo], recorte: [-(recuo + ESPESSURA), FOLGA_DO_RECORTE] };
+  if (tecnica === 'rebaixado') return { vidro: [-(recuo + espessura), -recuo], recorte: [-(recuo + espessura), FOLGA_DO_RECORTE] };
   throw new Error(`carro-lowpoly: técnica do vidro ${JSON.stringify(tecnica)}; as que existem são ${TECNICAS.join(' e ')}`);
 }
 
@@ -214,8 +224,9 @@ export function vistasDosVidros(E, tecnica = TECNICA_DO_VIDRO, { recuo = RECUO }
   }
   const rampas = { paraBrisa: [E.basePB, E.topoD, E.topoDoParaBrisa], vidroTraseiro: [E.baseTampa, E.topoT, E.topoDoVidroTraseiro] };
   for (const [nome, [pe, alto, topo]] of Object.entries(rampas)) {
-    vidros[nome] = vistasDoVidroDeRampa(E, pe, alto, ...vidro, nome, topo);
-    if (recorte) recortes[nome] = vistasDoVidroDeRampa(E, pe, alto, ...recorte, `recorte${maiuscula(nome)}`, topo);
+    const daRampa = tiras(tecnica, recuo, espessuraDaRampa(E, pe));
+    vidros[nome] = vistasDoVidroDeRampa(E, pe, alto, ...daRampa.vidro, nome, topo);
+    if (recorte) recortes[nome] = vistasDoVidroDeRampa(E, pe, alto, ...daRampa.recorte, `recorte${maiuscula(nome)}`, topo);
   }
   return { vidros, recortes };
 }

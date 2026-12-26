@@ -22,7 +22,7 @@ import { bolsoesDasRodas, noBolsao } from './camadas.js';
 import { esqueletoDaFamilia } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 import { aba, colunaDaFrente, comAba, daPortaAoArco, foraDoCentro, foraDoDesenho, naReta, posicoes, sobraDaTraseira } from './medir-coluna-fina.js';
-import { finas, inclinacoes, leque, obliquas } from './medir-picape.js';
+import { finas, inclinacoes, leque, obliquas, semAcerto } from './medir-picape.js';
 import { solidoDoCarro } from './solido.js';
 
 const escolhas = escolhasDaFamilia(CONTRATO_LIDO);
@@ -47,10 +47,10 @@ for (const [perfil, { medida, desenho }] of Object.entries(SUVS)) describe(`o ${
     expect([0, 1, 2].map((e) => Math.round(Math.max(...todos.map((v) => v[e])) - Math.min(...todos.map((v) => v[e]))))).toEqual(medida);
     expect([obliquas(s), finas(s)]).toEqual([0, 0]);
     expect(foraDoDesenho(s, desenho), JSON.stringify(posicoes(s))).toEqual([]);
-    /* defeitos plantados: a roda de 24 lados, o canto cortado, o carro de base, o teto 90 mm mais curto e a moldura larga */
+    /* defeitos plantados: a roda de 24 lados, o canto cortado, o carro de base sem o acerto, o teto 90 mm mais curto e a moldura larga */
     expect(suv({ ladosDoPneu: 24 }).numeroDeTriangulos).toBeGreaterThan(TETO);
     expect(obliquas(suv({ cantos: 'chanfro-ate-o-ombro' }))).toBeGreaterThan(0);
-    expect(finas(carroLowpoly())).toBeGreaterThan(0);
+    expect(finas(semAcerto())).toBeGreaterThan(0);
     expect(foraDoDesenho(suv({ comprimentoDoTeto: s.esqueleto.p.comprimentoDoTeto - 0.02 }), desenho)).toContain('fimDoTeto');
     expect(foraDoDesenho(suv({ molduraDaJanela: 70 }), desenho)).toContain('comecoDaFixa');
   });

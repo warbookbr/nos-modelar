@@ -221,7 +221,8 @@ describe('sólido do carro de base em camadas', () => {
   });
 
   it('acusa o defeito plantado pelo nome do trecho: o nariz mais baixo, o arco de 6 lados entre os vértices e a frente mais afunilada na planta', () => {
-    const nariz = sombraContraAsFolhas(carroDeAntes({ alturaDoNariz: 0.85 }).carroceria);
+    /* sem o acerto das faces finas, que leva um vértice do arco pelo círculo e soma 0,2 mm ao desvio da corda */
+    const nariz = sombraContraAsFolhas(solidoDoCarro(parametrosDeAntes({ alturaDoNariz: 0.85 }), { acertar: false }).carroceria);
     expect(fora(nariz.lateral)).toEqual(['frente']);
     expect(nariz.frontal.ok && nariz.superior.ok).toBe(true);
     /* os vértices do arco ficam no círculo da folha; o desvio é o da corda, entre eles */

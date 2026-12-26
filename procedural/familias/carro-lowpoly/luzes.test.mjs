@@ -32,7 +32,7 @@ const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
 const DA_PECA = { ombro: 'simples', teto: 'plano-sem-chanfro', portaMalas: 'tampa-no-pe', topoDoParaBrisa: 'nas-janelas', topoDoVidroTraseiro: 'nas-janelas', paraChoque: 'peca', fresta: 'vinco' };
 const LUZES = { farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota' };
 /* as faces finas da carroceria da peça sem as luzes, e o teto de triângulos do pior canto da matriz (plano 2) */
-const FINAS_DA_PECA = 2;
+const FINAS_DA_PECA = 0;
 const TETO_DE_TRIANGULOS = 2000;
 const RAZAO_DO_VOLUME_COMUM = 1e-5;
 const sub = (p, q) => [q[0] - p[0], q[1] - p[1], q[2] - p[2]];

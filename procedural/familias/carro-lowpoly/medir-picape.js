@@ -3,6 +3,8 @@
    contra o desenho. Nada aqui entra no carro. */
 import { LIMITE_DE_FACE_FINA } from '../../nucleo/topologia.js';
 import { CACAMBA } from './contornos.js';
+import { parametrosDoCarro } from './index.js';
+import { solidoDoCarro } from './solido.js';
 
 /* as alturas em que a vertical por [x, z] cruza a carroceria, de cima para baixo */
 export function naVertical(c, x, z) {
@@ -39,6 +41,8 @@ const normal = (c, t) => {
   return { n: [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]], pts: [a, b, d], L: Math.max(Math.hypot(...u), Math.hypot(...w), Math.hypot(...b.map((x, i) => x - d[i]))) };
 };
 export const finas = ({ carroceria: c }) => c.triangulos.filter((t) => { const { n, L } = normal(c, t); return Math.hypot(...n) / 2 / (L * L) < LIMITE_DE_FACE_FINA; }).length;
+/** O carro sem o acerto das faces finas (`solidoDoCarro`), que sai com as faces finas do desenho: o defeito plantado das conferências de face fina. */
+export const semAcerto = (parametros = {}) => solidoDoCarro(parametrosDoCarro(parametros), { acertar: false });
 /* as faces verticais oblíquas do canto, entre o para-choque e a linha do ombro */
 export const obliquas = ({ carroceria: c, esqueleto: { corpo, A, paraChoques } }) => {
   const yDoOmbro = Math.max(...corpo.filter(([x]) => Math.abs(x - A.meiaLargura) < 1e-6).map(([, y]) => y));

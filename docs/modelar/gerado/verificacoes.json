@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 891,
+  "verificacoes": 892,
   "gates": 46,
-  "testes": 845,
-  "completas": 114,
+  "testes": 846,
+  "completas": 115,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -678,6 +678,27 @@
     "teto": "60",
     "origem": "o padrão do gerador de carro, em que a aprovação reprovou nove sondas, 2026-12-22",
     "prova": "procedural/familias/carro-lowpoly/extremos-do-padrao.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/faces-finas.test",
+   "caminho": "procedural/familias/carro-lowpoly/faces-finas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "carro de tamanho qualquer com face fina, ou acerto que muda carro sem face fina, soma triângulo, abre a lataria, muda a medida",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/solido.js",
+     "procedural/familias/carro-lowpoly/contornos.js",
+     "procedural/familias/carro-lowpoly/camadas.js",
+     "procedural/familias/carro-lowpoly/vidros.js",
+     "procedural/familias/carro-lowpoly/familia.json"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "612 de 1.011 carros sorteados em volta dos perfis saíam com face fina, e só o tamanho do perfil era conferido, 2026-12-26",
+    "prova": "procedural/familias/carro-lowpoly/faces-finas.test.mjs"
    }
   },
   {

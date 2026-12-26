@@ -114,7 +114,9 @@ describe('o hatch da família carro-lowpoly', () => {
       expect(abaDaEstufa(hatch({ ...base, portaMalas, fimDaEstufa: erro.servem.fimDaEstufa })), portaMalas).toEqual([]);
     }
     /* no mínimo da faixa, o grande de comprimento e entre-eixos do perfil não deixa lasca de tampa: a face mais fina e
-       a contagem das finas são as do perfil assinado (a soleira e o pé do vidro). O mínimo de -0,23 deixava 1,2 mm de tampa */
+       a contagem das finas são as do perfil assinado (a soleira e o pé do vidro). O mínimo de -0,23 deixava 1,2 mm de tampa. Medido no
+       desenho, sem o acerto que tira as faces finas dele; com ele, no mínimo não sobra nenhuma */
+    const semAcerto = (parametros) => solidoDoCarro(parametrosDoCarro({ perfil: 'grande', ...parametros }), { acertar: false });
     const razoes = ({ vertices, triangulos }) => triangulos.map((t) => {
       const [a, b, c] = t.map((k) => vertices[k]);
       const [ab, ac, bc] = [[a, b], [a, c], [b, c]].map(([p, q]) => p.map((v, i) => q[i] - v));
@@ -122,12 +124,13 @@ describe('o hatch da família carro-lowpoly', () => {
       return area / Math.max(...[ab, ac, bc].map((l) => Math.hypot(...l))) ** 2;
     });
     const finas = (s) => { const r = razoes(s.carroceria); return { menor: Math.min(...r), quantas: r.filter((x) => x < LIMITE_DE_FACE_FINA).length }; };
-    const doPerfil = finas(hatch({ perfil: 'grande' }));
+    const doPerfil = finas(semAcerto());
     const minimo = -0.225; /* o menor fim da estufa do três volumes no perfil; a faixa vai além pela perua */
-    const noMinimo = finas(hatch({ perfil: 'grande', fimDaEstufa: minimo }));
+    const noMinimo = finas(semAcerto({ fimDaEstufa: minimo }));
+    expect(finas(hatch({ perfil: 'grande', fimDaEstufa: minimo })).quantas).toBe(0);
     expect(noMinimo.quantas).toBe(doPerfil.quantas);
     expect(noMinimo.menor).toBeCloseTo(doPerfil.menor, 6);
-    const comLasca = finas(solidoDoCarro({ ...parametrosDoCarro({ perfil: 'grande' }), fimDaEstufa: -0.23 }));
+    const comLasca = finas(solidoDoCarro({ ...parametrosDoCarro({ perfil: 'grande' }), fimDaEstufa: -0.23 }, { acertar: false }));
     expect(comLasca.quantas).toBeGreaterThan(doPerfil.quantas);
     expect(comLasca.menor).toBeLessThan(doPerfil.menor / 5);
     /* defeito plantado: o fim da estufa que serve à tampa com a quebra, posto na tampa no pé sem passar pelo contrato */

@@ -37,7 +37,7 @@ const PLANOS = ['plano', 'plano-sem-chanfro'];
 const PERFIS = Object.keys(CONTRATO_LIDO.perfis).filter((perfil) => CONTRATO_LIDO.perfis[perfil].parametros.perfilDaTraseira !== 'conversivel');
 const RAZAO_DO_VOLUME_COMUM = 1e-5;
 /* as faces finas do carro de base de três faces, com o ombro simples (o da peça) */
-const FINAS_DO_BASE = 13;
+const FINAS_DO_BASE = 2;
 
 const sub = (p, q) => [q[0] - p[0], q[1] - p[1], q[2] - p[2]];
 const cruz = (u, w) => [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];

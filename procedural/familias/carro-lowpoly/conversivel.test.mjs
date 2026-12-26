@@ -22,7 +22,7 @@ import { esqueletoDaFamilia } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 import { PARTES_DA_CABINE } from './interior.js';
 import { alturaDoAssento, atravessados, colunaDoParaBrisa, corposDe, foraDoVao, medirVolante, mover, posicoesDaCabine, soltos, triangulosDaCabine } from './medir-cabine.js';
-import { finas, obliquas } from './medir-picape.js';
+import { finas, obliquas, semAcerto } from './medir-picape.js';
 import { solidoDoCarro } from './solido.js';
 
 const TETO_DO_CONVERSIVEL = 2700;
@@ -75,9 +75,9 @@ for (const [perfil, { medida, partes, desenho }] of Object.entries(PERFIS)) desc
     expect(porFora + cabine).toBe(s.numeroDeTriangulos);
     expect(s.numeroDeTriangulos).toBeLessThanOrEqual(TETO_DO_CONVERSIVEL);
     expect(carro({ ladosDoPneu: 24 }).numeroDeTriangulos).toBeGreaterThan(TETO_DO_CONVERSIVEL);
-    /* defeitos plantados: o canto cortado, o carro de base e o para-brisa levado para trás */
+    /* defeitos plantados: o canto cortado, o carro de base sem o acerto e o para-brisa levado para trás */
     expect(obliquas(carro({ cantos: 'chanfro-ate-o-ombro' }))).toBeGreaterThan(0);
-    expect(finas(carroLowpoly())).toBeGreaterThan(0);
+    expect(finas(semAcerto())).toBeGreaterThan(0);
     expect(foraDoDesenho(carro({ baseDoParaBrisa: s.esqueleto.p.baseDoParaBrisa + 0.01 }), desenho)).toContain('peDoParaBrisa');
   });
 

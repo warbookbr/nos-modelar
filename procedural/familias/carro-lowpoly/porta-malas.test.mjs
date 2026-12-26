@@ -35,7 +35,7 @@ const PERFIS = Object.keys(CONTRATO_LIDO.perfis).filter((perfil) => CONTRATO_LID
 /* o ombro e o teto da peça (a TABELA do carro de base) */
 const DA_PECA = { ombro: 'simples', teto: 'plano-sem-chanfro' };
 /* as faces finas da peça com o porta-malas de hoje */
-const FINAS_DA_PECA = 12;
+const FINAS_DA_PECA = 2;
 const RAZAO_DO_VOLUME_COMUM = 1e-5;
 
 const sub = (p, q) => [q[0] - p[0], q[1] - p[1], q[2] - p[2]];

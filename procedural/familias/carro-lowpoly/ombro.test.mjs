@@ -29,7 +29,7 @@ import { camadasDaFamilia } from './camadas.js';
 import { ESCOLHAS } from './contornos.js';
 import { CONTRATO_LIDO, carroLowpoly, parametrosDoCarro } from './index.js';
 import { carroDeAntes, parametrosDeAntes } from './opcoes-de-antes.js';
-import { carroceriaDasVistas } from './solido.js';
+import { carroceriaDasVistas, solidoDoCarro } from './solido.js';
 import { lacosDaFrente, triangulosDaCabine } from './medir-cabine.js';
 
 const OMBROS = ['duplo', 'simples', 'reto'];
@@ -60,7 +60,8 @@ const finos = ({ vertices, triangulos }) => triangulos.filter((t) => {
 }).length;
 
 /** Os vincos do lado esquerdo da carroceria, em [x, y] (mm): as arestas no sentido do comprimento (x e y iguais nas pontas, a menos
-    de 0,5 mm) entre duas faces que dobram mais de 1 grau, somadas por posição, com mais de 500 mm de comprimento, acima da quina de
+    de 0,5 mm) entre duas faces que dobram mais de 1 grau, somadas por posição (as vizinhas de 1 mm são uma só, porque o acerto das faces finas
+    pode dobrar a linha décimos de milímetro), com mais de 500 mm de comprimento, acima da quina de
     baixo da lateral e abaixo da borda lateral do teto, sem as do recorte dos vidros, que o vidro rente cobre. */
 function vincosDoLado(s) {
   const { vertices: V, triangulos: T, faceDoTriangulo, faces } = s.carroceria;
@@ -82,7 +83,8 @@ function vincosDoLado(s) {
     const chave = `${p[0].toFixed(0)},${p[1].toFixed(0)}`;
     linhas.set(chave, (linhas.get(chave) ?? 0) + Math.abs(p[2] - q[2]));
   }));
-  return [...linhas].filter(([, L]) => L > 500).map(([chave]) => chave.split(',').map(Number)).sort((a, b) => a[1] - b[1]);
+  const posicoes = [...linhas].filter(([, L]) => L > 500).sort((a, b) => b[1] - a[1]).map(([chave]) => chave.split(',').map(Number));
+  return posicoes.filter((p, i) => !posicoes.slice(0, i).some((q) => q.every((v, e) => Math.abs(v - p[e]) <= 1))).sort((a, b) => a[1] - b[1]);
 }
 
 describe('o ombro da cintura do carro low poly', () => {
@@ -99,8 +101,8 @@ describe('o ombro da cintura do carro low poly', () => {
       const contagem = Object.fromEntries(OMBROS.map((ombro) => [ombro, vincosDoLado(carroDeAntes({ perfil, ombro })).length]));
       expect(contagem, perfil).toEqual(VINCOS);
     }
-    /* no carro de base, nas alturas da seção: 800, 880 e 905 no duplo; 800 e 905 no simples; 905, na meia largura, no reto */
-    const alturas = (ombro) => vincosDoLado(carroDeAntes({ ombro })).map(([x, y]) => [x, y]);
+    /* no desenho do carro de base, sem o acerto das faces finas, nas alturas da seção: 800, 880 e 905 no duplo; 800 e 905 no simples; 905, na meia largura, no reto */
+    const alturas = (ombro) => vincosDoLado(solidoDoCarro(parametrosDeAntes({ ombro }), { acertar: false })).map(([x, y]) => [x, y]);
     expect(alturas('duplo')).toEqual([[825, 800], [800, 880], [775, 905]]);
     expect(alturas('simples')).toEqual([[825, 800], [775, 905]]);
     expect(alturas('reto')).toEqual([[825, 905]]);
@@ -110,7 +112,7 @@ describe('o ombro da cintura do carro low poly', () => {
     const wasm = manifoldCarregada();
     const manifold = ({ vertices, triangulos }) => new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices.flat()), triVerts: Uint32Array.from(triangulos.flat()) }));
     const finasDoDuplo = finos(carroDeAntes().carroceria);
-    expect(finasDoDuplo).toBe(13);
+    expect(finasDoDuplo).toBe(2);
     for (const perfil of PERFIS) for (const ombro of OMBROS) {
       const rotulo = `${perfil} ${ombro}`;
       const s = carroDeAntes({ perfil, ombro });
