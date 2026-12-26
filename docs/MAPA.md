@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3277 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3276 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1140,7 +1140,6 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
-- `2026-12-26-corpo-com-ossos-e-movimento.md` — Corpo com ossos e movimento: do boneco simples ao primeiro zumbi
 - `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
