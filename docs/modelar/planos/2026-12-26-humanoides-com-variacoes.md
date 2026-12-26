@@ -1,14 +1,14 @@
 # Humanoides com variações: rosto, corpo, roupa, estado e pintura
 
-**Estado:** rascunho
+**Estado:** ativo
 
 **Núcleo:** sim
 
-**Território:** a declarar ao ativar o plano. Previsto: `procedural/familias/corpo/`, `procedural/movimentos/`, `modulos/movimento/`, `modulos/textura/`, `modulos/exportador-gltf/`, `tools/corpo/`, `tools/movimento/`, `tools/cerebro/lugar.mjs`, `procedural/nucleo/nucleo.js`, `procedural/nucleo/adaptador.js`, `procedural/nucleo/animacao.js`, `src/autoria/coordenada-de-textura.js`, `src/autoria/material-da-receita.js`, `.claude/skills/criar-humanoide/`, `.claude/skills/criar-peca/`, `.claude/agents/modelador.md` e `docs/modelar/banco-de-provas/humanoides-2026-12-26/`.
+**Território:** `procedural/familias/corpo/`, `procedural/movimentos/`, `modulos/movimento/`, `modulos/textura/`, `modulos/exportador-gltf/`, `tools/corpo/`, `tools/movimento/`, `tools/cerebro/lugar.mjs`, `procedural/nucleo/nucleo.js`, `procedural/nucleo/adaptador.js`, `procedural/nucleo/animacao.js`, `src/autoria/coordenada-de-textura.js`, `src/autoria/material-da-receita.js`, `.claude/skills/criar-humanoide/`, `.claude/skills/criar-peca/`, `.claude/agents/modelador.md`, `docs/modelar/banco-de-provas/humanoides-2026-12-26/`, `docs/modelar/guias/modelar-corpo-com-ossos.md`
 
-**Responsável:** a IA da sessão conduz, mede e decide o técnico de forma reversível; a pessoa aprova o plano e cada forma.
+**Responsável:** a IA da sessão conduz, mede e decide o técnico de forma reversível; a pessoa aprova o plano e cada forma. Aprovado e ativado pela pessoa em 2026-12-26: "Aprovo os dois", em resposta à pergunta sobre as juntas do corpo e o plano de humanoides com a passagem do zumbi para ele.
 
-**Repositório e base:** este repositório; a base é o commit em que o plano for ativado. O consumidor é o Jogo02, em Unity, por glTF.
+**Repositório e base:** este repositório; a base é `074c8a1b3`. O consumidor é o Jogo02, em Unity, por glTF.
 
 ## Problema observado
 
@@ -24,13 +24,15 @@ Um personagem é uma ficha curta de escolhas em camadas. A ferramenta sorteia va
 
 Pedido de 2026-12-26: "pra isso eu gostaria oficilizar um plano para humanoide então, para ensinar o projeto a criar variações também, com ferramentas robustas e organizadas". Vem depois da pergunta sobre melhorar o rosto do zumbi e da recomendação de modelar o rosto antes de pintá-lo.
 
+O estilo é o do jogo, decisão D-035 da pessoa, informada pela sessão de lá em 2026-12-26: visual cartoon limpo, massas grandes de cor, três a quatro tons por material, sem detalhe miúdo. A mesma sessão informou que imagem pintada por código é aceita, que o zumbi chega a cerca de 1 m da câmera e é visto até 25 m, e que estão em aberto a parte do 1,5 ms que cabe à animação, o tamanho da imagem, as 8 aparências e a troca de malha por distância. O golpe dura 1,55 s e o zumbi ataca a cada 1,2 s: a fatia 5 encurta a volta ou deixa o jogo misturar, e a pessoa vê. Nela também se afastam os braços nos seis clipes em que a mão entra na coxa, na perna ou na outra mão, com antes e depois, porque mudam clipes aprovados.
+
 Continuam valendo as do plano de corpo e movimento: corpo contínuo, mão em bloco com polegar e nada pronto de terceiros no produto.
 
 ## Relação com o plano de corpo e movimento
 
-Dois planos ativos não dividem território. A proposta é o plano de corpo e movimento fechar na fatia 3, com a junta aprovada, e este ficar ativo no mesmo envio. Aprovar este plano aprova também a mudança do gate daquele. Passam para cá, e o Fechamento de lá os lista: a fatia 4, o primeiro zumbi com os treze clipes; o item 7, o custo dentro da parte do jogo; a parte do item 8 que trata do zumbi e da visita ao jogo; e, da fatia 5, o guia, as fichas do `modelador`, a ficha em `npm run lugar` e a correção da skill `criar-peca`.
+Dois planos ativos não dividem território. O plano de corpo e movimento fechou na fatia 3, com a junta aprovada, e este ficou ativo no mesmo envio. Passaram para cá, e o Fechamento de lá os lista: a fatia 4, o primeiro zumbi com os treze clipes; o item 7, o custo dentro da parte do jogo; a parte do item 8 que trata do zumbi e da visita ao jogo; e, da fatia 5, o guia, as fichas do `modelador`, a ficha em `npm run lugar` e a correção da skill `criar-peca`.
 
-"Criaturas e personagens" está na fase posterior de `FAMILIAS-DE-OBJETOS.md`. Aprovar este plano a antecipa também para o que ele inclui.
+"Criaturas e personagens" está na fase posterior de `FAMILIAS-DE-OBJETOS.md`. A aprovação deste plano a antecipa também para o que ele inclui.
 
 ## Desenho
 
@@ -120,6 +122,10 @@ Quem conduz despacha e integra. O `implementador` faz camadas, pintor e sorteio.
 - Se o jogo não quiser imagem no corpo, a pintura vira cor por vértice, e a fatia 4 mede se ela basta. A sessão do jogo é consultada antes da fatia 3.
 - Se 8 aparências custarem mais que a parte do jogo, o lote divide uma imagem só, e depois reduz as malhas distintas. Os 40 corpos de teste com 5.000 triângulos custaram cerca de 6 ms de placa de vídeo, e com 1.500, até 2 ms.
 - Se o sorteio der personagens que a pessoa não distingue, param-se as faixas novas até a medida de diferença concordar com ela.
+
+## Andamento
+
+Fatia 1 em curso desde 2026-12-26.
 
 ## Fechamento
 

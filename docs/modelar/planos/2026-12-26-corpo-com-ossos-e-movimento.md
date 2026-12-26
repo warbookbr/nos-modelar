@@ -1,6 +1,6 @@
 # Corpo com ossos e movimento: do boneco simples ao primeiro zumbi
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** sim
 
@@ -99,6 +99,14 @@ Fatia 1, 2026-12-26: o corpo de prova de 22 ossos chega à Unity com avatar Gene
 
 Fatia 2, 2026-12-26: 17 clipes em palitos passam nos limites do gate. A pessoa aprovou todos na página: "todos os movimentos me parecem bons" e "os golpes todos parecem bons, entram até como variação. Perseguir correndo também estão bons, entram como variação, é, na verdade todos ficaram bons". As variantes de andar arrastado, trote, perseguição e golpe entram todas no primeiro zumbi, como variação, e os hashes aprovados estão em `procedural/movimentos/aprovacao.json`. A queda e o andar de quatro apoios ficam na biblioteca. Nas quedas, o contato que arrasta não tem o desvio medido. O crítico de movimento não passou no ensaio: 16 de 30 defeitos achados (53%, contra 80% pedidos) e 1 de 15 clipes limpos acusado; o agente não é criado, e ficam as medidas, que recusam 7 dos 10 defeitos, e a pessoa ([resultado](../banco-de-provas/corpo-e-movimento-2026-12-26/critico/RESULTADO.md)).
 
+Fatia 3, 2026-12-26: corpo contínuo de 2.236 triângulos, até 2 ossos por vértice, nos perfis neutro e zumbi, e as versões em partes. Nos treze clipes, o pior volume junto de uma junta é 0,71, com um osso auxiliar em cada ombro. A pessoa aprovou as juntas na página, vendo os vincos do braço erguido e as mãos que entram na coxa: "Aprovo os dois".
+
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-26, na fatia 3, por decisão da pessoa, que aprovou junto o plano [humanoides com variações](2026-12-26-humanoides-com-variacoes.md) e a mudança deste gate. Cumpridos: os itens 1 a 6 e 9, e do 8 os movimentos em palitos e o corpo. A mistura entre velocidades informa que o pé entra até 53 mm no chão durante a troca, o que o item 3 não limitava.
+
+Passaram para o plano de humanoides, e não foram feitos aqui: a fatia 4, o primeiro zumbi com os treze clipes; o item 7, cujo custo foi medido só num projeto vazio; os treze clipes no corpo final e a visita do zumbi ao jogo, do item 8; e, da fatia 5, as fichas do `modelador`, a ficha em `npm run lugar` e a correção da skill `criar-peca` sobre ossos.
+
+Seguem para um plano de movimento, no backlog: escalada, bater em porta, reação e morte; o corpo de menor altura; e as quedas, cujo contato que arrasta não tem limite.
+
+Devolução ao Cérebro: `docs/modelar/guias/modelar-corpo-com-ossos.md`, com o que as tentativas ensinaram.

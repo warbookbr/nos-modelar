@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3274 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3277 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -681,6 +681,11 @@
 
 - `TENTATIVAS.md` — Tentativas: o hatch no gerador de carro low poly
 
+## docs/modelar/banco-de-provas/humanoides-2026-12-26/
+
+- `README.md` — Humanoides com variações
+- `TENTATIVAS.md` — Tentativas
+
 ## docs/modelar/banco-de-provas/importar-objeto-2026-10-15/
 
 - `FONTE.md` — Fonte do objeto-prova da importação de código
@@ -1116,6 +1121,7 @@
 - `MATERIAL.md` — Ficha da capacidade de material
 - `README.md` — Guias
 - `modelar-carroceria.md` — Modelar carroceria de chapa contínua
+- `modelar-corpo-com-ossos.md` — Modelar corpo com ossos e movimento
 - `modelar-pecas-low-poly.md` — Modelar peças low poly de paleta fixa
 - `modelar-veiculo-em-chassi-e-lataria.md` — Modelar um veículo em chassi e lataria
 - `modelar-veiculos.md` — Modelar veículos a partir de uma fonte de referência
@@ -1135,6 +1141,7 @@
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
 - `2026-12-26-corpo-com-ossos-e-movimento.md` — Corpo com ossos e movimento: do boneco simples ao primeiro zumbi
+- `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -1189,7 +1196,6 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
-- `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
 
 ## docs/modelar/usar/
 
