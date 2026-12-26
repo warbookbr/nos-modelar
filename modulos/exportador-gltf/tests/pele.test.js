@@ -1,5 +1,13 @@
 /* pele.test.js — ossos, pele e clipes no .glb. A conferência lê o ARQUIVO (nós, JOINTS_0, WEIGHTS_0, matrizes inversas e
-   animações, com interpolação própria daqui) e compara com a conta do núcleo, em instantes que não são chaves. */
+   animações, com interpolação própria daqui) e compara com a conta do núcleo, em instantes que não são chaves.
+---
+defeito: o .glb leva osso, peso ou movimento diferente do que o núcleo calculou, ou grava clipe que o glTF recusa
+escopo: [modulos/exportador-gltf/]
+camada: rapido
+teto: 12
+origem: 2026-12-26, plano de corpo com ossos e movimento
+prova: a leitura própria do arquivo contra a conta do núcleo, com defeito plantado acima de 100 mm
+--- */
 import { createHash } from 'node:crypto';
 import { describe, expect, it } from 'vitest';
 import validator from 'gltf-validator';

@@ -13,8 +13,8 @@
   "verificacoes": 904,
   "gates": 46,
   "testes": 858,
-  "completas": 125,
-  "pendentes": 779,
+  "completas": 127,
+  "pendentes": 777,
   "gatesPendentes": 0
  },
  "verificacoes": [
@@ -253,7 +253,17 @@
    "caminho": "modulos/exportador-gltf/tests/pele.test.js",
    "tipo": "teste",
    "nova": true,
-   "completo": false
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o .glb leva osso, peso ou movimento diferente do que o núcleo calculou, ou grava clipe que o glTF recusa",
+    "escopo": [
+     "modulos/exportador-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "2026-12-26, plano de corpo com ossos e movimento",
+    "prova": "a leitura própria do arquivo contra a conta do núcleo, com defeito plantado acima de 100 mm"
+   }
   },
   {
    "id": "modulos/exportador-obj/tests/canto-colinear.test",
@@ -3495,7 +3505,17 @@
    "caminho": "procedural/nucleo/pesos-e-clipe.test.mjs",
    "tipo": "teste",
    "nova": true,
-   "completo": false
+   "completo": true,
+   "cabecalho": {
+    "defeito": "a malha com ossos perde peso ao espelhar, unir, arranjar, subtrair ou extrudar, ou um clipe fora do formato é aceito",
+    "escopo": [
+     "procedural/nucleo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "2026-12-26, plano de corpo com ossos e movimento",
+    "prova": "cada operação com a forma certa e a errada, e uma tabela de clipes ruins com um bom"
+   }
   },
   {
    "id": "procedural/nucleo/planejador/armazem-em-pasta.test",

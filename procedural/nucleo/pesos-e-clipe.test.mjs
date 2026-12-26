@@ -1,5 +1,13 @@
 /* pesos-e-clipe.test.mjs — malha com ESQUELETO e pesos: a recusa de vértice sem peso, o peso que acompanha `extruda`,
-   `espelha` e `unir`, a recusa de trilha em osso e as matrizes e a deformação de um clipe `modelar.clipe@1`. */
+   `espelha` e `unir`, a recusa de trilha em osso e as matrizes e a deformação de um clipe `modelar.clipe@1`.
+---
+defeito: a malha com ossos perde peso ao espelhar, unir, arranjar, subtrair ou extrudar, ou um clipe fora do formato é aceito
+escopo: [procedural/nucleo/]
+camada: rapido
+teto: 12
+origem: 2026-12-26, plano de corpo com ossos e movimento
+prova: cada operação com a forma certa e a errada, e uma tabela de clipes ruins com um bom
+--- */
 import { describe, expect, it } from 'vitest';
 import { nucleo, neutroCanonico } from './nucleo.js';
 import { deformarNoInstante, montarAnimar, poseDoClipe, validarClipe } from './animacao.js';
