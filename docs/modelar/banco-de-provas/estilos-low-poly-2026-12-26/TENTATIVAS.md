@@ -11,7 +11,7 @@ O [rascunho](rascunho-quatro-estilos.png) de 2026-12-26 mostrou o mesmo sedã em
 
 ## Os desenhos
 
-Os [três modelos](desenhos-tres-modelos.png) no estilo atual, em brinquedo e em mínimo. Os valores trocados sobre o perfil:
+Os [três modelos](desenhos-tres-modelos.png) no estilo atual, em brinquedo e em mínimo. A pessoa aprovou: "sim, aprovo os desenhos dos dois estilos e pode construir" (por: brigsd, 2026-12-26). Os valores trocados sobre o perfil:
 
 ```js
 const min=(c)=>({lataria:c,vidro:'#3b4a4f',farol:'#f1ecd6',grade:'#4c5a55',pneu:'#2f3436',lanterna:'#c0584a',paraChoque:'#5d6b66'});

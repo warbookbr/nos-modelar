@@ -46,7 +46,7 @@ O estilo como campo do contrato da família: **REFATORAR** a chamada, no mesmo l
 
 ## Fatias
 
-1. Os desenhos e a escolha da pessoa.
+1. Os desenhos e a escolha da pessoa. Feita em 2026-12-26: "sim, aprovo os desenhos dos dois estilos e pode construir" (por: brigsd, 2026-12-26).
 2. O estilo no contrato e na chamada, com o `minimo`.
 3. O `brinquedo`, com as faixas que ele pede, e os 38 carros medidos.
 4. O aceite, a skill, a prova com um agente novo e o fechamento.
