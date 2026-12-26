@@ -1,0 +1,1675 @@
+{
+ "formato": "mecanifica.familia@1",
+ "id": "armario",
+ "versao": "1.0.0",
+ "nivel": "componente",
+ "aprovacao": "por-perfis",
+ "parametros": {
+  "largura": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 900,
+   "minimo": 300,
+   "maximo": 3000,
+   "medio": 900
+  },
+  "altura": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 1800,
+   "minimo": 250,
+   "maximo": 2400,
+   "medio": 1800
+  },
+  "profundidade": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 450,
+   "minimo": 250,
+   "maximo": 1000,
+   "medio": 450
+  },
+  "base": {
+   "tipo": "escolha",
+   "opcoes": [
+    "rodape",
+    "pes",
+    "pes-conicos",
+    "luz"
+   ],
+   "padrao": "rodape"
+  },
+  "alturaDaBase": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 60,
+   "minimo": 0,
+   "maximo": 300,
+   "medio": 60
+  },
+  "recuoDaBase": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 20,
+   "minimo": 0,
+   "maximo": 200,
+   "medio": 20
+  },
+  "espessuraDoTampo": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 30,
+   "minimo": 0,
+   "maximo": 180,
+   "medio": 30
+  },
+  "chanfro": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 0,
+   "minimo": 0,
+   "maximo": 10,
+   "medio": 0
+  },
+  "porta": {
+   "tipo": "escolha",
+   "opcoes": [
+    "lisa",
+    "frestas",
+    "correr",
+    "espelho"
+   ],
+   "padrao": "lisa"
+  },
+  "puxador": {
+   "tipo": "escolha",
+   "opcoes": [
+    "nenhum",
+    "barra",
+    "botao",
+    "quadrado",
+    "chave",
+    "macaneta",
+    "alca",
+    "filete"
+   ],
+   "padrao": "barra"
+  },
+  "recuoDaFrente": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 16,
+   "minimo": 0,
+   "maximo": 80,
+   "medio": 16
+  },
+  "espessuraDaFrente": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 18,
+   "minimo": 6,
+   "maximo": 400,
+   "medio": 18
+  },
+  "margemLateral": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 10,
+   "minimo": 0,
+   "maximo": 60,
+   "medio": 10
+  },
+  "margemVertical": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 15,
+   "minimo": 0,
+   "maximo": 150,
+   "medio": 15
+  },
+  "tipo1": {
+   "tipo": "escolha",
+   "opcoes": [
+    "lisa",
+    "aberta",
+    "portas",
+    "gavetas",
+    "vidro"
+   ],
+   "padrao": "portas"
+  },
+  "colunas1": {
+   "tipo": "inteiro",
+   "unidade": "contagem",
+   "padrao": 2,
+   "minimo": 1,
+   "maximo": 8,
+   "medio": 2
+  },
+  "linhas1": {
+   "tipo": "inteiro",
+   "unidade": "contagem",
+   "padrao": 1,
+   "minimo": 1,
+   "maximo": 8,
+   "medio": 1
+  },
+  "altura1": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 600,
+   "minimo": 100,
+   "maximo": 2200,
+   "medio": 600
+  },
+  "tipo2": {
+   "tipo": "escolha",
+   "opcoes": [
+    "nenhuma",
+    "lisa",
+    "aberta",
+    "portas",
+    "gavetas",
+    "vidro"
+   ],
+   "padrao": "nenhuma"
+  },
+  "colunas2": {
+   "tipo": "inteiro",
+   "unidade": "contagem",
+   "padrao": 1,
+   "minimo": 1,
+   "maximo": 8,
+   "medio": 1
+  },
+  "linhas2": {
+   "tipo": "inteiro",
+   "unidade": "contagem",
+   "padrao": 1,
+   "minimo": 1,
+   "maximo": 8,
+   "medio": 1
+  },
+  "altura2": {
+   "tipo": "numero",
+   "unidade": "mm",
+   "padrao": 500,
+   "minimo": 100,
+   "maximo": 2000,
+   "medio": 500
+  },
+  "tipo3": {
+   "tipo": "escolha",
+   "opcoes": [
+    "nenhuma",
+    "lisa",
+    "aberta",
+    "portas",
+    "gavetas",
+    "vidro"
+   ],
+   "padrao": "nenhuma"
+  },
+  "colunas3": {
+   "tipo": "inteiro",
+   "unidade": "contagem",
+   "padrao": 1,
+   "minimo": 1,
+   "maximo": 8,
+   "medio": 1
+  },
+  "linhas3": {
+   "tipo": "inteiro",
+   "unidade": "contagem",
+   "padrao": 1,
+   "minimo": 1,
+   "maximo": 8,
+   "medio": 1
+  }
+ },
+ "restricoes": [
+  {
+   "id": "corpo-com-altura",
+   "expressao": "altura - alturaDaBase - espessuraDoTampo >= 100",
+   "motivo": "o corpo fica com menos de 100 mm de altura; suba o móvel ou baixe a base e o tampo",
+   "ajustar": [
+    "altura",
+    "alturaDaBase",
+    "espessuraDoTampo"
+   ]
+  },
+  {
+   "id": "sobra-da-segunda",
+   "quando": {
+    "tipo2": [
+     "lisa",
+     "aberta",
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "tipo3": [
+     "nenhuma"
+    ]
+   },
+   "expressao": "altura - alturaDaBase - espessuraDoTampo - altura1 >= 100",
+   "motivo": "a faixa de cima fica com menos de 100 mm; baixe a primeira faixa ou suba o móvel",
+   "ajustar": [
+    "altura1",
+    "altura"
+   ]
+  },
+  {
+   "id": "sobra-da-terceira",
+   "quando": {
+    "tipo2": [
+     "nenhuma"
+    ],
+    "tipo3": [
+     "lisa",
+     "aberta",
+     "portas",
+     "gavetas",
+     "vidro"
+    ]
+   },
+   "expressao": "altura - alturaDaBase - espessuraDoTampo - altura1 >= 100",
+   "motivo": "a faixa de cima fica com menos de 100 mm; baixe a primeira faixa ou suba o móvel",
+   "ajustar": [
+    "altura1",
+    "altura"
+   ]
+  },
+  {
+   "id": "sobra-das-duas",
+   "quando": {
+    "tipo2": [
+     "lisa",
+     "aberta",
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "tipo3": [
+     "lisa",
+     "aberta",
+     "portas",
+     "gavetas",
+     "vidro"
+    ]
+   },
+   "expressao": "altura - alturaDaBase - espessuraDoTampo - altura1 - altura2 >= 100",
+   "motivo": "a faixa de cima fica com menos de 100 mm; baixe as de baixo ou suba o móvel",
+   "ajustar": [
+    "altura1",
+    "altura2",
+    "altura"
+   ]
+  },
+  {
+   "id": "frentes-com-altura-1",
+   "quando": {
+    "tipo2": [
+     "nenhuma"
+    ],
+    "tipo3": [
+     "nenhuma"
+    ],
+    "tipo1": [
+     "portas",
+     "gavetas"
+    ]
+   },
+   "expressao": "altura - alturaDaBase - espessuraDoTampo - 2 * margemVertical >= 72 * linhas1",
+   "motivo": "cada frente da faixa 1 fica baixa demais; tire linhas, diminua a margem ou aumente a faixa",
+   "ajustar": [
+    "linhas1",
+    "altura"
+   ]
+  },
+  {
+   "id": "vaos-com-altura-1",
+   "quando": {
+    "tipo2": [
+     "nenhuma"
+    ],
+    "tipo3": [
+     "nenhuma"
+    ],
+    "tipo1": [
+     "aberta",
+     "vidro"
+    ]
+   },
+   "expressao": "altura - alturaDaBase - espessuraDoTampo - 100 * linhas1 >= 60",
+   "motivo": "cada vão da faixa 1 fica baixo demais; tire linhas ou aumente a faixa",
+   "ajustar": [
+    "linhas1",
+    "altura"
+   ]
+  },
+  {
+   "id": "frentes-com-altura-2",
+   "quando": {
+    "tipo2": [
+     "lisa",
+     "aberta",
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "tipo1": [
+     "portas",
+     "gavetas"
+    ]
+   },
+   "expressao": "altura1 - 2 * margemVertical >= 72 * linhas1",
+   "motivo": "cada frente da faixa 1 fica baixa demais; tire linhas, diminua a margem ou aumente a faixa",
+   "ajustar": [
+    "linhas1",
+    "altura1"
+   ]
+  },
+  {
+   "id": "vaos-com-altura-2",
+   "quando": {
+    "tipo2": [
+     "lisa",
+     "aberta",
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "tipo1": [
+     "aberta",
+     "vidro"
+    ]
+   },
+   "expressao": "altura1 - 100 * linhas1 >= 60",
+   "motivo": "cada vão da faixa 1 fica baixo demais; tire linhas ou aumente a faixa",
+   "ajustar": [
+    "linhas1",
+    "altura1"
+   ]
+  },
+  {
+   "id": "frentes-com-altura-3",
+   "quando": {
+    "tipo2": [
+     "nenhuma"
+    ],
+    "tipo3": [
+     "lisa",
+     "aberta",
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "tipo1": [
+     "portas",
+     "gavetas"
+    ]
+   },
+   "expressao": "altura1 - 2 * margemVertical >= 72 * linhas1",
+   "motivo": "cada frente da faixa 1 fica baixa demais; tire linhas, diminua a margem ou aumente a faixa",
+   "ajustar": [
+    "linhas1",
+    "altura1"
+   ]
+  },
+  {
+   "id": "vaos-com-altura-3",
+   "quando": {
+    "tipo2": [
+     "nenhuma"
+    ],
+    "tipo3": [
+     "lisa",
+     "aberta",
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "tipo1": [
+     "aberta",
+     "vidro"
+    ]
+   },
+   "expressao": "altura1 - 100 * linhas1 >= 60",
+   "motivo": "cada vão da faixa 1 fica baixo demais; tire linhas ou aumente a faixa",
+   "ajustar": [
+    "linhas1",
+    "altura1"
+   ]
+  },
+  {
+   "id": "frentes-com-altura-4",
+   "quando": {
+    "tipo3": [
+     "nenhuma"
+    ],
+    "tipo2": [
+     "portas",
+     "gavetas"
+    ]
+   },
+   "expressao": "altura - alturaDaBase - espessuraDoTampo - altura1 - 2 * margemVertical >= 72 * linhas2",
+   "motivo": "cada frente da faixa 2 fica baixa demais; tire linhas, diminua a margem ou aumente a faixa",
+   "ajustar": [
+    "linhas2",
+    "altura1",
+    "altura"
+   ]
+  },
+  {
+   "id": "vaos-com-altura-4",
+   "quando": {
+    "tipo3": [
+     "nenhuma"
+    ],
+    "tipo2": [
+     "aberta",
+     "vidro"
+    ]
+   },
+   "expressao": "altura - alturaDaBase - espessuraDoTampo - altura1 - 100 * linhas2 >= 60",
+   "motivo": "cada vão da faixa 2 fica baixo demais; tire linhas ou aumente a faixa",
+   "ajustar": [
+    "linhas2",
+    "altura1",
+    "altura"
+   ]
+  },
+  {
+   "id": "frentes-com-altura-5",
+   "quando": {
+    "tipo3": [
+     "lisa",
+     "aberta",
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "tipo2": [
+     "portas",
+     "gavetas"
+    ]
+   },
+   "expressao": "altura2 - 2 * margemVertical >= 72 * linhas2",
+   "motivo": "cada frente da faixa 2 fica baixa demais; tire linhas, diminua a margem ou aumente a faixa",
+   "ajustar": [
+    "linhas2",
+    "altura2"
+   ]
+  },
+  {
+   "id": "vaos-com-altura-5",
+   "quando": {
+    "tipo3": [
+     "lisa",
+     "aberta",
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "tipo2": [
+     "aberta",
+     "vidro"
+    ]
+   },
+   "expressao": "altura2 - 100 * linhas2 >= 60",
+   "motivo": "cada vão da faixa 2 fica baixo demais; tire linhas ou aumente a faixa",
+   "ajustar": [
+    "linhas2",
+    "altura2"
+   ]
+  },
+  {
+   "id": "frentes-com-altura-6",
+   "quando": {
+    "tipo2": [
+     "nenhuma"
+    ],
+    "tipo3": [
+     "portas",
+     "gavetas"
+    ]
+   },
+   "expressao": "altura - alturaDaBase - espessuraDoTampo - altura1 - 2 * margemVertical >= 72 * linhas3",
+   "motivo": "cada frente da faixa 3 fica baixa demais; tire linhas, diminua a margem ou aumente a faixa",
+   "ajustar": [
+    "linhas3",
+    "altura1",
+    "altura"
+   ]
+  },
+  {
+   "id": "vaos-com-altura-6",
+   "quando": {
+    "tipo2": [
+     "nenhuma"
+    ],
+    "tipo3": [
+     "aberta",
+     "vidro"
+    ]
+   },
+   "expressao": "altura - alturaDaBase - espessuraDoTampo - altura1 - 100 * linhas3 >= 60",
+   "motivo": "cada vão da faixa 3 fica baixo demais; tire linhas ou aumente a faixa",
+   "ajustar": [
+    "linhas3",
+    "altura1",
+    "altura"
+   ]
+  },
+  {
+   "id": "frentes-com-altura-7",
+   "quando": {
+    "tipo2": [
+     "lisa",
+     "aberta",
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "tipo3": [
+     "portas",
+     "gavetas"
+    ]
+   },
+   "expressao": "altura - alturaDaBase - espessuraDoTampo - altura1 - altura2 - 2 * margemVertical >= 72 * linhas3",
+   "motivo": "cada frente da faixa 3 fica baixa demais; tire linhas, diminua a margem ou aumente a faixa",
+   "ajustar": [
+    "linhas3",
+    "altura1",
+    "altura2",
+    "altura"
+   ]
+  },
+  {
+   "id": "vaos-com-altura-7",
+   "quando": {
+    "tipo2": [
+     "lisa",
+     "aberta",
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "tipo3": [
+     "aberta",
+     "vidro"
+    ]
+   },
+   "expressao": "altura - alturaDaBase - espessuraDoTampo - altura1 - altura2 - 100 * linhas3 >= 60",
+   "motivo": "cada vão da faixa 3 fica baixo demais; tire linhas ou aumente a faixa",
+   "ajustar": [
+    "linhas3",
+    "altura1",
+    "altura2",
+    "altura"
+   ]
+  },
+  {
+   "id": "frentes-com-largura-1",
+   "quando": {
+    "tipo1": [
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "porta": [
+     "lisa",
+     "frestas",
+     "espelho"
+    ]
+   },
+   "expressao": "largura - 2 * margemLateral - (colunas1 - 1) * min(margemLateral, 12) >= 60 * colunas1",
+   "motivo": "cada frente da faixa 1 fica com menos de 60 mm de largura; tire colunas ou alargue o móvel",
+   "ajustar": [
+    "colunas1",
+    "largura"
+   ]
+  },
+  {
+   "id": "folhas-de-correr-1",
+   "quando": {
+    "tipo1": [
+     "portas"
+    ],
+    "porta": [
+     "correr"
+    ]
+   },
+   "expressao": "largura - 2 * margemLateral - 90 >= 100 * colunas1",
+   "motivo": "cada folha de correr da faixa 1 fica com menos de 100 mm; tire colunas ou alargue o móvel",
+   "ajustar": [
+    "colunas1",
+    "largura"
+   ]
+  },
+  {
+   "id": "frentes-na-moldura-1",
+   "quando": {
+    "tipo1": [
+     "gavetas",
+     "vidro"
+    ],
+    "porta": [
+     "correr"
+    ]
+   },
+   "expressao": "largura - 2 * margemLateral - 140 >= 72 * colunas1",
+   "motivo": "cada frente da faixa 1 dentro da moldura fica estreita; tire colunas ou alargue o móvel",
+   "ajustar": [
+    "colunas1",
+    "largura"
+   ]
+  },
+  {
+   "id": "sem-coluna-1",
+   "quando": {
+    "tipo1": [
+     "aberta",
+     "lisa"
+    ]
+   },
+   "expressao": "colunas1 <= 1",
+   "motivo": "a faixa 1 aberta ou lisa não tem divisão em pé; use uma coluna",
+   "ajustar": [
+    "colunas1"
+   ]
+  },
+  {
+   "id": "lisa-sem-linha-1",
+   "quando": {
+    "tipo1": [
+     "lisa"
+    ]
+   },
+   "expressao": "linhas1 <= 1",
+   "motivo": "a faixa 1 lisa não se divide; use uma linha",
+   "ajustar": [
+    "linhas1"
+   ]
+  },
+  {
+   "id": "corpo-atras-da-faixa-1",
+   "quando": {
+    "tipo1": [
+     "lisa",
+     "aberta",
+     "vidro"
+    ],
+    "porta": [
+     "lisa",
+     "frestas",
+     "espelho"
+    ]
+   },
+   "expressao": "profundidade - recuoDaFrente - espessuraDaFrente >= 100",
+   "motivo": "a faixa 1 lisa, aberta ou de vidro precisa de 100 mm de corpo; afine a frente ou aumente a profundidade",
+   "ajustar": [
+    "espessuraDaFrente",
+    "profundidade"
+   ]
+  },
+  {
+   "id": "frentes-com-largura-2",
+   "quando": {
+    "tipo2": [
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "porta": [
+     "lisa",
+     "frestas",
+     "espelho"
+    ]
+   },
+   "expressao": "largura - 2 * margemLateral - (colunas2 - 1) * min(margemLateral, 12) >= 60 * colunas2",
+   "motivo": "cada frente da faixa 2 fica com menos de 60 mm de largura; tire colunas ou alargue o móvel",
+   "ajustar": [
+    "colunas2",
+    "largura"
+   ]
+  },
+  {
+   "id": "folhas-de-correr-2",
+   "quando": {
+    "tipo2": [
+     "portas"
+    ],
+    "porta": [
+     "correr"
+    ]
+   },
+   "expressao": "largura - 2 * margemLateral - 90 >= 100 * colunas2",
+   "motivo": "cada folha de correr da faixa 2 fica com menos de 100 mm; tire colunas ou alargue o móvel",
+   "ajustar": [
+    "colunas2",
+    "largura"
+   ]
+  },
+  {
+   "id": "frentes-na-moldura-2",
+   "quando": {
+    "tipo2": [
+     "gavetas",
+     "vidro"
+    ],
+    "porta": [
+     "correr"
+    ]
+   },
+   "expressao": "largura - 2 * margemLateral - 140 >= 72 * colunas2",
+   "motivo": "cada frente da faixa 2 dentro da moldura fica estreita; tire colunas ou alargue o móvel",
+   "ajustar": [
+    "colunas2",
+    "largura"
+   ]
+  },
+  {
+   "id": "sem-coluna-2",
+   "quando": {
+    "tipo2": [
+     "aberta",
+     "lisa"
+    ]
+   },
+   "expressao": "colunas2 <= 1",
+   "motivo": "a faixa 2 aberta ou lisa não tem divisão em pé; use uma coluna",
+   "ajustar": [
+    "colunas2"
+   ]
+  },
+  {
+   "id": "lisa-sem-linha-2",
+   "quando": {
+    "tipo2": [
+     "lisa"
+    ]
+   },
+   "expressao": "linhas2 <= 1",
+   "motivo": "a faixa 2 lisa não se divide; use uma linha",
+   "ajustar": [
+    "linhas2"
+   ]
+  },
+  {
+   "id": "corpo-atras-da-faixa-2",
+   "quando": {
+    "tipo2": [
+     "lisa",
+     "aberta",
+     "vidro"
+    ],
+    "porta": [
+     "lisa",
+     "frestas",
+     "espelho"
+    ]
+   },
+   "expressao": "profundidade - recuoDaFrente - espessuraDaFrente >= 100",
+   "motivo": "a faixa 2 lisa, aberta ou de vidro precisa de 100 mm de corpo; afine a frente ou aumente a profundidade",
+   "ajustar": [
+    "espessuraDaFrente",
+    "profundidade"
+   ]
+  },
+  {
+   "id": "frentes-com-largura-3",
+   "quando": {
+    "tipo3": [
+     "portas",
+     "gavetas",
+     "vidro"
+    ],
+    "porta": [
+     "lisa",
+     "frestas",
+     "espelho"
+    ]
+   },
+   "expressao": "largura - 2 * margemLateral - (colunas3 - 1) * min(margemLateral, 12) >= 60 * colunas3",
+   "motivo": "cada frente da faixa 3 fica com menos de 60 mm de largura; tire colunas ou alargue o móvel",
+   "ajustar": [
+    "colunas3",
+    "largura"
+   ]
+  },
+  {
+   "id": "folhas-de-correr-3",
+   "quando": {
+    "tipo3": [
+     "portas"
+    ],
+    "porta": [
+     "correr"
+    ]
+   },
+   "expressao": "largura - 2 * margemLateral - 90 >= 100 * colunas3",
+   "motivo": "cada folha de correr da faixa 3 fica com menos de 100 mm; tire colunas ou alargue o móvel",
+   "ajustar": [
+    "colunas3",
+    "largura"
+   ]
+  },
+  {
+   "id": "frentes-na-moldura-3",
+   "quando": {
+    "tipo3": [
+     "gavetas",
+     "vidro"
+    ],
+    "porta": [
+     "correr"
+    ]
+   },
+   "expressao": "largura - 2 * margemLateral - 140 >= 72 * colunas3",
+   "motivo": "cada frente da faixa 3 dentro da moldura fica estreita; tire colunas ou alargue o móvel",
+   "ajustar": [
+    "colunas3",
+    "largura"
+   ]
+  },
+  {
+   "id": "sem-coluna-3",
+   "quando": {
+    "tipo3": [
+     "aberta",
+     "lisa"
+    ]
+   },
+   "expressao": "colunas3 <= 1",
+   "motivo": "a faixa 3 aberta ou lisa não tem divisão em pé; use uma coluna",
+   "ajustar": [
+    "colunas3"
+   ]
+  },
+  {
+   "id": "lisa-sem-linha-3",
+   "quando": {
+    "tipo3": [
+     "lisa"
+    ]
+   },
+   "expressao": "linhas3 <= 1",
+   "motivo": "a faixa 3 lisa não se divide; use uma linha",
+   "ajustar": [
+    "linhas3"
+   ]
+  },
+  {
+   "id": "corpo-atras-da-faixa-3",
+   "quando": {
+    "tipo3": [
+     "lisa",
+     "aberta",
+     "vidro"
+    ],
+    "porta": [
+     "lisa",
+     "frestas",
+     "espelho"
+    ]
+   },
+   "expressao": "profundidade - recuoDaFrente - espessuraDaFrente >= 100",
+   "motivo": "a faixa 3 lisa, aberta ou de vidro precisa de 100 mm de corpo; afine a frente ou aumente a profundidade",
+   "ajustar": [
+    "espessuraDaFrente",
+    "profundidade"
+   ]
+  },
+  {
+   "id": "celulas-demais",
+   "expressao": "colunas1 * linhas1 + colunas2 * linhas2 + colunas3 * linhas3 <= 48",
+   "motivo": "passariam de 48 frentes ou vãos; tire colunas ou linhas",
+   "ajustar": [
+    "colunas1",
+    "linhas1",
+    "linhas2",
+    "linhas3"
+   ]
+  },
+  {
+   "id": "celulas-demais-com-frestas",
+   "quando": {
+    "porta": [
+     "frestas",
+     "correr"
+    ]
+   },
+   "expressao": "colunas1 * linhas1 + colunas2 * linhas2 + colunas3 * linhas3 <= 24",
+   "motivo": "a porta com frestas ou de correr tem até cinco partes, e passariam de 24 frentes ou vãos; tire colunas ou linhas, ou use a porta lisa",
+   "ajustar": [
+    "colunas1",
+    "linhas1",
+    "linhas2",
+    "linhas3"
+   ]
+  },
+  {
+   "id": "celulas-com-frestas",
+   "quando": {
+    "porta": [
+     "frestas"
+    ]
+   },
+   "expressao": "colunas1 * linhas1 + colunas2 * linhas2 + colunas3 * linhas3 <= 32",
+   "motivo": "passariam de 32 portas com frestas; tire colunas ou linhas",
+   "ajustar": [
+    "colunas1",
+    "linhas1",
+    "linhas2",
+    "linhas3"
+   ]
+  },
+  {
+   "id": "frente-dentro-do-movel",
+   "quando": {
+    "porta": [
+     "lisa",
+     "frestas",
+     "espelho"
+    ]
+   },
+   "expressao": "profundidade - recuoDaFrente - espessuraDaFrente >= 0",
+   "motivo": "a frente é mais funda que o móvel; afine-a ou aumente a profundidade",
+   "ajustar": [
+    "espessuraDaFrente",
+    "profundidade"
+   ]
+  },
+  {
+   "id": "corpo-inteiro-ou-nenhum",
+   "quando": {
+    "porta": [
+     "lisa",
+     "frestas",
+     "espelho"
+    ]
+   },
+   "expressao": "(profundidade - recuoDaFrente - espessuraDaFrente) * (profundidade - recuoDaFrente - espessuraDaFrente - 100) >= 0",
+   "motivo": "o corpo atrás da frente fica com menos de 100 mm; ou dê a ele 100 mm, ou faça a frente ocupar a profundidade toda (gavetão)",
+   "ajustar": [
+    "espessuraDaFrente",
+    "profundidade"
+   ]
+  },
+  {
+   "id": "gavetao-sem-margem",
+   "quando": {
+    "porta": [
+     "lisa",
+     "frestas",
+     "espelho"
+    ]
+   },
+   "expressao": "profundidade - recuoDaFrente - espessuraDaFrente >= 100 * min(1, margemLateral + margemVertical)",
+   "motivo": "sem corpo atrás, a margem deixa o móvel menor que a medida pedida; zere as margens ou afine a frente",
+   "ajustar": [
+    "margemLateral",
+    "margemVertical",
+    "espessuraDaFrente"
+   ]
+  },
+  {
+   "id": "moldura-com-miolo",
+   "quando": {
+    "porta": [
+     "correr"
+    ]
+   },
+   "expressao": "profundidade - recuoDaFrente - 2 * espessuraDaFrente - 14 >= 100",
+   "motivo": "os dois trilhos deixam menos de 100 mm de miolo; afine as folhas ou aumente a profundidade",
+   "ajustar": [
+    "espessuraDaFrente",
+    "profundidade"
+   ]
+  },
+  {
+   "id": "almofada-dentro-do-movel",
+   "quando": {
+    "porta": [
+     "correr"
+    ]
+   },
+   "expressao": "recuoDaFrente >= 10",
+   "motivo": "a almofada da folha de correr passa da frente do móvel; recue mais a frente",
+   "ajustar": [
+    "recuoDaFrente"
+   ]
+  },
+  {
+   "id": "moldura-com-tampo",
+   "quando": {
+    "porta": [
+     "correr"
+    ]
+   },
+   "expressao": "espessuraDoTampo >= 18",
+   "motivo": "a moldura da porta de correr precisa de tampo de ao menos 18 mm",
+   "ajustar": [
+    "espessuraDoTampo"
+   ]
+  },
+  {
+   "id": "espaco-do-puxador",
+   "quando": {
+    "puxador": [
+     "barra",
+     "botao",
+     "quadrado",
+     "chave",
+     "macaneta",
+     "alca",
+     "filete"
+    ],
+    "porta": [
+     "lisa",
+     "frestas"
+    ]
+   },
+   "expressao": "recuoDaFrente >= 4",
+   "motivo": "o puxador fica sem 4 mm para sair; recue mais a frente ou tire o puxador",
+   "ajustar": [
+    "recuoDaFrente"
+   ]
+  },
+  {
+   "id": "puxador-da-folha-com-espelho",
+   "quando": {
+    "puxador": [
+     "barra",
+     "botao",
+     "quadrado",
+     "chave",
+     "macaneta",
+     "alca",
+     "filete"
+    ],
+    "porta": [
+     "espelho"
+    ]
+   },
+   "expressao": "recuoDaFrente >= 12",
+   "motivo": "o puxador da porta com espelho sai 12 mm; recue mais a frente ou tire o puxador",
+   "ajustar": [
+    "recuoDaFrente"
+   ]
+  },
+  {
+   "id": "fresta-dentro-do-movel",
+   "quando": {
+    "porta": [
+     "frestas"
+    ]
+   },
+   "expressao": "recuoDaFrente >= 3",
+   "motivo": "a fresta passa da frente do móvel; recue a frente em ao menos 3 mm",
+   "ajustar": [
+    "recuoDaFrente"
+   ]
+  },
+  {
+   "id": "folha-com-espelho",
+   "quando": {
+    "porta": [
+     "espelho"
+    ]
+   },
+   "expressao": "espessuraDaFrente >= max(14, 2 * chanfro + 9)",
+   "motivo": "a folha que leva o espelho fica fina demais; engrosse a frente ou diminua o chanfro",
+   "ajustar": [
+    "espessuraDaFrente",
+    "chanfro"
+   ]
+  },
+  {
+   "id": "moldura-sem-margem-lateral",
+   "quando": {
+    "porta": [
+     "correr"
+    ]
+   },
+   "expressao": "margemLateral <= 0",
+   "motivo": "as folhas de correr vão de lateral a lateral; zere a margem lateral",
+   "ajustar": [
+    "margemLateral"
+   ]
+  },
+  {
+   "id": "moldura-sem-margem-vertical",
+   "quando": {
+    "porta": [
+     "correr"
+    ]
+   },
+   "expressao": "margemVertical <= 0",
+   "motivo": "as folhas de correr vão da base ao tampo; zere a margem vertical",
+   "ajustar": [
+    "margemVertical"
+   ]
+  },
+  {
+   "id": "profundidade-sem-puxador",
+   "quando": {
+    "puxador": [
+     "nenhum"
+    ]
+   },
+   "expressao": "recuoDaFrente * (1 - min(1, espessuraDoTampo)) <= 0",
+   "motivo": "sem tampo e sem puxador o móvel fica mais raso que a profundidade pedida; zere o recuo da frente ou ponha tampo",
+   "ajustar": [
+    "recuoDaFrente",
+    "espessuraDoTampo"
+   ]
+  },
+  {
+   "id": "alca-so-em-gaveta",
+   "quando": {
+    "puxador": [
+     "alca"
+    ],
+    "tipo1": [
+     "lisa",
+     "aberta",
+     "portas",
+     "vidro"
+    ],
+    "tipo2": [
+     "nenhuma",
+     "lisa",
+     "aberta",
+     "portas",
+     "vidro"
+    ],
+    "tipo3": [
+     "nenhuma",
+     "lisa",
+     "aberta",
+     "portas",
+     "vidro"
+    ]
+   },
+   "expressao": "recuoDaFrente * (1 - min(1, espessuraDoTampo)) <= 0",
+   "motivo": "a alça só vai em gaveta; sem gaveta e sem tampo o móvel fica mais raso que o pedido",
+   "ajustar": [
+    "recuoDaFrente",
+    "espessuraDoTampo"
+   ]
+  },
+  {
+   "id": "tampo-sem-frente",
+   "quando": {
+    "tipo1": [
+     "lisa",
+     "aberta",
+     "vidro"
+    ],
+    "tipo2": [
+     "nenhuma",
+     "lisa",
+     "aberta",
+     "vidro"
+    ],
+    "tipo3": [
+     "nenhuma",
+     "lisa",
+     "aberta",
+     "vidro"
+    ]
+   },
+   "expressao": "espessuraDoTampo >= 18",
+   "motivo": "sem porta nem gaveta, quem leva a profundidade é o tampo; use ao menos 18 mm",
+   "ajustar": [
+    "espessuraDoTampo"
+   ]
+  },
+  {
+   "id": "base-com-largura",
+   "expressao": "largura - 2 * recuoDaBase >= 100",
+   "motivo": "a base fica com menos de 100 mm de largura; diminua o recuo dela",
+   "ajustar": [
+    "recuoDaBase",
+    "largura"
+   ]
+  },
+  {
+   "id": "chanfro-na-frente",
+   "expressao": "espessuraDaFrente >= 2 * chanfro + 1",
+   "motivo": "o chanfro não cabe na espessura da frente; diminua-o ou engrosse a frente",
+   "ajustar": [
+    "chanfro",
+    "espessuraDaFrente"
+   ]
+  },
+  {
+   "id": "chanfro-no-tampo",
+   "expressao": "espessuraDoTampo * (espessuraDoTampo - 2 * chanfro - 1) >= 0",
+   "motivo": "o chanfro não cabe na espessura do tampo; diminua-o, engrosse o tampo ou tire-o",
+   "ajustar": [
+    "chanfro",
+    "espessuraDoTampo"
+   ]
+  }
+ ],
+ "portas": [],
+ "ferramentas": [
+  "movel"
+ ],
+ "perguntas": {
+  "frente": [
+   "Cada porta e cada gaveta se lê como uma peça separada, com a mesma folga entre elas?",
+   "Os puxadores estão onde a mão alcança e presos à frente, sem flutuar?"
+  ],
+  "corpo": [
+   "O móvel se lê como um volume só, sem fresta entre corpo, tampo e faixas?"
+  ],
+  "apoio": [
+   "A base, os pés ou o fio de luz se ligam ao corpo, e o móvel fica firme?"
+  ]
+ },
+ "perfis": {
+  "armario-alto": {
+   "descricao": "armário suspenso de três portas com fio de luz embaixo",
+   "motivo": "o jp-armario-alto do jogo",
+   "parametros": {
+    "largura": 1350,
+    "altura": 700,
+    "profundidade": 348,
+    "base": "luz",
+    "alturaDaBase": 14,
+    "recuoDaBase": 75,
+    "espessuraDoTampo": 0,
+    "recuoDaFrente": 0,
+    "margemLateral": 6,
+    "margemVertical": 6,
+    "puxador": "nenhum",
+    "tipo1": "portas",
+    "colunas1": 3
+   }
+  },
+  "armarios": {
+   "descricao": "fileira de seis armários de aço com frestas no alto da porta",
+   "motivo": "o jp-armarios do jogo",
+   "parametros": {
+    "largura": 1800,
+    "altura": 1900,
+    "profundidade": 500,
+    "alturaDaBase": 0,
+    "espessuraDoTampo": 0,
+    "porta": "frestas",
+    "recuoDaFrente": 8,
+    "espessuraDaFrente": 12,
+    "margemVertical": 45,
+    "tipo1": "portas",
+    "colunas1": 6
+   }
+  },
+  "armario-remedios": {
+   "descricao": "armário com portas embaixo e vidro com três prateleiras em cima",
+   "motivo": "o jp-armario-remedios do jogo",
+   "parametros": {
+    "largura": 900,
+    "altura": 1900,
+    "profundidade": 394,
+    "alturaDaBase": 0,
+    "espessuraDoTampo": 150,
+    "recuoDaFrente": 0,
+    "espessuraDaFrente": 14,
+    "margemLateral": 15,
+    "margemVertical": 30,
+    "puxador": "nenhum",
+    "tipo1": "portas",
+    "colunas1": 2,
+    "altura1": 500,
+    "tipo2": "vidro",
+    "linhas2": 4
+   }
+  },
+  "arquivo": {
+   "descricao": "arquivo de oito gavetas sobre rodapé",
+   "motivo": "o jp-arquivo do jogo",
+   "parametros": {
+    "largura": 1000,
+    "altura": 1400,
+    "profundidade": 400,
+    "espessuraDoTampo": 0,
+    "chanfro": 8,
+    "espessuraDaFrente": 24,
+    "margemLateral": 15,
+    "margemVertical": 20,
+    "tipo1": "gavetas",
+    "colunas1": 2,
+    "linhas1": 4
+   }
+  },
+  "arquivo-moderno": {
+   "descricao": "arquivo com duas portas embaixo e nichos abertos em cima",
+   "motivo": "o jp-arquivo-moderno do jogo",
+   "parametros": {
+    "largura": 1000,
+    "altura": 1400,
+    "profundidade": 400,
+    "alturaDaBase": 0,
+    "recuoDaFrente": 15,
+    "espessuraDaFrente": 15,
+    "margemLateral": 6,
+    "margemVertical": 20,
+    "tipo1": "portas",
+    "colunas1": 2,
+    "altura1": 700,
+    "tipo2": "aberta",
+    "linhas2": 2
+   }
+  },
+  "criado": {
+   "descricao": "criado-mudo de pés, com nicho embaixo e uma gaveta de botão",
+   "motivo": "o jp-criado do jogo",
+   "parametros": {
+    "largura": 400,
+    "altura": 500,
+    "profundidade": 400,
+    "base": "pes",
+    "espessuraDoTampo": 35,
+    "chanfro": 6,
+    "recuoDaFrente": 12,
+    "espessuraDaFrente": 14,
+    "margemLateral": 44,
+    "margemVertical": 4,
+    "puxador": "botao",
+    "tipo1": "aberta",
+    "colunas1": 1,
+    "altura1": 230,
+    "tipo2": "gavetas"
+   }
+  },
+  "criado-hospital": {
+   "descricao": "mesa de cabeceira de pés torneados, com porta e gaveta de alça",
+   "motivo": "o jp-criado-hospital do jogo",
+   "parametros": {
+    "largura": 470,
+    "altura": 766,
+    "profundidade": 454,
+    "base": "pes-conicos",
+    "recuoDaBase": 23,
+    "espessuraDoTampo": 26,
+    "recuoDaFrente": 26,
+    "espessuraDaFrente": 19,
+    "margemLateral": 30,
+    "margemVertical": 30,
+    "puxador": "alca",
+    "tipo1": "portas",
+    "colunas1": 1,
+    "altura1": 490,
+    "tipo2": "gavetas"
+   }
+  },
+  "criado-moderno": {
+   "descricao": "gavetão suspenso sobre base recuada, com um filete na frente",
+   "motivo": "o jp-criado-moderno do jogo",
+   "parametros": {
+    "largura": 440,
+    "altura": 460,
+    "profundidade": 386,
+    "alturaDaBase": 240,
+    "espessuraDoTampo": 0,
+    "chanfro": 8,
+    "recuoDaFrente": 6,
+    "espessuraDaFrente": 380,
+    "margemLateral": 0,
+    "margemVertical": 0,
+    "puxador": "filete",
+    "tipo1": "gavetas",
+    "colunas1": 1
+   }
+  },
+  "gavetas-cofre": {
+   "descricao": "parede de 32 caixas de aluguel com chave",
+   "motivo": "o jp-gavetas-cofre do jogo",
+   "parametros": {
+    "largura": 1600,
+    "altura": 1800,
+    "profundidade": 450,
+    "alturaDaBase": 0,
+    "espessuraDoTampo": 0,
+    "recuoDaFrente": 8,
+    "espessuraDaFrente": 12,
+    "margemLateral": 20,
+    "margemVertical": 34,
+    "puxador": "chave",
+    "tipo1": "gavetas",
+    "colunas1": 4,
+    "linhas1": 8
+   }
+  },
+  "gavetas-frias": {
+   "descricao": "seis portas refrigeradas com maçaneta e uma testa lisa no alto",
+   "motivo": "o jp-gavetas-frias do jogo",
+   "parametros": {
+    "largura": 2400,
+    "altura": 2000,
+    "profundidade": 900,
+    "alturaDaBase": 0,
+    "espessuraDoTampo": 0,
+    "chanfro": 6,
+    "recuoDaFrente": 20,
+    "espessuraDaFrente": 20,
+    "margemLateral": 30,
+    "margemVertical": 120,
+    "puxador": "macaneta",
+    "tipo1": "portas",
+    "colunas1": 3,
+    "linhas1": 2,
+    "altura1": 1756,
+    "tipo2": "lisa"
+   }
+  },
+  "gaveteiro-parafusos": {
+   "descricao": "gaveteiro de 42 gavetas pequenas",
+   "motivo": "o jp-gaveteiro-parafusos do jogo",
+   "parametros": {
+    "largura": 1400,
+    "altura": 1850,
+    "profundidade": 400,
+    "alturaDaBase": 90,
+    "recuoDaBase": 0,
+    "espessuraDoTampo": 40,
+    "margemLateral": 30,
+    "margemVertical": 30,
+    "tipo1": "gavetas",
+    "colunas1": 7,
+    "linhas1": 6
+   }
+  },
+  "guarda-roupa": {
+   "descricao": "guarda-roupa de três folhas de correr com almofadas",
+   "motivo": "o jp-guarda-roupa do jogo",
+   "parametros": {
+    "largura": 1800,
+    "profundidade": 600,
+    "altura": 2000,
+    "alturaDaBase": 70,
+    "recuoDaBase": 30,
+    "espessuraDoTampo": 45,
+    "chanfro": 8,
+    "porta": "correr",
+    "recuoDaFrente": 14,
+    "espessuraDaFrente": 22,
+    "margemLateral": 0,
+    "margemVertical": 0,
+    "tipo1": "portas",
+    "colunas1": 3
+   }
+  },
+  "guarda-roupa-pequeno": {
+   "descricao": "guarda-roupa de duas folhas de correr com almofadas",
+   "motivo": "o jp-guarda-roupa-pequeno do jogo",
+   "parametros": {
+    "largura": 1400,
+    "profundidade": 550,
+    "altura": 2000,
+    "alturaDaBase": 70,
+    "recuoDaBase": 30,
+    "espessuraDoTampo": 45,
+    "chanfro": 8,
+    "porta": "correr",
+    "recuoDaFrente": 14,
+    "espessuraDaFrente": 22,
+    "margemLateral": 0,
+    "margemVertical": 0,
+    "tipo1": "portas",
+    "colunas1": 2
+   }
+  },
+  "guarda-roupa-moderno": {
+   "descricao": "guarda-roupa de duas folhas de correr, uma com espelho",
+   "motivo": "o jp-guarda-roupa-moderno do jogo",
+   "parametros": {
+    "largura": 1400,
+    "altura": 2000,
+    "profundidade": 550,
+    "espessuraDoTampo": 40,
+    "porta": "espelho",
+    "recuoDaFrente": 20,
+    "espessuraDaFrente": 30,
+    "margemLateral": 0,
+    "margemVertical": 15,
+    "tipo1": "portas",
+    "colunas1": 2
+   }
+  },
+  "sapateira": {
+   "descricao": "sapateira de duas portas com nicho aberto em cima",
+   "motivo": "o jp-sapateira do jogo",
+   "parametros": {
+    "largura": 950,
+    "altura": 1000,
+    "profundidade": 350,
+    "recuoDaBase": 30,
+    "espessuraDoTampo": 35,
+    "chanfro": 6,
+    "recuoDaFrente": 22,
+    "espessuraDaFrente": 14,
+    "margemLateral": 39,
+    "margemVertical": 35,
+    "tipo1": "portas",
+    "colunas1": 2,
+    "altura1": 640,
+    "tipo2": "aberta"
+   }
+  },
+  "rack-moderno": {
+   "descricao": "rack baixo de duas portas sobre base recuada",
+   "motivo": "o jp-rack-moderno do jogo",
+   "parametros": {
+    "largura": 1150,
+    "altura": 445,
+    "profundidade": 400,
+    "alturaDaBase": 140,
+    "recuoDaBase": 120,
+    "espessuraDoTampo": 25,
+    "recuoDaFrente": 14,
+    "espessuraDaFrente": 16,
+    "margemLateral": 15,
+    "margemVertical": 15,
+    "puxador": "nenhum",
+    "tipo1": "portas",
+    "colunas1": 2
+   }
+  },
+  "aparador-moderno": {
+   "descricao": "aparador de três portas sobre pés",
+   "motivo": "o jp-aparador-moderno do jogo",
+   "parametros": {
+    "largura": 1400,
+    "altura": 790,
+    "profundidade": 380,
+    "base": "pes",
+    "alturaDaBase": 180,
+    "recuoDaBase": 80,
+    "recuoDaFrente": 6,
+    "espessuraDaFrente": 14,
+    "margemLateral": 28,
+    "margemVertical": 15,
+    "puxador": "nenhum",
+    "tipo1": "portas",
+    "colunas1": 3
+   }
+  },
+  "estante-executiva": {
+   "descricao": "estante com duas portas embaixo e três vãos abertos em cima",
+   "motivo": "o jp-estante-executiva do jogo",
+   "parametros": {
+    "largura": 1400,
+    "altura": 2100,
+    "profundidade": 400,
+    "alturaDaBase": 0,
+    "espessuraDoTampo": 40,
+    "recuoDaFrente": 4,
+    "espessuraDaFrente": 16,
+    "margemLateral": 45,
+    "margemVertical": 25,
+    "puxador": "nenhum",
+    "tipo1": "portas",
+    "colunas1": 2,
+    "altura1": 700,
+    "tipo2": "aberta",
+    "linhas2": 3
+   }
+  },
+  "armario-de-oito-portas": {
+   "descricao": "armário de oito portas, quatro embaixo e quatro em cima",
+   "motivo": "variante que o jogo não tem",
+   "parametros": {
+    "largura": 1600,
+    "altura": 2100,
+    "profundidade": 550,
+    "alturaDaBase": 80,
+    "tipo1": "portas",
+    "colunas1": 4,
+    "linhas1": 2
+   }
+  },
+  "armario-de-tres-faixas": {
+   "descricao": "armário com gaveteiro embaixo, portas no meio e cristaleira em cima",
+   "motivo": "variante que o jogo não tem",
+   "parametros": {
+    "largura": 1200,
+    "altura": 2100,
+    "profundidade": 450,
+    "chanfro": 5,
+    "puxador": "botao",
+    "tipo1": "gavetas",
+    "colunas1": 3,
+    "altura1": 320,
+    "tipo2": "portas",
+    "colunas2": 2,
+    "altura2": 900,
+    "tipo3": "vidro",
+    "colunas3": 2,
+    "linhas3": 3
+   }
+  },
+  "comoda-de-pes": {
+   "descricao": "cômoda de quatro gavetas sobre pés torneados",
+   "motivo": "variante que o jogo não tem",
+   "parametros": {
+    "largura": 900,
+    "altura": 900,
+    "profundidade": 450,
+    "base": "pes-conicos",
+    "alturaDaBase": 150,
+    "recuoDaBase": 30,
+    "chanfro": 5,
+    "puxador": "botao",
+    "tipo1": "gavetas",
+    "colunas1": 1,
+    "linhas1": 4
+   }
+  }
+ }
+}

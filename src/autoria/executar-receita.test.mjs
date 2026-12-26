@@ -65,8 +65,14 @@ describe('executar-receita: cada envelope lido uma vez', () => {
 describe('executar-receita: as operações das famílias no registro da receita', () => {
   const comExtensao = FAMILIAS.filter((familia) => familia.extensoes?.length);
   const { registroComposicoes } = criarRegistroDeFamilias();
+  /* a chamada que usa a operação da família: a padrão ou, quando ela não a usa (a `cadeira` só a chama com almofada), a do primeiro perfil que usa */
+  const usaAOperacao = (familia, argumentos) => {
+    const id = chamar(familia, 'corpo', argumentos).composicao, nomes = familia.extensoes.map((e) => e.manifesto.operacao.nome);
+    return familia.composicoes.find((c) => c.id === id).nos.some((no) => nomes.includes(no.operacao));
+  };
+  const argumentosDa = (familia) => [{}, ...Object.keys(familia.contrato.perfis).map((perfil) => ({ perfil }))].find((a) => usaAOperacao(familia, a));
   const receitaDa = (familia) => ({
-    get CHAMADAS_COMPOSICOES() { return [chamar(familia, 'corpo', {})]; },
+    get CHAMADAS_COMPOSICOES() { return [chamar(familia, 'corpo', argumentosDa(familia))]; },
     PARAMS: {}, TOPO: {}, ALIASES: [], MATERIAIS: {},
   });
 
@@ -90,8 +96,11 @@ describe('executar-receita: as operações das famílias no registro da receita'
       extensoes: [{ manifesto: MANIFESTO_BARRAS, implementacao: implementarBarras }, { manifesto: MANIFESTO_CASCA, implementacao: implementarCasca }],
     });
     for (const familia of comExtensao) {
+      const inteira = executarReceita(receitaDa(familia), { registroComposicoes }).neutro;
       const { neutro } = executarReceita(receitaDa(familia), { registroComposicoes, registroOperacoes: semAsFamilias });
-      expect(neutro.F.size, familia.contrato.id).toBe(0);
+      /* some a forma toda ou, na família em que a operação faz só uma peça, essa peça */
+      if (familia.contrato.id === 'cadeira') expect(neutro.F.size, familia.contrato.id).toBeLessThan(inteira.F.size);
+      else expect(neutro.F.size, familia.contrato.id).toBe(0);
       expect((neutro.orfaos ?? []).map((o) => o.motivo).join('\n'), familia.contrato.id).toMatch(/operação desconhecida/);
     }
   });

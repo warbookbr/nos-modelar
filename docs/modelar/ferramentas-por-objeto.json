@@ -209,7 +209,7 @@
       "parametros": "dimensões, vãos, tipo de cada vão, espessura do painel",
       "referencias": ["Blender: Archimesh (armários)"],
       "aqui": "parcial",
-      "onde": "família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, família `cadeira`, com cinco perfis, família `mesa`, com quinze perfis de mesa e escrivaninha sobre pés, coluna, cavalete ou painel e gaveteiro parado, família `balcao`, com dez perfis de balcão, vitrine e recepção que encostam lado a lado, e família `cama`, com cabeceira de madeira, estofada ou nenhuma; beliche e dossel não, e o sofá está em tecido e estofado"
+      "onde": "família `movel-de-caixa`, com nove perfis de roupeiro, guarda-roupa, armários, cômoda, criado-mudo, estante e gaveteiro, portas embutidas, sobrepostas e de correr e gavetas com curso conferido, família `armario`, com vinte e um perfis de armário, guarda-roupa, gaveteiro, arquivo, criado-mudo e rack só com a frente desenhada, leve, sem corrediça nem dobradiça, família `estante`, com treze perfis de laterais inteiras ou de montantes, família `cadeira`, com nove perfis de quatro pernas, com almofada ou não, família `cadeira-giratoria`, com seis perfis de coluna sobre rodízios ou disco, família `mesa`, com quinze perfis de mesa e escrivaninha sobre pés, coluna, cavalete ou painel e gaveteiro parado, família `balcao`, com dez perfis de balcão, vitrine e recepção que encostam lado a lado, e família `cama`, com cabeceira de madeira, estofada ou nenhuma; beliche e dossel não, e o sofá está em tecido e estofado"
     },
     "gabinete": {
       "nome": "gabinete",

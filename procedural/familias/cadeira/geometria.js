@@ -1,7 +1,7 @@
 /* geometria.js — as caixas da cadeira a partir dos parâmetros da família, em milímetro.
 
    Função pura sobre números. A cadeira é uma lista de caixas nomeadas (assento, pernas, postes do encosto, saias, travessões,
-   travessas e ripas), todas alinhadas aos eixos. O eixo x é a largura (o centro do assento é x = 0), o eixo y sobe do chão
+   travessas e ripas), todas alinhadas aos eixos, e a caixa envolvente da almofada solta, quando há. O eixo x é a largura (o centro do assento é x = 0), o eixo y sobe do chão
    (y = 0 é a base das pernas) e o eixo z é a profundidade, com a frente em +z e o centro do assento em z = 0. "esq" é o lado
    de x negativo. Cada caixa leva `centro` = [x, y da base, z] e `larg`, `alt`, `prof`, como o `cubo` do núcleo.
 
@@ -22,6 +22,13 @@ export const SOBREPOSICAO = 0.5; // mm que uma peça entra na outra onde se enco
 export const RECUO_DA_SAIA = 6; // mm entre a face de fora da saia e a face de fora da perna (nunca menos que 5: ver `degrausEntreCaixas`)
 export const ALTURA_DO_TRAVESSAO = 40; // mm da travessa lateral baixa
 export const OCUPACAO_TOTAL = 0.999; // a partir daqui as ripas vão de poste a poste e entram neles
+export const ALMOFADA = Object.freeze({
+  afunda: 6, // o quanto a almofada entra no assento, para pousar nele sem folga
+  margemLateral: 18, // da borda do assento até o lado da almofada
+  margemDaFrente: 12, // da frente do assento até a frente da almofada
+  margemDeTras: 12, // de trás do assento, quando nada do encosto está na altura dela
+  folgaDoEncosto: 5, // da frente dos postes, das ripas ou das travessas até a almofada
+});
 
 /** A combinação que decide a estrutura: o que existe e quantas peças repetidas. */
 export function combinacaoDaCadeira(p) {
@@ -33,11 +40,12 @@ export function combinacaoDaCadeira(p) {
     baixa: p.alturaDaTravessaBaixa > 0 ? 1 : 0,
     tabuas: p.tabuasDoAssento,
     ripas: p.numeroDeRipas,
+    almofada: p.alturaDaAlmofada > 0 ? 1 : 0,
   };
 }
 
-export const idDaCadeira = ({ postes, saia, travessao, alta, baixa, tabuas, ripas }) =>
-  `cadeira.po${postes}-sa${saia}-tr${travessao}-al${alta}-ba${baixa}-t${tabuas}-r${ripas}`;
+export const idDaCadeira = ({ postes, saia, travessao, alta, baixa, tabuas, ripas, almofada }) =>
+  `cadeira.po${postes}-sa${saia}-tr${travessao}-al${alta}-ba${baixa}-t${tabuas}-r${ripas}${almofada ? '-am' : ''}`;
 
 /* Uma caixa nomeada: x e z são o centro, y é a base. */
 const caixa = (nome, x, y, z, larg, alt, prof) => ({ nome, centro: [x, y, z], larg, alt, prof });
@@ -121,7 +129,7 @@ export function geometriaDaCadeira(parametros) {
      fora das pernas quando não há. Com a ocupação total as ripas vão de poste a poste e entram 0,5 mm em cada um */
   const vao = combo.postes ? 2 * xi : 2 * xo;
   const larguraDoConjunto = combo.postes && p.ocupacaoDoVao >= OCUPACAO_TOTAL ? vao + 2 * SOBREPOSICAO : p.ocupacaoDoVao * vao;
-  const larguraDaRipa = (larguraDoConjunto - (combo.ripas - 1) * p.vaoEntreRipas) / combo.ripas;
+  const larguraDaRipa = combo.ripas ? (larguraDoConjunto - (combo.ripas - 1) * p.vaoEntreRipas) / combo.ripas : 0;
   const passo = larguraDaRipa + p.vaoEntreRipas;
   const meioDoConjunto = ((combo.ripas - 1) / 2) * passo + larguraDaRipa / 2; // a face de fora da ripa de fora, em módulo
   const baseDaAlta = p.topoDaTravessaAlta - p.alturaDaTravessaAlta;
@@ -150,7 +158,19 @@ export function geometriaDaCadeira(parametros) {
     caixas.push(caixa('travessa-alta', 0, baseDaAlta, zTravessa, sobrePostes ? 2 * xo : larguraDaTravessa, p.alturaDaTravessaAlta, profDaTravessa));
   }
 
-  return Object.freeze({ combo, caixas, yU, xPerna, zFrente, zTras, zFaceDeTras, larguraDaRipa, passo, sobrePostes });
+  /* a almofada solta pousa no assento e fica na frente de tudo o que o encosto tem na altura dela. Ela não é caixa: é um gomo
+     (`almofada.js`), e sai como a caixa envolvente dele */
+  let almofada = null;
+  if (combo.almofada) {
+    const y0 = hA - ALMOFADA.afunda;
+    const alt = p.alturaDaAlmofada + ALMOFADA.afunda;
+    const doEncosto = caixas.filter((c) => /^(poste|ripa|travessa)-/.test(c.nome) && c.centro[1] < y0 + alt && c.centro[1] + c.alt > y0);
+    const z0 = Math.max(-D / 2 + ALMOFADA.margemDeTras, ...doEncosto.map((c) => c.centro[2] + c.prof / 2 + ALMOFADA.folgaDoEncosto));
+    const z1 = D / 2 - ALMOFADA.margemDaFrente;
+    almofada = caixa('almofada', 0, y0, (z0 + z1) / 2, W - 2 * ALMOFADA.margemLateral, alt, z1 - z0);
+  }
+
+  return Object.freeze({ almofada, combo, caixas, yU, xPerna, zFrente, zTras, zFaceDeTras, larguraDaRipa, passo, sobrePostes });
 }
 
 /** A caixa envolvente das caixas, em mm. */
