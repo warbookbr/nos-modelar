@@ -101,7 +101,7 @@ Fatias 3 a 6, em 2026-12-25: a pessoa pediu agentes em paralelo para agilizar ("
 - `balcao`: 8 peças e 3 variantes, com 25 parâmetros ([prancha](../banco-de-provas/familias-do-jogo-2026-12-25/balcao-prancha.png)). As ripas do módulo ficam centradas, a 10 mm do lugar delas no jogo;
 - `porta-e-vao`: 12 peças e 3 variantes, com 24 parâmetros ([prancha](../banco-de-provas/familias-do-jogo-2026-12-25/porta-e-vao-prancha.png)). A origem de cada folha é a da peça do jogo.
 
-As quatro passaram na aprovação mecânica. As perguntas de forma estão no contrato de cada uma, e por isso não há arquivo novo em `procedural/criterios/`. Falta a pessoa aprovar as formas e ver ao menos uma peça de cada na Unity.
+As quatro passaram na aprovação mecânica. As perguntas de forma estão no contrato de cada uma, e por isso não há arquivo novo em `procedural/criterios/`. Quinze peças entraram na Unity numa cena de teste, sem aviso, com o sombreado e o vidro como os do jogo, os módulos de balcão encostados sem vão e as portas correndo no lugar das do jogo; o tom do tampo da mesa de jantar estava errado e foi corrigido. Falta a pessoa aprovar as formas.
 
 ## Fechamento
 
