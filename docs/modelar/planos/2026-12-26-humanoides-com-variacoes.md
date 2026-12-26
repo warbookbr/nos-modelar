@@ -125,7 +125,7 @@ Quem conduz despacha e integra. O `implementador` faz camadas, pintor e sorteio.
 
 ## Andamento
 
-Fatia 1 em curso desde 2026-12-26.
+Fatia 1, 2026-12-26: três rostos de zumbi e dois de pessoa viva, com cabeça de malha própria de 744 a 944 triângulos, mostrados lado a lado. A pessoa escolheu a direção: "Quero o Zumbi B", o de mandíbula caída e torta, olho quase fechado e osso à mostra na testa. Antes de a fatia fechar, a cabeça entra na família com o cabelo, a orelha, o pescoço e as feridas do corpo corrigidos. Os rostos A, 1 e 2 seguem como dados para as variações, sem aprovação de forma.
 
 ## Fechamento
 
