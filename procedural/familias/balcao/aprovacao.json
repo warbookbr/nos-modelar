@@ -658,5 +658,42 @@
     }
   },
   "critico": null,
-  "pessoa": null
+  "pessoa": {
+    "data": "2026-12-25",
+    "aprovou": true,
+    "prancha": "docs/modelar/banco-de-provas/familias-do-jogo-2026-12-25/balcao-prancha.png",
+    "perfis": {
+      "modulo-com-faixa": {
+        "hash": "sha256:920b726b71ad53090d490f864031b4696a2924baf83cbc48d155a6992155d913"
+      },
+      "modulo-com-painel": {
+        "hash": "sha256:08e2f196b0ec7cf83c665fe463bd3c26d7368e6293d34a9d368ad3b472ccba03"
+      },
+      "modulo-de-cafe": {
+        "hash": "sha256:1e30d3ee8ea8956ac323b28863af0387b370ea1fb3aa1ae85b9d430462b6e783"
+      },
+      "modulo-de-ripas": {
+        "hash": "sha256:7cbc31a521adf9d52156c69e02f9a61e119a959db487e774ce91fb82473ed43d"
+      },
+      "modulo-liso-estreito": {
+        "hash": "sha256:9a43ee58350a4837727958260ad42dace766e8e45ff2bbf4e63e381e7cd072ee"
+      },
+      "recepcao-com-degrau": {
+        "hash": "sha256:1df4938a9737783d1fae663a79bf2044f1aa7a7f87cc05af47b58dd567349382"
+      },
+      "recepcao-de-ripas": {
+        "hash": "sha256:f264463948342fd6dc4dc2cba780dbff8ceaf1be811788cb71cc9112a5e63204"
+      },
+      "recepcao-ripada-com-degrau": {
+        "hash": "sha256:3bd0495dfc59d8741c2cc5cc4c1e457cc272d4da83542e367b2cfd35f7d23f54"
+      },
+      "vitrine": {
+        "hash": "sha256:6ee4ebd1037f8ce4a4a374b5930ca8063203df97b0b2ded57b2b58c5735d6902"
+      },
+      "vitrine-alta": {
+        "hash": "sha256:5b642cc8f0dcb025e25f4d215390ffa1557fe4bc754c22705e83459fa99d77ac"
+      }
+    },
+    "observacao": "a pessoa viu a prancha, com cada peça do jogo ao lado da nova e as variantes, e a captura de uma amostra na Unity: \"Aprovo as formas\" (por: Tiago, 2026-12-25)."
+  }
 }

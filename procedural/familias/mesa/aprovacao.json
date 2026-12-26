@@ -1089,5 +1089,57 @@
     }
   },
   "critico": null,
-  "pessoa": null
+  "pessoa": {
+    "data": "2026-12-25",
+    "aprovou": true,
+    "prancha": "docs/modelar/banco-de-provas/familias-do-jogo-2026-12-25/mesa-prancha.png",
+    "perfis": {
+      "escrivaninha": {
+        "hash": "sha256:d3fed2f3ae7f65495c3bf556bc96da04265a6e0177d9eeef0a24a27c86d1bb97"
+      },
+      "escrivaninha-de-dois-paineis": {
+        "hash": "sha256:fde36a6410a7c4f639df67531c32141a02071dbcac3a8aafb34185bf7bbac8a1"
+      },
+      "escrivaninha-de-quatro-gavetas": {
+        "hash": "sha256:9619e70ae8b611c6988fc5edc4167fb399b6151deea0ccee3d44f484aaeff8e9"
+      },
+      "escrivaninha-moderna": {
+        "hash": "sha256:8f9e1bbf78bdca1fa5896615717679e8bc6dc8b93f2c231c8de6c21f91b18997"
+      },
+      "mesa-alta": {
+        "hash": "sha256:0994f6873efea075048d2445b7881b115af3db930f6850cbcf286a971054299f"
+      },
+      "mesa-baixa": {
+        "hash": "sha256:f0294128d3fd498bdf366bd7c1aba1301c9ea51aca11b16d13738e604a2fa145"
+      },
+      "mesa-com-prateleira": {
+        "hash": "sha256:0826f354bb4d1facdcf838ce073424fed43ddda34cf5b32ecaed63dc795ae31b"
+      },
+      "mesa-de-centro-redonda": {
+        "hash": "sha256:34149beb871ddd7bb1da2ddbcd8fcc944b6d4876c651c0b72755087eafe2db1e"
+      },
+      "mesa-de-jantar": {
+        "hash": "sha256:15b2625b030d971b34c2dcb3184225fccd83df455d87dc3b690ee71158c8b740"
+      },
+      "mesa-de-jantar-moderna": {
+        "hash": "sha256:d19fc90baf5b0152dcc92249e936d00ec9698c59a532f815f982b70051a0ad69"
+      },
+      "mesa-de-reuniao": {
+        "hash": "sha256:6d5dd7e76b3dfd4520f42f37518b4da9d70dc5ebf9247749829467d43b973885"
+      },
+      "mesa-de-trabalho": {
+        "hash": "sha256:2eed694dfb0c724ea78531b4f2e5454df6f1766f4eb245de7cff742f626ec01e"
+      },
+      "mesa-quadrada": {
+        "hash": "sha256:e66789475d0bec49848f2115d57a2ca2755d2f74fc57f587ffbc2b14f578b58b"
+      },
+      "mesa-quadrada-escura": {
+        "hash": "sha256:523b8691c13cb6129b420122528db3ddbece66075b54e60aebab1082616b3581"
+      },
+      "mesa-redonda-de-jantar": {
+        "hash": "sha256:fb88f1ae0c616feff02bd9363c1b681cb6b428ab52bd136f6f5e5b88d2778c43"
+      }
+    },
+    "observacao": "a pessoa viu a prancha, com cada peça do jogo ao lado da nova e as variantes, e a captura de uma amostra na Unity: \"Aprovo as formas\" (por: Tiago, 2026-12-25)."
+  }
 }

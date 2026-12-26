@@ -1,6 +1,6 @@
 # Famílias de objetos do jogo: estofado, cama, mesa, balcão e porta
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -101,8 +101,12 @@ Fatias 3 a 6, em 2026-12-25: a pessoa pediu agentes em paralelo para agilizar ("
 - `balcao`: 8 peças e 3 variantes, com 25 parâmetros ([prancha](../banco-de-provas/familias-do-jogo-2026-12-25/balcao-prancha.png)). As ripas do módulo ficam centradas, a 10 mm do lugar delas no jogo;
 - `porta-e-vao`: 12 peças e 3 variantes, com 24 parâmetros ([prancha](../banco-de-provas/familias-do-jogo-2026-12-25/porta-e-vao-prancha.png)). A origem de cada folha é a da peça do jogo.
 
-As quatro passaram na aprovação mecânica. As perguntas de forma estão no contrato de cada uma, e por isso não há arquivo novo em `procedural/criterios/`. Quinze peças entraram na Unity numa cena de teste, sem aviso, com o sombreado e o vidro como os do jogo, os módulos de balcão encostados sem vão e as portas correndo no lugar das do jogo; o tom do tampo da mesa de jantar estava errado e foi corrigido. Falta a pessoa aprovar as formas.
+As quatro passaram na aprovação mecânica. As perguntas de forma estão no contrato de cada uma, e por isso não há arquivo novo em `procedural/criterios/`. Quinze peças entraram na Unity numa cena de teste, sem aviso, com o sombreado e o vidro como os do jogo, os módulos de balcão encostados sem vão e as portas correndo no lugar das do jogo; o tom do tampo da mesa de jantar estava errado e foi corrigido. As formas foram aprovadas pela pessoa: "Aprovo as formas" (por: Tiago, 2026-12-25).
+
+Fatia 7, em 2026-12-25: a lição está no guia de peças low poly, o cadastro de ferramentas cita as cinco famílias, e a leva seguinte recomendada, que é ampliar `movel-de-caixa` e `cadeira`, está no backlog.
 
 ## Fechamento
 
-Preencher somente ao concluir ou cancelar.
+Concluído em 2026-12-25. As 44 peças da tabela saem por perfil, contra a meta de 35, com as medidas externas a menos de 3 mm e no máximo 2,6% a mais de triângulos, e as cinco famílias trazem 14 variantes que o jogo não tem. A forma de todas foi aprovada pela pessoa, e ao menos uma peça de cada foi vista na Unity. Trocar as peças no jogo continua sendo decisão da pessoa, tomada lá.
+
+Devolução ao Cérebro: `docs/modelar/guias/modelar-pecas-low-poly.md`, a seção do móvel e da porta por família.

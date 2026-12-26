@@ -585,5 +585,33 @@
     }
   },
   "critico": null,
-  "pessoa": null
+  "pessoa": {
+    "data": "2026-12-25",
+    "aprovou": true,
+    "prancha": "docs/modelar/banco-de-provas/familias-do-jogo-2026-12-25/cama-prancha.png",
+    "perfis": {
+      "cama-casal": {
+        "hash": "sha256:1c846a9635f18f2af7a07b703c47c3a5a655f511b825448ae1b3080d35f06b2f"
+      },
+      "cama-casal-moderna": {
+        "hash": "sha256:ec5d6ed893b223f8a8fb15b4c8f033c7b4b8894f2c35944716f7c4ca25c72b09"
+      },
+      "cama-de-cela": {
+        "hash": "sha256:346d046adec115f44ae3b7aa4d5887026e4bb50071234569add080692ce39cf9"
+      },
+      "cama-king-estofada": {
+        "hash": "sha256:39c0924d5e245c76cccd1f54ce4613065ae9aa937c69fc4a53e9799249ee4569"
+      },
+      "cama-moderna": {
+        "hash": "sha256:60c912dc9a28aca9869c72615e89c0a4796d6fd7f3de1fecd9a191f3afbb3304"
+      },
+      "cama-sem-cabeceira": {
+        "hash": "sha256:f56b4bb666e559a9cfd225386caed685743c827fee86c234e8455cf98e207db5"
+      },
+      "cama-solteiro": {
+        "hash": "sha256:1dc6f4e17cf098c1891483e8671b823a49c0b3468751d8644ae69c6be02ee54a"
+      }
+    },
+    "observacao": "a pessoa viu a prancha, com cada peça do jogo ao lado da nova e as variantes, e a captura de uma amostra na Unity: \"Aprovo as formas\" (por: Tiago, 2026-12-25)."
+  }
 }
