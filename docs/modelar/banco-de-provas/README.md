@@ -12,6 +12,8 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Ajuste esparso da gaiola: a linha de base do solver denso](ajuste-esparso-2026-11-22/README.md) — `ajuste-esparso-2026-11-22`
 - [Análise do projeto: o resumo das quatro frentes](analise-do-projeto-2026-11-26/README.md) — `analise-do-projeto-2026-11-26`
 - `aparelhos-2026-10-16`
+- [Armário, estante e cadeira do jogo: linha de base](armario-estante-e-cadeira-2026-12-25/README.md) — `armario-estante-e-cadeira-2026-12-25`
+  - [Tentativas](armario-estante-e-cadeira-2026-12-25/TENTATIVAS.md) — `armario-estante-e-cadeira-2026-12-25`
 - [Atuador de junta: cilíndrico, de caixa e montagem de duas juntas](atuador-de-junta-2026-11-25/README.md) — `atuador-de-junta-2026-11-25`
 - [Avião de pequeno porte: alinhamento](aviao-2026-10-11/ALINHAMENTO.md) — `aviao-2026-10-11`
 - [O esboço do avião traduzido para o andaime](aviao-receita-2026-10-15/TRADUCAO.md) — `aviao-receita-2026-10-15`

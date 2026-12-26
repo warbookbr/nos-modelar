@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3125 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3129 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -204,6 +204,13 @@
 - `ferramentas.md` — Análise do projeto — frente das ferramentas
 - `nucleo.md` — Análise do projeto — frente núcleo
 - `processo.md` — Análise do projeto — frente processo
+
+## docs/modelar/banco-de-provas/armario-estante-e-cadeira-2026-12-25/
+
+- `README.md` — Armário, estante e cadeira do jogo: linha de base
+- `TENTATIVAS.md` — Tentativas
+- `conferir.mjs` — conferir.mjs — compara cada receita de armário, estante e cadeira com a peça do jogo de mesmo nome, só pelas partes do móvel. Uso: node <este arquivo> <pasta…
+- `medir.mjs` — medir.mjs — a linha de base dos armários, estantes e cadeiras do jogo: tamanho, triângulos e partes do móvel de cada peça, sem o que está guardado nele ou em…
 
 ## docs/modelar/banco-de-provas/atuador-de-junta-2026-11-25/
 
@@ -1099,6 +1106,7 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
+- `2026-12-25-armario-estante-e-cadeira.md` — Armário, estante e cadeira do jogo
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -1153,7 +1161,6 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
-- `2026-12-25-armario-estante-e-cadeira.md` — Armário, estante e cadeira do jogo
 
 ## docs/modelar/usar/
 

@@ -1,18 +1,18 @@
 # Armário, estante e cadeira do jogo
 
-**Estado:** rascunho
+**Estado:** ativo
 
 **Núcleo:** não
 
-**Território:** a declarar ao ativar: `procedural/familias/armario/`, `procedural/familias/estante/`, `procedural/familias/cadeira-giratoria/`, `procedural/familias/cadeira/`, `tools/fixtures/armario-estante-e-cadeira/`, `docs/modelar/ferramentas-por-objeto.json`, `docs/modelar/pesquisas/FERRAMENTAS-POR-OBJETO.md` e o banco de provas `armario-estante-e-cadeira`, com a data da ativação.
+**Território:** `procedural/familias/armario/`, `procedural/familias/estante/`, `procedural/familias/cadeira-giratoria/`, `procedural/familias/cadeira/`, `tools/fixtures/armario-estante-e-cadeira/`, `docs/modelar/ferramentas-por-objeto.json`, `docs/modelar/pesquisas/FERRAMENTAS-POR-OBJETO.md` e `docs/modelar/banco-de-provas/armario-estante-e-cadeira-2026-12-25/`.
 
-**Responsável:** a IA da sessão conduz e mede; a pessoa aprova o plano, a forma de cada família e a troca de qualquer peça do jogo.
+**Responsável:** a IA da sessão conduz e mede; a pessoa aprova o plano, a forma de cada família e a troca de qualquer peça do jogo. Aprovado e ativado em 2026-12-25: "sim, aprovo" (por: Tiago, 2026-12-25), em resposta à pergunta se aprovava o plano com agentes em paralelo.
 
 **Repositório e base:** este repositório, a partir do commit 07e21bed6. O consumidor é o jogo em Unity (`Jogo02`), lido no commit 7d30db5 dele, de 2026-12-25.
 
 ## Problema observado
 
-Entre os móveis do jogo que as [famílias anteriores](../../decisoes/PLANOS-ENCERRADOS.md) não cobrem estão 38 armários, estantes e cadeiras, cada um com receita própria e medidas escritas à mão.
+Entre os móveis do jogo que as [famílias anteriores](../decisoes/PLANOS-ENCERRADOS.md) não cobrem estão 38 armários, estantes e cadeiras, cada um com receita própria e medidas escritas à mão.
 
 O backlog recomendava ampliar `movel-de-caixa` e `cadeira`. A medida de 2026-12-25, no commit 07e21bed6, mudou a primeira metade. O `movel-de-caixa` constrói um móvel que funciona, com corrediça, rasgo e caixa de gaveta, e o gaveteiro dele, de 5 gavetas, tem 984 triângulos, dos quais uns 170 por gaveta. O `jp-gaveteiro-parafusos` tem 42 gavetas em 1.044 triângulos; por aquela construção passaria de 7.000. O móvel do jogo precisa de uma caixa com a frente desenhada, que é outra construção.
 
@@ -88,6 +88,10 @@ As fatias 2 a 5 não dividem arquivo de família e podem ir a agentes em paralel
 ## Riscos e parada
 
 A `armario` é a mais arriscada, porque 23 peças pedem muita variação. Se passar de 25 parâmetros, parar e voltar à pessoa com a proposta de dividir a família ou deixar peças de fora. As candidatas a sair são `jp-tv-rack` e `jp-armario-fraldas`, que têm divisões lado a lado diferentes na mesma faixa. Se a fatia 1 confirmar menos de 30 peças, a meta se refaz com a pessoa antes de qualquer família começar.
+
+## Andamento
+
+Fatia 1 concluída em 2026-12-25: as 38 peças confirmadas e medidas só pelas partes do móvel, e a conferência das receitas, que inclui os tons, escrita na [linha de base](../banco-de-provas/armario-estante-e-cadeira-2026-12-25/README.md).
 
 ## Fechamento
 
