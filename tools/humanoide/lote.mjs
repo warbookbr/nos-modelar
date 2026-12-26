@@ -9,20 +9,19 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { clipesDoZumbi } from '../corpo/biblioteca.mjs';
-import { comLargura, comoZumbi, exportarFicha, lerSalva } from './corpo-de-hoje.mjs';
-import { lerNova } from './ficha-de-hoje.mjs';
+import { comLargura, comoZumbi, exportarFicha, lerNova } from './corpo-de-hoje.mjs';
 import { dadosDaPagina, montarPagina } from './pagina.mjs';
 import { ASSUNTOS, FORMATO_DA_RESPOSTA, lerResposta, resumoDaResposta } from './resposta.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-/* as quatro salvas entram pela `@2`; a página aceita ficha das duas versões */
+/* a página só aceita a `@2`, que diz a idade */
 const base = (nome) => () => lerNova(nome);
-const larga = (nome, k) => () => comLargura(lerSalva(nome), k);
-const zumbi = (nome) => () => comoZumbi(lerSalva(nome));
+const larga = (nome, k) => () => comLargura(lerNova(nome), k);
+const zumbi = (nome) => () => comoZumbi(lerNova(nome));
 /** As 12 pessoas de hoje: as quatro fichas salvas, as duas pessoas no estado zumbi e seis larguras que passam nas poses e nos 13 movimentos. */
 export const PESSOAS = Object.freeze([
   ['Pessoa 1', base('pessoa-1')], ['Pessoa 1, fina', larga('pessoa-1', 0.9)], ['Pessoa 1, larga', larga('pessoa-1', 1.15)],
-  ['Pessoa 2', base('pessoa-2')], ['Pessoa 2, fina', larga('pessoa-2', 0.9)], ['Pessoa 1, zumbi largo', () => comLargura(comoZumbi(lerSalva('pessoa-1')), 1.1)],
+  ['Pessoa 2', base('pessoa-2')], ['Pessoa 2, fina', larga('pessoa-2', 0.9)], ['Pessoa 1, zumbi largo', () => comLargura(comoZumbi(lerNova('pessoa-1')), 1.1)],
   ['Pessoa 1, zumbi', zumbi('pessoa-1')], ['Pessoa 2, zumbi', zumbi('pessoa-2')], ['Zumbi A', base('zumbi-a')], ['Zumbi B', base('zumbi-b')],
   ['Zumbi A, largo', larga('zumbi-a', 1.1)], ['Zumbi B, largo', larga('zumbi-b', 1.15)],
 ].map(([nome, ficha]) => Object.freeze({ nome, ficha })));

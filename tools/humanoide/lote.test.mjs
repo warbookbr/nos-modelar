@@ -48,10 +48,10 @@ describe('o lote', () => {
     expect(() => lerResposta(repetida, dados)).toThrow(/aparece duas vezes/);
     expect(() => lerResposta(JSON.stringify(boa()))).toThrow(/falta a página/);
   });
-  it('aceita a ficha @1 e a @2 da mesma pessoa, com a mesma pele e a mesma leitura', () => {
-    const antiga = dadosDoLote({ pessoas: [{ nome: 'Pessoa 1', ficha: () => lerSalva('pessoa-1') }] });
-    const nova = dadosDoLote({ pessoas: [{ nome: 'Pessoa 1', ficha: () => lerNova('pessoa-1') }] });
-    expect(nova.lote).toBe(antiga.lote); expect(nova.pessoas[0].versao).toBe(dados.pessoas[0].versao);
+  it('não põe na página ficha sem idade, nem a @1', () => {
+    const sem = lerNova('pessoa-1'); delete sem.idade;
+    expect(() => dadosDoLote({ pessoas: [{ nome: 'x', ficha: () => sem }] })).toThrow(/idade/);
+    expect(() => dadosDoLote({ pessoas: [{ nome: 'x', ficha: () => lerSalva('pessoa-1') }] })).toThrow(/não diz a idade/);
   });
   it('lê a resposta com conversa em volta e a resume', () => {
     const r = lerResposta(`segue:\n${JSON.stringify(boa())}\nobrigada`, dados);

@@ -11,14 +11,14 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { serializarSuperficie } from '../../procedural/humanoide/superficie.js';
 import { clipesDoZumbi } from '../corpo/biblioteca.mjs';
-import { ESQUELETO, comLargura, conferirPessoa, lerSalva, superficieDaFicha } from './corpo-de-hoje.mjs';
+import { ESQUELETO, comLargura, conferirPessoa, lerNova, superficieDaFicha } from './corpo-de-hoje.mjs';
 
 export const PASTA = join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'tools/fixtures/humanoide');
 export const LARGURAS = Object.freeze({ 'corpo-090': 0.9, 'corpo-100': 1, 'corpo-115': 1.15 });
 const sha = (texto) => `sha256:${createHash('sha256').update(texto).digest('hex')}`;
 const lf = (t) => t.replace(/\r\n/g, '\n');
 
-export const fichaDoCorpo = (id) => comLargura(lerSalva('pessoa-1'), LARGURAS[id], id);
+export const fichaDoCorpo = (id) => comLargura(lerNova('pessoa-1'), LARGURAS[id], id);
 /** O texto de cada arquivo, por nome, como o gerador o faz agora. */
 export function arquivos() {
   const clipes = clipesDoZumbi();
