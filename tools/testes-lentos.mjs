@@ -26,6 +26,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
+  /* 2026-12-26: a imagem de 512 do zumbi e da pessoa, pintada várias vezes; 15 s sozinho (plano dos humanoides com variações, fatia 4) */
+  'procedural/familias/corpo/pintor.test.mjs',
   /* 2026-12-26: o corpo nas poses e nos 13 clipes, dois corpos, de perto e de longe, e o estado zumbi sobre as duas pessoas; 25 s e 15 s sozinhos (plano dos humanoides com variações, fatias 1 e 2) */
   'tools/corpo/deformacao.test.mjs',
   'tools/corpo/deformacao-do-estado.test.mjs',

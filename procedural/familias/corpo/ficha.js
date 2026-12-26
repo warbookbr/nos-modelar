@@ -93,7 +93,7 @@ export const FORMAS = {
     novos: obj({ relevos: lista(RELEVO), feridas: lista(obj({ ...ANEIS, lados: LADOS, so: um('proprio', 'par'), ...FERIDA_, rasgo: n(0, 30) }, ['so', 'rasgo'])), feridasDoRosto: lista(FERIDA_DO_ROSTO), falhas: CABECA.dentes.campos.falhas }),
     tinta: mapa(ZONAS, obj({ cor: COR, peso: n(0, 1) })),
   }),
-  pintura: obj({ cores: mapa(ZONAS, COR) }),
+  pintura: obj({ cores: mapa(ZONAS, COR), detalhes: obj({ sujeira: n(0, 1), sangue: n(0, 1), veia: n(0, 1), olheira: n(0, 1), semente: i(0, 4294967295) }, ['sujeira', 'sangue', 'veia', 'olheira', 'semente']) }, ['detalhes']),
 };
 FORMAS.estado.campos.vezes.campos.relevos = { tipo: 'livre', valor: n(0, 3) };
 /* ---- a conferência ---- */
@@ -141,8 +141,8 @@ const VERSOES_GRAVADAS = Object.keys(VERSOES);
 const SHA = texto('um sha256', (v) => /^sha256:[0-9a-f]{64}$/.test(v));
 const TOPO = obj({
   formato: um(FORMATO), id: ID, titulo: texto('um texto', (v) => typeof v === 'string' && v.length > 0), semente: i(0, 4294967295), forma: um('sem-aprovacao', 'escolhida', 'aprovada'),
-  camadas: { tipo: 'livre', valor: { tipo: 'qualquer' } }, malha: obj(Object.fromEntries(VERSOES_GRAVADAS.map((k) => [k, SHA]))), cores: SHA,
-}, ['malha', 'cores']);
+  camadas: { tipo: 'livre', valor: { tipo: 'qualquer' } }, malha: obj(Object.fromEntries(VERSOES_GRAVADAS.map((k) => [k, SHA]))), cores: SHA, imagem: SHA,
+}, ['malha', 'cores', 'imagem']);
 function conferirTopo(f) {
   const { camadas, ...resto } = f;
   conferir(resto, { ...TOPO, campos: Object.fromEntries(Object.entries(TOPO.campos).filter(([k]) => k !== 'camadas')) }, []);
@@ -193,7 +193,7 @@ export function resolver(dados, opcoes) {
 /** A mesma pessoa com outro estado: outra ficha, com o id dela e sem aprovação. A que veio não muda. */
 export function comEstado(ficha, estado, id) {
   const nome = typeof estado === 'string' ? estado : estado.nome ?? estado.de ?? 'derivada';
-  return { ...structuredClone(sem(ficha, 'malha', 'cores')), id: id ?? `${ficha.id}-${nome}`, titulo: `${ficha.titulo}, ${nome}`, forma: 'sem-aprovacao', camadas: { ...structuredClone(ficha.camadas), estado: structuredClone(estado) } };
+  return { ...structuredClone(sem(ficha, 'malha', 'cores', 'imagem')), id: id ?? `${ficha.id}-${nome}`, titulo: `${ficha.titulo}, ${nome}`, forma: 'sem-aprovacao', camadas: { ...structuredClone(ficha.camadas), estado: structuredClone(estado) } };
 }
 
 /* ---- montar ---- */

@@ -29,6 +29,17 @@ O corpo contínuo de perto pode levar uma imagem de cor de 512 por 512 no lugar 
 4. A face que tem coordenada não aceita operação que troque os cantos dela, como `extruda`, `furo` e as booleanas. Rode-as antes do passo que dá a coordenada.
 5. Olhe o lugar das partes com `npm run corpo -- exportar zumbi --xadrez`. Os números têm de se ler sem espelho.
 
+## Pintura do personagem
+
+`malha` e `cores` da ficha seguem como estão, e a imagem pintada é uma escolha a mais: o material `{ gerador: 'personagem', ficha }`, ou `npm run corpo -- exportar zumbi --pintado`. O quanto de sujeira, sangue, veia e olheira entra é declarado em `camadas.pintura.detalhes`, e `guardar` grava o sha256 da imagem ao lado dos outros.
+
+1. Pinte pela posição no corpo em repouso e pelos pontos nomeados, nunca pela coordenada da imagem. Assim a mancha atravessa a emenda e serve a todos os personagens.
+2. No rosto, ponha luz e sombra só nos lugares dele. Mancha grande de ruído no rosto vira máscara.
+3. O escorrido de sangue do rosto é curto e um só por ferida, porque o comprido passa por cima do olho e da boca.
+4. Onde duas zonas se encontram no meio de um pixel, a cor é a média de quatro amostras; sem isso a beira do lábio e da gola sai em escada.
+5. Do queixo para baixo a beira tem a largura da do corpo, para a nitidez não mudar no meio do pescoço.
+6. Meça a emenda pela cor dos dois lados de cada aresta aberta na imagem, e os tons pela área que as cores grandes cobrem (`pintor.test.mjs`).
+
 ## Entrega para a Unity
 
 Giro grande entre duas chaves precisa de chaves no mesmo arco, que a exportação já põe, porque a Unity mistura as componentes. O custo da placa de vídeo segue os triângulos: 40 corpos levaram até 2 ms com 1.500 e cerca de 6 ms com 5.000.

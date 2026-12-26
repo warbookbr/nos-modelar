@@ -120,6 +120,7 @@
   "forma": "sem-aprovacao",
   "formato": "modelar.humanoide@1",
   "id": "pessoa-1",
+  "imagem": "sha256:ddb8c895c18fbc799c3b6a18593231d10e13bd3d68c446e5d2ec38ac605cf75b",
   "malha": {
     "longe": "sha256:1e5434d5fbba6b42ccb773740420cd491f66a9351380895703474fef86ba6a20",
     "perto": "sha256:58f4b08b1afcf1d1e91430dd24c08cd13ebb71a54c6082ae4814ceabf4e94f16",

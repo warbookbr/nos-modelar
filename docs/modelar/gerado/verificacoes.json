@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 916,
+  "verificacoes": 918,
   "gates": 46,
-  "testes": 870,
-  "completas": 139,
+  "testes": 872,
+  "completas": 141,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -519,6 +519,23 @@
     "camada": "lento",
     "segundos": 9.9,
     "origem": "81738a469 2026-10-19"
+   }
+  },
+  {
+   "id": "modulos/textura/tests/pintura.test",
+   "caminho": "modulos/textura/tests/pintura.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pixel fora do triângulo pintado ou de dentro esquecido, borda sem sangria que escurece ao reduzir, mancha que muda de uma geração para outra, gerador registrado duas vezes",
+    "escopo": [
+     "modulos/textura/"
+    ],
+    "camada": "rapido",
+    "teto": "6",
+    "origem": "plano dos humanoides com variações, fatia 4, 2026-12-26",
+    "prova": "modulos/textura/tests/pintura.test.js, casos \"acusa\" e \"recusa\""
    }
   },
   {
@@ -1465,6 +1482,27 @@
     "teto": "14",
     "origem": "plano dos humanoides com variações, fatia 3, 2026-12-26",
     "prova": "procedural/familias/corpo/imagem-no-corpo.test.mjs, casos \"acusa\" e \"recusa\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/pintor.test",
+   "caminho": "procedural/familias/corpo/pintor.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "imagem que muda sem a ficha mudar ou de uma máquina para outra, cor que salta na emenda entre duas ilhas, material com tom demais, ruído fino, campo ou valor inválido que passa, importar a família gerar malha",
+    "escopo": [
+     "procedural/familias/corpo/pintor.js",
+     "procedural/familias/corpo/pintor-pele.js",
+     "procedural/familias/corpo/pintor-roupa.js",
+     "procedural/familias/corpo/pintor-lugares.js",
+     "modulos/textura/"
+    ],
+    "camada": "lento",
+    "teto": "40",
+    "origem": "plano dos humanoides com variações, fatia 4, 2026-12-26",
+    "prova": "procedural/familias/corpo/pintor.test.mjs, casos \"acusa\" e \"recusa\""
    }
   },
   {

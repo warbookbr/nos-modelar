@@ -28,7 +28,7 @@ describe('o formato', () => {
     expect(nomesSalvos().map((n) => salva(n).forma)).toEqual(['sem-aprovacao', 'sem-aprovacao', 'sem-aprovacao', 'aprovada']);
   });
   it('a ficha curta resolve na salva, com todos os valores escritos', () => {
-    for (const [nome, curta] of Object.entries(FICHAS)) { const { malha, ...f } = salva(nome); expect(resolver(curta), nome).toEqual((({ cores, ...resto }) => resto)(f)); }
+    for (const [nome, curta] of Object.entries(FICHAS)) { const { malha, ...f } = salva(nome); expect(resolver(curta), nome).toEqual((({ cores, imagem, ...resto }) => resto)(f)); }
     expect(resolver(com((c) => { c.cabeca = { de: 'pessoa-1', nariz: { salta: 25 } }; })).camadas.cabeca.nariz).toMatchObject({ salta: 25, largura: 30 });
   });
   it('recusa campo desconhecido em qualquer nível, com o caminho dele', () => {
@@ -168,7 +168,7 @@ describe('as fichas salvas', () => {
       /* o defeito plantado: a ficha passa a fazer outra coisa, e o sha256 é o de antes */
       poe('pessoa-1', (c) => { c.pintura.cores.camisa = '#000000'; }); poe('pessoa-2', (c) => { c.compleicao.regioes.antebraco = 1.01; }); poe('zumbi-a', (c) => { c.pintura.cores.capa = '#000000'; }); poe('zumbi-b', (c, f) => { delete f.malha; });
       const r = Object.fromEntries(conferirSalvas(pasta).map((x) => [x.nome, x.recusa]));
-      expect(r['pessoa-1']).toMatch(/^mudou em cores \(/); expect(r['pessoa-2']).toMatch(/^mudou em perto, longe, rigido, rigido-longe/); expect(r['zumbi-a']).toMatch(/capa não existe/); expect(r['zumbi-b']).toMatch(/sem sha256 gravado/);
+      expect(r['pessoa-1']).toMatch(/^mudou em cores, imagem \(/); expect(r['pessoa-2']).toMatch(/^mudou em perto, longe, rigido, rigido-longe/); expect(r['zumbi-a']).toMatch(/capa não existe/); expect(r['zumbi-b']).toMatch(/sem sha256 gravado/);
     });
   });
   it('guardar parte do arquivo editado, tira a aprovação do que mudou e não sobrescreve a escolhida sem a opção', () => {
@@ -182,7 +182,7 @@ describe('as fichas salvas', () => {
       /* sem mudança, a forma fica */
       expect(guardar('pessoa-1', { pasta }).mudou).toEqual([]);
       /* personagem novo a partir de um arquivo: nasce sem aprovação */
-      expect(guardar('pessoa-3', { pasta, de: join(PASTA, 'zumbi-b.json') }).mudou).toHaveLength(5); expect(JSON.parse(readFileSync(join(pasta, 'pessoa-3.json'), 'utf8')).forma).toBe('sem-aprovacao');
+      expect(guardar('pessoa-3', { pasta, de: join(PASTA, 'zumbi-b.json') }).mudou).toHaveLength(6); expect(JSON.parse(readFileSync(join(pasta, 'pessoa-3.json'), 'utf8')).forma).toBe('sem-aprovacao');
     });
   });
   it('recusa o nome que sai da pasta e a ficha que não passa na conferência inteira', () => {

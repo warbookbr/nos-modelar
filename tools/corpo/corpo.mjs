@@ -15,6 +15,7 @@ import { POSES_EXTREMAS } from '../../procedural/familias/corpo/poses-extremas.j
 import { COM_IMAGEM, CORPOS, DO_ZUMBI, clipesDoZumbi, exportarCorpo } from './biblioteca.mjs';
 import { conferirSalvas, guardar, lerFicha, mostrar, nomesSalvos } from './fichas.mjs';
 import { malhaDaFicha } from '../../procedural/familias/corpo/ficha.js';
+import { ROSTO_DO_CORPO } from '../../procedural/familias/corpo/perfis.js';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SAIDA = join(REPO, 'tmp/movimento');
@@ -27,8 +28,8 @@ export const AJUDA = `npm run corpo -- <medir|exportar|imagens|pagina|ficha|guar
   imagens    grava as poses extremas, as tiras de andar, perseguir e golpear e os piores instantes em tmp/movimento/corpo/
   pagina     grava a página que toca os corpos exportados em tmp/movimento/corpo.html
   ficha      mostra a ficha salva de um personagem, resolvida, com as medidas
-  guardar    confere a ficha inteira e a grava com o sha256 das malhas e das cores; sem nome, todas. A que muda volta a sem-aprovacao
-  conferir   sai com código 1 quando o gerador já não faz a malha ou as cores gravadas de um personagem salvo
+  guardar    confere a ficha inteira e a grava com o sha256 das malhas, das cores e da imagem pintada; sem nome, todas. A que muda volta a sem-aprovacao
+  conferir   sai com código 1 quando o gerador já não faz a malha, as cores ou a imagem gravadas de um personagem salvo
   --de=<arquivo>    em guardar: cria o personagem de nome dado a partir desse arquivo
   --substituir      em guardar: sobrescreve ficha escolhida ou aprovada
 
@@ -37,6 +38,8 @@ export const AJUDA = `npm run corpo -- <medir|exportar|imagens|pagina|ficha|guar
   --detalhe=<d>     em medir: ${contrato.parametros.detalhe.opcoes.join(' ou ')} (padrão ${contrato.parametros.detalhe.padrao})
   --xadrez          em exportar: põe no corpo a imagem de quadrados numerados, que mostra onde cada parte cai na imagem, e grava
                     corpo-<corpo>-xadrez.glb; só neutro e zumbi, porque o de longe e o em partes não têm lugar na imagem
+  --pintado         em exportar: põe no corpo a pintura do personagem dele (pessoa-1 no neutro, zumbi-b no zumbi) e grava corpo-<corpo>-pintado.glb; a cor lisa
+                    segue sendo o padrão
   --json            em medir: o resultado inteiro em JSON
   --ajuda           esta mensagem`;
 
@@ -128,12 +131,12 @@ export function folhasDoCorpo(qual, piores) {
 
 async function montar(quais, resolvidas, imagem = null) {
   const { montarPagina } = await import('./pagina.mjs'), prep = prepararEsqueleto(ESQUELETO_DO_CORPO);
-  const corpos = CORPOS.filter((c) => quais.includes(c.id)).map((c) => { const { bytes, movimentos } = exportarCorpo(c.id, resolvidas, { imagem: COM_IMAGEM.includes(c.id) ? imagem : null }); return { ...c, bytes, movimentos, versao: createHash('sha256').update(bytes).digest('hex').slice(0, 8) }; });
+  const corpos = CORPOS.filter((c) => quais.includes(c.id)).map((c) => { const { bytes, movimentos } = exportarCorpo(c.id, resolvidas, { imagem: COM_IMAGEM.includes(c.id) ? imagem?.(c.id) : null }); return { ...c, bytes, movimentos, versao: createHash('sha256').update(bytes).digest('hex').slice(0, 8) }; });
   const poses = POSES_EXTREMAS.map((p) => ({ id: p.id, titulo: p.titulo, vista: p.vista, postura: Object.fromEntries(prep.nomes.map((n, i) => [n, posturaDosGiros(prep, p.giros).giros[i]])) }));
   return { corpos, html: (piores) => montarPagina(REPO, { corpos, poses, resolvidas, piores }) };
 }
 
-const USA = { medir: ['transicao', 'detalhe', 'json'], exportar: ['xadrez'], imagens: [], pagina: [], ficha: [], guardar: ['de', 'substituir'], conferir: [] };
+const USA = { medir: ['transicao', 'detalhe', 'json'], exportar: ['xadrez', 'pintado'], imagens: [], pagina: [], ficha: [], guardar: ['de', 'substituir'], conferir: [] };
 const DE_FICHA = ['ficha', 'guardar'];
 /** A linha de comando conferida: `{ comando, quais, opcoes }`, ou a recusa com o que serve. */
 export function lerArgumentos(argumentos) {
@@ -153,18 +156,20 @@ export function lerArgumentos(argumentos) {
   if (mais.length) nao(`nome a mais: "${mais.join(' ')}"; ${comando} recebe no máximo um corpo`);
   if (opcoes.json !== undefined && opcoes.json !== true) nao('--json não recebe valor');
   if (opcoes.xadrez !== undefined && opcoes.xadrez !== true) nao('--xadrez não recebe valor');
-  if (opcoes.xadrez && qual !== undefined && !COM_IMAGEM.includes(qual)) nao(`"${qual}" não leva imagem; --xadrez serve a ${COM_IMAGEM.join(' e ')}`);
+  if (opcoes.pintado !== undefined && opcoes.pintado !== true) nao('--pintado não recebe valor'); if (opcoes.xadrez && opcoes.pintado) nao('use --xadrez ou --pintado, um de cada vez');
+  const comImagem = opcoes.xadrez ? 'xadrez' : opcoes.pintado ? 'pintado' : null;
+  if (comImagem && qual !== undefined && !COM_IMAGEM.includes(qual)) nao(`"${qual}" não leva imagem; --${comImagem} serve a ${COM_IMAGEM.join(' e ')}`);
   let transicao = FAIXA.padrao;
   if (opcoes.transicao !== undefined) { transicao = opcoes.transicao === true || opcoes.transicao.trim() === '' ? NaN : Number(opcoes.transicao); if (!(transicao >= FAIXA.minimo && transicao <= FAIXA.maximo)) nao(`--transicao é ${opcoes.transicao === true ? 'vazia' : opcoes.transicao}; use um número de ${FAIXA.minimo} a ${FAIXA.maximo}`); }
   const { detalhe = contrato.parametros.detalhe.padrao } = opcoes; if (!contrato.parametros.detalhe.opcoes.includes(detalhe)) nao(`--detalhe é ${detalhe === true ? 'vazio' : detalhe}; use ${contrato.parametros.detalhe.opcoes.join(' ou ')}`);
-  return { comando, quais: qual ? [qual] : opcoes.xadrez ? COM_IMAGEM : aceitos, transicao, detalhe, json: Boolean(opcoes.json), ...(opcoes.xadrez ? { xadrez: true } : {}), ...(comando === 'guardar' ? { de: opcoes.de, substituir: Boolean(opcoes.substituir) } : {}) };
+  return { comando, quais: qual ? [qual] : comImagem ? COM_IMAGEM : aceitos, transicao, detalhe, json: Boolean(opcoes.json), ...(opcoes.xadrez ? { xadrez: true } : {}), ...(opcoes.pintado ? { pintado: true } : {}), ...(comando === 'guardar' ? { de: opcoes.de, substituir: Boolean(opcoes.substituir) } : {}) };
 }
 
 async function principal(argumentos) {
-  const { comando, quais, transicao, detalhe, json, de, substituir, xadrez = false } = lerArgumentos(argumentos); if (comando === 'ajuda') { console.log(AJUDA); return 0; }
+  const { comando, quais, transicao, detalhe, json, de, substituir, xadrez = false, pintado = false } = lerArgumentos(argumentos); if (comando === 'ajuda') { console.log(AJUDA); return 0; }
   if (comando === 'ficha') { console.log(mostrar(quais[0])); return 0; }
   if (comando === 'guardar') {
-    for (const nome of quais) { const { arquivo, mudou, aviso } = guardar(nome, { de, substituir }); console.log(`${arquivo}${mudou.length ? `: sha256 novo em ${mudou.join(', ')}` : ': malha e cores iguais'}`); if (aviso) console.error(`aviso: ${aviso}`); } return 0;
+    for (const nome of quais) { const { arquivo, mudou, aviso } = guardar(nome, { de, substituir }); console.log(`${arquivo}${mudou.length ? `: sha256 novo em ${mudou.join(', ')}` : ': malha, cores e imagem iguais'}`); if (aviso) console.error(`aviso: ${aviso}`); } return 0;
   }
   if (comando === 'conferir') {
     const l = conferirSalvas(); for (const x of l) (x.recusa ? console.error : console.log)(`${x.nome}: ${x.recusa ?? 'a mesma malha'}`); return l.some((x) => x.recusa) ? 1 : 0;
@@ -175,9 +180,9 @@ async function principal(argumentos) {
     console.log(json ? JSON.stringify(l, (k, v) => (v instanceof Map ? [...v] : v), 1) : l.map((m) => `${tabela(m)}\n${tabelaDosClipes(m.corpo, m.clipes)}`).join('\n'));
     if (recusas.length) console.error(`abaixo do piso (${recusas.length}):\n  ${recusas.join('\n  ')}`); return recusas.length ? 1 : 0;
   }
-  const { corpos, html } = await montar(comando === 'exportar' ? quais : CORPOS.map((c) => c.id), resolvidas, xadrez ? { gerador: 'xadrez' } : null); mkdirSync(join(SAIDA, 'corpo'), { recursive: true });
+  const { corpos, html } = await montar(comando === 'exportar' ? quais : CORPOS.map((c) => c.id), resolvidas, xadrez ? () => ({ gerador: 'xadrez' }) : pintado ? (id) => ({ gerador: 'personagem', ficha: lerFicha(ROSTO_DO_CORPO[id]) }) : null); mkdirSync(join(SAIDA, 'corpo'), { recursive: true });
   if (comando === 'exportar') {
-    for (const c of corpos) { const base = join(SAIDA, `corpo-${c.id}${xadrez ? '-xadrez' : ''}`); writeFileSync(`${base}.glb`, c.bytes); writeFileSync(`${base}.movimentos.json`, `${JSON.stringify(c.movimentos, null, 1)}\n`); console.log(`${base}.glb (${(c.bytes.length / 1024).toFixed(0)} KB, versão ${c.versao})`); }
+    for (const c of corpos) { const base = join(SAIDA, `corpo-${c.id}${xadrez ? '-xadrez' : ''}${pintado ? '-pintado' : ''}`); writeFileSync(`${base}.glb`, c.bytes); writeFileSync(`${base}.movimentos.json`, `${JSON.stringify(c.movimentos, null, 1)}\n`); console.log(`${base}.glb (${(c.bytes.length / 1024).toFixed(0)} KB, versão ${c.versao})`); }
     return 0;
   }
   const texto = await html(pioresInstantes(medirClipes('zumbi', resolvidas)));

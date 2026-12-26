@@ -3,18 +3,29 @@
 import { ErroDeTextura } from './erro.js';
 
 const LADOS = Object.freeze([256, 512, 1024]);
-/** Os geradores e os campos de cada um: os valores aceitos e o padrão. */
-export const GERADORES = Object.freeze({
+/** Os geradores e os campos de cada um: os valores aceitos (`opcoes`, ou a conferência própria em `confere`) e o padrão. Quem pinta algo do domínio dele se apresenta por `registrarGerador`. */
+export const GERADORES = {
   /* a prova do lugar: quadrados numerados da esquerda para a direita e de cima para baixo */
   xadrez: Object.freeze({ lado: { opcoes: LADOS, padrao: 512 }, quadrado: { opcoes: Object.freeze([16, 32, 64]), padrao: 32 } }),
-});
+};
+/**
+ * Põe um gerador na lista. `campos` segue o formato de `GERADORES`; `pintar(imagem)` devolve `{ largura, altura, rgba }` e é determinístico. O campo com `confere(valor)`
+ * não tem padrão: é obrigatório, e o que a conferência devolve é o que fica na declaração. O nome já dado é recusado.
+ */
+export function registrarGerador(nome, campos, pintar) {
+  if (Object.hasOwn(GERADORES, nome) || Object.hasOwn(PINTAR, nome)) throw new ErroDeTextura(`o gerador '${nome}' já existe.`);
+  GERADORES[nome] = Object.freeze(campos); PINTAR[nome] = pintar;
+}
 
 /** A declaração conferida e completa. Campo ou valor que não serve é recusado com o nome dele. */
 export function normalizarImagem(imagem) {
   if (!imagem || typeof imagem !== 'object' || Array.isArray(imagem)) throw new ErroDeTextura(`precisa ser objeto { gerador, ... } (recebido ${JSON.stringify(imagem)}); a imagem sai de um gerador, nunca de arquivo.`);
   const { gerador, ...resto } = imagem; if (typeof gerador !== 'string' || !Object.hasOwn(GERADORES, gerador)) throw new ErroDeTextura(`o gerador ${JSON.stringify(gerador)} não existe; existem: ${Object.keys(GERADORES).join(', ')}.`);
   const campos = GERADORES[gerador]; for (const k of Object.keys(resto)) if (!Object.hasOwn(campos, k)) throw new ErroDeTextura(`o gerador '${gerador}' não tem o campo '${k}'; tem: ${Object.keys(campos).join(', ')}.`);
-  return Object.freeze({ gerador, ...Object.fromEntries(Object.entries(campos).map(([k, { opcoes, padrao }]) => { const v = resto[k] ?? padrao; if (!opcoes.includes(v)) throw new ErroDeTextura(`'${k}' é um de ${opcoes.join(', ')} (recebido ${JSON.stringify(v)}).`); return [k, v]; })) });
+  return Object.freeze({ gerador, ...Object.fromEntries(Object.entries(campos).map(([k, { opcoes, padrao, confere }]) => {
+    const v = resto[k] ?? padrao; if (confere) { if (v === undefined) throw new ErroDeTextura(`o gerador '${gerador}' precisa do campo '${k}'.`); try { return [k, confere(v)]; } catch (e) { throw new ErroDeTextura(`'${k}': ${e.message}`); } }
+    if (!opcoes.includes(v)) throw new ErroDeTextura(`'${k}' é um de ${opcoes.join(', ')} (recebido ${JSON.stringify(v)}).`); return [k, v];
+  })) });
 }
 
 /* os algarismos em 3 por 5 pontos, uma linha por número */
