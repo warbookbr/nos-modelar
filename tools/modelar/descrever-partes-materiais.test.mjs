@@ -36,9 +36,9 @@ function arquivosJs(pasta) {
 }
 
 describe('a revisão e o material', () => {
-  it('persiste os oito de antes e os sete novos, nessa ordem', () => {
+  it('persiste os oito de antes e os novos, nessa ordem: campo novo só entra no fim', () => {
     expect(CAMPOS_DA_APARENCIA.slice(0, 8)).toEqual(OITO_DE_ANTES);
-    expect(CAMPOS_DA_APARENCIA).toHaveLength(15);
+    expect(CAMPOS_DA_APARENCIA.slice(8)).toEqual(['verniz', 'asperezaDoVerniz', 'transmissao', 'indiceDeRefracao', 'tomDoVidro', 'flocos', 'relevo', 'imagem']);
   });
 
   it('as declarações do acervo persistem exatamente os oito de antes, sem campo novo', async () => {

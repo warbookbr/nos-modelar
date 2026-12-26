@@ -129,7 +129,7 @@ Fatia 1, 2026-12-26: três rostos de zumbi e dois de pessoa viva, com cabeça de
 
 Fatia 2, 2026-12-26: a ficha `modelar.humanoide@1` com as sete camadas, os quatro personagens salvos e os comandos `ficha`, `guardar` e `conferir`. Os seis perfis dão a mesma malha de antes, com diferença de 0 mm. O estado zumbi, aplicado às pessoas 1 e 2 sem editá-las, fica acima dos pisos nas 17 poses e nos 13 clipes. A revisão adversária achou onze pontos, corrigidos: a ficha ruim é recusada, a cor entra na conferência e a edição e a aprovação não se perdem. As larguras sorteadas de 0,85 a 1,20 passam em 74% dos vivos, por causa da pele do pescoço, e em 95% dos zumbis, depois que a ferida passou a acompanhar a largura do corpo. O cabelo, a camiseta e a calça rasgadas e as costelas foram refeitos, e a pessoa aprovou a forma vendo o antes e depois: "Aprovo o Zumbi B". As outras três fichas seguem sem aprovação.
 
-Fatia 3, 2026-12-26: o território ganhou a bancada (`adaptar-three.js` e `trocar-materiais.js`), que precisa mostrar a imagem de cor e ficou de fora do plano aprovado por engano. A coordenada por canto vai do núcleo à bancada e ao glTF, e o corpo de perto leva o xadrez numerado, com um material no lugar de 16 e 3% de vértices a mais no Zumbi B. Falta a prova na Unity.
+Fatia 3, 2026-12-26: o território ganhou a bancada (`adaptar-three.js` e `trocar-materiais.js`), que precisa mostrar a imagem de cor e ficou de fora do plano aprovado por engano. A coordenada por canto vai do núcleo à bancada e ao glTF, e o corpo de perto leva o xadrez numerado, com um material no lugar de 16 e 3% de vértices a mais no Zumbi B. Na Unity 6000.6.11f1, o Zumbi B importado mostra o xadrez no mesmo lugar, sem espelho nem deslocamento.
 
 ## Fechamento
 
