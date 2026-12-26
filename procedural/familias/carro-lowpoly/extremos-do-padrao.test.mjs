@@ -31,6 +31,14 @@ function tiras(s) {
 }
 const semTira = (s) => Object.entries(tiras(s)).filter(([, { tira }]) => tira < TIRA_ANTES_DO_ARCO - 1e-4).map(([nome]) => nome);
 
+/* até que largura vai o farol: a do fim da dobra ou, no canto arredondado, a da curva na altura em que ele acaba nela */
+function larguraDaDobra({ x, z, contorno }) {
+  const k = contorno ? contorno.findIndex((q, i) => i > 0 && q[1] <= z) : -1;
+  if (k < 0) return x;
+  const [[xa, za], [xb, zb]] = [contorno[k - 1], contorno[k]];
+  return xa + ((xb - xa) * (z - za)) / (zb - za);
+}
+
 /* o que falta em cada farol e no para-choque da frente, contra o traçado deles no esqueleto: na largura, na altura e na dobra do canto */
 function faltas(s) {
   const { luzes, paraChoques } = s.esqueleto;
@@ -40,7 +48,7 @@ function faltas(s) {
   for (const [nome, sx] of [['farolEsq', 1], ['farolDir', -1]]) {
     const peca = s.farois[nome];
     if (!peca?.fechado) { achados.push(`${nome} aberto ou ausente`); continue; }
-    conferir(`${nome} largura`, caixa(peca, 0), [sx * farol.x[0], sx * farol.dobra.x].sort((a, b) => a - b));
+    conferir(`${nome} largura`, caixa(peca, 0), [sx * farol.x[0], sx * larguraDaDobra(farol.dobra)].sort((a, b) => a - b));
     conferir(`${nome} altura`, caixa(peca, 1), farol.y);
     conferir(`${nome} dobra`, caixa(peca, 2), [farol.dobra.z, luzes.frente.zFace]);
   }

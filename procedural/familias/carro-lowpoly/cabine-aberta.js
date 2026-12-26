@@ -14,6 +14,7 @@
 
    Referencial do ajudante: [x lateral, y altura, z comprimento]; lado em [z, y], frente em [x, y] e planta em [x, z]. Função pura e
    determinística. */
+import { cantoArredondado } from '../../nucleo/quinas-arredondadas.js';
 
 export const CABINE = Object.freeze({
   /* a largura da borda do vão em volta dele, a moldura do para-brisa no pé e no alto, na horizontal, e a borda entre ela e o vão */
@@ -207,10 +208,13 @@ export function vistasDaBarraEDaCapota(E) {
     const quina = 0.3 * (y1 - M.borda);
     const meio = [[x + t / 2, y0], [x + t / 2 - entra, y1 - quina], [x + t / 2 - entra - quina, y1]];
     const dentro = [[x - t / 2 - entra - quina + 0.41 * t, y1 - t], [x - t / 2 - entra, y1 - quina - 0.41 * t], [x - t / 2, y0]];
+    /* com os cantos arredondados, a quina do tubo é a curva deles, paralela por dentro */
+    const naCurva = (d, y, raio) => { const pe = [x + d, y0]; return [pe, ...cantoArredondado(pe, [x + d - entra, y], [0, y], { raio, faces: 2 })]; };
+    const [fora, porDentro] = E.raio ? [naCurva(t / 2, y1, E.raio), naCurva(-t / 2, y1 - t, E.raio - t).reverse()] : [meio, dentro];
     const lado = [[z, y0], [z - BARRA.deita * e, y1], [z - BARRA.deita * e - BARRA.noAlto * e, y1], [z - BARRA.noPe * e, y0]];
     saida.barra = { barra: {
       lado: { trechos: anel('barra', lado) },
-      frente: { trechos: anel('barraFrente', [...meio, ...espelhar(meio), ...espelhar(dentro), ...dentro]) },
+      frente: { trechos: anel('barraFrente', [...fora, ...espelhar(fora), ...espelhar(porDentro), ...porDentro]) },
       planta: { trechos: retangulo('barraPlanta', [-x - t, x + t], caixa(lado, 0)) },
     } };
   }
@@ -218,12 +222,13 @@ export function vistasDaBarraEDaCapota(E) {
     const { altura: h, zDe, zAte } = M.capota;
     const afina = CAPOTA.afina * e;
     const { zFim, borda: c, x } = M;
+    const cantoDeTras = E.raio ? cantoArredondado([x, zDe], [x, zAte - 1], [0, zAte - 1], { raio: E.raio, faces: 2 }) : [[x, zAte + afina], [x - afina, zAte - 1]];
     /* o tecido dobrado: a dobra da frente, mais alta, o vinco e a de trás, que desce à tampa. Dentro do vão ela desce à prateleira */
     const lado = [[zDe, M.prateleira], [zDe, c + 0.35 * h], [zDe - 45 * e, c + h], [zFim - 30 * e, c + h], [zFim - 55 * e, c + 0.72 * h], [zFim - 85 * e, c + 0.86 * h], [zFim - 195 * e, c + 0.7 * h], [zAte, c], [zFim, c], [zFim, M.prateleira]];
     saida.capota = { capota: {
       lado: { trechos: anel('capota', lado) },
       frente: { trechos: anel('capotaFrente', [[-x, M.prateleira - 1], [x, M.prateleira - 1], [x, c], [x - 0.4 * h, c + h + 1], [-x + 0.4 * h, c + h + 1], [-x, c]]) },
-      planta: { trechos: anel('capotaPlanta', [[-x, zDe + 1], [x, zDe + 1], [x, zAte + afina], [x - afina, zAte - 1], [-x + afina, zAte - 1], [-x, zAte + afina]]) },
+      planta: { trechos: anel('capotaPlanta', [[-x, zDe + 1], [x, zDe + 1], ...cantoDeTras, ...espelhar(cantoDeTras)]) },
     } };
   }
   return saida;

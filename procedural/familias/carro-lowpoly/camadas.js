@@ -28,7 +28,7 @@
    planta da família está em [z, x] (como a folha de cima) e aqui é trocada. Função pura e determinística. */
 import { ALCANCE_DO_ACERTO, esqueletoDaFamilia } from './contornos.js';
 import { ladoDaMoldura } from './cabine-aberta.js';
-import { corpoArredondado, estufaArredondada } from './arredondado.js';
+import { corpoArredondado, estufaArredondada, molduraArredondada, paraChoqueArredondado } from './arredondado.js';
 
 const troca = (pts) => pts.map(([a, b]) => [b, a]);
 const espelhoInverso = (pts) => pts.map(([x, y]) => [-x, y]).reverse();
@@ -297,8 +297,10 @@ export function camadasDaFamilia(parametros, acerto = false) {
   return {
     esqueleto: E,
     camadas: {
+      /* com os cantos arredondados, o bloco do para-choque não está no perfil: `na-lataria`, ele é mais uma camada */
+      ...(E.raio && E.paraChoque === 'na-lataria' ? { paraChoqueDianteiro: paraChoqueArredondado('paraChoqueDianteiro', E.paraChoques.dianteiro, E), paraChoqueTraseiro: paraChoqueArredondado('paraChoqueTraseiro', E.paraChoques.traseiro, E) } : {}),
       corpoDeBaixo: E.raio ? corpoArredondado(E) : corpoDeBaixo, 'corpoDeBaixo.caixaDianteira': caixa(arcoD, A.zD, 'Dianteira'), 'corpoDeBaixo.caixaTraseira': caixa(arcoT, A.zT, 'Traseira'),
-      estufa: E.raio ? estufaArredondada(E) : estufaDaCamada,
+      estufa: E.raio ? (E.cabineAberta ? molduraArredondada : estufaArredondada)(E) : estufaDaCamada,
     },
     internas: INTERNAS,
     rodas,

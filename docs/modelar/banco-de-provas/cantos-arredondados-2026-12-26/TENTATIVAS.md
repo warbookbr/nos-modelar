@@ -35,3 +35,22 @@ A pessoa viu defeito nos desenhos do médio: "o canto medio ficou com alguns def
 | Uma conferência automática pela origem das faces, depois da união, acusa os seis pontos: faixa em ponta, estreita, morta no meio de uma face, e sobra entre faixas, tudo em larguras da faixa | o desenho do médio, o sedã de quina viva, e os sedãs base e grande refeitos | no desenho acusa cinco: o para-choque, a ponta do capô, o pé da coluna da frente, dos dois ângulos, e a quina do porta-malas, pelos raios diferentes na aresta que duas faixas dividem; não vê o pé da coluna traseira, em que as faixas acabam sobre a tampa sem aresta em comum com outra quina. Nos três corpos bons, nenhum alarme. | `procedural/nucleo/encontro-das-faixas.js`, no teste do carro |
 
 O sedã refeito, [de frente](seda-refeito-frente.png), [de trás](seda-refeito-tras.png) e nos [seis pontos ampliados](seda-refeito-recortes.png): fechado, 1.720 triângulos contra o teto de 2.000, 0 face fina. Sem o raio, os 19 perfis nos três estilos saem com a mesma geometria de antes.
+
+A pessoa aceitou: "sim, aceito o sedã e pode levar aos outros 18" (por: brigsd, 2026-12-26).
+
+## Os outros 18
+
+O estilo `brinquedo` passa a pedir `raioDosCantos` 110 em todos os perfis, e a forma do sedã base é a que ela aceitou, vértice por vértice.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+|---|---|---|---|
+| Os 110 mm cabem em todos | a tira de lataria entre a ponta do carro e o arco da roda, e entre o alto do arco e o do capô, contra o que a curva toma | cabem em 15; o compacto fica com 102,4, o hatch com 95,3, o conversível compacto com 107,4 e o roadster com 101,1 | o raio é o pedido ou o que cabe em volta da roda, uma regra só (`raioQueCabe`) |
+| Na traseira em pé, a cabine pousa na curva de trás como pousa nas laterais | colunas com o raio inteiro e com 0,75 dele, e várias alturas do fundo da cabine | o pé da coluna cai em cima do remendo do vértice e deixa cantos de 3 a 7 mm: 56 dos 190 tamanhos vizinhos com face fina, a maioria de minivan, SUV e van | recusada |
+| Uma prateleira de um raio entre o vidro e a face de trás, com o vidro indo inteiro para a frente | hatch, perua, SUV, van e minivan | 0 face fina e 0 achado nos oito | a forma da traseira em pé; a cabine encurta até 110 mm |
+| Juntar na malha os cantos de poucos milímetros, com tolerância de 3 mm | os 19 e os vizinhos | menos faces finas, e 34 carros com faixa em ponta | recusada: a correção é no desenho |
+| O para-choque acaba onde a folha manda | os 19 e os vizinhos | tiras de 1 a 9 mm onde ele acaba perto de uma aresta da curva | ele acaba na aresta |
+| A moldura do para-brisa do conversível arredonda inteira | a coluna tem menos de um raio de espessura | as colunas não cabem na curva | só os dois cantos de cima; as colunas ficam vivas |
+
+Os 19 no canto médio, [de frente](brinquedo-arredondado-19.png) e [de trás](brinquedo-arredondado-tras.png), e os encontros ampliados dos [sedãs](encontros-19-sedas.png), do [hatch, da perua e das picapes](encontros-19-hatch-perua-picapes.png), dos [SUVs e vans](encontros-19-suvs-e-vans.png) e da [minivan e dos conversíveis](encontros-19-minivan-e-conversiveis.png). Todos fechados, com 0 face fina na lataria, 0 achado da conferência das faixas e de 1.608 a 1.772 triângulos, ou de 2.420 a 2.662 nos conversíveis. Nos vizinhos sorteados a até 7% das medidas, 4 de 190 têm face fina; com uma medida por vez a 5%, 1 de 114; nenhum é recusado nem sai aberto. O `brinquedo` de quina viva tinha 8 em 190 e nenhuma recusa.
+
+Ficam vivos o pé da cabine, as colunas da moldura do conversível, os cantos do vão e da caçamba e a quina de baixo da saia. Os 38 carros do estilo atual e do `minimo` saem com a mesma geometria de antes.

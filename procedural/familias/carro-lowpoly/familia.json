@@ -2094,6 +2094,7 @@
         "altura": 1.14
       },
       "parametros": {
+        "raioDosCantos": 110,
         "larguraPneu": 0.5,
         "fresta": "nenhuma",
         "molduraDaJanela": 50,
@@ -2438,24 +2439,14 @@
         }
       },
       "restricoes": [
-          {
-            "id": "raio-dos-cantos-sem-forma",
-            "quando": {
-              "perfilDaTraseira": [
-                "hatch",
-                "perua",
-                "picape",
-                "suv",
-                "van",
-                "conversivel"
-              ]
-            },
-            "expressao": "raioDosCantos <= 0",
-            "motivo": "os cantos arredondados só têm forma, por enquanto, na traseira `tres-volumes`; use raioDosCantos 0",
-            "ajustar": [
-              "raioDosCantos"
-            ]
-          },
+        {
+          "id": "raio-dos-cantos-sem-forma",
+          "expressao": "raioDosCantos <= 110",
+          "motivo": "os cantos arredondados foram desenhados até 110 mm; use raioDosCantos até 110",
+          "ajustar": [
+            "raioDosCantos"
+          ]
+        },
         {
           "id": "picape-cacamba-curta-demais",
           "quando": {

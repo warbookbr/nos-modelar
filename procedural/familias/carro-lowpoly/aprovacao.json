@@ -48,6 +48,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -59,7 +60,7 @@
       }
     },
     "varredura": {
-      "sondas": 107,
+      "sondas": 109,
       "recusasDeclaradas": [
         {
           "ponto": "afunilamentoDaEstufa=69",
@@ -128,6 +129,10 @@
         {
           "ponto": "perfilDaTraseira=van",
           "restricao": "suv-traseira-ate-42-graus"
+        },
+        {
+          "ponto": "raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         }
       ]
     },
@@ -176,6 +181,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -228,6 +234,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -280,6 +287,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -332,6 +340,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -384,6 +393,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "duas",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -436,6 +446,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "duas",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -488,6 +499,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -540,6 +552,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -592,6 +605,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -644,6 +658,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -696,6 +711,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -748,6 +764,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -800,6 +817,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -852,6 +870,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "duas",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -904,6 +923,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -956,6 +976,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "duas",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -1008,6 +1029,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro-longo",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -1060,6 +1082,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro-longo",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 58,
           "teto": "plano-sem-chanfro",
@@ -1112,6 +1135,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro-longo",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 58,
           "teto": "plano-sem-chanfro",
@@ -1123,7 +1147,7 @@
       }
     },
     "escalasDosPerfis": {
-      "sondas": 1064,
+      "sondas": 1102,
       "recusasDeclaradas": [
         {
           "ponto": "alto: afunilamentoDaEstufa=69",
@@ -1168,6 +1192,10 @@
         {
           "ponto": "alto: inclinacaoDoParaBrisa=65",
           "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "alto: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "baixo: afunilamentoDaEstufa=69",
@@ -1222,6 +1250,10 @@
           "restricao": "topo-do-arco-abaixo-da-cintura"
         },
         {
+          "ponto": "baixo: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "base: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1268,6 +1300,10 @@
         {
           "ponto": "base: fimDaEstufa=0.24",
           "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "base: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "compacto: altura=2100",
@@ -1326,6 +1362,10 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
+          "ponto": "compacto: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "conversivel: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1380,6 +1420,10 @@
         {
           "ponto": "conversivel: largura=1300",
           "restricao": "conversivel-estreito"
+        },
+        {
+          "ponto": "conversivel: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "conversivel-compacto: afunilamentoDaEstufa=69",
@@ -1454,6 +1498,10 @@
           "restricao": "conversivel-estreito"
         },
         {
+          "ponto": "conversivel-compacto: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "grande: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1484,6 +1532,10 @@
         {
           "ponto": "grande: fimDaEstufa=0.24",
           "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "grande: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "hatch: afunilamentoDaEstufa=69",
@@ -1558,6 +1610,10 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
+          "ponto": "hatch: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "minivan: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1604,6 +1660,10 @@
         {
           "ponto": "minivan: inclinacaoDoParaBrisa=65",
           "restricao": "suv-traseira-ate-42-graus"
+        },
+        {
+          "ponto": "minivan: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "perua: afunilamentoDaEstufa=69",
@@ -1678,6 +1738,10 @@
           "restricao": "vidro-traseiro-ate-42-graus"
         },
         {
+          "ponto": "perua: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "picape: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1716,6 +1780,10 @@
         {
           "ponto": "picape: inclinacaoDoParaBrisa=65",
           "restricao": "picape-cacamba-curta-demais"
+        },
+        {
+          "ponto": "picape: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "picape-dupla: afunilamentoDaEstufa=69",
@@ -1790,6 +1858,10 @@
           "restricao": "picape-dupla-janela-da-porta-estreita"
         },
         {
+          "ponto": "picape-dupla: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "picape-estendida: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1858,6 +1930,10 @@
           "restricao": "picape-estendida-janela-de-tras-estreita"
         },
         {
+          "ponto": "picape-estendida: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "roadster: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1912,6 +1988,10 @@
         {
           "ponto": "roadster: largura=1300",
           "restricao": "conversivel-estreito"
+        },
+        {
+          "ponto": "roadster: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "suv: afunilamentoDaEstufa=69",
@@ -1986,6 +2066,10 @@
           "restricao": "suv-porta-contra-arco-da-frente"
         },
         {
+          "ponto": "suv: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "suv-curto: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -2028,6 +2112,10 @@
         {
           "ponto": "suv-curto: inclinacaoDoParaBrisa=65",
           "restricao": "suv-duas-janela-da-frente-estreita"
+        },
+        {
+          "ponto": "suv-curto: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "suv-longo: afunilamentoDaEstufa=69",
@@ -2086,6 +2174,10 @@
           "restricao": "suv-porta-contra-arco-da-frente"
         },
         {
+          "ponto": "suv-longo: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "van: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -2122,6 +2214,10 @@
           "restricao": "suv-traseira-ate-42-graus"
         },
         {
+          "ponto": "van: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "van-furgao: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -2156,67 +2252,71 @@
         {
           "ponto": "van-furgao: inclinacaoDoParaBrisa=65",
           "restricao": "suv-traseira-ate-42-graus"
+        },
+        {
+          "ponto": "van-furgao: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         }
       ]
     },
     "estilos": {
       "brinquedo": {
         "alto": {
-          "hash": "sha256:b8a62588ad55d82c92f228af925b2235c80e2ee80ed05d9b3663772df7b27bf5"
+          "hash": "sha256:69a4d05584e83767b004293c8bacb9952e82ae956db27bf2109b6675186fc9a8"
         },
         "baixo": {
-          "hash": "sha256:40b21453c34d8a72be89403cd21da05016b5e8753fabc8ba2852fe818e60c87c"
+          "hash": "sha256:1aec0e812857ce0e572717ccd6112f1c5309a6039b543936c965c81c5332ed6d"
         },
         "base": {
-          "hash": "sha256:c6582bea8e20d17aaaf81a66186e2539fdfab54256db28fb946b9e77d0e4f1f4"
+          "hash": "sha256:1758d09e3ed83f372a302f57711e469a0d7419b3017667dd97a77bc6687267a8"
         },
         "compacto": {
-          "hash": "sha256:12c7ed80e57c786e8b07cd11fdf78e56edf193b242b5c2f7b49d10cd45a0808f"
+          "hash": "sha256:5a7cc02db62d90d4e08bbe895faf44663815bfb88d75cc6ac9c0691e803daf83"
         },
         "conversivel": {
-          "hash": "sha256:8c76d4e343e8a1fe8ffe7eaa250b8500ef20996ac4ba4db1dad95261ed9f9e98"
+          "hash": "sha256:c9676269cf9cc29efe2037525717f8976511212f6a947bf687f55b2d37fb8dba"
         },
         "conversivel-compacto": {
-          "hash": "sha256:e679d03c8237f5bedd63a687dadea841018ed654d8076141359c9694f47b186f"
+          "hash": "sha256:61a34625056aebcf6442276ece1735395407b735585e09edcafcc0eed00171f3"
         },
         "grande": {
-          "hash": "sha256:9631b56d47542049c9da05d43c2bd34fd90221cbde84d7766252457d3c1cb3bc"
+          "hash": "sha256:18199048bed0eafacd83400fc958e8e5ad93dc4bbe9ef199d4d0ae928884356f"
         },
         "hatch": {
-          "hash": "sha256:b199268b89434024831f331ea07ac654eb275bd11dee761eb9ac8281d7064ced"
+          "hash": "sha256:750605e0bf39377a3934635e9eeac4b72a50ac095b79ee6c6392a1a1b4b543b3"
         },
         "minivan": {
-          "hash": "sha256:4824b29de4aa75e5eb5cbbcf0c0bee894dbefa4281067573357da66db0f80619"
+          "hash": "sha256:507423a5ca87533becd6b7c476975da744f71bb591e21fcb46b766022ce6e364"
         },
         "perua": {
-          "hash": "sha256:3498c17c78b2c68f46b4fd394704cc67e5869b861e52b18ed64a294495f00039"
+          "hash": "sha256:3bd1bc981b1c7f584afe644ffc2438b638868daeaf39680d60554ed41187db98"
         },
         "picape": {
-          "hash": "sha256:cbacdcd1e9d63cb2092a234cb57ef96bdd239e2f7d15a87a6e2ade87551c64b4"
+          "hash": "sha256:03603d03c6d6e56c0f4b5cc47bf1e27eb980a6c79bf8842ed8d9fb3f77931cfe"
         },
         "picape-dupla": {
-          "hash": "sha256:9fe8600af0f2b23ee2158f9522db62f70a853ff096ddbf75abad3aac0c187ad1"
+          "hash": "sha256:931b2615b5985b87857f99624317e778a57632b82b19414db9b258703a6f18cd"
         },
         "picape-estendida": {
-          "hash": "sha256:bd96de288ce3320bbc9fcda5c7d41d41358994eee180ed8f353e26d3321b34cb"
+          "hash": "sha256:661671514b65a350d5abe3d9fe99e0ea94262218971a62c2ceaaaeaf6354b7ca"
         },
         "roadster": {
-          "hash": "sha256:aecb7d549bf9a4f18decef8876a7984d65ae5d8193171195d3323bc234804b44"
+          "hash": "sha256:f857e9f57ae906ee92a4bae2f966df64e0ca4910a325b6dce665cea8b1decedb"
         },
         "suv": {
-          "hash": "sha256:0b564e8d976085adfc11507a9581755b3c5e6504dcab1540d6d6a48f87aeff6b"
+          "hash": "sha256:5198cb7bbe3dd4da6bff46f2ce5b7d9cb0929884a1ce61f0c83272bb22c1d5e7"
         },
         "suv-curto": {
-          "hash": "sha256:4ef0a6d54b860a50a3f2b109c9cd96790d7aac34097036f0044ab3d646d339fe"
+          "hash": "sha256:61068541817ffb46324b1c341bb9553b3b520f5ac7bd04f2a96d08699a1b137b"
         },
         "suv-longo": {
-          "hash": "sha256:1483d525f5e9f5a17c32881978f0170398e8c59f83dc40e965afc9cb6f8a25b2"
+          "hash": "sha256:f7527c4239b5a9d141588e59a9b3a4de11096017f828b2cf818d5f3d527cd9d0"
         },
         "van": {
-          "hash": "sha256:df1ec8462c60205a04883cdc616dbeed8e99472dc819a32bc2bd08d398ba2d16"
+          "hash": "sha256:2ac30c3411bc0ee1da9310be1c02681b6fddb14d215f9b53db9abfd2a526b109"
         },
         "van-furgao": {
-          "hash": "sha256:a3ace44c5cc1b2b8340dc5f7b60b391cb103774df6acb64b8cc2abed3657185b"
+          "hash": "sha256:b4a7a454337b092c54062384d3c56863182ff823865788ad733e4e66d3b2a9bd"
         }
       },
       "minimo": {

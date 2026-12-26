@@ -1,10 +1,10 @@
-/* O carro com `raioDosCantos`, no sedã de brinquedo: fechado, sem face fina, no teto de triângulos, e com as faixas arredondadas inteiras depois
-   da união da cabine com o corpo de baixo, que o ajudante das quinas não vê.
+/* O carro com `raioDosCantos`, no estilo brinquedo dos 19 perfis: fechado, sem face fina, no teto de triângulos, com o raio que cabe em cada um e
+   com as faixas arredondadas inteiras depois da união da cabine com o corpo de baixo, que o ajudante das quinas não vê.
  * ---
  * defeito: faixa arredondada que acaba em ponta ou é cortada em lasca onde a cabine, o para-choque e o corpo de baixo se encontram
  * escopo: [procedural/familias/carro-lowpoly/arredondado.js, procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/detalhes.js, procedural/nucleo/quinas-arredondadas.js, procedural/nucleo/encontro-das-faixas.js]
- * camada: rapido
- * teto: 5
+ * camada: lento
+ * teto: 30
  * origem: em 2026-12-26 a pessoa viu conflito entre os cantos do sedã num desenho fechado e com 0 face fina; nele a conferência acusa cinco dos seis pontos
  * prova: procedural/familias/carro-lowpoly/arredondado.test.mjs
  * --- */
@@ -13,25 +13,46 @@ import { solidoPelasVistas } from '../../nucleo/lacos-pelas-vistas.js';
 import { conferirFaixas, largurasDasFaixas } from '../../nucleo/encontro-das-faixas.js';
 import { planosDaQuina } from '../../nucleo/quinas-arredondadas.js';
 import { camadasDaFamilia } from './camadas.js';
-import { parametrosDoCarro } from './index.js';
-import { facesFinas, solidoDoCarro } from './solido.js';
+import { CONTRATO_LIDO, parametrosDoCarro } from './index.js';
+import { carroceriaDasVistas, facesFinas, solidoDoCarro } from './solido.js';
 
 const RAIO = 110;
-const seda = (mais = {}) => parametrosDoCarro({ perfil: 'base', estilo: 'brinquedo', raioDosCantos: RAIO, ...mais });
+const PERFIS = Object.keys(CONTRATO_LIDO.perfis);
+const brinquedo = (perfil, mais = {}) => parametrosDoCarro({ perfil, estilo: 'brinquedo', ...mais });
+const seda = () => brinquedo('base');
 const partes = (s) => [s.carroceria, ...['vidros', 'paraChoques', 'farois', 'grade', 'lanternas', 'rodas'].flatMap((k) => Object.values(s[k]))];
 
 const conferir = (s) => conferirFaixas(s.carroceria, largurasDasFaixas({ 'corpoDeBaixo:': s.camadas.corpoDeBaixo.quinas, 'estufa:': s.camadas.estufa.quinas }));
 
-describe('o sedã de brinquedo com os cantos arredondados', () => {
-  it('sai fechado, sem face fina e no teto de triângulos do estilo', () => {
-    const s = solidoDoCarro(seda());
+/* os perfis cuja lataria em volta da roda não deixa o raio pedido */
+const RAIO_MENOR = { compacto: 102.4, hatch: 95.3, 'conversivel-compacto': 107.4, roadster: 101.1 };
+
+describe('o carro de brinquedo com os cantos arredondados', () => {
+  it.each(PERFIS)('%s: fechado, sem face fina, no teto, com o raio que cabe e as faixas inteiras depois da união', (perfil) => {
+    const s = solidoDoCarro(brinquedo(perfil));
+    expect(s.esqueleto.raio).toBeCloseTo(RAIO_MENOR[perfil] ?? RAIO, 1);
     expect(partes(s).every((c) => c.fechado)).toBe(true);
-    expect(partes(s).map(facesFinas).reduce((a, b) => a + b)).toBe(0);
-    expect(s.numeroDeTriangulos).toBeLessThanOrEqual(2000);
+    expect(facesFinas(s.carroceria)).toBe(0);
+    expect(s.numeroDeTriangulos).toBeLessThanOrEqual(s.esqueleto.cabineAberta ? 2700 : 2000);
+    expect(conferir(s)).toEqual([]);
   });
 
-  it('depois da união nenhuma faixa acaba em ponta, sai estreita, morre no meio de uma face nem deixa sobra', () => {
-    expect(conferir(solidoDoCarro(seda()))).toEqual([]);
+  it('com o para-choque na lataria ele não some, e o raio menor pedido é o que sai', () => {
+    const s = solidoDoCarro(brinquedo('base', { paraChoque: 'na-lataria', raioDosCantos: 80 }));
+    expect(s.esqueleto.raio).toBe(80);
+    expect(s.carroceria.fechado).toBe(true);
+    expect(Math.max(...s.carroceria.vertices.map((v) => v[2]))).toBeCloseTo(s.esqueleto.A.zFrente, 1);
+  });
+
+  it('o defeito plantado: a cabine do hatch pousada na curva de trás deixa faixas cortadas em lasca', () => {
+    const { camadas, internas, esqueleto } = camadasDaFamilia(brinquedo('hatch'));
+    const recuo = 0.75 * esqueleto.raio;
+    const paraTras = (trechos, eixo) => Object.fromEntries(Object.entries(trechos).map(([n, pts]) => [n, pts.map((q) => q.map((v, e) => (e === eixo ? v - recuo : v)))]));
+    const { estufa } = camadas;
+    const errada = { ...estufa, lado: { trechos: paraTras(estufa.lado.trechos, 0) }, planta: { trechos: paraTras(estufa.planta.trechos, 1) } };
+    const acusa = (cabine) => conferirFaixas(carroceriaDasVistas({ ...camadas, estufa: cabine }, internas), largurasDasFaixas({ 'corpoDeBaixo:': solidoPelasVistas(camadas.corpoDeBaixo).quinas, 'estufa:': solidoPelasVistas(cabine).quinas }));
+    expect(acusa(estufa)).toEqual([]);
+    expect(acusa(errada).length).toBeGreaterThan(0);
   });
 
   it('o defeito plantado: sem as quinas da saia, o corpo de baixo é recusado, e o corte sem conferência acaba em ponta', () => {

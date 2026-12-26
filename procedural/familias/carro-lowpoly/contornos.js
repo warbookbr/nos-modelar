@@ -16,8 +16,8 @@
    base; os casos que nenhum parâmetro da ficha dá estão em
    docs/modelar/banco-de-provas/carro-lowpoly-motor-2026-12-18/TENTATIVAS.md. */
 
-import { ladoDaMoldura, medidasDaCabine } from './cabine-aberta.js';
-import { cinturaArredondada, molduraComRaio } from './arredondado.js';
+import { CABINE, ladoDaMoldura, medidasDaCabine } from './cabine-aberta.js';
+import { cinturaArredondada, meiaAbertura, parametrosComRaio, raioQueCabe } from './arredondado.js';
 
 /* Os 27 parâmetros numéricos da ficha, na ordem dela. */
 export const PARAMETROS = Object.freeze([
@@ -552,12 +552,12 @@ function arcoDaRoda(zc, A, yTras, yFrente, lados) {
 export const ALCANCE_DO_ACERTO = 3;
 /* o arco com o vértice que cai perto da altura `y` da quina de baixo da lateral posto nela, andando pelo próprio círculo: a 1 ou 2 mm uma da
    outra, a quina e o vértice deixavam na lataria uma aresta desse tamanho, em triângulos finos. As pontas ficam */
-function arcoNaQuina(arco, zC, { R, raioDoArco: r }, y) {
+export function arcoNaQuina(arco, zC, { R, raioDoArco: r }, y, alcance = ALCANCE_DO_ACERTO) {
   if (Math.abs(y - R) >= r) return arco;
   return arco.map((q, i) => {
     if (i === 0 || i === arco.length - 1) return q;
     const naAltura = [zC + Math.sign(q[0] - zC) * Math.sqrt(r * r - (y - R) ** 2), y];
-    return Math.hypot(naAltura[0] - q[0], naAltura[1] - q[1]) < ALCANCE_DO_ACERTO ? naAltura : q;
+    return Math.hypot(naAltura[0] - q[0], naAltura[1] - q[1]) < alcance ? naAltura : q;
   });
 }
 
@@ -880,7 +880,14 @@ function portaDoConversivel(A, zB, yAlto) {
    os contornos das três vistas e as camadas do sólido (`camadas.js`) leem. O `acerto` (`solido.js`) é o do carro que saiu com face fina: com
    ele, os encontros que caem a poucos milímetros um do outro se alinham (`arcoNaQuina`, aqui, `cortesDoOmbro` e `espessuraDaRampa`). */
 export function esqueletoDaFamilia(parametros, acerto = false) {
-  const p = molduraComRaio(lerParametros(parametros));
+  const p = lerParametros(parametros);
+  const vivo = esqueletoDeQuinaViva(p, acerto);
+  if (!(p.raioDosCantos > 0)) return vivo;
+  const raio = raioQueCabe(vivo);
+  return cinturaArredondada(esqueletoDeQuinaViva(parametrosComRaio(vivo, raio), acerto, raio), raio);
+}
+/* o esqueleto do corpo sem os cantos arredondados; com o `raio` deles, a cabine aberta deixa a curva da cintura em volta do vão */
+function esqueletoDeQuinaViva(p, acerto, raio = 0) {
   const doPerfil = TRASEIRA[p.perfilDaTraseira ?? ESCOLHAS.perfilDaTraseira[0]];
   /* na picape, o que é da cabine entra na forma da traseira */
   const traseira = doPerfil.cabines ? { ...doPerfil, ...doPerfil.cabines[p.cabine ?? ESCOLHAS.cabine[0]] } : doPerfil;
@@ -933,7 +940,7 @@ export function esqueletoDaFamilia(parametros, acerto = false) {
   const { lado: ladoProprio = null } = traseira;
   const doLado = traseira.portas?.[p.portas ?? ESCOLHAS.portas[0]];
   const lugares = traseira.lugares?.[p.lugares ?? ESCOLHAS.lugares[0]] ?? null;
-  const cabineAberta = lugares ? medidasDaCabine({ A, p, corpo, tanPB, zCauda: baseTampa[0], lugares }) : null;
+  const cabineAberta = lugares ? medidasDaCabine({ A, p, corpo: raio ? [...corpo.slice(0, -1), [Math.min(corpo.at(-1)[0], meiaAbertura(A, raio) + CABINE.borda * (p.escalaDaCabine ?? 1)), corpo.at(-1)[1]]] : corpo, tanPB, zCauda: baseTampa[0], lugares }) : null;
   const zB = coordenada(A, doLado ? ['zBasePB', 'zT', doLado.colunaB] : ladoProprio?.colunaB ?? VAO_DAS_PORTAS.colunaB);
   /* a altura da borda lateral da estufa, que o vão das portas lê, em todo teto (sem o chanfro ela não é vértice da estufa) */
   const yBordaLateral = bordaLateral[1];
@@ -1108,7 +1115,7 @@ export function esqueletoDaFamilia(parametros, acerto = false) {
        resolvia a diferença com uma prateleira, uma parede e dois degraus na carroceria (2026-12-19) */
     xCinturaDaEstufa: Math.max(peDaEstufa[0], bordaLateral[0]),
   };
-  return p.raioDosCantos > 0 ? cinturaArredondada(E) : E;
+  return E;
 }
 
 /* os trechos da lateral do conversível acima da cintura: a moldura do para-brisa, a borda do vão e a traseira */

@@ -740,6 +740,10 @@ describe('a aprovação por perfis e a extensão da família sob ataque (revisã
        o diâmetro 200, recusado no padrão e na barra, o cano constrói */
     expect(resultado.problemas.map(({ ponto, codigo }) => `${ponto}:${codigo}`)).toEqual(['comprimento=20:extremo-nunca-construido', 'parede=40:extremo-nunca-construido']);
     expect(resultado.problemas[1].mensagem).toMatch(/o máximo de parede, 40, é recusado no padrão e em todos os 2 perfis \('parede-nao-fecha-o-furo'\); estreite a faixa de parede/);
+    /* o estilo que usa o extremo e se constrói o cumpre; o que passa perto dele não */
+    const comEstilo = (parede) => aprovarFamilia(definirFamilia({ contrato: { ...contrato, estilos: { grosso: { descricao: 'grosso, de parede larga', parametros: { diametro: 120, comprimento: 300, parede } } } }, composicoes: COMPOSICOES_DO_TUBO, derivar: derivarDoTubo }), { gravar: false }).problemas.map(({ ponto }) => ponto);
+    expect(comEstilo(40)).toEqual(['comprimento=20']);
+    expect(comEstilo(39)).toEqual(['comprimento=20', 'parede=40']);
   }, 60_000);
 
   it('a extensão de família com o id de módulo de outra extensão é recusada, e não troca a outra em silêncio', () => {
