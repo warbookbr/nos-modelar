@@ -877,5 +877,57 @@
     }
   },
   "critico": null,
-  "pessoa": null
+  "pessoa": {
+    "data": "2026-12-25",
+    "aprovou": true,
+    "prancha": "docs/modelar/banco-de-provas/familias-do-jogo-2026-12-25/porta-e-vao-prancha.png",
+    "perfis": {
+      "marco-largo": {
+        "hash": "sha256:c50a737e95af75ca78d5aab97c199118f920dade162f59996c6951ff932f5cd4"
+      },
+      "porta-de-abrir-folha": {
+        "hash": "sha256:39395848afdfdea26c00ee8d15e114ed3e69204dd8fcedb9a884cf97042fd288"
+      },
+      "porta-interna-folha": {
+        "hash": "sha256:a6ac3b507ca661bd37a8b0e75a67e32613846938d3c05aa60ef80ceae348acbb"
+      },
+      "porta-interna-marco": {
+        "hash": "sha256:11cf29ec9fa0f6d457f65ab02b9fa68f48ab482a1983a894ded63efe50f308d3"
+      },
+      "porta-maca-folha": {
+        "hash": "sha256:f944a0813cbec7a76daa75f1376c0cfadefcb590803ee19baa51502ba263596b"
+      },
+      "porta-maca-marco": {
+        "hash": "sha256:88bc3aa017fd7d72205c5b363f6374f504f59ae776a3b7652d03a8259df667ec"
+      },
+      "porta-moderna-folha": {
+        "hash": "sha256:731c4ca44f78c00db75dd4b4f1f7f42a4b656942744e5b791eb4c6378923c0af"
+      },
+      "porta-parede-grossa-marco": {
+        "hash": "sha256:80c9884a6bb206634a4891916a6aa852d6d687e8acf657df0d3d6025c2f55509"
+      },
+      "porta-ripada-larga-folha": {
+        "hash": "sha256:3e68967d334a3a0101c90d6f167203001e05ceae08d83ec21744f53c4abb8d80"
+      },
+      "porta-rua-folha": {
+        "hash": "sha256:b2531a5be37e1a2925b76bd33aae35790c83338f86697b9ca54c400d7399e0e3"
+      },
+      "porta-rua-marco": {
+        "hash": "sha256:caef29115e18716e55ea4dcf700be493ce84fa188b0328d02e0783968d4af499"
+      },
+      "porta-sacada-folha": {
+        "hash": "sha256:b7323eb40945e8cffc319fc63d157cbe4ce2bf945a81ce5309602ea0730c9b69"
+      },
+      "porta-sacada-marco": {
+        "hash": "sha256:b58c9ea9a78aab7cdfcc9a60fd8ff5a4008990ca53472a3e70cebdf36b503d37"
+      },
+      "porta-vidro-folha": {
+        "hash": "sha256:c6f679b855f2e81feee887e7690ac1cc924412e992fe6ff09b2ac222f8870445"
+      },
+      "porta-vidro-marco": {
+        "hash": "sha256:e610e151c87de4e4d14bc72cf6d9cb559bc0cac28e3247d377572e0e82e81c92"
+      }
+    },
+    "observacao": "a pessoa viu a prancha, com cada peça do jogo ao lado da nova e as variantes, e a captura de uma amostra na Unity: \"Aprovo as formas\" (por: Tiago, 2026-12-25)."
+  }
 }

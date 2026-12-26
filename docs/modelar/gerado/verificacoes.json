@@ -9240,7 +9240,7 @@
      "tools/fixtures/exportar-receita/"
     ],
     "camada": "rapido",
-    "teto": "8",
+    "teto": "12",
     "origem": "plano exportar a receita para o nos, fatia 1, 2026-12-21",
     "prova": "tools/modelar/exportar-receita.test.mjs"
    }

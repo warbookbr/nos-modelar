@@ -1104,7 +1104,6 @@
 ## docs/modelar/planos/
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
-- `2026-12-25-familias-do-jogo.md` — Famílias de objetos do jogo: estofado, cama, mesa, balcão e porta
 - `2026-12-26-faces-finas-do-carro-low-poly.md` — O carro low poly sai sem face fina em qualquer tamanho
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
@@ -1160,6 +1159,7 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
+- `2026-12-25-armario-estante-e-cadeira.md` — Armário, estante e cadeira do jogo
 
 ## docs/modelar/usar/
 

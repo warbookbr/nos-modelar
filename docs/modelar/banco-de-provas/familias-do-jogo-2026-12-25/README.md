@@ -1,6 +1,6 @@
 # Famílias de objetos do jogo: linha de base
 
-Medida da fatia 1 do [plano das famílias do jogo](../../planos/2026-12-25-familias-do-jogo.md), em 2026-12-25, sobre os `.glb` do jogo no commit bea7db8 dele. A tabela sai de `node docs/modelar/banco-de-provas/familias-do-jogo-2026-12-25/medir.mjs <pasta dos .glb>`, e cada peça foi também desenhada e olhada. O que está em cima do móvel (louça, computador, frutas) ficou fora da conta.
+Medida da fatia 1 do [plano das famílias do jogo](../../decisoes/PLANOS-ENCERRADOS.md), em 2026-12-25, sobre os `.glb` do jogo no commit bea7db8 dele. A tabela sai de `node docs/modelar/banco-de-provas/familias-do-jogo-2026-12-25/medir.mjs <pasta dos .glb>`, e cada peça foi também desenhada e olhada. O que está em cima do móvel (louça, computador, frutas) ficou fora da conta.
 
 São 44 peças. `jp-mesa-de-aco`, a mesa de necrotério com calha e lençol, e `jp-mesa-vitrine`, um bloco com toalha e bandejas, saíram da lista porque não têm a construção de uma mesa. `jp-sofa-couro` e `jp-sofa-reto` têm as mesmas medidas, e só mudam de cor.
 

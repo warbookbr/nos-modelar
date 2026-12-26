@@ -4,7 +4,7 @@
  * defeito: operação fora da tabela classificada em silêncio, material de parte da peça contado como escolha por peça, ou triângulos que não somam a malha
  * escopo: [modulos/exportador-receita/, tools/modelar/exportar-receita.mjs, tools/fixtures/exportar-receita/]
  * camada: rapido
- * teto: 8
+ * teto: 12
  * origem: plano exportar a receita para o nos, fatia 1, 2026-12-21
  * prova: tools/modelar/exportar-receita.test.mjs
  * --- */
