@@ -1500,7 +1500,8 @@ describe('a decisão da pessoa, num arquivo ao lado das rodadas', () => {
     expect(quer('Prova, 2026-12-21: para', '--efeito=pausa')).toMatchObject({ status: 1, stderr: expect.stringContaining('--substituir') });
     expect(quer('Prova, 2026-12-21: para', '--efeito=pausa', '--substituir').status).toBe(0);
     expect(declaracao().decisao).toMatchObject({ decisao: 'Prova, 2026-12-21: para', efeito: 'pausa', anteriores: [{ efeito: 'muda' }] });
-  }, 30_000);
+  /* sete processos: 23 s no CI, e 37 s em máquina mais lenta dele em 2026-12-26 */
+  }, 90_000);
 
   it('--limite grava a ordem da pessoa, e o número baixo ou quem não é pessoa não grava', () => {
     const da = (limite, por) => roda('garrafa-de-vidro', `--limite=${limite}`, '--por', por, '--motivo', 'fechar o gargalo');
