@@ -1,0 +1,134 @@
+# Corpo e rosto por nível: o ombro primeiro, depois o corpo sem roupa
+
+**Estado:** rascunho
+
+**Núcleo:** não
+
+**Território:** a declarar ao ativar: `procedural/familias/corpo/`, `tools/corpo/`, `docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26/`. Os caminhos se sobrepõem ao território do [plano de humanoides](../2026-12-26-humanoides-com-variacoes.md), ativo, e por isso este plano só é ativado quando aquele fechar; a fatia 1 roda antes, dentro do território dele (ver Fatias).
+
+**Responsável:** a IA da sessão conduz, com um `implementador`; a pessoa aprova o plano e cada forma ou movimento.
+
+**Decisões que esperam a pessoa:** aceitar o novo movimento do Zumbi B no ombro (recomendação: aceitar, vendo a página), e no joelho e pescoço. Nenhuma delas muda a forma parada.
+
+**Repositório e base:** este repositório, sobre `2835f9bfd`. Filho C do [motor de pessoas](2026-12-26-motor-de-pessoas.md). Em 2026-12-26 a pessoa autorizou começar o conserto do ombro quando este plano estivesse pronto ("Pode começar"), sem esperar o primeiro zumbi fechar; as demais fatias esperam.
+
+## Problema observado
+
+Medidas de 2026-12-26 sobre `2835f9bfd`, num sorteio de 48 vivos e 48 zumbis com as 18 regiões entre 0,85 e 1,20, nas quatro versões da malha, poses e clipes aprovados. Passam 20 vivos e 22 zumbis, 44%. Três causas, todas em peso de junta, respondem por quase tudo:
+
+| Recusa | Vivos | Zumbis | Causa medida |
+|---|---|---|---|
+| joelho (`canela`), correndo | 17 | 17 | a troca de peso do joelho deixa a base raspando: 0,708 de volume na malha de longe, piso 0,70 |
+| pele do pescoço esticada | 12 | 0 | a faixa de troca entre pescoço e cabeça põe `pessoa-2` em 1,76, teto 1,8 |
+| ombro, no golpe | 5 | 14 | os pontos de lado do anel `alto-do-ombro` pesam no tronco e no pescoço, e nenhum no ombro: 0,712 no zumbi de base |
+
+Com os três consertos de protótipo juntos passam 47 vivos e 45 zumbis, 92 de 96 (96%), com os clipes aprovados e também com os candidatos, sem mudar a medida nem a forma em repouso. Sozinhos, o ombro leva o total de 42 para 53, o joelho para 64 e o pescoço para 48. Sobram a sobreposição em repouso de uma viva de peito 1,2, o joelho de dois zumbis e o cotovelo e a coxa de um terceiro. As versões em partes rígidas montam em 95 dos 96 (`rigido` recusa a mesma viva).
+
+A largura da ficha só empurra para baixo uma base que já estava raspando. Há um quarto motivo, na medida: a janela do volume é 1,8 vez o raio do anel mais perto da junta, e muda com a largura da ficha. A mesma forma dá de 0,61 a 0,82 só trocando a janela.
+
+## Resultado
+
+Ao menos 90% do sorteio passa em corpo e movimento, e existe o corpo sem roupa, publicado como superfície, para a roupa nascer dele.
+
+## Filtro Agent-First
+
+REFATORAR o peso do anel do ombro, do joelho e da faixa do pescoço. ENVOLVER o gerador para o corpo sem roupa, que já o faz com `roupa.pecas` vazia. USAR DIRETO `vao.js`, os clipes aprovados e a subdivisão do núcleo. ADIAR a mudança de ossos auxiliares, que muda o esqueleto salvo.
+
+## Incluído
+
+- conserto do ombro, do joelho e do pescoço, só em peso, sem mover vértice em repouso;
+- janela da medida de volume presa à forma de base;
+- corpo sem roupa, superfície `pele` e vão da axila;
+- comparação da `cobre` declarada com a malha antes de atender menor de idade;
+- depois: seis alturas, magro, médio, pesado e forte, 24 pessoas sorteadas, níveis mínimo e médio, estilos, lote, skill e guia.
+
+## Excluído
+
+- clipe novo, esqueleto novo e osso auxiliar novo nas fatias 1 a 4;
+- detalhe anatômico no corpo sem roupa, e corpo infantil sem roupa;
+- formato da roupa, que é do plano D.
+
+## Fatias
+
+### 1. Ombro, que começa já
+
+Os pontos do anel `alto-do-ombro` fora do meio deixam de pesar no pescoço (vai para o tórax) e, na frente, passam ao osso do ombro do lado deles a fração do tórax igual ao degrau suave da distância lateral (1 no ponto mais de lado; metade disso nos pontos do meio da frente para trás; zero atrás). Protótipo: `tmp/ombro/anel.mjs`, função `frenteTras(1, 0)`. A implementação é uma opção declarada na seção, em `tubos.js`, para o gerador continuar sem saber o que é ombro.
+
+Arquivos que mudam:
+
+- `procedural/familias/corpo/tubos.js`: a opção de peso por lado na seção;
+- `procedural/familias/corpo/corpo-de-base.js`: a declaração no anel `alto-do-ombro`;
+- `procedural/familias/corpo/ombro.test.mjs` (novo): o golpe nos dois braços e o defeito plantado;
+- `procedural/familias/corpo/personagens/{pessoa-1,pessoa-2,zumbi-a,zumbi-b}.json`: sha256 de `perto` e `longe`;
+- `procedural/familias/corpo/aprovacao.json`: o hash da família;
+- `tools/fixtures/humanoide/{corpo-090,corpo-100,corpo-115,manifesto}.json` e `tools/fixtures/humanoide/fichas/{pessoa-1,pessoa-2,zumbi-a,zumbi-b}.json`: regravados. São do território do [contrato da pessoa](../2026-12-26-contrato-da-pessoa.md), e quem conduz combina a gravação.
+
+A lista vem de `git grep` dos sha256 das fichas salvas; um teste que prenda o hash da malha em outro lugar aparece na primeira rodada e entra aqui. Como o território `procedural/familias/corpo/` é do plano de humanoides, a fatia se ativa como item daquele plano; este plano fica em rascunho até ele fechar.
+
+Medido no protótipo: recusa de ombro no golpe de 19 para 0 em 96; golpe-a do zumbi de base de 0,712 para 0,835 e golpe-b de 0,733 para 0,734; as quatro salvas sem recusa. O Zumbi B não muda em repouso (0,00 mm; 14 vértices com peso novo), e em movimento o maior deslocamento é de 59 mm no golpe-b, 58 no golpe-a, 47 no `perseguir-c` e 29 parado. Os pares de faces que se atravessam sobem em alguns clipes (golpe-b de 104 para 116, trote-a de 57 para 69, `perseguir-c` de 52 para 64, com os três consertos). Como passa de poucos milímetros, a pessoa decide pela página `tmp/ombro/antes-e-depois.html`, que traz também a versão leve (fração 0,45: 39,5 mm, pior golpe de 0,703 em cinco casos difíceis, contra 0,720 da recomendada; a leve não foi medida no sorteio inteiro).
+
+Gate: no sorteio, 0 recusa de ombro no golpe; golpe-a e golpe-b das quatro salvas acima de 0,70 nas quatro versões; deslocamento em repouso igual a 0; defeito plantado (peso do ombro de volta ao pescoço) recusado; a pessoa vê o antes e depois do Zumbi B.
+
+### 2. Joelho e pescoço
+
+`transicoes` da `canela` de 0,6 para 0,45 (`corpo-de-base.js`) e faixa pescoço-cabeça com centro -20 e frente 30 (`cabeca-no-corpo.js`, `TROCA`). No Zumbi B o joelho desloca até 8,4 mm e o pescoço até 10,8 mm, com 0 mm em repouso; também passam pela página. Gate: 90 de 96 ou mais com os três consertos; defeito plantado de cada um recusado; fichas salvas regravadas depois do antes e depois visto.
+
+### 3. Janela da medida
+
+A janela do volume passa a ser a da forma de base do mesmo estado, com o piso de 0,70 igual. Mexe em `medidas.js` e `conferencia.js`. A janela de hoje erra nos dois sentidos. Com o ombro a 0,75 ela recusa a forma sem defeito (0,697; com a janela da base, 0,761). Com o ombro a 1,2 ela aceita 20% do peso do osso auxiliar tirado (0,732), que a janela da base recusa a 10% (0,699). A referência é a forma de base: que ela seja a certa é julgamento, e o que está provado é que o número de hoje depende da janela. Depois dos três consertos o total é o mesmo com as duas janelas (92 de 96), e a fatia não é necessária para a meta. Gate: o defeito plantado a 10% é recusado nas larguras 0,75, 1 e 1,2 (`tmp/ombro/16-janela.mjs`). Se algum defeito plantado que hoje é pego passar a escapar, a fatia é descartada.
+
+### 4. Corpo sem roupa e vão da axila
+
+A ficha com `roupa.pecas` vazia já monta. Falta tirar o volume de manga e calça (anéis `boca-da-manga` e `boca-da-calca`), publicar pela superfície com zona `pele` (nos três corpos de protótipo os movimentos passam com os três consertos; sem eles, o de 1,15 cai no joelho), mover o adaptador de `tools/humanoide/` para a família e abrir o vão do corpo largo. O pé continua com a forma do sapato. Gate: superfície válida nos três corpos de prova, 0 face com zona de roupa, vão de ao menos 12 mm no corpo 1,15 (hoje 6,2; o anel `axila` do tronco a 95% dá 12,8 e a 90% dá 19,5), movimentos aprovados sem recusa. O anel da axila muda a forma vestida do Zumbi B se valer para todos; por isso vale só no corpo sem roupa até a pessoa ver os dois.
+
+### 5. Menor de idade
+
+`conferirFicha` passa a contar, em cada versão e nível, faces com zona `pele` cujo osso dominante é do tronco, quadril ou pernas quando a ficha declara `cobre`. Gate: 0 face nas fichas certas e 32 recusadas com a camisa encurtada até a cintura (medido no protótipo, perto e longe). Antes disso o gerador novo não atende menor.
+
+### 6. Alturas, compleições, níveis e estilos
+
+Escritas depois da fatia 4, com o plano B ao lado. Recebem os itens que vieram do plano de humanoides: 200 fichas sorteadas com 95%, medida de semelhança em 20 pares, o lote julgado pela pessoa, skill, guia e ensaio com sessão nova, ossos proporcionais ao detalhe e a ferida que rasga a roupa. O nível médio parte da gaiola subdividida. Com o conserto do ombro o golpe-a dela sobe de 0,610 para 0,735 na `pessoa-1`, mas fica em 0,683 no Zumbi B e 0,657 no ombro a 0,85; falta correção própria antes de ela entrar.
+
+## Gate de saída
+
+1. Ao menos 90% de um sorteio novo de 96 passa em poses, clipes e nas quatro versões.
+2. As quatro fichas salvas mantêm a forma em repouso, com 0 mm de diferença, nas fatias 1 a 3.
+3. Três corpos sem roupa publicados, com vão de ao menos 12 mm.
+4. Um lote de 24 pessoas, com ao menos 20 aprovadas por ela.
+5. Uma sessão nova, com a skill, faz uma pessoa em até 3 rodadas.
+
+## O que a pessoa vê em cada fatia
+
+| Fatia | Página |
+|---|---|
+| 1 | Zumbi B antes e depois nos três golpes, e um zumbi de ombro estreito que hoje é recusado (a página do protótipo já existe) |
+| 2 | o mesmo na corrida e com a cabeça girada |
+| 3 | nada muda na tela; a lista do que passou a passar |
+| 4 | o manequim sem roupa em três larguras, andando |
+| 5 | nada muda na tela |
+| 6 | o lote de 24 pessoas |
+
+## Riscos e parada
+
+- Os pesos mudam o sha256 do Zumbi B aprovado: se a pessoa preferir o antigo, o conserto vale só para ficha nova, por versão da compleição, e a ficha salva guarda o peso antigo.
+- O defeito aparece em outro clipe quando um é consertado, como o `golpe-b` no primeiro protótipo do ombro: todo conserto roda os 13 clipes e as 17 poses antes de entrar.
+- A meta não é alcançada com os três consertos: parar e levar os casos que sobram à pessoa antes de estreitar qualquer faixa da ficha.
+- Mexer em osso auxiliar ou esqueleto: parar, porque muda o que está salvo.
+
+## Ensaios já feitos
+
+Todos em `tmp/ombro/`, sem versionar; a tabela vai para o banco de provas quando o plano for ativado. O controle da medida de volume é a `pessoa-1` no golpe (0,757, certa) contra ela sem o osso auxiliar (0,643, errada).
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| o anel de cima do tronco não acompanha o ombro | `12-anel.mjs`, peso na frente do anel | golpe-a 0,608 vira 0,762 no pior caso | ficou |
+| basta dar peso do ombro ao anel inteiro de lado | `ombro-torax.mjs`, fração 0,35 | conserta o golpe-a e quebra o golpe-b em 16 zumbis | descartada |
+| o peso do pescoço no anel é o defeito | `semPescoco` | 0,608 vira 0,656 | descartada |
+| o peso no primeiro anel do braço | `9-ombro.mjs` | tórax ou braço no anel `ombro` piora; mover o anel 17 mm ganha 0,04 e não salva o estreito | descartada |
+| o osso auxiliar | `10-ombro.mjs`, torção 0,35 | zumbi 0,712 vira 0,772, e muda o esqueleto salvo | descartada |
+| faixa do pescoço mais larga | `8-troca.mjs` | 1,76 vira 1,96 | descartada |
+| anéis do joelho afastados ou juntos | `5-joelho.mjs` | piora perto ou longe; `transicoes` 0,45 melhora os dois | ficou a `transicoes` |
+
+## Fechamento
+
+Preencher ao concluir ou cancelar.

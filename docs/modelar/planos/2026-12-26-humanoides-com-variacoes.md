@@ -137,6 +137,8 @@ Fatia 4, 2026-12-26: o pintor gera a imagem de 512 por 512 do rosto, do cabelo, 
 
 Fatia 5, 2026-12-26: a página do primeiro zumbi, com os 13 movimentos aprovados e sete versões novas à espera da escolha da pessoa: seis afastam a mão que entrava de 19 a 65 mm no corpo, para até 9, e os três golpes passam a 1,2 s sem mudar a batida. `corpo -- guardar` e `conferir` passam a rodar os 13 clipes. De 48 zumbis de largura sorteada, 22 passam em tudo nas quatro versões da malha; a correção do ombro é do plano de corpo do motor. Falta a visita ao jogo.
 
+Fatia 6, acrescentada em 2026-12-26 com a autorização da pessoa ("Pode começar"): a correção de peso do ombro, do joelho e do pescoço, descrita nas fatias 1 e 2 do rascunho [corpo e rosto por nível](rascunhos/2026-12-26-corpo-por-nivel.md). No protótipo, de 96 pessoas de largura sorteada passam 92, contra 42 hoje, sem mover a forma parada. As fichas salvas só são regravadas na main depois de a pessoa ver o Zumbi B antes e depois.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
