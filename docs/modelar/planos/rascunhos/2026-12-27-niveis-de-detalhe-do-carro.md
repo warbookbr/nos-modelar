@@ -1,0 +1,63 @@
+# O gerador de carro faz o mesmo carro em mais de um nível de detalhe
+
+**Estado:** rascunho
+
+**Núcleo:** não
+
+**Território:** a declarar ao ativar o plano: `procedural/familias/carro-lowpoly/`, `.claude/skills/modelar-carro-low-poly/`, `docs/modelar/banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/`
+
+**Responsável:** a IA da sessão conduz; a pessoa escolhe o nível por imagem e aprova a forma. Ela pediu: "eu gostaria de um plano para ensinar o motor a variar para carros mais detalhados" (por: brigsd, 2026-12-27).
+
+**Repositório e base:** este repositório, na main de 2026-12-27; o commit se declara ao ativar.
+
+## Problema observado
+
+A família `carro-lowpoly`, na versão 0.14.0, faz 19 perfis em três estilos, e todos param no mesmo ponto de detalhe, até 2.000 triângulos, ou 2.700 no conversível. O carro não tem retrovisor, maçaneta, limpador, placa nem escapamento; a grade e as luzes são chapas lisas; a roda tem um só desenho; e só o conversível tem interior. Os carros detalhados do acervo, como o `furgao-realista`, foram feitos um a um, com receita própria e centenas de milhares de triângulos, e deles não sai outro carro mudando medidas.
+
+## Resultado
+
+O pedido do carro ganha o nível de detalhe, ao lado do perfil e do estilo, e o gerador entrega o mesmo carro, com as mesmas medidas, no nível simples de hoje ou num nível mais detalhado.
+
+## Filtro Agent-First
+
+**REFATORAR** a família: o nível é uma camada de escolhas sobre o perfil e o estilo, como o estilo já é sobre o perfil. **USAR DIRETO** as quinas arredondadas do núcleo, que já aceitam mais faces por canto, e o interior do conversível. **ADIAR** a lataria de curvas contínuas, que pede outra técnica e outro plano.
+
+## Incluído
+
+- as peças pequenas que faltam: retrovisores, maçanetas, limpadores, placas e escapamento, ancoradas nas linhas que o carro já tem;
+- a frente e a traseira com profundidade: grade com barras, farol e lanterna com moldura e fundo, e para-choque com tomada de ar;
+- as linhas de painel do capô e do porta-malas, no mesmo sulco das portas;
+- a roda com raios e o arco com mais lados;
+- se a pessoa escolher o nível que o mostra, o interior dos carros fechados, com o vidro transparente;
+- as conferências de faixa, pouso e ponta estendidas às peças novas, com defeito plantado.
+
+## Excluído
+
+- a lataria de curvas contínuas e o carro realista, que ficam para um plano seguinte;
+- carro que copie modelo ou marca real;
+- mudança de forma nos 57 carros já aprovados.
+
+## Gate de saída
+
+1. a pessoa escolhe o nível entre os desenhos, aceita 4 carros e depois os 19;
+2. os 57 carros de hoje saem com o mesmo hash;
+3. os carros do nível novo saem fechados, com 0 face fina na lataria, 0 recusa, 0 achado das conferências, 0 peça solta no ar e dentro do teto de triângulos que a pessoa fixar com o desenho;
+4. nos tamanhos vizinhos, no máximo 5 de 190 com face fina;
+5. um agente novo, só com a skill, faz um carro detalhado nas medidas pedidas, com nota 8 ou mais do crítico;
+6. `familias:check` verde, com a decisão Agent-First registrada.
+
+## Fatias
+
+1. O desenho: o mesmo sedã no nível de hoje e em dois níveis mais detalhados, lado a lado, com os triângulos de cada um; a pessoa escolhe o nível e o teto.
+2. O nível escolhido no gerador, em sedã, picape, van e conversível, com o aceite.
+3. Os 19 perfis no estilo atual, com o aceite e a assinatura.
+4. O nível nos estilos `brinquedo` e `minimo`, só onde a pessoa quiser.
+5. A skill, a prova com o agente novo e o fechamento.
+
+## Riscos e parada
+
+A peça pequena pode deixar o carro poluído e não detalhado; por isso o desenho vem antes da construção. Se a peça nova só couber mudando a forma já aprovada, a fatia para e a pessoa decide. Se o carro escolhido pedir superfície curva contínua, o plano para depois da fatia 1 e outro se propõe.
+
+## Fechamento
+
+Preencher somente ao concluir ou cancelar.

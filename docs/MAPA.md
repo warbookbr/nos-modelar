@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3394 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3395 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1227,6 +1227,7 @@
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
 - `2026-12-26-gerador-de-roupa.md` — Gerador de roupa
 - `2026-12-26-motor-de-pessoas.md` — Motor de pessoas: plano-raiz do corpo, esqueleto, roupa e pacote
+- `2026-12-27-niveis-de-detalhe-do-carro.md` — O gerador de carro faz o mesmo carro em mais de um nível de detalhe
 
 ## docs/modelar/usar/
 
