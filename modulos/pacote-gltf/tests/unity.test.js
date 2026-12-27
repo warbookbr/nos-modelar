@@ -64,8 +64,9 @@ describe('o pacote da Unity', () => {
 
   it('só lê campo que o formato tem', () => {
     const lidos = cs.flatMap((c) => [...ler(c).matchAll(/\b(?:C|S|Campo|Texto)\((?:[^()"]|\((?:[^()]|\([^()]*\))*\))+, "([^"]+)"\)|(?:manifesto|instalado)\["([^"]+)"\]/g)].map((m) => m[1] ?? m[2]));
-    /* `animations` e `name` são do glTF, lidos de clipes.glb */
-    const conhecidos = new Set([...campos(FORMA), 'animations', 'name']);
+    /* os do glTF, lidos dos .glb: os clipes, e o que o instalador confere nos materiais */
+    const conhecidos = new Set([...campos(FORMA), 'animations', 'name', 'materials', 'pbrMetallicRoughness', 'baseColorTexture', 'metallicRoughnessTexture',
+      'normalTexture', 'occlusionTexture', 'emissiveTexture', 'textures', 'index', 'source', 'images', 'bufferViews', 'bufferView', 'byteOffset']);
     expect(new Set(lidos).size).toBeGreaterThan(30);
     expect(lidos.filter((k) => !conhecidos.has(k))).toEqual([]);
   });

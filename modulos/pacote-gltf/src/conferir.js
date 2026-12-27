@@ -6,6 +6,7 @@ import { abrir, conferirNomes } from './documento.js';
 import { canaisDe, clipesDoManifesto, FORMATO_DO_ESQUELETO, ossosDosNos, shaDoEsqueleto } from './clipes.js';
 import { derivarNivel, juntarMateriais } from './descrever.js';
 import { idaEVolta, TETO_DE_COR } from './ida-e-volta.js';
+import { excessos, medirNivel, TETOS, tetoDo } from './perfis.js';
 import { declaradoDe, validarManifesto } from './manifesto.js';
 import { GERADOR, NOME_DA_CENA, superficieDe } from './fundir.js';
 import { PASSAGENS, RELATORIO } from './montar.js';
@@ -52,7 +53,7 @@ function conferirPapeis(m, acusar) {
  *   `arquivos`: os da pasta `<id>/` e os da `comum/` que ela usa, por caminho relativo à pasta de saída.
  * @returns {Promise<{ok: boolean, problemas: {codigo, mensagem}[], manifesto?: object}>}
  */
-export async function conferirPacote({ arquivos, id, validar = null, entradas = null, avisosAceitos = AVISOS_ACEITOS }) {
+export async function conferirPacote({ arquivos, id, validar = null, entradas = null, avisosAceitos = AVISOS_ACEITOS, perfil = null }) {
   const problemas = [];
   const acusar = (codigo, mensagem) => problemas.push({ codigo, mensagem });
   const fim = (manifesto) => ({ ok: !problemas.length, problemas, ...(manifesto ? { manifesto } : {}) });
@@ -168,17 +169,27 @@ export async function conferirPacote({ arquivos, id, validar = null, entradas = 
     }
   } else if (m.origem.movimentos) acusar('origem-errada', 'Há arquivo de movimentos registrado e nenhum clipe.');
 
+  /* os tetos do perfil, medidos nos arquivos; `perfil` pergunta se o pacote cabe em outro */
+  const medidas = m.niveis.flatMap((n) => {
+    const bytes = bytesDe.get(n.arquivo), medida = bytes && tentar(() => medirNivel(abrir(bytes), bytes.length, ossos.length));
+    return medida ? [{ nivel: n.nome, medida }] : [];
+  });
+  const alvo = perfil ?? m.perfil;
+  if (!TETOS[alvo]) acusar('perfil-desconhecido', `'${alvo}' não é um perfil; há ${Object.keys(TETOS).join(', ')}.`);
+  else for (const x of excessos(alvo, medidas)) acusar('acima-do-perfil', x);
+
   const texto2 = conteudoDe('relatorio');
   const r = texto2 && tentar(() => lerJson(texto2, 'relatorio.json'));
   if (r) {
     igual([r.formato, r.id, r.versao], [RELATORIO, m.id, m.versao], 'relatorio-diferente', 'O relatório é de outro pacote ou de outra versão.');
     igual(r.declarado, declaradoDe(m), 'relatorio-diferente', 'O manifesto e o relatório declaram coisas diferentes.');
+    if (TETOS[m.perfil]) igual(r.perfil, medidas.map((x) => ({ ...x, teto: tetoDo(m.perfil, x.nivel) })), 'relatorio-diferente', 'As medidas do perfil no relatório não são as dos arquivos.');
     igual(r.niveis?.map((n) => n.nivel), m.niveis.map((n) => n.nome), 'relatorio-diferente', 'O relatório não traz um registro por nível.');
     for (const n of r.niveis ?? []) {
       const nivel = m.niveis.find((x) => x.nome === n.nivel), origem = m.origem.entradas.find((e) => e.nivel === n.nivel);
       if (!nivel || !origem) continue;
-      const [separar, fundir] = n.passagens ?? [];
-      igual([separar?.nome, fundir?.nome], PASSAGENS.map((p) => p.nome), 'relatorio-diferente', 'O relatório não traz as passagens feitas.');
+      const [separar, fundir, compactar] = n.passagens ?? [];
+      igual([separar?.nome, fundir?.nome, compactar?.nome], PASSAGENS.map((p) => p.nome), 'relatorio-diferente', 'O relatório não traz as passagens feitas.');
       igual(separar?.medida, { bytesDaEntrada: origem.bytes, bytesDoNivel: bytesDe.get(nivel.arquivo)?.length }, 'origem-errada', `Os tamanhos do nível '${n.nivel}' não são os registrados.`);
       igual(fundir?.medida?.materiaisDepois, derivados.find((d) => d.nome === n.nivel)?.materiais.length, 'relatorio-diferente', `O relatório conta outros materiais em '${n.nivel}'.`);
       if (!(n.idaEVolta?.desvioDeCorEm255 <= TETO_DE_COR)) acusar('cor-diferente', `O nível '${n.nivel}' registra diferença de cor acima de ${TETO_DE_COR} de 255.`);

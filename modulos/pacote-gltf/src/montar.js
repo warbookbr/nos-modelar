@@ -7,6 +7,7 @@ import { arquivoDoNivel, GERADOR, NOME_DA_CENA } from './fundir.js';
 import { arquivoDosClipes, clipesDoManifesto, esqueletoDe, FORMATO_DO_ESQUELETO } from './clipes.js';
 import { derivarNivel, juntarMateriais } from './descrever.js';
 import { idaEVolta } from './ida-e-volta.js';
+import { excessos, medirNivel, TETOS, tetoDo } from './perfis.js';
 import { DECLARACOES, FORMATO, ID, LICENCA_PADRAO, declaradoDe, validarManifesto } from './manifesto.js';
 
 export const FRACAO_DA_TELA = Object.freeze({ perto: 0.35, medio: 0.15, longe: 0.01 });
@@ -14,6 +15,7 @@ export const RELATORIO = 'modelar.relatorio-do-pacote@1';
 export const PASSAGENS = Object.freeze([
   { nome: 'separar-clipes', perde: 'nada: os clipes passam para a pasta comum da classe' },
   { nome: 'fundir-materiais', perde: 'o material de cada zona lisa deixa de existir; a cor passa para o vértice' },
+  { nome: 'compactar-atributos', perde: 'precisão de normal, coordenada de imagem e peso, abaixo do que se vê; a medida é o maior desvio de cada um' },
 ]);
 
 /**
@@ -25,7 +27,7 @@ export const PASSAGENS = Object.freeze([
  * @param {object} [o.declaracoes] encaixes, colisores, boneco, dados, pecas, zonas
  * @returns {{arquivos: Map<string, Uint8Array>, manifesto: object, relatorio: object}} caminhos relativos à pasta de saída, com `/`
  */
-export function montarPacote({ id, versao, perfil = 'pc', niveis, movimentos = null, classe = null, commit = null, ficha = null, licenca = LICENCA_PADRAO, autoria = null, mapaDeOssos = null, avatar = null, importador = null, versaoAnterior = null, tabela = null, declaracoes = {} }) {
+export function montarPacote({ id, versao, perfil = 'computador', niveis, movimentos = null, classe = null, commit = null, ficha = null, licenca = LICENCA_PADRAO, autoria = null, mapaDeOssos = null, avatar = null, importador = null, versaoAnterior = null, tabela = null, declaracoes = {} }) {
   if (!ID.test(id ?? '') || id === 'comum') recusar('id-invalido', `'${id}' não serve de id; use minúsculas, números e hífen, menos 'comum'.`);
   if (!niveis?.length) recusar('sem-nivel', 'O pacote precisa de ao menos um arquivo.');
   if (new Set(niveis.map((n) => n.nome)).size !== niveis.length) recusar('id-repetido', 'Dois níveis têm o mesmo nome.');
@@ -45,8 +47,9 @@ export function montarPacote({ id, versao, perfil = 'pc', niveis, movimentos = n
 
   const feitos = ordenados.map((n) => {
     const doc = abrir(n.bytes);
-    const saida = arquivoDoNivel(doc);
-    return { ...n, doc, saida, derivado: derivarNivel(abrir(saida)), esqueleto: esqueletoDe(doc.json), clipes: doc.json.animations ? arquivoDosClipes(doc) : null };
+    const desvios = {};
+    const saida = arquivoDoNivel(doc, desvios);
+    return { ...n, doc, saida, desvios, derivado: derivarNivel(abrir(saida)), esqueleto: esqueletoDe(doc.json), clipes: doc.json.animations ? arquivoDosClipes(doc) : null };
   });
   const [primeiro] = feitos;
   for (const n of feitos) {
@@ -72,6 +75,7 @@ export function montarPacote({ id, versao, perfil = 'pc', niveis, movimentos = n
       passagens: [
         { ...PASSAGENS[0], medida: { bytesDaEntrada: n.bytes.length, bytesDoNivel: n.saida.length } },
         { ...PASSAGENS[1], medida: { materiaisAntes: n.doc.json.materials?.length ?? 0, materiaisDepois: n.derivado.materiais.length } },
+        { ...PASSAGENS[2], medida: { maiorDesvio: n.desvios } },
       ],
       idaEVolta: idaEVolta(n.bytes, n.saida, n.clipes),
     });
@@ -101,7 +105,11 @@ export function montarPacote({ id, versao, perfil = 'pc', niveis, movimentos = n
     ...declaracoes,
   };
 
-  const relatorio = { formato: RELATORIO, id, versao, declarado: declaradoDe(manifesto), niveis: passagens };
+  if (!TETOS[perfil]) recusar('perfil-desconhecido', `'${perfil}' não é um perfil; há ${Object.keys(TETOS).join(', ')}.`, { perfil });
+  const medidas = feitos.map((n) => ({ nivel: n.nome, medida: medirNivel(abrir(n.saida), n.saida.length, esqueleto?.ossos.length ?? 0) }));
+  const acima = excessos(perfil, medidas);
+  if (acima.length) recusar('acima-do-perfil', `O objeto não cabe no perfil '${perfil}': ${acima.join('; ')}.`, { perfil, excessos: acima });
+  const relatorio = { formato: RELATORIO, id, versao, declarado: declaradoDe(manifesto), niveis: passagens, perfil: medidas.map((x) => ({ ...x, teto: tetoDo(perfil, x.nivel) })) };
   gravar('relatorio', 'relatorio.json', jsonDeArquivo(relatorio));
   if (esqueleto) {
     const comum = `../comum/${classe}`;

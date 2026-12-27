@@ -118,7 +118,7 @@ describe('o que se funde e o que fica separado', () => {
 
 describe('um objeto com pele e clipes', () => {
   it('tira os clipes do nível e os leva para a pasta da classe, com os dois níveis usando os mesmos', async () => {
-    const perto = articulado(), longe = articulado({ nivel: 5000 });
+    const perto = articulado(), longe = articulado({ cores: { tronco: '#000000', membros: '#ffffff' } });
     const r = montarPacote({ id: 'objeto-a', versao: '1.0.0', classe: 'medio', niveis: [{ nome: 'longe', bytes: longe.bytes }, { nome: 'perto', bytes: perto.bytes }], movimentos: perto.movimentos });
     const { classe } = r.manifesto.esqueleto;
     expect([classe, r.manifesto.niveis.map((n) => n.nome)]).toEqual(['medio', ['perto', 'longe']]);

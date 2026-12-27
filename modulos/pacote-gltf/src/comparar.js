@@ -127,7 +127,10 @@ function faltaNaTabela(tabela, quebras, saiu, entrou) {
 export function compararPacotes({ antes, depois, tabela = null }) {
   if (tabela) validarTabela(tabela);
   const a = ler(antes.arquivos, antes.id), b = ler(depois.arquivos, depois.id);
-  const na = nomes(a.m), nb = nomes(b.m);
+  /* o nível que a tabela renomeia leva junto o que há nele: só o nome do nível sumiu */
+  const nivelDe = (n) => tabela?.niveis?.[n] ?? n, doNivel = nomes(a.m).niveis;
+  a.m = { ...a.m, niveis: a.m.niveis.map((n) => ({ ...n, nome: nivelDe(n.nome) })), materiais: a.m.materiais.map((x) => ({ ...x, niveis: x.niveis.map(nivelDe) })) };
+  const na = { ...nomes(a.m), niveis: doNivel }, nb = nomes(b.m);
   const entrou = {}, saiu = {}, mudou = [];
   for (const g of GRUPOS) {
     const novos = nb[g].filter((x) => !na[g].includes(x)), sumidos = na[g].filter((x) => !nb[g].includes(x));

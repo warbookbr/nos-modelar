@@ -41,13 +41,13 @@ export function comAtributo(bytes, qual, nome, tipo, valores) {
 /* um PNG de 1 ponto */
 export const PONTO = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
 /* o material `qual` passa a ter a imagem, e as primitivas dele, coordenada */
-export function comImagem(bytes, qual) {
+export function comImagem(bytes, qual, png = PONTO) {
   let b = bytes;
   lerGlb(bytes).json.meshes[0].primitives.forEach((p, i) => { if (p.material === qual) b = comAtributo(b, i, 'TEXCOORD_0', 'VEC2', (n) => new Array(2 * n).fill(0.5)); });
   const { json, bin } = lerGlb(Uint8Array.from(b));
-  const junto = new Uint8Array(bin.length + PONTO.length);
-  junto.set(bin); junto.set(PONTO, bin.length);
-  json.bufferViews.push({ buffer: 0, byteOffset: bin.length, byteLength: PONTO.length });
+  const junto = new Uint8Array(bin.length + png.length);
+  junto.set(bin); junto.set(png, bin.length);
+  json.bufferViews.push({ buffer: 0, byteOffset: bin.length, byteLength: png.length });
   json.images = [{ bufferView: json.bufferViews.length - 1, mimeType: 'image/png' }];
   json.samplers = [{ wrapS: 33071, wrapT: 33071 }];
   json.textures = [{ sampler: 0, source: 0 }];
