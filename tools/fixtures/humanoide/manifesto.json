@@ -22,8 +22,8 @@
  },
  "sha256": {
   "esqueleto.json": "sha256:43310b8c965489fc21fd047732e9a303de79f861c854ada3ba14ec9ba88af5ef",
-  "corpo-090.json": "sha256:71600aaede4b0c28b719a0b18866d8229db8b386a5ff588a0d99d4090fab2eef",
-  "corpo-100.json": "sha256:299fd8cfaffef938e7b64482729b70afdff65fe98e9cde4756a127046b6a42b7",
-  "corpo-115.json": "sha256:a5b3864d0f5f27ebb1d297e64f6b66722ae182b3dacd8dafe3f56b1d0a5e5495"
+  "corpo-090.json": "sha256:1ecf3b85b818d7f664caf26cfb4c168abc2e429a1f878a27f647577169e56355",
+  "corpo-100.json": "sha256:352b500d3fa52cd3e9a2aeea8f81f6c21e6a60a74cb119dd9e01cdb5d09c3098",
+  "corpo-115.json": "sha256:f3b61921d567bdec15f1b27bcc31444a7dabeafbeed1d724a2590f53a7f862f0"
  }
 }

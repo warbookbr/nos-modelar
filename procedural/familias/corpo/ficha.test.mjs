@@ -27,7 +27,7 @@ describe('o formato', () => {
   it('as fichas salvas estão resolvidas, no texto estável, e passam de novo sem mudar', () => {
     expect(nomesSalvos()).toEqual(['pessoa-1', 'pessoa-2', 'zumbi-a', 'zumbi-b']);
     for (const nome of nomesSalvos()) { const f = salva(nome); expect(resolver(f), nome).toEqual(f); expect(serializar(f), nome).toBe(readFileSync(join(PASTA, `${nome}.json`), 'utf8').replaceAll('\r\n', '\n')); }
-    expect(nomesSalvos().map((n) => salva(n).forma)).toEqual(['sem-aprovacao', 'sem-aprovacao', 'sem-aprovacao', 'aprovada']);
+    expect(nomesSalvos().map((n) => salva(n).forma)).toEqual(['sem-aprovacao', 'sem-aprovacao', 'sem-aprovacao', 'sem-aprovacao']);
   });
   it('a ficha curta resolve na salva, com todos os valores escritos', () => {
     for (const [nome, curta] of Object.entries(FICHAS)) { const { malha, repouso, aceites, ...f } = salva(nome); expect(resolver(curta), nome).toEqual((({ cores, imagem, ...resto }) => resto)(f)); }
@@ -152,6 +152,8 @@ describe('o estado', () => {
 
 /* o joelho fino entre coxa e panturrilha grossas perde volume na pose do joelho dobrado, e em repouso nada acusa */
 const FRACA = (c) => { c.compleicao.regioes.joelho = 0.75; c.compleicao.regioes.coxa = 1.05; c.compleicao.regioes.panturrilha = 1.05; };
+/* nenhuma ficha salva tem a forma aprovada agora: os casos da aprovação partem desta, aprovada só na prova */
+const aprovado = (f) => ({ ...f, forma: 'aprovada', aprovacao: { id: 'zumbi-b', origem: 'ficha de prova' }, aceites: [{ texto: 'ficha de prova', data: '2026-12-26', de: { ...f.malha, perto: `sha256:${'1'.repeat(64)}` }, para: { ...f.malha } }] });
 function emPastaDeProva(faz) {
   const pasta = mkdtempSync(join(tmpdir(), 'fichas-'));
   try { cpSync(PASTA, pasta, { recursive: true }); faz(pasta, (nome, muda) => writeFileSync(join(pasta, `${nome}.json`), serializar(com(muda, salva(nome))))); } finally { rmSync(pasta, { recursive: true, force: true }); }
@@ -176,7 +178,8 @@ describe('as fichas salvas', () => {
   it('guardar parte do arquivo editado, tira a aprovação do que mudou e não sobrescreve a escolhida sem a opção', () => {
     emPastaDeProva((pasta, poe) => {
       const arquivo = join(pasta, 'zumbi-b.json'), antes = readFileSync(arquivo, 'utf8');
-      poe('zumbi-b', (c) => { c.cabeca.nariz.salta += 1; }); writeFileSync(arquivo, serializar({ ...JSON.parse(readFileSync(arquivo, 'utf8')), forma: 'escolhida' }));
+      writeFileSync(arquivo, serializar(aprovado(salva('zumbi-b'))));
+      const mexida = aprovado(salva('zumbi-b')); mexida.camadas.cabeca.nariz.salta += 1; writeFileSync(arquivo, serializar({ ...mexida, forma: 'escolhida' }));
       expect(() => guardar('zumbi-b', { pasta })).toThrow(/'zumbi-b' está escolhida e mudaria em .*--substituir/);
       const feito = guardar('zumbi-b', { pasta, substituir: true }); expect(feito.aviso).toMatch(/voltou a sem-aprovacao/);
       const depois = JSON.parse(readFileSync(join(pasta, 'zumbi-b.json'), 'utf8')); expect(depois.forma).toBe('sem-aprovacao'); expect(depois.camadas.cabeca.nariz.salta).toBe(JSON.parse(antes).camadas.cabeca.nariz.salta + 1);
@@ -188,7 +191,7 @@ describe('as fichas salvas', () => {
     });
   });
   it('com o aceite do movimento a aprovação fica quando só o peso mudou, e cai quando a forma muda', () => {
-    const DITO = 'mexe no ombro, pode, 2027-01-05'; const ZB = salva('zumbi-b'); const velho = `sha256:${'0'.repeat(64)}`;
+    const DITO = 'mexe no ombro, pode, 2027-01-05'; const ZB = aprovado(salva('zumbi-b')); const velho = `sha256:${'0'.repeat(64)}`;
     /* o peso de antes é o sha256 da malha gravado diferente do que o gerador faz, com o mesmo repouso */
     const comPesoDeAntes = (muda = () => {}) => { const f = structuredClone(ZB); f.malha.perto = velho; f.aceites.at(-1).para.perto = velho; muda(f); return f; };
     emPastaDeProva((pasta) => {
@@ -209,7 +212,7 @@ describe('as fichas salvas', () => {
     });
   });
   it('a aprovação não passa a outra ficha, não vem de outro arquivo, cai com a imagem nova e fica com a malha idêntica sem repouso', () => {
-    const DITO = 'mexe no ombro, pode, 2027-01-05'; const ZB = salva('zumbi-b'); const velho = `sha256:${'0'.repeat(64)}`;
+    const DITO = 'mexe no ombro, pode, 2027-01-05'; const ZB = aprovado(salva('zumbi-b')); const velho = `sha256:${'0'.repeat(64)}`;
     emPastaDeProva((pasta) => {
       const poe = (nome, ficha) => writeFileSync(join(pasta, `${nome}.json`), serializar(ficha)); const lido = (nome = 'zumbi-b') => JSON.parse(readFileSync(join(pasta, `${nome}.json`), 'utf8'));
       /* copiada com outro id, a aprovação continua sendo do zumbi-b */

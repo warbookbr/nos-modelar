@@ -24,7 +24,10 @@ import { sha256Hex } from '../../procedural/nucleo/sha256.js';
 import { defeitoDosAceites, lerAceite } from '../../procedural/nucleo/aceite.js';
 
 const nomes = nomesSalvos();
-const zumbi = () => structuredClone(lerNova('zumbi-b'));
+/* nenhuma ficha salva tem a forma aprovada agora: os casos da aprovação partem desta, aprovada só na prova */
+const aprovado = (f) => { const n = f.niveis['low-poly']; const { perto, longe, rigido, 'rigido-longe': rl } = n.sha256.malha;
+  n.forma = 'aprovada'; n.aprovacao = { aceites: [{ data: '2026-12-26', de: { longe, perto: `sha256:${'1'.repeat(64)}`, rigido, 'rigido-longe': rl }, para: { longe, perto, rigido, 'rigido-longe': rl }, texto: 'pode aplicar' }], forma: sha256DaForma(n.sha256), id: 'zumbi-b', origem: 'ficha de prova' }; return f; };
+const zumbi = () => aprovado(structuredClone(lerNova('zumbi-b')));
 const pessoa = () => structuredClone(lerNova('pessoa-1'));
 const nivel = (f) => f.niveis['low-poly'];
 const recusaDe = (f) => { try { paraOGerador(f); return null; } catch (e) { return e; } };
@@ -113,9 +116,9 @@ describe('a migração das quatro salvas', () => {
     const antiga = resolver(lerSalva(n)); const volta = paraOGerador(lerNova(n));
     expect(resolver(volta)).toEqual(antiga); expect(lerNova(n).idade.origem).toBe('escolhida-por-nos'); expect(lerNova(n).idade.anos).toBeGreaterThanOrEqual(18);
   });
-  it('dão a mesma malha, pesos, cores e imagem nas quatro versões, passam nos movimentos, e só o Zumbi B está aprovado', () => {
+  it('dão a mesma malha, pesos, cores e imagem nas quatro versões, passam nos movimentos, e nenhuma está aprovada', () => {
     for (const n of nomes) expect(conferirArquivo(n), n).toEqual([]);
-    expect(nomes.filter((n) => nivel(lerNova(n)).forma === 'aprovada')).toEqual(['zumbi-b']);
+    expect(nomes.filter((n) => nivel(lerNova(n)).forma === 'aprovada')).toEqual([]);
   });
   it('grava larguras da roupa pintada e a altura medida no crânio, com o sha256 do esqueleto', () => {
     const f = lerNova('pessoa-1');
@@ -215,7 +218,7 @@ describe('o formato descreve corpos que o gerador ainda não faz', () => {
 });
 
 describe('guardar, migrar e conferir', () => {
-  const copia = (...n) => { const pasta = pastaNova(); for (const x of n) copyFileSync(join(PASTA_DAS_FICHAS, `${x}.json`), join(pasta, `${x}.json`)); return pasta; };
+  const copia = (...n) => { const pasta = pastaNova(); for (const x of n) copyFileSync(join(PASTA_DAS_FICHAS, `${x}.json`), join(pasta, `${x}.json`)); if (n.includes('zumbi-b')) writeFileSync(join(pasta, 'zumbi-b.json'), serializar(zumbi())); return pasta; };
   const mexer = (pasta, nome, como) => { const f = JSON.parse(readFileSync(join(pasta, `${nome}.json`), 'utf8')); como(f); writeFileSync(join(pasta, `${nome}.json`), serializar(f)); return f; };
   it('a julgada que muda pede --substituir e volta a sem aprovação', () => {
     const pasta = copia('zumbi-b'); mexer(pasta, 'zumbi-b', (f) => { f.camadas.cabeca.nariz.largura += 2; });
@@ -226,7 +229,7 @@ describe('guardar, migrar e conferir', () => {
   });
   it('a que não muda conserva a aprovação', () => {
     const pasta = copia('zumbi-b'); expect(guardarNova('zumbi-b', { pasta, ...semMovimentos }).mudou).toEqual([]);
-    expect(lerNova('zumbi-b', pasta)).toEqual(lerNova('zumbi-b'));
+    expect(lerNova('zumbi-b', pasta)).toEqual(zumbi());
   });
   it('com o aceite do movimento a @2 aprovada continua quando só o peso mudou, e cai quando a forma muda', () => {
     const DITO = 'mexe no ombro, pode, 2027-01-05';
@@ -320,7 +323,8 @@ describe('guardar, migrar e conferir', () => {
     /* o selo gravado antes do repouso: o sha256 das quatro malhas e das cores */
     const { malha, cores } = nivel(zumbi()).sha256; const deEntao = `sha256:${sha256Hex(JSON.stringify([['perto', 'longe', 'rigido', 'rigido-longe'].map((v) => malha[v]), cores]))}`;
     const pasta = copia('zumbi-b'); mexer(pasta, 'zumbi-b', (f) => { delete nivel(f).sha256.repouso; nivel(f).aprovacao.forma = deEntao; });
-    expect(conferirArquivo(join(pasta, 'zumbi-b.json'), semMovimentos)).toEqual([]);
+    const antigas = pastaNova(); writeFileSync(join(antigas, 'zumbi-b.json'), serializar({ ...lerSalva('zumbi-b'), forma: 'aprovada', aprovacao: { id: 'zumbi-b', origem: 'ficha de prova' } }));
+    expect(conferirArquivo(join(pasta, 'zumbi-b.json'), { pasta: antigas, ...semMovimentos })).toEqual([]);
     expect(() => guarda(pasta, { aceite: 'ok, 2027-01-05', substituir: true })).toThrow(/nada mudou no movimento/);
     expect(guarda(pasta).aviso).toBeNull();
     expect(estado(pasta)).toEqual(nivel(zumbi()));

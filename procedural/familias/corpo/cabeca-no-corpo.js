@@ -22,7 +22,8 @@ function deLonge(perfil) {
     const nova = (i) => t.secoes.slice(0, i).filter((q) => !q.soPerto).length; const muda = (l) => l?.map((q) => ({ ...q, aneis: [nova(q.aneis[0]), Math.max(nova(q.aneis[0]) + 1, nova(q.aneis[1]))] }));
     /* o trecho da ferida que perdeu um anel é outro, e `meio` a leva para perto de onde ela estava. Abrir o trecho até o anel de antes tiraria o da panturrilha, e o joelho perde volume */
     const ferida = (f) => { const [a, b] = f.aneis.map((i) => t.secoes[i]), perdeu = (a.soPerto || b.soPerto) && a.osso === b.osso; return { ...muda([f])[0], ...(perdeu ? { meio: { osso: a.osso, em: (a.em + b.em) / 2 } } : {}) }; };
-    return { ...t, secoes: t.secoes.filter((q) => !q.soPerto), ...(t.pintas ? { pintas: muda(t.pintas) } : {}), ...(t.feridas ? { feridas: t.feridas.map(ferida) } : {}) };
+    const janela = t.inicio?.janela; const inicio = janela?.boca?.laco?.soPerto ? { janela: { ...janela, boca: { ...janela.boca, laco: undefined } } } : t.inicio;
+    return { ...t, ...(inicio ? { inicio } : {}), secoes: t.secoes.filter((q) => !q.soPerto), ...(t.pintas ? { pintas: muda(t.pintas) } : {}), ...(t.feridas ? { feridas: t.feridas.map(ferida) } : {}) };
   }) };
 }
 const degrau = (u) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };

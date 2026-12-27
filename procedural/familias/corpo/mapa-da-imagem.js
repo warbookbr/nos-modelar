@@ -66,6 +66,8 @@ export function mapaDaImagem() {
     ilhaDe: (uv) => ilhas.get(uv),
     quadro: (id, i, k) => nomesDoQuadro(tubosDeBase, id, i, k).map(de),
     tampa: (id, n) => nomesDaTampa(id, n)?.map(de) ?? null,
+    /* o ponto novo no meio de um lado de placa, na fração `t` dele: é o do laço da boca, e a placa só se reparte */
+    entre: (a, b, t) => novo(a.map((x, e) => x + (b[e] - x) * t), ilhas.get(a)),
     placa,
     ferida(k) { doCorpo = Math.max(doCorpo, k + 1); if (k >= FERIDAS) nao(`há mais de ${FERIDAS} feridas, e a imagem tem lugar para ${FERIDAS}`); return cela(k + 1); },
     feridaDoRosto(k, contorno, placas) {
