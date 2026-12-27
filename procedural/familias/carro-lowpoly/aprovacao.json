@@ -3,7 +3,7 @@
   "familia": "carro-lowpoly",
   "versao": "0.14.0",
   "mecanica": {
-    "data": "2026-12-26",
+    "data": "2026-12-27",
     "pontos": {
       "medio": {
         "parametros": {
@@ -2262,61 +2262,61 @@
     "estilos": {
       "brinquedo": {
         "alto": {
-          "hash": "sha256:7ae4d45c6331edc0edcb2ed8c36efcc50fd9399e550f787547648d0ed5d8497c"
+          "hash": "sha256:39293b1d4eef4242fd0ad8131f8355e2e0b731b51bbd48ad02adf909f56fd406"
         },
         "baixo": {
-          "hash": "sha256:6452b2218be290864908288cf019167189b3696b3790fd3b558c7f2861ba4939"
+          "hash": "sha256:b12813ae9d238aa7272925fbdcb051596ec6a0d494a430c2da5f9449c5eed0dd"
         },
         "base": {
-          "hash": "sha256:10740c2863a7da9253f9939aab743d748f6d7f37cffcbceeaff8cf7140c83ab6"
+          "hash": "sha256:20f23fa70a190d0c72cfce57bc09d03d0e0384b1e440286fec3917c733e36ad0"
         },
         "compacto": {
-          "hash": "sha256:4449ab7f97d8c8969acaf481a7a43b740a2e7f914fef360ed228fad9c8794b9c"
+          "hash": "sha256:3947b4b1a208bf6f2231604893ef0051d498a6aeaeaf74e2b19a0ca1a8aff182"
         },
         "conversivel": {
-          "hash": "sha256:6a0a5653e8d250aba11aa5c9630a2367f9f6ab4e56ab4a128cd4679a84da0e20"
+          "hash": "sha256:a2217df0db81971b7f78d2ada4cc0cc31f55f67c36c29447d2640b13f296bb5c"
         },
         "conversivel-compacto": {
-          "hash": "sha256:cc0529f35d43ffdf5b05a60c56878c2bc96cdaf5596a0cc3c021ce5b4d150caa"
+          "hash": "sha256:f6bbde23ce15e4abf07b9c96ab4e53b1a9db72006be7aa15da035ee558a1ea5d"
         },
         "grande": {
-          "hash": "sha256:f68ed3d483a88077aa0d62f2b59b446f9ed8441be41b0f483cc8dcb265158eb9"
+          "hash": "sha256:51c873c12e22a20fb9bbebd4971f981129ecd75f3fc2090acc4ba3602cb8eac6"
         },
         "hatch": {
-          "hash": "sha256:023e4ee813e39c79131884b657bca945fa64e8653145f351f2c991468884a2f9"
+          "hash": "sha256:512fc8c6f6872d9ff593d074964b5402b9e09e396b2196e70ce4870073a88ae1"
         },
         "minivan": {
-          "hash": "sha256:958f156eb026baa87039b241b3d63e10790a98ba13b67ac9c94f17ba67d3840a"
+          "hash": "sha256:fd53d7bc80c438cd067cca342b84da5364881cee94a696100c993bf889141a6e"
         },
         "perua": {
-          "hash": "sha256:3d57840358d3509208ed1d466fe9ebc8afa155e5e15ecdd1733ff6620afa235c"
+          "hash": "sha256:03a790c65125d1fae7df57f0aec988666f845b19c9b0a8bdcca72c53e9b2a399"
         },
         "picape": {
-          "hash": "sha256:c004af54ffd77093c7d66b8544699383ff2b0b0442d9c3e810d282443351163c"
+          "hash": "sha256:40e4b32b6e215f232139aa59085619714e8f4f2d7f819e5267895da29b0727c1"
         },
         "picape-dupla": {
-          "hash": "sha256:8bc70932370d11389ecc525e2f79bd48fd140e334180e1270ac7385d51a231d2"
+          "hash": "sha256:09ed9d2635b808b5837693a9105ac41c7ea49df16f02dcb2b0aac7d418919a72"
         },
         "picape-estendida": {
-          "hash": "sha256:703b927b41b0b5bf4807735f777b351e9b2ebc7e84ca36d1fec6feb53543bd39"
+          "hash": "sha256:6f5f7fa6402e2db00dfd1986e4dace502c6f45684499d49f7d7faf8b501a917b"
         },
         "roadster": {
-          "hash": "sha256:1be4aef8e76e9dd7e44ed350d9b23eeadfe255d94c614ae078e64fddd940235f"
+          "hash": "sha256:8ab88058ef0857244a054d78dd7fa1443a03cfc17dfe553eb88f1c47dfdbe135"
         },
         "suv": {
-          "hash": "sha256:5a87109344812bc97f1ffdbe692ec4d54bd0d4b620398055394b5f387ddb7880"
+          "hash": "sha256:719d5ba0190e5dc5227ffc596196ef068f71faf618c4a716af0e76e8c59ac14b"
         },
         "suv-curto": {
-          "hash": "sha256:882c366fd19366e8a968ad0fc01ca4b58a0f84add2eefad64c3c4a56d02fb4a7"
+          "hash": "sha256:5f709d0b0a8f943e501a8cc3d1307af9098676033841622d04cf682646cdacb2"
         },
         "suv-longo": {
-          "hash": "sha256:14677d41951911d0142cfb841fe16481c5651902c74e719a7d6736d8d375a84d"
+          "hash": "sha256:94a349ec1b6512f8ef9d5ecb6e8d5286f6a2a020b247850bf27cba4b20400540"
         },
         "van": {
-          "hash": "sha256:7f5395771cf367d528be4ae9f744673ac2303a02bb7d2053b2dae7a219b8a0c5"
+          "hash": "sha256:381a798ffc3507293428552d1af2113a7c17026371232cda1420a86550a01228"
         },
         "van-furgao": {
-          "hash": "sha256:a63dcf57cf170c113ef2561dc138b1123a77435a3d5952cf195b5c14cc234edd"
+          "hash": "sha256:a0b0ac451045c2be36af0646b51d95559986ca16ecdfe291ef90eb3f649619e9"
         }
       },
       "minimo": {

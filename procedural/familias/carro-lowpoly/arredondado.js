@@ -123,6 +123,21 @@ function recuada(pol, retas, d) {
   }, pol);
 }
 
+/* a janela afastada `d` mm da reta de uma coluna: o lado dela que passa em parte anda inteiro, sem mudar de inclinação, porque o corte só do
+   pedaço que passa deixava uma quebra no alto dele, de 85 mm na perua; nos outros casos ela é cortada */
+function afastada(janela, reta, d) {
+  const [p, q] = reta;
+  const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const porMm = (q[1] - p[1]) / L;
+  const s = ([z, y]) => porMm * (z - p[0]) - ((q[0] - p[0]) / L) * (y - p[1]) - d;
+  const passam = janela.filter((v) => s(v) < -1e-9);
+  const n = janela.length;
+  const lado = janela.findIndex((a, i) => { const b = janela[(i + 1) % n]; return Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]) && passam.every((v) => v === a || v === b); });
+  if (passam.length !== 1 || lado < 0) return recuada(janela, [reta], d);
+  const anda = -s(passam[0]) / porMm;
+  return janela.map((v, i) => (i === lado || i === (lado + 1) % n ? [v[0] + anda, v[1]] : v));
+}
+
 /* a janela cortada na altura do peitoril, com os cantos de baixo inteiros: o lado que acabaria nele num trecho mais curto que a moldura some, e
    o vizinho de cima, paralelo à coluna, desce reto até lá */
 function noPeitoril(janela, y, moldura) {
@@ -221,10 +236,10 @@ export function cinturaArredondada(E, raio) {
   const yPeitoril = yTopo + TIRA_DOS_VIDROS * E.p.raioDosCantos;
   const margens = E.cabineAberta ? null : margensDosVidros({ ...E, topoT, estufa }, [E.baseTampa[0] + falta, E.baseTampa[1]], raio);
   const cortada = (janela) => [
-    [[E.topoD, doParaBrisa(yFundo)], margens.paraBrisa.lado],
-    [[topoT, E.topoD], E.p.molduraDaJanela],
-    [[doVidroTraseiro(yFundo), topoT], margens.vidroTraseiro.lado],
-  ].reduce((anel, [reta, d]) => recuada(anel, [reta], d), janela);
+    [afastada, [E.topoD, doParaBrisa(yFundo)], margens.paraBrisa.lado],
+    [(anel, reta, d) => recuada(anel, [reta], d), [topoT, E.topoD], E.p.molduraDaJanela],
+    [afastada, [doVidroTraseiro(yFundo), topoT], margens.vidroTraseiro.lado],
+  ].reduce((anel, [como, reta, d]) => como(anel, reta, d), janela);
   const janelas = Object.fromEntries(Object.entries(E.janelas).map(([nome, janela]) => [nome, noPeitoril(cortada(janela), yPeitoril, E.p.molduraDaJanela)]));
   const cacamba = E.cacamba && (() => {
     const x = Math.min(E.cacamba.x, meiaAbertura(A, raio));

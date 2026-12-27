@@ -46,8 +46,8 @@ Cada um dos quatro detalhes termina numa linha que já existe no carro, pela mes
 
 ## Fatias
 
-1. Os quatro detalhes em sedã, minivan, van e conversível, com o antes e depois para a pessoa. Construída em 2026-12-27, à espera da pessoa: as [tentativas](../banco-de-provas/desencontros-do-brinquedo-2026-12-27/TENTATIVAS.md) têm as medidas, os dois caminhos das pontas e as imagens.
-2. Os 19, o aceite, a assinatura e o fechamento.
+1. Os quatro detalhes em sedã, minivan, van e conversível, com o antes e depois para a pessoa. Feita: a pessoa aprovou os quatro e a regra, "sim, aprovo no meio da curva e pode levar aos outros 15" (por: brigsd, 2026-12-27). As [tentativas](../banco-de-provas/desencontros-do-brinquedo-2026-12-27/TENTATIVAS.md) têm as medidas, os dois caminhos das pontas e as imagens.
+2. Os 19, o aceite, a assinatura e o fechamento. Os 19 estão construídos e medidos, com as imagens no mesmo banco; faltam o aceite da pessoa, a assinatura e o fechamento.
 
 ## Riscos e parada
 

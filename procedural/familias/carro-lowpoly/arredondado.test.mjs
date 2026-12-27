@@ -42,6 +42,8 @@ describe('o carro de brinquedo com os cantos arredondados', () => {
     expect(conferirPousos(s.carroceria, faixasDe(s.camadas), daCabine)).toEqual([]);
     /* e os detalhes acabam nas linhas do canto */
     expect(conferirPontas(s)).toEqual([]);
+    /* e nenhum lado de janela tem quebra: o corte só do pedaço que chega perto da coluna deixava uma na perua */
+    expect(Object.values(s.esqueleto.janelas ?? {}).filter((janela) => janela.length !== 4)).toEqual([]);
     /* o canto de baixo de cada janela do lado é inteiro: um lado só sobe de cada ponta do peitoril, e nenhum é um trecho curto */
     for (const janela of Object.values(s.esqueleto.janelas ?? {})) expect(Math.min(...janela.map((q, i) => Math.hypot(q[0] - janela[(i + 1) % janela.length][0], q[1] - janela[(i + 1) % janela.length][1])))).toBeGreaterThan(s.esqueleto.raio / 2);
   });

@@ -22,3 +22,15 @@ Os 19 saem fechados, com 0 face fina na lataria, 0 recusa, 0 achado de `conferir
 A conferência nova, `conferirPontas` em `procedural/familias/carro-lowpoly/pontas.js`, lê as linhas na malha pronta e dá 9 achados no sedã de antes, 15 na minivan, 13 na van e 6 no conversível, e nenhum nos 19 novos nem nos 304 vizinhos. O teste planta cinco defeitos: a ponta, a parede, a quebra do capô, o filete e a saia. Ela não vê a altura nem o comprimento dos detalhes, a luz que não chega ao canto, o vidro perto de uma quina viva e o que sai da linha por menos de 0,5 mm; a folga até o arco é do teste dos extremos.
 
 Fica a rever que, de lado, o farol e a lanterna aparecem com 29 mm de largura, contra 55 antes, e que o para-choque dos carros compridos, que corria pela lateral até perto do arco, agora acaba no canto como o dos outros.
+
+A pessoa aprovou os quatro carros e a regra: "sim, aprovo no meio da curva e pode levar aos outros 15" (por: brigsd, 2026-12-27). O aceite dos 19 está pendente.
+
+## A regra nos 19
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+|---|---|---|---|
+| A regra das pontas serve aos sete carros em que o para-choque seguia pela lateral | sedã grande, sedã baixo, perua, as três picapes e SUV longo | as três pontas alinhadas nos sete; a lataria até o arco cresce, no de trás, de 56 a 71 mm para 171 a 227 mm, e no da frente, de 64 a 113 para 121 a 216; a maior é a de trás da picape de cabine estendida, 227 mm, 0,57 do raio do pneu | sem ajuste por carro; a forma vai à pessoa |
+| O corte da janela junto da coluna serve a toda janela | os 19 | na perua, cujo lado de trás da janela não é paralelo à coluna, só o alto dele era cortado, e ficava uma quebra de 85 mm de comprimento por 13 de fundo | recusada para o lado que passa em parte |
+| O lado que passa em parte anda inteiro, com a mesma inclinação | os 19 e 190 vizinhos | toda janela com quatro lados; só a perua muda, com a janela de trás 13 mm mais curta | adotada, com a contagem dos lados no teste |
+
+O para-choque [antes e depois](para-choque-antes-depois.png) nesses sete; os 19, [de frente](brinquedo-19-frente.png) e [de trás](brinquedo-19-tras.png); e os encontros ampliados dos [sedãs](encontros-19-sedas.png), do [hatch, da perua e das picapes](encontros-19-hatch-perua-picapes.png), dos [SUVs e vans](encontros-19-suvs-e-vans.png) e da [minivan e dos conversíveis](encontros-19-minivan-e-conversiveis.png). As contas dos 19 e dos vizinhos são as da seção de cima, com a perua em 1.586 triângulos. A janela de trás da picape de cabine estendida, que já era a mais estreita, foi de 152 para 121 mm no meio da altura.
