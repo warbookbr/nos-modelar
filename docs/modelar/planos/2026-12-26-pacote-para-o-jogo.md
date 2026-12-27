@@ -6,7 +6,8 @@
 
 **Território:** `modulos/pacote-gltf/`, `tools/pacote/`, `docs/modelar/banco-de-provas/pacote-gltf-2026-12-26/`
 
-**Responsável:** a IA da sessão conduz, com um `implementador`; a pessoa aprova o plano e vê o pacote no jogo. Aprovado pela pessoa em 2026-12-26: "Aprovo o plano", em resposta ao resumo do motor de pessoas com as recomendações e o começo por este plano e pelo vizinho.
+**Responsável:** a IA da sessão conduz, com um `implementador`; a pessoa aprova o plano e vê o pacote no jogo.
+ Aprovado pela pessoa em 2026-12-26: "Aprovo o plano", em resposta ao resumo do motor de pessoas com as recomendações e o começo por este plano e pelo vizinho.
 
 **Repositório e base:** este repositório, sobre `72bcb6dc9`. Filho E do [motor de pessoas](rascunhos/2026-12-26-motor-de-pessoas.md).
 
@@ -71,6 +72,8 @@ Fatias 1 e 2, 2026-12-26: o Zumbi B passa de 712 para 194 KB, com 511 KB de clip
 Fatia 3, 2026-12-26: o script da Unity monta Zumbi B, pessoa 1 e uma caixa em 14 s, sem passo manual. A revisão achou o personagem invisível depois de atualização incompleta, sucesso anunciado sem gravar e ajustes do jogo desfeitos; corrigidos, com 19 de 19 casos na prova `modulos/pacote-gltf/prova-unity`, que o CI não roda. A volta não cobre a Unity fechada no meio da instalação.
 
 Fatia 4, 2026-12-26, sem a visita ao jogo: perfis de computador, web e celular; o corpo pintado de perto com 247 KB. Quarenta cópias do Zumbi B de perto custam 1,4 ms de placa numa RTX 5070, em 1280 por 720, com 204 chamadas. A medida achou o personagem instalado sem a pintura, por falta do módulo de imagem da Unity; o pacote passou a declará-lo e o instalador recusa a falta. Falta a visita ao jogo, depois de a pessoa escolher os movimentos.
+
+Entrega, 2026-12-27: a pessoa ficou com o avatar genérico e 13 clipes. O avatar Humanoid não toca clipe de curva de osso, e a montagem e o instalador passaram a recusar a combinação. A troca para o nível de longe passou a ser fração do perfil, procurada pela imagem: a 16 m no computador, para um objeto de 1,8 m em 1920 por 1080 e 60 graus.
 
 ## Fechamento
 

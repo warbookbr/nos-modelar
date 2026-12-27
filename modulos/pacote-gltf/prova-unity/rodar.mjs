@@ -69,8 +69,11 @@ for (const id of ['a', 'b']) {
 }
 /* passam na conferência e falham depois da cópia */
 gravar('quebrado', 'a', '1.2.0', { anterior: '1.0.0', estragar: (m, arq) => trocar(arq, m, 'a', 'modelo.perto.glb', new Uint8Array(64)) });
-gravar('humano-ruim', 'a', '1.2.0', { anterior: '1.0.0', estragar: (m) => { m.esqueleto.avatar = 'humanoid'; m.esqueleto.mapaDeOssos = { Hips: 'quadril' }; } });
-/* recusados antes da cópia */
+const humanoide = (m) => { m.esqueleto.avatar = 'humanoid'; m.esqueleto.mapaDeOssos = { Hips: 'quadril' }; };
+/* sem clipes, para o mapa que a Unity não aceita chegar até ela */
+gravar('humano-ruim', 'e', '1.0.0', { estragar: (m) => { humanoide(m); m.clipes = []; } });
+/* recusados antes da cópia: com Humanoid os clipes de osso deixam o objeto parado */
+gravar('humano-com-clipes', 'a', '1.2.0', { anterior: '1.0.0', estragar: humanoide });
 gravar('script', 'a', '1.2.0', { estragar: (m, arq) => trocar(arq, m, 'a', 'modelo.perto.glb', new TextEncoder().encode('class X {}'), 'x.cs') });
 gravar('osso', 'a', '1.2.0', { estragar: (m) => { m.colisores[0].osso = 'inexistente'; } });
 

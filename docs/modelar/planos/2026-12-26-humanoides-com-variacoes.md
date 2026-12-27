@@ -137,6 +137,14 @@ Fatia 4, 2026-12-26: o pintor gera a imagem de 512 por 512 do rosto, do cabelo, 
 
 Fatia 5, 2026-12-26: a página do primeiro zumbi, com os 13 movimentos aprovados e sete versões novas à espera da escolha da pessoa: seis afastam a mão que entrava de 19 a 65 mm no corpo, para até 9, e os três golpes passam a 1,2 s sem mudar a batida. `corpo -- guardar` e `conferir` passam a rodar os 13 clipes. De 48 zumbis de largura sorteada, 22 passam em tudo nas quatro versões da malha; a correção do ombro é do plano de corpo do motor. Falta a visita ao jogo.
 
+Decisão da pessoa, 2026-12-26: aprovou as sete versões novas dos movimentos ("estão aprovados sim"), adotadas por `movimento -- trocar`. A fatia 5 fica só com a visita ao jogo.
+
+Fatia 6, acrescentada em 2026-12-26 com a autorização da pessoa ("Pode começar"): a correção de peso do ombro, do joelho e do pescoço, descrita nas fatias 1 e 2 do rascunho [corpo e rosto por nível](rascunhos/2026-12-26-corpo-por-nivel.md). No protótipo, de 96 pessoas de largura sorteada passam 92, contra 42 hoje, sem mover a forma parada. As fichas salvas só são regravadas na main depois de a pessoa ver o Zumbi B antes e depois.
+
+Fatia 6, feita em 2026-12-26 e aceita pela pessoa também no Zumbi B ("pode aplicar"): num sorteio novo de 96 passam 94, contra 42 antes, com 0 mm de diferença na forma parada. A dobra que ela apontou no ombro, com o braço erguido, virou caso de teste. A torção que sobra na axila foi ensaiada com diagonais trocadas e com um anel a mais, e nenhuma melhora à vista; segue em aberto.
+
+Entrega da fatia 5, 2026-12-27: a pessoa viu o Zumbi B na Unity de prova, com a pintura como está, e autorizou oferecê-lo ao jogo ("Pode oferecer"). O pacote 1.1.0 foi oferecido à sessão do Jogo02, com instruções e perguntas sobre URP, distância da câmera, quantidade, quedas e colisores. A fatia fecha quando ele for visto dentro do jogo.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

@@ -7,10 +7,9 @@ import { arquivoDoNivel, GERADOR, NOME_DA_CENA } from './fundir.js';
 import { arquivoDosClipes, clipesDoManifesto, esqueletoDe, FORMATO_DO_ESQUELETO } from './clipes.js';
 import { derivarNivel, juntarMateriais } from './descrever.js';
 import { idaEVolta } from './ida-e-volta.js';
-import { excessos, medirNivel, TETOS, tetoDo } from './perfis.js';
+import { FRACOES, excessos, medirNivel, TETOS, tetoDo } from './perfis.js';
 import { DECLARACOES, FORMATO, ID, LICENCA_PADRAO, declaradoDe, validarManifesto } from './manifesto.js';
 
-export const FRACAO_DA_TELA = Object.freeze({ perto: 0.35, medio: 0.15, longe: 0.01 });
 export const RELATORIO = 'modelar.relatorio-do-pacote@1';
 export const PASSAGENS = Object.freeze([
   { nome: 'separar-clipes', perde: 'nada: os clipes passam para a pasta comum da classe' },
@@ -34,8 +33,9 @@ export function montarPacote({ id, versao, perfil = 'computador', niveis, movime
   for (const k of Object.keys(declaracoes)) if (!DECLARACOES.includes(k)) recusar('campo-desconhecido', `'${k}' não se declara; o que se declara é ${DECLARACOES.join(', ')}.`, { campo: k });
   const ordenados = niveis.map((n) => {
     if (!ID.test(n.nome)) recusar('id-invalido', `'${n.nome}' não serve de nome de nível.`);
-    const fracaoDaTela = n.fracaoDaTela ?? FRACAO_DA_TELA[n.nome];
-    if (fracaoDaTela === undefined) recusar('fracao-invalida', `Diga a fração da tela do nível '${n.nome}': só ${Object.keys(FRACAO_DA_TELA).join(', ')} têm uma de partida.`, { nivel: n.nome });
+    const padrao = FRACOES[perfil] ?? FRACOES.computador;
+    const fracaoDaTela = n.fracaoDaTela ?? padrao[n.nome];
+    if (fracaoDaTela === undefined) recusar('fracao-invalida', `Diga a fração da tela do nível '${n.nome}': só ${Object.keys(padrao).join(', ')} têm uma de partida.`, { nivel: n.nome });
     return { ...n, fracaoDaTela };
   }).sort((a, b) => b.fracaoDaTela - a.fracaoDaTela || ordemDeTexto(a.nome, b.nome));
 

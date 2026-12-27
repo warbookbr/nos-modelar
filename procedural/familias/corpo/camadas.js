@@ -159,8 +159,8 @@ export const PINTURAS = Object.freeze({
   'do-zumbi-b': { cores: DO_ZUMBI },
 });
 
-const curta = (id, titulo, forma, quem, estado = 'vivo') => ({
-  formato: FORMATO, id, titulo, semente: 0, forma,
+const curta = (id, titulo, forma, quem, estado = 'vivo', origem = null) => ({
+  formato: FORMATO, id, titulo, semente: 0, forma, ...(origem ? { aprovacao: { id, origem } } : {}),
   camadas: { porte: { altura: '1.80' }, compleicao: 'media', cabeca: quem, cabelo: quem, roupa: 'camiseta-calca-sapato', estado, pintura: quem },
 });
 /** As fichas curtas das salvas em `personagens/`. `forma` diz o que a pessoa já julgou dela. */
@@ -168,5 +168,5 @@ export const FICHAS = Object.freeze({
   'pessoa-1': curta('pessoa-1', 'Pessoa 1', 'sem-aprovacao', 'pessoa-1'),
   'pessoa-2': curta('pessoa-2', 'Pessoa 2', 'sem-aprovacao', 'pessoa-2'),
   'zumbi-a': curta('zumbi-a', 'Zumbi A', 'sem-aprovacao', 'do-zumbi-a', 'zumbi-a'),
-  'zumbi-b': curta('zumbi-b', 'Zumbi B', 'aprovada', 'do-zumbi-b', 'zumbi'),
+  'zumbi-b': curta('zumbi-b', 'Zumbi B', 'aprovada', 'do-zumbi-b', 'zumbi', 'plano dos humanoides com variações, andamento da fatia 2, 2026-12-26: "Aprovo o Zumbi B"'),
 });

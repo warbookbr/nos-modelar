@@ -9,6 +9,14 @@ export const TETOS = Object.freeze({
   web: { triangulos: { perto: 3500, medio: 2000, longe: 2000 }, vertices: 4000, ossos: 30, ossosPorVertice: 2, materiais: 1, imagem: 512, bytes: 250 * KB },
   celular: { triangulos: { perto: 2000, medio: 2000, longe: 2000 }, vertices: 2500, ossos: 24, ossosPorVertice: 2, materiais: 1, imagem: 256, bytes: 150 * KB },
 });
+/* a fração da altura da tela acima da qual o nível é o usado (abaixo da de longe o objeto some). No `computador`, a troca de perto para
+   longe foi procurada pela imagem, em 1920x1080 e 60 graus: a 16 m num objeto de 1,8 m, o que são 0,115. No `web`, 0,17: numa tela de 720
+   linhas a troca cai com o objeto do mesmo tamanho em pontos, e a placa é mais fraca. As demais não foram medidas. */
+export const FRACOES = Object.freeze({
+  computador: { perto: 0.115, medio: 0.06, longe: 0.01 },
+  web: { perto: 0.17, medio: 0.08, longe: 0.01 },
+  celular: { perto: 0.35, medio: 0.15, longe: 0.01 },
+});
 const NOMES = Object.freeze({ triangulos: 'triângulos', vertices: 'vértices', ossos: 'ossos', ossosPorVertice: 'ossos por vértice', materiais: 'materiais', imagem: 'pontos no lado da imagem', bytes: 'bytes do arquivo' });
 
 /* o maior lado de um PNG ou de um JPEG */

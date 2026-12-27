@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3411 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3414 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1237,6 +1237,7 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
+- `2026-12-26-corpo-por-nivel.md` — Corpo e rosto por nível: o ombro primeiro, depois o corpo sem roupa
 - `2026-12-26-gerador-de-roupa.md` — Gerador de roupa
 - `2026-12-26-motor-de-pessoas.md` — Motor de pessoas: plano-raiz do corpo, esqueleto, roupa e pacote
 
@@ -1804,6 +1805,7 @@
 - `medidas-do-rosto.js` — medidas-do-rosto.js — recusa o rosto com as partes fora do lugar, medindo a malha pronta pelos pontos nomeados, e não as medidas de entrada. Não diz que o ro…
 - `medidas.js` — medidas.js — o que a pele faz quando os ossos giram: volume e seção de cada junta contra o repouso, triângulo que vira ou some, malha que se atravessa longe …
 - `molde-da-imagem.js` — molde-da-imagem.js — a pele do corpo de base aberta em ilhas planas, em milímetro. Cada canto de face tem um nome, `ilha|anel|lado` nos tubos e `ilha|ponto` …
+- `ombro.test.mjs` — O peso do ombro, do joelho e do pescoço em movimento: três pessoas que caíam, cada uma com o peso de hoje e com o de antes plantado de volta. --- defeito: o …
 - `perfis.js` — perfis.js — os corpos da família pelo nome, cada um montado da ficha salva em `personagens/`.
 - `pintor-lugares.js` — pintor-lugares.js — os lugares do personagem onde a pintura se ancora, todos em milímetro no corpo parado: os pontos nomeados do rosto, os pivôs do esqueleto…
 - `pintor-pele.js` — pintor-pele.js — o que se pinta na pele, no rosto, no cabelo, nos olhos, na boca e nos dentes. Cada material tem três ou quatro tons em massas grandes, e o t…
@@ -2074,6 +2076,7 @@
 ## procedural/nucleo/
 
 - `CLAUDE.md` — Núcleo: o que só vale nesta pasta
+- `aceite.js` — aceite.js — o que a pessoa aceitou mudar numa malha sem mudar a forma parada: `{ texto, data, de, para }`, com o sha256 de cada versão da malha antes e depoi…
 - `adaptador.js` — adaptador.js — projeção visual do neutro; não conhece receitas nem execução.
 - `ajuste-de-curva-lisa-lisura.test.mjs` — ajuste-de-curva-lisa-lisura.test.mjs — o objetivo de lisura de `ajustarCurvaLisa` e as opções da forma (pontos esparsos, trecho mínimo, rumo fixo nas pontas)…
 - `ajuste-de-curva-lisa-planta.test.mjs` — ajuste-de-curva-lisa-planta.test.mjs — a planta da lataria do carro-fastback (a TABELA da receita, só leitura, o contorno do polígono com filete da prancha) …

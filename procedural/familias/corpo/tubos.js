@@ -8,6 +8,10 @@
    Uma seção é `{ osso, em, largura, frente, tras, ... }`: `em` é a fração do osso, e as três medidas são meias larguras para o lado, para a frente e para trás.
    Opcionais: `desloca` [lado, frente]; `sobe`, `tomba` e `empina`, quanto o anel avança no eixo nos dois lados, no lado positivo e na frente; `quina`, de 2 (elipse)
    a 6 (quase um retângulo); `eixo`, a normal do anel; `zona`, o nome das faces dali à seção seguinte; `marca`, o nome com que uma janela a cita.
+   `pesoDoLado`, `{ osso, de, tira, frente, tras }`, só em tubo que não se espelha, muda o peso dos pontos do anel fora do meio. Conta o quanto o ponto está de lado, de 0 no
+   meio a 1 no ponto mais de lado: `tira` perde pouco peso perto do meio e todo no ponto mais de lado (a quarta potência desse tanto), e o resto de `tira` e de `de` vai inteiro para o `osso` do lado do ponto (no x negativo, o par dele) quando
+   esse tanto, vezes `frente` na frente do anel ou `tras` atrás, chega a 0,5, e para `de` quando não chega. Com dois ossos por ponto, repartir entre três largaria o menor deles.
+   `pesos` vale o mesmo no anel inteiro; este é o que acompanha um membro de um lado sem levar o outro junto.
 
    O começo do ramo: `{ janela: { tubo, aneis: [marca, marca], lados: [de, ate] } }` abre um vão retangular na parede do outro tubo, e o contorno do vão é o primeiro
    anel do ramo; `{ metade: { tubo } }` usa metade do anel de baixo de um tubo cujo `inicio` é `{ divide: { meio, desce } }`. Sem um nem outro, a ponta é tampada.
@@ -58,6 +62,10 @@ function conferirPerfil(perfil, esqueleto) {
       for (const c of ['largura', 'frente', 'tras']) if (!(c === 'tras' && s.tras === undefined) && !(Number.isFinite(s[c]) && s[c] > 0)) nao(`${q} tem ${c} ${s[c]}; use um número maior que zero, em milímetro`);
       if (!Number.isFinite(s.em)) nao(`${q} não diz em que fração do osso está (em: ${s.em})`);
       if (typeof s.zona !== 'string' || !s.zona) nao(`${q} não tem zona; dê o nome da faixa de aparência`);
+      if (s.pesoDoLado) {
+        const { osso, de, tira, frente, tras, ...resto } = s.pesoDoLado;
+        if (t.espelha || Object.keys(resto).length || ![osso, de, tira].every((n) => dado.has(n)) || !dado.get(osso).par || ![frente, tras].every((x) => x >= 0 && x <= 1)) nao(`${q} tem pesoDoLado ${JSON.stringify(s.pesoDoLado)}; use { osso, de, tira, frente, tras }, com osso que tem par, as frações de 0 a 1, em tubo que não se espelha`);
+      }
       for (const [n, w] of Object.entries(s.pesos ?? {})) if (!dado.has(n) || !(Number.isFinite(w) && w > 0)) nao(`${q} dá peso ${w} ao osso '${n}'; use ossos do esqueleto e pesos maiores que zero`);
     });
     (t.feridas ?? []).forEach((f, k) => {
@@ -185,7 +193,7 @@ export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertic
   conferirPerfil(perfil, esqueleto); if (!Number.isInteger(ossosPorVertice) || ossosPorVertice < 1 || ossosPorVertice > 4) nao(`ossosPorVertice é ${ossosPorVertice}; use um inteiro de 1 a 4`);
   if (!(Number.isFinite(transicao) && transicao > 0)) nao(`transicao é ${transicao}; use um número maior que zero, em raios da junta`);
   const ossos = new Map(esqueleto.ossos.map((o) => [o.nome, o])); const ordem = new Map(esqueleto.ossos.map((o, i) => [o.nome, i]));
-  const M = new Malha(); const prontos = new Map(); const abertas = []; const costuras = []; const aneis = [];
+  const M = new Malha(); const prontos = new Map(); const abertas = []; const costuras = []; const aneis = []; const deLado = [];
   const tubos = comOsPares(perfil.tubos).map((t) => prepararTubo(t, ossos));
   const par = (n) => ossos.get(n)?.par ?? n;
   for (const T of tubos) {
@@ -193,7 +201,7 @@ export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertic
     const novo = (s) => {
       const { pontos, avanco } = anelDe(T, s, n);
       const vs = pontos.map((p, k) => { const w = s.pesos ? new Map(Object.entries(s.pesos)) : pesosEm(T, s.s + avanco[k], transicao); return M.ponto(lugar(p), new Map([...w].map(([o, x]) => [nome(o), x]))); });
-      aneis.push({ tubo: T.id, s: s.s, osso: nome(s.osso), vs }); return vs;
+      aneis.push({ tubo: T.id, s: s.s, osso: nome(s.osso), vs }); if (s.pesoDoLado) deLado.push({ vs, regra: s.pesoDoLado }); return vs;
     };
     if (T.inicio?.janela || T.inicio?.metade) {
       const { janela, metade } = T.inicio; const pai = prontos.get((janela ?? metade).tubo) ?? nao(`o tubo '${T.id}' sai de '${(janela ?? metade).tubo}', que não veio antes dele`);
@@ -236,7 +244,24 @@ export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertic
   for (const passadas of [...new Set(costuras.map((c) => c.passadas))].sort((a, b) => a - b)) suavizarCosturas(M, costuras.filter((c) => c.passadas === passadas).map((c) => c.vs), passadas);
   /* depois dos relevos e da mistura dos pesos, para a ferida nascer da pele como ela ficou */
   for (const [k, { f, faces, anda }] of abertas.entries()) { if (!faces.length) nao(`a ferida dos anéis ${f.aneis} e dos lados ${f.lados} não tem parede: está em cima de outra ferida ou da janela de um ramo`); ferirParede(M, f, faces, anda, feridasPintadas, mapa?.ferida(k)); }
-  const pronta = compactar(M, aneis, (w) => limitarPesos(w, ossosPorVertice, ordem)); conferirPele(pronta, esqueleto); return pronta;
+  const doLado = pesosDeLado(M, deLado, par); const limitar = (w) => limitarPesos(w, ossosPorVertice, ordem);
+  const pronta = compactar(M, aneis, (w, v) => (doLado.has(v) ? limitar(doLado.get(v)(limitar(w))) : limitar(w))); conferirPele(pronta, esqueleto); return pronta;
+}
+
+/* por vértice dos anéis com `pesoDoLado`, a troca do peso dele. Ela vale sobre o peso já limitado, e o resultado é limitado de novo */
+function pesosDeLado(M, aneis, par) {
+  const l = new Map();
+  for (const { vs, regra } of aneis) {
+    const P = vs.map((v) => M.V[v].map(quatroCasas)); const largo = Math.max(...P.map((p) => Math.abs(p[0]))); const meio = P.reduce((a, p) => a + p[2], 0) / P.length;
+    vs.forEach((v, i) => {
+      const [x, , z] = P[i]; if (Math.abs(x) < 1) return; const u = degrau(Math.abs(x) / largo), k = (z > meio + 1 ? regra.frente : z < meio - 1 ? regra.tras : (regra.frente + regra.tras) / 2) * u;
+      l.set(v, (w) => {
+        const p = new Map(w), antes = p.get(regra.tira) ?? 0, fica = antes * (1 - u ** 4), vai = antes - fica + (p.get(regra.de) ?? 0);
+        p.delete(regra.de); p.set(regra.tira, fica); p.set(k >= 0.5 ? (x > 0 ? regra.osso : par(regra.osso)) : regra.de, vai); return p;
+      });
+    });
+  }
+  return l;
 }
 
 /* quanto a ferida anda ao longo do eixo, do meio do trecho dela até o ponto que `meio` dá, sem chegar a menos disto da beira do trecho, em fração dele */
@@ -282,7 +307,7 @@ function suavizarCosturas(M, costuras, passadas) {
 /* só os vértices que alguma face usa, na ordem em que nasceram */
 function compactar(M, aneis, acabar) {
   const usados = new Set(M.F.flatMap((f) => f.vs)); const novo = new Map(); const vertices = []; const pesos = [];
-  M.V.forEach((p, v) => { if (usados.has(v)) { novo.set(v, vertices.length); vertices.push(p.map(quatroCasas)); pesos.push(acabar(M.pesos[v])); } });
+  M.V.forEach((p, v) => { if (usados.has(v)) { novo.set(v, vertices.length); vertices.push(p.map(quatroCasas)); pesos.push(acabar(M.pesos[v], v)); } });
   return { vertices, pesos, faces: M.F.map((f) => f.vs.map((v) => novo.get(v))), zonas: M.F.map((f) => f.zona), ossosDasFaces: M.F.map((f) => f.osso), ...(M.F.some((f) => f.uv) ? { cantos: M.F.map((f) => f.uv) } : {}), aneis: aneis.filter((a) => a.vs.every((v) => novo.has(v))).map((a) => ({ ...a, vs: a.vs.map((v) => novo.get(v)) })) };
 }
 

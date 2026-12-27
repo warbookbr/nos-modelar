@@ -15,7 +15,7 @@ export const AJUDA = `npm run pacote -- <montar|conferir|comparar> [pastas] [op�
              --fracao=<nome>=<0 a 1>        obrigatória em nível que não se chame perto, medio ou longe
              --perfil=<${PERFIS.join('|')}>   --commit=<hash>   --ficha=<arquivo>   --licenca=<texto>   --autoria=<texto>
              --mapa=<arquivo.json>          nomes de fora para os ossos
-             --avatar=<generico|humanoid>  o avatar que o motor faz; humanoid pede --mapa e não se promete
+             --avatar=<generico|humanoid>  o avatar que o motor faz (generico); humanoid pede --mapa e é recusado em pacote com clipes
              --declaracoes=<arquivo.json>   encaixes, colisores, boneco, dados, pecas e zonas
              --importador=<nome>@<versão>   o importador em que o pacote foi provado
              --tabela=<arquivo.json>        obrigatória quando a mudança sobre o pacote já gravado é maior

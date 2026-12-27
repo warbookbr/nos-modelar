@@ -243,3 +243,16 @@ describe('renomear um nível', () => {
     expect(compararPacotes({ antes: dois('longe', '1.0.0'), depois: dois('distante', '2.0.0') }).aceita).toBe(false);
   });
 });
+
+describe('o que a montagem decide pelo pacote', () => {
+  const x = articulado();
+  const feito = (mais) => montarPacote({ id: 'objeto-a', versao: '1.0.0', classe: 'medio', movimentos: x.movimentos, niveis: [{ nome: 'perto', bytes: x.bytes }, { nome: 'longe', bytes: x.bytes }], ...mais });
+
+  it('Humanoid com clipes de curva de osso é recusado e diz o que usar: o objeto ficaria parado', () => {
+    expect(() => feito({ avatar: 'humanoid', mapaDeOssos: { Hips: 'quadril' } })).toThrow(expect.objectContaining({ codigo: 'avatar-sem-curva-de-musculo', message: expect.stringContaining('genérico') }));
+  });
+  it('a fração da troca é a do perfil', () => {
+    const perto = (perfil) => feito({ perfil }).manifesto.niveis[0].fracaoDaTela;
+    expect([perto('computador'), perto('web'), perto('celular')]).toEqual([0.115, 0.17, 0.35]);
+  });
+});

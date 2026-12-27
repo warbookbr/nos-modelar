@@ -17,10 +17,10 @@
  * FIM DA FICHA
  */
 export { ErroDoPacote, sha256 } from './base.js';
-export { montarPacote, FRACAO_DA_TELA } from './montar.js';
+export { montarPacote } from './montar.js';
 export { conferirPacote, caminhoNaSaida, AVISOS_ACEITOS } from './conferir.js';
 export { compararPacotes, CLASSES } from './comparar.js';
 export { validarManifesto, validarTabela, declaradoDe, FORMATO, LICENCA_PADRAO, PERFIS, DECLARACOES, FORMA } from './manifesto.js';
 export { idaEVolta, TETO_DE_COR } from './ida-e-volta.js';
 export { NOME_DA_CENA } from './fundir.js';
-export { TETOS, medirNivel, excessos } from './perfis.js';
+export { FRACOES, TETOS, medirNivel, excessos } from './perfis.js';

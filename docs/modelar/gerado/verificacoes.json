@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 935,
+  "verificacoes": 936,
   "gates": 46,
-  "testes": 889,
-  "completas": 158,
+  "testes": 890,
+  "completas": 159,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1602,6 +1602,23 @@
     "teto": "40",
     "origem": "plano dos humanoides com variações, fatia 3, 2026-12-26",
     "prova": "procedural/familias/corpo/imagem-no-corpo.test.mjs, casos \"acusa\" e \"recusa\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/ombro.test",
+   "caminho": "procedural/familias/corpo/ombro.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o anel de cima do tronco sem peso no ombro, a troca de peso do joelho larga ou a faixa do pescoço alta derrubam a junta abaixo do piso no golpe, na corrida ou com a cabeça girada, numa ficha que a faixa aceita",
+    "escopo": [
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "30",
+    "origem": "fatia 6 dos humanoides com variações, 2026-12-26; de 96 pessoas de largura sorteada passavam 42",
+    "prova": "procedural/familias/corpo/ombro.test.mjs, casos \"acusa o peso de antes\""
    }
   },
   {

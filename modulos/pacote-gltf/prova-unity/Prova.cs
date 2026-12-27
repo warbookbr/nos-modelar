@@ -170,6 +170,7 @@ public static class Prova
         var depois = Foto(a);
         Conferir("foto do personagem igual depois da falha", Corpo(foto) > 1000 && foto.SequenceEqual(depois), Corpo(foto) + " pontos antes, " + Corpo(depois) + " depois");
         Recusa("Humanoid que a Unity não aceita, depois da cópia", () => Instalar("humano-ruim"), "não aceitou o mapa de ossos");
+        Recusa("Humanoid com clipes de curva de osso", () => Instalar("humano-com-clipes"), "são curvas de osso");
         Recusa("arquivo .cs no pacote", () => Instalar("script"), "não pode ter o papel");
         Recusa("colisor em osso que não há", () => Instalar("osso"), "que o esqueleto não tem");
         Directory.CreateDirectory("Pacotes/vazia");

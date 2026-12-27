@@ -94,6 +94,7 @@ function conferirCitacoes(m) {
   const ossos = new Set(m.esqueleto?.ossos.map((o) => o.nome) ?? []);
   for (const [campo, l] of [['encaixes', m.encaixes], ['colisores', m.colisores], ['boneco', m.boneco]]) for (const x of l ?? []) if (!ossos.has(x.osso)) nao('osso-ausente', `'${campo}' cita o osso '${x.osso}', que o esqueleto não tem`);
   if (m.esqueleto?.avatar === 'humanoid' && !m.esqueleto.mapaDeOssos) nao('manifesto-invalido', 'o avatar Humanoid pede o mapa de ossos');
+  if (m.esqueleto?.avatar === 'humanoid' && m.clipes.length) nao('avatar-sem-curva-de-musculo', `o avatar Humanoid não toca os ${m.clipes.length} clipes do pacote: eles são curvas de osso, e com Humanoid a Unity só anima por curva de músculo, o que deixaria o objeto parado. Use o avatar genérico (sem --avatar=humanoid), que os toca; Humanoid só serve a pacote sem clipes, para animação de fora`);
   for (const nome of Object.values(m.esqueleto?.mapaDeOssos ?? {})) if (!ossos.has(nome)) nao('osso-ausente', `o mapa de ossos aponta para '${nome}'`);
   for (const z of m.zonas ?? []) if (!m.materiais.some((x) => x.id === z.material)) nao('material-ausente', `a zona '${z.nome}' cita o material '${z.material}'`);
   for (const p of m.pecas ?? []) for (const o of p.naoCombina ?? []) if (o === p.id || !m.pecas.some((x) => x.id === o)) nao('peca-ausente', `a peça '${p.id}' não combina com '${o}', que não é outra peça`);

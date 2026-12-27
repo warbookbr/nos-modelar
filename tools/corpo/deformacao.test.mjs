@@ -23,8 +23,16 @@ describe('a deformação do corpo', () => {
     for (const qual of ['neutro', 'zumbi']) { const l = medirClipes(qual, clipesDoZumbi(), { atravessa: false }); expect(l).toHaveLength(13); expect(l.flatMap((c) => c.recusas), qual).toEqual([]); }
   });
   it('mede os clipes dos dois lados, acusa a mão que entra na coxa e escolhe os piores instantes', () => {
-    const l = medirClipes('zumbi', clipesDoZumbi().filter((r) => r.clipe.id === 'trote-c')); expect(l[0].recusas).toEqual([]); expect(l[0].juntas.map((j) => j.osso)).toEqual(expect.arrayContaining(['canela.E', 'canela.D', 'braco.E', 'braco.D']));
-    const a = l[0].atravessa.find((x) => x.ossos.join() === 'coxa.D,mao.D'); expect(a.profundidade).toBeGreaterThan(20); expect(a.instante).toBeGreaterThan(0.1); expect(tabelaDosClipes('zumbi', l)).toMatch(/atravessa: coxa\.D x mao\.D, \d+ mm em 0\.\d\d s/);
+    /* o defeito plantado é o trote-c sem o ajuste adotado, que é o que leva a mão para fora da coxa */
+    const trote = (opcoes) => medirClipes('zumbi', clipesDoZumbi(opcoes).filter((r) => r.clipe.id === 'trote-c'));
+    const maoNaCoxa = (l) => l[0].atravessa.find((x) => x.ossos.join() === 'coxa.D,mao.D');
+    const l = trote({ ajustes: { adotados: {}, candidatos: {} } }); expect(l[0].recusas).toEqual([]); expect(l[0].juntas.map((j) => j.osso)).toEqual(expect.arrayContaining(['canela.E', 'canela.D', 'braco.E', 'braco.D']));
+    const a = maoNaCoxa(l); expect(a.profundidade).toBeGreaterThan(20); expect(a.instante).toBeGreaterThan(0.1); expect(tabelaDosClipes('zumbi', l)).toMatch(/atravessa: coxa\.D x mao\.D, \d+ mm em 0\.\d\d s/);
     const p = pioresInstantes(l); expect(p.some((x) => /ombro com \d+% do volume/.test(x.titulo))).toBe(true); expect(p.some((x) => /mão entra \d+ mm em/.test(x.titulo))).toBe(true); expect(p.every((x) => x.posicao >= 0 && x.posicao <= 1)).toBe(true);
   });
+  it('o trote-c de hoje passa, com a mão fora da coxa', () => {
+    const [hoje] = medirClipes('zumbi', clipesDoZumbi().filter((r) => r.clipe.id === 'trote-c'));
+    expect(hoje.recusas).toEqual([]); expect(hoje.atravessa.find((x) => x.ossos.join() === 'coxa.D,mao.D')?.profundidade ?? 0).toBeLessThan(5);
+  });
+
 });
