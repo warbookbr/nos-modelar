@@ -94,3 +94,7 @@ O teto aceito é o do sedã, de 4.000; o dos outros três a pessoa ainda não fi
 Os outros 15 perfis também se constroem no nível novo, de 3.330 triângulos no `suv-curto` a 4.314 no `conversivel-compacto`, todos fechados, sem defeito da conferência e sem face fina, menos o `hatch`, com 2 ao lado do arco de trás. Em 40 pedidos em volta dos quatro, a até 7% das medidas, 3 são recusados pelas restrições que o carro simples já tem, e 2 dos 37 construídos saem com face fina: a van de 5.060 por 1.950 por 1.880 mm, com 3, e o conversível de 4.710 por 1.680 por 1.350 mm, com 2.
 
 O que a conferência não mede: se a peça está no lugar certo do carro, se a forma agrada e se a linha se enxerga de longe. O que ainda não está bom: há faces finas fora da lataria, de 3 a 6 em cada limpador e 2 no para-choque da frente do sedã e do conversível; os retrovisores, os limpadores e as placas têm o mesmo tamanho em todo carro; a van repete a grade e o para-choque do sedã; e, no conversível, o interior sozinho leva 1.076 triângulos.
+
+## O aceite dos quatro
+
+A pessoa aprovou os quatro e os tetos de 4.000 triângulos nos carros fechados e 4.500 nos conversíveis: "sim, aprovo os quatro e pode levar aos outros 15" (por: brigsd, 2026-12-27). Ela soube que as linhas do capô e da tampa seguem discretas de longe, com a largura das portas, que a van repete a frente do sedã e que limpadores e para-choque da frente têm faces finas.
