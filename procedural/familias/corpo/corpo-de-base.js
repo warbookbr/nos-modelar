@@ -19,7 +19,7 @@ function tronco() {
       s('peito-baixo', 'torax', 0.26, 154, 110, 104, { soPerto: true }),
       s('axila', 'torax', 0.5, 160, 114, 110, { quina: 2.3, marca: 'axila' }),
       s('peito-alto', 'torax', 0.71, 152, 103, 110, { quina: 2.3 }),
-      s('alto-do-ombro', 'torax', 0.92, 116, 72, 92, { sobe: 20, marca: 'alto-do-ombro' }),
+      s('alto-do-ombro', 'torax', 0.92, 116, 72, 92, { sobe: 20, marca: 'alto-do-ombro', pesoDoLado: { osso: 'ombro.E', de: 'torax', tira: 'pescoco', frente: 1, tras: 0 } }),
       s('gola', 'pescoco', 0.18, 74, 50, 66, { desloca: [0, 2], empina: -12 }),
       s('pescoco', 'pescoco', 0.6, 56, 48, 60, { desloca: [0, 6], empina: -10 }),
       s('nuca', 'cabeca', -0.02, 54, 48, 66, { desloca: [0, 8], empina: -8 }),
@@ -64,7 +64,7 @@ const polegar = () => ({
 function perna() {
   const Z = [0, 0, 1];
   return {
-    id: 'perna', transicoes: { 'canela.E': 0.6 }, lados: 12, espelha: true, raiz: 'quadril', ossos: ['coxa.E', 'canela.E', 'pe.E'], ponta: [95, 30, 195], frente: [0, 0, 1], lado: [1, 0, 0], incha: 4, rigidoInteiro: ['pe.E'],
+    id: 'perna', transicoes: { 'canela.E': 0.45 }, lados: 12, espelha: true, raiz: 'quadril', ossos: ['coxa.E', 'canela.E', 'pe.E'], ponta: [95, 30, 195], frente: [0, 0, 1], lado: [1, 0, 0], incha: 4, rigidoInteiro: ['pe.E'],
     inicio: { metade: { tubo: 'tronco' } },
     secoes: [
       s('coxa-alta', 'coxa.E', 0.16, 75, 86, 100, { tomba: -34 }),

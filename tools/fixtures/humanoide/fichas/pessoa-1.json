@@ -151,8 +151,8 @@
   "id": "pessoa-1",
   "idade": { "anos": 30, "origem": "escolhida-por-nos" },
   "migracao": {
-    "de": "sha256:a79f66cef643281f40067c00ea1a9298255eeda5bf544421d5333c6a597ec6d9",
-    "saida": "sha256:bc3e0315a20143cc08d412f76781f26bd623870445e80c792727f3c34e88dcb3"
+    "de": "sha256:03665f1562a7c3a20a57380dc9ad75bc170dacf768826cfbcdb44d07e09af978",
+    "saida": "sha256:7affccad18b630b76eb81c7a4d4ac3a66ef0be40777d05dbd54cff82199d53ee"
   },
   "niveis": {
     "low-poly": {
@@ -162,8 +162,8 @@
         "cores": "sha256:b7b759fa11ab8c48d05b5e5b3228553d14076db441e6ee94b5e6c256b4eecd9e",
         "imagem": "sha256:b8976b83368bb2ff5af5825b247c02d03c1283773b9f3cab08ae85baf7e35e47",
         "malha": {
-          "longe": "sha256:1e5434d5fbba6b42ccb773740420cd491f66a9351380895703474fef86ba6a20",
-          "perto": "sha256:58f4b08b1afcf1d1e91430dd24c08cd13ebb71a54c6082ae4814ceabf4e94f16",
+          "longe": "sha256:81242dce4af26a5ccd240853c88635979a7074ac925a844adb536627736c16f4",
+          "perto": "sha256:75f0f7c411eaa7f4a3eb696e07fef37d95afa46eb92cdeab07f8f91068b58bd5",
           "rigido": "sha256:d997105cb502b034f0a01979774bf97b771849c5b36b3c5dca2b433ed845d4ad",
           "rigido-longe": "sha256:c476594ae8c70cf46b82375b25520ce1d56fc341b08280f838b366b1677fee9c"
         }

@@ -240,8 +240,8 @@ describe('guardar, migrar e conferir', () => {
     expect(conferirNova(f, semMovimentos).join('\n')).toContain('falta; nada prende a forma');
     const pasta = copia('pessoa-1'); copyFileSync(join(pasta, 'pessoa-1.json'), join(pasta, 'troca.json'));
     expect(conferirArquivo(join(pasta, 'troca.json')).join()).toContain("o arquivo é 'troca'");
-    const larga = comLargura(lerNova('pessoa-2'), 1.15, 'larga');
-    expect(conferirNova(larga).join('\n')).toMatch(/poses e movimentos: .*pescoço/);
+    const fina = comLargura(lerNova('pessoa-2'), 0.75, 'fina');
+    expect(conferirNova(fina).join('\n')).toMatch(/poses e movimentos: .*punho/);
   });
   it('o sha256 da forma muda com qualquer malha e com as cores, e não com a imagem', () => {
     const s = nivel(zumbi()).sha256;

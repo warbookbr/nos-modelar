@@ -21,7 +21,7 @@ const FAIXA_DA_LARGURA = [0.75, 1.3];
 /* o que escolhemos para as quatro salvas; ninguém mais ganha idade sem que alguém a diga */
 const ESCOLHIDAS = Object.freeze({ 'pessoa-1': 30, 'pessoa-2': 40, 'zumbi-a': 35, 'zumbi-b': 30 });
 /* a resposta em que cada forma julgada se apoia */
-const APROVACOES = Object.freeze({ 'zumbi-b': 'plano dos humanoides com variações, andamento da fatia 2, 2026-12-26: "Aprovo o Zumbi B"' });
+const APROVACOES = Object.freeze({ 'zumbi-b': 'plano dos humanoides com variações, andamento da fatia 2, 2026-12-26: "Aprovo o Zumbi B"; pesos do ombro, do joelho e do pescoço aceitos em 2026-12-26: "pode aplicar"' });
 
 /* o anel mais largo de cada região do corpo de base: é a meia largura dela */
 export const ANEL_DA_REGIAO = (() => {

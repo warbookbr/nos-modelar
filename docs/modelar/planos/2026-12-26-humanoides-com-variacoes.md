@@ -141,6 +141,8 @@ Decisão da pessoa, 2026-12-26: aprovou as sete versões novas dos movimentos ("
 
 Fatia 6, acrescentada em 2026-12-26 com a autorização da pessoa ("Pode começar"): a correção de peso do ombro, do joelho e do pescoço, descrita nas fatias 1 e 2 do rascunho [corpo e rosto por nível](rascunhos/2026-12-26-corpo-por-nivel.md). No protótipo, de 96 pessoas de largura sorteada passam 92, contra 42 hoje, sem mover a forma parada. As fichas salvas só são regravadas na main depois de a pessoa ver o Zumbi B antes e depois.
 
+Fatia 6, feita em 2026-12-26 e aceita pela pessoa também no Zumbi B ("pode aplicar"): num sorteio novo de 96 passam 94, contra 42 antes, com 0 mm de diferença na forma parada. A dobra que ela apontou no ombro, com o braço erguido, virou caso de teste. A torção que sobra na axila foi ensaiada com diagonais trocadas e com um anel a mais, e nenhuma melhora à vista; segue em aberto.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

@@ -320,23 +320,23 @@
   "id": "zumbi-b",
   "idade": { "anos": 30, "origem": "escolhida-por-nos" },
   "migracao": {
-    "de": "sha256:431a33ae8d634281e406260963b101578319361f54828f7dcfb19e10273aa9b1",
-    "saida": "sha256:238f3f6c4270b077e382d9e21e8fd150587792197c2305d17620e260202013ff"
+    "de": "sha256:2d8b33926276d95d787fcf91188103bb644142b0ff0051f96393a8805caa40b0",
+    "saida": "sha256:7ba82eccfb1514c6e05ca824ccb1984cef9c19c7fc7bced484e05b34ad43a6ea"
   },
   "niveis": {
     "low-poly": {
       "aprovacao": {
-        "forma": "sha256:8f6c00fd937fb437b31fd3d59f5c1b3ddd354674639bf168fe42aa50b2a22163",
+        "forma": "sha256:adcebe10e179adffb6af99c9aad6e99b67d1e060880757cd5ee7434a9ab39e1d",
         "id": "zumbi-b",
-        "origem": "plano dos humanoides com variações, andamento da fatia 2, 2026-12-26: \"Aprovo o Zumbi B\""
+        "origem": "plano dos humanoides com variações, andamento da fatia 2, 2026-12-26: \"Aprovo o Zumbi B\"; pesos do ombro, do joelho e do pescoço aceitos em 2026-12-26: \"pode aplicar\""
       },
       "forma": "aprovada",
       "sha256": {
         "cores": "sha256:8a5768d3c74ae06d527f99868ecae023980405c49acf80d891eda449010711a3",
         "imagem": "sha256:769aac6c2e1e37f8d8e0ec5b71cee23ccbec697ab60cdf9af29da3e33af1d167",
         "malha": {
-          "longe": "sha256:1ff78f67ff7f63c760b5916d46b66f8f2d961bfbcb938ada3c5840174f70e918",
-          "perto": "sha256:c4ac6848f3ae9f864791467f06a65a3d1bbf1a7396c1cc5544c3e6a94dde1e20",
+          "longe": "sha256:bb03962f1d9598f6d9cbe65ebefe576bd4f64a0fe05dcb659488d0e6491fa3f7",
+          "perto": "sha256:05c4df4bf8e4de35a1158f04a9aa3b52ab75a16c580141c2b353a5b0812a41e0",
           "rigido": "sha256:eb78488f9f5b537b02a84bf2ff1e5af921157cbbc9d0527a149ae11d3415d0f0",
           "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
         }

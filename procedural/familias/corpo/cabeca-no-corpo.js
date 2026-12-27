@@ -29,7 +29,11 @@ const degrau = (u) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3
 /* A faixa em que o peso passa do pescoço para a cabeça, em milímetro a partir do pivô dela: o centro, a meia altura e quanto a frente troca mais embaixo que o lado, porque
    a garganta fica entre o pescoço e o queixo, que é só da cabeça. Com a faixa no pivô, a pele sob o queixo esticava 2,2 vezes com a cabeça girada. */
 const TROCA = Object.freeze({ centro: -10, meia: 50, frente: 20, raio: 65 });
-const daCabeca = (p, pivo) => degrau((p[1] - pivo - TROCA.centro + TROCA.frente * Math.max(-1, Math.min(1, p[2] / TROCA.raio)) + TROCA.meia) / (2 * TROCA.meia));
+/* o pescoço largo esticava além do teto com a cabeça girada, e a faixa mais baixa resolve; no estreito ela faria o queixo caído entrar no peito. A faixa vai de uma
+   à outra conforme a largura do pescoço do rosto, em mm */
+const NO_LARGO = Object.freeze({ centro: -20, frente: 30, de: 105, ate: 118 });
+const faixaDoPescoco = (largura) => { const t = degrau(Math.max(0, Math.min(1, (largura - NO_LARGO.de) / (NO_LARGO.ate - NO_LARGO.de)))); return { ...TROCA, centro: TROCA.centro + (NO_LARGO.centro - TROCA.centro) * t, frente: TROCA.frente + (NO_LARGO.frente - TROCA.frente) * t }; };
+const daCabeca = (p, pivo, f) => degrau((p[1] - pivo - f.centro + f.frente * Math.max(-1, Math.min(1, p[2] / f.raio)) + f.meia) / (2 * f.meia));
 /* até onde o sombreado é macio, em graus: o plano do rosto e a massa do cabelo aparecem, e o corpo segue redondo */
 export const VINCO = Object.freeze({ corpo: 62, cabelo: 28 });
 const vincoDaCabeca = (C, i) => (['cabelo', 'mecha'].includes(C.zonas[i]) ? VINCO.cabelo : C.medidas.vinco);
@@ -45,7 +49,8 @@ function comCabeca(perfil, esqueleto, opcoes) {
   };
   const C = cabeca(perfil.rosto, anel.vs.map((v) => corpo.vertices[v]), opcoes); const costura = anel.vs.map(tira), de = m.vertices.length - 16, novo = (v) => (v < 16 ? costura[v] : v + de);
   const pivo = esqueleto.ossos.find((o) => o.nome === 'cabeca').pivo[1] * 1000, ordem = new Map(esqueleto.ossos.map((o, i) => [o.nome, i])), doPescoco = new Set(C.pescoco);
-  const troca = (p) => { const u = daCabeca(p, pivo); return limitarPesos(new Map([['pescoco', 1 - u], ['cabeca', u]].filter(([, w]) => w > 0)), opcoes.ossosPorVertice ?? 2, ordem); };
+  /* `troca` nas opções muda a faixa: é com que o teste planta a de antes */
+  const faixa = { ...faixaDoPescoco(perfil.rosto.pescoco?.largura ?? 100), ...opcoes.troca }; const troca = (p) => { const u = daCabeca(p, pivo, faixa); return limitarPesos(new Map([['pescoco', 1 - u], ['cabeca', u]].filter(([, w]) => w > 0)), opcoes.ossosPorVertice ?? 2, ordem); };
   m.pesos = m.pesos.map((q, v) => ([...q.keys()].every((n) => n === 'pescoco' || n === 'cabeca') ? troca(m.vertices[v]) : q));
   C.vertices.slice(16).forEach((p, i) => {
     m.vertices.push(p); m.pesos.push(doPescoco.has(i + 16) ? troca(p) : new Map([['cabeca', 1]]));

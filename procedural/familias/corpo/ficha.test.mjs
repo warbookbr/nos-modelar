@@ -196,15 +196,15 @@ describe('as fichas salvas', () => {
     });
   });
   it('recusa a ficha que passa nas poses e falha num movimento, com o clipe, a junta, o valor e o instante', () => {
-    /* larguras sorteadas que deixam o ombro do golpe abaixo do piso: nenhuma pose extrema chega lá */
-    const largas = { antebraco: 0.94, bacia: 1.03, barriga: 0.98, braco: 1, canela: 0.95, cotovelo: 1.04, coxa: 1.15, 'coxa-alta': 1.03, cranio: 1.07, joelho: 0.98, mao: 0.91, ombro: 0.87, panturrilha: 1.1, pe: 1.2, peito: 1.02, pescoco: 1.03, polegar: 1.02, tornozelo: 1.18 };
+    /* larguras sorteadas que deixam o joelho da corrida no piso: nenhuma pose extrema chega lá */
+    const largas = { antebraco: 1.12, bacia: 0.89, barriga: 0.91, braco: 0.93, canela: 1.06, cotovelo: 1.14, coxa: 0.91, 'coxa-alta': 0.95, cranio: 0.86, joelho: 1.12, mao: 0.86, ombro: 1.13, panturrilha: 0.91, pe: 1.03, peito: 1.07, pescoco: 0.98, polegar: 0.86, tornozelo: 1.16 };
     const { malha: _, cores: __, imagem: ___, ...p2 } = salva('pessoa-2'); const zumbi = comEstado(com((c) => Object.assign(c.compleicao.regioes, largas), p2), 'zumbi');
     expect(conferirFicha(zumbi)).toEqual([]);
-    const golpe = clipesDoZumbi().filter((r) => r.clipe.id === 'golpe-a').map((r) => r.clipe);
-    expect(conferirFicha(zumbi, { clipes: golpe })).toEqual(['perto', 'longe'].map((v) => `${v}: golpe-a, braco.D: volume 0.61, abaixo de 0.70, em 0.40 s`));
+    const corrida = clipesDoZumbi().filter((r) => r.clipe.id === 'perseguir-b').map((r) => r.clipe);
+    expect(conferirFicha(zumbi, { clipes: corrida })).toEqual(['perto: perseguir-b, canela.D: volume 0.70, abaixo de 0.70, em 0.03 s']);
     emPastaDeProva((pasta) => {
       writeFileSync(join(pasta, 'zumbi-a.json'), serializar({ ...zumbi, id: 'zumbi-a', ...JSON.parse(JSON.stringify({ malha: salva('zumbi-a').malha, cores: salva('zumbi-a').cores, imagem: salva('zumbi-a').imagem })) }));
-      expect(() => guardar('zumbi-a', { pasta, substituir: true })).toThrow(/golpe-a, braco\.D: volume 0\.61, abaixo de 0\.70, em 0\.40 s/);
+      expect(() => guardar('zumbi-a', { pasta, substituir: true })).toThrow(/perseguir-b, canela\.D: volume 0\.70, abaixo de 0\.70, em 0\.03 s/);
     });
   });
 });

@@ -269,8 +269,8 @@
   "id": "zumbi-a",
   "idade": { "anos": 35, "origem": "escolhida-por-nos" },
   "migracao": {
-    "de": "sha256:e5acc821b65842ca624065756202221a180fa076520625554c30cbfbb656a91c",
-    "saida": "sha256:daa1d9673b99e161e9c879813cb062b0d3ec29892306a2510f53876a3d4ce191"
+    "de": "sha256:b09810e68a37bcd59063a1dea470cda6b69090b04ff04a59662909a7f72183c8",
+    "saida": "sha256:db0e60721c27e3d8cf47756d5271e1f68f2c002bcc64a94cf681ea78a41720ac"
   },
   "niveis": {
     "low-poly": {
@@ -280,8 +280,8 @@
         "cores": "sha256:8a5768d3c74ae06d527f99868ecae023980405c49acf80d891eda449010711a3",
         "imagem": "sha256:cb805628f30b2025b0ab8db9288f0dc0a3190f7927d250e777c74c49ff3707cc",
         "malha": {
-          "longe": "sha256:08cc25a268e0ee839341755064536a798f76b0091e73f1e3671b2b3bc1fba45a",
-          "perto": "sha256:b1180561cc1a68bb5e1344084c6c946b4df3269e76b700bc57d4e4439f771b38",
+          "longe": "sha256:b47463f2eb879d71d701b1638388aed26931bd72563273b733266cb6042ef584",
+          "perto": "sha256:4994bbeb022d498a3e455102850aee743c378762f02ea8bb7e1034cfe4133f95",
           "rigido": "sha256:692d080f85ada149f8f71734497b4ab3bb53044270c05c729a8339c23c8bf69f",
           "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
         }
