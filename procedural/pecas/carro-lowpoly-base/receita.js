@@ -15,7 +15,7 @@
  * A operação `carroLowpoly` vem da família e está também no registro de operações da receita comum (`REGISTRO_DA_RECEITA`), que
  * soma as operações das famílias: a bancada, as variantes, o `descrever` e a `guarda:acervo` executam a receita sem registro próprio. */
 import { chamar, criarRegistroDeFamilias } from '../../familias/index.js';
-import { arosDasRodas, bolsoesDaCarroceria, interiorDoVao, pisoDaCacamba } from '../../familias/carro-lowpoly/index.js';
+import { MATERIAL_DO_DETALHADO, arosDasRodas, bolsoesDaCarroceria, fundosEscuros, interiorDoVao, montagemDoCarro, pisoDaCacamba } from '../../familias/carro-lowpoly/index.js';
 import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
 
 /* `ombro` é a escolha do ombro da cintura da família. O padrão da família é o `duplo`; o carro de base é o `simples`, escolhido pela
@@ -70,12 +70,16 @@ export const MATERIAIS = {
   forro: { tipo: 'liso', cor: '#5f4b35' },
   carpete: { tipo: 'liso', cor: '#33302d' },
   lona: { tipo: 'liso', cor: '#2b2c33' },
+  /* as duas cores que só o carro detalhado usa */
+  espelho: { tipo: 'liso', cor: '#a9b6bd' },
+  placa: { tipo: 'liso', cor: '#c9c8c0' },
 };
 
 /* Parte sem material é erro. O sulco do vinco é da carroceria e fica na lataria, sem cor própria. A parte `frestas` só existe com a
-   fresta por linha, que o carro de base não usa e o grupo `frestas` mostra, e é o escuro do bolsão. */
+   fresta por linha, que o carro de base não usa e o grupo `frestas` mostra, e é o escuro do bolsão. As partes
+   que só o carro detalhado tem (`detalhe: 'detalhado'`) vêm da família, com o material de cada uma: a mesma receita serve aos dois, trocando só a TABELA. */
 export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao', farois: 'farol', grade: 'grade', lanternas: 'lanterna',
-  bancos: 'couro', painel: 'plastico', comandos: 'comando', mostradores: 'mostrador', forro: 'forro', barra: 'paraChoque', capota: 'lona' };
+  bancos: 'couro', painel: 'plastico', comandos: 'comando', mostradores: 'mostrador', forro: 'forro', barra: 'paraChoque', capota: 'lona', ...MATERIAL_DO_DETALHADO };
 
 /* O aro de cada roda (a borda, a calota e o miolo, que a família seleciona por `arosDasRodas`) sai do pneu e tem o cinza dele. O piso da
    caçamba da picape (`pisoDaCacamba`) tem o cinza escuro da cor `vidro`, porque o do pneu, com a luz de cima, lia mais claro que as laterais, para se distinguir da lataria vista de cima. */
@@ -98,15 +102,17 @@ export function gerarPassos(t = TABELA) {
   const aros = arosDasRodas(chamada.argumentos).map(({ sel }) => ['material', { usa: MATERIAL_DOS_AROS, sel }]);
   const piso = pisoDaCacamba(chamada.argumentos);
   const daCarroceria = [...bolsoes, ...(piso ? [['material', { usa: MATERIAL_DO_PISO, sel: piso }]] : []), ...interiorDoVao(chamada.argumentos).map(({ nome, sel }) => ['material', { usa: MATERIAL_DO_VAO[nome] ?? MATERIAL_DO_VAO.padrao, sel }])];
+  /* o fundo das rodas com raios e a boca do escapamento, no escuro do bolsão: só no carro detalhado, em que a última parte já veio */
+  const fundos = fundosEscuros(chamada.argumentos).map(({ sel }) => ['material', { usa: MATERIAL_DOS_BOLSOES, sel }]);
   /* as faces do aro são escolhidas no grupo das quatro rodas, que se completa na última parte delas */
   const ultimaRoda = daFamilia.findLastIndex(([operacao, argumentos]) => operacao === 'parte' && argumentos.nome === 'rodas');
-  return daFamilia.flatMap((passo, k) => {
+  return [...daFamilia.flatMap((passo, k) => {
     const [operacao, argumentos] = passo;
     if (operacao !== 'parte') return [passo];
     const usa = MATERIAL_DA_PARTE[argumentos.nome];
     if (!usa) throw new Error(`carro-lowpoly-base: a parte '${argumentos.nome}' da família não tem material na receita`);
     return [passo, ['material', { usa, sel: argumentos.sel }], ...(argumentos.nome === 'carroceria' ? daCarroceria : []), ...(k === ultimaRoda ? aros : [])];
-  });
+  }), ...fundos];
 }
 
 /* Os cinco perfis do contrato da família, na ordem em que o contrato os motiva. */
@@ -202,6 +208,10 @@ export const CRITICA = {
   },
 };
 
+/* as partes que a TABELA da vez tem além das sete do carro de base, que o PLANO descreve uma a uma: as do carro detalhado e as da cabine aberta */
+const DO_BASE = ['carroceria', 'rodas', 'vidros', 'farois', 'grade', 'lanternas', 'paraChoques'];
+const partesAMais = (t) => montagemDoCarro(t).partes.filter((nome) => !DO_BASE.includes(nome)).map((nome) => ({ nome, forma: `${nome}, como a família faz`, tecnica: 'família carro-lowpoly, operação carroLowpoly' }));
+
 const receita = {
   meta: { nome: 'carro-lowpoly-base', desc: 'sedã compacto de três volumes em low poly, pela família carro-lowpoly' },
   PARAMS: TABELA,
@@ -209,7 +219,7 @@ const receita = {
   TOPO: { origem: 'chão sob o centro do carro, y para cima, frente em +z, x para o lado' },
   VARIANTES,
   CRITICA,
-  PLANO: {
+  get PLANO() { return {
     objeto: 'sedã compacto de três volumes, genérico e sem marca, inteiro, em low poly de faces planas e arestas vivas: capô, cabine com estufa mais estreita e porta-malas curto, com quatro rodas',
     referencias: ['referencias/lateral.prancha.svg', 'referencias/frontal.prancha.svg', 'referencias/superior.prancha.svg', 'referencias/lateral.jpg', 'referencias/tres-quartos.jpg'],
     escala: { medida: 'comprimento total', milimetros: 4120 },
@@ -223,6 +233,7 @@ const receita = {
       { nome: 'grade', forma: 'grade escura entre os faróis, na mesma faixa, na face da frente', tecnica: 'família carro-lowpoly, camada de detalhes, escolha farois: recorte rente na face da frente' },
       { nome: 'lanternas', forma: 'duas lanternas vermelhas escuras nos cantos da face de trás, que dobram o canto reto em 90 graus para a lateral', tecnica: 'família carro-lowpoly, camada de detalhes, escolha lanternas com cantos reto: recorte rente na face de trás e na lateral' },
       { nome: 'paraChoques', forma: 'dois para-choques cinza escuros, rentes à lataria, cada um do canto da frente ou da cauda até o retorno pelo flanco que a folha lateral desenha, entre as alturas do perfil na ponta', tecnica: 'família carro-lowpoly, camada de detalhes (detalhes.js): a carroceria perde o recorte do para-choque e a peça, interseção das vistas do corpo de baixo cortadas pelo retorno, o enche com a face de fora na da lataria' },
+      ...partesAMais(this.PARAMS),
     ],
     criteriosDeReprovacao: [
       'A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.',
@@ -232,32 +243,13 @@ const receita = {
       'Alguma vista traz superfície curva suave em vez de faces planas.',
       'O sulco das portas e da soleira ou o retorno do para-choque saem a mais de 5 mm do traçado da folha lateral, ou o sulco não tem 8 mm de largura e 10 de fundo.',
     ],
-  },
-  /* Sem `contatos` de roda: a roda fica dentro do arco e da caixa de roda com folga, e a família não declara o par. Os vidros, rentes,
-     enchem o recorte deles na estufa. */
-  contatos: [
-    { par: ['paraChoques', 'carroceria'], motivo: 'cada para-choque enche o recorte dele na lataria, com a face de fora na da lataria, encostado no fundo e nas paredes do recorte, sem volume comum com ela' },
-    { par: ['farois', 'carroceria'], motivo: 'cada farol, de 10 mm, enche o recorte dele na face da frente e na lateral, com a face de fora na da lataria, sem volume comum com ela' },
-    { par: ['grade', 'carroceria'], motivo: 'a grade, de 10 mm, enche o recorte dela na face da frente, com a face de fora na da lataria, sem volume comum com ela' },
-    { par: ['lanternas', 'carroceria'], motivo: 'cada lanterna, de 10 mm, enche o recorte dela na face de trás e na lateral, com a face de fora na da lataria, sem volume comum com ela' },
-    { par: ['vidros', 'carroceria'], motivo: 'cada vidro, de 10 mm, enche o recorte dele na estufa, com a face de fora no plano da face da estufa (o vidro lateral da seção, o para-brisa ou o vidro traseiro), encostado no fundo e nas paredes do recorte, sem volume comum com ela' },
-  ],
-  ilhas: [{
-    contem: 'rodas',
-    motivo: 'as quatro rodas da família, apoiadas no chão sob o arco, com a folga do arco até a lataria e até a parede da caixa de roda; o eixo e a suspensão não são modelados',
-  }],
-  /* as partes da camada de detalhes existem só com a opção que as faz (`paraChoque: 'peca'`, `fresta: 'linha'`; o vinco do carro de base
-     é só o sulco na carroceria, que não muda a topologia dela); a fresta por linha, em
-     cada lado, é o anel da porta dianteira com o da traseira, que divide a coluna B e a soleira com ele: dois furos por lado */
-  get formas() {
-    return {
-      carroceria: 'solido', rodas: 'solido', vidros: 'solido',
-      ...(this.PARAMS.paraChoque === 'peca' ? { paraChoques: 'solido' } : {}),
-      ...(this.PARAMS.fresta === 'linha' ? { frestas: { furos: 4, corpos: 2 } } : {}),
-      ...((this.PARAMS.farois ?? 'nenhum') !== 'nenhum' ? { farois: 'solido', grade: 'solido' } : {}),
-      ...((this.PARAMS.lanternas ?? 'nenhuma') !== 'nenhuma' ? { lanternas: 'solido' } : {}),
-    };
-  },
+  }; },
+  /* Os contatos, a ilha das rodas e a forma de cada parte vêm da família, pela TABELA da vez: as partes do conversível e do carro detalhado
+     trazem as delas. Só a fresta por linha é declarada aqui: em cada lado, é o anel da porta dianteira com o da traseira, que divide a
+     coluna B e a soleira com ele, dois furos por lado. */
+  get contatos() { return montagemDoCarro(this.PARAMS).contatos; },
+  get ilhas() { return montagemDoCarro(this.PARAMS).ilhas; },
+  get formas() { return { ...montagemDoCarro(this.PARAMS).formas, ...(this.PARAMS.fresta === 'linha' ? { frestas: { furos: 4, corpos: 2 } } : {}) }; },
   get PASSOS() { return gerarPassos(this.PARAMS); },
 };
 
