@@ -109,6 +109,9 @@ namespace Modelar.Pacote.Editor
             {
                 if (!Id.IsMatch(Texto(n, "nome")) || !p.arquivos.Contains(id + "/" + Texto(n, "arquivo"))) throw new Recusa("um nível do manifesto aponta para arquivo que não está listado.");
             }
+            var deClipes = Lista(Campo(m, "clipes")).Count;
+            if (deClipes > 0 && Campo(esqueleto, "avatar") as string == "humanoid")
+                throw new Recusa("o pacote pede avatar Humanoid e traz " + deClipes + " clipes, que são curvas de osso: com Humanoid a Unity só anima por curva de músculo, e o objeto ficaria parado. Monte o pacote de novo sem --avatar=humanoid, que sai com o avatar genérico e toca os clipes.");
             p.ConferirClipes();
             return p;
         }
