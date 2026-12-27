@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 936,
+  "verificacoes": 937,
   "gates": 46,
-  "testes": 890,
-  "completas": 159,
+  "testes": 891,
+  "completas": 160,
   "pendentes": 777,
   "gatesPendentes": 0
  },
