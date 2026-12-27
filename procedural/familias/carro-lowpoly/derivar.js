@@ -6,7 +6,8 @@
    é a da combinação dos detalhes à parte (`idDaComposicao`), com as sementes deles: cada luz pelo raio que vem da ponta, no meio da parte
    dela na face. */
 import { esqueletoDaFamilia, yDoAltoDoVidro } from './contornos.js';
-import { carroceriaDoEsqueleto, DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, DIRECAO_DO_VIDRO_EM_PE, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaCabine, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
+import { conferirDetalhado, ehDetalhado } from './detalhado.js';
+import { idDaComposicaoDetalhada, carroceriaDoEsqueleto, DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, DIRECAO_DO_VIDRO_EM_PE, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaCabine, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
 import { LADOS } from './vidros.js';
 import { meioDoParaBrisa } from './cabine-aberta.js';
 import { raiosDoInterior } from './interior.js';
@@ -17,7 +18,9 @@ const FORA = 10;
 const meio = (pts, e) => (Math.min(...pts.map((q) => q[e])) + Math.max(...pts.map((q) => q[e]))) / 2;
 
 export function derivar(parametros, { estilo = 'atual' } = {}) {
-  const E = esqueletoDaFamilia(parametros);
+  const E = esqueletoDaFamilia(conferirDetalhado(parametros));
+  /* o detalhado não tem semente: a operação dá o grupo de cada parte */
+  if (ehDetalhado(parametros)) return { composicao: idDaComposicaoDetalhada(E), argumentos: { ...parametros, ...(estilo === 'atual' ? {} : { estilo }) } };
   const { A } = E;
   const centros = { dianteiraEsq: [A.meiaBitola, A.zD], dianteiraDir: [-A.meiaBitola, A.zD], traseiraEsq: [A.meiaBitola, A.zT], traseiraDir: [-A.meiaBitola, A.zT] };
   const sementes = Object.fromEntries(RODAS.map((roda) => {

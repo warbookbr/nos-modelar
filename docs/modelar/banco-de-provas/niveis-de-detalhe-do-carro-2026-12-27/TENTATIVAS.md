@@ -57,3 +57,40 @@ O nível 3 pede tudo isso, mais o interior separado do conversível, com o núme
 ## A escolha
 
 A pessoa viu os três níveis e escolheu o 2, com teto de 4.000 triângulos no sedã e o do conversível a decidir com os carros prontos: "sim, aprovo o nível 2 e pode construir os quatro" (por: brigsd, 2026-12-27). Ela soube das linhas que somem de longe, do peso das rodas e das 4 faces finas.
+
+## O nível 2 no gerador
+
+A família `carro-lowpoly` ganhou a escolha `detalhe`, com `simples` por padrão e `detalhado`. O sedã, a picape, a van e o conversível detalhados estão [ao lado dos de hoje](quatro-detalhados.png) e [de perto](quatro-detalhados-de-perto.png), e [o sedã do desenho está ao lado do sedã do gerador](seda-do-desenho-e-do-gerador.png). As imagens são de `desenhar-gerador.mjs`, com a página de `folha.mjs`. Quem mede contato, simetria e alinhamento é a conferência `conferencia-do-detalhado.js`, na pasta da família.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+|---|---|---|---|
+| A linha da tampa do sedã é a do desenho, a cavalo da dobra da face de trás | a mesma posição no gerador | 4 faces finas: a parede do sulco deixava uma aresta de 4 mm no fim de faces de um metro | a linha desceu 4 mm, com a borda de cima na dobra: 0 face fina |
+| A linha que atravessa a frente cabe em 10 mm em todo carro | picape, de 1.708 mm de linha, e van, de 1.776 | 6 e 7 faces finas | a largura e o fundo crescem com o carro: 10 mm no sedã, 11 na picape e 11,4 na van |
+| Na van a borda do capô segue a mesma reta da seção, descida com o ombro | a distância da linha até a quina, medida na malha | variava de 40,7 a 48,6 mm, e a imagem não o mostrava | a linha passou a sair do plano que corta o ombro: de 39,9 a 41,0 mm |
+| O braço do limpador apoia na moldura do para-brisa, de 50 mm | a área de contato no conversível | solto por 0,7 mm: a moldura de baixo dele tem 23 mm | o braço sai da moldura de cada carro |
+| A roda do desenho perde triângulos sem mudar a forma | 15 lados no aro, três por raio, e os cinco raios num contorno só com o miolo | de 398 para 342 triângulos por roda, e de 5 a 7 faces finas para nenhuma | entra |
+| A linha do capô some de longe por receber luz no fundo | o quanto a linha escurece a chapa em volta, na imagem inteira de frente do sedã | a do capô, 15%, e a das portas, 5%, na mesma largura; de perto, 24% e 11% | é só a câmera: 8 mm dão 1,2 ponto da imagem inteira, e nenhuma linha foi alargada; 2 pontos pediriam 14 mm, nas portas também |
+| A conferência acusa a cava de uma maçaneta em cima da linha da porta | defeito plantado | a primeira versão não acusava, porque o nome da cava tinha a inicial minúscula | nome corrigido, e o defeito plantado ficou no teste |
+
+Os quatro saem fechados, com 0 face fina na lataria, 0 recusa e 0 achado, com 38 contatos medidos no sedã e na van e 34 na picape e no conversível, o menor de 180 mm². Os 57 carros de hoje saem com o mesmo hash.
+
+| Triângulos por grupo | Sedã | Picape | Van | Conversível |
+|---|---|---|---|---|
+| Lataria | 1.304 | 1.070 | 1.290 | 916 |
+| Rodas | 1.368 | 1.368 | 1.384 | 1.376 |
+| Vidros | 88 | 56 | 96 | 12 |
+| Luzes, grade e entrada de ar | 388 | 388 | 388 | 388 |
+| Para-choques | 56 | 56 | 56 | 56 |
+| Retrovisores | 204 | 204 | 204 | 204 |
+| Escapamento | 120 | 120 | 120 | 120 |
+| Limpadores | 70 | 68 | 86 | 84 |
+| Maçanetas | 48 | 24 | 48 | 24 |
+| Placas | 24 | 24 | 24 | 24 |
+| Interior e capota | | | | 1.076 |
+| Total | 3.670 | 3.378 | 3.696 | 4.280 |
+
+O teto aceito é o do sedã, de 4.000; o dos outros três a pessoa ainda não fixou.
+
+Os outros 15 perfis também se constroem no nível novo, de 3.330 triângulos no `suv-curto` a 4.314 no `conversivel-compacto`, todos fechados, sem defeito da conferência e sem face fina, menos o `hatch`, com 2 ao lado do arco de trás. Em 40 pedidos em volta dos quatro, a até 7% das medidas, 3 são recusados pelas restrições que o carro simples já tem, e 2 dos 37 construídos saem com face fina: a van de 5.060 por 1.950 por 1.880 mm, com 3, e o conversível de 4.710 por 1.680 por 1.350 mm, com 2.
+
+O que a conferência não mede: se a peça está no lugar certo do carro, se a forma agrada e se a linha se enxerga de longe. O que ainda não está bom: há faces finas fora da lataria, de 3 a 6 em cada limpador e 2 no para-choque da frente do sedã e do conversível; os retrovisores, os limpadores e as placas têm o mesmo tamanho em todo carro; a van repete a grade e o para-choque do sedã; e, no conversível, o interior sozinho leva 1.076 triângulos.

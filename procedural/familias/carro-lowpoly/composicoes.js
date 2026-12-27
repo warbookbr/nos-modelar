@@ -15,7 +15,8 @@
    pedaços sairia com faces sem parte, e a aprovação reprova. */
 import { FORMATO_COMPOSICAO_PROCEDURAL } from '../../nucleo/entrada.js';
 import contrato from './familia.json' with { type: 'json' };
-import { NOME_DA_OPERACAO } from './extensao.js';
+import { NOME_DA_OPERACAO, PECA_DETALHADA } from './extensao.js';
+import { PARTES_DO_DETALHADO } from './detalhado.js';
 import { TODOS_OS_VIDROS, VIDROS } from './vidros.js';
 import { corposDaCabine } from './interior.js';
 
@@ -153,8 +154,32 @@ function composicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
   });
 }
 
+/** A identidade da malha do carro detalhado, com que a composição e as seleções da receita citam as partes. */
+export const ORIGEM_DO_DETALHADO = 1;
+const idDoDetalhado = (carroceria) => `${ID_DO_CARRO}${carroceria.id}-detalhado`;
+/** O id da composição do carro detalhado: a do carro fechado, ou a da cabine aberta de cada opção de `lugares`. */
+export const idDaComposicaoDetalhada = (E) => idDoDetalhado(E.cabineAberta ? carroceriaDoEsqueleto(E) : CARROCERIAS[0]);
+/* A composição do carro detalhado: um passo da operação, que emite todas as partes, e cada parte pelo grupo de faces que a operação lhe
+   deu, sem raio: são mais de quarenta corpos, e muitos ficam dentro de outros. As partes são as mesmas em todo carro fechado. */
+function composicaoDetalhada(carroceria) {
+  const partes = ['carroceria', 'rodas', 'vidros', 'paraChoques', 'farois', 'grade', 'lanternas', ...Object.keys(carroceria.cabine ?? {}), ...PARTES_DO_DETALHADO];
+  return Object.freeze({
+    formato: FORMATO_COMPOSICAO_PROCEDURAL,
+    id: idDoDetalhado(carroceria),
+    versao: '1.0.0',
+    parametros: { ...Object.fromEntries(PARAMETROS_DA_FAMILIA.map((nome) => [nome, { tipo: tipoNaComposicao(contrato.parametros[nome]) }])), estilo: { tipo: 'texto', padrao: 'atual' } },
+    artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1', 'mecanifica.parte@1'] },
+    nos: [
+      { id: 'carro', operacao: NOME_DA_OPERACAO, argumentos: { peca: PECA_DETALHADA, origemId: ORIGEM_DO_DETALHADO, ...daFamilia } },
+      ...partes.map((parte) => ({ id: `parte-${hifens(parte)}`, operacao: 'parte', argumentos: { nome: parte, sel: { origem: { op: 'gruposDaExtensao', id: ORIGEM_DO_DETALHADO, grupo: parte } } } })),
+      ...partes.map((parte) => ({ id: `solido-${hifens(parte)}`, operacao: 'solido', argumentos: { sel: { grupo: parte } } })),
+    ],
+  });
+}
+const COMPOSICOES_DO_DETALHADO = CARROCERIAS.filter((c, k) => k === 0 || c.cabine).map(composicaoDetalhada);
+
 export const COMPOSICAO_DO_CARRO = composicao();
 /* por carroceria, uma composição por combinação dos detalhes à parte, na ordem binária deles: a primeira é a de antes da camada */
 export const COMPOSICOES = Object.freeze(CARROCERIAS.flatMap((carroceria, c) => Array.from({ length: 2 ** DETALHES_A_PARTE.length }, (_, k) => (c === 0 && k === 0
   ? COMPOSICAO_DO_CARRO
-  : composicao(Object.fromEntries(DETALHES_A_PARTE.map(({ chave }, i) => [chave, Boolean(k & (1 << i))])), carroceria)))));
+  : composicao(Object.fromEntries(DETALHES_A_PARTE.map(({ chave }, i) => [chave, Boolean(k & (1 << i))])), carroceria)))).concat(COMPOSICOES_DO_DETALHADO));

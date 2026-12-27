@@ -21,6 +21,8 @@ import { interiorDaCabine } from './interior.js';
 import { RECUO, TECNICA_DO_VIDRO, TODOS_OS_VIDROS, vistasDosVidros } from './vidros.js';
 import { rodaComAro } from './roda.js';
 import { vistasDosDetalhes } from './detalhes.js';
+import { PARTES_DO_DETALHADO, camadaDetalhada, ehDetalhado } from './detalhado.js';
+import { rodaComRaios } from './roda-com-raios.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 /* a distância, em mm, em cada eixo, abaixo da qual dois vértices da união são o mesmo */
@@ -491,6 +493,9 @@ export function solidoDoCarro(parametros, { acertar = true, ...opcoes } = {}) {
   return serve ? acertado : deAntes;
 }
 
+/* os faróis, a grade e as lanternas do carro detalhado ficam nas partes que o simples já tem; as outras são dele */
+const luzesOuPeca = (parte, luzes, doDetalhado) => (PARTES_DO_DETALHADO.includes(parte) ? doDetalhado : luzes);
+
 /* o carro de um jeito só, com o acerto das faces finas ou sem ele */
 function construir(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVidro = RECUO }, acerto) {
   const wasm = manifoldCarregada();
@@ -500,6 +505,9 @@ function construir(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVidro = RECUO 
   const { vidros: vistasDosVidro, recortes } = vistasDosVidros(esqueleto, vidro, { recuo: recuoDoVidro });
   const vidros = Object.fromEntries(TODOS_OS_VIDROS.filter((nome) => vistasDosVidro[nome]).map((nome) => [nome, solidoPelasVistas(vistasDosVidro[nome])]));
   const vistasDosDetalhe = vistasDosDetalhes(esqueleto, vistas);
+  /* no carro detalhado, as luzes com fundo tomam o lugar das rentes, e as peças novas trazem os recortes delas */
+  const detalhado = ehDetalhado(esqueleto) ? camadaDetalhada(esqueleto) : null;
+  if (detalhado) { for (const nome of Object.keys(vistasDosDetalhe.recortesDasLuzes)) delete vistasDosDetalhe.recortes[nome]; vistasDosDetalhe.luzes = {}; }
   const carroceria = unir(
     wasm,
     Object.entries(camadas).map(([intersecao, solido]) => ({ intersecao, solido, interna: internas.includes(intersecao) })),
@@ -516,23 +524,28 @@ function construir(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVidro = RECUO 
       /* os das luzes (o afunilamento dos cantos e os recortes rentes) tiram os vértices colineares que o corte oblíquo deixa, e no
          conversível todos, porque a linha da porta e a que atravessa a borda do vão têm as paredes no mesmo plano */
       ...Object.entries(vistasDosDetalhe.recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v), naSombra: false, limpar: Boolean(esqueleto.cabineAberta) || Object.hasOwn(vistasDosDetalhe.recortesDasLuzes, nome) })),
+      ...(detalhado?.recortes ?? []).map(([nome, solido]) => ({ nome, solido, naSombra: false, limpar: true })),
     ],
     acerto ? DESFAZER : 0,
   );
   /* os detalhes: cada para-choque um sólido do ajudante, e as frestas de cada lado unidas num sólido só (as cadeias se sobrepõem nas
      pontas) */
-  const paraChoques = Object.fromEntries(Object.entries(vistasDosDetalhe.paraChoques).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
+  const doParaChoque = (nome) => (detalhado?.doParaChoque[nome] ?? []).map(([recorte, solido]) => ({ nome: recorte, solido, limpar: true }));
+  const paraChoques = Object.fromEntries(Object.entries(vistasDosDetalhe.paraChoques).map(([nome, v]) => [nome, doParaChoque(nome).length ? unir(wasm, [{ intersecao: 'paraChoques', solido: solidoPelasVistas(v) }], doParaChoque(nome)) : solidoPelasVistas(v)]));
   const pedacos = Object.entries(vistasDosDetalhe.frestas);
   const frestas = pedacos.length ? { frestas: unir(wasm, pedacos.map(([nome, v]) => ({ intersecao: `frestas.${nome}`, solido: solidoPelasVistas(v) }))) } : {};
   /* as luzes, cada peça um sólido do ajudante, juntas pela parte da receita que as pinta (`farois`, `grade`, `lanternas`) */
   const luzes = {};
   for (const [nome, { parte, vistas: v }] of Object.entries(vistasDosDetalhe.luzes)) (luzes[parte] ??= {})[nome] = solidoPelasVistas(v);
+  /* as peças do carro detalhado, cada corpo a união dos sólidos dele menos os que ele perde */
+  const doDetalhado = {};
+  for (const { parte, nome, solidos, menos } of detalhado?.pecas ?? []) (luzesOuPeca(parte, luzes, doDetalhado)[parte] ??= {})[nome] = unir(wasm, solidos.map((solido) => ({ intersecao: parte, solido })), menos.map((solido) => ({ nome: parte, solido })));
   /* as rodas: com o aro na `calota`, o pneu com o aro (`roda.js`); no `liso`, o prisma das vistas */
   const rodas = Object.fromEntries(Object.entries(vistasDasRodas).map(([nome, { centro, vistas: v }]) => {
     if (esqueleto.aro !== 'calota') return [nome, { centro, ...solidoPelasVistas(v) }];
     const { A, p } = esqueleto;
-    const solido = rodaComAro({ centro, sx: Math.sign(centro[0]), raio: A.R, meiaLargura: A.meiaLargura - p.recuoDaRoda - Math.abs(centro[0]), lados: p.ladosDoPneu });
-    return [nome, { centro, ...unir(wasm, [{ intersecao: 'roda', solido }]) }];
+    const medidas = { centro, sx: Math.sign(centro[0]), raio: A.R, meiaLargura: A.meiaLargura - p.recuoDaRoda - Math.abs(centro[0]), lados: p.ladosDoPneu };
+    return [nome, { centro, ...unir(wasm, (detalhado ? rodaComRaios(medidas) : [rodaComAro(medidas)]).map((solido) => ({ intersecao: 'roda', solido }))) }];
   }));
   /* a cabine aberta: o interior, cada corpo a união dos sólidos dele, e a barra e a capota */
   const cabine = {};
@@ -542,7 +555,7 @@ function construir(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVidro = RECUO 
     }
     for (const [parte, corpos] of Object.entries(vistasDaBarraEDaCapota(esqueleto))) cabine[parte] = Object.fromEntries(Object.entries(corpos).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
   }
-  const daCamada = { paraChoques, frestas, ...luzes, ...cabine };
+  const daCamada = { paraChoques, frestas, ...luzes, ...cabine, ...doDetalhado };
   const numeroDeTriangulos = carroceria.numeroDeTriangulos + [...Object.values(rodas), ...Object.values(vidros), ...Object.values(daCamada).flatMap((corpos) => Object.values(corpos))].reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
   /* os detalhes entram na impressão só quando existem: o carro sem eles tem a impressão de antes da camada */
   const doDetalhe = (nome, corpos) => (Object.keys(corpos).length ? { [nome]: Object.entries(corpos).map(([k, c]) => [k, c.vertices, c.triangulos]) } : {});
@@ -552,5 +565,5 @@ function construir(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVidro = RECUO 
     vidros: Object.entries(vidros).map(([nome, v]) => [nome, v.vertices, v.triangulos]),
     ...Object.assign({}, ...Object.entries(daCamada).map(([nome, corpos]) => doDetalhe(nome, corpos))),
   }));
-  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, paraChoques, frestas, farois: luzes.farois ?? {}, grade: luzes.grade ?? {}, lanternas: luzes.lanternas ?? {}, ...cabine, vistasDosDetalhes: vistasDosDetalhe, numeroDeTriangulos, impressao };
+  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, paraChoques, frestas, farois: luzes.farois ?? {}, grade: luzes.grade ?? {}, lanternas: luzes.lanternas ?? {}, ...cabine, ...doDetalhado, ...(detalhado ? { detalhado: { linhas: detalhado.linhas, apoios: detalhado.pecas.flatMap(({ nome, apoios }) => apoios.map((a) => ({ peca: nome, ...a }))) } } : {}), vistasDosDetalhes: vistasDosDetalhe, numeroDeTriangulos, impressao };
 }

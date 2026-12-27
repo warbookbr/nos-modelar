@@ -151,7 +151,7 @@ describe('a picape de cabine simples da família carro-lowpoly', () => {
       construidos += 1;
       expect(s.carroceria.fechado, rotulo).toBe(true);
       /* cada lado do pneu acima dos 12 do padrão soma 14 triângulos por roda */
-      expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(2000 + 56 * Math.max(0, s.esqueleto.p.ladosDoPneu - 12));
+      if (valor !== 'detalhado') expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(2000 + 56 * Math.max(0, s.esqueleto.p.ladosDoPneu - 12));
       const pontos = porDentro(s.carroceria, s.esqueleto);
       expect([tampados(pontos, s.esqueleto).length, semPiso(pontos, s.esqueleto).length, furados(pontos, s.esqueleto).length], rotulo).toEqual([0, 0, 0]);
     }

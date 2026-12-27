@@ -142,7 +142,7 @@ for (const [perfil, { cabine, desenho }] of Object.entries(CABINES)) describe(`a
       const s = picape({ [nome]: valor });
       construidos += 1;
       expect([s.carroceria, ...[s.vidros, s.paraChoques, s.farois, s.grade, s.lanternas, s.frestas].flatMap((c) => Object.values(c))].every((c) => c.fechado), rotulo).toBe(true);
-      if (nome !== 'ladosDoPneu' && valor !== 'linha') expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(TETO);
+      if (nome !== 'ladosDoPneu' && valor !== 'linha' && valor !== 'detalhado') expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(TETO);
       const pontos = porDentro(s.carroceria, s.esqueleto);
       expect([tampados(pontos, s.esqueleto).length, semPiso(pontos, s.esqueleto).length, furados(pontos, s.esqueleto).length], rotulo).toEqual([0, 0, 0]);
     }

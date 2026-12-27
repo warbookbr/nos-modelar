@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.14.0",
+  "versao": "0.15.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -394,6 +394,14 @@
         "constante"
       ],
       "padrao": "afinando"
+    },
+    "detalhe": {
+      "tipo": "escolha",
+      "opcoes": [
+        "simples",
+        "detalhado"
+      ],
+      "padrao": "simples"
     }
   },
   "restricoes": [
@@ -2440,6 +2448,16 @@
       },
       "restricoes": [
         {
+          "id": "detalhado-so-no-atual",
+          "quando": {
+            "detalhe": [
+              "detalhado"
+            ]
+          },
+          "expressao": "comprimento < 0",
+          "motivo": "o estilo 'brinquedo' ainda não tem o carro detalhado, só o estilo 'atual'; tire o estilo ou o detalhe do pedido"
+        },
+        {
           "id": "raio-dos-cantos-sem-forma",
           "expressao": "raioDosCantos <= 110",
           "motivo": "os cantos arredondados foram desenhados até 110 mm; use raioDosCantos até 110",
@@ -2744,7 +2762,19 @@
         "lanterna": "#c0584a",
         "paraChoque": "#5d6b66",
         "piso": "#4c5a55"
-      }
+      },
+      "restricoes": [
+        {
+          "id": "detalhado-so-no-atual",
+          "quando": {
+            "detalhe": [
+              "detalhado"
+            ]
+          },
+          "expressao": "comprimento < 0",
+          "motivo": "o estilo 'minimo' ainda não tem o carro detalhado, só o estilo 'atual'; tire o estilo ou o detalhe do pedido"
+        }
+      ]
     }
   },
   "aprovacao": "por-perfis"

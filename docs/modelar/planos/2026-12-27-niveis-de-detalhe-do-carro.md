@@ -51,6 +51,7 @@ O pedido do carro ganha o nível de detalhe, ao lado do perfil e do estilo, e o 
 1. O desenho: o mesmo sedã no nível de hoje e em dois níveis mais detalhados, lado a lado, com os triângulos de cada um; a pessoa escolhe o nível e o teto.
    - Andamento, 2026-12-27: o sedã está desenhado nos três níveis, com 1.818, 3.922 e 5.360 triângulos, sem peça solta e sem mudança na silhueta acima das rodas além de 1,5 mm no nível 3. As imagens, as medidas e o que cada nível pede do gerador estão em [TENTATIVAS.md](../banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/TENTATIVAS.md). Feita: a pessoa escolheu o nível 2, com teto de 4.000 triângulos no sedã, "sim, aprovo o nível 2 e pode construir os quatro" (por: brigsd, 2026-12-27); o nível 3 fica para depois.
 2. O nível escolhido no gerador, em sedã, picape, van e conversível, com o aceite.
+   - Andamento, 2026-12-27: o gerador faz os quatro com `detalhe` em `detalhado`, com 3.670, 3.378, 3.696 e 4.280 triângulos, fechados, sem face fina na lataria e sem peça solta, e os 57 carros de hoje saem com o mesmo hash. As imagens, as medidas e o que falta nos outros 15 perfis estão em [TENTATIVAS.md](../banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/TENTATIVAS.md). Falta o aceite da pessoa e o teto dos outros três.
 3. Os 19 perfis no estilo atual, com o aceite e a assinatura.
 4. O nível nos estilos `brinquedo` e `minimo`, só onde a pessoa quiser.
 5. A skill, a prova com o agente novo e o fechamento.
