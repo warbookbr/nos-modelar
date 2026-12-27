@@ -23,7 +23,7 @@ A conferência nova, `conferirPontas` em `procedural/familias/carro-lowpoly/pont
 
 Fica a rever que, de lado, o farol e a lanterna aparecem com 29 mm de largura, contra 55 antes, e que o para-choque dos carros compridos, que corria pela lateral até perto do arco, agora acaba no canto como o dos outros.
 
-A pessoa aprovou os quatro carros e a regra: "sim, aprovo no meio da curva e pode levar aos outros 15" (por: brigsd, 2026-12-27). O aceite dos 19 está pendente.
+A pessoa aprovou os quatro carros e a regra: "sim, aprovo no meio da curva e pode levar aos outros 15" (por: brigsd, 2026-12-27). Depois aceitou os 19: "sim, aceito os 19 e pode enviar" (por: brigsd, 2026-12-27).
 
 ## A regra nos 19
 

@@ -1,6 +1,6 @@
 # Os detalhes do carro de brinquedo terminam nas linhas do canto
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -47,7 +47,7 @@ Cada um dos quatro detalhes termina numa linha que já existe no carro, pela mes
 ## Fatias
 
 1. Os quatro detalhes em sedã, minivan, van e conversível, com o antes e depois para a pessoa. Feita: a pessoa aprovou os quatro e a regra, "sim, aprovo no meio da curva e pode levar aos outros 15" (por: brigsd, 2026-12-27). As [tentativas](../banco-de-provas/desencontros-do-brinquedo-2026-12-27/TENTATIVAS.md) têm as medidas, os dois caminhos das pontas e as imagens.
-2. Os 19, o aceite, a assinatura e o fechamento. Os 19 estão construídos e medidos, com as imagens no mesmo banco; faltam o aceite da pessoa, a assinatura e o fechamento.
+2. Os 19, o aceite, a assinatura e o fechamento. Feita: a pessoa aceitou, "sim, aceito os 19 e pode enviar" (por: brigsd, 2026-12-27), e os 19 estão assinados.
 
 ## Riscos e parada
 
@@ -55,4 +55,6 @@ A forma muda, e a assinatura dos 19 pede aceite novo. O detalhe que só se resol
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-27. Farol, lanterna e para-choque acabam na linha do meio da curva do canto nos 19 carros, o capô da van, do furgão e da minivan vai reto à ponta, a lataria ao lado de cada vidro tem ao menos 36,3 mm e a saia desce até o fundo. Os 38 carros dos outros estilos saíram iguais.
+
+Devolução ao Cérebro: a conferência `procedural/familias/carro-lowpoly/pontas.js`, que acusa nos quatro carros de antes o que a pessoa e o crítico viram, com cinco defeitos plantados no teste da família.
