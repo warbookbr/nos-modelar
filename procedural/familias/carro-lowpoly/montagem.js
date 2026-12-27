@@ -36,29 +36,51 @@ const CONTATOS = [
   par('pesDosRetrovisores', 'carroceria', 'o pé de cada retrovisor encosta no canto da frente da janela, na lataria'),
   par('pesDosRetrovisores', 'retrovisores', 'a caixa de cada retrovisor assenta no pé dela'),
   par('espelhos', 'retrovisores', 'cada espelho enche o rebaixo da caixa do retrovisor'),
-  par('limpadores', 'carroceria', 'o braço de cada limpador apoia na moldura do para-brisa'),
-  par('limpadores', 'vidros', 'a palheta de cada limpador encosta no para-brisa'),
+  par('limpadores', 'carroceria', 'o pé do braço de cada limpador apoia na moldura do para-brisa'),
+  par('limpadores', 'vidros', 'a palheta e o braço de cada limpador assentam no para-brisa'),
   par('placas', 'carroceria', 'a placa de trás encosta no fundo da cava dela, na tampa'),
   par('placas', 'paraChoques', 'a placa da frente encosta no fundo da cava dela, no para-choque'),
-  par('escapamento', 'carroceria', 'cada saída do escapamento encosta por cima no fundo da lataria'),
+  par('escapamento', 'carroceria', 'a ponta da frente de cada tubo do escapamento sobe até o fundo da lataria e acaba rente nele'),
 ];
 const ILHAS = [{ contem: 'rodas', motivo: 'as quatro rodas da família, apoiadas no chão sob o arco, com a folga do arco até a lataria e até a parede da caixa de roda; o eixo e a suspensão não são modelados' }];
 /* a parte que não é um sólido sem furo: o vão que a barra do volante e as aberturas fazem. As frestas em peça ficam fora, porque os furos delas
    mudam com as portas do perfil */
 const COM_FURO = {
   aberta: { carroceria: { furos: 1, corpos: 1 }, comandos: { furos: 3, corpos: 6 } },
-  detalhado: { grade: { furos: 1, corpos: 1 }, molduras: { furos: 4, corpos: 6 } },
+  detalhado: { grade: { furos: 1, corpos: 1 }, molduras: { furos: 5, corpos: 7 } },
 };
 
-/** O que a receita declara do carro dos parâmetros completos: `{ partes, contatos, ilhas, formas }`, na forma que a receita usa. */
+/* os encontros que o conjunto mostra pequenos demais, numa vista de perto cada um no pacote do crítico (`dePerto` do PLANO), do lado esquerdo e
+   de três quartos pela frente: o ponto que a câmera mira e a distância dela, em mm. A traseira não entra, porque essa vista não a alcança */
+function vistasDePerto(E) {
+  const { A } = E;
+  const X = A.meiaLargura;
+  const yPe = E.corpo.at(-1)[1];
+  const zCanto = E.janelas.dianteira ? E.janelas.dianteira[1][0] : Math.max(...E.portas.dianteira.map(([z]) => z)) - 40;
+  const daLinha = Math.min(...E.portas.dianteira.map(([z]) => z));
+  return {
+    rodas: [[X, A.R, A.zD], 1100, 'a roda da frente no arco dela, com o aro, os cinco raios e o miolo'],
+    molduras: [[0, (E.linhaFrente[0][1] + E.luzes.frente.pecas[0].y[1]) / 2, A.zFrente], 2000, 'a grade, os faróis, a placa e a entrada de ar de baixo, cada um com a moldura e o fundo dele'],
+    limpadores: [[E.estufa[0][0] / 2, E.basePB[1] + 30, E.basePB[0]], 1100, 'um limpador: o braço que nasce no pé do para-brisa e a palheta no vidro'],
+    retrovisores: [[X + 60, yPe + 60, zCanto - 60], 800, 'o retrovisor no pé dele, sob o canto da frente da janela'],
+    macanetas: [[X, E.luzes.traseira.pecas[0].y[1] - 19, daLinha + 85], 700, 'a maçaneta da porta da frente na cava dela, ao lado da linha da porta'],
+  };
+}
+const CRITERIOS_DO_DETALHADO = ['peça pequena solta, torta ou diferente da do outro lado', 'luz, grade ou entrada de ar sem moldura', 'linha do capô ou da tampa fora da borda que acompanha', 'maçaneta sobre a linha da porta', 'escapamento sem ligação com o fundo'];
+
+/** O que a receita declara do carro dos parâmetros completos: `{ partes, contatos, ilhas, formas }`, na forma que a receita usa, e, para o
+    PLANO, `partesDoPlano`, as mesmas partes com o texto e as vistas de perto, e `criterios`, os de reprovação do carro detalhado. */
 export function montagemDosParametros(p) {
   const E = esqueletoDaFamilia(p);
   const detalhado = ehDetalhado(p);
   const tem = { paraChoques: p.paraChoque === 'peca', frestas: p.fresta === 'linha', farois: p.farois !== 'nenhum', lanternas: p.lanternas !== 'nenhuma' };
   const partes = ['carroceria', 'rodas', 'vidros', ...DETALHES_A_PARTE.filter(({ chave }) => tem[chave]).flatMap((d) => d.partes), ...(E.cabineAberta ? Object.keys(carroceriaDoEsqueleto(E).cabine) : []), ...(detalhado ? PARTES_DO_DETALHADO : [])];
   const furos = { ...(E.cabineAberta ? COM_FURO.aberta : {}), ...(detalhado ? COM_FURO.detalhado : {}) };
+  const dePerto = detalhado ? vistasDePerto(E) : {};
   return {
     partes,
+    partesDoPlano: partes.map((nome) => ({ nome, forma: `${nome}, como a família faz`, tecnica: 'família carro-lowpoly, operação carroLowpoly', tecnicas: ['familia'], ...(dePerto[nome] ? { dePerto: [dePerto[nome]].map(([ponto, distancia, oQue]) => ({ ponto: ponto.map(Math.round), distancia, oQue })) } : {}) })),
+    criterios: detalhado ? [...CRITERIOS_DO_DETALHADO] : [],
     contatos: CONTATOS.filter(({ par: nomes }) => nomes.every((n) => partes.includes(n))).map((c) => ({ ...c, par: [...c.par] })),
     ilhas: ILHAS.map((i) => ({ ...i })),
     formas: Object.fromEntries(partes.filter((n) => n !== 'frestas').map((n) => [n, furos[n] ?? 'solido'])),

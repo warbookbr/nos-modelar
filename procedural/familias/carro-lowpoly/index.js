@@ -46,8 +46,8 @@ export function materiaisDoEstilo(estilo, trocas = {}) {
   return Object.fromEntries(Object.entries(coresDoEstilo(CONTRATO_LIDO, estilo, trocas)).map(([material, cor]) => [material, { tipo: 'liso', cor }]));
 }
 
-/** O que a receita declara do carro, `{ partes, contatos, ilhas, formas }`: as partes que saem do pedido, os pares que se tocam por desenho, a
-    ilha das rodas e a forma de cada parte (`montagem.js`). Recebe a TABELA da receita ou os argumentos da chamada. */
+/** O que a receita declara do carro, `{ partes, contatos, ilhas, formas, partesDoPlano, criterios }`: as partes que saem do pedido, os pares que
+    se tocam por desenho, a ilha das rodas, a forma de cada parte e o que o PLANO diz delas (`montagem.js`). Recebe a TABELA da receita ou os argumentos da chamada. */
 export const montagemDoCarro = (parametros = {}) => montagemDosParametros(parametrosDoCarro(daFamilia(parametros)));
 
 /* o ângulo, em graus, até onde uma face do aro se afasta do eixo da roda: a borda inclinada chega a 65 no pneu mais largo da faixa */

@@ -5,7 +5,12 @@
    - torta: a peça que não é o espelho da do outro lado, e a lataria que não é o espelho de si mesma;
    - fora de linha: a linha do capô ou da tampa que muda de distância até a quina que acompanha, a que desce fora da margem da lanterna e a de
      cima que não continua a borda do vidro ou a linha que o conversível já tem no alto;
-   - cruzada: a cava de uma peça que corta a de outra, ou a linha de uma porta.
+   - cruzada: a cava de uma peça que corta a de outra, ou a linha de uma porta;
+   - ponta à vista: o escapamento que acaba num disco virado para a frente, porque só encosta de lado no fundo e nada o segura, em vez de subir
+     até ele;
+   - sem quadro: a parede do recorte da grade ou da entrada de ar que nenhuma peça cobre, e que aparece na cor da lataria;
+   - borda à vista: a borda do vidro traseiro que a lataria não cobre e que aparece como um ponto escuro;
+   - ponta da linha à vista: a parede no fim da linha da tampa, no pé do vidro, que lê como o mesmo ponto.
 
    Não mede se a peça está no lugar certo do carro, se a forma agrada nem se a linha se enxerga de longe: isso é a imagem e a pessoa. */
 import { manifoldCarregada } from '../../nucleo/manifold.js';
@@ -13,7 +18,7 @@ import { MARGEM } from './detalhado-solidos.js';
 
 const PASSO = 0.1;
 /** Os limites, em mm² de contato, mm de folga e mm³ de volume comum. O volume abaixo do ruído é o arredondamento da Manifold. */
-export const LIMITES = Object.freeze({ contato: 50, folga: 0.05, ruido: 100, alinhamento: 1 });
+export const LIMITES = Object.freeze({ contato: 50, folga: 0.05, ruido: 100, alinhamento: 1, aVista: 90 });
 const PARTES = ['rodas', 'vidros', 'paraChoques', 'frestas', 'farois', 'grade', 'lanternas', 'bancos', 'painel', 'comandos', 'mostradores', 'forro', 'barra', 'capota', 'molduras', 'barras', 'fundos', 'macanetas', 'pesDosRetrovisores', 'retrovisores', 'espelhos', 'limpadores', 'placas', 'escapamento'];
 
 /** Os corpos do carro pelo nome, as rodas como `roda.<nome>`. */
@@ -101,7 +106,45 @@ function alinhamentos(s, arestas) {
   return saida;
 }
 
-/** Os defeitos do carro detalhado, `{ tipo, peca, ... }`, e as medidas: `apoios`, em mm², e `alinhamentos`, em mm. */
+/* a área, em mm², das faces do corpo que olham para `dir`, a menos de `graus` dela, e servem */
+function areaPara({ vertices, triangulos, faces, faceDoTriangulo }, dir, { graus = 1, serve = () => true } = {}) {
+  const minimo = Math.cos((graus * Math.PI) / 180);
+  return triangulos.reduce((soma, t, i) => {
+    const [a, b, c] = t.map((k) => vertices[k]);
+    const n = produto(menos(b, a), menos(c, a));
+    const dobro = Math.hypot(...n);
+    return dobro > 0 && escalar(n, dir) / dobro >= minimo && serve(faces[faceDoTriangulo[i]].nomes) ? soma + dobro / 2 : soma;
+  }, 0);
+}
+/* a área em que `a` encosta em `b` quando anda para `dir` */
+const encosto = (a, b, dir) => (comum(a.translate(dir.map((v) => v * PASSO)), b) - comum(a, b)) / PASSO;
+const RECORTES_COM_QUADRO = { fundoDaGrade: 'grade', entradaDeAr: 'molduraDaEntradaDeAr' };
+
+/* o que fica à vista sem dever: `{ tipo, peca, area }` */
+function aVista(s, de) {
+  const saida = [];
+  /* até 15 graus: a face de baixo do tubo que sobe olha mais para o chão do que isso */
+  for (const [nome, c] of Object.entries(s.escapamento)) saida.push({ tipo: 'ponta à vista', peca: nome, area: areaPara(c, [0, 0, 1], { graus: 15 }) });
+  for (const [recorte, quadro] of Object.entries(RECORTES_COM_QUADRO)) {
+    /* a parede olha para dentro do recorte, e o quadro encosta nela pelo lado contrário */
+    const falta = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0]].reduce((soma, dir) => {
+      const parede = areaPara(s.carroceria, dir, { serve: (nomes) => nomes.some((n) => n.startsWith(`recorte:${recorte}.`)) });
+      return soma + Math.max(0, parede - (de[quadro] ? encosto(de[quadro], de.carroceria, dir.map((v) => -v)) : 0));
+    }, 0);
+    saida.push({ tipo: 'sem quadro', peca: recorte, area: falta });
+  }
+  if (s.vidros.vidroTraseiro) {
+    /* a borda de baixo do vidro olha para o pé, ao longo da rampa dele */
+    const [pe, topo] = [s.esqueleto.baseTampa, s.esqueleto.topoT];
+    const dir = unitario([0, pe[1] - topo[1], pe[0] - topo[0]]);
+    saida.push({ tipo: 'borda à vista', peca: 'vidroTraseiro', area: areaPara(s.vidros.vidroTraseiro, dir) - encosto(de.vidroTraseiro, de.carroceria, dir) });
+    /* a parede em pé no fim da linha da tampa, virada para o pé como a borda do vidro, também lê como um ponto escuro */
+    saida.push({ tipo: 'ponta da linha à vista', peca: 'linhaDaTampaDeTras', area: s.detalhado.linhas.tampa?.de === 'vidro' ? areaPara(s.carroceria, dir, { graus: 30, serve: (nomes) => nomes.some((n) => n.startsWith('recorte:linhaDaTampaDeTras')) }) : 0 });
+  }
+  return saida;
+}
+
+/** Os defeitos do carro detalhado, `{ tipo, peca, ... }`, e as medidas: `apoios` e `aVista`, em mm², e `alinhamentos`, em mm. */
 export function conferirCarroDetalhado(s) {
   const wasm = manifoldCarregada();
   const corpos = Object.entries(corposDoCarro(s)).map(([nome, c]) => ({ nome, m: manifoldDe(wasm, c) }));
@@ -113,7 +156,7 @@ export function conferirCarroDetalhado(s) {
   const defeitos = [];
   const apoios = s.detalhado.apoios.map(({ peca, em, para }) => {
     const [a, b] = [de[peca], de[em]];
-    return { peca, em, area: (comum(a.translate(para.map((v) => v * PASSO)), b) - comum(a, b)) / PASSO, folga: a.minGap(b, 100) };
+    return { peca, em, area: encosto(a, b, para), folga: a.minGap(b, 100) };
   });
   for (const a of apoios) if (a.area < LIMITES.contato || a.folga > LIMITES.folga) defeitos.push({ tipo: 'solta', ...a });
   corpos.forEach((a, i) => corpos.slice(i + 1).forEach((b) => { if (!deHoje(a.nome, b.nome) && juntas(a.m, b.m)) { const v = comum(a.m, b.m); if (v > LIMITES.ruido) defeitos.push({ tipo: 'enterrada', peca: a.nome, em: b.nome, volume: Math.round(v) }); } }));
@@ -128,5 +171,7 @@ export function conferirCarroDetalhado(s) {
   for (const { medida, valor, esperado, tolerancia = LIMITES.alinhamento } of linhas) if (!(Math.abs(valor - esperado) <= tolerancia)) defeitos.push({ tipo: 'fora de linha', peca: medida, valor, esperado });
   const cruzadas = new Set(arestas.filter(({ nomes: [a, b] }) => a && b && (NOVOS.test(a) || NOVOS.test(b)) && familiaDoRecorte(a) !== familiaDoRecorte(b)).map(({ nomes }) => nomes.map(familiaDoRecorte).sort().join(' e ')));
   for (const peca of cruzadas) defeitos.push({ tipo: 'cruzada', peca });
-  return { defeitos, apoios, alinhamentos: linhas };
+  const mostras = aVista(s, de);
+  for (const m of mostras) if (m.area > LIMITES.aVista) defeitos.push({ ...m, area: Math.round(m.area) });
+  return { defeitos, apoios, aVista: mostras, alinhamentos: linhas };
 }

@@ -2,7 +2,7 @@
    encostada onde diz, nada enterrado, os dois lados iguais e as linhas do capô e da tampa alinhadas às vizinhas. A conferência
    (`conferencia-do-detalhado.js`) acusa um defeito plantado de cada tipo, e o carro sem o detalhe não ganha peça nenhuma.
  * ---
- * defeito: peça do carro detalhado solta no ar, enterrada, diferente do outro lado ou com a cava em cima de outra, linha do capô ou da tampa
+ * defeito: escapamento sem ligação com o fundo, entrada de ar sem quadro, borda do vidro à vista, peça do carro detalhado solta no ar, enterrada, diferente do outro lado ou com a cava em cima de outra, linha do capô ou da tampa
  *   fora do alinhamento, lataria aberta ou com face fina, carro fechado acima de 4.000 triângulos ou conversível acima de 4.500, dois carros que não cabem na mesma receita, ou detalhe aceito num estilo ou numa opção que ainda não o tem
  * escopo: [procedural/familias/carro-lowpoly/detalhado.js, procedural/familias/carro-lowpoly/detalhado-linhas.js, procedural/familias/carro-lowpoly/detalhado-luzes.js, procedural/familias/carro-lowpoly/detalhado-pecas.js, procedural/familias/carro-lowpoly/detalhado-solidos.js, procedural/familias/carro-lowpoly/roda-com-raios.js, procedural/familias/carro-lowpoly/conferencia-do-detalhado.js, procedural/familias/carro-lowpoly/solido.js, procedural/familias/carro-lowpoly/extensao.js, procedural/familias/carro-lowpoly/composicoes.js, procedural/familias/carro-lowpoly/derivar.js, procedural/familias/carro-lowpoly/index.js, procedural/familias/carro-lowpoly/familia.json]
  * camada: lento
@@ -12,6 +12,7 @@
  * --- */
 import { describe, expect, it } from 'vitest';
 import { conferirCarroDetalhado, corposDoCarro } from './conferencia-do-detalhado.js';
+import { espelhado, tubo } from './detalhado-solidos.js';
 import { MATERIAL_DO_DETALHADO, PARTES_DO_DETALHADO } from './detalhado.js';
 import { CARRO_LOWPOLY, CONTRATO_LIDO, arosDasRodas, carroLowpoly, fundosEscuros, parametrosDoCarro } from './index.js';
 import { facesFinas, porDelaunay, repartirAresta } from './solido.js';
@@ -86,6 +87,34 @@ describe('o carro detalhado', () => {
     const faces = c.faces.map((f) => (f.nomes.some((n) => /^recorte:cavaDaMacanetaDianteira.*\.inicio$/.test(n)) ? { ...f, nomes: ['recorte:sulcoDaPorta'] } : f));
     expect(faces.filter((f, i) => f !== c.faces[i]).length).toBeGreaterThan(0);
     expect(tipos({ ...base, carroceria: { ...c, faces } })).toEqual(['cruzada']);
+  });
+
+  it('a conferência acusa o escapamento sem ligação com o fundo, a entrada de ar sem quadro e a borda do vidro à vista', () => {
+    const { base, suv } = carros;
+    const anda = (dx, dy, dz) => ([x, y, z]) => [x + dx, y + dy, z + dz];
+    /* o escapamento de antes: dois tubos retos, encostados de lado no fundo, com a ponta da frente tampada */
+    const [zPe, yFundo] = base.esqueleto.linhaTraseira.at(-1);
+    const reto = tubo('tubo', [500, yFundo - 30], 30, [zPe - 40, zPe + 110]);
+    const deAntes = { ...base, escapamento: { escapamentoEsq: reto, escapamentoDir: espelhado(reto) } };
+    expect(conferirCarroDetalhado(deAntes).defeitos.map(({ tipo, peca }) => `${tipo}: ${peca}`)).toEqual(['ponta à vista: escapamentoEsq', 'ponta à vista: escapamentoDir']);
+    /* o que sobe e para a 1 mm do fundo */
+    expect(tipos(['Esq', 'Dir'].reduce((s, lado) => comPeca(s, 'escapamento', `escapamento${lado}`, anda(0, -1, 0)), base))).toEqual(['solta']);
+    /* a entrada de ar de antes, sem a moldura */
+    const { molduraDaEntradaDeAr, ...molduras } = base.molduras;
+    expect(molduraDaEntradaDeAr.fechado).toBe(true);
+    const semQuadro = { ...base, molduras, detalhado: { ...base.detalhado, apoios: base.detalhado.apoios.filter(({ peca }) => peca !== 'molduraDaEntradaDeAr') } };
+    expect(tipos(semQuadro)).toEqual(['sem quadro']);
+    /* o vidro de trás 1 mm acima do lugar, ao longo da rampa, com a borda de baixo descoberta */
+    const { baseTampa: [z0, y0], topoT: [z1, y1] } = suv.esqueleto;
+    const L = Math.hypot(z1 - z0, y1 - y0);
+    expect(tipos(comPeca(suv, 'vidros', 'vidroTraseiro', anda(0, (y1 - y0) / L, (z1 - z0) / L)))).toContain('borda à vista');
+    /* a linha da tampa com uma parede no fim dela: a de cima do recorte do vidro, que olha para o pé, com o nome da linha. A linha de
+       antes, com a parede, dava de 160 a 174 mm² nos oito perfis em que ela vem do vidro */
+    const c = suv.carroceria;
+    const faces = c.faces.map((f) => (f.nomes.some((n) => /recorteVidroTraseiroTopo/.test(n)) ? { ...f, nomes: ['recorte:linhaDaTampaDeTras.fim'] } : f));
+    expect(tipos({ ...suv, carroceria: { ...c, faces } })).toContain('ponta da linha à vista');
+    /* a medida do SUV, em que a linha da tampa abria a borda do vidro em 177 mm² */
+    expect(Math.max(...conferirCarroDetalhado(suv).aVista.map(({ area }) => area))).toBeLessThan(60);
   });
 
   /* os que já saíram com face fina, com a maçaneta na linha da porta ou com o escapamento na lataria */

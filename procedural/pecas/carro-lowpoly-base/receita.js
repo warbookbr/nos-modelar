@@ -210,7 +210,7 @@ export const CRITICA = {
 
 /* as partes que a TABELA da vez tem além das sete do carro de base, que o PLANO descreve uma a uma: as do carro detalhado e as da cabine aberta */
 const DO_BASE = ['carroceria', 'rodas', 'vidros', 'farois', 'grade', 'lanternas', 'paraChoques'];
-const partesAMais = (t) => montagemDoCarro(t).partes.filter((nome) => !DO_BASE.includes(nome)).map((nome) => ({ nome, forma: `${nome}, como a família faz`, tecnica: 'família carro-lowpoly, operação carroLowpoly' }));
+const partesAMais = (t) => montagemDoCarro(t).partesDoPlano.filter(({ nome }) => !DO_BASE.includes(nome));
 
 const receita = {
   meta: { nome: 'carro-lowpoly-base', desc: 'sedã compacto de três volumes em low poly, pela família carro-lowpoly' },
@@ -242,6 +242,7 @@ const receita = {
       'As rodas não tocam a linha do chão, ou os dois eixos têm pneus de tamanhos diferentes.',
       'Alguma vista traz superfície curva suave em vez de faces planas.',
       'O sulco das portas e da soleira ou o retorno do para-choque saem a mais de 5 mm do traçado da folha lateral, ou o sulco não tem 8 mm de largura e 10 de fundo.',
+      ...montagemDoCarro(this.PARAMS).criterios,
     ],
   }; },
   /* Os contatos, a ilha das rodas e a forma de cada parte vêm da família, pela TABELA da vez: as partes do conversível e do carro detalhado

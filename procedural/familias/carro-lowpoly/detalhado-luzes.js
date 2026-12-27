@@ -1,6 +1,6 @@
 /* detalhado-luzes.js — a frente e a traseira com profundidade do carro detalhado, em mm: cada farol e cada lanterna com a moldura rente e a
-   lente recuada dentro dela, a grade com moldura, fundo escuro e três barras, e a entrada de ar com duas barras, na chapa inclinada debaixo
-   do para-choque. As luzes ficam onde o esqueleto já as põe (`E.luzes`) e dobram o canto do mesmo jeito.
+   lente recuada dentro dela, a grade com moldura, fundo escuro e três barras, e a entrada de ar com moldura, fundo escuro e duas barras, na
+   chapa inclinada debaixo do para-choque. As luzes ficam onde o esqueleto já as põe (`E.luzes`) e dobram o canto do mesmo jeito.
    Função pura e determinística. */
 import { FORA, caixa, corpo, dosDoisLados, entre, naPlanta, noLado, recorteDosDois } from './detalhado-solidos.js';
 
@@ -13,7 +13,7 @@ const FUNDO_DA_GRADE = 24;
 const CHAPA = 6;
 const BARRAS_DA_GRADE = { quantas: 3, altura: 13, recuo: 5 };
 /* a entrada de ar: a distância às bordas da chapa inclinada, o fundo no pé dela e as barras */
-const ENTRADA = { daBorda: 26, fundo: 34, quantas: 2, altura: 12, recuo: 6 };
+const ENTRADA = { daBorda: 26, fundo: 34, quantas: 2, altura: 12, recuo: 6, moldura: 0.14 };
 
 /* as alturas de `quantas` barras iguais entre y0 e y1, com vãos iguais */
 const alturas = ({ quantas, altura }, [y0, y1]) => {
@@ -55,7 +55,12 @@ export function luzesComFundo(E) {
   const yAr = [pe[1] + ENTRADA.daBorda, alto[1] - ENTRADA.daBorda];
   const zf = naChapa(yAr[0]) - ENTRADA.fundo;
   recortes.push(['entradaDeAr', caixa('entradaDeAr', xs, yAr, [zf, alto[0] + FORA])]);
-  pecas.push(corpo('fundos', 'fundoDaEntradaDeAr', [caixa('fundo', xs, yAr, [zf, zf + CHAPA])], { apoios: noFundo }));
-  alturas(ENTRADA, yAr).forEach(([y0, y1], k) => pecas.push(corpo('molduras', `barraDaEntradaDeAr${k + 1}`, [noLado('barra', [[zf + CHAPA, y0], [naChapa(y0) - ENTRADA.recuo, y0], [naChapa(y1) - ENTRADA.recuo, y1], [zf + CHAPA, y1]], xs)], { apoios: [{ em: 'fundoDaEntradaDeAr', para: [0, 0, -1] }] })));
+  /* a moldura tem a borda da grade, mais estreita na chapa baixa, e a face de fora na da chapa */
+  const borda = Math.min(BORDA, ENTRADA.moldura * (yAr[1] - yAr[0]));
+  const [dx, dy] = [xs, yAr].map(([a, b]) => [a + borda, b - borda]);
+  const naFace = (nome, [y0, y1], [xa, xb], recuo, de) => noLado(nome, [[de, y0], [naChapa(y0) - recuo, y0], [naChapa(y1) - recuo, y1], [de, y1]], [xa, xb]);
+  pecas.push(corpo('molduras', 'molduraDaEntradaDeAr', [naFace('moldura', yAr, xs, 0, zf)], { menos: [caixa('vao', dx, dy, [zf - 1, alto[0] + FORA])], apoios: noFundo }));
+  pecas.push(corpo('fundos', 'fundoDaEntradaDeAr', [caixa('fundo', dx, dy, [zf, zf + CHAPA])], { apoios: noFundo }));
+  alturas(ENTRADA, dy).forEach((y, k) => pecas.push(corpo('molduras', `barraDaEntradaDeAr${k + 1}`, [naFace('barra', y, dx, ENTRADA.recuo, zf + CHAPA)], { apoios: [{ em: 'fundoDaEntradaDeAr', para: [0, 0, -1] }] })));
   return { recortes, pecas };
 }

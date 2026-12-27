@@ -17,13 +17,13 @@ A família `carro-lowpoly` faz os perfis da ficha do passo 1; o hatch só com qu
 
 ## Passos
 
-1. Rode `npm run lugar -- <peça> --nova --familia=carro-lowpoly` e siga a ficha; fora das faixas, pare.
-2. O sedã vai sem `perfil`; os outros, com o da ficha (`'van'` leva passageiros, `'van-furgao'` carga). Picape sem cabine dita: pergunte. SUV: as portas pedidas e o comprimento mais próximo. As medidas do pedido entram na `TABELA`. Do modelo `procedural/pecas/carro-lowpoly-base/receita.js` copie de `MATERIAIS` ao fim de `gerarPassos`, com os imports, e os getters `contatos`, `ilhas` e `formas` e, no `PLANO`, as partes de `montagemDoCarro(TABELA).partes`. Não copie a `TABELA` dele: as escolhas de forma vencem o estilo.
-3. Carro detalhado, ou com peças como retrovisor, maçaneta e placa: `detalhe: 'detalhado'` na `TABELA`, sem `estilo`. `brinquedo` e `minimo` o recusam: pergunte qual vale. Teto: 4.000 triângulos (`faces` no `descrever`), 4.500 no conversível.
-4. Estilo pedido: `estilo: 'brinquedo'` (curto, cantos redondos) ou `'minimo'` (poucos triângulos). As cores: `{ ...MATERIAIS, ...materiaisDoEstilo(estilo, { lataria: '#…' }) }`, função do `index.js` da família; `piso` é o da caçamba.
-5. Meça com `npm run descrever -- <peça>` e pela ficha de `npm run lugar -- <peça>`, e olhe lateral e isométricas por `npm run bancada -- --enquadrar`. No detalhado, olhe de perto, com `--mirar`, frente, traseira, retrovisor e roda.
-6. Antes, no detalhado, ponha nos critérios de reprovação do `PLANO`: peça pequena solta, torta ou diferente do outro lado; luz ou grade sem moldura; linha do capô ou da tampa fora da borda; maçaneta sobre a linha da porta. Passe uma vez pelo `critico-visual`.
-7. Capture de novo (o pacote apaga) e mostre à pessoa.
+1. Rode `npm run lugar -- <peça> --nova --familia=carro-lowpoly` e siga a ficha; no passo 3 dela valem os passos 2 a 5 daqui. Fora das faixas, pare.
+2. O sedã vai sem `perfil`; os outros, com o da ficha (`'van'` leva passageiros, `'van-furgao'` carga). Picape sem cabine dita: pergunte. SUV: as portas pedidas e o comprimento mais próximo. As medidas do pedido entram na `TABELA`.
+3. Do modelo `procedural/pecas/carro-lowpoly-base/receita.js` copie os imports, o trecho de `let registro` ao fim de `gerarPassos` e, da `receita`, os getters `contatos`, `ilhas` e `formas`. Troque a cor da `lataria`. Não copie a `TABELA` dele: as escolhas de forma vencem o estilo.
+4. No `PLANO`, `partes` é `montagemDoCarro(TABELA).partesDoPlano`, e os critérios de reprovação são os do pedido e `montagemDoCarro(TABELA).criterios`.
+5. Carro detalhado, ou com peças como retrovisor, maçaneta e placa: `detalhe: 'detalhado'` na `TABELA`, sem `estilo`. `brinquedo` e `minimo` o recusam: pergunte qual vale. Teto: 4.000 triângulos (`faces` no `descrever`), 4.500 no conversível. Estilo pedido: `estilo: 'brinquedo'` (curto, cantos redondos) ou `'minimo'` (poucos triângulos), com as cores `{ ...MATERIAIS, ...materiaisDoEstilo(estilo, { lataria: '#…' }) }`, função do `index.js` da família; `piso` é o da caçamba.
+6. Meça com `npm run descrever -- <peça>` e pela ficha de `npm run lugar -- <peça>`, e olhe tudo numa abertura: `npm run bancada -- <peça> --capturas='[{"vistas":"direita,isometrica,isometrica-traseira","enquadrar":true},{"vistas":"isometrica-traseira","mirar":"0,400,-2000,2500"}]'`, com o z da traseira do carro no `mirar` (`x,y,z,distância`, em mm). As vistas de perto do detalhado vêm no pacote.
+7. Passe uma vez pelo `critico-visual`, capture de novo (o pacote apaga) e mostre à pessoa.
 
 ## As proporções que decidem
 

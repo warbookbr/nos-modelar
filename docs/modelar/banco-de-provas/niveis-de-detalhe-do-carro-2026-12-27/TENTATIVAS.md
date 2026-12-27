@@ -148,3 +148,44 @@ O estilo `detalhado` é o nome curto de `detalhe: 'detalhado'` e dá o mesmo car
 ## O aceite dos 19
 
 A pessoa aceitou os 19 carros detalhados: "sim, aceito os 19 e pode enviar" (por: brigsd, 2026-12-27). Ela soube que a placa da frente é mais baixa no sedã baixo e no roadster, que a maçaneta de trás do hatch fica logo acima da linha da porta, que a van e o furgão repetem a frente do sedã e que as linhas do capô e da tampa quase somem de longe.
+
+## A prova da skill com um agente novo
+
+Um agente sem contexto fez pela skill um SUV detalhado de 4.480 por 1.830 por 1.690 mm. A medida passou de primeira, e o crítico deu nota 7, quando o gate do plano pede 8. Ele apontou três defeitos do gerador, e as imagens mostraram um quarto; nenhum deles era pego pela conferência. O sedã, o SUV e a picape estão [antes e depois das correções](prova-da-skill-antes-e-depois.png), e as folhas dos 19 perfis foram refeitas com a forma nova.
+
+| Defeito | Causa | O que mudou | O que passa a acusá-lo |
+|---|---|---|---|
+| As ponteiras do escapamento encostavam no fundo sem ligação, e a ponta da frente, tampada, aparecia de frente como um disco claro | o tubo era reto e acabava debaixo do carro | o tubo dobra e sobe até a face do fundo, cortado rente a ela | `ponta à vista`: a área do tubo virada para a frente, até 15 graus; o tubo de antes, plantado, é acusado nos dois lados, e o que para a 1 mm do fundo sai como solto |
+| A entrada de ar de baixo do para-choque não tinha moldura, e a borda dela lia como um risco claro | só a grade e as luzes tinham moldura | a entrada ganhou uma, rente à chapa inclinada | `sem quadro`: a parede do recorte que nenhuma moldura cobre, na grade e na entrada; sem a moldura, é acusado |
+| Os limpadores tinham o pé no meio da palheta e liam como puxador | o braço era um toco perpendicular a ela | o braço nasce na moldura do pé do para-brisa, do lado da coluna, e sobe inclinado até o meio da palheta | nada: a conferência mede o contato, e a leitura fica para o crítico |
+| Dois pontos pretos nos cantos de baixo do vidro traseiro do SUV | a linha da tampa abria no recorte do vidro e descobria a borda de baixo dele, de 160 a 177 mm² em hatch, minivan, perua, SUV e van; com a linha parando antes, a parede do fim dela lia como o mesmo ponto, com 160 a 174 mm² | a linha para 12 mm antes do recorte, e o fundo dela sobe até sair da chapa | `borda à vista` e `ponta da linha à vista`; hoje a primeira dá até 8 mm² e a segunda, 0 |
+
+O limite das medidas novas é de 90 mm², porque o passo de 0,1 mm da medida deixa até 43 mm² de resto na entrada de ar dos 19.
+
+| Perfil | Triângulos | Contatos medidos |
+|---|---|---|
+| `compacto` | 3.718 | 39 |
+| `base` | 3.736 | 39 |
+| `baixo` | 3.712 | 39 |
+| `alto` | 3.728 | 39 |
+| `grande` | 3.730 | 39 |
+| `hatch` | 3.698 | 39 |
+| `perua` | 3.442 | 35 |
+| `picape` | 3.434 | 35 |
+| `picape-estendida` | 3.490 | 35 |
+| `picape-dupla` | 3.688 | 39 |
+| `suv-curto` | 3.396 | 35 |
+| `suv` | 3.688 | 39 |
+| `suv-longo` | 3.708 | 39 |
+| `minivan` | 3.798 | 39 |
+| `van` | 3.738 | 39 |
+| `van-furgao` | 3.626 | 39 |
+| `conversivel` | 4.336 | 35 |
+| `conversivel-compacto` | 4.382 | 35 |
+| `roadster` | 4.142 | 35 |
+
+Os 19 saem fechados, com 0 face fina, 0 recusa e 0 achado, e o menor contato tem 180 mm². Os 57 carros simples saem com o mesmo hash. De 190 pedidos em volta, a até 7% das medidas, 21 são recusados pelas restrições e 169 se constroem, sem achado. Um deles tem face fina na lataria, o sedã baixo de 4.690 por 1.900 por 1.120 mm, e outros 5 a têm nos bancos do conversível compacto ou nas rodas, que não mudaram. O maior tem 3.798 triângulos nos fechados e 4.378 nos conversíveis.
+
+A skill mudou onde o agente travou. O trecho a copiar do modelo inclui o registro da família e os textos do `PLANO` vêm no passo em que ele se escreve. A troca da cor vale para todo carro, a chamada da bancada vem inteira, e a ficha do gerador diz que a skill dele vence o passo da receita. A família passou a dar as `partes` do `PLANO` do carro detalhado com uma vista de perto da roda, das molduras, do limpador, do retrovisor e da maçaneta, e os critérios de reprovação. O mesmo SUV, refeito fora do repositório pelos passos novos, passou na medida e recebeu as cinco vistas no pacote do crítico.
+
+O que ainda não está bom: de frente, baixo e em diagonal, a ponta do tubo que sobe ainda aparece pequena entre as rodas do SUV; na vista de perto do pacote a peça sai em cor e as vizinhas transparentes, e a traseira não tem vista de perto, porque a do pacote olha sempre pela frente. A forma corrigida ainda não foi vista pela pessoa nem julgada por outro crítico, e a assinatura dela em `aprovacao.json` é a da forma anterior.

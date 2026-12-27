@@ -923,7 +923,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "peça do carro detalhado solta no ar, enterrada, diferente do outro lado ou com a cava em cima de outra, linha do capô ou da tampa",
+    "defeito": "escapamento sem ligação com o fundo, entrada de ar sem quadro, borda do vidro à vista, peça do carro detalhado solta no ar, enterrada, diferente do outro lado ou com a cava em cima de outra, linha do capô ou da tampa",
     "escopo": [
      "procedural/familias/carro-lowpoly/detalhado.js",
      "procedural/familias/carro-lowpoly/detalhado-linhas.js",
