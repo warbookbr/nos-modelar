@@ -155,15 +155,17 @@ export function bordaDoVidroComMoldura(E, yPe, yAlto, comprimento, moldura) {
    mm para fora dela, na perpendicular; a frente é, no `tres-faces`, o trapézio da seção dos vidros com `MARGEM` a menos de cada lado,
    e, nos outros tetos, a face da rampa com a moldura (`bordaDoVidroComMoldura`), que no lado tira a moldura do alto da tira. Com o
    alto `nas-janelas` (`topo`), a tira acaba em cima na altura do alto das janelas laterais (`E.yTopoDasJanelas`), e com o
-   `no-corte-das-portas`, na do alto das portas (`E.yAltoDaPorta`), na reta do vidro, em qualquer teto (`yDoAltoDoVidro`) */
-function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo, topo = 'no-teto') {
+   `no-corte-das-portas`, na do alto das portas (`E.yAltoDaPorta`), na reta do vidro, em qualquer teto (`yDoAltoDoVidro`). Com os cantos
+   arredondados, `margens` diz a lataria de cada lado e em cima (`E.margensDosVidros`) */
+function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo, topo = 'no-teto', margens = null) {
   const L = Math.hypot(alto[0] - pe[0], alto[1] - pe[1]);
   const u = [(alto[0] - pe[0]) / L, (alto[1] - pe[1]) / L];
   const comMoldura = E.teto !== 'tres-faces';
   const embaixo = comMoldura ? E.p.molduraDaJanela : MARGEM;
   const yAlto = yDoAltoDoVidro(E, topo);
   /* com os cantos arredondados, o vidro para antes da curva do alto também nas escolhas que dizem a altura dele */
-  const emCima = yAlto === null ? embaixo : Math.max(E.raio ? embaixo : 0, (alto[1] - yAlto) / u[1]);
+  const doAlto = margens?.alto ?? embaixo;
+  const emCima = yAlto === null ? doAlto : Math.max(E.raio ? doAlto : 0, (alto[1] - yAlto) / u[1]);
   const [a, b] = [[pe[0] + u[0] * embaixo, pe[1] + u[1] * embaixo], [alto[0] - u[0] * emCima, alto[1] - u[1] * emCima]];
   /* a tira para fora: a direita de quem sobe a reta é para fora quando ela sobe para trás (para-brisa, z decrescente), e a
      esquerda quando sobe para a frente (vidro traseiro) */
@@ -177,7 +179,7 @@ function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo, topo = 'no-teto') {
      planta da estufa): o vidro fica sobre a face do para-brisa ou do vidro traseiro, que vai de coluna a coluna */
   const xC = E.xCinturaDaEstufa;
   const coluna = comMoldura
-    ? menorXDasCadeias([bordaDoVidroComMoldura(E, pe[1], alto[1], L, E.p.molduraDaJanela)], ya, yb)
+    ? menorXDasCadeias([bordaDoVidroComMoldura(E, pe[1], alto[1], L, margens?.lado ?? E.p.molduraDaJanela)], ya, yb)
     : menorXDasCadeias([[vPe, vAlto], E.estufa, [[xC, 0], [xC, 1]]], ya, yb).map(([x, y]) => [x - MARGEM, y]);
   const frente = prefixar(prefixo, {
     baixo: [[-coluna[0][0], ya], coluna[0]],
@@ -226,8 +228,8 @@ export function vistasDosVidros(E, tecnica = TECNICA_DO_VIDRO, { recuo = RECUO }
   const rampas = { paraBrisa: [E.basePB, E.topoD, E.topoDoParaBrisa], vidroTraseiro: [E.baseTampa, E.topoT, E.topoDoVidroTraseiro] };
   for (const [nome, [pe, alto, topo]] of Object.entries(rampas)) {
     const daRampa = tiras(tecnica, recuo, espessuraDaRampa(E, pe));
-    vidros[nome] = vistasDoVidroDeRampa(E, pe, alto, ...daRampa.vidro, nome, topo);
-    if (recorte) recortes[nome] = vistasDoVidroDeRampa(E, pe, alto, ...daRampa.recorte, `recorte${maiuscula(nome)}`, topo);
+    vidros[nome] = vistasDoVidroDeRampa(E, pe, alto, ...daRampa.vidro, nome, topo, E.margensDosVidros?.[nome]);
+    if (recorte) recortes[nome] = vistasDoVidroDeRampa(E, pe, alto, ...daRampa.recorte, `recorte${maiuscula(nome)}`, topo, E.margensDosVidros?.[nome]);
   }
   return { vidros, recortes };
 }
