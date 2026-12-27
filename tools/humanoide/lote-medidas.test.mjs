@@ -14,8 +14,8 @@ import { PESSOAS } from './lote.mjs';
 describe('as medidas do lote', () => {
   it.each(PESSOAS.map((p) => [p.nome, p]))('%s passa', (_, p) => {
     expect(conferirPessoa(p.ficha())).toEqual([]);
-  }, 60000);
+  });
   it('acusa a largura que não passa', () => {
     expect(conferirPessoa(comLargura(lerNova('pessoa-2'), 0.75)).join(' ')).toContain('punho');
-  }, 60000);
+  });
 });

@@ -207,7 +207,7 @@ describe('as fichas salvas', () => {
       }
       expect(() => guardar('pessoa-1', { pasta, aceite: DITO })).toThrow(/não tem aprovação a manter/);
     });
-  }, 60000);
+  });
   it('recusa o nome que sai da pasta e a ficha que não passa na conferência inteira', () => {
     emPastaDeProva((pasta, poe) => {
       expect(() => guardar('../rev-fora', { pasta })).toThrow(/não serve de nome de ficha/); expect(() => lerSalva('../camadas', pasta)).toThrow(/não serve de nome de ficha/);
