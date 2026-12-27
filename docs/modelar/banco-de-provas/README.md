@@ -53,6 +53,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Corrente e esteira: roda dentada, corrente de rolos e esteira de sapatas](corrente-e-esteira-2026-11-24/README.md) — `corrente-e-esteira-2026-11-24`
 - [Cordão de solda na costura de tubos: rodadas de forma e medidas](costura-em-no-de-tubos-2026-11-15/README.md) — `costura-em-no-de-tubos-2026-11-15`
 - [Curvas lisas e zebra numérica: a zebra numérica, o ajuste de curva lisa e o objetivo de lisura](curvas-lisas-2026-11-17/README.md) — `curvas-lisas-2026-11-17`
+- [Tentativas: os detalhes do carro de brinquedo nas linhas do canto](desencontros-do-brinquedo-2026-12-27/TENTATIVAS.md) — `desencontros-do-brinquedo-2026-12-27`
 - [Braço robótico, vista lateral: a descrição](desenho-braco-2026-10-14/DESCRICAO.md) — `desenho-braco-2026-10-14`
   - [Braço robótico, vista lateral: o resultado da prova](desenho-braco-2026-10-14/RESULTADO.md) — `desenho-braco-2026-10-14`
 - [Carcaça da empilhadeira, vista lateral: a descrição](desenho-carcaca-2026-10-14/DESCRICAO.md) — `desenho-carcaca-2026-10-14`
