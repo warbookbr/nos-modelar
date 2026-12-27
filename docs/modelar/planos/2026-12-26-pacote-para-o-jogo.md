@@ -70,6 +70,8 @@ Fatias 1 e 2, 2026-12-26: o Zumbi B passa de 712 para 194 KB, com 511 KB de clip
 
 Fatia 3, 2026-12-26: o script da Unity monta Zumbi B, pessoa 1 e uma caixa em 14 s, sem passo manual. A revisão achou o personagem invisível depois de atualização incompleta, sucesso anunciado sem gravar e ajustes do jogo desfeitos; corrigidos, com 19 de 19 casos na prova `modulos/pacote-gltf/prova-unity`, que o CI não roda. A volta não cobre a Unity fechada no meio da instalação.
 
+Fatia 4, 2026-12-26, sem a visita ao jogo: perfis de computador, web e celular; o corpo pintado de perto com 247 KB. Quarenta cópias do Zumbi B de perto custam 1,4 ms de placa numa RTX 5070, em 1280 por 720, com 204 chamadas. A medida achou o personagem instalado sem a pintura, por falta do módulo de imagem da Unity; o pacote passou a declará-lo e o instalador recusa a falta. Falta a visita ao jogo, depois de a pessoa escolher os movimentos.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
