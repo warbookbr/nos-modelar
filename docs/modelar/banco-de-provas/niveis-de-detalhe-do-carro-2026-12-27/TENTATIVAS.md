@@ -98,3 +98,49 @@ O que a conferência não mede: se a peça está no lugar certo do carro, se a f
 ## O aceite dos quatro
 
 A pessoa aprovou os quatro e os tetos de 4.000 triângulos nos carros fechados e 4.500 nos conversíveis: "sim, aprovo os quatro e pode levar aos outros 15" (por: brigsd, 2026-12-27). Ela soube que as linhas do capô e da tampa seguem discretas de longe, com a largura das portas, que a van repete a frente do sedã e que limpadores e para-choque da frente têm faces finas.
+
+## Os 19 perfis no gerador
+
+Os 19 perfis detalhados estão [de frente](detalhados-19-frente.png), [de trás](detalhados-19-tras.png) e [de lado](detalhados-19-lado.png), cada um de uma cor, e os encontros de cada um, com a frente, a traseira, o retrovisor e a roda, em quatro folhas: [sedãs](detalhados-19-de-perto-sedas.png), [hatch, perua e picapes](detalhados-19-de-perto-hatch-perua-e-picapes.png), [SUVs e minivan](detalhados-19-de-perto-suvs-e-minivan.png) e [vans e conversíveis](detalhados-19-de-perto-vans-e-conversiveis.png). As folhas são de `node desenhar-gerador.mjs 19`.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+|---|---|---|---|
+| As 2 faces finas do hatch vêm do arco de trás | os vizinhos do triângulo na malha | não vêm: a linha da porta passa deitada por cima do arco, e os 10 mm da maçaneta à linha, contados no comprimento do carro, davam a cava encostada no sulco | o recuo deixa 4 mm de lataria medidos de través na linha; só anda a maçaneta que fica junto de linha deitada, e nenhuma dos quatro aceitos |
+| Trocar uma diagonal de cada vez basta para tirar a face fina de uma face plana | os 19 perfis e 174 pedidos em volta deles | 27 dos 193 saíam com face fina, contra 1 no carro simples | duas saídas novas antes de desistir: refazer as diagonais da face pela regra de Delaunay e pôr um vértice numa aresta comprida. Nenhuma move a superfície, e só o carro detalhado passa por elas, para a malha do simples não mudar |
+| A linha da tampa que leva o vidro entra 4 mm no recorte dele | 0, 2, 4, 6, 8, 10 e 12 mm, por baixo do vidro | em perua, SUV e vans, um canto a 4 mm do outro na ponta de uma face de 1,7 m; com 12, some em quase todas | 12 mm; o que se vê é igual |
+| No sedã alto, o canto de dentro da linha da tampa fica 1,8 mm abaixo da borda da linha de través | nivelar o canto quando a diferença é menor que 2 mm | 6 dos vizinhos dele deixaram de ter face fina | entra; o sedã aceito, com 2,1 mm, não muda |
+| O escapamento de 150 mm cabe em todo carro | os vizinhos do sedã compacto | em 5 deles o tubo entrava até 1.123 mm³ na lataria, onde o fundo desce para a caixa da roda | o tubo para 5 mm antes da caixa: 0 |
+| Limpadores e para-choque da frente perdem as faces finas sem mudar de forma | as mesmas saídas, com a superfície parada | 0 face fina em peça nenhuma dos 19 | entra |
+| Dois carros detalhados cabem na mesma receita | sedã e picape, e dois sedãs iguais | não cabiam: todos tinham a mesma origem de faces, e o segundo saía sem parte e sem cor | a origem sai dos parâmetros do carro; dois iguais pedem outro `origemId` na segunda chamada |
+
+| Perfil | Triângulos | Faces finas na lataria | Fora dela | Contatos medidos |
+|---|---|---|---|---|
+| `compacto` | 3.654 | 0 | 0 | 38 |
+| `base` | 3.668 | 0 | 0 | 38 |
+| `baixo` | 3.652 | 0 | 0 | 38 |
+| `alto` | 3.664 | 0 | 0 | 38 |
+| `grande` | 3.666 | 0 | 0 | 38 |
+| `hatch` | 3.628 | 0 | 0 | 38 |
+| `perua` | 3.372 | 0 | 0 | 34 |
+| `picape` | 3.374 | 0 | 0 | 34 |
+| `picape-estendida` | 3.430 | 0 | 0 | 34 |
+| `picape-dupla` | 3.628 | 0 | 0 | 38 |
+| `suv-curto` | 3.326 | 0 | 0 | 34 |
+| `suv` | 3.626 | 0 | 0 | 38 |
+| `suv-longo` | 3.642 | 0 | 0 | 38 |
+| `minivan` | 3.728 | 0 | 0 | 38 |
+| `van` | 3.678 | 0 | 0 | 38 |
+| `van-furgao` | 3.564 | 0 | 0 | 38 |
+| `conversivel` | 4.264 | 0 | 0 | 34 |
+| `conversivel-compacto` | 4.310 | 0 | 0 | 34 |
+| `roadster` | 4.078 | 0 | 0 | 34 |
+
+Todos saem fechados, com 0 recusa e 0 achado da conferência; o menor contato tem 180 mm² e nenhum tem folga. Dos 190 pedidos em volta deles, a até 7% das medidas, 16 são recusados pelas restrições que o carro simples já tem, e 3 dos 174 construídos saem com face fina na lataria: o sedã baixo de 4.090 por 1.960 por 1.120 mm, com 1, a picape dupla de 5.120 por 1.730 por 1.570, com 2, e o SUV de 4.590 por 1.870 por 1.730, com 1.
+
+Nos quatro que a pessoa aprovou, a superfície é a mesma: a diferença de volume de cada peça para a versão aprovada é 0, fora 14 mm³ de arredondamento na lataria da van, numa casca de um centésimo de milésimo de milímetro. Mudou só a divisão das faces planas, com o sedã em 3.668 triângulos no lugar de 3.670, a picape em 3.374 no de 3.378, a van em 3.678 no de 3.696 e o conversível em 4.264 no de 4.280.
+
+A regra de cada perfil saiu como se queria. O hatch, a perua, os SUVs, a minivan e as duas vans levam o vidro na tampa; os cinco sedãs têm porta-malas; as três picapes ficam só com a linha da caçamba; e os três conversíveis continuam a linha que já tinham no alto. A perua, o SUV curto, a picape simples, a estendida e os conversíveis têm uma maçaneta por lado, e os outros, duas. O furgão não tem janela no lado de trás, e conserva o vidro traseiro que o furgão simples já tem.
+
+O que ainda não está bom: no roadster e no sedã baixo o para-choque é baixo e a placa da frente encolhe de 92 mm de altura para 75 e 64; no hatch, a maçaneta de trás fica logo acima da linha deitada da porta, sobre o arco; e o que a fatia 2 já dizia continua, com a van de frente igual à do sedã, retrovisores e limpadores de um tamanho só e as linhas discretas de longe.
+
+O estilo `detalhado` é o nome curto de `detalhe: 'detalhado'` e dá o mesmo carro. Com ele a ferramenta de aprovação guarda os hashes dos 19 como guarda os dos outros estilos, sem mudança nela.

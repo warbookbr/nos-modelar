@@ -20,9 +20,18 @@ export const ehDetalhado = ({ detalhe }) => detalhe === 'detalhado';
 
 /* as peças novas se apoiam nas do carro aceito, e a opção que tira o apoio, ou que muda a face dele, não tem desenho */
 const PEDE = Object.freeze({ ombro: 'simples', portaMalas: 'tampa-no-pe', fresta: 'vinco', paraChoque: 'peca', farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota', cantos: 'reto', ombroNaFrente: 'afinando' });
-/** Recusa o carro detalhado com uma opção que ele não tem. Devolve os parâmetros como vieram. */
-export function conferirDetalhado(parametros) {
-  if (!ehDetalhado(parametros)) return parametros;
+/* os estilos que têm o carro detalhado: o de hoje e o que só liga o detalhe */
+const DO_DETALHADO = 'detalhado';
+const ESTILOS_COM_O_DETALHADO = Object.freeze(['atual', DO_DETALHADO]);
+/** Recusa o carro detalhado num estilo ou com uma opção que ele não tem, e o estilo `detalhado` com o detalhe no simples. Devolve os
+    parâmetros como vieram. */
+export function conferirDetalhado(parametros, estilo = 'atual') {
+  const recusar = (motivo) => { throw new ErroChamadaDeFamilia({ familia: 'carro-lowpoly', campo: 'parametros.detalhe', valor: parametros.detalhe, aceito: motivo, restricao: 'detalhado-so-no-atual', motivo }); };
+  if (!ehDetalhado(parametros)) {
+    if (estilo === DO_DETALHADO) recusar("o estilo 'detalhado' é o detalhe em 'detalhado'; tire o estilo ou o detalhe do pedido");
+    return parametros;
+  }
+  if (!ESTILOS_COM_O_DETALHADO.includes(estilo)) recusar(`o estilo '${estilo}' ainda não tem o carro detalhado, só o estilo 'atual'; tire o estilo ou o detalhe do pedido`);
   const fora = Object.entries(PEDE).find(([nome, opcao]) => parametros[nome] !== opcao);
   if (!fora) return parametros;
   const [nome, opcao] = fora;

@@ -58,8 +58,8 @@
    conta inteira de volta quando o pedido quer a fresta.
 
    A escolha `detalhe` é de 2026-12-27 (docs/modelar/banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27): em `detalhado`, o mesmo carro
-   ganha as peças de `detalhado.js`. A restrição `detalhado-so-no-atual`, em cada estilo, nunca se cumpre de propósito, porque o estilo ainda
-   não tem esse carro; sai de lá quando ele tiver.
+   ganha as peças de `detalhado.js`, e o estilo `detalhado` é o nome curto dela, com os 19 perfis assinados à parte. Os outros estilos ainda
+   não têm esse carro, e quem os recusa é `conferirDetalhado`, em código.
 
    A aprovação é por perfis (`"aprovacao": "por-perfis"`): o canto com todos os parâmetros no mínimo e o com todos no máximo não são
    carros que se constroem, e os perfis declarados, cada um com o motivo, tomam o lugar deles. */

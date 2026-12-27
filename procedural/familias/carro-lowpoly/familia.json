@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.15.0",
+  "versao": "0.16.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -1748,7 +1748,7 @@
       }
     },
     "baixo": {
-      "descricao": "1,15 m de altura",
+      "descricao": "altura 1,15 m",
       "motivo": "a altura perto do mínimo, com o para-brisa deitado, aperta a estufa e o arco contra a cintura",
       "parametros": {
         "altura": 1150,
@@ -1761,7 +1761,7 @@
       }
     },
     "alto": {
-      "descricao": "1,85 m de altura",
+      "descricao": "altura 1,85 m",
       "motivo": "a altura perto do máximo, com a estufa alta e o para-brisa em pé",
       "parametros": {
         "altura": 1850,
@@ -1791,7 +1791,7 @@
       }
     },
     "perua": {
-      "descricao": "4,77 m, duas portas",
+      "descricao": "4,77 m, 2 portas",
       "motivo": "o carro de dois volumes longo que a pessoa desenhou por cima do esboço, com a coluna de trás que alarga de cima para baixo",
       "parametros": {
         "perfilDaTraseira": "perua",
@@ -1809,7 +1809,7 @@
       }
     },
     "picape": {
-      "descricao": "4,90 m, cabine simples",
+      "descricao": "4,90 m, simples",
       "motivo": "o carro de carga que a pessoa aprovou por desenho, com a cabine curta de parede em pé e a caçamba aberta de mais de 1,8 m",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1831,7 +1831,7 @@
       }
     },
     "picape-estendida": {
-      "descricao": "duas portas",
+      "descricao": "2 portas",
       "motivo": "o carro de carga que leva mais que a cabine simples atrás dos bancos, com a parede de trás inclinada, do desenho aprovado",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1855,7 +1855,7 @@
       }
     },
     "picape-dupla": {
-      "descricao": "quatro portas",
+      "descricao": "4 portas",
       "motivo": "o carro de carga e de passageiros, com a porta de trás que contorna o arco e a roda embaixo da parede da caçamba, do desenho aprovado",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -1926,7 +1926,7 @@
       }
     },
     "suv-curto": {
-      "descricao": "3,99 m, duas portas",
+      "descricao": "3,99 m, 2 portas",
       "motivo": "o utilitário curto do desenho aprovado, com o para-brisa e a traseira em pé",
       "parametros": {
         "perfilDaTraseira": "suv",
@@ -1975,7 +1975,7 @@
       }
     },
     "van-furgao": {
-      "descricao": "lado fechado",
+      "descricao": "fechada",
       "motivo": "o furgão do desenho aprovado: o corpo da van só com a janela da porta da frente",
       "parametros": {
         "perfilDaTraseira": "van",
@@ -2025,7 +2025,7 @@
       }
     },
     "conversivel": {
-      "descricao": "4,51 m, quatro lugares",
+      "descricao": "4,51 m, 4 lugares",
       "motivo": "o conversível comprido do desenho aprovado, com banco atrás e a capota recolhida",
       "parametros": {
         "perfilDaTraseira": "conversivel",
@@ -2047,7 +2047,7 @@
       }
     },
     "roadster": {
-      "descricao": "3,94 m, dois lugares",
+      "descricao": "3,94 m, 2 lugares",
       "motivo": "o de dois lugares do desenho aprovado, curto e baixo, com a barra atrás dos bancos",
       "parametros": {
         "perfilDaTraseira": "conversivel",
@@ -2070,7 +2070,7 @@
       }
     },
     "conversivel-compacto": {
-      "descricao": "3,98 m, com barra",
+      "descricao": "3,98 m, barra",
       "motivo": "o conversível curto do desenho aprovado, com a barra no meio e a capota recolhida",
       "parametros": {
         "perfilDaTraseira": "conversivel",
@@ -2448,16 +2448,6 @@
       },
       "restricoes": [
         {
-          "id": "detalhado-so-no-atual",
-          "quando": {
-            "detalhe": [
-              "detalhado"
-            ]
-          },
-          "expressao": "comprimento < 0",
-          "motivo": "o estilo 'brinquedo' ainda não tem o carro detalhado, só o estilo 'atual'; tire o estilo ou o detalhe do pedido"
-        },
-        {
           "id": "raio-dos-cantos-sem-forma",
           "expressao": "raioDosCantos <= 110",
           "motivo": "os cantos arredondados foram desenhados até 110 mm; use raioDosCantos até 110",
@@ -2762,19 +2752,13 @@
         "lanterna": "#c0584a",
         "paraChoque": "#5d6b66",
         "piso": "#4c5a55"
-      },
-      "restricoes": [
-        {
-          "id": "detalhado-so-no-atual",
-          "quando": {
-            "detalhe": [
-              "detalhado"
-            ]
-          },
-          "expressao": "comprimento < 0",
-          "motivo": "o estilo 'minimo' ainda não tem o carro detalhado, só o estilo 'atual'; tire o estilo ou o detalhe do pedido"
-        }
-      ]
+      }
+    },
+    "detalhado": {
+      "descricao": "O carro de hoje, com as mesmas medidas e as peças pequenas: retrovisor, maçaneta, limpador, placa, escapamento, luzes com fundo e roda de raios. É o detalhe no detalhado.",
+      "parametros": {
+        "detalhe": "detalhado"
+      }
     }
   },
   "aprovacao": "por-perfis"

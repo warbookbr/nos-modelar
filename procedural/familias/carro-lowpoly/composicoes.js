@@ -18,6 +18,7 @@ import contrato from './familia.json' with { type: 'json' };
 import { NOME_DA_OPERACAO, PECA_DETALHADA } from './extensao.js';
 import { PARTES_DO_DETALHADO } from './detalhado.js';
 import { TODOS_OS_VIDROS, VIDROS } from './vidros.js';
+import { sha256Hex } from '../../nucleo/sha256.js';
 import { corposDaCabine } from './interior.js';
 
 export const ID_DO_CARRO = 'carro-lowpoly.carro';
@@ -154,8 +155,11 @@ function composicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
   });
 }
 
-/** A identidade da malha do carro detalhado, com que a composição e as seleções da receita citam as partes. */
-export const ORIGEM_DO_DETALHADO = 1;
+/* as origens dos carros detalhados começam aqui, longe das que uma receita numera à mão */
+const PRIMEIRA_ORIGEM = 1_000_000;
+/** A identidade da malha do carro detalhado, com que a composição e as seleções da receita citam as partes: sai dos parâmetros completos, para
+    dois carros diferentes caberem na mesma receita. Dois iguais pedem que a receita troque `argumentos.origemId` da segunda chamada. */
+export const origemDoDetalhado = (completos) => PRIMEIRA_ORIGEM + parseInt(sha256Hex(JSON.stringify(PARAMETROS_DA_FAMILIA.map((nome) => completos[nome]))).slice(0, 7), 16);
 const idDoDetalhado = (carroceria) => `${ID_DO_CARRO}${carroceria.id}-detalhado`;
 /** O id da composição do carro detalhado: a do carro fechado, ou a da cabine aberta de cada opção de `lugares`. */
 export const idDaComposicaoDetalhada = (E) => idDoDetalhado(E.cabineAberta ? carroceriaDoEsqueleto(E) : CARROCERIAS[0]);
@@ -166,12 +170,12 @@ function composicaoDetalhada(carroceria) {
   return Object.freeze({
     formato: FORMATO_COMPOSICAO_PROCEDURAL,
     id: idDoDetalhado(carroceria),
-    versao: '1.0.0',
-    parametros: { ...Object.fromEntries(PARAMETROS_DA_FAMILIA.map((nome) => [nome, { tipo: tipoNaComposicao(contrato.parametros[nome]) }])), estilo: { tipo: 'texto', padrao: 'atual' } },
+    versao: '1.1.0',
+    parametros: { ...Object.fromEntries(PARAMETROS_DA_FAMILIA.map((nome) => [nome, { tipo: tipoNaComposicao(contrato.parametros[nome]) }])), estilo: { tipo: 'texto', padrao: 'atual' }, origemId: { tipo: 'inteiro' } },
     artefatos: { entra: [], sai: ['mecanifica.malha-poligonal@1', 'mecanifica.parte@1'] },
     nos: [
-      { id: 'carro', operacao: NOME_DA_OPERACAO, argumentos: { peca: PECA_DETALHADA, origemId: ORIGEM_DO_DETALHADO, ...daFamilia } },
-      ...partes.map((parte) => ({ id: `parte-${hifens(parte)}`, operacao: 'parte', argumentos: { nome: parte, sel: { origem: { op: 'gruposDaExtensao', id: ORIGEM_DO_DETALHADO, grupo: parte } } } })),
+      { id: 'carro', operacao: NOME_DA_OPERACAO, argumentos: { peca: PECA_DETALHADA, origemId: p('origemId'), ...daFamilia } },
+      ...partes.map((parte) => ({ id: `parte-${hifens(parte)}`, operacao: 'parte', argumentos: { nome: parte, sel: { origem: { op: 'gruposDaExtensao', id: p('origemId'), grupo: parte } } } })),
       ...partes.map((parte) => ({ id: `solido-${hifens(parte)}`, operacao: 'solido', argumentos: { sel: { grupo: parte } } })),
     ],
   });

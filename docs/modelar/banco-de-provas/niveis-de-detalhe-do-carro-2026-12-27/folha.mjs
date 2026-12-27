@@ -31,7 +31,7 @@ window.pronto=true;
 </script>`;
 
 /** Abre a página. `desenhar(pecas, vista)` devolve a imagem em endereço de dados; `montar(arquivo, titulo, colunas, linhas)`, a folha, com os
-    títulos de coluna em `{ nome, nota }` e as linhas em listas de `{ url, legenda }`. */
+    títulos de coluna em `{ nome, nota }`, ou só o número de colunas, e as linhas em listas de `{ url, legenda }`. */
 export async function abrir(cores, opaco = {}) {
   const navegador = await lancarChromium(chromium);
   const aba = await navegador.newPage({ viewport: { width: 2400, height: 1200 } });
@@ -50,8 +50,8 @@ export async function abrir(cores, opaco = {}) {
       document.querySelector('h1').textContent = t;
       const q = document.querySelector('#q');
       q.innerHTML = '';
-      q.style.setProperty('--c', cs.length);
-      for (const { nome, nota } of cs) { const h = document.createElement('h2'); h.innerHTML = `${nome} <span>${nota}</span>`; q.append(h); }
+      q.style.setProperty('--c', cs.length ?? cs);
+      for (const { nome, nota } of cs.length ? cs : []) { const h = document.createElement('h2'); h.innerHTML = `${nome} <span>${nota}</span>`; q.append(h); }
       for (const { url, legenda, vazia } of ls.flat()) { const f = document.createElement('figure'); f.innerHTML = vazia ? `<div style="width:${vazia.l}px;height:${vazia.a}px;border:1px solid #ddd;background:#e9ebee;display:grid;place-items:center;color:#555">${legenda}</div>` : `<img src="${url}"><figcaption>${legenda}</figcaption>`; q.append(f); }
     }, [titulo, colunas, linhas]);
     await aba.waitForFunction(() => [...document.images].every((i) => i.complete));

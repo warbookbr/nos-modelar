@@ -2,25 +2,31 @@
    limpadores, placas lisas e escapamento. O tamanho é o da mão, do olho e da placa de gente, e não muda com o carro; o lugar é que muda.
    Função pura e determinística. */
 import { FORA, MARGEM, barraDeSecoes, caixa, corpo, dosDoisLados, entre, recorteDosDois, tubo } from './detalhado-solidos.js';
+import { LARGURA_DA_FRESTA } from './contornos.js';
 import { soleiraDoParaBrisa } from './cabine-aberta.js';
 import { xDaTampa } from './detalhado-linhas.js';
 
-const MACANETA = { comprimento: 150, alto: 38, cava: 16, barra: 9, daBorda: 9, daLinha: 10 };
+const MACANETA = { comprimento: 150, alto: 38, cava: 16, barra: 9, daBorda: 9, daLinha: 10, daParede: 4 };
 const RETROVISOR = { avanca: 175, alto: 125, acima: 20 };
 const LIMPADOR = { de: 70, daColuna: 145, sobe: 20, meia: 6, grossura: 8, desce: 26, doPe: 4 };
 const PLACA = { meia: 200, folga: 8, naFrente: 46, atras: 67, cava: [10, 12], chapa: 6 };
-const ESCAPAMENTO = { raio: [25, 34], entra: 110, sai: 40, parede: 7, furo: 40 };
+const ESCAPAMENTO = { raio: [25, 34], entra: 110, sai: 40, parede: 7, furo: 40, daCaixa: 5 };
 
-/* o trecho da linha de trás da porta na faixa de alturas, o mais à frente: a maçaneta fica à frente dele */
+/* o quanto a maçaneta recua da linha de trás da porta, no comprimento do carro: `daLinha`, e mais quando a linha é deitada ali, para sobrar
+   `daParede` de lataria entre a parede do sulco e a cava, medida de través na linha */
+const recuoDaLinha = (a, b) => Math.max(MACANETA.daLinha, ((LARGURA_DA_FRESTA / 2 + MACANETA.daParede) * Math.hypot(b[0] - a[0], b[1] - a[1])) / Math.abs(b[1] - a[1]));
+
+/* de onde a maçaneta começa: atrás dela fica a linha de trás da porta, na faixa de alturas, com o recuo do trecho mais à frente */
 function fimDaPorta(pts, [y0, y1]) {
+  const meio = (Math.min(...pts.map((q) => q[0])) + Math.max(...pts.map((q) => q[0]))) / 2;
   const zs = [];
   pts.forEach((a, i) => {
     const b = pts[(i + 1) % pts.length];
-    for (const y of [y0, y1]) if ((a[1] - y) * (b[1] - y) <= 0 && a[1] !== b[1]) zs.push(entre([a[0], b[0]], [a[1], b[1]], y));
-    if (a[1] > y0 && a[1] < y1) zs.push(a[0]);
+    if (a[1] === b[1]) return;
+    for (const y of [y0, y1]) if ((a[1] - y) * (b[1] - y) <= 0) zs.push([entre([a[0], b[0]], [a[1], b[1]], y), a, b]);
+    for (const q of [a, b]) if (q[1] > y0 && q[1] < y1) zs.push([q[0], a, b]);
   });
-  const meio = (Math.min(...pts.map((q) => q[0])) + Math.max(...pts.map((q) => q[0]))) / 2;
-  return Math.max(...zs.filter((z) => z < meio));
+  return Math.max(...zs.filter(([z]) => z < meio).map(([z, a, b]) => z + recuoDaLinha(a, b)));
 }
 
 /* a cava na porta, na altura das lanternas, e a barra rente à lataria, a uma margem do fim da porta */
@@ -32,7 +38,7 @@ function macanetas(E) {
   const pecas = [];
   for (const [nome, pts] of Object.entries(E.portas)) {
     const canto = nome === 'dianteira' ? pts.at(-1)[0] : pts[2][0];
-    const z0 = Math.max(canto + MARGEM, fimDaPorta(pts, [y0, y1]) + MACANETA.daLinha);
+    const z0 = Math.max(canto + MARGEM, fimDaPorta(pts, [y0, y1]));
     const zs = [z0, z0 + MACANETA.comprimento];
     const porta = `${nome[0].toUpperCase()}${nome.slice(1)}`;
     const chave = `macaneta${porta}`;
@@ -109,13 +115,14 @@ function placas(E) {
   };
 }
 
-/* dois tubos encostados no fundo de trás, debaixo das linhas da tampa, até a altura da soleira onde ela fica abaixo desse fundo */
+/* dois tubos encostados no fundo de trás, debaixo das linhas da tampa, até a altura da soleira onde ela fica abaixo desse fundo. No carro curto eles
+   param antes da caixa da roda, onde o fundo desce */
 function escapamento(E) {
   const [zPe, yFundo] = E.linhaTraseira.at(-1);
   const [menor, maior] = ESCAPAMENTO.raio;
   const r = Math.min(maior, Math.max(menor, (yFundo - E.A.ySoleira) / 2));
   const centro = [xDaTampa(E), yFundo - r];
-  const [z0, z1] = [zPe + ESCAPAMENTO.entra, zPe - ESCAPAMENTO.sai];
+  const [z0, z1] = [Math.min(zPe + ESCAPAMENTO.entra, E.A.zT - E.A.raioDoArco - ESCAPAMENTO.daCaixa), zPe - ESCAPAMENTO.sai];
   return { recortes: [], pecas: dosDoisLados('escapamento', 'escapamento', [tubo('tubo', centro, r, [z0, z1])], { menos: [tubo('furo', centro, r - ESCAPAMENTO.parede, [z1 + ESCAPAMENTO.furo, z1 - 10])], apoios: [{ em: 'carroceria', para: [0, 1, 0] }] }) };
 }
 

@@ -54,6 +54,7 @@ O pedido do carro ganha o nível de detalhe, ao lado do perfil e do estilo, e o 
    - Andamento, 2026-12-27: o gerador faz os quatro com `detalhe` em `detalhado`, com 3.670, 3.378, 3.696 e 4.280 triângulos, fechados, sem face fina na lataria e sem peça solta, e os 57 carros de hoje saem com o mesmo hash. As imagens, as medidas e o que falta nos outros 15 perfis estão em [TENTATIVAS.md](../banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/TENTATIVAS.md). Falta o aceite da pessoa e o teto dos outros três.
    - Feita, 2026-12-27: a pessoa aprovou os quatro carros e os tetos de 4.000 triângulos nos fechados e 4.500 nos conversíveis, "sim, aprovo os quatro e pode levar aos outros 15" (por: brigsd, 2026-12-27).
 3. Os 19 perfis no estilo atual, com o aceite e a assinatura.
+   - Andamento, 2026-12-27: o gerador faz os 19, de 3.326 a 3.728 triângulos nos fechados e de 4.078 a 4.310 nos conversíveis, sem face fina em peça nenhuma, sem recusa e sem achado; 3 dos 174 vizinhos construídos têm face fina na lataria. Os quatro aprovados têm a mesma superfície, e os 57 carros de antes, o mesmo hash. As folhas, a tabela e o que ainda não está bom estão em [TENTATIVAS.md](../banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/TENTATIVAS.md). Faltam o aceite e a assinatura da pessoa.
 4. O nível nos estilos `brinquedo` e `minimo`, só onde a pessoa quiser.
 5. A skill, a prova com o agente novo e o fechamento.
 

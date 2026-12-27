@@ -77,7 +77,7 @@ export function implementar(contexto, argumentos = {}) {
   const { peca, origemId, ...brutos } = argumentos;
   if (!PECAS.includes(peca)) throw new Error(`carroLowpoly: peca recebeu ${JSON.stringify(peca)}; aceito: ${PECAS.join(' ou ')}`);
   const lidos = Object.fromEntries(Object.entries(brutos).map(([nome, valor]) => [nome, nome === 'estilo' || LIDO.parametros[nome]?.tipo === 'escolha' ? valor : contexto.numero(valor)]));
-  const completos = conferirDetalhado(conferirParametros(LIDO, lidos));
+  const completos = conferirDetalhado(conferirParametros(LIDO, lidos), lidos.estilo);
   if (peca === PECA_DETALHADA && !ehDetalhado(completos)) throw new Error(`carroLowpoly: a peca '${PECA_DETALHADA}' pede o detalhe no detalhado, e ele veio '${completos.detalhe}'`);
   const solido = solidoDe(completos);
   const corposDe = (parte) => (parte === 'carroceria' ? [solido.carroceria] : Object.values(solido[parte] ?? {}));

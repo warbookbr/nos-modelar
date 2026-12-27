@@ -22,13 +22,17 @@ const deTraves = (comprimento) => Math.max(10, 0.0064 * comprimento);
 /* o meio do sulco fica 5 mm além da margem da borda, com a parede de fora a 1 mm dela */
 const DA_BORDA = MARGEM + 5;
 /* quanto a linha da tampa entra no recorte do vidro que ela leva, para os dois se abrirem um no outro */
-const NO_VIDRO = 4;
+const NO_VIDRO = 12;
+/* o degrau que não se faz, entre o canto de dentro da linha que sobe e a borda de cima da linha de través */
+const DEGRAU = 2;
 
 /* o sulco ao longo de um caminho do lado, em pontos [x, z, y]: a direita de quem o percorre é para dentro da lataria. O x pode ser uma
-   função da altura, a do plano da parede que ele continua */
-function sulco(nome, pontos, { meia = W, fundo = PROFUNDIDADE_DA_FRESTA } = {}) {
+   função da altura, a do plano da parede que ele continua. `nivelar` é o ponto em que o canto de dentro, a menos de `DEGRAU` da altura do de
+   fora, vai para ela */
+function sulco(nome, pontos, { meia = W, fundo = PROFUNDIDADE_DA_FRESTA, nivelar = null } = {}) {
   const lado = pontos.map(([, z, y]) => [z, y]);
   const [fora, dentro] = [deslocar(lado, -FORA), deslocar(lado, fundo)];
+  if (nivelar !== null && Math.abs(dentro[nivelar][1] - lado[nivelar][1]) < DEGRAU) dentro[nivelar][1] = lado[nivelar][1];
   const canto = (x, sx, [z, y]) => [(typeof x === 'function' ? x(y) : x) + sx * meia, y, z];
   return barraDeSecoes(nome, pontos.map(([x], k) => [canto(x, -1, dentro[k]), canto(x, 1, dentro[k]), canto(x, 1, fora[k]), canto(x, -1, fora[k])]));
 }
@@ -112,7 +116,7 @@ function daTampa(E) {
   return {
     tampa: { x: xTampa, xAlto: xNaDobra, y: (doTraves[0] + doTraves[1]) / 2, de },
     recortes: [
-      ...recorteDosDois('linhaDaTampaDeTras', sulco('linhaDaTampaDeTras', caminho.map((q) => [x, ...q]), { meia, fundo })),
+      ...recorteDosDois('linhaDaTampaDeTras', sulco('linhaDaTampaDeTras', caminho.map((q) => [x, ...q]), { meia, fundo, nivelar: 1 })),
       ...recorteDosDois('linhaDaTampaDeTraves', caixa('linhaDaTampaDeTraves', [xTampa - W, xNaDobra], doTraves, zs)),
       ...recorteDosDois('linhaDaTampaQueDesce', caixa('linhaDaTampaQueDesce', [xTampa - W, xTampa + W], [baixo[1], dobra[1]], zs)),
     ],

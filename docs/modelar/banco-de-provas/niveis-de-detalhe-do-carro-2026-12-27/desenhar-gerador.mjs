@@ -1,5 +1,6 @@
 /* desenhar-gerador.mjs — as três imagens dos carros detalhados do gerador, com a página de `folha.mjs`: os quatro ao lado dos de hoje, os
    quatro de perto e o sedã do desenho ao lado do sedã do gerador. `node desenhar-gerador.mjs` grava as três;
+   `node desenhar-gerador.mjs 19 [parte do nome]` grava as folhas dos 19 perfis, cada um de uma cor, inteiros e de perto por grupo;
    `node desenhar-gerador.mjs <pasta> <perfil> [vista]` grava as vistas ampliadas de um carro, para conferência. */
 import { writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -61,10 +62,34 @@ function vistas({ E }) {
 const milhar = (n) => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
 const nota = (c) => `(${milhar(c.triangulos)} triângulos)`;
 
-const pagina = await abrir(CORES);
-const linhas = async (nomes, colunas) => { const saida = []; for (const nome of nomes) for (const c of colunas) saida.push({ url: await pagina.desenhar(c.pecas, vistas(c)[nome]), legenda: nome }); return saida; };
+/* os 19 perfis, com o nome em português e a cor da lataria de cada um, por grupo de folha de perto */
+const GRUPOS = {
+  sedas: { compacto: ['Sedã compacto', '#3f7d9e'], base: ['Sedã', '#8c423f'], baixo: ['Sedã baixo', '#c08a2e'], alto: ['Sedã alto', '#4f7f56'], grande: ['Sedã grande', '#2f3f5c'] },
+  'hatch-perua-e-picapes': { hatch: ['Hatch', '#c4592f'], perua: ['Perua', '#5f7a4a'], picape: ['Picape', '#8a6d3f'], 'picape-estendida': ['Picape estendida', '#4a6a8c'], 'picape-dupla': ['Picape dupla', '#7d3a3a'] },
+  'suvs-e-minivan': { 'suv-curto': ['SUV curto', '#b8862f'], suv: ['SUV', '#3e6b5c'], 'suv-longo': ['SUV longo', '#54586b'], minivan: ['Minivan', '#5a86a3'] },
+  'vans-e-conversiveis': { van: ['Van', '#7f95a1'], 'van-furgao': ['Furgão', '#a8543a'], conversivel: ['Conversível', '#a02f35'], 'conversivel-compacto': ['Conversível compacto', '#3d8a86'], roadster: ['Roadster', '#c9a13a'] },
+};
+const OS_19 = Object.assign({}, ...Object.values(GRUPOS));
 const [pasta, perfil, vista] = process.argv.slice(2);
-if (pasta) {
+
+const pagina = await abrir({ ...CORES, ...Object.fromEntries(Object.entries(OS_19).map(([p, [, cor]]) => [`lataria ${p}`, cor])) });
+const linhas = async (nomes, colunas) => { const saida = []; for (const nome of nomes) for (const c of colunas) saida.push({ url: await pagina.desenhar(c.pecas, vistas(c)[nome]), legenda: nome }); return saida; };
+const daCor = (p) => { const c = carro({ perfil: p, detalhe: 'detalhado' }); for (const q of c.pecas) q.materiais = q.materiais.map((m) => (m === 'lataria' ? `lataria ${p}` : m)); return c; };
+const noTamanho = (v, l) => ({ ...v, l, a: Math.round((l * v.a) / v.l) });
+if (pasta === '19') {
+  const quer = (nome) => !perfil || nome.includes(perfil);
+  const carros = Object.fromEntries(Object.keys(OS_19).map((p) => [p, daCor(p)]));
+  for (const [arquivo, nome, titulo] of [['frente', 'De frente', 'Os 19 carros detalhados, de frente'], ['tras', 'De trás', 'Os 19 carros detalhados, de trás'], ['lado', 'De lado', 'Os 19 carros detalhados, de lado']]) if (quer(arquivo)) {
+    const imagens = [];
+    for (const [p, c] of Object.entries(carros)) imagens.push({ url: await pagina.desenhar(c.pecas, noTamanho(vistas(c)[nome], 620)), legenda: `${OS_19[p][0]} ${nota(c)}` });
+    await pagina.montar(path.join(AQUI, `detalhados-19-${arquivo}.png`), titulo, 4, imagens);
+  }
+  for (const [grupo, daqui] of Object.entries(GRUPOS)) if (quer(grupo)) {
+    const imagens = [];
+    for (const nome of ['Frente', 'Traseira', 'Retrovisor e maçaneta', 'Roda']) for (const p of Object.keys(daqui)) imagens.push({ url: await pagina.desenhar(carros[p].pecas, noTamanho(vistas(carros[p])[nome], 600)), legenda: nome });
+    await pagina.montar(path.join(AQUI, `detalhados-19-de-perto-${grupo}.png`), 'Os encontros das peças, de perto', Object.keys(daqui).map((p) => ({ nome: daqui[p][0], nota: nota(carros[p]) })), imagens);
+  }
+} else if (pasta) {
   const c = carro({ perfil, detalhe: process.env.SIMPLES ? 'simples' : 'detalhado' });
   for (const [nome, v] of Object.entries(vistas(c))) if (!vista || vista === nome) writeFileSync(path.join(pasta, `${perfil}-${nome.replace(/[^\p{L}]+/gu, '-')}.png`), Buffer.from((await pagina.desenhar(c.pecas, { ...v, l: v.l * 2, a: v.a * 2 })).split(',')[1], 'base64'));
 } else {

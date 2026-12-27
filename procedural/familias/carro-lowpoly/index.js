@@ -16,7 +16,7 @@ import { bolsoesDasRodas } from './camadas.js';
 import { esqueletoDaFamilia } from './contornos.js';
 import { RAIO_DO_ARO } from './roda.js';
 import { MATERIAL_DO_DETALHADO, conferirDetalhado, ehDetalhado } from './detalhado.js';
-import { ORIGEM_DO_DETALHADO } from './composicoes.js';
+import { origemDoDetalhado } from './composicoes.js';
 import { GRUPOS_DE_MATERIAL } from './extensao.js';
 
 export { CONTRATO, MATERIAL_DO_DETALHADO };
@@ -25,7 +25,7 @@ export const CONTRATO_LIDO = CARRO_LOWPOLY.contrato;
 
 /** Os parâmetros completos e conferidos de uma chamada; recusa com `ErroChamadaDeFamilia`. */
 export function parametrosDoCarro(parametros = {}) {
-  return conferirDetalhado(conferirParametros(CONTRATO_LIDO, parametros));
+  return conferirDetalhado(conferirParametros(CONTRATO_LIDO, parametros), parametros.estilo);
 }
 
 /** O carro low poly pelos parâmetros (o que não vier sai do padrão do contrato, o carro de base). */
@@ -54,18 +54,23 @@ const ACIMA = 10;
     `liso`. São as faces que olham para fora a menos do raio do aro (o meio de uma face do flanco fica além dele, em qualquer número de
     lados), ligadas à que o raio de fora toca no centro: sem ele, o lado de dentro da roda oposta, no mesmo eixo, entrava na seleção. Recebe os parâmetros da chamada, como `bolsoesDaCarroceria`. */
 export function arosDasRodas(parametros = {}) {
-  const { A, aro } = esqueletoDaFamilia(parametrosDoCarro(daFamilia(parametros)));
+  const completos = parametrosDoCarro(daFamilia(parametros));
+  const { A, aro } = esqueletoDaFamilia(completos);
   if (aro !== 'calota') return [];
-  if (ehDetalhado(parametros)) return [doDetalhado(GRUPOS_DE_MATERIAL.aros)];
+  if (ehDetalhado(completos)) return [doDetalhado(GRUPOS_DE_MATERIAL.aros, parametros, completos)];
   const m = (mm) => mm / 1000;
   return [['dianteira', A.zD], ['traseira', A.zT]].flatMap(([eixo, z]) => [['Esq', 1], ['Dir', -1]].map(([lado, sx]) => ({
     nome: `aro${eixo[0].toUpperCase()}${eixo.slice(1)}${lado}`,
     sel: { grupo: 'rodas', onde: { normal: { dir: [sx, 0, 0], ate: ATE_DO_ARO }, radial: { eixo: 'x', por: [0, m(A.R), m(z)], max: m(RAIO_DO_ARO * A.R) }, conexo: { de: [sx * DE_FORA, m(A.R), m(z)], dir: [-sx, 0, 0] } } },
   })));
 }
-const doDetalhado = (grupo) => ({ nome: grupo, sel: { origem: { op: 'gruposDaExtensao', id: ORIGEM_DO_DETALHADO, grupo } } });
+/* a origem é a da chamada, quando os parâmetros são os argumentos dela, ou a que `derivar` daria a eles */
+const doDetalhado = (grupo, { origemId }, completos) => ({ nome: grupo, sel: { origem: { op: 'gruposDaExtensao', id: origemId ?? origemDoDetalhado(completos), grupo } } });
 /** A seleção do fundo escuro das rodas com raios e da boca do escapamento, para a receita dar a eles o material do bolsão: vazia no carro simples. */
-export const fundosEscuros = (parametros = {}) => (ehDetalhado(parametros) ? [doDetalhado(GRUPOS_DE_MATERIAL.fundosEscuros)] : []);
+export function fundosEscuros(parametros = {}) {
+  const completos = parametrosDoCarro(daFamilia(parametros));
+  return ehDetalhado(completos) ? [doDetalhado(GRUPOS_DE_MATERIAL.fundosEscuros, parametros, completos)] : [];
+}
 /** A seleção do piso da caçamba da picape, só o fundo, sem a borda nem as laterais: `null` nos outros perfis. */
 export function pisoDaCacamba(parametros = {}) {
   const { cacamba } = esqueletoDaFamilia(parametrosDoCarro(daFamilia(parametros)));

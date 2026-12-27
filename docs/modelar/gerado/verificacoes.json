@@ -940,8 +940,8 @@
      "procedural/familias/carro-lowpoly/familia.json"
     ],
     "camada": "lento",
-    "teto": "40",
-    "origem": "no desenho do sedã detalhado, 4 faces finas na lataria, e na primeira van do gerador a linha do capô andava 8 mm da borda e a imagem não o mostrava, 2026-12-27",
+    "teto": "60",
+    "origem": "no desenho do sedã detalhado, 4 faces finas na lataria, e na primeira van do gerador a linha do capô andava 8 mm da borda e a imagem não o mostrava; nos outros 15 perfis, a maçaneta do hatch encostava na linha da porta e o escapamento do compacto entrava na lataria, 2026-12-27",
     "prova": "procedural/familias/carro-lowpoly/detalhado.test.mjs"
    }
   },
