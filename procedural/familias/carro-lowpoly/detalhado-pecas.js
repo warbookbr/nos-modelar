@@ -1,16 +1,16 @@
 /* detalhado-pecas.js — as peças pequenas do carro detalhado, cada uma presa a uma linha do esqueleto, em mm: maçanetas, retrovisores,
    limpadores, placas lisas e escapamento. O tamanho é o da mão, do olho e da placa de gente, e não muda com o carro; o lugar é que muda.
    Função pura e determinística. */
-import { FORA, MARGEM, barraDeSecoes, caixa, corpo, dosDoisLados, entre, recorteDosDois, tubo } from './detalhado-solidos.js';
+import { FORA, MARGEM, barraDeSecoes, caixa, corpo, dosDoisLados, entre, recorteDosDois, tubo, tuboQueSobe } from './detalhado-solidos.js';
 import { LARGURA_DA_FRESTA } from './contornos.js';
 import { soleiraDoParaBrisa } from './cabine-aberta.js';
 import { xDaTampa } from './detalhado-linhas.js';
 
 const MACANETA = { comprimento: 150, alto: 38, cava: 16, barra: 9, daBorda: 9, daLinha: 10, daParede: 4 };
 const RETROVISOR = { avanca: 175, alto: 125, acima: 20 };
-const LIMPADOR = { de: 70, daColuna: 145, sobe: 20, meia: 6, grossura: 8, desce: 26, doPe: 4 };
+const LIMPADOR = { de: 60, daColuna: 190, sobe: 52, meia: 7, grossura: 12, pino: [70, 13], braco: [11, 40], desce: 22 };
 const PLACA = { meia: 200, folga: 8, naFrente: 46, atras: 67, cava: [10, 12], chapa: 6 };
-const ESCAPAMENTO = { raio: [25, 34], entra: 110, sai: 40, parede: 7, furo: 40, daCaixa: 5 };
+const ESCAPAMENTO = { raio: [25, 34], entra: 190, sai: 40, parede: 7, furo: 40, reto: 12, daCaixa: 5, folga: 14, avanco: [0.35, 1] };
 
 /* o quanto a maçaneta recua da linha de trás da porta, no comprimento do carro: `daLinha`, e mais quando a linha é deitada ali, para sobrar
    `daParede` de lataria entre a parede do sulco e a cava, medida de través na linha */
@@ -75,20 +75,27 @@ function retrovisores(E) {
   ] };
 }
 
-/* a palheta paralela ao pé do para-brisa, sobre o vidro, e o braço dela apoiado na moldura */
+/* a palheta paralela ao pé do para-brisa, sobre o vidro, e o braço que a leva: nasce na moldura, no pé do vidro e para o lado da coluna, e sobe
+   até o meio dela. Os dois são da mesma grossura, para a união não deixar face fina no encontro */
 function limpadores(E) {
   const [pe, alto] = [E.basePB, E.topoD];
   const L = Math.hypot(alto[0] - pe[0], alto[1] - pe[1]);
   const u = [(alto[0] - pe[0]) / L, (alto[1] - pe[1]) / L];
   const n = [u[1], -u[0]];
-  const p3 = (x, sobe, sai) => [x, pe[1] + u[1] * sobe + n[1] * sai, pe[0] + u[0] * sobe + n[0] * sai];
+  const p3 = ([x, sobe], sai) => [x, pe[1] + u[1] * sobe + n[1] * sai, pe[0] + u[0] * sobe + n[0] * sai];
+  /* a chapa deitada no vidro com o contorno em [x, sobe] */
+  const deitada = (nome, contorno) => barraDeSecoes(nome, [0, LIMPADOR.grossura].map((sai) => contorno.map((p) => p3(p, sai))));
   const m = E.cabineAberta ? soleiraDoParaBrisa(E) : E.p.molduraDaJanela;
   const q = m + LIMPADOR.sobe;
   const xs = [LIMPADOR.de, E.estufa[0][0] - LIMPADOR.daColuna];
   const w = LIMPADOR.meia;
-  const palheta = barraDeSecoes('palheta', xs.map((x) => [p3(x, q - w, 0), p3(x, q + w, 0), p3(x, q + w, LIMPADOR.grossura), p3(x, q - w, LIMPADOR.grossura)]));
+  const [paraFora, doPe] = LIMPADOR.pino;
+  const pino = [xs[1] + paraFora, Math.max(m - LIMPADOR.desce, doPe)];
   const meio = (xs[0] + xs[1]) / 2;
-  const braco = barraDeSecoes('braco', [[Math.max(m - LIMPADOR.desce, LIMPADOR.doPe), 14], [q, 6]].map(([s, meia]) => [p3(meio - meia, s, 0), p3(meio + meia, s, 0), p3(meio + meia, s, LIMPADOR.grossura), p3(meio - meia, s, LIMPADOR.grossura)]));
+  const [noPe, naPalheta] = LIMPADOR.braco;
+  const palheta = deitada('palheta', [[xs[0], q - w], [xs[1], q - w], [xs[1], q + w], [xs[0], q + w]]);
+  /* o braço acaba dentro da palheta, cortado ao longo dela */
+  const braco = deitada('braco', [[pino[0], pino[1] - noPe], [pino[0], pino[1] + noPe], [meio + naPalheta, q], [meio - naPalheta, q]]);
   const para = [0, -n[1], -n[0]];
   return { recortes: [], pecas: dosDoisLados('limpadores', 'limpador', [palheta, braco], { apoios: [{ em: 'paraBrisa', para }, { em: 'carroceria', para }] }) };
 }
@@ -115,15 +122,23 @@ function placas(E) {
   };
 }
 
-/* dois tubos encostados no fundo de trás, debaixo das linhas da tampa, até a altura da soleira onde ela fica abaixo desse fundo. No carro curto eles
-   param antes da caixa da roda, onde o fundo desce */
+/* dois tubos por baixo do fundo de trás, debaixo das linhas da tampa, até a altura da soleira onde ela fica abaixo desse fundo. A ponta da
+   frente dobra e sobe até o fundo, cortada rente nele, e é ela que segura o tubo. No carro curto ela sobe mais em pé, para parar antes da caixa
+   da roda, onde o fundo desce */
 function escapamento(E) {
   const [zPe, yFundo] = E.linhaTraseira.at(-1);
-  const [menor, maior] = ESCAPAMENTO.raio;
-  const r = Math.min(maior, Math.max(menor, (yFundo - E.A.ySoleira) / 2));
-  const centro = [xDaTampa(E), yFundo - r];
-  const [z0, z1] = [Math.min(zPe + ESCAPAMENTO.entra, E.A.zT - E.A.raioDoArco - ESCAPAMENTO.daCaixa), zPe - ESCAPAMENTO.sai];
-  return { recortes: [], pecas: dosDoisLados('escapamento', 'escapamento', [tubo('tubo', centro, r, [z0, z1])], { menos: [tubo('furo', centro, r - ESCAPAMENTO.parede, [z1 + ESCAPAMENTO.furo, z1 - 10])], apoios: [{ em: 'carroceria', para: [0, 1, 0] }] }) };
+  const { raio: [menor, maior], folga, avanco: [emPe, deitado] } = ESCAPAMENTO;
+  const r = Math.min(maior, Math.max(menor, (yFundo - E.A.ySoleira - folga) / 2));
+  const R = r / Math.cos(Math.PI / 8);
+  const centro = [xDaTampa(E), yFundo - folga - r];
+  const z0 = zPe - ESCAPAMENTO.sai;
+  /* o ponto mais à frente é o de baixo do tubo, que anda a dobra e o caminho inteiro até o fundo */
+  const limite = Math.min(zPe + ESCAPAMENTO.entra, E.A.zT - E.A.raioDoArco - ESCAPAMENTO.daCaixa);
+  const passa = (k) => R * Math.tan(Math.atan2(1, k) / 2) + (folga + r + R) * k;
+  const minimo = z0 + ESCAPAMENTO.furo + ESCAPAMENTO.reto + R * Math.tan(Math.PI / 8);
+  const avanco = [deitado, 0.8, 0.6, emPe].find((k) => limite - passa(k) >= minimo) ?? emPe;
+  const tubos = tuboQueSobe('tubo', centro, r, z0, limite - passa(avanco), yFundo, avanco);
+  return { recortes: [], pecas: dosDoisLados('escapamento', 'escapamento', [tubos], { menos: [tubo('furo', centro, r - ESCAPAMENTO.parede, [z0 + ESCAPAMENTO.furo, z0 - 10])], apoios: [{ em: 'carroceria', para: [0, 1, 0] }] }) };
 }
 
 /** As peças pequenas: `{ recortes, doParaChoque, pecas }`, os da lataria, os de cada para-choque e os corpos. */

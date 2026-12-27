@@ -21,18 +21,22 @@ const W = LARGURA_DA_FRESTA / 2;
 const deTraves = (comprimento) => Math.max(10, 0.0064 * comprimento);
 /* o meio do sulco fica 5 mm além da margem da borda, com a parede de fora a 1 mm dela */
 const DA_BORDA = MARGEM + 5;
-/* quanto a linha da tampa entra no recorte do vidro que ela leva, para os dois se abrirem um no outro */
-const NO_VIDRO = 12;
+/* onde a linha da tampa para antes do recorte do vidro que ela leva: aberta nele, ela deixava a borda de baixo do vidro à vista, num ponto
+   escuro em cada canto. Ela some na chapa, porque a parede do fim dela lia como o mesmo ponto */
+const DO_VIDRO = 12;
 /* o degrau que não se faz, entre o canto de dentro da linha que sobe e a borda de cima da linha de través */
 const DEGRAU = 2;
+/* quanto o fundo da linha que some passa da chapa no fim dela */
+const SAI = 2;
 
 /* o sulco ao longo de um caminho do lado, em pontos [x, z, y]: a direita de quem o percorre é para dentro da lataria. O x pode ser uma
    função da altura, a do plano da parede que ele continua. `nivelar` é o ponto em que o canto de dentro, a menos de `DEGRAU` da altura do de
-   fora, vai para ela */
-function sulco(nome, pontos, { meia = W, fundo = PROFUNDIDADE_DA_FRESTA, nivelar = null } = {}) {
+   fora, vai para ela. Com `someNoFim`, o fundo sobe no último trecho até sair da chapa, e a linha acaba sem parede */
+function sulco(nome, pontos, { meia = W, fundo = PROFUNDIDADE_DA_FRESTA, nivelar = null, someNoFim = false } = {}) {
   const lado = pontos.map(([, z, y]) => [z, y]);
   const [fora, dentro] = [deslocar(lado, -FORA), deslocar(lado, fundo)];
   if (nivelar !== null && Math.abs(dentro[nivelar][1] - lado[nivelar][1]) < DEGRAU) dentro[nivelar][1] = lado[nivelar][1];
+  if (someNoFim) dentro[dentro.length - 1] = deslocar(lado, -SAI).at(-1);
   const canto = (x, sx, [z, y]) => [(typeof x === 'function' ? x(y) : x) + sx * meia, y, z];
   return barraDeSecoes(nome, pontos.map(([x], k) => [canto(x, -1, dentro[k]), canto(x, 1, dentro[k]), canto(x, 1, fora[k]), canto(x, -1, fora[k])]));
 }
@@ -104,7 +108,7 @@ function daTampa(E) {
     fundo = espessuraDaRampa(E, pe);
     const [a, b] = bordaDoVidroComMoldura(E, pe[1], topo[1], L, m);
     x = (y) => entre([a[0], b[0]], [a[1], b[1]], y) - W;
-    acima = [pe, sobe(m + NO_VIDRO)];
+    acima = [pe, sobe(m - DO_VIDRO)];
   }
   /* a linha de través corre na face de trás, com a borda de cima na dobra: a cavalo dela, a parede do sulco deixava uma aresta de 4 mm no fim
      de faces de um metro, que saíam finas */
@@ -116,7 +120,7 @@ function daTampa(E) {
   return {
     tampa: { x: xTampa, xAlto: xNaDobra, y: (doTraves[0] + doTraves[1]) / 2, de },
     recortes: [
-      ...recorteDosDois('linhaDaTampaDeTras', sulco('linhaDaTampaDeTras', caminho.map((q) => [x, ...q]), { meia, fundo, nivelar: 1 })),
+      ...recorteDosDois('linhaDaTampaDeTras', sulco('linhaDaTampaDeTras', caminho.map((q) => [x, ...q]), { meia, fundo, nivelar: 1, someNoFim: de === 'vidro' })),
       ...recorteDosDois('linhaDaTampaDeTraves', caixa('linhaDaTampaDeTraves', [xTampa - W, xNaDobra], doTraves, zs)),
       ...recorteDosDois('linhaDaTampaQueDesce', caixa('linhaDaTampaQueDesce', [xTampa - W, xTampa + W], [baixo[1], dobra[1]], zs)),
     ],

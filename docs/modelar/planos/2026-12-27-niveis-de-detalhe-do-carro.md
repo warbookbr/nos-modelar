@@ -58,6 +58,8 @@ O pedido do carro ganha o nível de detalhe, ao lado do perfil e do estilo, e o 
    - Feita, 2026-12-27: a pessoa aceitou os 19 carros detalhados, "sim, aceito os 19 e pode enviar" (por: brigsd, 2026-12-27), e a assinatura está em `aprovacao.json`.
 4. O nível nos estilos `brinquedo` e `minimo`, só onde a pessoa quiser.
 5. A skill, a prova com o agente novo e o fechamento.
+   - Andamento, 2026-12-27: a receita do carro de base faz o carro detalhado trocando só `detalhe` na TABELA, e sem a troca sai com a mesma malha e as mesmas cores; a família passou a dar as partes, os contatos, a ilha e as formas que a receita declara (`montagemDoCarro`), conferidos pela malha nos 19 perfis e nos quatro estilos; e a skill diz quando e como pedir o detalhado, os tetos e o que olhar. Um hatch detalhado de 4.050 por 1.720 por 1.480 mm, feito pela skill fora do repositório, passou na medida com 3.648 triângulos. Faltam a prova com o agente novo e o fechamento.
+   - Andamento, 2026-12-27: a prova com o agente novo fez um SUV detalhado que passou na medida de primeira e teve nota 7 do crítico, abaixo dos 8 do gate. O escapamento, a entrada de ar de baixo, os limpadores e a linha da tampa no pé do vidro de trás foram corrigidos nos 19 perfis, de 3.396 a 3.798 triângulos nos fechados e de 4.142 a 4.382 nos conversíveis, e a conferência ganhou as medidas que faltavam. A skill e a ficha mudaram nos pontos em que o agente travou. Os defeitos, as folhas e o que ainda não está bom estão em [TENTATIVAS.md](../banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/TENTATIVAS.md). Como a forma mudou, os 19 pedem de novo o aceite e a assinatura da pessoa. Faltam também uma nota nova do crítico e o fechamento.
 
 ## Riscos e parada
 
