@@ -73,7 +73,7 @@
  *     topo: [[250, 700], [-250, 700]], esq: [[-250, 700], [-250, 0]] } }, planta: { trechos: { frente: [[-190, 0], [190, 0]],
  *     chanfro: [[190, 0], [250, 60]], dir: [[250, 60], [250, 800]], fundo: [[250, 800], [-250, 800]], esq: [[-250, 800], [-250, 60]],
  *     chanfroEsq: [[-250, 60], [-190, 0]] } } })
- * peça: procedural/familias/carro-lowpoly/solido.js (as camadas de um corpo, unidas depois).
+ * peça: procedural/nucleo/lacos-pelas-vistas.test.mjs (os corpos de prova; numa família, `git grep solidoPelasVistas`).
  * FIM DA FICHA
  *
  * ONDE MORA E POR QUÊ. O ajudante fica ao lado de `lacosPelasVistas`, no mesmo arquivo, e não o estende: as duas funções leem as

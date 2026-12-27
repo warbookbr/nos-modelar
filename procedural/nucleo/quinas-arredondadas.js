@@ -34,7 +34,7 @@
  *     quinas: [{ nome: 'tampaPorta', entre: ['lado.tampa', 'lado.porta'], raio: 60, faces: 2 },
  *       { nome: 'tampaDir', entre: ['lado.tampa', 'frente.dir'], raio: 60, faces: 2 },
  *       { nome: 'portaDir', entre: ['lado.porta', 'frente.dir'], raio: 60, faces: 2 }] })
- * peça: procedural/familias/carro-lowpoly/camadas.js (dois corpos com todas as quinas de fora).
+ * peça: procedural/nucleo/quinas-arredondadas.test.mjs (os corpos de prova; numa família, `git grep quinas: -- procedural/familias`).
  * FIM DA FICHA
  *
  * FICHA cantoArredondado
@@ -51,7 +51,7 @@
  * devolve: os faces + 1 pontos que tomam o lugar do canto, em ordem. Recusa o raio que passa de um dos dois lados, com o que serve.
  * exemplo:
  *   cantoArredondado([0, 0], [500, 0], [500, 300], { raio: 80, faces: 2 })
- * peça: procedural/familias/carro-lowpoly/detalhes.js (peças que dobram o canto do corpo).
+ * peça: procedural/nucleo/quinas-arredondadas.test.mjs (o corpo e a planta dele com os mesmos planos).
  * FIM DA FICHA
  *
  * POR QUE PLANOS. O corte por plano acha a quina no corpo antes da união, sem passar pela malha: a faixa tem a largura da conta e o corpo segue
