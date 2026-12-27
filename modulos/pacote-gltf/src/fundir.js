@@ -2,6 +2,7 @@
    para o vértice. Material com imagem e material transparente ficam como vieram; opaco, emissivo, recorte e transparente não se misturam.
    A fusão é dentro de cada malha: nó e malha são identidade, e juntar dois mudaria o que o jogo já referencia. */
 import { canonico, ordemDeTexto, recusar, sha256 } from './base.js';
+import { compactar, planoDe, QUANTIZACAO } from './compactar.js';
 import { ALVO_INDICES, ALVO_VERTICES, Escritor, conferirNomes, lerAcessor, valorDe } from './documento.js';
 
 export const NOME_DA_CENA = 'objeto';
@@ -39,7 +40,7 @@ const juntarTipados = (lista) => {
 };
 
 /** O .glb do nível a partir do documento aberto. */
-export function arquivoDoNivel(doc) {
+export function arquivoDoNivel(doc, desviosDe = null) {
   const { json } = doc;
   conferirNomes(json);
   if (!json.meshes?.length) recusar('sem-malha', 'O arquivo não tem malha.');
@@ -61,6 +62,8 @@ export function arquivoDoNivel(doc) {
   const porVertice = (chave) => cores.get(chave).deVertice || cores.get(chave).vistas.size > 1;
 
   const escritor = new Escritor();
+  const plano = planoDe(doc), desvios = {};
+  let quantizado = false;
   const materiais = [];
   const indiceDoMaterial = new Map();
   const material = (chave, fazer) => {
@@ -88,7 +91,20 @@ export function arquivoDoNivel(doc) {
       const quantos = lidos.map((l) => l.POSITION.quantos);
       const total = quantos.reduce((a, b) => a + b, 0);
       const attributes = {};
-      for (const k of nomes) attributes[k] = escritor.acessor({ ...lidos[0][k], dados: juntarTipados(lidos.map((l) => l[k].dados)), limites: k === 'POSITION' }, ALVO_VERTICES);
+      const inteiros = Object.fromEntries(nomes.map((k) => [k, { ...lidos[0][k], dados: juntarTipados(lidos.map((l) => l[k].dados)) }]));
+      const feitos = Object.fromEntries(nomes.map((k) => {
+        const { acessor, erro } = compactar(plano.get(k), inteiros[k]);
+        if (plano.has(k)) desvios[k] = Math.max(desvios[k] ?? 0, erro);
+        quantizado ||= plano.get(k) === 'normal';
+        return [k, acessor];
+      }));
+      /* o osso cujo peso arredonda a zero sai da junta, como o glTF pede */
+      if (plano.has('WEIGHTS_0') && feitos.JOINTS_0) {
+        const juntas = feitos.JOINTS_0.dados.slice();
+        juntas.forEach((_, i) => { if (feitos.WEIGHTS_0.dados[i] === 0 && inteiros.WEIGHTS_0.dados[i] > 0) juntas[i] = 0; });
+        feitos.JOINTS_0 = { ...feitos.JOINTS_0, dados: juntas };
+      }
+      for (const k of nomes) attributes[k] = escritor.acessor({ ...feitos[k], limites: k === 'POSITION' }, ALVO_VERTICES);
       if (colorido) {
         const cor = new Uint16Array(4 * total);
         let v = 0;
@@ -136,7 +152,9 @@ export function arquivoDoNivel(doc) {
     return { ...i, bufferView: escritor.vista(doc.bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength)) };
   });
   const usadas = (json.extensionsUsed ?? []).filter((e) => !e.startsWith('KHR_materials_') || JSON.stringify(materiais).includes(`"${e}"`));
-  return escritor.fechar({
+  const exigidas = [...(json.extensionsRequired ?? []), ...(quantizado && !json.extensionsRequired?.includes(QUANTIZACAO) ? [QUANTIZACAO] : [])];
+  if (quantizado && !usadas.includes(QUANTIZACAO)) usadas.push(QUANTIZACAO);
+  const bytes = escritor.fechar({
     asset: { ...json.asset, generator: GERADOR },
     scene: 0,
     scenes: [{ ...json.scenes[0], name: NOME_DA_CENA }],
@@ -148,7 +166,9 @@ export function arquivoDoNivel(doc) {
     ...(images ? { images } : {}),
     ...(json.samplers ? { samplers: json.samplers } : {}),
     ...(usadas.length ? { extensionsUsed: usadas } : {}),
-    ...(json.extensionsRequired ? { extensionsRequired: json.extensionsRequired } : {}),
+    ...(exigidas.length ? { extensionsRequired: exigidas } : {}),
     ...(json.extras ? { extras: json.extras } : {}),
   });
+  if (desviosDe) Object.assign(desviosDe, desvios);
+  return bytes;
 }

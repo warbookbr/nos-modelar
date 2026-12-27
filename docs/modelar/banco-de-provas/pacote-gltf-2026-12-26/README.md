@@ -51,4 +51,31 @@ Mesmos casos da revisão antes e depois, numa cópia do projeto dela. Depois das
 | pasta sem pacote | 0 montados, 0 recusados, saída 0 | recusado, saída 1 |
 | `.cs` ou `.meta` no manifesto | copiados para `Assets` | recusados |
 
-`modulos/pacote-gltf/prova-unity/rodar.mjs` é a prova versionada: 19 de 19 conferências.
+`modulos/pacote-gltf/prova-unity/rodar.mjs` é a prova versionada: 19 de 19 conferências nesta data.
+
+## Fatia 4, perfis, peso e custo
+
+Gate 6, pela CLI, sobre o Zumbi B pintado e a pessoa 1. Os tetos estão em `modulos/pacote-gltf/src/perfis.js`.
+
+| Pacote | computador e web | celular |
+| --- | --- | --- |
+| Zumbi B, perto (3.264 triângulos, 3.492 vértices, imagem 512, 247,2 KB) e longe | passa | recusado: 1.264 triângulos, 992 vértices, 256 de lado de imagem e 99.556 bytes acima |
+| malha de longe como nível de perto (1.986 triângulos, 1.946 vértices, 92,2 KB) | passa | passa |
+| pessoa 1 (2.742 triângulos) | passa | recusado: 742 triângulos acima |
+
+Os bytes do corpo pintado de perto eram 301,6 KB: imagem 103.104, peso 55.872, normal 41.904, posição 41.904, coordenada de imagem 27.936, índices 19.584 e juntas 13.968. Com peso, normal e coordenada de imagem em 16 bits são 247,2 KB, e o longe vai de 114,8 para 92,2 KB; a imagem não muda. A margem de perto sob os 250 KB é de 2,9 KB. Na Unity, contra o `.glb` de origem em ponto flutuante, em 65 instantes dos 13 clipes, o pior vértice posado difere 0,0035 mm e a pior normal 0,028 grau; a imagem e os limites repetem os números da fatia 3 no renderizador embutido. A imagem em URP não foi refeita.
+
+40 cópias animadas num executável, 1280 por 720, sombra suave, RTX 5070 e i5-13600KF. Os tempos foram medidos com um jogo aberto na máquina (processador de 41% a 74%, placa de 48% a 64%): não valem como resultado, não se comparam com os do plano e estão pendentes.
+
+| Caso | Chamadas | Trocas | Triângulos desenhados |
+| --- | --- | --- | --- |
+| Zumbi B, perto e longe | 205 | 9 | 654.488 e 398.888 |
+| pessoa 1 | 205 | 9 | 550.088 |
+| 20 de cada, perto e longe | 205 | 13 | 602.288 e 474.488 |
+
+O plano registrava 3.172 chamadas com 16 materiais e 202 com um. A imagem do corpo pintado ocupa 1,37 MB de memória, uma vez para as 40 cópias, e a pessoa 1 não tem imagem; malhas somam de 369 a 1.145 KB e os 13 clipes 2,25 MB. Celular não foi medido.
+
+Pendentes, com a máquina parada: `node modulos/pacote-gltf/prova-unity/medir.mjs <saida> zumbi-b,pessoa-1 --clipe=arrastado-a`, que dá os tempos das 40 cópias e a procura do instalador com 5.000 prefabs. Ele foi ensaiado com uma rodada e 50 prefabs.
+
+`rodar.mjs` passou a 22 de 22, com três casos: nível renomeado pela tabela, cópias do prefab com o original no lugar e mais de um candidato movido. O primeiro mostrou que renomear um nível exigia na tabela o destino de cada nó dele, e a comparação e o instalador passaram a levar os nós junto do nível.
+

@@ -12,6 +12,36 @@ Nome de nó, malha, material, osso, clipe, nível e evento é identidade permane
 
 A gravação monta ao lado, confere o que está no disco e troca arquivo por arquivo, devolvendo os anteriores se um não troca, e os `.meta` da Unity ficam. Um processo morto no meio da troca deixa a pasta misturada, o que `conferir` acusa.
 
+## Perfis
+
+`--perfil=computador|web|celular` (`computador` sem a opção) diz para onde o pacote vai, e os tetos ficam em `src/perfis.js`. Nível acima de um teto é recusado, com cada excesso escrito, e `conferir --perfil=<nome>` pergunta se um pacote pronto cabe em outro. Os clipes comuns não contam.
+
+| Teto por nível | computador | web | celular |
+| --- | --- | --- | --- |
+| triângulos de perto (médio e longe: 2.000 nos três) | 5.000 | 3.500 | 2.000 |
+| vértices | 6.000 | 4.000 | 2.500 |
+| ossos; ossos por vértice | 60; 4 | 30; 2 | 24; 2 |
+| materiais | 3 | 1 | 1 |
+| lado da imagem | 1.024 | 512 | 256 |
+| arquivo do nível | 1.024 KB | 250 KB | 150 KB |
+
+São números de partida, sem medida em celular nem em navegador. O módulo não reduz malha nem imagem: quem não cabe volta ao gerador com menos detalhe, ou usa como nível de perto a malha mais leve. Cada nível passa por três passagens, e o `relatorio.json` diz o que cada uma perde e mediu: separar os clipes, fundir materiais e gravar normal, coordenada de imagem e peso em 16 bits (`KHR_mesh_quantization`, que o glTFast lê).
+
+## Como o jogo usa
+
+Instale os pacotes (abaixo) e arraste `Assets/ModelarGerado/<id>/<id>.prefab` para a cena. O componente `PacoteModelar` leva o que o jogo consulta, e o resto é da Unity.
+
+```csharp
+var pessoa = Instantiate(prefab).GetComponent<PacoteModelar>();
+var animator = pessoa.GetComponent<Animator>();
+animator.runtimeAnimatorController = controladorDoJogo;   // feito com os .anim de Assets/ModelarGerado/comum/<classe>/
+pessoa.Evento += nome => { if (nome == "evento:acerto") AplicarDano(); };
+var passo = pessoa.Achar("andando");                      // passo.velocidade é a que não faz o pé escorregar
+var naMao = pessoa.GetComponentsInChildren<Transform>().First(t => t.name == "encaixe:na-mao");
+```
+
+Os nomes de clipe, evento, encaixe e colisor são os do manifesto e não mudam entre versões sem tabela. Os colisores (`colisor:<id>`) vêm como filhos dos ossos, sem camada, que é o jogo que escolhe; `altura`, `raio`, `centroDeMassa` e `olhos` vêm quando `temDados`. O movimento no mundo é do jogo: `applyRootMotion` fica desligado. Ponha o que é do jogo em componentes e filhos, que a atualização mantém, e não em transformações de osso nem em curvas dos `.anim`, que ela regrava.
+
 ## O formato e como ele cresce
 
 Além do que o pacote sempre leva, o manifesto aceita `encaixes`, `colisores`, `boneco`, `dados` (altura, raio, centro de massa, olhos), `pecas` (id, lugar, regiões que esconde, com que não combina), `zonas`, `importador`, `versaoAnterior`, `tabela` e arquivos com os papéis `peca` e `imagem`. O que ninguém produz fica ausente; lista vazia é recusada. `--declaracoes` e `--importador` os informam.
@@ -35,5 +65,7 @@ Volta ao valor do pacote a cada instalação: no osso e no nó, o nome, o pai, a
 Osso que sai do pacote continua no prefab, com aviso de cada um. `-modelarRemoverOssos` o retira quando o jogo não pôs nada nele. Um osso novo pede montar de novo todos os pacotes da classe, e o instalador recusa mudar a pasta comum se algum instalado dela não vier junto. O Humanoid que a Unity não aceita é recusa, sem cair para Generic.
 
 A prova do instalador precisa da Unity e não roda no CI: `node modulos/pacote-gltf/prova-unity/rodar.mjs` monta os pacotes, cria um projeto descartável, instala e mede, e sai com 0 só quando tudo passa. O editor sai de `MODELAR_UNITY` ou da instalação mais nova do Hub. Rodá-la é obrigatório ao mexer em `unity/`.
+
+`node modulos/pacote-gltf/prova-unity/medir.mjs <saida> <id>[,<id>...] --clipe=<id>` mede 40 cópias animadas dos pacotes de `<saida>` num executável, cinco rodadas com a mediana, e a procura do instalador num projeto com 5.000 prefabs a mais (`--so=copias` ou `--so=prefabs` faz uma só). Abre uma janela por rodada, mede a carga da máquina antes e avisa quando ela está ocupada, caso em que os tempos não valem. Chamadas de desenho, triângulos e memória não dependem da carga. Celular não se mede daqui.
 
 O módulo não conhece objeto nenhum: não importa família, e um teste recusa palavra de domínio no código dele. O que o pacote ainda não leva é câmera, alvo de morfo, compressão e arquivo de fora, e cada um é recusado.

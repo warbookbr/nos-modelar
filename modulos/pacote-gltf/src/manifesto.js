@@ -1,10 +1,11 @@
 /* manifesto.js — o `modelar.pacote@1`: a forma do pacote.json, e a recusa de tudo o que ela não declara. Campo novo opcional sobe a
    versão menor do formato (`@1.1`), e o leitor mais antigo diz que não a conhece. */
+import { TETOS } from './perfis.js';
 import { recusar } from './base.js';
 
 export const FORMATO = 'modelar.pacote@1';
 export const LICENCA_PADRAO = 'uso próprio, todos os direitos reservados';
-export const PERFIS = Object.freeze(['celular', 'web', 'pc', 'realista']);
+export const PERFIS = Object.freeze(Object.keys(TETOS));
 export const PAPEIS = Object.freeze(['nivel', 'relatorio', 'esqueleto', 'clipes', 'movimentos', 'peca', 'imagem']);
 export const ID = /^[a-z0-9][a-z0-9-]*$/;
 export const VERSAO = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;

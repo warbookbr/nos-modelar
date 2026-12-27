@@ -57,6 +57,13 @@ public static class Prova
         PrefabUtility.UnloadPrefabContents(p);
     }
 
+    // os renderizadores de um nível, pelo identificador dentro do prefab
+    static List<long> MalhasDe(string prefab, string sufixo) => Prefab(prefab).GetComponentsInChildren<Renderer>(true).Where(x => x.name.EndsWith(sufixo)).Select(x =>
+    {
+        AssetDatabase.TryGetGUIDAndLocalFileIdentifier(x, out string _, out long id);
+        return id;
+    }).OrderBy(x => x).ToList();
+
     static byte[] Foto(string caminho)
     {
         EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
@@ -174,5 +181,23 @@ public static class Prova
         Conferir("osso que sai fica no prefab, com aviso", r.montados == 2 && No(Prefab(a), "chapeu") != null && No(Prefab("Assets/Personagens/inimigo.prefab"), "chapeu") != null && Regex.Matches(r.relatorio, "o osso 'chapeu' saiu").Count == 2, r.relatorio.Trim());
         r = Instalar("v2", true);
         Conferir("com a opção, o osso sem nada do jogo sai e o outro fica", No(Prefab("Assets/Personagens/inimigo.prefab"), "chapeu") == null && No(Prefab(a), "pena") != null, r.relatorio.Trim());
+
+        var deLonge = MalhasDe(a, "@longe");
+        r = Instalar("v3");
+        var renomeadas = MalhasDe(a, "@distante");
+        Conferir("nível renomeado pela tabela mantém os mesmos objetos", r.montados == 2 && deLonge.Count > 0 && MalhasDe(a, "@longe").Count == 0 && renomeadas.SequenceEqual(deLonge), deLonge.Count + " malhas antes, " + renomeadas.Count + " depois; " + r.relatorio.Trim());
+
+        var b = "Assets/Personagens/inimigo.prefab";
+        AssetDatabase.CreateFolder("Assets", "Copias");
+        AssetDatabase.CopyAsset(b, "Assets/Copias/um.prefab");
+        AssetDatabase.CopyAsset(b, "Assets/Copias/dois.prefab");
+        var copias = File.ReadAllText("Assets/Copias/um.prefab");
+        r = Instalar("v3");
+        Conferir("com o original no lugar, as cópias não são tocadas", r.montados == 2 && File.ReadAllText("Assets/Copias/um.prefab") == copias, r.relatorio.Trim());
+        AssetDatabase.DeleteAsset(b);
+        antes = Arquivos();
+        r = Instalar("v3");
+        var mudados = Mudaram(antes).Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries).Where(c => c.Contains("Copias") || c.Contains("/b/")).ToList();
+        Conferir("mais de um prefab candidato é recusado e o outro do lote entra", r.recusados == 1 && r.montados == 1 && r.relatorio.Contains("há mais de um prefab") && mudados.Count == 0, "recusados " + r.recusados + ", montados " + r.montados + ", arquivos de 'b' e das cópias mudados " + mudados.Count);
     }
 }

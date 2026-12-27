@@ -192,7 +192,7 @@ namespace Modelar.Pacote.Editor
             if (ordem == 0 && Campo(manifesto, "arquivos") is List<object> && !Iguais(instalado)) avisos.Add("a versão " + versao + " já estava instalada com outros arquivos; suba a versão a cada mudança");
             var faltam = new List<string>();
             foreach (var grupo in new[] { "niveis", "nos", "ossos", "materiais", "clipes", "eventos" })
-                foreach (var nome in Nomes(instalado, grupo).Except(Nomes(manifesto, grupo)))
+                foreach (var nome in Nomes(instalado, grupo).Select(n => grupo == "nos" ? NoNivelNovo(n) : n).Except(Nomes(manifesto, grupo)))
                 {
                     Destino(manifesto, grupo, nome, out var achou);
                     if (!achou) faltam.Add(grupo + ": " + nome);
@@ -201,6 +201,14 @@ namespace Modelar.Pacote.Editor
             var anterior = Campo(manifesto, "versaoAnterior") as string;
             var salto = anterior != null && Comparar(anterior, antes) > 0 ? " A tabela parte da versão " + anterior + ": instale essa antes." : " Monte o pacote com --tabela.";
             throw new Recusa("somem nomes que o jogo pode usar e a tabela não diz o destino: " + string.Join(", ", faltam) + "." + salto);
+        }
+
+        // o nível que a tabela renomeia leva junto os nós dele
+        string NoNivelNovo(string nome)
+        {
+            var corte = nome.IndexOf('/');
+            var novo = Destino(manifesto, "niveis", nome.Substring(0, corte), out var achou);
+            return achou && novo != null ? novo + nome.Substring(corte) : nome;
         }
 
         bool Iguais(Dictionary<string, object> instalado)

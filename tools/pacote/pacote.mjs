@@ -21,12 +21,13 @@ export const AJUDA = `npm run pacote -- <montar|conferir|comparar> [pastas] [op�
              --tabela=<arquivo.json>        obrigatória quando a mudança sobre o pacote já gravado é maior
              --trocar-classe                troca o esqueleto ou os clipes da pasta comum
   conferir   <saida>/<id> [--nivel=<nome>=<origem.glb>]   sai com código 1 quando há defeito; com --nivel faz a ida e volta
+             --perfil=<nome>                confere contra os tetos de outro perfil que não o do pacote
   comparar   <saida>/<id> <outra>/<id> [--tabela=<arquivo.json>] [--json]
              sai com código 1 quando a mudança é maior e a tabela não a cobre, ou a versão é rebaixada`;
 
 const USA = {
   montar: ['id', 'versao', 'saida', 'nivel', 'fracao', 'classe', 'movimentos', 'perfil', 'commit', 'ficha', 'licenca', 'autoria', 'mapa', 'avatar', 'declaracoes', 'importador', 'tabela', 'trocar-classe'],
-  conferir: ['nivel'], comparar: ['tabela', 'json'],
+  conferir: ['nivel', 'perfil'], comparar: ['tabela', 'json'],
 };
 const SEM_VALOR = ['trocar-classe', 'json'];
 const REPETIDAS = ['nivel', 'fracao'];
@@ -181,8 +182,8 @@ export async function montar(o, { mover = renameSync, avisar = () => {} } = {}) 
   return { ...r, dir, comparacao, avisos };
 }
 
-export async function conferir(pasta, niveis = []) {
-  return conferirPacote({ ...lerPacote(pasta), validar, entradas: niveis.length ? new Map(niveis.map(([n, a]) => [n, ler(a)])) : null });
+export async function conferir(pasta, niveis = [], perfil = null) {
+  return conferirPacote({ ...lerPacote(pasta), validar, perfil, entradas: niveis.length ? new Map(niveis.map(([n, a]) => [n, ler(a)])) : null });
 }
 
 async function principal(argumentos) {
@@ -191,12 +192,13 @@ async function principal(argumentos) {
   if (comando === 'montar') {
     const r = await montar(opcoes, { avisar: (a) => console.error(`aviso: ${a}`) });
     for (const a of r.manifesto.arquivos) console.log(`${a.caminho}  ${(a.bytes / 1024).toFixed(1)} KB`);
+    for (const { nivel, medida, teto } of r.relatorio.perfil) console.log(`${nivel} em '${r.manifesto.perfil}': ${medida.triangulos} de ${teto.triangulos} triângulos, ${medida.vertices} de ${teto.vertices} vértices, imagem ${medida.imagem} de ${teto.imagem}, ${(medida.bytes / 1024).toFixed(1)} de ${teto.bytes / 1024} KB`);
     for (const n of r.relatorio.niveis) console.log(`${n.nivel}: materiais ${n.passagens[1].medida.materiaisAntes} -> ${n.passagens[1].medida.materiaisDepois}, maior diferença de cor ${n.idaEVolta.desvioDeCorEm255} de 255, ${n.idaEVolta.canais} canais de clipe iguais`);
     if (r.comparacao) console.log(`mudança sobre o pacote anterior: ${r.comparacao.classe}`);
     return 0;
   }
   if (comando === 'conferir') {
-    const r = await conferir(pastas[0], opcoes.nivel);
+    const r = await conferir(pastas[0], opcoes.nivel, opcoes.perfil ?? null);
     for (const p of r.problemas) console.error(`${p.codigo}: ${p.mensagem}`);
     if (r.ok) console.log(`${pastas[0]}: conferido`);
     return r.ok ? 0 : 1;

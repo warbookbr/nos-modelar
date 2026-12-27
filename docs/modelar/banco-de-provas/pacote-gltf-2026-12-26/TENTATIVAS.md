@@ -16,3 +16,8 @@
 | o colisor pode ser o mesmo pelo osso, forma e posição na lista | colisor novo na frente da lista | gatilho e camada do jogo passavam a outro colisor | descartada: `id` declarado no formato |
 | o `LODGroup` pode ser refeito a cada instalação | jogo ajusta distâncias ou põe o próprio grupo | ajuste desfeito e grupo apagado | descartada: o `PacoteModelar` guarda o que o instalador gravou e só esse valor é trocado |
 | o `.glb` e o arquivo de movimentos vêm sempre do mesmo exportador, sem conferir | movimentos com velocidade trocada | o pacote montava e conferia | descartada: o `.glb` leva o movimento em `extras`, e os dois são comparados |
+| o PNG do corpo pintado cabe no teto se for mais bem comprimido ou levar paleta | deflate no nível máximo e paleta por cobertura com erro de até 4/255 | 4% a menos sem paleta; 6.615 cores, e a paleta pediria 608 | descartada: a imagem fica sem perda |
+| o teto de 250 KB se alcança só com os tipos | peso, normal e coordenada de imagem em 16 bits | 301,6 para 247,2 KB | ficou: vira a terceira passagem |
+| o teto de materiais 2 do computador serve a qualquer objeto | montar a caixa com opaco, emissivo e transparente | recusada, porque os três não se fundem | descartada: 3 no computador |
+| a tabela renomeia um nível só com o nome dele | instalar a versão com `longe` renomeado para `distante` | recusada: cada nó do nível contava como sumido | descartada: o nó acompanha o nível na comparação e no instalador |
+

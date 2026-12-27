@@ -9,7 +9,9 @@ origem: 2026-12-26, plano do pacote para o jogo, fatia 2
 prova: os defeitos plantados e as mudanças quebradoras, cada um sobre um pacote que passa
 --- */
 import { describe, expect, it } from 'vitest';
-import { compararPacotes, montarPacote, sha256 } from '../src/index.js';
+import { compararPacotes, conferirPacote, montarPacote, sha256 } from '../src/index.js';
+import { exportarGltf } from '../../exportador-gltf/src/index.js';
+import { lerGlb } from '../../exportador-gltf/src/glb.js';
 import { PONTO, articulado, caixa, comArquivo, comImagem, comManifesto, comMovimentos, conferir, mexer, montar } from './casos.js';
 import { clipesSinteticos } from '../../exportador-gltf/tests/corpo-sintetico.js';
 
@@ -194,5 +196,50 @@ describe('comparação entre versões', () => {
     });
     const r = comparar(versao(maisUm, { versao: '1.0.0' }));
     expect([r.classe, r.entrou.ossos, r.saiu, r.aceita, r.versaoBasta]).toEqual(['menor', ['chapeu'], {}, true, false]);
+  });
+});
+
+describe('os perfis', () => {
+  /* uma fita de `n` triângulos soltos sobre os mesmos 3 pontos: só a contagem importa */
+  const fita = (n) => exportarGltf({ nome: 'fita', neutro: { V: new Map([[0, [0, 0, 0]], [1, [0.1, 0, 0]], [2, [0, 0.1, 0]]]), F: new Map(Array.from({ length: n }, (_, i) => [i, { id: i, vs: [0, 1, 2], parte: 'fita', material: 'tinta' }])) }, materiais: { tinta: { cor: '#336699' } } }).bytes;
+  const montarEm = (perfil, bytes, extra = {}) => montarPacote({ id: 'fita', versao: '1.0.0', perfil, niveis: [{ nome: 'perto', bytes }], ...extra });
+
+  it('o que passa do teto é recusado com a diferença, e o mesmo objeto cabe no perfil maior', async () => {
+    const bytes = fita(2001);
+    expect(() => montarEm('celular', bytes)).toThrow(/perto: 2001 triângulos, 1 acima dos 2000 de 'celular'/);
+    const r = montarEm('web', bytes);
+    expect(r.relatorio.perfil[0]).toMatchObject({ nivel: 'perto', medida: { triangulos: 2001, materiais: 1 }, teto: { triangulos: 3500 } });
+    expect((await conferir(r.arquivos, 'fita')).problemas).toEqual([]);
+    const no = await conferirPacote({ arquivos: r.arquivos, id: 'fita', perfil: 'celular' });
+    expect(no.problemas.map((p) => p.codigo)).toEqual(['acima-do-perfil']);
+    expect(() => montarEm('realista', bytes)).toThrow();
+  });
+
+  it('o manifesto que declara um perfil menor do que o que cabe é recusado ao conferir', async () => {
+    const r = montarEm('web', fita(2001));
+    const trocado = comManifesto(r.arquivos, (m) => { m.perfil = 'celular'; }, 'fita');
+    expect((await conferir(trocado, 'fita')).problemas.map((p) => p.codigo)).toContain('acima-do-perfil');
+  });
+
+  it('grava normal, coordenada e peso em 16 bits e diz o maior desvio de cada um', () => {
+    const passagem = versao(x.bytes).arquivos.get('objeto-a/relatorio.json');
+    const { niveis } = JSON.parse(new TextDecoder().decode(passagem));
+    const { nome, medida } = niveis[0].passagens[2];
+    expect(nome).toBe('compactar-atributos');
+    expect(medida.maiorDesvio.NORMAL).toBeLessThan(1 / 32767);
+    expect(medida.maiorDesvio.WEIGHTS_0).toBeLessThan(1 / 65535);
+    const { json } = lerGlb(versao(x.bytes).arquivos.get('objeto-a/modelo.perto.glb'));
+    const p = json.meshes[0].primitives[0].attributes;
+    expect([p.NORMAL, p.WEIGHTS_0].map((i) => [json.accessors[i].componentType, json.accessors[i].normalized])).toEqual([[5122, true], [5123, true]]);
+    expect(json.extensionsRequired).toEqual(['KHR_mesh_quantization']);
+  });
+});
+
+describe('renomear um nível', () => {
+  it('leva junto os nós e materiais dele: a tabela só precisa do nome do nível', () => {
+    const dois = (nome, versaoDoPacote) => ({ id: 'objeto-a', arquivos: montarPacote({ id: 'objeto-a', versao: versaoDoPacote, classe: 'medio', movimentos: x.movimentos, niveis: [{ nome: 'perto', bytes: x.bytes }, { nome, bytes: x.bytes, fracaoDaTela: 0.01 }] }).arquivos });
+    const r = compararPacotes({ antes: dois('longe', '1.0.0'), depois: dois('distante', '2.0.0'), tabela: { niveis: { longe: 'distante' } } });
+    expect([r.aceita, r.classe, r.saiu]).toEqual([true, 'maior', { niveis: ['longe'] }]);
+    expect(compararPacotes({ antes: dois('longe', '1.0.0'), depois: dois('distante', '2.0.0') }).aceita).toBe(false);
   });
 });

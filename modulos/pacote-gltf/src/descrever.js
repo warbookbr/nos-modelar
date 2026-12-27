@@ -2,6 +2,7 @@
    nós com a pele, os triângulos de cada malha com tudo o que o canto e o material levam, e a cor em separado. A ida e volta compara a
    descrição da entrada com a da saída, e o manifesto guarda o resumo dela e o que se tira do arquivo. */
 import { canonico, ordemDeTexto, sha256 } from './base.js';
+import { compactar, planoDe, QUANTIZACAO } from './compactar.js';
 import { lerAcessor, valorDe } from './documento.js';
 import { classeDoMaterial, corDoMaterial, funde, superficieDe } from './fundir.js';
 
@@ -45,13 +46,14 @@ export function nosDe(doc) {
 }
 
 /* `nomeDe`: o nome que o material terá no pacote (o de entrada) ou o que tem (o de saída) */
-function triangulosDe(doc, no, nomeDe) {
+function triangulosDe(doc, no, nomeDe, plano) {
   const { json } = doc;
   const juntas = no.skin === undefined ? null : json.skins[no.skin].joints.map((i) => json.nodes[i].name);
   const lista = [];
   for (const p of json.meshes[no.mesh].primitives) {
     const nomes = Object.keys(p.attributes).filter((k) => k !== 'COLOR_0').sort();
-    const atributos = Object.fromEntries(Object.keys(p.attributes).map((k) => [k, lerAcessor(doc, p.attributes[k])]));
+    /* a entrada conta com a precisão em que o pacote a grava */
+    const atributos = Object.fromEntries(Object.keys(p.attributes).map((k) => [k, compactar(plano.get(k), lerAcessor(doc, p.attributes[k])).acessor]));
     const m = json.materials[p.material], fator = corDoMaterial(m), cor = atributos.COLOR_0;
     const material = canonico([nomeDe(m), superficieCompleta(doc, m), p.mode ?? 4, p.extras ?? null]);
     const indices = p.indices === undefined ? Array.from({ length: atributos.POSITION.quantos }, (_, i) => i) : lerAcessor(doc, p.indices).dados;
@@ -82,14 +84,17 @@ function triangulosDe(doc, no, nomeDe) {
 export function descrever(doc, { entrada = false } = {}) {
   const { json } = doc;
   const nomeDe = entrada ? (m) => (funde(m) ? superficieDe(m).nome : m.name) : (m) => m.name;
+  const plano = entrada ? planoDe(doc) : new Map();
+  /* a extensão dos tipos menores é do pacote, e não do que o arquivo diz de si */
+  const exigidas = (json.extensionsRequired ?? []).filter((e) => e !== QUANTIZACAO);
   return {
-    geral: canonico([json.scenes[0].extras ?? null, json.asset.extras ?? null, json.asset.version, json.extras ?? null, json.extensionsRequired ?? null, nosDe(doc), json.nodes.map((n) => n.extras ?? null), json.scenes[0].nodes]),
+    geral: canonico([json.scenes[0].extras ?? null, json.asset.extras ?? null, json.asset.version, json.extras ?? null, exigidas.length ? exigidas : null, nosDe(doc), json.nodes.map((n) => n.extras ?? null), json.scenes[0].nodes]),
     peles: canonico(json.nodes.map((n) => {
       if (n.skin === undefined) return null;
       const s = json.skins[n.skin];
       return { juntas: s.joints.map((i) => json.nodes[i].name), raiz: s.skeleton === undefined ? null : json.nodes[s.skeleton].name, inversas: s.inverseBindMatrices === undefined ? null : [...lerAcessor(doc, s.inverseBindMatrices).dados] };
     })),
-    malhas: new Map(json.nodes.filter((n) => n.mesh !== undefined).map((n) => [n.name, { proprios: canonico([json.meshes[n.mesh].name, json.meshes[n.mesh].extras ?? null, json.meshes[n.mesh].weights ?? null]), triangulos: triangulosDe(doc, n, nomeDe) }])),
+    malhas: new Map(json.nodes.filter((n) => n.mesh !== undefined).map((n) => [n.name, { proprios: canonico([json.meshes[n.mesh].name, json.meshes[n.mesh].extras ?? null, json.meshes[n.mesh].weights ?? null]), triangulos: triangulosDe(doc, n, nomeDe, plano) }])),
   };
 }
 
