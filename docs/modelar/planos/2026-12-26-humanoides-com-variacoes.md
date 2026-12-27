@@ -143,6 +143,8 @@ Fatia 6, acrescentada em 2026-12-26 com a autorização da pessoa ("Pode começa
 
 Fatia 6, feita em 2026-12-26 e aceita pela pessoa também no Zumbi B ("pode aplicar"): num sorteio novo de 96 passam 94, contra 42 antes, com 0 mm de diferença na forma parada. A dobra que ela apontou no ombro, com o braço erguido, virou caso de teste. A torção que sobra na axila foi ensaiada com diagonais trocadas e com um anel a mais, e nenhuma melhora à vista; segue em aberto.
 
+Entrega da fatia 5, 2026-12-27: a pessoa viu o Zumbi B na Unity de prova, com a pintura como está, e autorizou oferecê-lo ao jogo ("Pode oferecer"). O pacote 1.1.0 foi oferecido à sessão do Jogo02, com instruções e perguntas sobre URP, distância da câmera, quantidade, quedas e colisores. A fatia fecha quando ele for visto dentro do jogo.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

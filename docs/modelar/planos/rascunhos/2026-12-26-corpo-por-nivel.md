@@ -8,7 +8,7 @@
 
 **Responsável:** a IA da sessão conduz, com um `implementador`; a pessoa aprova o plano e cada forma ou movimento.
 
-**Decisões que esperam a pessoa:** aceitar o novo movimento do Zumbi B no ombro (recomendação: aceitar, vendo a página), e no joelho e pescoço. Nenhuma delas muda a forma parada.
+**Decisões que esperam a pessoa:** a malha nova do ombro (fatia 4), quando houver o antes e depois. O movimento novo do ombro e do joelho no Zumbi B foi aceito em 2026-12-26 ("pode aplicar"), e as fatias 1 e 2 estão feitas pelo plano de humanoides.
 
 **Repositório e base:** este repositório, sobre `2835f9bfd`. Filho C do [motor de pessoas](2026-12-26-motor-de-pessoas.md). Em 2026-12-26 a pessoa autorizou começar o conserto do ombro quando este plano estivesse pronto ("Pode começar"), sem esperar o primeiro zumbi fechar; as demais fatias esperam.
 
