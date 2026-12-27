@@ -1,4 +1,5 @@
 {
+  "aprovacao": { "id": "zumbi-b", "origem": "plano dos humanoides com variações, andamento da fatia 5, 2026-12-27: \"Aprovo a forma\"" },
   "camadas": {
     "cabeca": {
       "altura": 94,
@@ -286,7 +287,7 @@
     }
   },
   "cores": "sha256:8a5768d3c74ae06d527f99868ecae023980405c49acf80d891eda449010711a3",
-  "forma": "sem-aprovacao",
+  "forma": "aprovada",
   "formato": "modelar.humanoide@1",
   "id": "zumbi-b",
   "imagem": "sha256:8ed7166761e2929a8d0832fc8f4b59887032a5dd3a261c8b6bd6f1284512ed18",
