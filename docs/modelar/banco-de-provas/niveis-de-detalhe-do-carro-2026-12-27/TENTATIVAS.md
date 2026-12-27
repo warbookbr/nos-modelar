@@ -144,3 +144,7 @@ A regra de cada perfil saiu como se queria. O hatch, a perua, os SUVs, a minivan
 O que ainda não está bom: no roadster e no sedã baixo o para-choque é baixo e a placa da frente encolhe de 92 mm de altura para 75 e 64; no hatch, a maçaneta de trás fica logo acima da linha deitada da porta, sobre o arco; e o que a fatia 2 já dizia continua, com a van de frente igual à do sedã, retrovisores e limpadores de um tamanho só e as linhas discretas de longe.
 
 O estilo `detalhado` é o nome curto de `detalhe: 'detalhado'` e dá o mesmo carro. Com ele a ferramenta de aprovação guarda os hashes dos 19 como guarda os dos outros estilos, sem mudança nela.
+
+## O aceite dos 19
+
+A pessoa aceitou os 19 carros detalhados: "sim, aceito os 19 e pode enviar" (por: brigsd, 2026-12-27). Ela soube que a placa da frente é mais baixa no sedã baixo e no roadster, que a maçaneta de trás do hatch fica logo acima da linha da porta, que a van e o furgão repetem a frente do sedã e que as linhas do capô e da tampa quase somem de longe.
