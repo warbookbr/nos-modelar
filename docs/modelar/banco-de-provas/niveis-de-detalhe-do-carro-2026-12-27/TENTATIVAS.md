@@ -53,3 +53,7 @@ Na lataria, o arco de 16 lados custa 88 dos 392 a mais do nível 2.
 O nível 2 pede uma camada de detalhes a mais, ancorada no esqueleto, e regras onde os perfis diferem: a linha da tampa muda em hatch, perua, SUV e van, em que a face de trás leva o vidro, e na picape, que já tem a linha dela; a placa de trás precisa de largura livre entre as lanternas; as portas são duas ou quatro; e o retrovisor segue o canto da frente da janela. As luzes passam de chapa a moldura com lente. A roda ganha uma opção de `aro` com raios.
 
 O nível 3 pede tudo isso, mais o interior separado do conversível, com o número de bancos e a altura de trás por perfil, o vão tirado de uma cabine fechada, a carga da van-furgão sem bancos, material transparente nas receitas e as quinas da cabine nos tetos que os perfis têm.
+
+## A escolha
+
+A pessoa viu os três níveis e escolheu o 2, com teto de 4.000 triângulos no sedã e o do conversível a decidir com os carros prontos: "sim, aprovo o nível 2 e pode construir os quatro" (por: brigsd, 2026-12-27). Ela soube das linhas que somem de longe, do peso das rodas e das 4 faces finas.
