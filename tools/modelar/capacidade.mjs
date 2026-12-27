@@ -43,6 +43,11 @@ export const CAPACIDADES = Object.freeze({
   gaiolaAneis: { arquivo: 'procedural/nucleo/gaiola-aneis.js', funcao: 'gaiolaPorEstacoes', de: ESTACOES },
   gaiolaPorLacos: { arquivo: 'procedural/nucleo/gaiola-por-lacos.js', funcao: 'gaiolaPorLacos', de: 'procedural/nucleo/gaiola-por-lacos.js' },
   lacosPelasVistas: { arquivo: 'procedural/nucleo/lacos-pelas-vistas.js', funcao: 'lacosPelasVistas', de: 'procedural/nucleo/lacos-pelas-vistas.js' },
+  solidoPelasVistas: { arquivo: 'procedural/nucleo/lacos-pelas-vistas.js', funcao: 'solidoPelasVistas', de: 'procedural/nucleo/lacos-pelas-vistas.js' },
+  alisarPontosDaCurva: { arquivo: 'procedural/nucleo/alisar-curvas.js', funcao: 'alisarPontosDaCurva', de: 'procedural/nucleo/alisar-curvas.js' },
+  rebaixoPorContorno: { arquivo: 'procedural/nucleo/rebaixo-por-contorno.js', funcao: 'rebaixoPorContorno', de: 'procedural/nucleo/rebaixo-por-contorno.js' },
+  quinasArredondadas: { arquivo: 'procedural/nucleo/quinas-arredondadas.js', funcao: 'solidoPelasVistas', de: 'procedural/nucleo/lacos-pelas-vistas.js' },
+  cantoArredondado: { arquivo: 'procedural/nucleo/quinas-arredondadas.js', funcao: 'cantoArredondado', de: 'procedural/nucleo/quinas-arredondadas.js' },
   paineisPorVaos: { arquivo: 'procedural/nucleo/paineis-por-vaos.js', funcao: 'paineisPorVaos', de: 'procedural/nucleo/paineis-por-vaos.js' },
   curvaDaGaiola: { arquivo: 'procedural/nucleo/curva-da-gaiola.js', funcao: 'curvaDaGaiola', de: 'procedural/nucleo/curva-da-gaiola.js', usa: { gaiolaPorLacos: 'procedural/nucleo/gaiola-por-lacos.js' } },
   normalDaGaiola: { arquivo: 'procedural/nucleo/normal-da-gaiola.js', funcao: 'conferirNormalDaGaiola', de: 'procedural/nucleo/normal-da-gaiola.js' },
@@ -78,6 +83,15 @@ export const CAPACIDADES = Object.freeze({
   passosDaCaixaDeChapa: { arquivo: 'procedural/extensoes/chapa-dobrada/caixa.js', funcao: 'passosDaCaixaDeChapa', de: 'procedural/extensoes/chapa-dobrada/caixa.js' },
   passosDaCascaDoLoft: { arquivo: 'procedural/nucleo/casca-pela-receita.js', funcao: 'passosDaCascaDoLoft', de: 'procedural/nucleo/casca-pela-receita.js' },
   pinhaoECremalheira: { arquivo: 'procedural/familias/engrenagem/engrenamento.js', funcao: 'pinhaoECremalheira', de: 'procedural/familias/engrenagem/engrenamento.js' },
+});
+
+/* as fichas que existem no código e este comando ainda não acha, com o que falta a cada uma; o teste acusa a ficha que não está nem aqui nem na lista */
+export const FICHAS_FORA_DA_LISTA = Object.freeze({
+  ajustarCurvaLisa: 'passa das 60 linhas',
+  conformarNaChapa: 'não diz a peça de exemplo',
+  superficieDeclarada: 'fica fora do cabeçalho do arquivo, onde este comando não lê',
+  referenciaDeSilhueta: 'não diz a peça de exemplo',
+  silhuetaContraReferencia: 'não diz a peça de exemplo',
 });
 
 export const LIMITE_DE_LINHAS = 60;

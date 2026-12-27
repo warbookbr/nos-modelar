@@ -72,9 +72,9 @@ describe('os estilos do carro low poly', () => {
     expect(comFina).toBeLessThanOrEqual(5);
   });
 
-  it('defeito plantado: o brinquedo do desenho tem face fina, a roda larga sai da lataria e o teto apertado acusa', () => {
+  it('defeito plantado: o brinquedo do desenho, de quina viva, tem face fina, a roda larga sai da lataria e o teto apertado acusa', () => {
     const p = parametrosDoCarro({ perfil: 'base', estilo: 'brinquedo' });
-    expect(defeitos({ ...p, comprimento: 2700, largura: 1620, altura: 1620, diametroPneu: 0.52, entreEixos: 0.545, balancoDianteiro: 0.225, alturaDaCintura: 0.6 }, 2000).join()).toMatch(/finas/);
+    expect(defeitos({ ...p, comprimento: 2700, largura: 1620, altura: 1620, diametroPneu: 0.52, entreEixos: 0.545, balancoDianteiro: 0.225, alturaDaCintura: 0.6, raioDosCantos: 0 }, 2000).join()).toMatch(/finas/);
     const s = solidoDoCarro(p);
     const roda = s.rodas.dianteiraEsq;
     expect(defeitos(p, 2000, { ...s, rodas: { ...s.rodas, dianteiraEsq: { ...roda, vertices: roda.vertices.map(([x, y, z]) => [x + 40, y, z]) } } })).toEqual(['roda para fora']);

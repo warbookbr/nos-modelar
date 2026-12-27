@@ -228,6 +228,14 @@
       "maximo": 1,
       "medio": 1
     },
+    "raioDosCantos": {
+      "tipo": "numero",
+      "unidade": "mm",
+      "padrao": 0,
+      "minimo": 0,
+      "maximo": 110,
+      "medio": 0
+    },
     "ombroDoArco": {
       "tipo": "escolha",
       "opcoes": [
@@ -389,6 +397,14 @@
     }
   },
   "restricoes": [
+    {
+      "id": "raio-dos-cantos-sem-forma",
+      "expressao": "raioDosCantos <= 0",
+      "motivo": "os cantos arredondados só têm forma no estilo `brinquedo`; use raioDosCantos 0, ou o estilo brinquedo",
+      "ajustar": [
+        "raioDosCantos"
+      ]
+    },
     {
       "id": "arco-traseiro-longe-da-traseira",
       "expressao": "comprimento * (1 - entreEixos - balancoDianteiro) - diametroPneu * altura / 2 * (1 + folgaDoArco) >= 80",
@@ -2078,6 +2094,7 @@
         "altura": 1.14
       },
       "parametros": {
+        "raioDosCantos": 110,
         "larguraPneu": 0.5,
         "fresta": "nenhuma",
         "molduraDaJanela": 50,
@@ -2422,6 +2439,14 @@
         }
       },
       "restricoes": [
+        {
+          "id": "raio-dos-cantos-sem-forma",
+          "expressao": "raioDosCantos <= 110",
+          "motivo": "os cantos arredondados foram desenhados até 110 mm; use raioDosCantos até 110",
+          "ajustar": [
+            "raioDosCantos"
+          ]
+        },
         {
           "id": "picape-cacamba-curta-demais",
           "quando": {

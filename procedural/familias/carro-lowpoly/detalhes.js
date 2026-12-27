@@ -25,6 +25,7 @@
 import { LARGURA_DA_FRESTA, menorXDasCadeias } from './contornos.js';
 import { vistasDaTampa, vistasDoFimDaPorta } from './cabine-aberta.js';
 import { ESPESSURA, deslocar, tira } from './vidros.js';
+import { contornoDaLuz, paraChoqueArredondado } from './arredondado.js';
 
 /* a largura do sulco da fresta, em mm: as paredes ficam a 4 mm da linha da folha na vista de lado, dentro dos 5 mm do gate do trecho */
 export { LARGURA_DA_FRESTA };
@@ -68,7 +69,7 @@ export function cadeiasDasPortas(E) {
   if (E.cabineAberta) {
     const alto = anel.findIndex((q, i) => q[1] === E.cabineAberta.borda && anel[i + 1]?.[1] === q[1]) + 1;
     const pts = [...anel.slice(alto), ...anel.slice(0, alto)];
-    return [{ camada: CAMADAS_DAS_FRESTAS.dianteira, nome: 'portaDianteira', secao: E.corpo, pts }];
+    return [{ camada: CAMADAS_DAS_FRESTAS.dianteira, nome: 'portaDianteira', secao: E.secaoDoCorpo ?? E.corpo, pts }];
   }
   const n = anel.length;
   const k = Math.floor((n - 1) / 2);
@@ -89,7 +90,7 @@ export function cadeiasDasPortas(E) {
    roda, o recorte desce pelo vão dele até a altura do eixo: parando no arco, os dois se tocavam numa aresta só e a lataria não fechava. */
 const cadeiaDaCabine = (E, recorte) => {
   const { linhaDaCabine: [pe, alto], linhaNoArco } = E.cacamba;
-  return { camada: LINHAS_DA_PICAPE.linhaDaCabine, nome: 'linhaDaCabine', secao: E.corpo.slice(1), pts: [recorte && linhaNoArco ? [pe[0], E.A.R] : pe, recorte ? [alto[0], alto[1] + FOLGA_DO_RECORTE] : alto] };
+  return { camada: LINHAS_DA_PICAPE.linhaDaCabine, nome: 'linhaDaCabine', secao: (E.secaoDoCorpo ?? E.corpo).slice(1), pts: [recorte && linhaNoArco ? [pe[0], E.A.R] : pe, recorte ? [alto[0], alto[1] + FOLGA_DO_RECORTE] : alto] };
 };
 /* a cadeia da porta do conversível com a ponta de trás além da borda do vão, para o sulco sair aberto por cima; a da frente acaba na
    borda, embaixo da moldura do para-brisa, que ele não corta */
@@ -112,7 +113,7 @@ function vistasDaLinhaDaTampa(E, sx, de, ate) {
 
 /* a superfície do lado da carroceria na seção, meio lado (x > 0), subindo de y0 a y1: o corpo de baixo e a estufa, que começa no último
    ponto dele, estendidos pelas retas das pontas */
-const superficieDoLado = (E, y0, y1, secao = [...E.corpo, ...E.estufa.slice(1)]) => menorXDasCadeias([secao], y0, y1);
+const superficieDoLado = (E, y0, y1, secao = E.secaoComACabine ?? [...E.corpo, ...E.estufa.slice(1)]) => menorXDasCadeias([secao], y0, y1);
 
 /* as vistas de uma cadeia do lado `sx`, com a tira de `de` a `ate` mm para fora da superfície */
 function vistasDaFresta(E, { camada, nome, pts, secao }, sx, de, ate, { fundoReto = false } = {}) {
@@ -237,7 +238,7 @@ function vistasDaLuz(nome, luz, peca, { recorte = false } = {}) {
   const F = FOLGA_DO_RECORTE;
   /* a superfície em [x, z], de dentro para fora, 1 mm além da borda de dentro e 5 mm além do fim da dobra: a frente e o lado cortam as
      pontas */
-  const superficie = peca.dobra
+  const superficie = peca.dobra?.contorno ? contornoDaLuz(x0 - 1, peca.dobra) : peca.dobra
     ? [[x0 - 1, zF], [xF, zF], alem([xF, zF], [peca.dobra.x, peca.dobra.z], 5)]
     : [[x0 - 1, zF], [x1 + 1, zF]];
   /* subindo o x pela face, a direita é para dentro na frente e para fora atrás */
@@ -298,7 +299,7 @@ export function vistasDosDetalhes(E, camadas) {
     for (const nome of PARA_CHOQUES) {
       const pc = E.paraChoques[nome];
       const chave = `paraChoque${maiuscula(nome)}`;
-      paraChoques[chave] = vistasDoParaChoque(chave, pc, camadas.corpoDeBaixo);
+      paraChoques[chave] = E.raio ? paraChoqueArredondado(chave, pc, E) : vistasDoParaChoque(chave, pc, camadas.corpoDeBaixo);
       recortes[chave] = vistasDoRecorteDoParaChoque(`recorte${maiuscula(chave)}`, pc, E.A.meiaLargura);
     }
   }

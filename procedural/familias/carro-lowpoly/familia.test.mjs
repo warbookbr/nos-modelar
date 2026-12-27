@@ -100,6 +100,7 @@ describe('a família carro-lowpoly no registro', () => {
    faixas dos parâmetros que elas citam (as contas são lineares em cada parâmetro, e o extremo de cada uma fica num canto). */
 describe('a recusa de cada restrição diz o valor que serve', () => {
   const VIOLACOES = {
+    'raio-dos-cantos-sem-forma': { raioDosCantos: 60 },
     'arco-traseiro-longe-da-traseira': { comprimento: 3000, entreEixos: 0.7 },
     'arco-dianteiro-longe-da-frente': { balancoDianteiro: 0.12, diametroPneu: 0.55 },
     'para-choque-dobra-o-canto': { paraChoque: 'peca', perfil: 'grande', diametroPneu: 0.526, entreEixos: 0.681, altura: 2092 },
@@ -245,9 +246,10 @@ describe('a família carro-lowpoly sob ataque (revisão adversarial)', () => {
     expect(recusados).toEqual([]);
   });
 
-  it('cada extremo de cada faixa é aceito a partir do padrão ou de algum perfil: a faixa não promete o que nenhuma sonda da aprovação constrói', () => {
-    const { parametros, perfis } = CONTRATO_LIDO;
-    const bases = [{}, ...Object.keys(perfis).map((perfil) => ({ perfil }))];
+  it('cada extremo de cada faixa é aceito a partir do padrão, de algum perfil ou de algum estilo: a faixa não promete o que nenhuma sonda da aprovação constrói', () => {
+    const { parametros, perfis, estilos } = CONTRATO_LIDO;
+    /* o raio dos cantos só tem forma num estilo */
+    const bases = [{}, ...Object.keys(perfis).map((perfil) => ({ perfil })), ...Object.keys(estilos).map((estilo) => ({ estilo }))];
     for (const completar of [parametrosDeAntes, parametrosDoCarro]) {
       const aceito = (pedido) => { try { completar(pedido); return true; } catch { return false; } };
       const nunca = Object.entries(parametros).filter(([, p]) => p.tipo !== 'escolha').flatMap(([nome, p]) => ['minimo', 'maximo']

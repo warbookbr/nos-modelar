@@ -48,6 +48,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -59,7 +60,7 @@
       }
     },
     "varredura": {
-      "sondas": 107,
+      "sondas": 109,
       "recusasDeclaradas": [
         {
           "ponto": "afunilamentoDaEstufa=69",
@@ -128,6 +129,10 @@
         {
           "ponto": "perfilDaTraseira=van",
           "restricao": "suv-traseira-ate-42-graus"
+        },
+        {
+          "ponto": "raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         }
       ]
     },
@@ -176,6 +181,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -228,6 +234,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -280,6 +287,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -332,6 +340,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -384,6 +393,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "duas",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -436,6 +446,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "duas",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -488,6 +499,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -540,6 +552,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -592,6 +605,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -644,6 +658,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -696,6 +711,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -748,6 +764,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -800,6 +817,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -852,6 +870,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "duas",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -904,6 +923,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -956,6 +976,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "duas",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -1008,6 +1029,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro-longo",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 60,
           "teto": "plano-sem-chanfro",
@@ -1060,6 +1082,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro-longo",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 58,
           "teto": "plano-sem-chanfro",
@@ -1112,6 +1135,7 @@
           "picoDoTeto": 30,
           "portaMalas": "tampa-no-pe",
           "portas": "quatro-longo",
+          "raioDosCantos": 0,
           "recuoDaRoda": 20,
           "salienciaDoOmbro": 58,
           "teto": "plano-sem-chanfro",
@@ -1123,7 +1147,7 @@
       }
     },
     "escalasDosPerfis": {
-      "sondas": 1064,
+      "sondas": 1102,
       "recusasDeclaradas": [
         {
           "ponto": "alto: afunilamentoDaEstufa=69",
@@ -1168,6 +1192,10 @@
         {
           "ponto": "alto: inclinacaoDoParaBrisa=65",
           "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "alto: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "baixo: afunilamentoDaEstufa=69",
@@ -1222,6 +1250,10 @@
           "restricao": "topo-do-arco-abaixo-da-cintura"
         },
         {
+          "ponto": "baixo: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "base: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1268,6 +1300,10 @@
         {
           "ponto": "base: fimDaEstufa=0.24",
           "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "base: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "compacto: altura=2100",
@@ -1326,6 +1362,10 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
+          "ponto": "compacto: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "conversivel: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1380,6 +1420,10 @@
         {
           "ponto": "conversivel: largura=1300",
           "restricao": "conversivel-estreito"
+        },
+        {
+          "ponto": "conversivel: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "conversivel-compacto: afunilamentoDaEstufa=69",
@@ -1454,6 +1498,10 @@
           "restricao": "conversivel-estreito"
         },
         {
+          "ponto": "conversivel-compacto: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "grande: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1484,6 +1532,10 @@
         {
           "ponto": "grande: fimDaEstufa=0.24",
           "restricao": "teto-antes-do-vidro-traseiro"
+        },
+        {
+          "ponto": "grande: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "hatch: afunilamentoDaEstufa=69",
@@ -1558,6 +1610,10 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
+          "ponto": "hatch: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "minivan: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1604,6 +1660,10 @@
         {
           "ponto": "minivan: inclinacaoDoParaBrisa=65",
           "restricao": "suv-traseira-ate-42-graus"
+        },
+        {
+          "ponto": "minivan: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "perua: afunilamentoDaEstufa=69",
@@ -1678,6 +1738,10 @@
           "restricao": "vidro-traseiro-ate-42-graus"
         },
         {
+          "ponto": "perua: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "picape: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1716,6 +1780,10 @@
         {
           "ponto": "picape: inclinacaoDoParaBrisa=65",
           "restricao": "picape-cacamba-curta-demais"
+        },
+        {
+          "ponto": "picape: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "picape-dupla: afunilamentoDaEstufa=69",
@@ -1790,6 +1858,10 @@
           "restricao": "picape-dupla-janela-da-porta-estreita"
         },
         {
+          "ponto": "picape-dupla: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "picape-estendida: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1858,6 +1930,10 @@
           "restricao": "picape-estendida-janela-de-tras-estreita"
         },
         {
+          "ponto": "picape-estendida: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "roadster: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -1912,6 +1988,10 @@
         {
           "ponto": "roadster: largura=1300",
           "restricao": "conversivel-estreito"
+        },
+        {
+          "ponto": "roadster: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "suv: afunilamentoDaEstufa=69",
@@ -1986,6 +2066,10 @@
           "restricao": "suv-porta-contra-arco-da-frente"
         },
         {
+          "ponto": "suv: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "suv-curto: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -2028,6 +2112,10 @@
         {
           "ponto": "suv-curto: inclinacaoDoParaBrisa=65",
           "restricao": "suv-duas-janela-da-frente-estreita"
+        },
+        {
+          "ponto": "suv-curto: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         },
         {
           "ponto": "suv-longo: afunilamentoDaEstufa=69",
@@ -2086,6 +2174,10 @@
           "restricao": "suv-porta-contra-arco-da-frente"
         },
         {
+          "ponto": "suv-longo: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "van: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -2122,6 +2214,10 @@
           "restricao": "suv-traseira-ate-42-graus"
         },
         {
+          "ponto": "van: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
+        },
+        {
           "ponto": "van-furgao: afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
         },
@@ -2156,67 +2252,71 @@
         {
           "ponto": "van-furgao: inclinacaoDoParaBrisa=65",
           "restricao": "suv-traseira-ate-42-graus"
+        },
+        {
+          "ponto": "van-furgao: raioDosCantos=110",
+          "restricao": "raio-dos-cantos-sem-forma"
         }
       ]
     },
     "estilos": {
       "brinquedo": {
         "alto": {
-          "hash": "sha256:b8a62588ad55d82c92f228af925b2235c80e2ee80ed05d9b3663772df7b27bf5"
+          "hash": "sha256:7ae4d45c6331edc0edcb2ed8c36efcc50fd9399e550f787547648d0ed5d8497c"
         },
         "baixo": {
-          "hash": "sha256:40b21453c34d8a72be89403cd21da05016b5e8753fabc8ba2852fe818e60c87c"
+          "hash": "sha256:6452b2218be290864908288cf019167189b3696b3790fd3b558c7f2861ba4939"
         },
         "base": {
-          "hash": "sha256:c6582bea8e20d17aaaf81a66186e2539fdfab54256db28fb946b9e77d0e4f1f4"
+          "hash": "sha256:10740c2863a7da9253f9939aab743d748f6d7f37cffcbceeaff8cf7140c83ab6"
         },
         "compacto": {
-          "hash": "sha256:12c7ed80e57c786e8b07cd11fdf78e56edf193b242b5c2f7b49d10cd45a0808f"
+          "hash": "sha256:4449ab7f97d8c8969acaf481a7a43b740a2e7f914fef360ed228fad9c8794b9c"
         },
         "conversivel": {
-          "hash": "sha256:8c76d4e343e8a1fe8ffe7eaa250b8500ef20996ac4ba4db1dad95261ed9f9e98"
+          "hash": "sha256:6a0a5653e8d250aba11aa5c9630a2367f9f6ab4e56ab4a128cd4679a84da0e20"
         },
         "conversivel-compacto": {
-          "hash": "sha256:e679d03c8237f5bedd63a687dadea841018ed654d8076141359c9694f47b186f"
+          "hash": "sha256:cc0529f35d43ffdf5b05a60c56878c2bc96cdaf5596a0cc3c021ce5b4d150caa"
         },
         "grande": {
-          "hash": "sha256:9631b56d47542049c9da05d43c2bd34fd90221cbde84d7766252457d3c1cb3bc"
+          "hash": "sha256:f68ed3d483a88077aa0d62f2b59b446f9ed8441be41b0f483cc8dcb265158eb9"
         },
         "hatch": {
-          "hash": "sha256:b199268b89434024831f331ea07ac654eb275bd11dee761eb9ac8281d7064ced"
+          "hash": "sha256:023e4ee813e39c79131884b657bca945fa64e8653145f351f2c991468884a2f9"
         },
         "minivan": {
-          "hash": "sha256:4824b29de4aa75e5eb5cbbcf0c0bee894dbefa4281067573357da66db0f80619"
+          "hash": "sha256:958f156eb026baa87039b241b3d63e10790a98ba13b67ac9c94f17ba67d3840a"
         },
         "perua": {
-          "hash": "sha256:3498c17c78b2c68f46b4fd394704cc67e5869b861e52b18ed64a294495f00039"
+          "hash": "sha256:3d57840358d3509208ed1d466fe9ebc8afa155e5e15ecdd1733ff6620afa235c"
         },
         "picape": {
-          "hash": "sha256:cbacdcd1e9d63cb2092a234cb57ef96bdd239e2f7d15a87a6e2ade87551c64b4"
+          "hash": "sha256:c004af54ffd77093c7d66b8544699383ff2b0b0442d9c3e810d282443351163c"
         },
         "picape-dupla": {
-          "hash": "sha256:9fe8600af0f2b23ee2158f9522db62f70a853ff096ddbf75abad3aac0c187ad1"
+          "hash": "sha256:8bc70932370d11389ecc525e2f79bd48fd140e334180e1270ac7385d51a231d2"
         },
         "picape-estendida": {
-          "hash": "sha256:bd96de288ce3320bbc9fcda5c7d41d41358994eee180ed8f353e26d3321b34cb"
+          "hash": "sha256:703b927b41b0b5bf4807735f777b351e9b2ebc7e84ca36d1fec6feb53543bd39"
         },
         "roadster": {
-          "hash": "sha256:aecb7d549bf9a4f18decef8876a7984d65ae5d8193171195d3323bc234804b44"
+          "hash": "sha256:1be4aef8e76e9dd7e44ed350d9b23eeadfe255d94c614ae078e64fddd940235f"
         },
         "suv": {
-          "hash": "sha256:0b564e8d976085adfc11507a9581755b3c5e6504dcab1540d6d6a48f87aeff6b"
+          "hash": "sha256:5a87109344812bc97f1ffdbe692ec4d54bd0d4b620398055394b5f387ddb7880"
         },
         "suv-curto": {
-          "hash": "sha256:4ef0a6d54b860a50a3f2b109c9cd96790d7aac34097036f0044ab3d646d339fe"
+          "hash": "sha256:882c366fd19366e8a968ad0fc01ca4b58a0f84add2eefad64c3c4a56d02fb4a7"
         },
         "suv-longo": {
-          "hash": "sha256:1483d525f5e9f5a17c32881978f0170398e8c59f83dc40e965afc9cb6f8a25b2"
+          "hash": "sha256:14677d41951911d0142cfb841fe16481c5651902c74e719a7d6736d8d375a84d"
         },
         "van": {
-          "hash": "sha256:df1ec8462c60205a04883cdc616dbeed8e99472dc819a32bc2bd08d398ba2d16"
+          "hash": "sha256:7f5395771cf367d528be4ae9f744673ac2303a02bb7d2053b2dae7a219b8a0c5"
         },
         "van-furgao": {
-          "hash": "sha256:a3ace44c5cc1b2b8340dc5f7b60b391cb103774df6acb64b8cc2abed3657185b"
+          "hash": "sha256:a63dcf57cf170c113ef2561dc138b1123a77435a3d5952cf195b5c14cc234edd"
         }
       },
       "minimo": {
@@ -2344,68 +2444,68 @@
         "hash": "sha256:91018fed2f2c8fc790fc2f76e9e676e31e8fa32885091d6fbeab0b7b3a29d9c3"
       }
     },
-    "observacao": "a pessoa viu os cinco tamanhos nas variantes da receita do carro de base, com a mesma geometria dos perfis; sobre o de base: \"sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia.\"; sobre o compacto, o grande, o baixo e o alto: \"sim, aceito os quatro tamanhos do carro\" (por: brigsd, 2026-12-22); o aceite vale para o formato geral; sobre o hatch: \"sim, aprovo a forma do hatch e pode encurtar os limites\"; sobre o canto reto corrigido no hatch, no compacto e no baixo (docs/modelar/banco-de-provas/hatch-lowpoly-2026-12-23/tres-quartos-antes-depois.png): \"sim, aceito o canto corrigido nos três e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/isometrica-traseira.png): \"sim, aprovo a forma da perua e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua de 4.770 mm, no lugar da de 4.200 (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/nova-tras.png): \"sim, aprovo a perua de 4,77 m e pode enviar\" (por: brigsd, 2026-12-24); sobre a ponta do para-choque de trás do hatch e do compacto (docs/modelar/banco-de-provas/para-choque-perto-do-arco-2026-12-24/de-perto.png): \"sim, aceito a nova ponta do para-choque e pode enviar\" (por: brigsd, 2026-12-24); sobre a roda nova nos sete perfis de antes (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/roda-antes-e-depois.png) e sobre as picapes simples, estendida e dupla, com o piso escuro da caçamba (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/simples-tras.png, estendida-tras.png e dupla-tras.png): \"sim, aceito as três picapes, a roda nova e o limite\" (por: brigsd, 2026-12-24) SUV, SUV longo e SUV curto, vistos em docs/modelar/banco-de-provas/suv-lowpoly-2026-12-25/suv-frente.png, suv-tras.png, suv-lateral.png e nas imagens irmãs dos outros dois: \"sim, aceito os três SUVs e o novo limite do teto\" (por: brigsd, 2026-12-25). Van, furgão de carga (com vidro atrás) e minivan, vistos em docs/modelar/banco-de-provas/van-lowpoly-2026-12-25/van-frente.png, van-tras.png, van-lateral.png, van-frontal.png e nas imagens irmãs dos outros dois: \"sim, aceito as três vans e os dois limites novos\" (por: brigsd, 2026-12-25). Conversível de quatro lugares, roadster e conversível compacto, vistos em docs/modelar/banco-de-provas/conversivel-lowpoly-2026-12-25/conversivel-frente.png, conversivel-tras.png, conversivel-lateral.png, conversivel-cima.png, conversivel-interior.png e nas imagens irmãs dos outros dois: \"sim, aceito os três conversíveis e o limite de 2.700\" (por: brigsd, 2026-12-26). Sedã de base, sedã grande, hatch e sedã baixo sem face fina, com a lataria andando até 1,24 mm, vistos em docs/modelar/banco-de-provas/faces-finas-do-carro-2026-12-26/antes-e-depois.png: \"sim, aceito os quatro e pode enviar\" (por: brigsd, 2026-12-26). Os 19 perfis nos estilos brinquedo e mínimo, vistos em docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/brinquedo-19.png e docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/minimo-19.png, e as picapes também de trás, com a janela pequena da simples, a janela estreita e a falta da faixa clara na estendida e a caçamba curta da dupla ditas antes: \"sim, aceito os dois estilos e pode fechar e enviar\" (por: brigsd, 2026-12-26).",
+    "observacao": "a pessoa viu os cinco tamanhos nas variantes da receita do carro de base, com a mesma geometria dos perfis; sobre o de base: \"sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia.\"; sobre o compacto, o grande, o baixo e o alto: \"sim, aceito os quatro tamanhos do carro\" (por: brigsd, 2026-12-22); o aceite vale para o formato geral; sobre o hatch: \"sim, aprovo a forma do hatch e pode encurtar os limites\"; sobre o canto reto corrigido no hatch, no compacto e no baixo (docs/modelar/banco-de-provas/hatch-lowpoly-2026-12-23/tres-quartos-antes-depois.png): \"sim, aceito o canto corrigido nos três e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/isometrica-traseira.png): \"sim, aprovo a forma da perua e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua de 4.770 mm, no lugar da de 4.200 (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/nova-tras.png): \"sim, aprovo a perua de 4,77 m e pode enviar\" (por: brigsd, 2026-12-24); sobre a ponta do para-choque de trás do hatch e do compacto (docs/modelar/banco-de-provas/para-choque-perto-do-arco-2026-12-24/de-perto.png): \"sim, aceito a nova ponta do para-choque e pode enviar\" (por: brigsd, 2026-12-24); sobre a roda nova nos sete perfis de antes (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/roda-antes-e-depois.png) e sobre as picapes simples, estendida e dupla, com o piso escuro da caçamba (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/simples-tras.png, estendida-tras.png e dupla-tras.png): \"sim, aceito as três picapes, a roda nova e o limite\" (por: brigsd, 2026-12-24) SUV, SUV longo e SUV curto, vistos em docs/modelar/banco-de-provas/suv-lowpoly-2026-12-25/suv-frente.png, suv-tras.png, suv-lateral.png e nas imagens irmãs dos outros dois: \"sim, aceito os três SUVs e o novo limite do teto\" (por: brigsd, 2026-12-25). Van, furgão de carga (com vidro atrás) e minivan, vistos em docs/modelar/banco-de-provas/van-lowpoly-2026-12-25/van-frente.png, van-tras.png, van-lateral.png, van-frontal.png e nas imagens irmãs dos outros dois: \"sim, aceito as três vans e os dois limites novos\" (por: brigsd, 2026-12-25). Conversível de quatro lugares, roadster e conversível compacto, vistos em docs/modelar/banco-de-provas/conversivel-lowpoly-2026-12-25/conversivel-frente.png, conversivel-tras.png, conversivel-lateral.png, conversivel-cima.png, conversivel-interior.png e nas imagens irmãs dos outros dois: \"sim, aceito os três conversíveis e o limite de 2.700\" (por: brigsd, 2026-12-26). Sedã de base, sedã grande, hatch e sedã baixo sem face fina, com a lataria andando até 1,24 mm, vistos em docs/modelar/banco-de-provas/faces-finas-do-carro-2026-12-26/antes-e-depois.png: \"sim, aceito os quatro e pode enviar\" (por: brigsd, 2026-12-26). Os 19 perfis nos estilos brinquedo e mínimo, vistos em docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/brinquedo-19.png e docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/minimo-19.png, e as picapes também de trás, com a janela pequena da simples, a janela estreita e a falta da faixa clara na estendida e a caçamba curta da dupla ditas antes: \"sim, aceito os dois estilos e pode fechar e enviar\" (por: brigsd, 2026-12-26). Os 19 perfis do estilo brinquedo com os cantos arredondados, as colunas pousadas na linha da faixa e a tira de lataria embaixo do vidro, vistos em docs/modelar/banco-de-provas/cantos-arredondados-2026-12-26/brinquedo-arredondado-19.png, docs/modelar/banco-de-provas/cantos-arredondados-2026-12-26/brinquedo-arredondado-tras.png e nas quatro folhas de encontros ampliados, com o degrau atrás do vidro, o fim do farol, da lanterna e do para-choque fora da linha do canto e a ponta do capô da van ditos antes: \"sim, aceito os 19 e pode enviar\" (por: brigsd, 2026-12-27).",
     "estilos": {
       "brinquedo": {
-        "data": "2026-12-26",
-        "prancha": "docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/brinquedo-19.png",
+        "data": "2026-12-27",
+        "prancha": "docs/modelar/banco-de-provas/cantos-arredondados-2026-12-26/brinquedo-arredondado-19.png",
         "perfis": {
           "alto": {
-            "hash": "sha256:b8a62588ad55d82c92f228af925b2235c80e2ee80ed05d9b3663772df7b27bf5"
+            "hash": "sha256:7ae4d45c6331edc0edcb2ed8c36efcc50fd9399e550f787547648d0ed5d8497c"
           },
           "baixo": {
-            "hash": "sha256:40b21453c34d8a72be89403cd21da05016b5e8753fabc8ba2852fe818e60c87c"
+            "hash": "sha256:6452b2218be290864908288cf019167189b3696b3790fd3b558c7f2861ba4939"
           },
           "base": {
-            "hash": "sha256:c6582bea8e20d17aaaf81a66186e2539fdfab54256db28fb946b9e77d0e4f1f4"
+            "hash": "sha256:10740c2863a7da9253f9939aab743d748f6d7f37cffcbceeaff8cf7140c83ab6"
           },
           "compacto": {
-            "hash": "sha256:12c7ed80e57c786e8b07cd11fdf78e56edf193b242b5c2f7b49d10cd45a0808f"
+            "hash": "sha256:4449ab7f97d8c8969acaf481a7a43b740a2e7f914fef360ed228fad9c8794b9c"
           },
           "conversivel": {
-            "hash": "sha256:8c76d4e343e8a1fe8ffe7eaa250b8500ef20996ac4ba4db1dad95261ed9f9e98"
+            "hash": "sha256:6a0a5653e8d250aba11aa5c9630a2367f9f6ab4e56ab4a128cd4679a84da0e20"
           },
           "conversivel-compacto": {
-            "hash": "sha256:e679d03c8237f5bedd63a687dadea841018ed654d8076141359c9694f47b186f"
+            "hash": "sha256:cc0529f35d43ffdf5b05a60c56878c2bc96cdaf5596a0cc3c021ce5b4d150caa"
           },
           "grande": {
-            "hash": "sha256:9631b56d47542049c9da05d43c2bd34fd90221cbde84d7766252457d3c1cb3bc"
+            "hash": "sha256:f68ed3d483a88077aa0d62f2b59b446f9ed8441be41b0f483cc8dcb265158eb9"
           },
           "hatch": {
-            "hash": "sha256:b199268b89434024831f331ea07ac654eb275bd11dee761eb9ac8281d7064ced"
+            "hash": "sha256:023e4ee813e39c79131884b657bca945fa64e8653145f351f2c991468884a2f9"
           },
           "minivan": {
-            "hash": "sha256:4824b29de4aa75e5eb5cbbcf0c0bee894dbefa4281067573357da66db0f80619"
+            "hash": "sha256:958f156eb026baa87039b241b3d63e10790a98ba13b67ac9c94f17ba67d3840a"
           },
           "perua": {
-            "hash": "sha256:3498c17c78b2c68f46b4fd394704cc67e5869b861e52b18ed64a294495f00039"
+            "hash": "sha256:3d57840358d3509208ed1d466fe9ebc8afa155e5e15ecdd1733ff6620afa235c"
           },
           "picape": {
-            "hash": "sha256:cbacdcd1e9d63cb2092a234cb57ef96bdd239e2f7d15a87a6e2ade87551c64b4"
+            "hash": "sha256:c004af54ffd77093c7d66b8544699383ff2b0b0442d9c3e810d282443351163c"
           },
           "picape-dupla": {
-            "hash": "sha256:9fe8600af0f2b23ee2158f9522db62f70a853ff096ddbf75abad3aac0c187ad1"
+            "hash": "sha256:8bc70932370d11389ecc525e2f79bd48fd140e334180e1270ac7385d51a231d2"
           },
           "picape-estendida": {
-            "hash": "sha256:bd96de288ce3320bbc9fcda5c7d41d41358994eee180ed8f353e26d3321b34cb"
+            "hash": "sha256:703b927b41b0b5bf4807735f777b351e9b2ebc7e84ca36d1fec6feb53543bd39"
           },
           "roadster": {
-            "hash": "sha256:aecb7d549bf9a4f18decef8876a7984d65ae5d8193171195d3323bc234804b44"
+            "hash": "sha256:1be4aef8e76e9dd7e44ed350d9b23eeadfe255d94c614ae078e64fddd940235f"
           },
           "suv": {
-            "hash": "sha256:0b564e8d976085adfc11507a9581755b3c5e6504dcab1540d6d6a48f87aeff6b"
+            "hash": "sha256:5a87109344812bc97f1ffdbe692ec4d54bd0d4b620398055394b5f387ddb7880"
           },
           "suv-curto": {
-            "hash": "sha256:4ef0a6d54b860a50a3f2b109c9cd96790d7aac34097036f0044ab3d646d339fe"
+            "hash": "sha256:882c366fd19366e8a968ad0fc01ca4b58a0f84add2eefad64c3c4a56d02fb4a7"
           },
           "suv-longo": {
-            "hash": "sha256:1483d525f5e9f5a17c32881978f0170398e8c59f83dc40e965afc9cb6f8a25b2"
+            "hash": "sha256:14677d41951911d0142cfb841fe16481c5651902c74e719a7d6736d8d375a84d"
           },
           "van": {
-            "hash": "sha256:df1ec8462c60205a04883cdc616dbeed8e99472dc819a32bc2bd08d398ba2d16"
+            "hash": "sha256:7f5395771cf367d528be4ae9f744673ac2303a02bb7d2053b2dae7a219b8a0c5"
           },
           "van-furgao": {
-            "hash": "sha256:a3ace44c5cc1b2b8340dc5f7b60b391cb103774df6acb64b8cc2abed3657185b"
+            "hash": "sha256:a63dcf57cf170c113ef2561dc138b1123a77435a3d5952cf195b5c14cc234edd"
           }
         }
       },

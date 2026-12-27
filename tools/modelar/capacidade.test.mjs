@@ -1,10 +1,10 @@
 /* capacidade.test.mjs — a ficha de cada capacidade de gaiola: recortada do cabeçalho, em até 60 linhas, com os campos no código e o exemplo executável */
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { REGISTRO_OPERACOES } from '../../procedural/nucleo/entrada.js';
-import { CAPACIDADES, LIMITE_DE_LINHAS, executar, lerFicha, nomesPublicados } from './capacidade.mjs';
+import { CAPACIDADES, FICHAS_FORA_DA_LISTA, LIMITE_DE_LINHAS, executar, lerFicha, nomesPublicados } from './capacidade.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const nomes = Object.keys(CAPACIDADES);
@@ -20,6 +20,15 @@ describe('capacidade: a ficha é recortada do cabeçalho do código', () => {
     for (const n of nomesPublicados().operacoes) expect(apos).toContain(`  ${n}`);
     for (const n of nomesPublicados().extensoes) expect(apos).toContain(`  ${n}`);
     expect(r.stdout.indexOf('Operações do núcleo')).toBeGreaterThan(r.stdout.indexOf(nomes.at(-1)));
+  });
+
+  it('toda ficha escrita no código está na lista, ou na das que faltam com o motivo', () => {
+    const fichasDe = (fonte) => [...fonte.matchAll(/^\s*(?:\/?\*+|\/\/)?\s*FICHA ([A-Za-z]\w*)\s*$/gm)].map((m) => m[1]);
+    expect(fichasDe('/* x\n *\n * FICHA plantada\n * serve: y\n * FIM DA FICHA */')).toEqual(['plantada']);
+    const escritas = ['procedural', 'tools', 'src'].flatMap((pasta) => readdirSync(resolve(REPO, pasta), { recursive: true })
+      .filter((f) => /\.m?js$/.test(f) && !/\.test\.|node_modules/.test(f)).flatMap((f) => fichasDe(readFileSync(resolve(REPO, pasta, f), 'utf8'))));
+    expect(escritas.length).toBeGreaterThanOrEqual(nomes.length);
+    expect([...new Set(escritas)].filter((n) => !CAPACIDADES[n]).sort()).toEqual(Object.keys(FICHAS_FORA_DA_LISTA).sort());
   });
 
   it('nome desconhecido recusa e sugere os mais próximos entre fichas, operações e extensões', () => {

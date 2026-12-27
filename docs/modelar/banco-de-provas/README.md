@@ -23,6 +23,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Cache por passo: a linha de base do laço e onde o cache rende mais](cache-por-passo-2026-11-16/README.md) — `cache-por-passo-2026-11-16`
 - [Cadeira: regras construtivas e medida de proporção contra o alvo](cadeiras-2026-10-19/medidas.md) — `cadeiras-2026-10-19`
 - `calibracao-do-critico`
+- [Cantos arredondados no low poly](cantos-arredondados-2026-12-26/TENTATIVAS.md) — `cantos-arredondados-2026-12-26`
 - [Carrinho de mão: atritos do alinhamento e do rascunho (2026-11-11)](carrinho-de-mao-2026-11-11/ATRITOS.md) — `carrinho-de-mao-2026-11-11`
   - [Custo por peça do carrinho de mão](carrinho-de-mao-2026-11-11/CUSTO-POR-PECA.md) — `carrinho-de-mao-2026-11-11`
 - [Atritos](carrinho-refeito-2026-10-08/ATRITOS.md) — `carrinho-refeito-2026-10-08`

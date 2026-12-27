@@ -162,7 +162,8 @@ function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo, topo = 'no-teto') {
   const comMoldura = E.teto !== 'tres-faces';
   const embaixo = comMoldura ? E.p.molduraDaJanela : MARGEM;
   const yAlto = yDoAltoDoVidro(E, topo);
-  const emCima = yAlto === null ? embaixo : (alto[1] - yAlto) / u[1];
+  /* com os cantos arredondados, o vidro para antes da curva do alto também nas escolhas que dizem a altura dele */
+  const emCima = yAlto === null ? embaixo : Math.max(E.raio ? embaixo : 0, (alto[1] - yAlto) / u[1]);
   const [a, b] = [[pe[0] + u[0] * embaixo, pe[1] + u[1] * embaixo], [alto[0] - u[0] * emCima, alto[1] - u[1] * emCima]];
   /* a tira para fora: a direita de quem sobe a reta é para fora quando ela sobe para trás (para-brisa, z decrescente), e a
      esquerda quando sobe para a frente (vidro traseiro) */

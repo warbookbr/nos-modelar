@@ -20,7 +20,8 @@
  * canto com todos os parâmetros no mínimo e o com todos no máximo não são objetos que se constroem, e a escala de cada perfil
  * varre cada extremo de cada faixa, de qualquer unidade, com os outros no perfil. A recusa por restrição declarada segue valendo
  * como resposta nessas sondas, mas o extremo de faixa recusado no padrão e em todos os perfis reprova (`extremo-nunca-construido`):
- * a faixa promete o que nenhuma sonda construiu. A família sem o campo é aprovada como antes, com os mesmos pontos e as mesmas sondas.
+ * a faixa promete o que nenhuma sonda construiu. O estilo que usa o extremo e se constrói num perfil também o cumpre: há parâmetro que só tem
+ * forma num estilo (2026-12-26). A família sem o campo é aprovada como antes, com os mesmos pontos e as mesmas sondas.
  *
  * A família que declara `estilos` tem ainda cada estilo em cada perfil (`pontosDosEstilos`), medido como um perfil na aprovação e guardado só
  * pelo hash em `mecanica.estilos[estilo][perfil]`; o gate executa cada um uma vez e compara o hash, porque a geometria igual já foi conferida
@@ -492,7 +493,8 @@ export function aprovarFamilia(familia, { pasta = null, data = null, gravar = tr
       if (p.tipo === TIPO_ESCOLHA) continue;
       for (const extremo of ['minimo', 'maximo']) {
         const sondas = [...varredura, ...escalas].filter((s) => s.parametro === nome && s.extremo === extremo);
-        if (sondas.length && sondas.every((s) => s.estado === 'recusa-declarada')) {
+        const numEstilo = estilos.some((s) => s.estado === 'ok' && s.parametros?.[nome] === p[extremo]);
+        if (sondas.length && !numEstilo && sondas.every((s) => s.estado === 'recusa-declarada')) {
           const restricoes = [...new Set(sondas.map((s) => s.restricao))];
           problemas.push({ ponto: `${nome}=${p[extremo]}`, ...problema('extremo-nunca-construido', `o ${extremo === 'minimo' ? 'mínimo' : 'máximo'} de ${nome}, ${p[extremo]}, é recusado no padrão e em todos os ${sondas.length - 1} perfis (${restricoes.map((r) => `'${r}'`).join(', ')}); estreite a faixa de ${nome} no familia.json até um valor que algum perfil construa, ou declare um perfil que o alcance, e reaprove com npm run familia -- aprovar ${familia.contrato.id}`) });
         }
