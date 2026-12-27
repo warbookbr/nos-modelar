@@ -1,6 +1,6 @@
 # O gerador de carro faz o mesmo carro em mais de um nível de detalhe
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** não
 
@@ -57,9 +57,11 @@ O pedido do carro ganha o nível de detalhe, ao lado do perfil e do estilo, e o 
    - Andamento, 2026-12-27: o gerador faz os 19, de 3.326 a 3.728 triângulos nos fechados e de 4.078 a 4.310 nos conversíveis, sem face fina em peça nenhuma, sem recusa e sem achado; 3 dos 174 vizinhos construídos têm face fina na lataria. Os quatro aprovados têm a mesma superfície, e os 57 carros de antes, o mesmo hash. As folhas, a tabela e o que ainda não está bom estão em [TENTATIVAS.md](../banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/TENTATIVAS.md). Faltam o aceite e a assinatura da pessoa.
    - Feita, 2026-12-27: a pessoa aceitou os 19 carros detalhados, "sim, aceito os 19 e pode enviar" (por: brigsd, 2026-12-27), e a assinatura está em `aprovacao.json`.
 4. O nível nos estilos `brinquedo` e `minimo`, só onde a pessoa quiser.
+   - Encerrada sem construção, 2026-12-27: os dois estilos ficam sem o nível detalhado, porque o que os define é ter poucas peças; a recomendação foi levada à pessoa, que respondeu "Sim, pode prosseguir" (por: brigsd, 2026-12-27).
 5. A skill, a prova com o agente novo e o fechamento.
    - Andamento, 2026-12-27: a receita do carro de base faz o carro detalhado trocando só `detalhe` na TABELA, e sem a troca sai com a mesma malha e as mesmas cores; a família passou a dar as partes, os contatos, a ilha e as formas que a receita declara (`montagemDoCarro`), conferidos pela malha nos 19 perfis e nos quatro estilos; e a skill diz quando e como pedir o detalhado, os tetos e o que olhar. Um hatch detalhado de 4.050 por 1.720 por 1.480 mm, feito pela skill fora do repositório, passou na medida com 3.648 triângulos. Faltam a prova com o agente novo e o fechamento.
    - Andamento, 2026-12-27: a prova com o agente novo fez um SUV detalhado que passou na medida de primeira e teve nota 7 do crítico, abaixo dos 8 do gate. O escapamento, a entrada de ar de baixo, os limpadores e a linha da tampa no pé do vidro de trás foram corrigidos nos 19 perfis, de 3.396 a 3.798 triângulos nos fechados e de 4.142 a 4.382 nos conversíveis, e a conferência ganhou as medidas que faltavam. A skill e a ficha mudaram nos pontos em que o agente travou. Os defeitos, as folhas e o que ainda não está bom estão em [TENTATIVAS.md](../banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/TENTATIVAS.md). Como a forma mudou, os 19 pedem de novo o aceite e a assinatura da pessoa. Faltam também uma nota nova do crítico e o fechamento.
+   - Feita, 2026-12-27: outro agente novo refez o SUV só com a skill, com a medida aprovada de primeira, 3.692 triângulos e nota 8 do crítico. A pessoa viu o antes e o depois, soube da nota e do que o crítico ainda apontou, e aceitou os 19 corrigidos e o fechamento: "Sim, pode prosseguir" (por: brigsd, 2026-12-27). A assinatura em `aprovacao.json` é a da forma corrigida.
 
 ## Riscos e parada
 
@@ -67,4 +69,6 @@ A peça pequena pode deixar o carro poluído e não detalhado; por isso o desenh
 
 ## Fechamento
 
-Preencher somente ao concluir ou cancelar.
+Concluído em 2026-12-27. O gerador faz os 19 perfis também no nível detalhado, com `detalhe: 'detalhado'`, em até 3.798 triângulos nos carros fechados e 4.382 nos conversíveis, e os 57 carros simples saíram iguais. O nível 3, com interior nos carros fechados e vidro transparente, fica para outro plano.
+
+Devolução ao Cérebro: a conferência `procedural/familias/carro-lowpoly/conferencia-do-detalhado.js`, que ganhou as medidas da ponta à vista, da moldura que falta e da borda do vidro descoberta, porque a primeira prova mostrou defeitos que ela não acusava; e `procedural/familias/carro-lowpoly/montagem.js`, que dá à receita as partes, os contatos e os critérios do carro.

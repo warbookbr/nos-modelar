@@ -184,8 +184,14 @@ O limite das medidas novas é de 90 mm², porque o passo de 0,1 mm da medida dei
 | `conversivel-compacto` | 4.382 | 35 |
 | `roadster` | 4.142 | 35 |
 
-Os 19 saem fechados, com 0 face fina, 0 recusa e 0 achado, e o menor contato tem 180 mm². Os 57 carros simples saem com o mesmo hash. De 190 pedidos em volta, a até 7% das medidas, 21 são recusados pelas restrições e 169 se constroem, sem achado. Um deles tem face fina na lataria, o sedã baixo de 4.690 por 1.900 por 1.120 mm, e outros 5 a têm nos bancos do conversível compacto ou nas rodas, que não mudaram. O maior tem 3.798 triângulos nos fechados e 4.378 nos conversíveis.
+Os 19 saem fechados, com 0 face fina, 0 recusa e 0 achado, e o menor contato tem 180 mm². Os 57 carros simples saem com o mesmo hash. De 190 pedidos em volta, a até 7% das medidas, 21 são recusados pelas restrições e 169 se constroem, sem achado. Um deles tem face fina na lataria, o sedã baixo de 4.690 por 1.900 por 1.120 mm, e outros 5 a têm nos bancos do conversível compacto ou nas rodas, que não mudaram. O maior tem 3.798 triângulos nos fechados e 4.382 nos conversíveis.
 
 A skill mudou onde o agente travou. O trecho a copiar do modelo inclui o registro da família e os textos do `PLANO` vêm no passo em que ele se escreve. A troca da cor vale para todo carro, a chamada da bancada vem inteira, e a ficha do gerador diz que a skill dele vence o passo da receita. A família passou a dar as `partes` do `PLANO` do carro detalhado com uma vista de perto da roda, das molduras, do limpador, do retrovisor e da maçaneta, e os critérios de reprovação. O mesmo SUV, refeito fora do repositório pelos passos novos, passou na medida e recebeu as cinco vistas no pacote do crítico.
 
 O que ainda não está bom: de frente, baixo e em diagonal, a ponta do tubo que sobe ainda aparece pequena entre as rodas do SUV; na vista de perto do pacote a peça sai em cor e as vizinhas transparentes, e a traseira não tem vista de perto, porque a do pacote olha sempre pela frente. A forma corrigida ainda não foi vista pela pessoa nem julgada por outro crítico, e a assinatura dela em `aprovacao.json` é a da forma anterior.
+
+## A segunda prova e o aceite
+
+Outro agente novo refez o SUV de 4.480 por 1.830 por 1.690 mm só com a skill: a medida passou de primeira, com 3.692 triângulos, e o crítico deu nota 8. Ele não apontou mais escapamento, entrada de ar nem limpador. Apontou a traseira inclinada 31 graus, que é a forma que a pessoa aprovou no SUV, a linha de baixo das portas quase colada à borda da saia, a tira de 45 mm entre a linha da porta da frente e o arco, e a linha do capô que para antes do pé do para-brisa.
+
+A pessoa viu o antes e o depois e as folhas dos 19, soube da nota e desses pontos, e aceitou: "Sim, pode prosseguir" (por: brigsd, 2026-12-27).
