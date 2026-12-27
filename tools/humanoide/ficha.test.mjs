@@ -24,7 +24,7 @@ import { sha256Hex } from '../../procedural/nucleo/sha256.js';
 import { defeitoDosAceites, lerAceite } from '../../procedural/nucleo/aceite.js';
 
 const nomes = nomesSalvos();
-/* nenhuma ficha salva tem a forma aprovada agora: os casos da aprovação partem desta, aprovada só na prova */
+/* os casos da aprovação partem desta, aprovada só na prova: a aprovação da ficha salva muda com a resposta da pessoa */
 const aprovado = (f) => { const n = f.niveis['low-poly']; const { perto, longe, rigido, 'rigido-longe': rl } = n.sha256.malha;
   n.forma = 'aprovada'; n.aprovacao = { aceites: [{ data: '2026-12-26', de: { longe, perto: `sha256:${'1'.repeat(64)}`, rigido, 'rigido-longe': rl }, para: { longe, perto, rigido, 'rigido-longe': rl }, texto: 'pode aplicar' }], forma: sha256DaForma(n.sha256), id: 'zumbi-b', origem: 'ficha de prova' }; return f; };
 const zumbi = () => aprovado(structuredClone(lerNova('zumbi-b')));
@@ -116,9 +116,9 @@ describe('a migração das quatro salvas', () => {
     const antiga = resolver(lerSalva(n)); const volta = paraOGerador(lerNova(n));
     expect(resolver(volta)).toEqual(antiga); expect(lerNova(n).idade.origem).toBe('escolhida-por-nos'); expect(lerNova(n).idade.anos).toBeGreaterThanOrEqual(18);
   });
-  it('dão a mesma malha, pesos, cores e imagem nas quatro versões, passam nos movimentos, e nenhuma está aprovada', () => {
+  it('dão a mesma malha, pesos, cores e imagem nas quatro versões, passam nos movimentos, e só o Zumbi B está aprovado', () => {
     for (const n of nomes) expect(conferirArquivo(n), n).toEqual([]);
-    expect(nomes.filter((n) => nivel(lerNova(n)).forma === 'aprovada')).toEqual([]);
+    expect(nomes.filter((n) => nivel(lerNova(n)).forma === 'aprovada')).toEqual(['zumbi-b']);
   });
   it('grava larguras da roupa pintada e a altura medida no crânio, com o sha256 do esqueleto', () => {
     const f = lerNova('pessoa-1');
