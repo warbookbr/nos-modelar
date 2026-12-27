@@ -25,7 +25,7 @@ describe('os movimentos em palitos', () => {
   });
   it('nenhuma mistura entre velocidades vizinhas passa de 0,2 m/s', () => {
     const l = medirVizinhas(todas);
-    expect(l).toHaveLength(18);
+    expect(l).toHaveLength(27);
     expect(l.filter((m) => m.situacao !== 'passa').map((m) => [m.ids, m.valor])).toEqual([]);
   });
   it('o golpe avisa o contato e tem 0,4 s de preparo', () => {

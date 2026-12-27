@@ -74,7 +74,7 @@ describe('aprovação dos movimentos', () => {
 
   it('pela linha de comando: confere, e recusa comparar e aprovar mal pedidos', () => {
     const certo = rodar('conferir');
-    expect(certo.stderr + certo.stdout).toContain('17 clipes iguais');
+    expect(certo.stderr + certo.stdout).toContain('20 clipes iguais');
     expect(certo.status).toBe(0);
     for (const [a, dito] of [[['comparar', 'golpe-a'], '--com'], [['aprovar', 'golpe-a'], '--pessoa'], [['aprovar'], 'um nome só'], [['medir', '--com=HEAD'], 'só vale em comparar']]) {
       const r = rodar(...a);

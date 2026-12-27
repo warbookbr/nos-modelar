@@ -15,7 +15,7 @@ const DIZ = {
   'golpe-b': ['Depois de bater, ele volta mais depressa (de 1,55 para 1,2 segundo), e o braço direito se afasta para não entrar na perna.', 'tres'],
   'golpe-c': ['Depois do bote, ele volta mais depressa (de 1,6 para 1,2 segundo), e os braços se abrem um pouco para uma mão não entrar na outra.', 'frente'],
 };
-const NOMES = { parado: 'Parado', arrastado: 'Andar arrastado', trote: 'Andar rápido', perseguir: 'Correr atrás', golpe: 'Golpe' };
+const NOMES = { parado: 'Parado', arrastado: 'Andar arrastado', trote: 'Andar rápido', correr: 'Correr atrás', golpe: 'Golpe' };
 
 export async function montarPrimeiroZumbi(repo) {
   const antes = clipesDoZumbi(), depois = clipesDoZumbi({ candidatos: true });

@@ -35,7 +35,7 @@ describe('os candidatos de movimento', () => {
     for (const r of com.filter((x) => x.grupo.id === 'golpe')) expect(r.clipe.duracao, r.clipe.id).toBeLessThanOrEqual(1.2);
   });
   it('os aprovados têm a mão mais de 10 mm dentro nos seis clipes, e os candidatos, não', () => {
-    const escolhidas = escolher(['parado', 'arrastado', 'trote', 'perseguir', 'golpe']);
+    const escolhidas = escolher(['parado', 'arrastado', 'trote', 'correr', 'golpe']);
     for (const nome of ['zumbi-b', 'pessoa-1']) {
       const antes = medirClipes(lerSalva(nome), resolver(escolhidas, { ajustes: CRUS })), depois = medirClipes(lerSalva(nome), resolver(escolhidas, { ajustes: TODOS, candidatos: true }));
       expect(antes.filter((c) => fundo(c) > 10).map((c) => c.clipe), nome).toEqual(['arrastado-a', 'arrastado-b', 'arrastado-c', 'trote-c', 'golpe-b', 'golpe-c']);

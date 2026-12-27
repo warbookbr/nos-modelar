@@ -2050,7 +2050,7 @@
 - `esqueletos.js` — esqueletos.js — os dois corpos de palitos em que os movimentos são julgados antes de existir corpo de verdade.
 - `excecoes.js` — excecoes.js — o que um clipe aprovado pela pessoa passa do limite de uma medida, por clipe e osso, até o número escrito.
 - `index.js` — index.js — a biblioteca de movimentos em palitos: cada grupo é um movimento que a pessoa julga, com as variantes dele.
-- `marchas.js` — marchas.js — andar arrastado (1,0 m/s), andar rápido (2,5 m/s), perseguir (5,5 m/s) e o andar de quatro apoios.
+- `marchas.js` — marchas.js — andar arrastado (1,0 m/s), andar rápido (2,5 m/s), correr atrás (3,8 m/s), perseguir (5,5 m/s) e o andar de quatro apoios.
 - `poses.js` — poses.js — parado, golpe e queda, escritos como poses-chave. O golpe e a queda saem da primeira pose de `parado`.
 
 ## procedural/nucleo/

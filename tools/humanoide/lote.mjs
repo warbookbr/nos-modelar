@@ -27,7 +27,7 @@ export const PESSOAS = Object.freeze([
 ].map(([nome, ficha]) => Object.freeze({ nome, ficha })));
 
 /** Os movimentos da página; `clipe` nulo é a pessoa em pé, reta, como foi feita. */
-export const MOVIMENTOS = Object.freeze([['Em pé, reto', null], ['Parado', 'parado'], ['Andar', 'arrastado-a'], ['Andar rápido', 'trote-a'], ['Correr', 'perseguir-a'], ['Golpe', 'golpe-a']]);
+export const MOVIMENTOS = Object.freeze([['Em pé, reto', null], ['Parado', 'parado'], ['Andar', 'arrastado-a'], ['Andar rápido', 'trote-a'], ['Correr', 'correr-a'], ['Golpe', 'golpe-a']]);
 const sha = (b) => createHash('sha256').update(b).digest('hex').slice(0, 8);
 const b64 = (b) => Buffer.from(b).toString('base64');
 

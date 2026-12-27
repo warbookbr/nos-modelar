@@ -10,9 +10,9 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PASTA, conferirSalvas, guardar, lerSalva, nomesSalvos, shasDa } from '../../../tools/corpo/fichas.mjs';
-import { clipesDoZumbi } from '../../../tools/corpo/biblioteca.mjs';
+import { escolher, resolver as resolverClipes } from '../../../tools/movimento/biblioteca.mjs';
 import { corpoDoPerfil } from './cabeca-no-corpo.js';
 import { conferirFicha } from './conferencia.js';
 import { FICHAS } from './camadas.js';
@@ -240,16 +240,21 @@ describe('as fichas salvas', () => {
       expect(() => guardar('pessoa-2', { pasta })).toThrow(/não passa na conferência/);
     });
   });
-  it('recusa a ficha que passa nas poses e falha num movimento, com o clipe, a junta, o valor e o instante', () => {
+  it('recusa a ficha que passa nas poses e falha num movimento, com o clipe, a junta, o valor e o instante', async () => {
     /* larguras sorteadas que deixam o joelho da corrida no piso: nenhuma pose extrema chega lá */
     const largas = { antebraco: 1.12, bacia: 0.89, barriga: 0.91, braco: 0.93, canela: 1.06, cotovelo: 1.14, coxa: 0.91, 'coxa-alta': 0.95, cranio: 0.86, joelho: 1.12, mao: 0.86, ombro: 1.13, panturrilha: 0.91, pe: 1.03, peito: 1.07, pescoco: 0.98, polegar: 0.86, tornozelo: 1.16 };
     const { malha: _, cores: __, imagem: ___, ...p2 } = salva('pessoa-2'); const zumbi = comEstado(com((c) => Object.assign(c.compleicao.regioes, largas), p2), 'zumbi');
     expect(conferirFicha(zumbi)).toEqual([]);
-    const corrida = clipesDoZumbi().filter((r) => r.clipe.id === 'perseguir-b').map((r) => r.clipe);
-    expect(conferirFicha(zumbi, { clipes: corrida })).toEqual(['perto: perseguir-b, canela.D: volume 0.70, abaixo de 0.70, em 0.03 s']);
+    const corrida = resolverClipes(escolher(['perseguir-b']));
+    expect(conferirFicha(zumbi, { clipes: corrida.map((r) => r.clipe) })).toEqual(['perto: perseguir-b, canela.D: volume 0.70, abaixo de 0.70, em 0.03 s']);
+    /* nenhuma ficha da faixa cai nos 13 movimentos de hoje: o perseguir-b entra na lista que o `guardar` pede, e o que se prova é que ele confere o que ela traz */
+    vi.resetModules();
+    vi.doMock('../../../tools/corpo/biblioteca.mjs', async (original) => { const real = await original(); return { ...real, clipesDoZumbi: () => [...real.clipesDoZumbi(), ...corrida] }; });
+    const { guardar: guardarComEle } = await import('../../../tools/corpo/fichas.mjs');
+    vi.doUnmock('../../../tools/corpo/biblioteca.mjs');
     emPastaDeProva((pasta) => {
       writeFileSync(join(pasta, 'zumbi-a.json'), serializar({ ...zumbi, id: 'zumbi-a', ...JSON.parse(JSON.stringify({ malha: salva('zumbi-a').malha, cores: salva('zumbi-a').cores, imagem: salva('zumbi-a').imagem })) }));
-      expect(() => guardar('zumbi-a', { pasta, substituir: true })).toThrow(/perseguir-b, canela\.D: volume 0\.70, abaixo de 0\.70, em 0\.03 s/);
+      expect(() => guardarComEle('zumbi-a', { pasta, substituir: true })).toThrow(/perseguir-b, canela\.D: volume 0\.70, abaixo de 0\.70, em 0\.03 s/);
     });
   });
 });

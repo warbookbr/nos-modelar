@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { clipesDoZumbi } from '../../../tools/corpo/biblioteca.mjs';
+import { escolher, resolver } from '../../../tools/movimento/biblioteca.mjs';
 import { medirNoClipe } from './conferencia.js';
 import { corpoDeBase } from './corpo-de-base.js';
 import { ESQUELETO_DO_CORPO as E } from './esqueleto.js';
@@ -20,7 +20,7 @@ import { deformar, facesCruzadas, juntasDaMalha, lerClipeDoCorpo, medirPostura, 
 import { POSES_EXTREMAS } from './poses-extremas.js';
 
 const prep = prepararEsqueleto(E);
-const clipe = (id) => clipesDoZumbi().find((r) => r.clipe.id === id).clipe;
+const clipe = (id) => resolver(escolher([id]))[0].clipe;
 const pessoa = (nome, regioes, estado) => {
   const f = JSON.parse(readFileSync(join(process.cwd(), 'procedural/familias/corpo/personagens', `${nome}.json`), 'utf8'));
   /* só as camadas: o que prende a forma aprovada não vale para a ficha mudada aqui */
