@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3395 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3394 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1171,7 +1171,6 @@
 - `2026-12-26-contrato-da-pessoa.md` — Contrato da pessoa e lote de prova
 - `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
 - `2026-12-26-pacote-para-o-jogo.md` — Pacote pronto para o jogo
-- `2026-12-27-desencontros-do-brinquedo.md` — Os detalhes do carro de brinquedo terminam nas linhas do canto
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
