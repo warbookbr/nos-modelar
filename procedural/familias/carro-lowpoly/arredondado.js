@@ -30,9 +30,6 @@ const MOLDURA = 0.745;
 const FOLGA_DO_VIDRO = 0.06;
 /* e na da nuca do vidro em pé, onde a tira tem a largura do carro */
 const FOLGA_NA_NUCA = 0.08;
-/* quanto a luz precisa passar do fim da curva, em raios, para seguir pela lateral; a que passaria menos acaba no meio da segunda face, porque
-   os 26 mm da lanterna do sedã saíam como uma lasca escura */
-const PASSA_DO_CANTO = 0.5;
 /* quanto a cabine desce dentro do corpo, em raios, abaixo do plano em que pousa */
 const DENTRO_DO_CORPO = 0.2;
 /* a menor prateleira entre o pé do vidro traseiro e a face de trás, em raios: a curva e uma faixa plana. O carro de traseira em pé, que quase
@@ -43,13 +40,13 @@ const PRATELEIRA_MINIMA = 1;
 const BORDA_DA_ABERTURA = 1.1;
 /* quanto a dobra de baixo da lateral fica abaixo dos para-choques, em raios, ou então ela sobe à linha deles */
 const DOBRA_EMBAIXO = 0.15;
-/* a tira de lataria embaixo das janelas do lado, em raios pedidos: a que a cabine mostrava ali quando pousava no meio da curva. Pelo raio que
-   coube, a dos carros pequenos afinava, e o trecho dela entre duas janelas saía em triângulos finos */
-const PEITORIL = 0.33;
-/* o menor trecho reto do para-choque pelo flanco, depois da curva, em raios */
-const PASSA_DA_CURVA = 0.15;
-/* e a quanto de uma aresta da curva ele não pode parar */
-const PARA_ANTES = 0.03;
+/** A tira de lataria em volta dos vidros, em raios pedidos: embaixo das janelas do lado, a que a cabine mostrava ali quando pousava no meio da
+    curva, e a menor entre cada vidro e a curva das colunas e do teto. Pelo raio que coube, a dos carros pequenos afinava, e o trecho dela entre
+    duas janelas saía em triângulos finos. */
+export const TIRA_DOS_VIDROS = 0.33;
+/** Quanto o capô pode mudar de inclinação, em graus. O da van e o da minivan mudavam 26 e 18 a dois raios da ponta, e a faixa dobrava junto do
+    vértice; os outros mudam até 12, a três raios ou mais. */
+export const QUEBRA_DO_CAPO = 15;
 const LADOS = Object.freeze({ Esq: 1, Dir: -1 });
 const naAltura = ([xa, ya], [xb, yb], y) => [xa + ((xb - xa) * (y - ya)) / (yb - ya), y];
 const espelho = (pts) => pts.map(([x, y]) => [-x, y]).reverse();
@@ -65,11 +62,23 @@ const ALCANCE_DO_ARCO = 0.07;
 /* o que uma curva de `giro` graus toma de cada face vizinha, em raios */
 const toma = (giro) => { const g = (giro * Math.PI) / 180; return Math.tan(g / 2) - Math.tan(g / (2 * (FACES_DA_CURVA + 1))); };
 
+/* A linha em que o farol, a lanterna e o para-choque acabam, em [x, z]: a aresta do meio da curva do canto em pé, com `zFace` a face da ponta. No
+   fim da curva, o para-choque de 19 das 38 pontas ficaria a menos de `TIRA_ANTES_DO_ARCO` (`contornos.js`) do arco da roda */
+const linhaDoCanto = (ML, zFace, raio) => [ML - NO_MEIO * raio, zFace - Math.sign(zFace) * NO_MEIO * raio];
+
+/* a linha do capô, do nariz ao pé do para-brisa, em [z, y]: a da folha, ou reta quando ela quebra mais que `QUEBRA_DO_CAPO` */
+function linhaDoCapo({ daFrente: { nariz }, linhaFrente }, pe) {
+  const capo = [...linhaFrente.slice(linhaFrente.findIndex((q) => q[0] === nariz[0] && q[1] === nariz[1])), pe];
+  const graus = capo.slice(1).map((q, i) => (Math.atan2(q[1] - capo[i][1], capo[i][0] - q[0]) * 180) / Math.PI);
+  return graus.some((g, i) => i && graus[i - 1] - g > QUEBRA_DO_CAPO) ? [nariz, pe] : capo;
+}
+
 /** O raio dos cantos do carro: o pedido, ou o menor dos dois que a lataria deixa em volta da roda. A curva em pé cabe na tira entre a face da
     ponta e o arco, na altura em que a lateral dobra, e a da cintura, no que sobra entre o alto do arco e o do capô ou da lataria. */
-export function raioQueCabe({ A, p, corpo, basePB, daFrente: { nariz }, deTras, linhaFrente }) {
+export function raioQueCabe(E) {
+  const { A, p, corpo, basePB, daFrente: { nariz }, deTras } = E;
   const meiaCorda = Math.sqrt(Math.max(0, A.raioDoArco ** 2 - (corpo[1][1] - A.R) ** 2));
-  const capo = [basePB, ...linhaFrente.slice(linhaFrente.findIndex((q) => q === nariz || (q[0] === nariz[0] && q[1] === nariz[1]))).reverse()];
+  const capo = linhaDoCapo(E, basePB).reverse();
   const k = Math.max(1, capo.findIndex(([z]) => z >= A.zD));
   const [, yCapo] = basePB[0] >= A.zD ? basePB : [A.zD, capo[k - 1][1] + ((capo[k][1] - capo[k - 1][1]) * (A.zD - capo[k - 1][0])) / (capo[k][0] - capo[k - 1][0])];
   const sobreOArco = Math.min(yCapo, corpo.at(-1)[1]) - A.R - A.raioDoArco;
@@ -89,6 +98,16 @@ export function parametrosComRaio(E, raio) {
   return { ...p, molduraDaJanela: Math.max(pede, p.molduraDaJanela), ombro: 'simples', portaMalas: 'tampa-no-pe', teto: 'plano-sem-chanfro', cantos: 'reto', ombroNaFrente: 'afinando' };
 }
 
+/* as larguras de lataria em volta dos vidros, da linha de cada coluna ou do teto ao vidro, em mm: a curva e a tira, ou a moldura, se maior. A
+   coluna gira o mesmo dos dois lados dela */
+function margensDosVidros({ p, basePB, topoD, topoT, estufa }, baseTampa, raio) {
+  const inclinada = ([u0, v0], [u1, v1]) => (u0 - u1) / Math.hypot(u1 - u0, v1 - v0);
+  const doLado = inclinada(estufa[0], estufa.at(-1));
+  const margem = (cosseno) => Math.max(p.molduraDaJanela, toma((Math.acos(cosseno) * 180) / Math.PI) * raio + TIRA_DOS_VIDROS * p.raioDosCantos);
+  const [frente, tras] = [inclinada(basePB, topoD), -inclinada(baseTampa, topoT)];
+  return { paraBrisa: { lado: margem(doLado * frente), alto: margem(frente) }, vidroTraseiro: { lado: margem(doLado * tras), alto: margem(tras) } };
+}
+
 /* um polígono convexo em [z, y] cortado a `d` mm para dentro de cada reta [p, q], que tem o carro à direita; o que já está dentro sai igual */
 function recuada(pol, retas, d) {
   return retas.reduce((anel, [p, q]) => {
@@ -102,6 +121,21 @@ function recuada(pol, retas, d) {
       return [...(sa >= 0 ? [a] : []), ...((sa >= 0) !== (sb >= 0) ? [[a[0] + ((b[0] - a[0]) * sa) / (sa - sb), a[1] + ((b[1] - a[1]) * sa) / (sa - sb)]] : [])];
     });
   }, pol);
+}
+
+/* a janela afastada `d` mm da reta de uma coluna: o lado dela que passa em parte anda inteiro, sem mudar de inclinação, porque o corte só do
+   pedaço que passa deixava uma quebra no alto dele, de 85 mm na perua; nos outros casos ela é cortada */
+function afastada(janela, reta, d) {
+  const [p, q] = reta;
+  const L = Math.hypot(q[0] - p[0], q[1] - p[1]);
+  const porMm = (q[1] - p[1]) / L;
+  const s = ([z, y]) => porMm * (z - p[0]) - ((q[0] - p[0]) / L) * (y - p[1]) - d;
+  const passam = janela.filter((v) => s(v) < -1e-9);
+  const n = janela.length;
+  const lado = janela.findIndex((a, i) => { const b = janela[(i + 1) % n]; return Math.abs(b[1] - a[1]) > Math.abs(b[0] - a[0]) && passam.every((v) => v === a || v === b); });
+  if (passam.length !== 1 || lado < 0) return recuada(janela, [reta], d);
+  const anda = -s(passam[0]) / porMm;
+  return janela.map((v, i) => (i === lado || i === (lado + 1) % n ? [v[0] + anda, v[1]] : v));
 }
 
 /* a janela cortada na altura do peitoril, com os cantos de baixo inteiros: o lado que acabaria nele num trecho mais curto que a moldura some, e
@@ -125,8 +159,8 @@ function noPeitoril(janela, y, moldura) {
 export const meiaAbertura = (A, raio) => A.meiaLargura - BORDA_DA_ABERTURA * raio;
 
 /* onde a curva do bico começa na face da frente, em y */
-function yDaCurvaDoBico({ nariz, capo }, raio) {
-  const [z, y] = capo[0];
+function yDaCurvaDoBico({ nariz, capo }, pe, raio) {
+  const [z, y] = capo[0] ?? pe;
   return nariz[1] - toma(90 - (Math.atan2(y - nariz[1], nariz[0] - z) * 180) / Math.PI) * raio;
 }
 
@@ -150,17 +184,10 @@ export function cinturaArredondada(E, raio) {
   const yDobra = naLinha ? yBaixo : dobra[1];
   const corpo = [pe, [ML, yDobra], [ML, yTopo]];
   const caixas = naLinha ? Object.fromEntries(Object.entries(E.paraChoques).map(([k, pc]) => [k, { ...pc, yDe: yBaixo }])) : E.paraChoques;
-  /* o para-choque que acabaria a poucos milímetros de uma aresta da curva, em tira estreita, acaba nela: no meio ou no fim da curva da lataria,
-     este com a curva dele até ali, ou no fim da dele, que por ser paralela acaba um pouco antes */
+  /* o para-choque acaba na linha do canto, com a curva dele fechando nela, sem parede na ponta */
   const paraChoques = Object.fromEntries(Object.entries(caixas).map(([k, pc]) => {
-    const s = Math.sign(pc.zAte);
-    const zFace = s > 0 ? E.daFrente.nariz[0] : zTras;
-    const passaDe = (z) => (s * (z - pc.zDe)) / raio;
-    const [meio, fim] = [zFace - s * NO_MEIO * raio, zFace - s * toma(90) * raio];
-    const fimDaDele = pc.zAte - s * toma(90) * (raio + Math.abs(pc.zAte - zFace));
-    if (Math.abs(passaDe(meio)) < PARA_ANTES) return [k, { ...pc, zDe: meio }];
-    if (passaDe(fim) > -PARA_ANTES && passaDe(fim) < PASSA_DA_CURVA) return [k, { ...pc, zDe: fim, raioDoCanto: Math.abs(pc.zAte - fim) / toma(90) }];
-    return [k, passaDe(fimDaDele) > 0 && passaDe(fimDaDele) < PASSA_DA_CURVA ? { ...pc, zDe: fimDaDele } : pc];
+    const [xDe, zDe] = linhaDoCanto(ML, pc.zAte > 0 ? E.daFrente.nariz[0] : zTras, raio);
+    return [k, { ...pc, xDe, zDe }];
   }));
   /* a face lateral da cabine nasce onde a curva da cintura encontra o plano de cima, e sobe à borda de antes */
   const peDaCabine = [ML - toma(90) * raio, yTopo];
@@ -175,16 +202,18 @@ export function cinturaArredondada(E, raio) {
   /* o perfil do bloco: as saias embaixo dos para-choques, as duas faces em pé e o capô. O bloco do para-choque é peça à parte */
   const zFrente = E.daFrente.nariz[0];
   const doVidroTraseiro = descer([E.baseTampa[0] + falta, E.baseTampa[1]], topoT);
-  /* a saia dobra na altura em que a lateral dobra, e a linha dá a volta no carro */
+  /* a saia dobra na altura em que a lateral dobra, e a linha dá a volta no carro. Ela desce até o fundo da lateral: a folha a deixa até 64 mm
+     acima, e por baixo dela aparecia a parede da caixa de roda, uma tira escura */
+  const ateOFundo = (de, ate) => naAltura(de, ate, pe[1]);
   const perfil = {
     zFrente,
-    saiaD: [E.linhaFrente[0], [zFrente, yDobra]],
+    saiaD: [ateOFundo([zFrente, yDobra], E.linhaFrente[0]), [zFrente, yDobra]],
     nariz: E.daFrente.nariz,
-    capo: E.linhaFrente.slice(E.linhaFrente.findIndex((q) => q[0] === E.daFrente.nariz[0] && q[1] === E.daFrente.nariz[1]) + 1),
+    capo: linhaDoCapo(E, doParaBrisa(yTopo)).slice(1, -1),
     zTras,
-    saiaT: [[zTras, yDobra], E.linhaTraseira.at(-1)],
+    saiaT: [[zTras, yDobra], ateOFundo([zTras, yDobra], E.linhaTraseira.at(-1))],
   };
-  /* as luzes: a que dobra o canto segue a curva, da face ao meio da segunda face dela, ou mais adiante, se já ia */
+  /* as luzes: a que dobra o canto segue a curva e acaba na linha do canto, como o para-choque */
   const canto = (ponta) => {
     const z = ponta === 'frente' ? zFrente : zTras;
     const s = ponta === 'frente' ? 1 : -1;
@@ -194,35 +223,39 @@ export function cinturaArredondada(E, raio) {
     if (!luz) return [ponta, luz];
     const curva = canto(ponta);
     const s = luz.sentido;
-    const [, meio, fim] = curva;
     /* na frente baixa, as luzes descem até sobrar lataria entre elas e a curva do bico */
-    const yCurva = ponta === 'frente' ? yDaCurvaDoBico(perfil, raio) : yTopo - toma(90) * raio;
+    const yCurva = ponta === 'frente' ? yDaCurvaDoBico(perfil, doParaBrisa(yTopo), raio) : yTopo - toma(90) * raio;
     const desce = Math.max(0, Math.max(...luz.pecas.map((q) => q.y[1])) - (yCurva - Math.max(ACIMA_DO_FAROL * raio, ACIMA_DO_FAROL_NA_LARGURA * 2 * ML)));
     const pecas = luz.pecas.map((q) => (desce ? { ...q, y: q.y.map((y) => y - desce) } : q)).map((peca) => {
       if (!peca.dobra) return peca;
-      const zMeio = (meio[1] + fim[1]) / 2;
-      const alem = s * (fim[1] - peca.dobra.z) > PASSA_DO_CANTO * raio;
-      const z = alem ? peca.dobra.z : zMeio;
-      return { ...peca, dobra: { ...peca.dobra, z, contorno: curva, x: ML } };
+      return { ...peca, dobra: { ...peca.dobra, z: linhaDoCanto(ML, curva[0][1], raio)[1], contorno: curva, x: ML } };
     });
     return [ponta, { ...luz, pecas }];
   }));
   /* as janelas do lado param antes da curva das colunas e do teto, e deixam o peitoril embaixo */
-  const yPeitoril = yTopo + PEITORIL * E.p.raioDosCantos;
-  const janelas = Object.fromEntries(Object.entries(E.janelas).map(([nome, janela]) => [nome, noPeitoril(recuada(janela, [[E.topoD, doParaBrisa(yFundo)], [topoT, E.topoD], [doVidroTraseiro(yFundo), topoT]], E.p.molduraDaJanela), yPeitoril, E.p.molduraDaJanela)]));
+  const yPeitoril = yTopo + TIRA_DOS_VIDROS * E.p.raioDosCantos;
+  const margens = E.cabineAberta ? null : margensDosVidros({ ...E, topoT, estufa }, [E.baseTampa[0] + falta, E.baseTampa[1]], raio);
+  const cortada = (janela) => [
+    [afastada, [E.topoD, doParaBrisa(yFundo)], margens.paraBrisa.lado],
+    [(anel, reta, d) => recuada(anel, [reta], d), [topoT, E.topoD], E.p.molduraDaJanela],
+    [afastada, [doVidroTraseiro(yFundo), topoT], margens.vidroTraseiro.lado],
+  ].reduce((anel, [como, reta, d]) => como(anel, reta, d), janela);
+  const janelas = Object.fromEntries(Object.entries(E.janelas).map(([nome, janela]) => [nome, noPeitoril(cortada(janela), yPeitoril, E.p.molduraDaJanela)]));
   const cacamba = E.cacamba && (() => {
     const x = Math.min(E.cacamba.x, meiaAbertura(A, raio));
     /* a linha da tampa sobe pela curva de trás */
     const linhaDaTampa = { ...E.cacamba.linhaDaTampa, pts: [[zTras, E.cacamba.linhaDaTampa.pts[0][1]], ...cantoArredondado([zTras, yDobra], [zTras, yTopo], [zTras + 10 * raio, yTopo], { raio, faces: FACES_DA_CURVA })] };
     return { ...E.cacamba, x, linhaDaTampa, zTras: zTras + ML - x, volume: { ...E.cacamba.volume, x: Math.min(E.cacamba.volume.x, x - (E.cacamba.x - E.cacamba.volume.x)) } };
   })();
-  /* com o acerto, o arco alinhado com a dobra da lateral, que é outra */
+  /* o arco também desce até o fundo da lateral nas duas pontas do carro. Com o acerto, ele é alinhado com a dobra da lateral, que é outra */
   const alinhado = (arco, z) => (E.acerto ? arcoNaQuina(arco, z, A, yDobra, ALCANCE_DO_ARCO * raio) : arco);
+  const noFundo = (arco) => [...arco.slice(0, -1), arco.at(-1)[1] > pe[1] ? naAltura(arco.at(-2), arco.at(-1), pe[1]) : arco.at(-1)];
   return {
     ...E,
     raio,
-    arcoD: alinhado(E.arcoD, A.zD),
-    arcoT: alinhado(E.arcoT, A.zT),
+    arcoD: noFundo(alinhado(E.arcoD, A.zD)),
+    arcoT: noFundo([...alinhado(E.arcoT, A.zT)].reverse()).reverse(),
+    margensDosVidros: margens,
     topoT,
     janelas,
     cacamba,
@@ -329,14 +362,13 @@ export function molduraArredondada({ A, raio, estufa, cabineAberta: M, noFundoDa
   };
 }
 
-/** As vistas de um para-choque, com a curva do canto paralela à da lataria atrás dele. */
-export function paraChoqueArredondado(nome, pc, { A, raio, corpo, perfil }) {
+/** As vistas de um para-choque, com a curva do canto dele, das mesmas faces da lataria, da frente à linha em que ele acaba (`xDe`, `zDe`). */
+export function paraChoqueArredondado(nome, pc, { A, corpo }) {
   const ML = A.meiaLargura;
   const s = Math.sign(pc.zAte);
-  const saliencia = Math.abs(pc.zAte - (s > 0 ? perfil.zFrente : perfil.zTras));
-  const curva = cantoArredondado([0, pc.zAte], [ML, pc.zAte], [ML, 0], { raio: pc.raioDoCanto ?? raio + saliencia, faces: FACES_DA_CURVA });
+  const curva = cantoArredondado([0, pc.zAte], [pc.xDe, pc.zAte], [pc.xDe, 0], { raio: Math.abs(pc.zAte - pc.zDe) / toma(90), faces: FACES_DA_CURVA });
   const fundo = pc.zDe - s;
-  const planta = [...curva, [ML, fundo], [-ML, fundo], ...curva.map(([x, z]) => [-x, z]).reverse()];
+  const planta = [...curva, [pc.xDe, fundo], [-pc.xDe, fundo], ...curva.map(([x, z]) => [-x, z]).reverse()];
   const [z0, z1] = [Math.min(pc.zDe, pc.zAte + s), Math.max(pc.zDe, pc.zAte + s)];
   const secao = [...corpo.slice(0, 2), [ML, pc.yAte + 1]];
   return {

@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3395 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3397 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -483,6 +483,10 @@
 ## docs/modelar/banco-de-provas/curvas-lisas-2026-11-17/
 
 - `README.md` — Curvas lisas e zebra numérica: a zebra numérica, o ajuste de curva lisa e o objetivo de lisura
+
+## docs/modelar/banco-de-provas/desencontros-do-brinquedo-2026-12-27/
+
+- `TENTATIVAS.md` — Tentativas: os detalhes do carro de brinquedo nas linhas do canto
 
 ## docs/modelar/banco-de-provas/desenho-braco-2026-10-14/
 
@@ -1702,6 +1706,7 @@
 - `perua.test.mjs` — A perua (`perfilDaTraseira: 'perua'`), a que a pessoa desenhou por cima do esboço: a malha fechada e dentro do orçamento, sem aba nem canto cortado, com duas…
 - `picape-cabines.test.mjs` — A picape de cabine estendida e a de cabine dupla, pelas mesmas provas da simples (picape.test.mjs): a malha fechada em até 2.000 triângulos, a caçamba aberta…
 - `picape.test.mjs` — A picape de cabine simples (`perfilDaTraseira: 'picape'`), a que a pessoa aprovou por desenho: a malha fechada em até 2.000 triângulos, a caçamba aberta por …
+- `pontas.js` — pontas.js — onde os detalhes do carro de cantos arredondados acabam fora das linhas dele, lido na malha pronta de `solidoDoCarro`.
 - `porta-malas.test.mjs` — O porta-malas do carro low poly, a escolha `portaMalas` do contrato, pedida para a pessoa comparar na rodada 4: `com-quebra` é o carro da prancha, com a face…
 - `roda.js` — roda.js — a roda da família `carro-lowpoly` com o aro (a escolha `aro` na `calota`), a terceira das opções desenhadas na pasta da picape (docs/modelar/banco-…
 - `roda.test.mjs` — A roda com o aro (a escolha `aro` na `calota`), a terceira das opções desenhadas, escolhida pela pessoa: o perfil do desenho em razão do pneu, um sólido fech…
