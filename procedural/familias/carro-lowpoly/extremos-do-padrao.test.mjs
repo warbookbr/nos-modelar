@@ -46,7 +46,8 @@ function faltas(s) {
   const achados = [];
   const conferir = (nome, medida, esperada) => { if (medida.some((v, k) => Math.abs(v - esperada[k]) > 0.1)) achados.push(`${nome}: ${medida.map((v) => v.toFixed(1))}, e não ${esperada.map((v) => v.toFixed(1))}`); };
   for (const [nome, sx] of [['farolEsq', 1], ['farolDir', -1]]) {
-    const peca = s.farois[nome];
+    /* no carro detalhado, quem vai até o fim da dobra é a moldura, com a lente recuada dentro dela */
+    const peca = s.molduras?.[`molduraF${nome.slice(1)}`] ?? s.farois[nome];
     if (!peca?.fechado) { achados.push(`${nome} aberto ou ausente`); continue; }
     conferir(`${nome} largura`, caixa(peca, 0), [sx * farol.x[0], sx * larguraDaDobra(farol.dobra)].sort((a, b) => a - b));
     conferir(`${nome} altura`, caixa(peca, 1), farol.y);

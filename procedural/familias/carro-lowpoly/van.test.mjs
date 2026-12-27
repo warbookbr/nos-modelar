@@ -142,7 +142,7 @@ for (const [perfil, { medida, vidros, desenho }] of Object.entries(VANS)) descri
       const s = van({ [nome]: valor });
       construidos += 1;
       expect([s.carroceria, ...[s.vidros, s.paraChoques, s.farois, s.grade, s.lanternas, s.frestas].flatMap((c) => Object.values(c))].every((c) => c.fechado), rotulo).toBe(true);
-      if (nome !== 'ladosDoPneu' && valor !== 'linha') expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(TETO);
+      if (nome !== 'ladosDoPneu' && valor !== 'linha' && valor !== 'detalhado') expect(s.numeroDeTriangulos, rotulo).toBeLessThanOrEqual(TETO);
       expect([colunaDaFrente(s), foraDoCentro(s)], rotulo).toEqual([[], []]);
       expect(Math.abs(sobraDaTraseira(s)), rotulo).toBeLessThan(0.01);
       expect(aba(s), rotulo).toBeLessThan(0.01);

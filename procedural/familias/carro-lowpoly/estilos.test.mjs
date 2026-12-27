@@ -38,6 +38,7 @@ function defeitos(p, teto, s = solidoDoCarro(p)) {
 }
 const tetoDe = (estilo, p) => {
   const aberto = p.perfilDaTraseira === 'conversivel';
+  if (estilo === 'detalhado') return aberto ? 4500 : 4000;
   if (estilo === 'minimo') return aberto ? 1800 : 900;
   return aberto ? 2700 : 2000;
 };
@@ -57,10 +58,11 @@ describe('os estilos do carro low poly', () => {
     expect(achados).toEqual([]);
   });
 
+  /* os vizinhos do detalhado são medidos em detalhado.test.mjs */
   it('em volta de cada perfil, o pedido que cabe sai fechado, e poucos saem com face fina', () => {
     let feitos = 0;
     let comFina = 0;
-    for (const estilo of ESTILOS) for (const perfil of PERFIS) for (const pedido of vizinhos(perfil, estilo, 3)) {
+    for (const estilo of ESTILOS.filter((e) => e !== 'detalhado')) for (const perfil of PERFIS) for (const pedido of vizinhos(perfil, estilo, 3)) {
       let p;
       try { p = parametrosDoCarro(pedido); } catch (erro) { expect(erro.message, `${perfil} ${estilo}`).toContain(`no estilo '${estilo}'`); continue; }
       const s = solidoDoCarro(p);

@@ -214,6 +214,8 @@ export const TESTES_LENTOS = [
   'procedural/familias/carro-lowpoly/faces-finas.test.mjs',
   /* 2026-12-26: os dois estilos nos 19 perfis e em três pedidos sorteados em volta de cada um; uns 22 s sozinho */
   'procedural/familias/carro-lowpoly/estilos.test.mjs',
+  /* 2026-12-27: os quatro carros detalhados e quatro pedidos sorteados em volta de cada um, com a conferência inteira; uns 12 s sozinho */
+  'procedural/familias/carro-lowpoly/detalhado.test.mjs',
   'procedural/pecas/carro-lowpoly-base/receita.test.mjs',
   'procedural/nucleo/friso-contato.test.mjs',
   'procedural/nucleo/paineis-por-vaos-grande.test.ts',

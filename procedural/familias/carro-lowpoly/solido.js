@@ -21,6 +21,8 @@ import { interiorDaCabine } from './interior.js';
 import { RECUO, TECNICA_DO_VIDRO, TODOS_OS_VIDROS, vistasDosVidros } from './vidros.js';
 import { rodaComAro } from './roda.js';
 import { vistasDosDetalhes } from './detalhes.js';
+import { PARTES_DO_DETALHADO, camadaDetalhada, ehDetalhado } from './detalhado.js';
+import { rodaComRaios } from './roda-com-raios.js';
 
 const r4 = (v) => Math.round(v * 1e4) / 1e4;
 /* a distância, em mm, em cada eixo, abaixo da qual dois vértices da união são o mesmo */
@@ -175,6 +177,76 @@ export function tirarColineares(vertices, triangulos, faceDoTriangulo, marcada) 
   return semVerticesSoltos(vertices, tris, faces);
 }
 
+/**
+ * Refaz as diagonais das faces planas que ainda têm triângulo fino pela regra de Delaunay: a diagonal troca quando a soma dos dois ângulos
+ * de frente para ela passa de meia volta. `trocarDiagonais` só aceita a troca que melhora o par, e para num leque em que duas trocas
+ * seguidas resolveriam; a de Delaunay chega ao maior menor ângulo da face inteira. Não move vértice nem muda a borda da face.
+ * Determinístico. Devolve os triângulos novos quando sobram menos finos na malha, e senão `null`.
+ */
+export function porDelaunay(vertices, triangulos, faceDoTriangulo) {
+  const daFace = new Set(faceDoTriangulo.filter((_, i) => facesFinas({ vertices, triangulos: [triangulos[i]] })));
+  const tris = triangulos.map((t) => [...t]);
+  const deAresta = new Map();
+  const arestas = (t, fazer) => tris[t].forEach((v, k) => fazer(`${v},${tris[t][(k + 1) % 3]}`));
+  const registrar = (t) => arestas(t, (e) => deAresta.set(e, t));
+  tris.forEach((_, t) => registrar(t));
+  const cruz = (a, b, c) => vetorial(subtrair(vertices[a], vertices[b]), subtrair(vertices[a], vertices[c]));
+  const escalar = (u, w) => u[0] * w[0] + u[1] * w[1] + u[2] * w[2];
+  const angulo = (v, a, b) => Math.atan2(Math.hypot(...cruz(v, a, b)), escalar(subtrair(vertices[v], vertices[a]), subtrair(vertices[v], vertices[b])));
+  for (let passada = 0, mudou = true; mudou && passada < MAXIMO_DE_PASSADAS; passada += 1) {
+    mudou = false;
+    for (let t = 0; t < tris.length; t += 1) for (let k = 0; k < 3 && daFace.has(faceDoTriangulo[t]); k += 1) {
+      const [a, b, c] = [tris[t][k], tris[t][(k + 1) % 3], tris[t][(k + 2) % 3]];
+      const u = deAresta.get(`${b},${a}`);
+      if (u === undefined || faceDoTriangulo[u] !== faceDoTriangulo[t]) continue;
+      const d = tris[u].find((v) => v !== a && v !== b);
+      if (d === c || deAresta.has(`${c},${d}`) || deAresta.has(`${d},${c}`) || angulo(c, a, b) + angulo(d, a, b) <= Math.PI + 1e-9) continue;
+      /* a troca só vale no quadrilátero convexo, com os dois triângulos novos virados como o de antes */
+      const n = cruz(a, b, c);
+      if (escalar(cruz(a, d, c), n) <= 0 || escalar(cruz(d, b, c), n) <= 0) continue;
+      for (const s of [t, u]) arestas(s, (e) => deAresta.delete(e));
+      [tris[t], tris[u]] = [[a, d, c], [d, b, c]];
+      registrar(t); registrar(u);
+      mudou = true;
+      break;
+    }
+  }
+  return facesFinas({ vertices, triangulos: tris }) < facesFinas({ vertices, triangulos }) ? tris : null;
+}
+
+/**
+ * Reparte uma aresta comprida de uma face plana que tem triângulo fino, no pé da perpendicular do lado curto dele, e refaz as diagonais. É
+ * o caso da faixa comprida com um encaixe estreito de um lado e só dois cantos do outro, em que nenhuma diagonal serve. O vértice novo
+ * fica na aresta, então a superfície não muda; ele soma dois triângulos. Fica com a primeira aresta que deixa menos finos na malha.
+ * Determinístico. Devolve `{ vertices, triangulos, faceDoTriangulo }`, ou `null` quando nenhuma serve.
+ */
+export function repartirAresta(vertices, triangulos, faceDoTriangulo) {
+  const quantas = facesFinas({ vertices, triangulos });
+  for (const [i, fino] of triangulos.entries()) {
+    if (!facesFinas({ vertices, triangulos: [fino] })) continue;
+    const lados = fino.map((v, k) => [v, fino[(k + 1) % 3]]);
+    const medida = ([a, b]) => Math.hypot(...subtrair(vertices[a], vertices[b]));
+    const [a, b] = lados.sort((p, q) => medida(p) - medida(q))[0];
+    const meio = vertices[a].map((v, e) => (v + vertices[b][e]) / 2);
+    for (const [t, tri] of triangulos.entries()) for (let k = 0; k < 3 && faceDoTriangulo[t] === faceDoTriangulo[i]; k += 1) {
+      const [p, q, r] = [tri[k], tri[(k + 1) % 3], tri[(k + 2) % 3]];
+      const u = triangulos.findIndex((x) => x.some((v, j) => v === q && x[(j + 1) % 3] === p));
+      if (u < 0 || faceDoTriangulo[u] === faceDoTriangulo[t]) continue;
+      const pq = subtrair(vertices[p], vertices[q]);
+      const s = subtrair(vertices[p], meio).reduce((soma, v, e) => soma + v * pq[e], 0) / pq.reduce((soma, v) => soma + v * v, 0);
+      if (!(s > 0 && s < 1)) continue;
+      const novo = vertices.length;
+      const comNovo = [...vertices, vertices[p].map((v, e) => r4(v + s * pq[e]))];
+      const w = triangulos[u].find((v) => v !== p && v !== q);
+      const tris = triangulos.flatMap((x, j) => (j === t ? [[p, novo, r], [novo, q, r]] : j === u ? [[q, novo, w], [novo, p, w]] : [x]));
+      const faces = faceDoTriangulo.flatMap((f, j) => (j === t || j === u ? [f, f] : [f]));
+      const refeitos = porDelaunay(comNovo, tris, faces) ?? tris;
+      if (facesFinas({ vertices: comNovo, triangulos: refeitos }) < quantas) return { vertices: comNovo, triangulos: refeitos, faceDoTriangulo: faces };
+    }
+  }
+  return null;
+}
+
 /* quanto a normal de um triângulo pode virar no colapso, em cosseno: 8 graus */
 const GIRO_DO_COLAPSO = 0.99;
 
@@ -184,9 +256,10 @@ const GIRO_DO_COLAPSO = 0.99;
  * aresta e dos que dois recortes põem quase no mesmo ponto. Tenta os colapsos do que menos anda ao que mais anda, e fica com o primeiro que,
  * trocadas as diagonais, deixa menos triângulos finos na malha inteira, até nenhum servir. O colapso só vale com os dois vértices ligados
  * só pelos dois triângulos da aresta (a casca fica fechada) e sem virar face. Determinístico. Devolve a malha nova, com os vértices sem
- * triângulo fora e os outros na ordem de antes.
+ * triângulo fora e os outros na ordem de antes. Com `repartindo`, o do carro detalhado, o que o colapso não resolve passa por `porDelaunay` e
+ * `repartirAresta`; o carro simples não passa, para a malha das opções que já existem ficar como era.
  */
-export function desfazerFinas(vertices, triangulos, faceDoTriangulo, tolerancia) {
+export function desfazerFinas(vertices, triangulos, faceDoTriangulo, tolerancia, { repartindo = false } = {}) {
   let tris = triangulos.map((t) => [...t]);
   let faces = [...faceDoTriangulo];
   const escalar = (u, w) => u[0] * w[0] + u[1] * w[1] + u[2] * w[2];
@@ -226,7 +299,13 @@ export function desfazerFinas(vertices, triangulos, faceDoTriangulo, tolerancia)
     }
     return false;
   };
-  while (passo());
+  const refazer = () => { const novos = porDelaunay(vertices, tris, faces); if (novos) tris = novos; return Boolean(novos); };
+  const repartir = () => {
+    const r = repartirAresta(vertices, tris, faces);
+    if (r) ({ vertices, triangulos: tris, faceDoTriangulo: faces } = r);
+    return Boolean(r);
+  };
+  while (passo() || (repartindo && (refazer() || repartir())));
   return semVerticesSoltos(vertices, tris, faces);
 }
 
@@ -241,7 +320,7 @@ function semVerticesSoltos(vertices, triangulos, faceDoTriangulo) {
    triângulo, fechada ou não, volume e a sombra em cada vista. A sombra (`projecoes`) é a da borda de fora: a união sem as
    partes `interna`, que ficam dentro das outras na frente e na planta e enchem o arco no meio do carro; `projecoesComAsInternas`
    é a da união inteira. Com `desfazer`, em mm, os triângulos finos que sobram passam por `desfazerFinas`. */
-function unir(wasm, partes, recortes = [], desfazer = 0) {
+function unir(wasm, partes, recortes = [], desfazer = 0, repartindo = false) {
   const nomes = [];
   const manifolds = [];
   const liberar = () => { for (const m of manifolds) m.delete(); };
@@ -349,7 +428,7 @@ function unir(wasm, partes, recortes = [], desfazer = 0) {
   };
   if (colineares.size) trocar(tirarColineares(vertices, triangulos, faceDoTriangulo, (id) => colineares.has(id)));
   trocarDiagonais(vertices, triangulos, faceDoTriangulo);
-  if (desfazer) trocar(desfazerFinas(vertices, triangulos, faceDoTriangulo, desfazer));
+  if (desfazer) trocar(desfazerFinas(vertices, triangulos, faceDoTriangulo, desfazer, { repartindo }));
   if (!projecoesComAsInternas) {
     if (projecoes) projecoesComAsInternas = sombrasNasVistas(resultado);
     else projecoes = sombrasNasVistas(resultado);
@@ -470,6 +549,8 @@ export function carroceriaDasVistas(vistas, internas = [], recortes = {}) {
    rampa (`espessuraDaRampa`). Os que sobram se desfazem na malha, com a superfície andando até isto, em mm (`desfazerFinas`): quase todos
    são vértices no mesmo plano, que não andam nada, e a tira que o ombro deixa no capô da van pede 0,6 */
 const DESFAZER = 0.6;
+/* nas peças do carro detalhado, que não passam pelo acerto do desenho, a superfície não anda: só as diagonais e as arestas repartidas */
+const DESFAZER_NA_PECA = 0.01;
 
 /**
  * O carro de base pelas camadas: `{ esqueleto, vistas, camadas, carroceria, rodas, vidros, numeroDeTriangulos, impressao }`.
@@ -491,6 +572,9 @@ export function solidoDoCarro(parametros, { acertar = true, ...opcoes } = {}) {
   return serve ? acertado : deAntes;
 }
 
+/* os faróis, a grade e as lanternas do carro detalhado ficam nas partes que o simples já tem; as outras são dele */
+const luzesOuPeca = (parte, luzes, doDetalhado) => (PARTES_DO_DETALHADO.includes(parte) ? doDetalhado : luzes);
+
 /* o carro de um jeito só, com o acerto das faces finas ou sem ele */
 function construir(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVidro = RECUO }, acerto) {
   const wasm = manifoldCarregada();
@@ -500,6 +584,9 @@ function construir(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVidro = RECUO 
   const { vidros: vistasDosVidro, recortes } = vistasDosVidros(esqueleto, vidro, { recuo: recuoDoVidro });
   const vidros = Object.fromEntries(TODOS_OS_VIDROS.filter((nome) => vistasDosVidro[nome]).map((nome) => [nome, solidoPelasVistas(vistasDosVidro[nome])]));
   const vistasDosDetalhe = vistasDosDetalhes(esqueleto, vistas);
+  /* no carro detalhado, as luzes com fundo tomam o lugar das rentes, e as peças novas trazem os recortes delas */
+  const detalhado = ehDetalhado(esqueleto) ? camadaDetalhada(esqueleto) : null;
+  if (detalhado) { for (const nome of Object.keys(vistasDosDetalhe.recortesDasLuzes)) delete vistasDosDetalhe.recortes[nome]; vistasDosDetalhe.luzes = {}; }
   const carroceria = unir(
     wasm,
     Object.entries(camadas).map(([intersecao, solido]) => ({ intersecao, solido, interna: internas.includes(intersecao) })),
@@ -516,23 +603,29 @@ function construir(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVidro = RECUO 
       /* os das luzes (o afunilamento dos cantos e os recortes rentes) tiram os vértices colineares que o corte oblíquo deixa, e no
          conversível todos, porque a linha da porta e a que atravessa a borda do vão têm as paredes no mesmo plano */
       ...Object.entries(vistasDosDetalhe.recortes).map(([nome, v]) => ({ nome, solido: solidoPelasVistas(v), naSombra: false, limpar: Boolean(esqueleto.cabineAberta) || Object.hasOwn(vistasDosDetalhe.recortesDasLuzes, nome) })),
+      ...(detalhado?.recortes ?? []).map(([nome, solido]) => ({ nome, solido, naSombra: false, limpar: true })),
     ],
     acerto ? DESFAZER : 0,
+    Boolean(detalhado),
   );
   /* os detalhes: cada para-choque um sólido do ajudante, e as frestas de cada lado unidas num sólido só (as cadeias se sobrepõem nas
      pontas) */
-  const paraChoques = Object.fromEntries(Object.entries(vistasDosDetalhe.paraChoques).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
+  const doParaChoque = (nome) => (detalhado?.doParaChoque[nome] ?? []).map(([recorte, solido]) => ({ nome: recorte, solido, limpar: true }));
+  const paraChoques = Object.fromEntries(Object.entries(vistasDosDetalhe.paraChoques).map(([nome, v]) => [nome, doParaChoque(nome).length ? unir(wasm, [{ intersecao: 'paraChoques', solido: solidoPelasVistas(v) }], doParaChoque(nome), DESFAZER_NA_PECA, true) : solidoPelasVistas(v)]));
   const pedacos = Object.entries(vistasDosDetalhe.frestas);
   const frestas = pedacos.length ? { frestas: unir(wasm, pedacos.map(([nome, v]) => ({ intersecao: `frestas.${nome}`, solido: solidoPelasVistas(v) }))) } : {};
   /* as luzes, cada peça um sólido do ajudante, juntas pela parte da receita que as pinta (`farois`, `grade`, `lanternas`) */
   const luzes = {};
   for (const [nome, { parte, vistas: v }] of Object.entries(vistasDosDetalhe.luzes)) (luzes[parte] ??= {})[nome] = solidoPelasVistas(v);
+  /* as peças do carro detalhado, cada corpo a união dos sólidos dele menos os que ele perde */
+  const doDetalhado = {};
+  for (const { parte, nome, solidos, menos } of detalhado?.pecas ?? []) (luzesOuPeca(parte, luzes, doDetalhado)[parte] ??= {})[nome] = unir(wasm, solidos.map((solido) => ({ intersecao: parte, solido })), menos.map((solido) => ({ nome: parte, solido })), DESFAZER_NA_PECA, true);
   /* as rodas: com o aro na `calota`, o pneu com o aro (`roda.js`); no `liso`, o prisma das vistas */
   const rodas = Object.fromEntries(Object.entries(vistasDasRodas).map(([nome, { centro, vistas: v }]) => {
     if (esqueleto.aro !== 'calota') return [nome, { centro, ...solidoPelasVistas(v) }];
     const { A, p } = esqueleto;
-    const solido = rodaComAro({ centro, sx: Math.sign(centro[0]), raio: A.R, meiaLargura: A.meiaLargura - p.recuoDaRoda - Math.abs(centro[0]), lados: p.ladosDoPneu });
-    return [nome, { centro, ...unir(wasm, [{ intersecao: 'roda', solido }]) }];
+    const medidas = { centro, sx: Math.sign(centro[0]), raio: A.R, meiaLargura: A.meiaLargura - p.recuoDaRoda - Math.abs(centro[0]), lados: p.ladosDoPneu };
+    return [nome, { centro, ...unir(wasm, (detalhado ? rodaComRaios(medidas) : [rodaComAro(medidas)]).map((solido) => ({ intersecao: 'roda', solido }))) }];
   }));
   /* a cabine aberta: o interior, cada corpo a união dos sólidos dele, e a barra e a capota */
   const cabine = {};
@@ -542,7 +635,7 @@ function construir(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVidro = RECUO 
     }
     for (const [parte, corpos] of Object.entries(vistasDaBarraEDaCapota(esqueleto))) cabine[parte] = Object.fromEntries(Object.entries(corpos).map(([nome, v]) => [nome, solidoPelasVistas(v)]));
   }
-  const daCamada = { paraChoques, frestas, ...luzes, ...cabine };
+  const daCamada = { paraChoques, frestas, ...luzes, ...cabine, ...doDetalhado };
   const numeroDeTriangulos = carroceria.numeroDeTriangulos + [...Object.values(rodas), ...Object.values(vidros), ...Object.values(daCamada).flatMap((corpos) => Object.values(corpos))].reduce((soma, r) => soma + r.numeroDeTriangulos, 0);
   /* os detalhes entram na impressão só quando existem: o carro sem eles tem a impressão de antes da camada */
   const doDetalhe = (nome, corpos) => (Object.keys(corpos).length ? { [nome]: Object.entries(corpos).map(([k, c]) => [k, c.vertices, c.triangulos]) } : {});
@@ -552,5 +645,5 @@ function construir(parametros, { vidro = TECNICA_DO_VIDRO, recuoDoVidro = RECUO 
     vidros: Object.entries(vidros).map(([nome, v]) => [nome, v.vertices, v.triangulos]),
     ...Object.assign({}, ...Object.entries(daCamada).map(([nome, corpos]) => doDetalhe(nome, corpos))),
   }));
-  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, paraChoques, frestas, farois: luzes.farois ?? {}, grade: luzes.grade ?? {}, lanternas: luzes.lanternas ?? {}, ...cabine, vistasDosDetalhes: vistasDosDetalhe, numeroDeTriangulos, impressao };
+  return { esqueleto, vistas, camadas, carroceria, rodas, vistasDasRodas, vidros, vistasDosVidros: vistasDosVidro, tecnicaDoVidro: vidro, paraChoques, frestas, farois: luzes.farois ?? {}, grade: luzes.grade ?? {}, lanternas: luzes.lanternas ?? {}, ...cabine, ...doDetalhado, ...(detalhado ? { detalhado: { linhas: detalhado.linhas, apoios: detalhado.pecas.flatMap(({ nome, apoios }) => apoios.map((a) => ({ peca: nome, ...a }))) } } : {}), vistasDosDetalhes: vistasDosDetalhe, numeroDeTriangulos, impressao };
 }

@@ -67,8 +67,8 @@ describe('contrato da família carro-lowpoly', () => {
 
   it('com as opções de antes ditas por nome é o carro da prancha, e a chamada sem parâmetro tem as escolhas da TABELA do carro de base', () => {
     const { perfil: _perfil, ...daTabela } = TABELA;
-    /* a escala da cabine e o raio dos cantos entraram depois da ficha, e em 1 e em 0 não mudam carro nenhum */
-    const daPrancha = { ...parametrosDoCarroDeBase(), escalaDaCabine: 1, raioDosCantos: 0 };
+    /* a escala da cabine, o raio dos cantos e o nível de detalhe entraram depois da ficha, e em 1, em 0 e em `simples` não mudam carro nenhum */
+    const daPrancha = { ...parametrosDoCarroDeBase(), escalaDaCabine: 1, raioDosCantos: 0, detalhe: 'simples' };
     expect(parametrosDoCarro({})).toEqual({ ...daPrancha, ...daTabela });
     expect(parametrosDeAntes({})).toEqual(daPrancha);
   });
@@ -82,7 +82,8 @@ describe('contrato da família carro-lowpoly', () => {
         /* o hatch, a perua, a picape e o SUV partem do perfil deles: sobre o carro de base, a restrição do vidro longe da face de trás os recusa */
         try { s = carroDeAntes({ ...(['hatch', 'perua', 'picape', 'suv', 'van', 'conversivel'].includes(valor) ? { perfil: valor } : {}), [nome]: valor }); } catch (erro) {
           expect(erro, `${nome}=${valor}`).toBeInstanceOf(ErroChamadaDeFamilia);
-          expect(CONTRATO_LIDO.restricoes.map((r) => r.id), `${nome}=${valor}`).toContain(erro.restricao);
+          /* a do carro detalhado, que recusa as opções de antes, é da camada dele (`detalhado.js`) */
+          expect([...CONTRATO_LIDO.restricoes.map((r) => r.id), 'detalhado-pede-as-pecas'], `${nome}=${valor}`).toContain(erro.restricao);
           recusas.push(`${nome}=${valor}`);
           continue;
         }

@@ -84,7 +84,7 @@ robótico, e `npm run lugar -- <peça>` diz em que etapa cada uma está. Os gate
 vez por `npm run gates`, e `reguas:check` reprova quando a lista local e a do CI
 divergem.
 
-Planos ativos: <!-- planos-ativos:inicio -->[Exportar a receita para o nos, com a lista de pendências para a IA](docs/modelar/planos/2026-12-21-exportar-receita-para-o-nos.md), [Humanoides com variações](docs/modelar/planos/2026-12-26-humanoides-com-variacoes.md), [Contrato da pessoa e lote de prova](docs/modelar/planos/2026-12-26-contrato-da-pessoa.md) e [Pacote pronto para o jogo](docs/modelar/planos/2026-12-26-pacote-para-o-jogo.md).<!-- planos-ativos:fim -->
+Planos ativos: <!-- planos-ativos:inicio -->[Exportar a receita para o nos, com a lista de pendências para a IA](docs/modelar/planos/2026-12-21-exportar-receita-para-o-nos.md), [Humanoides com variações](docs/modelar/planos/2026-12-26-humanoides-com-variacoes.md), [Contrato da pessoa e lote de prova](docs/modelar/planos/2026-12-26-contrato-da-pessoa.md), [Pacote pronto para o jogo](docs/modelar/planos/2026-12-26-pacote-para-o-jogo.md) e [O gerador de carro faz o mesmo carro em mais de um nível de detalhe](docs/modelar/planos/2026-12-27-niveis-de-detalhe-do-carro.md).<!-- planos-ativos:fim -->
 
 Já fecharam [ajustes no núcleo dos veículos](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-30;
 Já fecharam [veículos de referência livre](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-20; [objetos externos

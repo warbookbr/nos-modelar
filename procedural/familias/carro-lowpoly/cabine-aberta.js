@@ -118,6 +118,8 @@ function abertura(E) {
   const [y0, y1] = [M.yPB + CABINE.soleiraDoVidro * M.escala, M.alto - m / Math.hypot(1, M.tanPB)];
   return { y0, y1, pts: [[-x(y0), y0], [x(y0), y0], [x(y1), y1], [-x(y1), y1]] };
 }
+/** Quanto da rampa do para-brisa a moldura cobre embaixo do vidro, em mm: ela é mais baixa que a dos lados. */
+export const soleiraDoParaBrisa = ({ cabineAberta: M }) => (CABINE.soleiraDoVidro * M.escala * Math.hypot(1, M.tanPB));
 /** O vidro do para-brisa, de `espessura` mm, na face da frente da moldura, e a abertura que a moldura perde para ele, de um lado ao outro
     dela: por trás aparece o mesmo vidro, no fundo da abertura. */
 export function vistasDoParaBrisa(E, espessura) {
@@ -177,11 +179,14 @@ export function vistasDoFimDaPorta(E, sx, largura, de, ate) {
   };
 }
 
+/** A largura da linha da tampa, em mm. */
+export const larguraDaTampa = ({ tampa: { z, x, zCauda } }) => Math.max(TAMPA.largo, TAMPA.largoPorLado * Math.max(2 * x, z - zCauda));
+
 /** A linha da tampa do porta-malas, num U aberto na face de trás, de `fundo` mm abaixo do alto da lataria (mais, na tampa grande) a `ate` mm
     acima dele. */
 export function vistasDaTampa(E, fundo, ate) {
   const { tampa: { z, x, zCauda }, borda } = E.cabineAberta;
-  const largo = Math.max(TAMPA.largo, TAMPA.largoPorLado * Math.max(2 * x, z - zCauda));
+  const largo = larguraDaTampa(E.cabineAberta);
   const w = largo / 2;
   const de = (-fundo * largo) / TAMPA.largo;
   const fim = ate > 0 ? zCauda - ACIMA_DA_BORDA : zCauda;

@@ -65,7 +65,7 @@ function cantosDoTeto(E, bordaLateral, alto) {
    acerto das faces finas, o plano dele passa pelo ponto em que o capô cruza a altura do pé da estufa, quando já passava perto e por dentro: ao
    lado dele, o plano deixava uma tira de 2 a 4 mm entre o ombro e o capô. Para dentro, ele entrava na estufa. Só no ombro de um chanfro: no
    `duplo`, girar o de cima deixava uma tira de 3 mm no de baixo. */
-function cortesDoOmbro(E) {
+export function cortesDoOmbro(E) {
   if (E.ombroNoNariz === null) return [];
   const { corpo, estufa, basePB: [zPB, yPB], daFrente: { nariz: [zNariz] } } = E;
   const doOmbro = corpo.slice(corpo.findLastIndex(([x]) => Math.abs(x - E.A.meiaLargura) < 1e-6));

@@ -27,7 +27,8 @@ const reprovados = (r) => r.vistas[0].trechos.filter((t) => !t.ok).map((t) => t.
 describe('contornos da família contra a prancha aprovada', () => {
   it('lê os 27 parâmetros da ficha e as duas escolhas do carro de base', () => {
     expect(PARAMETROS).toHaveLength(27);
-    expect(Object.keys(parametrosDoCarroDeBase()).sort()).toEqual([...PARAMETROS, ...Object.keys(ESCOLHAS)].sort());
+    /* o nível de detalhe não muda contorno que a prancha desenhe, e a ficha não o traz */
+    expect(Object.keys(parametrosDoCarroDeBase()).sort()).toEqual([...PARAMETROS, ...Object.keys(ESCOLHAS)].filter((nome) => nome !== 'detalhe').sort());
   });
 
   it('passa nos limites do gate nas três folhas, com o carro de base', () => {

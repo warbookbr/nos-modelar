@@ -30,6 +30,8 @@ export const PARAMETROS = Object.freeze([
 /* O que entrou depois da ficha, com o valor de quem não o traz: a escala das medidas de gente da cabine aberta (`cabine-aberta.js`)
    e o raio das quinas da lataria (`arredondado.js`). */
 export const PARAMETROS_DEPOIS_DA_FICHA = Object.freeze({ escalaDaCabine: 1, raioDosCantos: 0 });
+/* os lados do arco e do pneu do carro detalhado, no lugar dos do perfil */
+const LADOS_DO_DETALHADO = 16;
 
 /* As escolhas entre formas prontas, com as opções que já têm forma colhida. A primeira de cada uma é a da prancha
    aprovada em 2026-12-18, que vale para o esqueleto pedido sem a escolha; o padrão da família é o do contrato (`familia.json`), as
@@ -68,6 +70,8 @@ export const ESCOLHAS = Object.freeze({
   cantos: Object.freeze(['chanfro-inteiro', 'chanfro-ate-o-ombro', 'reto', 'chanfro-nas-luzes']),
   /* o chanfro do ombro no capô, onde o capô desce abaixo do pé da estufa (`OMBRO_NA_FRENTE`, abaixo) */
   ombroNaFrente: Object.freeze(['afinando', 'constante']),
+  /* o nível de detalhe (`detalhado.js`): o `detalhado` muda aqui só os lados do arco e do pneu */
+  detalhe: Object.freeze(['simples', 'detalhado']),
 });
 
 /* O chanfro do ombro no capô, a escolha `ombroNaFrente`, pedida pelo crítico da rodada 7 do carro de base (2026-12-21): o capô desce do
@@ -495,7 +499,7 @@ function lerParametros(parametros) {
     const v = parametros[nome] ?? opcoes[0];
     if (!opcoes.includes(v)) throw new ErroContornos(`parametros.${nome}: a opção ${JSON.stringify(v)} não tem forma colhida; as que têm são ${opcoes.join(', ')}`);
   }
-  return parametros;
+  return parametros.detalhe === 'detalhado' ? { ...parametros, ladosDoArco: LADOS_DO_DETALHADO, ladosDoPneu: LADOS_DO_DETALHADO } : parametros;
 }
 
 /* As âncoras, em mm, que os parâmetros dão. */
@@ -1093,6 +1097,7 @@ function esqueletoDeQuinaViva(p, acerto, raio = 0) {
     cabineAberta,
     fresta: p.fresta ?? ESCOLHAS.fresta[0],
     paraChoque: p.paraChoque ?? ESCOLHAS.paraChoque[0],
+    detalhe: p.detalhe ?? ESCOLHAS.detalhe[0],
     /* as luzes de cada ponta (`luzesDaFamilia`) e o aro */
     farois: p.farois ?? ESCOLHAS.farois[0],
     lanternas: p.lanternas ?? ESCOLHAS.lanternas[0],

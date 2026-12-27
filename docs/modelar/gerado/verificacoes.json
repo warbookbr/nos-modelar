@@ -917,6 +917,35 @@
    }
   },
   {
+   "id": "procedural/familias/carro-lowpoly/detalhado.test",
+   "caminho": "procedural/familias/carro-lowpoly/detalhado.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça do carro detalhado solta no ar, enterrada, diferente do outro lado ou com a cava em cima de outra, linha do capô ou da tampa",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/detalhado.js",
+     "procedural/familias/carro-lowpoly/detalhado-linhas.js",
+     "procedural/familias/carro-lowpoly/detalhado-luzes.js",
+     "procedural/familias/carro-lowpoly/detalhado-pecas.js",
+     "procedural/familias/carro-lowpoly/detalhado-solidos.js",
+     "procedural/familias/carro-lowpoly/roda-com-raios.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-detalhado.js",
+     "procedural/familias/carro-lowpoly/solido.js",
+     "procedural/familias/carro-lowpoly/extensao.js",
+     "procedural/familias/carro-lowpoly/composicoes.js",
+     "procedural/familias/carro-lowpoly/derivar.js",
+     "procedural/familias/carro-lowpoly/index.js",
+     "procedural/familias/carro-lowpoly/familia.json"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "no desenho do sedã detalhado, 4 faces finas na lataria, e na primeira van do gerador a linha do capô andava 8 mm da borda e a imagem não o mostrava; nos outros 15 perfis, a maçaneta do hatch encostava na linha da porta e o escapamento do compacto entrava na lataria, 2026-12-27",
+    "prova": "procedural/familias/carro-lowpoly/detalhado.test.mjs"
+   }
+  },
+  {
    "id": "procedural/familias/carro-lowpoly/detalhes.test",
    "caminho": "procedural/familias/carro-lowpoly/detalhes.test.mjs",
    "tipo": "teste",

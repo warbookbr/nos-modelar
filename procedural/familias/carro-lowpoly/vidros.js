@@ -196,7 +196,7 @@ function vistasDoVidroDeRampa(E, pe, alto, de, ate, prefixo, topo = 'no-teto', m
 /* a espessura do vidro de rampa de pé `pe`, em mm: a dos outros vidros ou, no acerto do carro com face fina, a que a parede do recorte no pé
    pede: ela é uma tira da largura do carro, e com 10 mm sai em triângulos finos acima de 1.667 mm (o dobro do limite da régua, com 2% de
    margem, dá 12,3 mm em 2 m). A face de fora não anda, e a de dentro fica sob o vidro */
-function espessuraDaRampa(E, pe) {
+export function espessuraDaRampa(E, pe) {
   if (!E.acerto) return ESPESSURA;
   const largura = 2 * Math.min(naAltura(E.estufa[0], E.estufa[1], pe[1]), E.xCinturaDaEstufa);
   return Math.max(ESPESSURA, 1.02 * 2 * LIMITE_DE_FACE_FINA * largura);
