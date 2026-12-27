@@ -20,4 +20,5 @@
 | o teto de 250 KB se alcança só com os tipos | peso, normal e coordenada de imagem em 16 bits | 301,6 para 247,2 KB | ficou: vira a terceira passagem |
 | o teto de materiais 2 do computador serve a qualquer objeto | montar a caixa com opaco, emissivo e transparente | recusada, porque os três não se fundem | descartada: 3 no computador |
 | a tabela renomeia um nível só com o nome dele | instalar a versão com `longe` renomeado para `distante` | recusada: cada nó do nível contava como sumido | descartada: o nó acompanha o nível na comparação e no instalador |
+| o que o importador não lê aparece como falha de importação | projeto sem o módulo de imagem, com o corpo pintado | MONTADO sem a pintura, com o erro só no `.meta` | descartada: o instalador lê o `.meta` e conta as texturas |
 

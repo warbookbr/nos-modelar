@@ -41,8 +41,86 @@ namespace Modelar.Pacote.Editor
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         }
 
+        // O glTFast segue sem o que não conseguiu ler e só anota no .meta. Sem o módulo de imagem, o objeto entraria sem pintura.
+        static void ConferirImportacao(Pacote p)
+        {
+            foreach (var caminho in p.destinos.Values.Where(c => c.EndsWith(".glb", StringComparison.Ordinal)).OrderBy(c => c, StringComparer.Ordinal))
+            {
+                if (OQueFaltou(caminho) == null) continue;
+                // o que está anotado pode ser de antes de o projeto ter o que faltava
+                AssetDatabase.ImportAsset(caminho, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+                var falta = OQueFaltou(caminho);
+                if (falta != null) throw new Recusa("o importador não leu '" + caminho + "' inteiro: " + falta);
+            }
+        }
+
+        static string OQueFaltou(string caminho)
+        {
+            var importador = AssetImporter.GetAtPath(caminho);
+            var itens = importador == null ? null : new SerializedObject(importador).FindProperty("reportItems");
+            if (itens == null) return "quem importa .glb neste projeto não é o glTFast. Deixe com.unity.cloud.gltfast como importador e instale de novo.";
+            for (var i = 0; i < itens.arraySize; i++)
+            {
+                var item = itens.GetArrayElementAtIndex(i);
+                var tipo = (LogType)item.FindPropertyRelative("type").intValue;
+                if (tipo != LogType.Error && tipo != LogType.Exception) continue;
+                var c = item.FindPropertyRelative("code");
+                var codigo = c.enumValueIndex >= 0 ? c.enumNames[c.enumValueIndex] : c.intValue.ToString(CultureInfo.InvariantCulture);
+                var mensagens = item.FindPropertyRelative("messages");
+                var texto = string.Join(" ", Enumerable.Range(0, mensagens.arraySize).Select(k => mensagens.GetArrayElementAtIndex(k).stringValue));
+                return "o glTFast registrou " + codigo + (texto == "" ? "" : " (" + texto + ")") + (codigo == "ImageConversionNotEnabled"
+                    ? ". Ative os módulos Image Conversion e Unity Web Request Texture no Package Manager e instale de novo."
+                    : ". Veja o inspetor do arquivo.");
+            }
+            return ImagemQueFaltou(caminho);
+        }
+
+        // cada imagem que um material do .glb usa tem de estar numa textura do material importado, do mesmo tamanho
+        static string ImagemQueFaltou(string caminho)
+        {
+            var bytes = File.ReadAllBytes(caminho);
+            var fim = 20 + BitConverter.ToInt32(bytes, 12);
+            var json = O(Json.Ler(System.Text.Encoding.UTF8.GetString(bytes, 20, fim - 20)));
+            var materiais = L(C(json, "materials")).Select(O).ToList();
+            if (materiais.Count == 0) return null;
+            var importados = AssetDatabase.LoadAllAssetsAtPath(caminho).OfType<Material>().ToList();
+            int N(object v) => v == null ? 0 : (int)(double)v;
+            foreach (var material in materiais)
+            {
+                var pbr = O(C(material, "pbrMetallicRoughness"));
+                var esperadas = new[] { C(pbr, "baseColorTexture"), C(pbr, "metallicRoughnessTexture"), C(material, "normalTexture"), C(material, "occlusionTexture"), C(material, "emissiveTexture") }
+                    .Where(x => x != null).Select(x => C(O(L(C(json, "textures"))[N(C(O(x), "index"))]), "source")).Where(x => x != null).Select(N).Distinct()
+                    .Select(i =>
+                    {
+                        var vista = O(L(C(json, "bufferViews"))[N(C(O(L(C(json, "images"))[i]), "bufferView"))]);
+                        // o bloco binário começa depois do cabeçalho de 8 bytes dele
+                        return Tamanho(bytes, fim + 8 + N(C(vista, "byteOffset")));
+                    }).ToList();
+                if (esperadas.Count == 0) continue;
+                var nome = S(material, "name");
+                var m = importados.FirstOrDefault(x => x.name == nome);
+                if (m == null) return "o material '" + nome + "' não foi importado.";
+                var tem = m.GetTexturePropertyNameIDs().Select(m.GetTexture).Where(t => t != null).Distinct().Select(t => t.width + " por " + t.height).ToList();
+                foreach (var g in esperadas.GroupBy(x => x))
+                    if (tem.Count(x => x == g.Key) < g.Count())
+                        return "o material '" + nome + "' ficou sem a imagem de " + g.Key + (tem.Count == 0 ? "" : " (tem " + string.Join(", ", tem) + ")") + ". Veja o inspetor do arquivo.";
+            }
+            return null;
+        }
+
+        // largura e altura de um PNG ou de um JPEG
+        static string Tamanho(byte[] b, int i)
+        {
+            int Dois(int k) => b[k] << 8 | b[k + 1];
+            if (b[i] == 0x89) return (Dois(i + 16) << 16 | Dois(i + 18)) + " por " + (Dois(i + 20) << 16 | Dois(i + 22));
+            for (var k = i + 2; k + 9 < b.Length; k += 2 + Dois(k + 2))
+                if (b[k + 1] >= 0xC0 && b[k + 1] <= 0xCF && b[k + 1] != 0xC4 && b[k + 1] != 0xC8 && b[k + 1] != 0xCC) return Dois(k + 7) + " por " + Dois(k + 5);
+            return "tamanho desconhecido";
+        }
+
         public static void Montar(Pacote p, Alvos a, Registro registro, List<string> avisos, bool removerOssos)
         {
+            ConferirImportacao(p);
             GarantirPasta(a.pasta);
             GarantirPasta(Path.GetDirectoryName(a.prefab).Replace('\\', '/'));
             var niveis = L(C(p.manifesto, "niveis")).Select(O).ToList();

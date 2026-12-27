@@ -17,13 +17,19 @@ export function editor() {
   throw new Error('Unity não encontrada; aponte o executável em MODELAR_UNITY.');
 }
 
-/** Um projeto sem Assets, com o pacote UPM daqui; a Library fica de uma rodada para outra. */
-export function projeto(pasta) {
+export const UPM = resolve(AQUI, '../unity');
+
+/** Um projeto sem Assets, com o pacote UPM daqui (ou outro, para as provas); a Library fica de uma rodada para outra. */
+export function projeto(pasta, pacote = UPM) {
   rmSync(join(pasta, 'Assets'), { recursive: true, force: true });
   rmSync(join(pasta, 'Packages/packages-lock.json'), { force: true });
   mkdirSync(join(pasta, 'Assets/Editor'), { recursive: true });
   mkdirSync(join(pasta, 'Packages'), { recursive: true });
-  writeFileSync(join(pasta, 'Packages/manifest.json'), `${JSON.stringify({ dependencies: { 'com.modelar.pacote': `file:${resolve(AQUI, '../unity').replaceAll('\\', '/')}` } }, null, 1)}\n`);
+  /* sem isto o Unity trata a pasta como projeto novo na primeira abertura e acrescenta os pacotes e módulos padrão dele */
+  mkdirSync(join(pasta, 'ProjectSettings'), { recursive: true });
+  const versao = /(\d+\.\d+\.\d+[abfp]\d+)/.exec(editor())?.[1];
+  if (versao) writeFileSync(join(pasta, 'ProjectSettings/ProjectVersion.txt'), `m_EditorVersion: ${versao}\n`);
+  writeFileSync(join(pasta, 'Packages/manifest.json'), `${JSON.stringify({ dependencies: { 'com.modelar.pacote': `file:${pacote.replaceAll('\\', '/')}` } }, null, 1)}\n`);
 }
 
 /** Roda `metodo` em lote e devolve o código de saída. */

@@ -63,19 +63,27 @@ Gate 6, pela CLI, sobre o Zumbi B pintado e a pessoa 1. Os tetos estão em `modu
 | malha de longe como nível de perto (1.986 triângulos, 1.946 vértices, 92,2 KB) | passa | passa |
 | pessoa 1 (2.742 triângulos) | passa | recusado: 742 triângulos acima |
 
-Os bytes do corpo pintado de perto eram 301,6 KB: imagem 103.104, peso 55.872, normal 41.904, posição 41.904, coordenada de imagem 27.936, índices 19.584 e juntas 13.968. Com peso, normal e coordenada de imagem em 16 bits são 247,2 KB, e o longe vai de 114,8 para 92,2 KB; a imagem não muda. A margem de perto sob os 250 KB é de 2,9 KB. Na Unity, contra o `.glb` de origem em ponto flutuante, em 65 instantes dos 13 clipes, o pior vértice posado difere 0,0035 mm e a pior normal 0,028 grau; a imagem e os limites repetem os números da fatia 3 no renderizador embutido. A imagem em URP não foi refeita.
+Os bytes do corpo pintado de perto eram 301,6 KB: imagem 103.104, peso 55.872, normal 41.904, posição 41.904, coordenada de imagem 27.936, índices 19.584 e juntas 13.968. Com peso, normal e coordenada de imagem em 16 bits são 247,2 KB, e o longe vai de 114,8 para 92,2 KB; a imagem não muda. A margem de perto sob os 250 KB é de 2,9 KB. Na Unity, contra o `.glb` de origem em ponto flutuante, em 65 instantes dos 13 clipes, o pior vértice posado difere 0,0035 mm e a pior normal 0,028 grau; a imagem e os limites repetem os números da fatia 3 no renderizador embutido. Em URP, nenhum ponto muda mais de 4/255, maior 1. Nos dois, a textura de 512 do corpo pintado no prefab é igual ponto a ponto ao PNG do `.glb` decodificado fora da Unity.
 
-40 cópias animadas num executável, 1280 por 720, sombra suave, RTX 5070 e i5-13600KF. Os tempos foram medidos com um jogo aberto na máquina (processador de 41% a 74%, placa de 48% a 64%): não valem como resultado, não se comparam com os do plano e estão pendentes.
+40 cópias animadas num executável, 1280 por 720, sombra suave, Direct3D12, RTX 5070 e i5-13600KF, medianas de 5 rodadas. A placa estava livre; o processador tinha de 10 a 40% de uso por outros trabalhos, e os tempos dele são teto. A cena não é a do plano, e os tempos não se comparam com os de lá.
 
-| Caso | Chamadas | Trocas | Triângulos desenhados |
-| --- | --- | --- | --- |
-| Zumbi B, perto e longe | 205 | 9 | 654.488 e 398.888 |
-| pessoa 1 | 205 | 9 | 550.088 |
-| 20 de cada, perto e longe | 205 | 13 | 602.288 e 474.488 |
+| Caso | Placa | Processador (principal) | Chamadas | Trocas | Triângulos desenhados |
+| --- | --- | --- | --- | --- | --- |
+| Zumbi B, perto | 1,40 ms | 0,79 ms | 204 | 9 | 654.486 |
+| Zumbi B, longe | 0,84 ms | 0,76 ms | 204 | 9 | 398.886 |
+| pessoa 1 | 1,02 ms | 0,70 ms | 204 | 9 | 550.086 |
+| 20 de cada, perto | 1,35 ms | 0,79 ms | 204 | 13 | 602.286 |
+| 20 de cada, longe | 1,08 ms | 0,76 ms | 204 | 13 | 474.486 |
 
-O plano registrava 3.172 chamadas com 16 materiais e 202 com um. A imagem do corpo pintado ocupa 1,37 MB de memória, uma vez para as 40 cópias, e a pessoa 1 não tem imagem; malhas somam de 369 a 1.145 KB e os 13 clipes 2,25 MB. Celular não foi medido.
 
-Pendentes, com a máquina parada: `node modulos/pacote-gltf/prova-unity/medir.mjs <saida> zumbi-b,pessoa-1 --clipe=arrastado-a`, que dá os tempos das 40 cópias e a procura do instalador com 5.000 prefabs. Ele foi ensaiado com uma rodada e 50 prefabs.
+A imagem do corpo pintado ocupa 1,44 MB de memória, uma vez para as 40 cópias, e a pessoa 1 não tem imagem; malhas somam de 369 a 1.145 KB e os 13 clipes 2,25 MB. Celular não foi medido.
+
+Com 5.000 prefabs vazios a mais no projeto, a procura do instalador pelos instalados leva 0,39 s (0,01 s sem eles) e reinstalar dois pacotes vai de 1,28 para 2,18 s.
 
 `rodar.mjs` passou a 22 de 22, com três casos: nível renomeado pela tabela, cópias do prefab com o original no lugar e mais de um candidato movido. O primeiro mostrou que renomear um nível exigia na tabela o destino de cada nó dele, e a comparação e o instalador passaram a levar os nós junto do nível.
 
+## Imagem perdida sem aviso
+
+Um projeto que só tinha o pacote UPM não trazia os módulos Image Conversion e Unity Web Request Texture. O glTFast anotava o erro `ImageConversionNotEnabled` no `.meta`, seguia sem a imagem, e o instalador dizia MONTADO. O pacote UPM passou a pedir os dois módulos, e o instalador confere, depois de importar, os erros anotados e a textura de cada material com imagem. `rodar.mjs` compara a textura do prefab com os pontos que ele mesmo pintou, recusa um PNG estragado e, num segundo projeto com o pacote sem os dois módulos, recusa o corpo pintado. `medir.mjs` recusa medir quando a cena não mostra a imagem do pacote.
+
+O projeto descartável só tinha os módulos padrão na primeira abertura, em que o Unity o trata como novo; da segunda em diante ficava só com o que o pacote pede. Rodaram assim `rodar.mjs` (19 de 19 e 22 de 22, só com corpos sem imagem, que não podiam acusar) e uma medida de 40 cópias, descartada. As comparações de imagem das fatias 3 e 4, no renderizador embutido e em URP, rodaram em projetos com os módulos, e foram refeitas com o instalador novo, com os mesmos números. Com a correção, `rodar.mjs` passa 24 de 24 no projeto com os módulos e 3 de 3 no outro.

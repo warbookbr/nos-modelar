@@ -2,12 +2,14 @@
      node modulos/pacote-gltf/prova-unity/rodar.mjs
    Monta pacotes dos casos dos testes, cria um projeto descartável na pasta temporária, roda Prova.cs nele e sai com 0 só se tudo passar.
    O editor sai de MODELAR_UNITY ou da instalação mais nova do Unity Hub. O glTFast vem do registro da Unity ou do cache dele. */
-import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { montarPacote, sha256 } from '../src/index.js';
-import { articulado, mexer } from '../tests/casos.js';
-import { AQUI, projeto, rodar } from './unity.mjs';
+import { escreverGlb, lerGlb } from '../../exportador-gltf/src/glb.js';
+import { pngInteiro } from '../../textura/src/png.js';
+import { articulado, comImagem, mexer } from '../tests/casos.js';
+import { AQUI, UPM, projeto, rodar } from './unity.mjs';
 
 const PROJETO = join(tmpdir(), 'modelar-prova-unity');
 const PACOTES = join(PROJETO, 'Pacotes');
@@ -72,9 +74,55 @@ gravar('humano-ruim', 'a', '1.2.0', { anterior: '1.0.0', estragar: (m) => { m.es
 gravar('script', 'a', '1.2.0', { estragar: (m, arq) => trocar(arq, m, 'a', 'modelo.perto.glb', new TextEncoder().encode('class X {}'), 'x.cs') });
 gravar('osso', 'a', '1.2.0', { estragar: (m) => { m.colisores[0].osso = 'inexistente'; } });
 
+/* o corpo pintado: uma imagem sem simetria, que os dois lados conhecem ponto a ponto sem passar por importador nenhum */
+const [LARGURA, ALTURA] = [64, 32];
+const rgba = new Uint8Array(LARGURA * ALTURA * 4);
+for (let i = 0; i < LARGURA * ALTURA; i += 1) rgba.set([(i % LARGURA) * 4, Math.floor(i / LARGURA) * 8, (i * 7) % 256, 255], 4 * i);
+const png = pngInteiro({ largura: LARGURA, altura: ALTURA, rgba });
+const pintado = corpo(1500, true);
+const nivel = { nome: 'perto', bytes: comImagem(pintado.bytes, 0, png) };
+for (const [nome, versao, estragar] of [['pintado', '1.0.0'], ['imagem-estragada', '1.0.1', (m, arq) => {
+  /* o cabeçalho fica, com o tamanho certo, e os dados não se descomprimem */
+  const { json, bin } = lerGlb(Uint8Array.from(arq.get('c/modelo.perto.glb')));
+  const v = json.bufferViews[json.images[0].bufferView], ruim = Uint8Array.from(bin);
+  ruim.fill(0xa5, (v.byteOffset ?? 0) + 33, (v.byteOffset ?? 0) + v.byteLength);
+  trocar(arq, m, 'c', 'modelo.perto.glb', escreverGlb(json, ruim));
+}]]) {
+  const { arquivos } = montarPacote({ id: 'c', versao, classe: 'pintada', niveis: [nivel], movimentos: pintado.movimentos });
+  if (estragar) {
+    const m = JSON.parse(new TextDecoder().decode(arquivos.get('c/pacote.json')));
+    estragar(m, arquivos);
+    arquivos.set('c/pacote.json', new TextEncoder().encode(`${JSON.stringify(m, null, 1)}\n`));
+  }
+  for (const [c, bytes] of arquivos) {
+    const para = join(PACOTES, nome, c);
+    mkdirSync(dirname(para), { recursive: true });
+    writeFileSync(para, bytes);
+  }
+}
+writeFileSync(join(PACOTES, 'pintado.rgba'), rgba);
+
 const relatorio = join(PROJETO, 'prova.txt');
 rmSync(relatorio, { force: true });
 const status = rodar(PROJETO, 'Prova.Rodar');
 console.log(existsSync(relatorio) ? readFileSync(relatorio, 'utf8') : `a prova não rodou; veja ${join(PROJETO, 'unity.log')}`);
 console.log(`Unity saiu com ${status}; projeto em ${PROJETO}`);
-process.exit(status === 0 ? 0 : 1);
+
+/* o defeito plantado: o mesmo pacote UPM sem os módulos de imagem, num projeto à parte */
+const SEM = join(tmpdir(), 'modelar-prova-sem-imagem'), copia = join(SEM, 'pacote-upm');
+rmSync(copia, { recursive: true, force: true });
+cpSync(UPM, copia, { recursive: true });
+const descricao = JSON.parse(readFileSync(join(copia, 'package.json'), 'utf8'));
+for (const modulo of ['com.unity.modules.imageconversion', 'com.unity.modules.unitywebrequesttexture']) delete descricao.dependencies[modulo];
+writeFileSync(join(copia, 'package.json'), JSON.stringify(descricao));
+projeto(SEM, copia);
+copyFileSync(join(AQUI, 'Prova.cs'), join(SEM, 'Assets/Editor/Prova.cs'));
+writeFileSync(join(SEM, 'Assets/CoisaDoJogo.cs'), 'using UnityEngine;\npublic class CoisaDoJogo : MonoBehaviour { public Transform alvo; }\n');
+rmSync(join(SEM, 'Pacotes'), { recursive: true, force: true });
+for (const nome of ['pintado', 'v1']) cpSync(join(PACOTES, nome), join(SEM, 'Pacotes', nome), { recursive: true });
+const outro = join(SEM, 'prova.txt');
+rmSync(outro, { force: true });
+const statusSem = rodar(SEM, 'Prova.SemImagem');
+console.log(existsSync(outro) ? readFileSync(outro, 'utf8') : `a prova sem os módulos não rodou; veja ${join(SEM, 'unity.log')}`);
+console.log(`Unity saiu com ${statusSem}; projeto em ${SEM}`);
+process.exit(status === 0 && statusSem === 0 ? 0 : 1);
