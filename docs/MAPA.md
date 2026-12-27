@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3415 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3417 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -734,6 +734,10 @@
 
 - `README.md` — Laço mais rápido: fatia 1, a dobra e o vinco pela execução guardada e a decisão da pessoa ao lado das rodadas
 
+## docs/modelar/banco-de-provas/lataria-curva-2026-12-27/
+
+- `TENTATIVAS.md` — Tentativas: lataria curva no gerador de carro
+
 ## docs/modelar/banco-de-provas/leitura-por-demanda-2026-10/
 
 - `RESULTADO.md` — Resultado da medida de leitura
@@ -1182,6 +1186,7 @@
 - `2026-12-26-contrato-da-pessoa.md` — Contrato da pessoa e lote de prova
 - `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
 - `2026-12-26-pacote-para-o-jogo.md` — Pacote pronto para o jogo
+- `2026-12-27-lataria-curva-no-gerador-de-carro.md` — O gerador de carro faz lataria de chapa curva
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar

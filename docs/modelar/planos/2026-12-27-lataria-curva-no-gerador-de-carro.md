@@ -1,0 +1,63 @@
+# O gerador de carro faz lataria de chapa curva
+
+**Estado:** ativo
+
+**Núcleo:** não
+
+**Território:** `procedural/familias/carro-lowpoly/`, `.claude/skills/modelar-carro-low-poly/`, `docs/modelar/banco-de-provas/lataria-curva-2026-12-27/`
+
+**Responsável:** a IA da sessão conduz; a pessoa escolhe a versão por imagem e aprova a forma. Ela pediu: "a ideia é subir ainda mais o nivel de realismo da lataria/ formato" (por: brigsd, 2026-12-27), e aprovou a abertura: "sim, pode abrir o plano e começar pelos desenhos do sedã" (por: brigsd, 2026-12-27).
+
+**Repositório e base:** este repositório, no commit `60b81c64f`, de 2026-12-27.
+
+## Problema observado
+
+A família `carro-lowpoly`, na versão 0.17.0, faz a lataria pela interseção das vistas de lado, de cima e de frente. A operação só dá faces planas, e as quinas arredondadas são faixas de faces planas. O nível detalhado acrescentou peças, e a chapa continuou reta: a lateral é uma parede, o capô e o teto são planos e o arco é um recorte sem volume. Os carros de chapa curva do acervo, o `furgao-realista` e o `carro-quadrado`, foram feitos um a um, com gaiola e subdivisão desenhadas à mão, em dezenas de rodadas, e deles não sai outro carro mudando medidas.
+
+## Resultado
+
+O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoje, com perfil e medidas, no grau de realismo que a pessoa escolher.
+
+## Filtro Agent-First
+
+**USAR DIRETO** as operações do núcleo que fazem e cortam chapa curva: a rede de curvas, a subdivisão, a abertura por contorno e os painéis por vãos. **REFATORAR** a família para que o perfil dê as curvas da chapa como hoje dá as vistas. **ADIAR** o interior dos carros fechados, o vidro transparente e a pintura com verniz.
+
+## Incluído
+
+- as laterais abauladas, com a linha de cintura e a estufa que se fecha para cima;
+- capô, teto, tampa e vidros com curvatura;
+- para-lamas com volume em volta das rodas;
+- frente e traseira arredondadas, com faróis, lanternas, grade e para-choques que seguem a chapa;
+- as linhas de porta, capô e tampa na chapa curva;
+- a conferência da superfície, com defeito plantado: ondulação, dobra que ninguém pediu, encontro aberto e peça fora da chapa.
+
+## Excluído
+
+- mudança de forma nos carros já aprovados, simples, detalhados, `brinquedo` e `minimo`;
+- carro que copie modelo ou marca real;
+- interior nos carros fechados, vidro transparente e material novo;
+- operação nova no núcleo: se a fatia 1 mostrar que falta uma, a fatia para e a pessoa decide.
+
+## Gate de saída
+
+1. a pessoa escolhe a versão entre os desenhos e fixa o teto de triângulos, aceita 4 carros e depois os perfis que ela quiser;
+2. os 76 carros de hoje saem com o mesmo hash;
+3. os carros de chapa curva saem fechados, com as medidas pedidas a 1 mm, 0 peça solta no ar, 0 recusa, 0 achado da conferência da superfície e dentro do teto;
+4. nos tamanhos vizinhos, a até 7% das medidas, no máximo 5 de 190 com achado;
+5. um agente novo, só com a skill, faz um carro de chapa curva nas medidas pedidas, com nota 8 ou mais do crítico;
+6. `familias:check` verde, com a decisão Agent-First registrada.
+
+## Fatias
+
+1. O desenho: o mesmo sedã em três versões de lataria, a suavizada, a intermediária e a realista, ao lado do detalhado de hoje, com os triângulos, o tempo de geração e o que cada uma pede do gerador; a pessoa escolhe a versão e o teto.
+2. A técnica escolhida no gerador, em quatro carros de formas diferentes, com a conferência da superfície e o aceite.
+3. Os outros perfis, com o aceite e a assinatura.
+4. A skill, a prova com o agente novo e o fechamento.
+
+## Riscos e parada
+
+A chapa curva mostra no reflexo todo erro que a face plana esconde, e os carros feitos à mão levaram dezenas de rodadas; por isso o desenho mede a superfície antes de a pessoa escolher. Se as curvas de uma versão não saírem das medidas do perfil, e pedirem ajuste à mão em cada carro, essa versão não serve ao gerador, e isso se diz a ela junto com a imagem. Se um carro levar mais de 60 s para sair, a fatia 2 começa pelo tempo.
+
+## Fechamento
+
+Preencher somente ao concluir ou cancelar.

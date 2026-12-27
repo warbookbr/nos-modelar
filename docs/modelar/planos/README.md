@@ -8,6 +8,7 @@
 2. [Humanoides com variações](2026-12-26-humanoides-com-variacoes.md). Território: a família de corpos, os movimentos e o módulo deles, a textura, o exportador glTF, os arquivos do núcleo que levam cor e pesos, as ferramentas de corpo e de movimento e o banco de provas.
 3. [Contrato da pessoa e lote de prova](2026-12-26-contrato-da-pessoa.md). Território: a pasta dos formatos da pessoa, as ferramentas e os corpos de prova dela e o banco de provas do motor de pessoas.
 4. [Pacote pronto para o jogo](2026-12-26-pacote-para-o-jogo.md). Território: o módulo e a ferramenta do pacote e o banco de provas dele.
+5. [O gerador de carro faz lataria de chapa curva](2026-12-27-lataria-curva-no-gerador-de-carro.md). Território: a família do carro low poly, a skill dela e o banco de provas.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 

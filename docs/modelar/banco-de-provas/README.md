@@ -105,6 +105,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [Piloto da skill `desenhar-prancha`: a preparação do ensaio pareado](instrucoes-curtas-2026-12-04/PILOTO-DESENHAR-PRANCHA.md) — `instrucoes-curtas-2026-12-04`
 - [Kukri: o custo de modelar um objeto simples](kukri-2026-11-13/README.md) — `kukri-2026-11-13`
 - [Laço mais rápido: fatia 1, a dobra e o vinco pela execução guardada e a decisão da pessoa ao lado das rodadas](laco-mais-rapido-2026-11-26/README.md) — `laco-mais-rapido-2026-11-26`
+- [Tentativas: lataria curva no gerador de carro](lataria-curva-2026-12-27/TENTATIVAS.md) — `lataria-curva-2026-12-27`
 - [Resultado da medida de leitura](leitura-por-demanda-2026-10/RESULTADO.md) — `leitura-por-demanda-2026-10`
 - [Limites do sólido por laços — provas das fatias 1 a 3](limites-do-solido-por-lacos-2026-11-05/README.md) — `limites-do-solido-por-lacos-2026-11-05`
 - [Mesma malha em qualquer motor: a medida (fatia 1)](malha-entre-motores-2026-11-29/README.md) — `malha-entre-motores-2026-11-29`
