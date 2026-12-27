@@ -225,6 +225,16 @@ describe('guardar, migrar e conferir', () => {
     const pasta = copia('zumbi-b'); expect(guardarNova('zumbi-b', { pasta, ...semMovimentos }).mudou).toEqual([]);
     expect(lerNova('zumbi-b', pasta)).toEqual(lerNova('zumbi-b'));
   });
+  it('com o aceite do movimento a @2 aprovada continua quando só o peso mudou, e cai quando a forma muda', () => {
+    const DITO = 'mexe no ombro, pode, 2027-01-05';
+    const pasta = copia('zumbi-b'); mexer(pasta, 'zumbi-b', (f) => { nivel(f).sha256.malha.perto = SHA; nivel(f).aprovacao.forma = sha256DaForma(nivel(f).sha256); });
+    expect(guardarNova('zumbi-b', { pasta, aceite: DITO, ...semMovimentos }).aviso).toBeNull();
+    const f = lerNova('zumbi-b', pasta); expect([nivel(f).forma, nivel(f).aprovacao.aceites.at(-1), nivel(f).aprovacao.forma]).toEqual(['aprovada', DITO, sha256DaForma(nivel(f).sha256)]);
+    mexer(pasta, 'zumbi-b', (x) => { x.camadas.cabeca.nariz.largura -= 2; });
+    expect(() => guardarNova('zumbi-b', { pasta, aceite: DITO, ...semMovimentos })).toThrow(/não cobre/);
+    expect(guardarNova('zumbi-b', { pasta, aceite: DITO, substituir: true, ...semMovimentos }).aviso).toContain('o aceite não vale');
+    expect([nivel(lerNova('zumbi-b', pasta)).forma, nivel(lerNova('zumbi-b', pasta)).aprovacao]).toEqual(['sem-aprovacao', null]);
+  });
   it('migrar pede os nomes, mostra o que muda e só apaga julgada ou editada com --perder', () => {
     expect(() => migrarSalvas([])).toThrow(/diga os nomes/);
     const destino = copia('zumbi-b', 'pessoa-1');

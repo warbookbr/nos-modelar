@@ -34,6 +34,8 @@ export const AJUDA = `npm run corpo -- <medir|exportar|imagens|pagina|primeiro|f
   conferir   sai com código 1 quando um personagem salvo mudou de malha, cores ou imagem, ou fica abaixo do piso nas poses ou nos 13 movimentos
   --de=<arquivo>    em guardar: cria o personagem de nome dado a partir desse arquivo
   --substituir      em guardar: sobrescreve ficha escolhida ou aprovada
+  --aceite=<texto>  em guardar, com o nome: a pessoa aceitou o que mudou no movimento, dito com a data; mantém a aprovação só se o repouso, as faces, as
+                    cores e a imagem são os da aprovada
 
   corpo      neutro ou zumbi (em exportar, também os que terminam em -longe e -rigido); sem ele, todos. A página leva sempre os seis
   --transicao=<n>   em medir: a meia largura da troca de peso, em raios da junta, de ${FAIXA.minimo} a ${FAIXA.maximo} (padrão ${FAIXA.padrao})
@@ -132,7 +134,7 @@ async function montar(quais, resolvidas, imagem = null) {
   return { corpos, html: (piores) => montarPagina(REPO, { corpos, poses, resolvidas, piores }) };
 }
 
-const USA = { medir: ['transicao', 'detalhe', 'json'], exportar: ['xadrez', 'pintado'], imagens: [], pagina: [], primeiro: [], ficha: [], guardar: ['de', 'substituir'], conferir: [] };
+const USA = { medir: ['transicao', 'detalhe', 'json'], exportar: ['xadrez', 'pintado'], imagens: [], pagina: [], primeiro: [], ficha: [], guardar: ['de', 'substituir', 'aceite'], conferir: [] };
 const DE_FICHA = ['ficha', 'guardar'];
 /** A linha de comando conferida: `{ comando, quais, opcoes }`, ou a recusa com o que serve. */
 export function lerArgumentos(argumentos) {
@@ -150,6 +152,7 @@ export function lerArgumentos(argumentos) {
   if (qual !== undefined && !livre && !aceitos.includes(qual)) nao(aceitos.length ? `${DE_FICHA.includes(comando) ? 'ficha' : 'corpo'} "${qual}" não existe em ${comando}; existem: ${aceitos.join(', ')}` : `${comando} não recebe corpo, e veio "${qual}"`);
   if (comando === 'ficha' && qual === undefined) nao(`ficha precisa do nome de uma: ${aceitos.join(', ')}`);
   if (mais.length) nao(`nome a mais: "${mais.join(' ')}"; ${comando} recebe no máximo um corpo`);
+  if (opcoes.aceite !== undefined && (opcoes.aceite === true || qual === undefined)) nao('--aceite pede o texto com a data e o nome de um personagem');
   if (opcoes.json !== undefined && opcoes.json !== true) nao('--json não recebe valor');
   if (opcoes.xadrez !== undefined && opcoes.xadrez !== true) nao('--xadrez não recebe valor');
   if (opcoes.pintado !== undefined && opcoes.pintado !== true) nao('--pintado não recebe valor'); if (opcoes.xadrez && opcoes.pintado) nao('use --xadrez ou --pintado, um de cada vez');
@@ -158,14 +161,14 @@ export function lerArgumentos(argumentos) {
   let transicao = FAIXA.padrao;
   if (opcoes.transicao !== undefined) { transicao = opcoes.transicao === true || opcoes.transicao.trim() === '' ? NaN : Number(opcoes.transicao); if (!(transicao >= FAIXA.minimo && transicao <= FAIXA.maximo)) nao(`--transicao é ${opcoes.transicao === true ? 'vazia' : opcoes.transicao}; use um número de ${FAIXA.minimo} a ${FAIXA.maximo}`); }
   const { detalhe = contrato.parametros.detalhe.padrao } = opcoes; if (!contrato.parametros.detalhe.opcoes.includes(detalhe)) nao(`--detalhe é ${detalhe === true ? 'vazio' : detalhe}; use ${contrato.parametros.detalhe.opcoes.join(' ou ')}`);
-  return { comando, quais: qual ? [qual] : comImagem ? COM_IMAGEM : aceitos, transicao, detalhe, json: Boolean(opcoes.json), ...(opcoes.xadrez ? { xadrez: true } : {}), ...(opcoes.pintado ? { pintado: true } : {}), ...(comando === 'guardar' ? { de: opcoes.de, substituir: Boolean(opcoes.substituir) } : {}) };
+  return { comando, quais: qual ? [qual] : comImagem ? COM_IMAGEM : aceitos, transicao, detalhe, json: Boolean(opcoes.json), ...(opcoes.xadrez ? { xadrez: true } : {}), ...(opcoes.pintado ? { pintado: true } : {}), ...(comando === 'guardar' ? { de: opcoes.de, substituir: Boolean(opcoes.substituir), ...(opcoes.aceite ? { aceite: opcoes.aceite } : {}) } : {}) };
 }
 
 async function principal(argumentos) {
-  const { comando, quais, transicao, detalhe, json, de, substituir, xadrez = false, pintado = false } = lerArgumentos(argumentos); if (comando === 'ajuda') { console.log(AJUDA); return 0; }
+  const { comando, quais, transicao, detalhe, json, de, substituir, aceite, xadrez = false, pintado = false } = lerArgumentos(argumentos); if (comando === 'ajuda') { console.log(AJUDA); return 0; }
   if (comando === 'ficha') { console.log(mostrar(quais[0])); return 0; }
   if (comando === 'guardar') {
-    for (const nome of quais) { const { arquivo, mudou, aviso } = guardar(nome, { de, substituir }); console.log(`${arquivo}${mudou.length ? `: sha256 novo em ${mudou.join(', ')}` : ': malha, cores e imagem iguais'}`); if (aviso) console.error(`aviso: ${aviso}`); } return 0;
+    for (const nome of quais) { const { arquivo, mudou, aviso } = guardar(nome, { de, substituir, aceite }); console.log(`${arquivo}${mudou.length ? `: sha256 novo em ${mudou.join(', ')}` : ': malha, cores e imagem iguais'}`); if (aviso) console.error(`aviso: ${aviso}`); } return 0;
   }
   if (comando === 'conferir') {
     const l = conferirSalvas(); for (const x of l) (x.recusa ? console.error : console.log)(`${x.nome}: ${x.recusa ?? 'a mesma malha'}`); return l.some((x) => x.recusa) ? 1 : 0;

@@ -142,7 +142,9 @@ const SHA = texto('um sha256', (v) => /^sha256:[0-9a-f]{64}$/.test(v));
 const TOPO = obj({
   formato: um(FORMATO), id: ID, titulo: texto('um texto', (v) => typeof v === 'string' && v.length > 0), semente: i(0, 4294967295), forma: um('sem-aprovacao', 'escolhida', 'aprovada'),
   camadas: { tipo: 'livre', valor: { tipo: 'qualquer' } }, malha: obj(Object.fromEntries(VERSOES_GRAVADAS.map((k) => [k, SHA]))), cores: SHA, imagem: SHA,
-}, ['malha', 'cores', 'imagem']);
+  /* `repouso`: a forma parada, sem os pesos; `aceites`: o que a pessoa aceitou mudar no movimento sem a forma mudar */
+  repouso: obj(Object.fromEntries(VERSOES_GRAVADAS.map((k) => [k, SHA]))), aceites: lista(texto('o texto e a data do aceite', (v) => v.length > 0)),
+}, ['malha', 'cores', 'imagem', 'repouso', 'aceites']);
 function conferirTopo(f) {
   const { camadas, ...resto } = f;
   conferir(resto, { ...TOPO, campos: Object.fromEntries(Object.entries(TOPO.campos).filter(([k]) => k !== 'camadas')) }, []);
@@ -193,7 +195,7 @@ export function resolver(dados, opcoes) {
 /** A mesma pessoa com outro estado: outra ficha, com o id dela e sem aprovação. A que veio não muda. */
 export function comEstado(ficha, estado, id) {
   const nome = typeof estado === 'string' ? estado : estado.nome ?? estado.de ?? 'derivada';
-  return { ...structuredClone(sem(ficha, 'malha', 'cores', 'imagem')), id: id ?? `${ficha.id}-${nome}`, titulo: `${ficha.titulo}, ${nome}`, forma: 'sem-aprovacao', camadas: { ...structuredClone(ficha.camadas), estado: structuredClone(estado) } };
+  return { ...structuredClone(sem(ficha, 'malha', 'cores', 'imagem', 'repouso', 'aceites')), id: id ?? `${ficha.id}-${nome}`, titulo: `${ficha.titulo}, ${nome}`, forma: 'sem-aprovacao', camadas: { ...structuredClone(ficha.camadas), estado: structuredClone(estado) } };
 }
 
 /* ---- montar ---- */

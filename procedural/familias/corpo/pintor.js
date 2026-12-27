@@ -71,5 +71,5 @@ export function pintarPersonagem(ficha, { lado = 512, malha = null, passos } = {
 }
 
 /* na declaração do material vai a ficha, sem os sha256 que se guardam ao lado dela */
-const semSha = (ficha) => { const { malha: _, cores: __, imagem: ___, ...resto } = resolver(ficha); return resto; };
+const semSha = (ficha) => { const { malha: _, cores: __, imagem: ___, repouso: ____, aceites: _____, ...resto } = resolver(ficha); return resto; };
 registrarGerador('personagem', { lado: { opcoes: LADOS_DA_IMAGEM, padrao: 512 }, ficha: { confere: semSha } }, ({ lado, ficha }) => pintarPersonagem(ficha, { lado }));

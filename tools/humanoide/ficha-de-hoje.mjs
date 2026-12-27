@@ -21,7 +21,7 @@ const FAIXA_DA_LARGURA = [0.75, 1.3];
 /* o que escolhemos para as quatro salvas; ninguém mais ganha idade sem que alguém a diga */
 const ESCOLHIDAS = Object.freeze({ 'pessoa-1': 30, 'pessoa-2': 40, 'zumbi-a': 35, 'zumbi-b': 30 });
 /* a resposta em que cada forma julgada se apoia */
-const APROVACOES = Object.freeze({ 'zumbi-b': 'plano dos humanoides com variações, andamento da fatia 2, 2026-12-26: "Aprovo o Zumbi B"; pesos do ombro, do joelho e do pescoço aceitos em 2026-12-26: "pode aplicar"' });
+const APROVACOES = Object.freeze({ 'zumbi-b': 'plano dos humanoides com variações, andamento da fatia 2, 2026-12-26: "Aprovo o Zumbi B"' });
 
 /* o anel mais largo de cada região do corpo de base: é a meia largura dela */
 export const ANEL_DA_REGIAO = (() => {
@@ -81,7 +81,7 @@ export function migrarFicha(antiga, { anos = ESCOLHIDAS[antiga.id], origemDaIdad
   if (anos === undefined) throw new Error(`ficha: '${antiga.id}' não diz a idade; dê os anos, nenhum é suposto`);
   const r = resolver(antiga); const { porte, compleicao, roupa, estado, ...resto } = r.camadas;
   if (compleicao.regioes.cranio !== 1) throw new Error(`ficha: camada 'compleicao', campo 'regioes.cranio' = ${compleicao.regioes.cranio}: o tamanho do crânio é da camada 'cabeca'; a @2 não tem essa região`);
-  const sha256 = r.malha ? { malha: { ...r.malha }, cores: r.cores, imagem: r.imagem } : null;
+  const sha256 = r.malha ? { malha: { ...r.malha }, cores: r.cores, imagem: r.imagem, ...(r.repouso ? { repouso: { ...r.repouso } } : {}) } : null;
   if (r.forma !== 'sem-aprovacao' && (!aprovacao || !sha256)) throw new Error(`ficha: '${r.id}' está ${r.forma} e não há de onde tirar o registro da aprovação`);
   const nova = {
     formato: FORMATO_DA_FICHA, id: r.id, titulo: r.titulo, semente: r.semente, idade: { anos, origem: origemDaIdade }, estilo: ESTILO,
@@ -92,7 +92,7 @@ export function migrarFicha(antiga, { anos = ESCOLHIDAS[antiga.id], origemDaIdad
       estado: { versao: 1, condicao: condicaoDe(estado), ...estado },
       ...Object.fromEntries(Object.entries(resto).map(([c, d]) => [c, { versao: 1, ...d }])),
     },
-    niveis: { [NIVEL_DE_HOJE]: { forma: r.forma, sha256, aprovacao: r.forma === 'sem-aprovacao' ? null : { id: r.id, forma: sha256DaForma(sha256), origem: aprovacao } } },
+    niveis: { [NIVEL_DE_HOJE]: { forma: r.forma, sha256, aprovacao: r.forma === 'sem-aprovacao' ? null : { id: r.id, forma: sha256DaForma(sha256), origem: aprovacao, ...(r.aceites ? { aceites: [...r.aceites] } : {}) } } },
     migracao: null,
   };
   for (const k of REGIOES_DA_FICHA) if (fator(nova.camadas.compleicao.regioes[k].mm, BASE[k]) !== compleicao.regioes[k]) throw new Error(`ficha: camada 'compleicao', campo 'regioes.${k}' = ${compleicao.regioes[k]}: a largura em milímetro não volta a este fator; use até quatro casas`);
@@ -136,7 +136,7 @@ export function paraOGerador(ficha, { nivel = NIVEL_DE_HOJE, semPorte = false } 
     }),
   };
   const sha256 = ficha.niveis[nivel]?.sha256;
-  if (sha256) Object.assign(antiga, structuredClone(sha256));
+  if (sha256) Object.assign(antiga, structuredClone(sha256)); const aceites = ficha.niveis[nivel]?.aprovacao?.aceites; if (aceites) antiga.aceites = [...aceites];
   /* o conteúdo das camadas do gerador é conferido por ele, campo a campo, até os anéis que a roupa e o estado citam; o porte, medido na malha */
   if (!recusas.some((r) => r.camada === 'compleicao')) {
     montar(antiga);

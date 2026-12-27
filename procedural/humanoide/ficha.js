@@ -11,7 +11,8 @@
  *     estado      condicao 'vivo' ou 'zumbi'; o resto é do gerador
  *     cabeca, cabelo, pintura   o conteúdo é do gerador, que o confere campo a campo
  *   niveis    por nível que a pessoa tem: { forma, sha256, aprovacao }. `sha256` é { malha: { perto, longe, rigido, rigido-longe }, cores, imagem } ou nulo;
- *             `forma` é o que a pessoa julgou; julgada, `aprovacao` é { id, forma, origem }, presa ao id da ficha e ao sha256 da forma daquele nível
+ *             `forma` é o que a pessoa julgou; julgada, `aprovacao` é { id, forma, origem }, presa ao id da ficha e ao sha256 da forma daquele nível. `sha256.repouso` é a forma
+ *             parada, sem os pesos, e `aprovacao.aceites` o que a pessoa aceitou mudar no movimento com ela igual
  *   migracao  nula, ou { de, saida }: o sha256 da ficha antiga e o do que a migração escreveu, para saber se alguém a editou
  *
  * Menor de 18 anos: só vivo, sem ferida, sangue nem detalhe de estado, e com roupa que cubra tronco, quadril e pernas. A regra é de lista do que pode: o que
@@ -140,12 +141,14 @@ export const sha256DaForma = ({ malha, cores }) => `sha256:${sha256Hex(JSON.stri
 function conferirNivel(f, nome, n) {
   const em = `niveis.${nome}`; campos('ficha', n, ['forma', 'sha256', 'aprovacao'], `${em}.`); umDe('ficha', `${em}.forma`, n.forma, FORMAS_JULGADAS);
   if (n.sha256 !== null) {
-    campos('ficha', n.sha256, ['malha', 'cores', 'imagem'], `${em}.sha256.`); campos('ficha', n.sha256.malha, VERSOES_DA_MALHA, `${em}.sha256.malha.`);
+    campos('ficha', n.sha256, ['malha', 'cores', 'imagem', ...(Object.hasOwn(n.sha256 ?? {}, 'repouso') ? ['repouso'] : [])], `${em}.sha256.`);
+    if (n.sha256.repouso !== undefined) { campos('ficha', n.sha256.repouso, VERSOES_DA_MALHA, `${em}.sha256.repouso.`); for (const v of VERSOES_DA_MALHA) sha('ficha', `${em}.sha256.repouso.${v}`, n.sha256.repouso[v]); } campos('ficha', n.sha256.malha, VERSOES_DA_MALHA, `${em}.sha256.malha.`);
     for (const v of VERSOES_DA_MALHA) sha('ficha', `${em}.sha256.malha.${v}`, n.sha256.malha[v]); sha('ficha', `${em}.sha256.cores`, n.sha256.cores); sha('ficha', `${em}.sha256.imagem`, n.sha256.imagem);
   }
   if (n.forma === 'sem-aprovacao') { if (n.aprovacao !== null) nao('ficha', `${em}.aprovacao`, n.aprovacao, 'sem aprovação não há registro'); return; }
   if (n.sha256 === null) nao('ficha', `${em}.forma`, n.forma, 'sem os sha256 não há forma julgada');
-  campos('ficha', n.aprovacao, ['id', 'forma', 'origem'], `${em}.aprovacao.`); texto('ficha', `${em}.aprovacao.origem`, n.aprovacao.origem);
+  campos('ficha', n.aprovacao, ['id', 'forma', 'origem', ...(Object.hasOwn(n.aprovacao ?? {}, 'aceites') ? ['aceites'] : [])], `${em}.aprovacao.`); texto('ficha', `${em}.aprovacao.origem`, n.aprovacao.origem);
+  if (n.aprovacao.aceites !== undefined) { if (!Array.isArray(n.aprovacao.aceites) || !n.aprovacao.aceites.length) nao('ficha', `${em}.aprovacao.aceites`, n.aprovacao.aceites, 'é a lista dos aceites de movimento'); n.aprovacao.aceites.forEach((a, k) => texto('ficha', `${em}.aprovacao.aceites[${k}]`, a)); }
   if (n.aprovacao.id !== f.id) nao('ficha', `${em}.aprovacao.id`, n.aprovacao.id, `a aprovação é de outra ficha, e esta é '${f.id}'`);
   if (n.aprovacao.forma !== sha256DaForma(n.sha256)) nao('ficha', `${em}.aprovacao.forma`, n.aprovacao.forma, 'a aprovação é de outra forma');
 }

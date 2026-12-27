@@ -30,7 +30,7 @@ describe('o formato', () => {
     expect(nomesSalvos().map((n) => salva(n).forma)).toEqual(['sem-aprovacao', 'sem-aprovacao', 'sem-aprovacao', 'aprovada']);
   });
   it('a ficha curta resolve na salva, com todos os valores escritos', () => {
-    for (const [nome, curta] of Object.entries(FICHAS)) { const { malha, ...f } = salva(nome); expect(resolver(curta), nome).toEqual((({ cores, imagem, ...resto }) => resto)(f)); }
+    for (const [nome, curta] of Object.entries(FICHAS)) { const { malha, repouso, aceites, ...f } = salva(nome); expect(resolver(curta), nome).toEqual((({ cores, imagem, ...resto }) => resto)(f)); }
     expect(resolver(com((c) => { c.cabeca = { de: 'pessoa-1', nariz: { salta: 25 } }; })).camadas.cabeca.nariz).toMatchObject({ salta: 25, largura: 30 });
   });
   it('recusa campo desconhecido em qualquer nível, com o caminho dele', () => {
@@ -187,6 +187,27 @@ describe('as fichas salvas', () => {
       expect(guardar('pessoa-3', { pasta, de: join(PASTA, 'zumbi-b.json') }).mudou).toHaveLength(6); expect(JSON.parse(readFileSync(join(pasta, 'pessoa-3.json'), 'utf8')).forma).toBe('sem-aprovacao');
     });
   });
+  it('com o aceite do movimento a aprovação fica quando só o peso mudou, e cai quando a forma muda', () => {
+    const DITO = 'mexe no ombro, pode, 2027-01-05'; const ZB = salva('zumbi-b'); const velho = `sha256:${'0'.repeat(64)}`;
+    /* o peso de antes é o sha256 da malha gravado diferente do que o gerador faz, com o mesmo repouso */
+    const comPesoDeAntes = (muda = () => {}) => { const f = structuredClone(ZB); f.malha.perto = velho; muda(f); return f; };
+    emPastaDeProva((pasta) => {
+      const arquivo = join(pasta, 'zumbi-b.json'); const lido = () => lerSalva('zumbi-b', pasta);
+      writeFileSync(arquivo, serializar(comPesoDeAntes()));
+      expect(() => guardar('zumbi-b', { pasta })).toThrow(/use --substituir/);
+      expect(() => guardar('zumbi-b', { pasta, aceite: 'pode' })).toThrow(/não diz o que a pessoa disse e quando/);
+      expect(guardar('zumbi-b', { pasta, aceite: DITO }).aviso).toBeNull();
+      expect([lido().forma, lido().aceites, lido().malha.perto]).toEqual(['aprovada', [...ZB.aceites, DITO], ZB.malha.perto]);
+      /* defeito plantado: a forma parada que foi aprovada não é a de agora, e o aceite do movimento não a cobre */
+      for (const muda of [(f) => { f.camadas.cabeca.nariz.largura -= 2; }, (f) => { f.repouso.longe = velho; }, (f) => { delete f.repouso; }, (f) => { f.cores = velho; }]) {
+        writeFileSync(arquivo, serializar(comPesoDeAntes(muda)));
+        expect(() => guardar('zumbi-b', { pasta, aceite: DITO })).toThrow(/o que o aceite de movimento não cobre/);
+        expect(guardar('zumbi-b', { pasta, aceite: DITO, substituir: true }).aviso).toContain('o aceite não vale');
+        expect([lido().forma, lido().aceites]).toEqual(['sem-aprovacao', undefined]);
+      }
+      expect(() => guardar('pessoa-1', { pasta, aceite: DITO })).toThrow(/não tem aprovação a manter/);
+    });
+  }, 60000);
   it('recusa o nome que sai da pasta e a ficha que não passa na conferência inteira', () => {
     emPastaDeProva((pasta, poe) => {
       expect(() => guardar('../rev-fora', { pasta })).toThrow(/não serve de nome de ficha/); expect(() => lerSalva('../camadas', pasta)).toThrow(/não serve de nome de ficha/);
