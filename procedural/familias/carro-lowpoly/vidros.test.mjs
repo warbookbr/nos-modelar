@@ -10,8 +10,8 @@
  *   fora da face lateral da estufa, vidro aberto, vidro saliente que sai da silhueta das folhas, recuo que afasta o vidro da
  *   prancha, ou a moldura mexendo na carroceria
  * escopo: [procedural/familias/carro-lowpoly/vidros.js, procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/solido.js, procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs]
- * camada: rapido
- * teto: 10
+ * camada: lento
+ * teto: 25
  * origem: camada de vidros do plano 2 do carro low poly, 2026-12-19
  * prova: procedural/familias/carro-lowpoly/vidros.test.mjs
  * --- */

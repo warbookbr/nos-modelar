@@ -73,6 +73,10 @@ ENVOLVER as medidas de deformação e a página do corpo. REFATORAR a ficha para
 
 Fatias 1 e 2, 2026-12-26: 26 lugares nomeados, a superfície e os três corpos de prova, com a pior distância de um lugar à malha em 0,007 mm e 16 contratos defeituosos recusados. A página do lote traz 12 pessoas que passam nas poses e nos 13 clipes, e a ferramenta lê a resposta. Falta a pessoa julgar um lote. Na cava, o vão livre entre braço e tronco é de 74, 30 e 3 mm nos corpos estreito, médio e largo, o que o plano da roupa precisa resolver.
 
+Correções da revisão das fatias 1 e 2, 2026-12-26: 27 lugares, "fora" espelhado e contínuo em qualquer ângulo, resposta que diz o osso e os pesos, peça com espessura, e o lote preso ao sha256 dos movimentos.
+
+Fatia 3, 2026-12-26: `modelar.humanoide@2` com medidas em milímetro conferidas entre si, idade obrigatória, versão por camada e sha256 e aprovação por nível. As quatro fichas migram com a mesma malha, pesos, cores e imagem nas quatro versões. Menor de 18 só passa vivo, coberto e sem ferida. O validador confia no `cobre` que a roupa declara; o gerador de corpo novo compara com a malha antes de atender menor, como o de hoje. As fatias 4 e 5 esperam a pessoa escolher os movimentos.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

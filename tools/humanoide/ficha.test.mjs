@@ -3,7 +3,7 @@
  * ---
  * defeito: ficha migrada que muda a pessoa, medida em outra unidade aceita, menor de idade sem roupa ou ferido, aprovação transferida ou apagada em silêncio
  * escopo: [tools/humanoide/, procedural/humanoide/, tools/fixtures/humanoide/fichas/, procedural/familias/corpo/, tools/corpo/]
- * camada: rapido
+ * camada: lento
  * teto: 90
  * origem: plano do contrato da pessoa, fatia 3, gate 1, e a revisão adversária dela, 2026-12-26
  * prova: tools/humanoide/ficha.test.mjs, casos "recusa" e "acusa"

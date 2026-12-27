@@ -68,6 +68,8 @@ ENVOLVER o glTFast e o validador do glTF. USAR DIRETO a leitura e a geração de
 
 Fatias 1 e 2, 2026-12-26: o Zumbi B passa de 712 para 194 KB, com 511 KB de clipes comuns à classe. Na Unity, a pior posição de osso difere 0,0015 mm, a imagem muda no máximo 1 de 255 e a troca pela pessoa 1 guarda 23 de 23 nós. 19 de 19 pacotes defeituosos são recusados.
 
+Fatia 3, 2026-12-26: o script da Unity monta Zumbi B, pessoa 1 e uma caixa em 14 s, sem passo manual. A revisão achou o personagem invisível depois de atualização incompleta, sucesso anunciado sem gravar e ajustes do jogo desfeitos; corrigidos, com 19 de 19 casos na prova `modulos/pacote-gltf/prova-unity`, que o CI não roda. A volta não cobre a Unity fechada no meio da instalação.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

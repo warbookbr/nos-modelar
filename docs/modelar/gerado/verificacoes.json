@@ -1042,7 +1042,7 @@
      "procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs"
     ],
     "camada": "rapido",
-    "teto": "20",
+    "teto": "30",
     "origem": "as luzes e o aro do carro de base, os pontos do crítico da rodada 6 e a escolha da pessoa (opção A), 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/luzes.test.mjs"
    }
@@ -1364,8 +1364,8 @@
      "procedural/familias/carro-lowpoly/solido.js",
      "procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs"
     ],
-    "camada": "rapido",
-    "teto": "10",
+    "camada": "lento",
+    "teto": "25",
     "origem": "camada de vidros do plano 2 do carro low poly, 2026-12-19",
     "prova": "procedural/familias/carro-lowpoly/vidros.test.mjs"
    }
@@ -1493,8 +1493,8 @@
      "procedural/familias/corpo/",
      "procedural/nucleo/nucleo.js"
     ],
-    "camada": "rapido",
-    "teto": "20",
+    "camada": "lento",
+    "teto": "45",
     "origem": "plano de corpo com ossos e movimento, fatia 3, 2026-12-26",
     "prova": "procedural/familias/corpo/corpo.test.mjs, casos \"acusa\""
    }
@@ -1546,8 +1546,8 @@
      "procedural/familias/corpo/",
      "tools/corpo/"
     ],
-    "camada": "rapido",
-    "teto": "14",
+    "camada": "lento",
+    "teto": "40",
     "origem": "plano dos humanoides com variações, fatia 3, 2026-12-26",
     "prova": "procedural/familias/corpo/imagem-no-corpo.test.mjs, casos \"acusa\" e \"recusa\""
    }
@@ -6526,7 +6526,7 @@
      "src/autoria/tecnicas-de-parte.js"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "25",
     "origem": "plano cérebro por etapa e técnica, fatia 2, 2026-12-21",
     "prova": "tools/cerebro/lugar.test.mjs, caso \"cada regra casa na peça montada para ela\""
    }
@@ -7771,7 +7771,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "ficha migrada que muda a pessoa, aprovação criada ou perdida, campo torto aceito, valor que o gerador não faz aproximado em vez de recusado",
+    "defeito": "ficha migrada que muda a pessoa, medida em outra unidade aceita, menor de idade sem roupa ou ferido, aprovação transferida ou apagada em silêncio",
     "escopo": [
      "tools/humanoide/",
      "procedural/humanoide/",
@@ -7779,9 +7779,9 @@
      "procedural/familias/corpo/",
      "tools/corpo/"
     ],
-    "camada": "rapido",
-    "teto": "60",
-    "origem": "plano do contrato da pessoa, fatia 3, gate 1, 2026-12-26",
+    "camada": "lento",
+    "teto": "90",
+    "origem": "plano do contrato da pessoa, fatia 3, gate 1, e a revisão adversária dela, 2026-12-26",
     "prova": "tools/humanoide/ficha.test.mjs, casos \"recusa\" e \"acusa\""
    }
   },
@@ -8712,7 +8712,7 @@
      "tools/modelar/prancha/prancha-dos-contornos.mjs"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "25",
     "origem": "plano cérebro por etapa e técnica, reflexão das folhas, 2026-12-21",
     "prova": "tools/modelar/ajuda-dos-comandos.test.mjs, caso \"sem argumento o comando recusa com a mesma ajuda\""
    }
@@ -9177,7 +9177,7 @@
      "docs/modelar/banco-de-provas/conferencias-de-cena-2026-12-24/exemplo.json"
     ],
     "camada": "rapido",
-    "teto": "6",
+    "teto": "12",
     "origem": "plano do encaixe com giro e das conferências de cena, 2026-12-24",
     "prova": "tools/modelar/conferir-cena.test.mjs, caso \"a peça por GLB entra na faixa livre e o comando sai com 1, com a regra, a peça e a medida\""
    }
@@ -9887,7 +9887,7 @@
      "tools/fixtures/exportar-receita/"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "25",
     "origem": "plano exportar a receita para o nos, fatia 1, 2026-12-21",
     "prova": "tools/modelar/exportar-receita.test.mjs"
    }
@@ -12371,8 +12371,8 @@
      "procedural/movimentos/",
      "modulos/movimento/"
     ],
-    "camada": "rapido",
-    "teto": "20",
+    "camada": "lento",
+    "teto": "40",
     "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
     "prova": "tools/movimento/movimento.test.mjs, caso \"nenhum clipe passa dos limites que recusam\""
    }

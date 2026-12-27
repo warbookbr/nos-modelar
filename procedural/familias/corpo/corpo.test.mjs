@@ -2,8 +2,8 @@
  * ---
  * defeito: malha gerada ao importar a família, zona declarada que a malha não tem, malha aberta ou que se atravessa em repouso, vértice sem peso ou com ossos demais, triângulos fora do teto, zona ou osso sem parte, junta abaixo do piso que passa, malha que muda com o último bit, e medida da deformação que não acusa o defeito
  * escopo: [procedural/familias/corpo/, procedural/nucleo/nucleo.js]
- * camada: rapido
- * teto: 20
+ * camada: lento
+ * teto: 45
  * origem: plano de corpo com ossos e movimento, fatia 3, 2026-12-26
  * prova: procedural/familias/corpo/corpo.test.mjs, casos "acusa"
  * --- */

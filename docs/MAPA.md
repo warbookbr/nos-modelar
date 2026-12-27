@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3379 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3380 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1447,6 +1447,10 @@
 
 - `README.md` — Pacote para o jogo
 
+## modulos/pacote-gltf/prova-unity/
+
+- `rodar.mjs` — rodar.mjs — a prova do script da Unity, que o CI não roda por não ter Unity. Obrigatória ao mexer em ../unity/: node modulos/pacote-gltf/prova-unity/rodar.mj…
+
 ## modulos/pacote-gltf/src/
 
 - `base.js` — base.js — o que o módulo inteiro usa: a recusa com código, o JSON em ordem, o sha256 e a ordem de texto igual em qualquer sistema.
@@ -2017,7 +2021,7 @@
 - `contas.js` — contas.js — a geometria dos formatos do humanoide: normais, raio e ponto contra triângulo e aresta, e o arredondamento que repete entre máquinas. Só lê vérti…
 - `contrato.js` — contrato.js — a recusa dos formatos do humanoide: diz a camada (o formato), o campo e o valor.
 - `esqueleto.js` — esqueleto.js — o que os formatos pedem do `modelar.esqueleto@1`: o sha256 dele, as direções em volta de um trecho declarado e que ossos são de cada membro.
-- `ficha.js` — ficha.js — `modelar.humanoide@2`: a pessoa como dados, em medidas e sem saber que gerador a faz.
+- `ficha.js` — ficha.js — `modelar.humanoide@2`: a pessoa como dados, em medidas e sem saber que gerador a faz. A pessoa é uma ficha só, com os níveis de detalhe dentro.
 - `lugar.js` — lugar.js — `modelar.lugar@1`: um ponto do esqueleto com direção, e a resposta de uma superfície sobre onde está a pele ali.
 - `lugar.test.mjs` — O lugar numa superfície de resposta conhecida: o cilindro de raio dado responde o raio em qualquer direção; a peça com espessura responde por fora, o raio qu…
 - `superficie.js` — superficie.js — `modelar.superficie-do-corpo@1`: a superfície de um corpo, ou de uma peça já vestida, que a roupa, o acessório e o pacote leem sem saber como…
@@ -5167,8 +5171,8 @@
 - `corpos.mjs` — corpos.mjs — os três corpos de prova: grava em `tools/fixtures/humanoide/` e confere que o gerador ainda faz os mesmos. Eles são regravados quando o corpo se…
 - `corpos.test.mjs` — Os três corpos de prova gravados: são os que o gerador faz, passam no contrato, a pele perguntada por lugar fica a até 1 mm da malha do gerador, o lado direi…
 - `ficha-de-hoje.mjs` — ficha-de-hoje.mjs — o adaptador da ficha: leva a `modelar.humanoide@1` das fichas salvas à `@2` e traz a `@2` de volta para o gerador de hoje, que só faz a `…
-- `ficha.mjs` — ficha.mjs — as fichas `modelar.humanoide@2`. As salvas em `@1` continuam onde estão; a migração delas sai em `tools/fixtures/humanoide/fichas/`.
-- `ficha.test.mjs` — A ficha `@2`: as quatro salvas migradas voltam iguais ao gerador, nas quatro versões da malha, nas cores e na imagem, com a aprovação de cada uma, e o defeit…
+- `ficha.mjs` — ficha.mjs — as fichas `modelar.humanoide@2`, em `tools/fixtures/humanoide/fichas/`. As salvas em `@1` continuam onde estão.
+- `ficha.test.mjs` — A ficha `@2`: as quatro salvas migradas voltam iguais ao gerador, nas quatro versões da malha, nas cores e na imagem; o que não é coerente, o menor desproteg…
 - `lote-medidas.test.mjs` — As 12 pessoas do lote passam nas poses extremas e nos 13 movimentos, como a página diz à pessoa que julga. --- defeito: pessoa do lote que o gerador ou o mov…
 - `lote.mjs` — lote.mjs — a página em que a pessoa julga um lote de 12 de uma vez, e a leitura da resposta. O que ele gera sai em `tmp/contrato/`, que não é versionado.
 - `lote.test.mjs` — A página do lote e a resposta: a página sai num arquivo só, leva antes e depois de quem mudou, e a resposta torta é recusada. --- defeito: página que pede ar…
