@@ -23,10 +23,10 @@ A família `carro-lowpoly` faz sedã, hatch de quatro portas, perua de duas port
 4. Sem estilo, siga as proporções abaixo.
 5. Meça com `npm run descrever` e com a guarda do acervo da peça, e olhe lateral e isométricas por `npm run bancada -- --enquadrar`.
 6. Passe uma vez pelo `critico-visual`, como manda a ficha de `npm run lugar -- <peça>`.
-7. Capture de novo e leve à pessoa.
+7. Capture de novo (o pacote as apaga) e leve à pessoa.
 
 ## As proporções que decidem
 
 - A linha da frente da porta fica atrás do arco dianteiro (na van, contorna o arco), e no hatch e na perua o vidro de trás acaba logo antes da face de trás.
-- A cabine não vai para a frente nem é espelhada: a coluna de trás é bem mais grossa que a da frente (376 mm no pé do sedã), e as janelas diferem. No SUV e na van ela termina na face de trás; no `brinquedo`, antes dela, com vidro inclinado e um degrau.
+- A cabine não vai para a frente nem é espelhada: no sedã a coluna de trás é mais grossa que a da frente (376 mm no pé), e as janelas diferem. No SUV e na van ela termina na face de trás; no `brinquedo`, antes dela, com vidro inclinado e um degrau.
 - Fora do sedã, só mude as proporções se o pedido ou uma recusa mandar; no hatch e na perua mais longos, aumente `comprimentoDoTeto` até o vidro de trás voltar à inclinação dele. No sedã com altura acima de 0,4 do comprimento, baixe a cintura e levante o para-brisa (`inclinacaoDoParaBrisa` se mede da vertical).

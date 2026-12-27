@@ -1,6 +1,6 @@
 # O motor arredonda as quinas do low poly
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** sim
 
@@ -51,7 +51,7 @@ O arredondamento por planos: **ENVOLVER** o corte por plano que `solidoPelasVist
 1. Os desenhos e a escolha da pessoa. Feita em 2026-12-26: "sim, pode construir com o canto médio" (por: brigsd, 2026-12-26). Os desenhos estão no [banco de provas](../banco-de-provas/cantos-arredondados-2026-12-26/TENTATIVAS.md).
 2. O ajudante do núcleo, com a prova geral e o `revisor-adversarial`. Escrito em 2026-12-26, no campo `quinas` de `solidoPelasVistas`; o `revisor-adversarial` achou dois defeitos graves e sete menores, corrigidos no mesmo dia.
 3. O raio na família do carro e o `brinquedo` nos 19 perfis. A pessoa viu defeito no canto do sedã, que foi refeito primeiro e aceito: "sim, aceito o sedã e pode levar aos outros 18" (por: brigsd, 2026-12-26). Os outros 18 foram construídos no mesmo dia, com o raio por padrão no estilo. Ela suspendeu o aceite dos 19 por causa das linhas das colunas, que não encontravam as de baixo; o pé das colunas foi refeito em quatro carros, e ela aprovou a regra e a tira de lataria embaixo do vidro: "sim, aprovo e vamo seguir suas recomendações" (por: brigsd, 2026-12-26). As duas foram aos 19, aceitos: "sim, aceito os 19 e pode enviar" (por: brigsd, 2026-12-27).
-4. O aceite, a skill, a prova com um agente novo e o fechamento.
+4. O aceite, a skill, a prova com um agente novo e o fechamento. Feita em 2026-12-27.
 
 ## Riscos e parada
 
@@ -59,4 +59,13 @@ A assinatura da pessoa nos 19 carros do `brinquedo` deixa de valer quando a form
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-27.
+
+1. A pessoa escolheu o canto médio e aceitou os 19: "sim, aceito os 19 e pode enviar" (por: brigsd, 2026-12-27).
+2. Os 38 carros sem raio saem com o mesmo hash, conferido pelo teste da família.
+3. Os 19 saem fechados, sem recusa e sem face fina na lataria, de 1.590 a 1.738 triângulos, e de 2.400 a 2.646 nos conversíveis. O raio é 110 mm em 15 e de 95 a 107 mm nos quatro em que a roda não deixa caber mais.
+4. O raio medido no corpo de prova fica a até 2% do pedido, e o que não cabe é recusado com o valor que serve.
+5. As conferências novas do encontro das faixas e do pouso das colunas têm defeito plantado, e `familias:check` está verde.
+6. A primeira prova com um agente novo deu nota 7, por uma frase errada da skill sobre a traseira; corrigida a frase, a segunda, com outro agente e o mesmo pedido, deu nota 8.
+
+Devolução ao Cérebro: a `.claude/skills/modelar-carro-low-poly/SKILL.md` diz que o estilo de brinquedo tem cantos redondos, onde a cabine dele termina atrás e que a coluna de trás mais grossa é só do sedã; o que sobrou foi ao BACKLOG.

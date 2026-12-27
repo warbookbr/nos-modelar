@@ -5,10 +5,9 @@
 **Planos ativos:**
 
 1. [Exportar a receita para o nos, com a lista de pendências para a IA](2026-12-21-exportar-receita-para-o-nos.md). Território: o módulo e a ferramenta do exportador de receita, a cópia assinada do contrato do `nos` e o banco de provas; a pasta do carro de base só na fatia 5.
-2. [O motor arredonda as quinas do low poly](2026-12-26-cantos-arredondados-no-low-poly.md). Território: um ajudante novo do núcleo e o das vistas, a família do carro low poly e o banco de provas.
-3. [Humanoides com variações](2026-12-26-humanoides-com-variacoes.md). Território: a família de corpos, os movimentos e o módulo deles, a textura, o exportador glTF, os arquivos do núcleo que levam cor e pesos, as ferramentas de corpo e de movimento e o banco de provas.
-4. [Contrato da pessoa e lote de prova](2026-12-26-contrato-da-pessoa.md). Território: a pasta dos formatos da pessoa, as ferramentas e os corpos de prova dela e o banco de provas do motor de pessoas.
-5. [Pacote pronto para o jogo](2026-12-26-pacote-para-o-jogo.md). Território: o módulo e a ferramenta do pacote e o banco de provas dele.
+2. [Humanoides com variações](2026-12-26-humanoides-com-variacoes.md). Território: a família de corpos, os movimentos e o módulo deles, a textura, o exportador glTF, os arquivos do núcleo que levam cor e pesos, as ferramentas de corpo e de movimento e o banco de provas.
+3. [Contrato da pessoa e lote de prova](2026-12-26-contrato-da-pessoa.md). Território: a pasta dos formatos da pessoa, as ferramentas e os corpos de prova dela e o banco de provas do motor de pessoas.
+4. [Pacote pronto para o jogo](2026-12-26-pacote-para-o-jogo.md). Território: o módulo e a ferramenta do pacote e o banco de provas dele.
 
 A lista está em ordem de prioridade. A ordem desempata quando dois planos precisam do mesmo arquivo: o de menor prioridade espera ou pede à pessoa que mude o território.
 
