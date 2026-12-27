@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3396 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3401 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -771,6 +771,11 @@
 ## docs/modelar/banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/
 
 - `TENTATIVAS.md` — Tentativas: o mesmo carro em mais de um nível de detalhe
+- `carro.mjs` — carro.mjs — o sedã de base em três níveis de detalhe, como ensaio de desenho (plano 2026-12-27-niveis-de-detalhe-do-carro, fatia 1).
+- `desenhar.mjs` — desenhar.mjs — as duas imagens dos três níveis: a mesma câmera, a mesma luz e as mesmas cores em cada linha. `node desenhar.mjs` grava as duas; `node desenha…
+- `ensaiar-quinas.mjs` — ensaiar-quinas.mjs — que quinas da lataria do sedã aceitam raio pequeno, uma por uma e juntas: cada linha diz a recusa do núcleo ou o que saiu, com as faces …
+- `medir.mjs` — medir.mjs — o que a imagem não prova nos três níveis: os triângulos por grupo, a casca fechada, as faces finas, o contato de cada peça nova com a peça em que…
+- `solidos.mjs` — solidos.mjs — as operações do ensaio sobre a Manifold: cada face entra com o material dela e o leva até a malha final. Medidas em mm; [x lateral, y altura, z…
 
 ## docs/modelar/banco-de-provas/nucleo-para-receita-2026-11-14/
 
