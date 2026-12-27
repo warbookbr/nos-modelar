@@ -11,7 +11,7 @@ export const CORPOS = [
   { id: 'neutro-rigido', titulo: 'Pessoa em partes' }, { id: 'zumbi-rigido', titulo: 'Zumbi em partes' },
 ];
 /** Os movimentos do primeiro zumbi, com as variantes: os que saem no `.glb`. */
-export const DO_ZUMBI = ['parado', 'arrastado', 'trote', 'perseguir', 'golpe'];
+export const DO_ZUMBI = ['parado', 'arrastado', 'trote', 'correr', 'golpe'];
 export const clipesDoZumbi = (opcoes) => resolver(escolher(DO_ZUMBI), opcoes);
 
 /** Os corpos que levam imagem: os contínuos de perto. */

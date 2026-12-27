@@ -2,6 +2,7 @@
 // manifesto dentro de clipes.glb e a passagem da versão instalada para a que chega.
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
@@ -193,6 +194,17 @@ namespace Modelar.Pacote.Editor
             var ordem = Comparar(versao, antes);
             if (ordem < 0) throw new Recusa("a versão " + versao + " é menor que a instalada, " + antes + ". Instale uma versão maior; para voltar de propósito, apague a pasta instalada e o prefab, sabendo que as referências se perdem.");
             if (ordem == 0 && Campo(manifesto, "arquivos") is List<object> && !Iguais(instalado)) avisos.Add("a versão " + versao + " já estava instalada com outros arquivos; suba a versão a cada mudança");
+            // o clipe renomeado mantém a referência no jogo, mas o nome e a velocidade que o jogo escreveu não mudam sozinhos
+            var velhos = Lista(Campo(instalado, "clipes")).Select(Objeto).ToList();
+            var novos = Lista(Campo(manifesto, "clipes")).Select(Objeto).ToDictionary(c => Texto(c, "id"));
+            foreach (var velho in velhos)
+            {
+                var nome = Texto(velho, "id");
+                var para = Destino(manifesto, "clipes", nome, out _);
+                if (para == null || novos.ContainsKey(nome) || !novos.TryGetValue(para, out var novo)) continue;
+                var (de, ate) = (Velocidade(velho), Velocidade(novo));
+                avisos.Add("o clipe '" + nome + "' passou a se chamar '" + para + "'" + (de == ate ? "" : " e a velocidade dele passou de " + de + " para " + ate));
+            }
             var faltam = new List<string>();
             foreach (var grupo in new[] { "niveis", "nos", "ossos", "materiais", "clipes", "eventos" })
                 foreach (var nome in Nomes(instalado, grupo).Select(n => grupo == "nos" ? NoNivelNovo(n) : n).Except(Nomes(manifesto, grupo)))
@@ -205,6 +217,10 @@ namespace Modelar.Pacote.Editor
             var salto = anterior != null && Comparar(anterior, antes) > 0 ? " A tabela parte da versão " + anterior + ": instale essa antes." : " Monte o pacote com --tabela.";
             throw new Recusa("somem nomes que o jogo pode usar e a tabela não diz o destino: " + string.Join(", ", faltam) + "." + salto);
         }
+
+        static string Velocidade(Dictionary<string, object> clipe) => Campo(clipe, "velocidade") is List<object> v
+            ? Math.Sqrt(v.Sum(x => Math.Pow(Convert.ToDouble(x, CultureInfo.InvariantCulture), 2))).ToString("0.##", CultureInfo.InvariantCulture) + " m/s"
+            : "nenhuma";
 
         // o nível que a tabela renomeia leva junto os nós dele
         string NoNivelNovo(string nome)

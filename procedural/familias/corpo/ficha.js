@@ -7,6 +7,7 @@ import { corpoDoPerfil, corpoRigidoDoPerfil } from './cabeca-no-corpo.js';
 import { CABECAS, CABELOS, COMPLEICOES, ESTADOS, FORMATO, PINTURAS, PORTES, ROUPAS, VERSAO } from './camadas.js';
 import { AFASTA_DO_POLEGAR, DEGRAU_DA_COMPLEICAO, PONTOS, REGIOES, VIZINHAS, corpoDeBase } from './corpo-de-base.js';
 import { FERIDA, FERIDA_DO_CORPO } from './ferida.js';
+import { ficaComABoca } from './ombro.js';
 
 export { FORMATO };
 /** `MIGRACOES[v]` leva a ficha da versão v à v + 1; a 1 é a primeira, e por isso não há nenhuma. */
@@ -331,8 +332,15 @@ export function montar(ficha, { base = corpoDeBase() } = {}) {
 }
 
 /* ---- a malha, e o que dizer quando ela não serve ---- */
+/* o corpo de base sem a boca do braço: a emenda de antes */
+const semABoca = () => { const base = corpoDeBase(); delete base.tubos.find((t) => t.id === 'braco').inicio.janela.boca; return base; };
+/* a boca vale para a ficha inteira, de perto e de longe, e `ombro.js` diz quando */
+function baseDoOmbro(ficha) {
+  const com = (detalhe) => { const { perfil, esqueleto } = montar(ficha); return { malha: corpoDoPerfil(perfil, esqueleto, { transicao: 1, ossosPorVertice: 2, detalhe }), esqueleto }; };
+  return ficaComABoca(JSON.stringify(ficha.camadas), com) ? corpoDeBase() : semABoca();
+}
 const gerar = (ficha, { nivel = 1, detalhe = 'perto', base, ...resto } = {}) => {
-  const { perfil, esqueleto } = montar(ficha, base ? { base } : {});
+  const { perfil, esqueleto } = montar(ficha, { base: base ?? (nivel === 0 ? corpoDeBase() : baseDoOmbro(ficha)) });
   return nivel === 0 ? corpoRigidoDoPerfil(perfil, esqueleto, { detalhe }) : corpoDoPerfil(perfil, esqueleto, { transicao: 1, ossosPorVertice: 2, detalhe, ...resto });
 };
 /* Cada coisa em que a ficha sai do comum, com o peso de quanto sai e como voltar. No estado, o comum é não fazer nada; na pessoa, o rosto de `PADRAO`,

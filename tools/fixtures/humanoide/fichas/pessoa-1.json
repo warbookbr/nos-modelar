@@ -151,8 +151,8 @@
   "id": "pessoa-1",
   "idade": { "anos": 30, "origem": "escolhida-por-nos" },
   "migracao": {
-    "de": "sha256:a9c50e8b2694428abae07fd20672c6bb19d57ee542e97f1af1d21acd103dcb77",
-    "saida": "sha256:35ad2eb4ab969501aeed52d9ceb5ae807a4a624a56f9a784dadbfc7d5e0404b9"
+    "de": "sha256:025c664de5b0e20a2b2653f1453bf3ea20ce6b3444d18a6a8abc897f000b4852",
+    "saida": "sha256:abd50437bf96ac52df397f82fda53535a030bce13295a08008c41160716f4b8c"
   },
   "niveis": {
     "low-poly": {
@@ -160,16 +160,16 @@
       "forma": "sem-aprovacao",
       "sha256": {
         "cores": "sha256:b7b759fa11ab8c48d05b5e5b3228553d14076db441e6ee94b5e6c256b4eecd9e",
-        "imagem": "sha256:b8976b83368bb2ff5af5825b247c02d03c1283773b9f3cab08ae85baf7e35e47",
+        "imagem": "sha256:d752261fe77a775090acf3ba6ed5d750f67e59dfe4e2a595bd2fef37971e94e7",
         "malha": {
-          "longe": "sha256:81242dce4af26a5ccd240853c88635979a7074ac925a844adb536627736c16f4",
-          "perto": "sha256:75f0f7c411eaa7f4a3eb696e07fef37d95afa46eb92cdeab07f8f91068b58bd5",
+          "longe": "sha256:1f2a13a1184df7a7179a8f5f8e66bbc82ef38d3361feedd496c63853c11abc2b",
+          "perto": "sha256:466204804d8e7393e36c9596935f92bbfec6062b5ca03b602696840ee080c87b",
           "rigido": "sha256:d997105cb502b034f0a01979774bf97b771849c5b36b3c5dca2b433ed845d4ad",
           "rigido-longe": "sha256:c476594ae8c70cf46b82375b25520ce1d56fc341b08280f838b366b1677fee9c"
         },
         "repouso": {
-          "longe": "sha256:a0415481dad98774b112542401ae6be0069c33313efdae31b838b91e82549f5d",
-          "perto": "sha256:966d1d69225c4a8495c46c73595a2ea4dcf523606685ed48ebca20fe390917b9",
+          "longe": "sha256:2484ac07fcc55874ee2e6cd968012e8580819e4a26eb50c6481a83e8f382a485",
+          "perto": "sha256:11edac6b7eb08be51e16609fb2009a4236e2380fec0c452c22cb98ca171d8008",
           "rigido": "sha256:80c197747c975b0e9e411231b86e1f644851d1416d0439d58bf66726c7148414",
           "rigido-longe": "sha256:605afa95343e091b8c5155646109f6a871546acf67c99881226ac0402a3f2c7e"
         }

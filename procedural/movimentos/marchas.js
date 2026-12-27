@@ -1,4 +1,4 @@
-/* marchas.js — andar arrastado (1,0 m/s), andar rápido (2,5 m/s), perseguir (5,5 m/s) e o andar de quatro apoios.
+/* marchas.js — andar arrastado (1,0 m/s), andar rápido (2,5 m/s), correr atrás (3,8 m/s), perseguir (5,5 m/s) e o andar de quatro apoios.
  *
  * O caráter pedido é de corpo morto e pesado: um lado diferente do outro, tronco caído, cabeça e braços que chegam depois. No ciclo, o
  * pé esquerdo toca na fase 0. O esquerdo está no meio do apoio perto de 0,33 no andar, e o direito, perto de 0,83. */
@@ -154,6 +154,82 @@ export const TROTE = [
       'antebraco.D': { flexao: o(18, 13, 0.26) },
       'mao.E': { flexao: o(-20, 18, 0.86) },
       'mao.D': { flexao: o(0, 20, 0.38) },
+    },
+  }),
+];
+
+/* A perseguição do zumbi comum, entre o trote e a corrida: passo curto, pouco voo e o tronco mais alto que o de PERSEGUIR. */
+export const CORRER = [
+  marcha('correr-a', 3.8, 172, {
+    apoios: {
+      'pe.E': { fase: 0, fracaoDeApoio: 0.31, alturaDoPe: 0.224, toque: 6, saida: 43, assenta: 0.25, descola: 0.35, ar: 18, pico: 0.38, abre: 4, frente: -0.03 },
+      'pe.D': { fase: 0.52, fracaoDeApoio: 0.3, alturaDoPe: 0.158, toque: 8, saida: 43, assenta: 0.25, descola: 0.35, ar: 18, pico: 0.4, abre: -16, circula: 0.05, frente: -0.035 },
+    },
+    corpo: {
+      posicao: { x: o(0.005, 0.014, 0.14), y: o2(-0.072, [0.01, 0.32], [0.022, 0.385, 2]), z: o(0, 0.008, 0.1) },
+      giro: { flexao: o(15, 3, 0.05, 2), lado: o(-1, 5, 0.62), torcao: o(-2, 11.05, 0.5) },
+    },
+    giros: {
+      lombar: { flexao: o(8, 3, 0.14, 2), lado: o(0, 4, 0.18), torcao: o(0, 5.95, 0.03) },
+      torax: { flexao: o(11, 4, 0.2, 2), lado: o(2, 5, 0.25), torcao: o(2, 11.05, 0.05) },
+      pescoco: { flexao: o(-6.8, 6, 0.28, 2), lado: o(-5, 6, 0.4), torcao: o(0, 7, 0.56) },
+      cabeca: { flexao: o(-10.8, 6, 0.35, 2), lado: o(-8, 6, 0.5), torcao: o(0, 5, 0.6) },
+      'ombro.E': { avanco: o(20, 5.1, 0.55), elevacao: 8 },
+      'ombro.D': { avanco: o(16, 5.1, 0.08), elevacao: 6 },
+      'braco.E': { flexao: o(116, 11.05, 0.58), abertura: o(-27, 4.25, 0.4), torcao: 0 },
+      'braco.D': { flexao: o(100, 12.75, 0.12), abertura: o(-28, 4.25, 0.9), torcao: 0 },
+      'antebraco.E': { flexao: o(20, 7.65, 0.7) },
+      'antebraco.D': { flexao: o(34, 9.35, 0.24) },
+      'mao.E': { flexao: o(-24, 20, 0.82) },
+      'mao.D': { flexao: o(-30, 20, 0.36) },
+    },
+  }),
+  marcha('correr-b', 3.8, 178, {
+    apoios: {
+      'pe.E': { fase: 0, fracaoDeApoio: 0.31, alturaDoPe: 0.204, toque: 10, saida: 43, assenta: 0.25, descola: 0.35, ar: 18, pico: 0.36, abre: 4, frente: -0.03 },
+      'pe.D': { fase: 0.5, fracaoDeApoio: 0.31, alturaDoPe: 0.218, toque: 10, saida: 43, assenta: 0.25, descola: 0.35, ar: 18, pico: 0.36, abre: -8, frente: -0.035 },
+    },
+    corpo: {
+      posicao: { x: o(0, 0.012, 0.14), y: o2(-0.086, [0.003, 0.4], [0.02, 0.385, 2]), z: o(-0.04, 0.006, 0.1, 2) },
+      giro: { flexao: o(23, 3, 0.05, 2), lado: o(0, 5, 0.62), torcao: o(0, 11.9, 0.5) },
+    },
+    giros: {
+      lombar: { flexao: o(13, 3, 0.14, 2), lado: o(0, 4, 0.18), torcao: o(0, 5.95, 0.03) },
+      torax: { flexao: o(13, 4, 0.2, 2), lado: o(0, 5, 0.25), torcao: o(0, 11.9, 0.05) },
+      pescoco: { flexao: o(-19.6, 6, 0.28, 2), lado: o(4, 5, 0.4), torcao: o(0, 7, 0.56) },
+      cabeca: { flexao: o(-21.6, 6, 0.35, 2), lado: o(6, 5, 0.5), torcao: o(0, 5, 0.6) },
+      'ombro.E': { avanco: o(-8, 5.2, 0.6), elevacao: 2 },
+      'ombro.D': { avanco: o(-8, 5.2, 0.12), elevacao: 2 },
+      'braco.E': { flexao: o(24, 15.6, 0.64), abertura: o(-20, 5.85, 0.4), torcao: 0 },
+      'braco.D': { flexao: o(18, 15.6, 0.18), abertura: o(-16, 5.85, 0.9), torcao: 0 },
+      'antebraco.E': { flexao: o(26, 11.7, 0.8) },
+      'antebraco.D': { flexao: o(24, 11.7, 0.32) },
+      'mao.E': { flexao: o(0, 30, 0.92) },
+      'mao.D': { flexao: o(0, 30, 0.44) },
+    },
+  }),
+  marcha('correr-c', 3.8, 168, {
+    apoios: {
+      'pe.E': { fase: 0, fracaoDeApoio: 0.31, alturaDoPe: 0.238, toque: 0, saida: 43, assenta: 0.2, descola: 0.35, ar: 16, pico: 0.38, abre: 6, lado: 0.01 },
+      'pe.D': { fase: 0.49, fracaoDeApoio: 0.29, alturaDoPe: 0.132, toque: 5, saida: 29, assenta: 0.2, descola: 0.32, ar: 16, pico: 0.42, abre: -16, circula: 0.08, lado: -0.01, frente: -0.045 },
+    },
+    corpo: {
+      posicao: { x: o(0.01, 0.03, 0.16), y: o2(-0.086, [0.012, 0.35], [0.02, 0.37, 2]), z: o(0, 0.014, 0.05) },
+      giro: { flexao: o(13, 3, 0.05), lado: o(-3, 5, 0.16), torcao: o(-6, 10.2, 0.5) },
+    },
+    giros: {
+      lombar: { flexao: o(10, 4, 0.12), lado: o(-2, 6, 0.22), torcao: o(0, 5.1, 0.03) },
+      torax: { flexao: o(15, 5, 0.18), lado: o(-3, 8, 0.3), torcao: o(8, 11.9, 0.06) },
+      pescoco: { flexao: o(-3.6, 8, 0.28), lado: o(12, 9, 0.42), torcao: o(-4, 7, 0.56) },
+      cabeca: { flexao: o(-13.6, 8, 0.36), lado: o(12, 8, 0.52), torcao: o(-4, 6, 0.64) },
+      'ombro.E': { avanco: o(6, 6.4, 0.6), elevacao: -4 },
+      'ombro.D': { avanco: o(24, 4, 0.1), elevacao: 12 },
+      'braco.E': { flexao: o(18, 27.2, 0.6), abertura: o(-14, 9.6, 0.4), torcao: 0 },
+      'braco.D': { flexao: o(114, 9.6, 0.14), abertura: o(-38, 4.8, 0.9), torcao: 0 },
+      'antebraco.E': { flexao: o(36, 16, 0.74) },
+      'antebraco.D': { flexao: o(18, 8, 0.26) },
+      'mao.E': { flexao: o(-4, 26, 0.88) },
+      'mao.D': { flexao: o(-26, 20, 0.4) },
     },
   }),
 ];

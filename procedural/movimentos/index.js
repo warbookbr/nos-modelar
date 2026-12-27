@@ -2,7 +2,7 @@
  *
  * `velocidadeAlvo` é a da ficha do jogo. `titulo` e `diz` vão à página, e por isso são frases de quem não anima. */
 import { HUMANOIDE, QUATRO_APOIOS, VOLUMES } from './esqueletos.js';
-import { ARRASTADO, PERSEGUIR, QUATRO, TROTE } from './marchas.js';
+import { ARRASTADO, CORRER, PERSEGUIR, QUATRO, TROTE } from './marchas.js';
 import { GOLPE, PARADO, QUEDA } from './poses.js';
 
 export { VOLUMES };
@@ -21,6 +21,10 @@ export const GRUPOS = [
     variantes: variantes(TROTE, 'Manca apressado, com um braço encolhido', 'Inclinado para a frente, braços soltos', 'Aos trancos, joga o corpo de lado'),
   },
   {
+    id: 'correr', titulo: 'Correr atrás', esqueleto: HUMANOIDE.id, velocidadeAlvo: 3.8,
+    variantes: variantes(CORRER, 'Braços esticados para agarrar', 'Tronco baixo, braços largados para trás', 'Torto, um braço na frente e a perna direita aberta'),
+  },
+  {
     id: 'perseguir', titulo: 'Perseguir correndo', esqueleto: HUMANOIDE.id, velocidadeAlvo: 5.5,
     variantes: variantes(PERSEGUIR, 'Braços esticados para agarrar', 'Tronco baixo, braços largados para trás', 'Torto, um braço na frente e a perna direita aberta'),
   },
@@ -36,4 +40,4 @@ export const GRUPOS = [
 ];
 export const MOVIMENTOS = GRUPOS.flatMap((g) => g.variantes.map((v) => v.movimento));
 /* As marchas entre as quais o jogo passa, na ordem da velocidade. */
-export const VIZINHAS = [['arrastado', 'trote'], ['trote', 'perseguir']];
+export const VIZINHAS = [['arrastado', 'trote'], ['trote', 'correr'], ['trote', 'perseguir']];

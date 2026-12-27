@@ -145,6 +145,8 @@ Fatia 6, feita em 2026-12-26 e aceita pela pessoa também no Zumbi B ("pode apli
 
 Entrega da fatia 5, 2026-12-27: a pessoa viu o Zumbi B na Unity de prova, com a pintura como está, e autorizou oferecê-lo ao jogo ("Pode oferecer"). O pacote 1.1.0 foi oferecido à sessão do Jogo02, com instruções e perguntas sobre URP, distância da câmera, quantidade, quedas e colisores. A fatia fecha quando ele for visto dentro do jogo.
 
+Forma nova do Zumbi B, 2026-12-27: a pessoa viu as imagens pintadas com o ombro novo e respondeu "Aprovo a forma"; vale para a malha de perto 24663a4a093f. No mesmo dia aprovou as três corridas a 3,8 m/s ("Pode colocar"), que entram no lugar das de 5,5 no zumbi normal. O pacote do jogo é refeito com as duas coisas.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
