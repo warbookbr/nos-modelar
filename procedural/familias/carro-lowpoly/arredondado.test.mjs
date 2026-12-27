@@ -1,11 +1,11 @@
 /* O carro com `raioDosCantos`, no estilo brinquedo dos 19 perfis: fechado, sem face fina, no teto de triângulos, com o raio que cabe em cada um e
    com as faixas arredondadas inteiras depois da união da cabine com o corpo de baixo, que o ajudante das quinas não vê.
  * ---
- * defeito: faixa arredondada que acaba em ponta ou é cortada em lasca, ou linha de coluna que acaba no meio da faixa da cintura, onde a cabine e o corpo de baixo se encontram
- * escopo: [procedural/familias/carro-lowpoly/arredondado.js, procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/detalhes.js, procedural/nucleo/quinas-arredondadas.js, procedural/nucleo/encontro-das-faixas.js]
+ * defeito: faixa arredondada que acaba em ponta ou é cortada em lasca, ou linha de coluna que acaba no meio da faixa da cintura, onde a cabine e o corpo de baixo se encontram; e o detalhe que acaba fora das linhas do canto (farol, lanterna, para-choque, vidro, saia)
+ * escopo: [procedural/familias/carro-lowpoly/arredondado.js, procedural/familias/carro-lowpoly/pontas.js, procedural/familias/carro-lowpoly/vidros.js, procedural/familias/carro-lowpoly/camadas.js, procedural/familias/carro-lowpoly/detalhes.js, procedural/nucleo/quinas-arredondadas.js, procedural/nucleo/encontro-das-faixas.js]
  * camada: lento
  * teto: 30
- * origem: em 2026-12-26 a pessoa viu conflito entre os cantos do sedã num desenho fechado e com 0 face fina, e depois as colunas fora das linhas de baixo em carros sem nenhum achado; a segunda conferência, a do pé das colunas, vem daí
+ * origem: em 2026-12-26 a pessoa viu conflito entre os cantos do sedã num desenho fechado e com 0 face fina, e depois as colunas fora das linhas de baixo em carros sem nenhum achado; a segunda conferência, a do pé das colunas, vem daí, e a das pontas, dos quatro detalhes que ela viu nos 19 aceitos
  * prova: procedural/familias/carro-lowpoly/arredondado.test.mjs
  * --- */
 import { describe, expect, it } from 'vitest';
@@ -14,6 +14,7 @@ import { conferirFaixas, conferirPousos, largurasDasFaixas } from '../../nucleo/
 import { planosDaQuina } from '../../nucleo/quinas-arredondadas.js';
 import { camadasDaFamilia } from './camadas.js';
 import { CONTRATO_LIDO, parametrosDoCarro } from './index.js';
+import { conferirPontas } from './pontas.js';
 import { carroceriaDasVistas, facesFinas, solidoDoCarro } from './solido.js';
 
 const RAIO = 110;
@@ -39,6 +40,8 @@ describe('o carro de brinquedo com os cantos arredondados', () => {
     expect(conferir(s)).toEqual([]);
     /* toda linha de coluna acaba no plano ou numa linha da faixa da cintura, que passa inteira por fora da cabine */
     expect(conferirPousos(s.carroceria, faixasDe(s.camadas), daCabine)).toEqual([]);
+    /* e os detalhes acabam nas linhas do canto */
+    expect(conferirPontas(s)).toEqual([]);
     /* o canto de baixo de cada janela do lado é inteiro: um lado só sobe de cada ponta do peitoril, e nenhum é um trecho curto */
     for (const janela of Object.values(s.esqueleto.janelas ?? {})) expect(Math.min(...janela.map((q, i) => Math.hypot(q[0] - janela[(i + 1) % janela.length][0], q[1] - janela[(i + 1) % janela.length][1])))).toBeGreaterThan(s.esqueleto.raio / 2);
   });
@@ -102,5 +105,35 @@ describe('o carro de brinquedo com os cantos arredondados', () => {
     const reto = solidoPelasVistas({ ...vistas, cortes });
     expect(quinas.length).toBeGreaterThan(0);
     expect(conferirFaixas(reto, (n) => (n.startsWith('corte.reta') ? 2 * RAIO * Math.tan(Math.PI / 12) : null)).map((d) => d.tipo)).toContain('ponta');
+  });
+
+  /* cada defeito na malha pronta: a peça `parte` com cada vértice trocado por `muda` */
+  const mover = (peca, muda) => ({ ...peca, vertices: peca.vertices.map(muda) });
+  const daFace = (corpo, nome) => new Set(corpo.triangulos.filter((_, t) => corpo.faces[corpo.faceDoTriangulo[t]].nomes.includes(nome)).flat());
+  it('os defeitos plantados: a ponta, a parede dela, a quebra do capô, o filete e a saia fora da linha são acusados, cada um pelo tipo e pela medida', () => {
+    const s = solidoDoCarro(brinquedo('minivan'));
+    const { farois, paraChoques, vidros, carroceria, esqueleto: { perfil } } = s;
+    const farolEsq = mover(farois.farolEsq, ([x, y, z]) => [x, y, z + 25]);
+    expect(conferirPontas({ ...s, farois: { ...farois, farolEsq } })).toEqual([{ tipo: 'ponta', parte: 'farolEsq', medida: 25 }]);
+    const { paraChoqueTraseiro } = paraChoques;
+    const daPonta = Math.max(...paraChoqueTraseiro.vertices.map((v) => v[2]));
+    const comParede = mover(paraChoqueTraseiro, ([x, y, z]) => [z > daPonta - 1 ? x + Math.sign(x) * 12 : x, y, z]);
+    expect(conferirPontas({ ...s, paraChoques: { ...paraChoques, paraChoqueTraseiro: comParede } })).toEqual([{ tipo: 'parede', parte: 'paraChoqueTraseiro', medida: 12 }]);
+    const janelaFixaEsq = mover(vidros.janelaFixaEsq, ([x, y, z]) => [x, y, z - 30]);
+    const [filete, ...resto] = conferirPontas({ ...s, vidros: { ...vidros, janelaFixaEsq } });
+    expect([filete.tipo, filete.parte, resto]).toEqual(['filete', 'janelaFixaEsq', []]);
+    expect(filete.medida).toBeLessThan(10);
+    const daSaia = daFace(carroceria, 'corpoDeBaixo:lado.saiaTraseira');
+    const fundo = Math.min(...carroceria.vertices.map((v) => v[1]));
+    const curta = mover(carroceria, ([x, y, z], v) => [x, daSaia.has(v) && y < fundo + 1 ? y + 17 : y, z]);
+    expect(conferirPontas({ ...s, carroceria: curta })).toEqual([{ tipo: 'saia', parte: 'saiaTraseira', medida: 17 }]);
+    /* o capô do sedã, que muda 10 graus, com a linha do meio 40 mm mais alta */
+    const base = solidoDoCarro(seda());
+    const [zMeio] = base.esqueleto.perfil.capo[0];
+    const doCapo = daFace(base.carroceria, 'corpoDeBaixo:lado.capo');
+    const alto = mover(base.carroceria, ([x, y, z], v) => [x, doCapo.has(v) && Math.abs(z - zMeio) < 1 ? y + 40 : y, z]);
+    expect(conferirPontas({ ...base, carroceria: alto }).map((d) => d.tipo)).toEqual(['quebra']);
+    expect(perfil.capo).toEqual([]);
+    expect(() => conferirPontas(solidoDoCarro(parametrosDoCarro({ perfil: 'base' })))).toThrow(/raioDosCantos/);
   });
 });
