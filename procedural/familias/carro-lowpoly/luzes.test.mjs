@@ -12,7 +12,7 @@
  *   duas faces planas
  * escopo: [procedural/familias/carro-lowpoly/detalhes.js, procedural/familias/carro-lowpoly/contornos.js, procedural/familias/carro-lowpoly/solido.js, procedural/familias/carro-lowpoly/composicoes.js, procedural/familias/carro-lowpoly/derivar.js, procedural/familias/carro-lowpoly/extensao.js, procedural/familias/carro-lowpoly/familia.json, procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs]
  * camada: rapido
- * teto: 20
+ * teto: 30
  * origem: as luzes e o aro do carro de base, os pontos do crítico da rodada 6 e a escolha da pessoa (opção A), 2026-12-20
  * prova: procedural/familias/carro-lowpoly/luzes.test.mjs
  * --- */

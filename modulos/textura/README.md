@@ -23,7 +23,9 @@ A referência de aparência é `materiais.py` do repositório de origem. A prova
 
 ## Imagem de cor por gerador
 
-`gerarImagemDeCor({ gerador: 'xadrez', lado, quadrado })` devolve `{ largura, altura, rgba }`, em sRGB, para o campo `imagem` do material. A imagem cai no lugar que cada face traz (`face.uv`), e não se repete. O `xadrez` tem quadrados numerados, para ver onde cada parte da peça cai na imagem; `lado` é 256, 512 ou 1024, e `quadrado`, 16, 32 ou 64. O gerador novo entra em `GERADORES`, em `src/imagem-de-cor.js`.
+`gerarImagemDeCor({ gerador: 'xadrez', lado, quadrado })` devolve `{ largura, altura, rgba }`, em sRGB, para o campo `imagem` do material. A imagem cai no lugar que cada face traz (`face.uv`), e não se repete. O `xadrez` tem quadrados numerados, para ver onde cada parte da peça cai na imagem; `lado` é 256, 512 ou 1024, e `quadrado`, 16, 32 ou 64. O gerador geral entra em `GERADORES`, em `src/imagem-de-cor.js`; o de um domínio se declara de fora, com `registrarGerador(nome, campos, pintar)`, como o `personagem` da família do corpo. O campo com `confere(valor)` é obrigatório e recusa o valor errado.
+
+`src/pintura.js` traz as partes gerais de pintar triângulos numa imagem: `preencher` diz de que triângulo é cada pixel e com que pesos, `sangrar` leva a cor da borda aos pixels vazios, `ruido3` e `manchaEm` são ruído que se repete por posição no espaço, e `cobertura`, `degrauSuave`, `corDeHex`, `misturarCor` e `multiplicarCor` cuidam da beira e da mistura. Nada ali usa seno, potência ou sorteio do sistema.
 
 `pngInteiro(imagem)` escreve o PNG só com conta inteira, sem o zlib, para o arquivo ser o mesmo em toda máquina: com paleta até 256 cores, em RGB acima disso e em RGBA quando há transparência. O xadrez de 512 por 512 tem 4.762 bytes. `texturaParaPng` e os mapas de relevo seguem no codificador de antes.
 

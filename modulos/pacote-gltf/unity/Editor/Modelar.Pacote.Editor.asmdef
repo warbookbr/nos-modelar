@@ -1,0 +1,7 @@
+{
+  "name": "Modelar.Pacote.Editor",
+  "rootNamespace": "Modelar.Pacote.Editor",
+  "references": ["Modelar.Pacote"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}

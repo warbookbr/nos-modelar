@@ -16,7 +16,7 @@ O addon do Blender (`blender/addon_cabo_vivo/`, gravado como `modelar_cabo_vivo.
 
 ## Pele e clipes
 
-`exportarGltf({ ..., esqueleto: neutro.esqueleto, clipes })` grava os ossos em árvore de nós (translação = pivô menos o pivô do pai), a pele com as matrizes inversas, `JOINTS_0` e `WEIGHTS_0` e uma animação por clipe `modelar.clipe@1`; a translação do clipe entra somada ao repouso. A malha com pele fica na raiz, sem transformação. O retorno traz `movimentos`, o conteúdo do `<nome>.movimentos.json` (`modelar.movimentos-do-glb@1`). Recusa vértice sem peso, peso em osso que o esqueleto não tem e clipe fora do contrato. O código está em `src/pele.js`, e o corpo de prova, em `tests/corpo-sintetico.js`. Sem `esqueleto` a saída é a mesma byte a byte de antes. A linha de comando `exportar:gltf` ainda não passa esses campos.
+`exportarGltf({ ..., esqueleto: neutro.esqueleto, clipes })` grava os ossos em árvore de nós (translação = pivô menos o pivô do pai), a pele com as matrizes inversas, `JOINTS_0` e `WEIGHTS_0` e uma animação por clipe `modelar.clipe@1`; a translação do clipe entra somada ao repouso. A malha com pele fica na raiz, sem transformação. O retorno traz `movimentos`, o conteúdo do `<nome>.movimentos.json` (`modelar.movimentos-do-glb@1`), e cada animação leva o mesmo conteúdo do seu clipe, menos o id, em `extras.movimento`, para um arquivo se conferir contra o outro. Recusa vértice sem peso, peso em osso que o esqueleto não tem e clipe fora do contrato. O código está em `src/pele.js`, e o corpo de prova, em `tests/corpo-sintetico.js`. Sem `esqueleto` a saída é a mesma byte a byte de antes. A linha de comando `exportar:gltf` ainda não passa esses campos.
 
 ## Exportação conferida para um destino com regras próprias
 

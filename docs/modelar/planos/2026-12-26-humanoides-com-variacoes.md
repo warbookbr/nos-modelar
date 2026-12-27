@@ -133,6 +133,10 @@ Fatia 2, 2026-12-26: a ficha `modelar.humanoide@1` com as sete camadas, os quatr
 
 Fatia 3, 2026-12-26: o território ganhou a bancada (`adaptar-three.js` e `trocar-materiais.js`), que precisa mostrar a imagem de cor e ficou de fora do plano aprovado por engano. A coordenada por canto vai do núcleo à bancada e ao glTF, e o corpo de perto leva o xadrez numerado, com um material no lugar de 16 e 3% de vértices a mais no Zumbi B. Na Unity 6000.6.11f1, o Zumbi B importado mostra o xadrez no mesmo lugar, sem espelho nem deslocamento.
 
+Fatia 4, 2026-12-26: o pintor gera a imagem de 512 por 512 do rosto, do cabelo, da roupa, da sujeira e do sangue em cerca de 1 s, com a troca de cor na aresta da malha. A pessoa viu a cor lisa ao lado da pintada e ainda não escolheu; a cor lisa segue como padrão.
+
+Fatia 5, 2026-12-26: a página do primeiro zumbi, com os 13 movimentos aprovados e sete versões novas à espera da escolha da pessoa: seis afastam a mão que entrava de 19 a 65 mm no corpo, para até 9, e os três golpes passam a 1,2 s sem mudar a batida. `corpo -- guardar` e `conferir` passam a rodar os 13 clipes. De 48 zumbis de largura sorteada, 22 passam em tudo nas quatro versões da malha; a correção do ombro é do plano de corpo do motor. Falta a visita ao jogo.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

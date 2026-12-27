@@ -140,18 +140,22 @@ export function animacoesDe(clipes, esqueleto, pele, juntas, acessor, Erro) {
       samplers.push({ input: entradas.get(chave), interpolation: c.interpolacao === 'degrau' ? 'STEP' : 'LINEAR', output: acessor(Float32Array.from(valores.flat()), rotacao ? 'VEC4' : 'VEC3', false) });
       channels.push({ sampler: samplers.length - 1, target: { node: juntas[i], path: rotacao ? 'rotation' : 'translation' } });
     }
-    return { name: clipe.id, samplers, channels };
+    /* o que só o .movimentos.json dizia vai também no .glb, pela mesma conta, para um se conferir contra o outro */
+    const { id, ...movimento } = movimentoDoClipe(clipe);
+    return { name: id, samplers, channels, extras: { movimento } };
   });
 }
+
+const movimentoDoClipe = (c) => ({
+  id: c.id, duracao: c.duracao, repete: c.repete, velocidade: c.velocidade ?? null, fase: c.fase ?? {}, contatos: c.contatos ?? [],
+  eventos: c.eventos ?? [], comanda: c.comanda ?? null, saiDe: c.saiDe ?? null, voltaA: c.voltaA ?? null, deslocamento: c.deslocamento ?? [],
+  sha256: hashDoClipe(c),
+});
 
 /** O conteúdo do `<nome>.movimentos.json`, que o script do jogo aplica. */
 export function movimentosDoGlb(clipes) {
   return {
     formato: FORMATO_DOS_MOVIMENTOS,
-    clipes: clipes.map((c) => ({
-      id: c.id, duracao: c.duracao, repete: c.repete, velocidade: c.velocidade ?? null, fase: c.fase ?? {}, contatos: c.contatos ?? [],
-      eventos: c.eventos ?? [], comanda: c.comanda ?? null, saiDe: c.saiDe ?? null, voltaA: c.voltaA ?? null, deslocamento: c.deslocamento ?? [],
-      sha256: hashDoClipe(c),
-    })),
+    clipes: clipes.map(movimentoDoClipe),
   };
 }

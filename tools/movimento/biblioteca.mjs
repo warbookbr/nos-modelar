@@ -1,5 +1,6 @@
 /* biblioteca.mjs — resolve e mede os movimentos de `procedural/movimentos/`, para a linha de comando, a tira e a página. */
-import { medirClipe, resolverMovimento, varrerMistura } from '../../modulos/movimento/src/index.js';
+import { readFileSync } from 'node:fs';
+import { ajustarClipe, medirClipe, resolverMovimento, varrerMistura } from '../../modulos/movimento/src/index.js';
 import { hashDoClipe } from '../../modulos/movimento/src/hash.js';
 import { ESQUELETOS, EXCECOES, GRUPOS, MOVIMENTOS, VIZINHAS, VOLUMES } from '../../procedural/movimentos/index.js';
 
@@ -11,11 +12,16 @@ export function escolher(nomes = []) {
   return nomes.length ? todas.filter((v) => nomes.includes(v.grupo.id) || nomes.includes(v.movimento.id)) : todas;
 }
 
-export function resolver(escolhidas) {
+/* `ajustes.json`: o que a pessoa já adotou vale em tudo; o candidato, só quando pedido. */
+export const lerAjustes = () => JSON.parse(readFileSync(new URL('../../procedural/movimentos/ajustes.json', import.meta.url), 'utf8'));
+
+/* Com `candidatos`, o clipe que tem candidato sai com ele. */
+export function resolver(escolhidas, { candidatos = false, ajustes = lerAjustes() } = {}) {
   return escolhidas.map((v) => {
     const esqueleto = ESQUELETOS.find((e) => e.id === v.grupo.esqueleto);
-    const { clipe, alcance } = resolverMovimento(esqueleto, v.movimento, { movimentos: MOVIMENTOS });
-    return { ...v, esqueleto, clipe, alcance, sha256: hashDoClipe(clipe) };
+    const r = resolverMovimento(esqueleto, v.movimento, { movimentos: MOVIMENTOS }), { id } = r.clipe;
+    const clipe = ajustarClipe(r.clipe, (candidatos ? ajustes.candidatos[id] : undefined) ?? ajustes.adotados[id], esqueleto);
+    return { ...v, esqueleto, clipe, alcance: r.alcance, sha256: hashDoClipe(clipe) };
   });
 }
 

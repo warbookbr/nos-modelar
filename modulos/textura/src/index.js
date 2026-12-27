@@ -100,5 +100,6 @@ export function texturaParaPng(textura) {
 
 export { gerarMapasDoRelevo, gerarMapaDeFlocos, metrosPorTileDoRelevo, TIPOS_DE_RELEVO, TEXTO_DAS_LETRAS } from './mapas.js';
 export { medidasPadraoDoRelevo, DESENHOS_DA_BANDA } from './mapas.js';
-export { GERADORES, gerarImagemDeCor, normalizarImagem } from './imagem-de-cor.js';
+export { GERADORES, gerarImagemDeCor, normalizarImagem, registrarGerador } from './imagem-de-cor.js';
+export { cobertura, corDeHex, degrauSuave, limitarEm, manchaEm, misturarCor, multiplicarCor, preencher, ruido3, sangrar, sorteado } from './pintura.js';
 export { pngInteiro } from './png.js';

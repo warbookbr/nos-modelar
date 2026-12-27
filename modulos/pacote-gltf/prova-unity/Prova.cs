@@ -1,0 +1,178 @@
+// A prova do instalador num projeto descartável, chamada por rodar.mjs. Cada linha diz OK ou FALHOU e o que mediu; sai com 1 se algo falhar.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Security.Cryptography;
+using System.Text.RegularExpressions;
+using Modelar.Pacote;
+using Modelar.Pacote.Editor;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+public static class Prova
+{
+    static readonly List<string> linhas = new List<string>();
+    static int falhas;
+    const string G = "Assets/ModelarGerado/";
+
+    static void Conferir(string o, bool ok, string medido = "")
+    {
+        if (!ok) falhas++;
+        linhas.Add((ok ? "OK     " : "FALHOU ") + o + (medido == "" ? "" : ": " + medido));
+        File.WriteAllLines("prova.txt", linhas);
+    }
+
+    static Instalador.Resultado Instalar(string pasta, bool remover = false) => Instalador.Instalar(Path.GetFullPath("Pacotes/" + pasta), null, null, remover);
+
+    static Dictionary<string, string> Arquivos()
+    {
+        using (var h = SHA256.Create())
+            return Directory.GetFiles("Assets", "*", SearchOption.AllDirectories).ToDictionary(c => c.Replace('\\', '/'), c => Convert.ToBase64String(h.ComputeHash(File.ReadAllBytes(c))));
+    }
+    static string Mudaram(Dictionary<string, string> antes)
+    {
+        var agora = Arquivos();
+        return string.Join(", ", agora.Where(p => !antes.TryGetValue(p.Key, out var v) || v != p.Value).Select(p => p.Key).Concat(antes.Keys.Except(agora.Keys).Select(c => "-" + c)));
+    }
+
+    // recusa sem mudar um arquivo
+    static void Recusa(string o, Func<Instalador.Resultado> f, string diz)
+    {
+        var antes = Arquivos();
+        var r = f();
+        var mudou = Mudaram(antes);
+        Conferir(o, r.recusados > 0 && r.relatorio.Contains(diz) && mudou == "", "recusados " + r.recusados + (mudou == "" ? ", nenhum arquivo mudou" : ", mudaram " + mudou) + (r.relatorio.Contains(diz) ? "" : "; relatório: " + r.relatorio));
+    }
+
+    static GameObject Prefab(string caminho) => AssetDatabase.LoadAssetAtPath<GameObject>(caminho);
+    static GameObject Prefab_(string id) => Prefab(G + id + "/" + id + ".prefab");
+    static Transform No(GameObject g, string nome) => g.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == nome);
+    static void Editar(string caminho, Action<GameObject> f)
+    {
+        var p = PrefabUtility.LoadPrefabContents(caminho);
+        f(p);
+        PrefabUtility.SaveAsPrefabAsset(p, caminho);
+        PrefabUtility.UnloadPrefabContents(p);
+    }
+
+    static byte[] Foto(string caminho)
+    {
+        EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+        var g = (GameObject)PrefabUtility.InstantiatePrefab(Prefab(caminho));
+        var cam = new GameObject("camera").AddComponent<Camera>();
+        cam.clearFlags = CameraClearFlags.SolidColor;
+        cam.backgroundColor = Color.gray;
+        cam.transform.position = new Vector3(1.2f, 1.4f, 2.6f);
+        cam.transform.LookAt(new Vector3(0, .95f, 0));
+        var alvo = new RenderTexture(300, 400, 24);
+        cam.targetTexture = alvo;
+        cam.Render();
+        RenderTexture.active = alvo;
+        var t = new Texture2D(300, 400, TextureFormat.RGB24, false);
+        t.ReadPixels(new Rect(0, 0, 300, 400), 0, 0);
+        t.Apply();
+        RenderTexture.active = null;
+        cam.targetTexture = null;
+        UnityEngine.Object.DestroyImmediate(cam.gameObject);
+        UnityEngine.Object.DestroyImmediate(g);
+        return t.GetRawTextureData();
+    }
+    static int Corpo(byte[] f) => Enumerable.Range(0, f.Length / 3).Count(i => f[3 * i] != f[0] || f[3 * i + 1] != f[1] || f[3 * i + 2] != f[2]);
+
+    public static void Rodar()
+    {
+        try { Passos(); }
+        catch (Exception e) { Conferir("a prova chegou ao fim", false, e.ToString()); }
+        linhas.Add(falhas + " falha(s) em " + (linhas.Count) + " conferências");
+        File.WriteAllLines("prova.txt", linhas);
+        EditorApplication.Exit(falhas == 0 ? 0 : 1);
+    }
+
+    static void Passos()
+    {
+        var r = Instalar("v1");
+        Conferir("primeira instalação", r.montados == 2 && r.recusados == 0, r.relatorio.Trim());
+        var antes = Arquivos();
+        Instalar("v1");
+        Conferir("reinstalar igual não muda arquivo", Mudaram(antes) == "", antes.Count + " arquivos; mudaram: " + Mudaram(antes));
+
+        var a = G + "a/a.prefab";
+        var original = File.ReadAllBytes(a);
+        Editar(a, g => g.AddComponent<CoisaDoJogo>());
+        var texto = File.ReadAllText(a).Replace(AssetDatabase.AssetPathToGUID("Assets/CoisaDoJogo.cs"), "abcdefabcdefabcdefabcdefabcdefab");
+        File.WriteAllText(a, texto);
+        AssetDatabase.ImportAsset(a, ImportAssetOptions.ForceUpdate);
+        antes = Arquivos();
+        r = Instalar("v11");
+        var doA = Mudaram(antes).Split(new[] { ", " }, StringSplitOptions.RemoveEmptyEntries).Where(c => c.Contains("/a/")).ToList();
+        Conferir("prefab com script faltando é recusado e o outro do lote entra", r.recusados == 1 && r.montados == 1 && r.relatorio.Contains("script faltando em a") && doA.Count == 0, "recusados " + r.recusados + ", montados " + r.montados + ", arquivos de 'a' mudados " + doA.Count);
+        File.WriteAllBytes(a, original);
+        AssetDatabase.ImportAsset(a, ImportAssetOptions.ForceUpdate);
+
+        var foto = Foto(a);
+        Recusa("glb que não importa, depois da cópia", () => Instalar("quebrado"), "FALHOU a");
+        var depois = Foto(a);
+        Conferir("foto do personagem igual depois da falha", Corpo(foto) > 1000 && foto.SequenceEqual(depois), Corpo(foto) + " pontos antes, " + Corpo(depois) + " depois");
+        Recusa("Humanoid que a Unity não aceita, depois da cópia", () => Instalar("humano-ruim"), "não aceitou o mapa de ossos");
+        Recusa("arquivo .cs no pacote", () => Instalar("script"), "não pode ter o papel");
+        Recusa("colisor em osso que não há", () => Instalar("osso"), "que o esqueleto não tem");
+        Directory.CreateDirectory("Pacotes/vazia");
+        Recusa("pasta sem pacote", () => Instalar("vazia"), "não há pacote nenhum");
+        var preso = "Assets/Modelar/a/modelo.perto.glb";
+        File.SetAttributes(preso, FileAttributes.ReadOnly);
+        Recusa("arquivo que não aceita escrita", () => Instalar("v11"), "não aceitam escrita");
+        File.SetAttributes(preso, FileAttributes.Normal);
+
+        var aberto = PrefabStageUtility.OpenPrefab(a);
+        aberto.prefabContentsRoot.AddComponent<CoisaDoJogo>();
+        EditorSceneManager.MarkSceneDirty(aberto.scene);
+        Recusa("prefab aberto com alteração não salva", () => Instalar("v11"), "alteração não salva");
+        aberto.ClearDirtiness();
+        StageUtility.GoToMainStage();
+
+        Editar(a, g =>
+        {
+            var grupo = g.GetComponent<LODGroup>();
+            var l = grupo.GetLODs();
+            l[0].screenRelativeTransitionHeight = 0.6f;
+            l[1].screenRelativeTransitionHeight = 0.08f;
+            grupo.SetLODs(l);
+            var c = No(g, "colisor:cranio").GetComponent<SphereCollider>();
+            c.isTrigger = true;
+            c.radius = 0.5f;
+            c.gameObject.layer = 9;
+            new GameObject("pena").transform.SetParent(No(g, "chapeu"), false);
+            g.AddComponent<CoisaDoJogo>().alvo = No(g, "chapeu");
+        });
+        var material = new Material(Shader.Find("Standard"));
+        AssetDatabase.CreateAsset(material, "Assets/do-jogo.mat");
+        AssetDatabase.SaveAssets();
+        var materialNoDisco = File.ReadAllText("Assets/do-jogo.mat");
+        material.color = Color.red;
+        EditorUtility.SetDirty(material);
+        r = Instalar("v11");
+        var p = Prefab_("a");
+        var lods = p.GetComponent<LODGroup>().GetLODs();
+        Conferir("atualização", r.montados == 2 && p.GetComponent<PacoteModelar>().versao == "1.1.0", r.relatorio.Trim());
+        Conferir("distâncias do LODGroup do jogo ficam", Mathf.Approximately(lods[0].screenRelativeTransitionHeight, 0.6f) && Mathf.Approximately(lods[1].screenRelativeTransitionHeight, 0.08f), lods[0].screenRelativeTransitionHeight + " e " + lods[1].screenRelativeTransitionHeight);
+        var cranio = No(p, "colisor:cranio");
+        Conferir("colisor mudado pelo jogo fica, com o novo na frente da lista", cranio.GetComponent<SphereCollider>().isTrigger && Mathf.Approximately(cranio.GetComponent<SphereCollider>().radius, 0.5f) && cranio.gameObject.layer == 9 && No(p, "colisor:quadril") != null, "raio " + cranio.GetComponent<SphereCollider>().radius);
+        Conferir("o que o jogo pendurou fica", No(p, "pena") != null && p.GetComponent<CoisaDoJogo>().alvo != null);
+        Conferir("asset do jogo não salvo não é gravado", File.ReadAllText("Assets/do-jogo.mat") == materialNoDisco);
+
+        AssetDatabase.CreateFolder("Assets", "Personagens");
+        var guid = AssetDatabase.AssetPathToGUID(a);
+        AssetDatabase.MoveAsset(G + "a", "Assets/Personagens/a");
+        AssetDatabase.MoveAsset(G + "b/b.prefab", "Assets/Personagens/inimigo.prefab");
+        r = Instalar("v11");
+        Conferir("pasta e prefab movidos são atualizados onde estão", r.montados == 2 && AssetDatabase.AssetPathToGUID("Assets/Personagens/a/a.prefab") == guid && !Directory.Exists(G + "a") && !File.Exists(G + "b/b.prefab") && Corpo(Foto("Assets/Personagens/a/a.prefab")) > 1000, r.relatorio.Trim());
+
+        a = "Assets/Personagens/a/a.prefab";
+        r = Instalar("v2");
+        Conferir("osso que sai fica no prefab, com aviso", r.montados == 2 && No(Prefab(a), "chapeu") != null && No(Prefab("Assets/Personagens/inimigo.prefab"), "chapeu") != null && Regex.Matches(r.relatorio, "o osso 'chapeu' saiu").Count == 2, r.relatorio.Trim());
+        r = Instalar("v2", true);
+        Conferir("com a opção, o osso sem nada do jogo sai e o outro fica", No(Prefab("Assets/Personagens/inimigo.prefab"), "chapeu") == null && No(Prefab(a), "pena") != null, r.relatorio.Trim());
+    }
+}

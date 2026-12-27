@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<!-- modelo.html — a página do primeiro zumbi: ele pintado nos treze movimentos e, no que tem versão nova, a de antes e a nova lado a lado, com a resposta da pessoa. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O primeiro zumbi</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --tinta: #20242b; --fraco: #515a66; --linha: #cfd4db; --fundo: #eef0f4; --cor: #1f5fc4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.45 system-ui, sans-serif; color: var(--tinta); background: var(--fundo); }
+  main { max-width: 900px; margin: 0 auto; padding: 10px 12px 48px; }
+  h1 { font-size: 22px; margin: 6px 0; } h2 { font-size: 19px; margin: 26px 0 4px; }
+  p { margin: 6px 0; }
+  .fraco { color: var(--fraco); }
+  button { font: inherit; font-size: 16px; min-height: 44px; padding: 6px 13px; border: 1px solid var(--linha); border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+  button[aria-pressed=true] { background: var(--cor); border-color: var(--cor); color: #fff; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #f0a500; outline-offset: 1px; }
+  .fila { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+  .palco { position: relative; border-radius: 10px; overflow: hidden; background: #dfe4ea; }
+  .palco canvas { display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+  #um { height: min(62vh, 620px); min-height: 340px; }
+  #dois { height: min(50vh, 560px); min-height: 320px; }
+  .rotulo { position: absolute; top: 8px; padding: 2px 10px; background: #ffffffe0; border-radius: 6px; font-weight: 700; pointer-events: none; }
+  input[type=range] { flex: 1 1 160px; min-width: 120px; height: 34px; }
+  .escolha button { flex: 1 1 140px; min-height: 52px; font-weight: 700; }
+  textarea { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--linha); border-radius: 8px; }
+  #resumo { padding-left: 18px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>O primeiro zumbi</h1>
+  <p>Aqui está o zumbi que você aprovou, já pintado, em todos os movimentos. Depois vêm os movimentos que têm uma versão nova para você escolher.</p>
+  <p class="fraco">Arraste a imagem para o lado para girar o zumbi.</p>
+
+  <h2>1. Veja o zumbi</h2>
+  <div class="fila" id="movimentos" role="group" aria-label="Movimento"></div>
+  <div class="palco" id="um"><canvas aria-label="O zumbi em movimento"></canvas></div>
+  <div class="fila" id="vista-um" role="group" aria-label="Ver de"></div>
+  <div class="fila">
+    <button id="rosto" aria-pressed="false">Rosto de perto</button>
+    <button id="girar" aria-pressed="false">Girar sozinho</button>
+    <button id="tocar-um" aria-pressed="true">Parar</button>
+    <button id="lento-um" aria-pressed="false">Devagar</button>
+  </div>
+
+  <div id="comparacao">
+  <h2>2. Antes e novo</h2>
+  <p>À esquerda está o movimento como você aprovou. À direita, a versão nova. Os dois tocam juntos.</p>
+  <div class="fila" id="mudados" role="group" aria-label="Movimento que mudou"></div>
+  <p id="o-que-mudou"></p>
+  <div class="palco" id="dois"><canvas aria-label="Movimento de antes e movimento novo"></canvas><span class="rotulo" style="left:8px">Antes</span><span class="rotulo" style="right:8px">Novo</span></div>
+  <div class="fila">
+    <button id="tocar-dois" aria-pressed="true">Parar</button>
+    <button id="lento-dois" aria-pressed="false">Devagar</button>
+    <input id="tempo" type="range" min="0" max="1000" value="0" aria-label="Momento do movimento">
+    <span id="relogio">0,00 s</span>
+  </div>
+  <div class="fila" id="jogo-fila" hidden><button id="no-jogo" aria-pressed="false">Atacar de novo a cada 1,2 segundo, como no jogo</button></div>
+  <div class="fila" id="vista-dois" role="group" aria-label="Ver de"></div>
+  <div class="fila escolha"><button id="antigo">Prefiro o de antes</button><button id="novo">Prefiro o novo</button></div>
+  <div class="fila"><button id="proximo">Ir para o próximo</button><span id="falta" class="fraco" role="status"></span></div>
+
+  </div>
+
+  <h2>3. Sua resposta</h2>
+  <ul id="resumo"></ul>
+  <label for="geral">Quer dizer mais alguma coisa?</label>
+  <textarea id="geral" rows="3"></textarea>
+  <div class="fila"><button id="copiar"><b>Copiar resposta</b></button><button id="baixar">Baixar resposta</button></div>
+  <p id="aviso" role="status" class="fraco"></p>
+  <textarea id="texto" rows="10" readonly hidden aria-label="Resposta em texto"></textarea>
+</main>
+<script type="application/json" id="dados">/*DADOS*/</script>
+<script>/*PROGRAMA*/</script>
+</body>
+</html>

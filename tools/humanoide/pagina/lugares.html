@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- lugares.html — a moldura da folha dos lugares, sem os dados e o programa, que pagina.mjs põe dentro. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corpos de prova e lugares</title>
+<style>
+  body { margin:0; font:15px/1.4 system-ui, sans-serif; background:#f3f5f8; color:#20242b; }
+  main { max-width:1100px; margin:0 auto; padding:12px; }
+  h1 { font-size:20px; margin:4px 0; } p { color:#5d6673; margin:4px 0; }
+  .barra { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; align-items:center; }
+  .barra input { flex:1; min-width:160px; }
+  button { font:inherit; min-height:38px; padding:6px 12px; border:1px solid #d5dae2; border-radius:8px; background:#fff; cursor:pointer; }
+  button[aria-pressed=true] { background:#2257c4; color:#fff; border-color:#2257c4; }
+  #palco { position:relative; height:760px; border:1px solid #d5dae2; border-radius:10px; overflow:hidden; background:#e6eaef; }
+  canvas, svg { position:absolute; inset:0; width:100%; height:100%; touch-action:pan-y; }
+  .rotulo { position:absolute; font-size:12px; line-height:1.1; background:rgba(255,255,255,.92); border-radius:4px; padding:1px 4px; white-space:nowrap; transform:translateY(-50%); pointer-events:none; }
+  .numero { position:absolute; font-size:10px; background:#fff; border:1px solid #c0392b; border-radius:8px; padding:0 3px; transform:translate(4px,-50%); pointer-events:none; }
+  .nome { position:absolute; top:6px; transform:translateX(-50%); background:#fff; border-radius:6px; padding:2px 8px; white-space:nowrap; }
+  table { border-collapse:collapse; margin:10px 0; font-size:13px; } td, th { border:1px solid #d5dae2; padding:2px 8px; text-align:right; } td:first-child, th:first-child { text-align:left; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Os três corpos de prova e os lugares marcados</h1>
+  <p>Cada ponto vermelho é um lugar em que a roupa ou um acessório vai se apoiar. Arraste o desenho ou use a barra para girar. Os pontos do outro lado do corpo somem até você girar.</p>
+  <div class="barra" id="quais"></div>
+  <div class="barra"><span>Girar</span><input type="range" id="giro" min="-180" max="180" step="5" value="20" aria-label="Girar"></div>
+  <div id="palco"><canvas></canvas><svg id="linhas"></svg></div>
+  <h2>Menor vão entre uma parte e outra, em milímetro</h2>
+  <p>É a distância mais curta, pelo ar, entre a pele de um membro e a de outro. É o espaço que a roupa tem ali. Traço quer dizer que não há nada por perto.</p>
+  <table id="tabela"></table>
+</main>
+<script type="application/json" id="dados">/*DADOS*/</script>
+<script>/*PROGRAMA*/</script>
+</body>
+</html>

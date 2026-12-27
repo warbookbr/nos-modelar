@@ -201,7 +201,12 @@
     "costura:registrada": "node tools/modelar/reguas-de-malha/costura-registrada.mjs",
     "objeto": "node tools/modelar/objeto.mjs",
     "movimento": "node tools/movimento/movimento.mjs",
-    "corpo": "node tools/corpo/corpo.mjs"
+    "corpo": "node tools/corpo/corpo.mjs",
+    "pacote": "node tools/pacote/pacote.mjs",
+    "humanoide:corpos": "node tools/humanoide/corpos.mjs",
+    "humanoide:ficha": "node tools/humanoide/ficha.mjs",
+    "humanoide:lugares": "node tools/humanoide/lugares.mjs",
+    "humanoide:lote": "node tools/humanoide/lote.mjs"
   },
   "dependencies": {
     "@modelcontextprotocol/server": "2.0.0",

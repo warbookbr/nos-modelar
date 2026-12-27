@@ -2,9 +2,9 @@
  * ---
  * defeito: campo desconhecido ou valor fora de faixa que passa, versão futura aceita, estado que desloca quando o corpo ganha um anel, que edita a pessoa ou não diz o campo que não cabe, sha256 que muda sem mudança, gerador que altera personagem salvo sem acusar
  * escopo: [procedural/familias/corpo/, tools/corpo/]
- * camada: rapido
- * teto: 20
- * origem: plano dos humanoides com variações, fatia 2, 2026-12-26
+ * camada: lento
+ * teto: 200
+ * origem: plano dos humanoides com variações, fatia 2, 2026-12-26; desde a fatia 5 `guardar` e `conferir` rodam os treze movimentos
  * prova: procedural/familias/corpo/ficha.test.mjs, casos "recusa" e "acusa"
  * --- */
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -12,7 +12,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PASTA, conferirSalvas, guardar, lerSalva, nomesSalvos, shasDa } from '../../../tools/corpo/fichas.mjs';
+import { clipesDoZumbi } from '../../../tools/corpo/biblioteca.mjs';
 import { corpoDoPerfil } from './cabeca-no-corpo.js';
+import { conferirFicha } from './conferencia.js';
 import { FICHAS } from './camadas.js';
 import { corpoDeBase } from './corpo-de-base.js';
 import { comEstado, malhaDaFicha, migrar, montar, resolver, serializar } from './ficha.js';
@@ -28,7 +30,7 @@ describe('o formato', () => {
     expect(nomesSalvos().map((n) => salva(n).forma)).toEqual(['sem-aprovacao', 'sem-aprovacao', 'sem-aprovacao', 'aprovada']);
   });
   it('a ficha curta resolve na salva, com todos os valores escritos', () => {
-    for (const [nome, curta] of Object.entries(FICHAS)) { const { malha, ...f } = salva(nome); expect(resolver(curta), nome).toEqual((({ cores, ...resto }) => resto)(f)); }
+    for (const [nome, curta] of Object.entries(FICHAS)) { const { malha, ...f } = salva(nome); expect(resolver(curta), nome).toEqual((({ cores, imagem, ...resto }) => resto)(f)); }
     expect(resolver(com((c) => { c.cabeca = { de: 'pessoa-1', nariz: { salta: 25 } }; })).camadas.cabeca.nariz).toMatchObject({ salta: 25, largura: 30 });
   });
   it('recusa campo desconhecido em qualquer nível, com o caminho dele', () => {
@@ -168,7 +170,7 @@ describe('as fichas salvas', () => {
       /* o defeito plantado: a ficha passa a fazer outra coisa, e o sha256 é o de antes */
       poe('pessoa-1', (c) => { c.pintura.cores.camisa = '#000000'; }); poe('pessoa-2', (c) => { c.compleicao.regioes.antebraco = 1.01; }); poe('zumbi-a', (c) => { c.pintura.cores.capa = '#000000'; }); poe('zumbi-b', (c, f) => { delete f.malha; });
       const r = Object.fromEntries(conferirSalvas(pasta).map((x) => [x.nome, x.recusa]));
-      expect(r['pessoa-1']).toMatch(/^mudou em cores \(/); expect(r['pessoa-2']).toMatch(/^mudou em perto, longe, rigido, rigido-longe/); expect(r['zumbi-a']).toMatch(/capa não existe/); expect(r['zumbi-b']).toMatch(/sem sha256 gravado/);
+      expect(r['pessoa-1']).toMatch(/^mudou em cores, imagem \(/); expect(r['pessoa-2']).toMatch(/^mudou em perto, longe, rigido, rigido-longe/); expect(r['zumbi-a']).toMatch(/capa não existe/); expect(r['zumbi-b']).toMatch(/sem sha256 gravado/);
     });
   });
   it('guardar parte do arquivo editado, tira a aprovação do que mudou e não sobrescreve a escolhida sem a opção', () => {
@@ -182,7 +184,7 @@ describe('as fichas salvas', () => {
       /* sem mudança, a forma fica */
       expect(guardar('pessoa-1', { pasta }).mudou).toEqual([]);
       /* personagem novo a partir de um arquivo: nasce sem aprovação */
-      expect(guardar('pessoa-3', { pasta, de: join(PASTA, 'zumbi-b.json') }).mudou).toHaveLength(5); expect(JSON.parse(readFileSync(join(pasta, 'pessoa-3.json'), 'utf8')).forma).toBe('sem-aprovacao');
+      expect(guardar('pessoa-3', { pasta, de: join(PASTA, 'zumbi-b.json') }).mudou).toHaveLength(6); expect(JSON.parse(readFileSync(join(pasta, 'pessoa-3.json'), 'utf8')).forma).toBe('sem-aprovacao');
     });
   });
   it('recusa o nome que sai da pasta e a ficha que não passa na conferência inteira', () => {
@@ -191,6 +193,18 @@ describe('as fichas salvas', () => {
       /* fecha e não cruza em repouso, mas o braço cruza nas poses ou perde volume */
       poe('pessoa-2', FRACA); expect(() => malhaDaFicha(JSON.parse(readFileSync(join(pasta, 'pessoa-2.json'), 'utf8')))).not.toThrow();
       expect(() => guardar('pessoa-2', { pasta })).toThrow(/não passa na conferência/);
+    });
+  });
+  it('recusa a ficha que passa nas poses e falha num movimento, com o clipe, a junta, o valor e o instante', () => {
+    /* larguras sorteadas que deixam o ombro do golpe abaixo do piso: nenhuma pose extrema chega lá */
+    const largas = { antebraco: 0.94, bacia: 1.03, barriga: 0.98, braco: 1, canela: 0.95, cotovelo: 1.04, coxa: 1.15, 'coxa-alta': 1.03, cranio: 1.07, joelho: 0.98, mao: 0.91, ombro: 0.87, panturrilha: 1.1, pe: 1.2, peito: 1.02, pescoco: 1.03, polegar: 1.02, tornozelo: 1.18 };
+    const { malha: _, cores: __, imagem: ___, ...p2 } = salva('pessoa-2'); const zumbi = comEstado(com((c) => Object.assign(c.compleicao.regioes, largas), p2), 'zumbi');
+    expect(conferirFicha(zumbi)).toEqual([]);
+    const golpe = clipesDoZumbi().filter((r) => r.clipe.id === 'golpe-a').map((r) => r.clipe);
+    expect(conferirFicha(zumbi, { clipes: golpe })).toEqual(['perto', 'longe'].map((v) => `${v}: golpe-a, braco.D: volume 0.61, abaixo de 0.70, em 0.40 s`));
+    emPastaDeProva((pasta) => {
+      writeFileSync(join(pasta, 'zumbi-a.json'), serializar({ ...zumbi, id: 'zumbi-a', ...JSON.parse(JSON.stringify({ malha: salva('zumbi-a').malha, cores: salva('zumbi-a').cores, imagem: salva('zumbi-a').imagem })) }));
+      expect(() => guardar('zumbi-a', { pasta, substituir: true })).toThrow(/golpe-a, braco\.D: volume 0\.61, abaixo de 0\.70, em 0\.40 s/);
     });
   });
 });

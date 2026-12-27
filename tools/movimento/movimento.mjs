@@ -10,11 +10,12 @@ import { VOLUMES } from '../../procedural/movimentos/index.js';
 import { EXTENSAO_SEGURA } from '../../modulos/movimento/src/index.js';
 import { aprovar, ARQUIVO, clipesDoCommit, conferir, gravarAprovacao, lerAprovacao, maiorDeslocamento } from './aprovacao.mjs';
 import { escolher, medir, medirVizinhas, resolver } from './biblioteca.mjs';
+import { trocar } from './trocar.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SAIDA = join(REPO, 'tmp/movimento');
 
-export const AJUDA = `npm run movimento -- <medir|tira|pagina|conferir|comparar|aprovar> [nomes] [opções]
+export const AJUDA = `npm run movimento -- <medir|tira|pagina|conferir|comparar|aprovar|trocar> [nomes] [opções]
 
   medir    mede cada clipe e a mistura entre velocidades vizinhas; sai com 1 se alguma medida passar do limite
   tira     grava uma imagem de 8 quadros por clipe em tmp/movimento/tiras/
@@ -23,13 +24,15 @@ export const AJUDA = `npm run movimento -- <medir|tira|pagina|conferir|comparar|
   conferir compara os clipes de hoje com os que a pessoa aprovou; sai com 1 se houver clipe a mais, a menos ou diferente
   comparar <nome> --com=<commit>: o maior deslocamento entre o clipe daquele commit e o de hoje, com o osso e o instante
   aprovar  <nome> --pessoa=<aaaa-mm-dd>: regrava só esse nome, com o dia em que a pessoa aprovou
+  trocar   [nomes] --pessoa=<aaaa-mm-dd>: a versão candidata (procedural/movimentos/ajustes.json) passa a valer e a ser a aprovada; sem nome, todas
 
   nomes    o movimento inteiro (golpe) ou uma variante (golpe-b); sem nome, todos
   --quadros=<n> --de=<s> --ate=<s>   na tira: quantos quadros e o trecho
+  --candidatos                       em medir: os clipes com os candidatos no lugar dos aprovados
   --json                             em medir: o resultado inteiro em JSON
   --ajuda                            esta mensagem`;
 
-const COMANDOS = ['medir', 'tira', 'pagina', 'conferir', 'comparar', 'aprovar'];
+const COMANDOS = ['medir', 'tira', 'pagina', 'conferir', 'comparar', 'aprovar', 'trocar'];
 const numero = (x, casas) => (x === null ? '-' : x.toFixed(casas));
 export function tabela(medicoes, misturas) {
   const L = [['clipe', 'desvio mm', 'entrada mm', 'flutua mm', 'emenda', 'veloc. %', 'junta graus', 'volume mm', 'arrasto', 'salto m/s', 'na emenda', 'recusas']];
@@ -50,12 +53,17 @@ async function principal(argumentos) {
   const opcoes = Object.fromEntries(argumentos.filter((a) => a.startsWith('--')).map((a) => { const [k, ...v] = a.slice(2).split('='); return [k, v.length ? v.join('=') : true]; }));
   const [comando, ...nomes] = argumentos.filter((a) => !a.startsWith('--'));
   if (opcoes.ajuda) { console.log(AJUDA); return 0; }
-  for (const k of Object.keys(opcoes)) if (!['quadros', 'de', 'ate', 'json', 'com', 'pessoa'].includes(k)) throw new Error(`opção --${k} não existe; veja npm run movimento -- --ajuda`);
+  for (const k of Object.keys(opcoes)) if (!['quadros', 'de', 'ate', 'json', 'com', 'pessoa', 'candidatos'].includes(k)) throw new Error(`opção --${k} não existe; veja npm run movimento -- --ajuda`);
   if (!COMANDOS.includes(comando)) throw new Error(`comando "${comando ?? ''}" não existe; use ${COMANDOS.join(', ')} (npm run movimento -- --ajuda)`);
   if (opcoes.com && comando !== 'comparar') throw new Error('--com=<commit> só vale em comparar');
-  if (opcoes.pessoa && comando !== 'aprovar') throw new Error('--pessoa=<dia> só vale em aprovar');
+  if (opcoes.pessoa && !['aprovar', 'trocar'].includes(comando)) throw new Error('--pessoa=<dia> só vale em aprovar e trocar');
+  if (opcoes.candidatos && comando !== 'medir') throw new Error('--candidatos só vale em medir');
   if (['comparar', 'aprovar'].includes(comando) && nomes.length !== 1) throw new Error(`${comando} pede um nome só; vieram ${nomes.length}`);
-  const resolvidas = resolver(escolher(nomes));
+  if (comando === 'trocar') {
+    for (const t of trocar(REPO, nomes, opcoes.pessoa)) console.log(`${t.id}: candidato adotado e aprovado, ${t.sha256.slice(0, 8)}`);
+    return 0;
+  }
+  const resolvidas = resolver(escolher(nomes), { candidatos: Boolean(opcoes.candidatos) });
   if (comando === 'conferir') {
     if (nomes.length) throw new Error('conferir olha a biblioteca inteira e não aceita nomes');
     const falhas = conferir(resolvidas, lerAprovacao(REPO));

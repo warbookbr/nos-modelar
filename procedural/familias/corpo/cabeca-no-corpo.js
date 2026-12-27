@@ -1,6 +1,7 @@
 /* cabeca-no-corpo.js — o corpo de um perfil inteiro: os tubos de `tubos.js` até o pescoço, com a cabeça de `cabeca.js` costurada ponto a ponto no último anel
    deles. No corpo em partes rígidas a cabeça é uma peça fechada, a da versão de longe. O perfil diz o rosto em `rosto`; sem ele, o corpo é só dos tubos. */
 import { cabeca, completar } from './cabeca.js';
+import { recuarBeiras } from './beiras-da-imagem.js';
 import { mapaDaImagem, usarGerador } from './mapa-da-imagem.js';
 import { conferirPele } from './medidas.js';
 import { conferirRosto } from './medidas-do-rosto.js';
@@ -61,7 +62,8 @@ function comCabeca(perfil, esqueleto, opcoes) {
 export function corpoDoPerfil(inteiro, esqueleto, { imagem = false, ...opcoes } = {}) {
   if (!imagem) return semImagem(inteiro, esqueleto, opcoes); if (opcoes.detalhe === 'longe') throw new Error(`corpo: ${SO_DE_PERTO}`); if (!inteiro.rosto) throw new Error('corpo: o perfil sem rosto não tem lugar na imagem');
   const mapa = mapaDaImagem(), m = semImagem(inteiro, esqueleto, { ...opcoes, mapa }); const sem = m.cantos.findIndex((c) => !c || c.some((p) => !p)); if (sem >= 0) throw new Error(`corpo: a face ${sem}, da zona '${m.zonas[sem]}', ficou sem lugar na imagem`);
-  return { ...m, ilhas: m.cantos.map((c) => mapa.ilhaDe(c[0])) };
+  const ilhas = m.cantos.map((c) => mapa.ilhaDe(c[0]));
+  return { ...m, ilhas, cantos: recuarBeiras({ ...m, ilhas }) };
 }
 /** Por que o corpo de longe e o em partes não levam imagem: a mais de 10 m bastam as cores lisas, e um segundo molde seria outra pintura a manter. */
 export const SO_DE_PERTO = 'a imagem é só do corpo contínuo visto de perto; o de longe e o em partes saem com a cor lisa de cada zona';

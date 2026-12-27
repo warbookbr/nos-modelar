@@ -26,6 +26,16 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
+  /* 2026-12-26: a ficha do humanoide gerada, medida e conferida nos movimentos; 30 s sozinho (plano do contrato da pessoa, fatia 3) */
+  'tools/humanoide/ficha.test.mjs',
+  /* 2026-12-26: as duas páginas do corpo e o `conferir`, que roda os 13 movimentos das quatro fichas (plano dos humanoides com variações, fatia 5) */
+  'tools/corpo/corpo.test.mjs',
+  /* 2026-12-26: a ficha do humanoide conferida nas poses e nos 13 movimentos a cada `guardar` e `conferir` (plano dos humanoides com variações, fatia 5) */
+  'procedural/familias/corpo/ficha.test.mjs',
+  /* 2026-12-26: os movimentos candidatos medidos com a malha em dois corpos, antes e depois (plano dos humanoides com variações, fatia 5) */
+  'tools/movimento/candidatos.test.mjs',
+  /* 2026-12-26: a imagem de 512 do zumbi e da pessoa, pintada várias vezes; 15 s sozinho (plano dos humanoides com variações, fatia 4) */
+  'procedural/familias/corpo/pintor.test.mjs',
   /* 2026-12-26: de 9 a 20 s no CI, conforme a máquina que ele recebe, contra o teto de 12 s dos rápidos */
   'procedural/familias/carro-lowpoly/vidros.test.mjs',
   'procedural/familias/corpo/corpo.test.mjs',
@@ -34,6 +44,8 @@ export const TESTES_LENTOS = [
   /* 2026-12-26: o corpo nas poses e nos 13 clipes, dois corpos, de perto e de longe, e o estado zumbi sobre as duas pessoas; 25 s e 15 s sozinhos (plano dos humanoides com variações, fatias 1 e 2) */
   'tools/corpo/deformacao.test.mjs',
   'tools/corpo/deformacao-do-estado.test.mjs',
+  /* 2026-12-26: as 12 pessoas do lote nas poses e nos 13 clipes, 22 s sozinho (plano do contrato da pessoa, fatia 2) */
+  'tools/humanoide/lote-medidas.test.mjs',
   /* 2026-12-26: cada campo da ficha do humanoide mexido e gerado, para achar o que ninguém lê; 19 s sozinho (revisão da fatia 2 dos humanoides com variações) */
   'procedural/familias/corpo/ficha-campos.test.mjs',
   /* 2026-12-26: um repositório de prova com dois commits, cada lado num processo, e a bancada aberta duas vezes; de 20 a 30 s sozinho (plano do aceite por perfil, fatia 2) */

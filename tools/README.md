@@ -19,6 +19,10 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `lugar` | Em que lugar do mapa do Cérebro a peça está, e a ficha desse lugar. |
 | `vistas:fidelidade` | Mostra em milímetro onde a sombra do sólido de solidoPelasVistas se afasta do que cada vista da receita desenha, sem reprovar. |
 | `gates:vigiar` | Fica em segundo plano e roda os gates que cada edição afeta enquanto o trabalho acontece. |
+| `humanoide:corpos` | Os três corpos de prova. |
+| `humanoide:ficha` | Migra a ficha do humanoide para a @2 e confere que o gerador faz a mesma pessoa. |
+| `humanoide:lote` | A página em que a pessoa julga um lote de 12 de uma vez, e a leitura da resposta. |
+| `humanoide:lugares` | A folha com os três corpos de prova gravados e os lugares marcados com nome. |
 | `pedido` | Monta o pedido a um agente despachado a partir do plano. |
 | `ferramentas:registro:check`, `ferramentas:registro:gerar` | Confere este registro contra a árvore (linha de comando sem entrada, entrada sem arquivo, módulo sem chamador) e gera o tools/README.md. |
 | `comparar:revisao` | Compara dois JSON de revisão de um pacote de modelagem e escreve a diferença em JSON canônico. |
@@ -128,6 +132,7 @@ Quem trabalha chama, com `npm run <comando> -- <argumentos>`; a que não tem com
 | `vistas:critica` | Monta, numa chamada, o pacote que a crítica visual precisa receber. |
 | `zebra` | Conta as ilhas de reflexo e os laços fechados de listra da zebra em cada região da chapa, por faixa de comprimento de onda. |
 | `movimento` | Mede, desenha e mostra os movimentos de procedural/movimentos/ (npm run movimento). |
+| `pacote` | Monta, confere e compara o pacote para o jogo a partir de .glb já exportados. |
 
 ## De gate
 
@@ -231,6 +236,9 @@ Só os testes usam; a conferência exige que algum teste importe cada um.
 Nenhum comando, import de ferramenta viva, skill ou configuração chama o que está abaixo; o motivo de cada um ficar vem depois dos dois pontos.
 
 - `corpo/pagina/palco.js`: carregado por caminho calculado, por `corpo/pagina.mjs`
+- `corpo/pagina-do-zumbi/palco.js`: carregado por caminho calculado, por `corpo/primeiro-zumbi.mjs`
+- `humanoide/pagina/lote.js`: carregado por caminho calculado, por `humanoide/pagina.mjs`
+- `humanoide/pagina/lugares.js`: carregado por caminho calculado, por `humanoide/pagina.mjs`
 - `blender/`, a pasta: ferramentas opcionais do Blender, fora do CI e rodadas à mão; uso em docs/modelar/blender/REGUA-E-PACOTE-CEGO.md
 - `modelar/conferir-retrato-do-acervo.mjs`: à espera da decisão da pessoa (apagar ou religar)
 - `modelar/contar-registro-de-estudo.mjs`: rodado à mão por quem conduz sobre o registro do agente de estudo, item 5 do gate do plano da ferramenta de material; o Andamento do plano o cita
