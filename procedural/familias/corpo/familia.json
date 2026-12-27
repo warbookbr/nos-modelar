@@ -1,0 +1,31 @@
+{
+  "formato": "mecanifica.familia@1",
+  "id": "corpo",
+  "versao": "1.1.0",
+  "nivel": "componente",
+  "aprovacao": "por-perfis",
+  "parametros": {
+    "corpo": { "tipo": "escolha", "opcoes": [ "neutro", "zumbi" ], "padrao": "neutro" },
+    "nivel": { "tipo": "inteiro", "unidade": "contagem", "padrao": 1, "minimo": 0, "maximo": 1, "medio": 1 },
+    "transicao": { "tipo": "numero", "unidade": "razao", "padrao": 1, "minimo": 0.3, "maximo": 1.6, "medio": 1 },
+    "ossosPorVertice": { "tipo": "inteiro", "unidade": "contagem", "padrao": 2, "minimo": 1, "maximo": 4, "medio": 2 },
+    "detalhe": { "tipo": "escolha", "opcoes": [ "perto", "longe" ], "padrao": "perto" },
+    "imagem": { "tipo": "escolha", "opcoes": [ "sem", "com" ], "padrao": "sem" }
+  },
+  "restricoes": [],
+  "portas": [],
+  "ferramentas": [ "esqueleto" ],
+  "perguntas": {
+    "corpo": [ "O corpo parece uma pessoa de pé, com ombro, cintura, quadril e panturrilha no lugar?", "O ombro e o quadril passam do tronco ao membro sem degrau nem buraco?" ],
+    "cabeca": [ "A cabeça tem frente e lado que se distinguem, com queixo, nariz, olhos, boca e orelhas no lugar?", "O cabelo tem mechas e contorno, sem parecer um capacete?" ],
+    "mao": [ "A mão parece uma mão fechada em bloco, com o polegar para a frente?" ]
+  },
+  "perfis": {
+    "neutro": { "descricao": "humanoide neutro de 1,80 m, contínuo", "motivo": "o corpo em que as juntas são medidas", "parametros": { "corpo": "neutro", "nivel": 1 } },
+    "neutro-rigido": { "descricao": "o humanoide neutro em partes rígidas, uma por osso", "motivo": "o nível 0, para o jogo de poucos recursos", "parametros": { "corpo": "neutro", "nivel": 0 } },
+    "zumbi": { "descricao": "zumbi magro e torto, contínuo", "motivo": "o primeiro inimigo do jogo", "parametros": { "corpo": "zumbi", "nivel": 1 } },
+    "zumbi-rigido": { "descricao": "o zumbi em partes rígidas, uma por osso", "motivo": "o nível 0 do primeiro inimigo", "parametros": { "corpo": "zumbi", "nivel": 0 } },
+    "neutro-longe": { "descricao": "o humanoide neutro com menos triângulos, contínuo", "motivo": "o corpo visto a mais de 10 m", "parametros": { "corpo": "neutro", "nivel": 1, "detalhe": "longe" } },
+    "zumbi-longe": { "descricao": "o zumbi com menos triângulos, contínuo", "motivo": "o primeiro inimigo visto a mais de 10 m", "parametros": { "corpo": "zumbi", "nivel": 1, "detalhe": "longe" } }
+  }
+}

@@ -59,8 +59,9 @@
    HERANÇA: o pedaço a mais herda cor, material, parte, liso e sólido da face
    de onde veio (lei do `furo`/`espelha`). `tinta` NÃO: ela é ancorada na
    forma da face, e a face mudou de forma — a face cortada e os pedaços perdem
-   a tinta, a face não tocada a mantém. `pesos` de esqueleto não são
-   interpolados para os vértices novos da costura.
+   a tinta, a face não tocada a mantém. `pesos` de esqueleto acompanham os
+   vértices de origem, e o vértice novo leva a interpolação nas faces de onde
+   sai (`pesos-da-costura`, abaixo).
 
    RESULTADO VAZIO GRITA. Interseção sem volume comum, ou subtração que come a
    peça inteira, apagariam todas as faces das entradas de uma vez — o no-op
@@ -70,6 +71,7 @@
    reservar um id. Manifold não carregada, seleção vazia, sólido aberto,
    seleções que dividem face, resultado vazio e estouro do bloco GRITAM, e o
    passo inteiro aborta com 0 V/0 F. */
+import { triangularFace } from '../triangulacao-face.js';
 import { somarFacesTocadas, somarVerticesTocados } from '../somas-do-rastreio.js';
 import { areaDe, fundir, fundirCoplanares, melhorInicio, pedacosConvexos } from '../pedacos-convexos.js';
 import { moldeDeDentro, ErroDoMolde } from '../molde-de-dentro.js';
@@ -97,6 +99,54 @@ const TOLERANCIA_DE_VOLUME = T.volumeRelativo;
    `OPERACOES_DA_BOOLEANA` (unir, subtrair, intersectar): o `aparar` chama o mesmo caminho com um molde dentro da caixa e outro significado
    de resultado, e fica de fora. */
 const PISO_DE_VOLUME_DA_CAIXA = T.volumePisoDaCaixa;
+
+/* pesos-da-costura: o ponto do triângulo mais perto de `p`, em coordenadas baricêntricas (Ericson, Real-Time Collision Detection 5.1.5) */
+function baricentricasMaisPertas(p, a, b, c) {
+  const sub = (u, v) => [u[0] - v[0], u[1] - v[1], u[2] - v[2]];
+  const dot = (u, v) => u[0] * v[0] + u[1] * v[1] + u[2] * v[2];
+  const ab = sub(b, a), ac = sub(c, a), ap = sub(p, a), bp = sub(p, b), cp = sub(p, c);
+  const d1 = dot(ab, ap), d2 = dot(ac, ap), d3 = dot(ab, bp), d4 = dot(ac, bp), d5 = dot(ab, cp), d6 = dot(ac, cp);
+  if (d1 <= 0 && d2 <= 0) return [1, 0, 0];
+  if (d3 >= 0 && d4 <= d3) return [0, 1, 0];
+  const vc = d1 * d4 - d3 * d2;
+  if (vc <= 0 && d1 >= 0 && d3 <= 0) { const t = d1 / (d1 - d3); return [1 - t, t, 0]; }
+  if (d6 >= 0 && d5 <= d6) return [0, 0, 1];
+  const vb = d5 * d2 - d1 * d6;
+  if (vb <= 0 && d2 >= 0 && d6 <= 0) { const t = d2 / (d2 - d6); return [1 - t, 0, t]; }
+  const va = d3 * d6 - d5 * d4;
+  if (va <= 0 && d4 - d3 >= 0 && d5 - d6 >= 0) { const t = (d4 - d3) / (d4 - d3 + (d5 - d6)); return [0, 1 - t, t]; }
+  const soma = va + vb + vc;
+  return soma ? [va / soma, vb / soma, vc / soma] : [1, 0, 0];
+}
+
+/* a soma ponderada de pesos, cada parcela normalizada antes (o peso cru acumulado pode somar qualquer coisa); a parcela sem peso
+   fica de fora e as outras se renormalizam. null quando nenhuma tem peso. */
+function misturarPesos(parcelas) {
+  const soma = new Map();
+  let total = 0;
+  for (const [pesos, fator] of parcelas) {
+    if (!pesos || !(fator > 0)) continue;
+    let s = 0; for (const w of pesos.values()) if (w > 0) s += w;
+    if (!s) continue;
+    total += fator;
+    for (const [osso, w] of pesos) if (w > 0) soma.set(osso, (soma.get(osso) ?? 0) + (fator * w) / s);
+  }
+  if (!total) return null;
+  return new Map([...soma].map(([osso, w]) => [osso, w / total]).filter(([, w]) => w > T.pesoDesprezivel));
+}
+
+/* o peso do ponto `p` sobre a face de ciclo `vs`, pelo triângulo da face mais perto dele */
+function pesoNaFace(st, vs, p) {
+  const P = vs.map((v) => st.V.get(v));
+  let melhor = null;
+  for (const tri of triangularFace(P)) {
+    const [a, b, c] = tri.map((k) => P[k]);
+    const l = baricentricasMaisPertas(p, a, b, c);
+    const d = Math.hypot(...[0, 1, 2].map((e) => l[0] * a[e] + l[1] * b[e] + l[2] * c[e] - p[e]));
+    if (!melhor || d < melhor.d) melhor = { d, tri, l };
+  }
+  return melhor && misturarPesos(melhor.tri.map((k, j) => [st.pesos.get(vs[k]), melhor.l[j]]));
+}
 
 export function criarOperacoesBooleanas(servicos) {
   const { BLOCO, FAIXA_ESTENDIDA, idDoPasso, baseDoPasso, normalDaFace, addV, addF, grita, registraOrigem, textoDeclaracoes, resolverSelecao, manifoldCarregada, erroDaCargaDaManifold } = servicos;
@@ -341,6 +391,7 @@ export function criarOperacoesBooleanas(servicos) {
     /* o rastreio declarado do retrato: a booleana reescreve no lugar só o `vs` e as `quebras` das faces dos operandos (as cortadas e as mantidas); o que ela cria ou apaga o despacho vê pelo mapa. Ela não reescreve vértice no lugar (só cria, com `addV`, e apaga): a soma dos vértices dos operandos abaixo é defesa declarada, para o dia em que uma variante o fizer. */
     somarFacesTocadas(st, 'booleana', operandos.flat());
     somarVerticesTocados(st, 'booleana', idsDasEntradas);
+    const verticesDaPeca = [...new Set(operandos[0].flatMap((f) => st.F.get(f).vs))];
     const repPorChave = new Map(), repDe = new Map();
     for (const v of idsDasEntradas) {
       const chave = chaveDoPonto(st.V.get(v));
@@ -1248,8 +1299,23 @@ export function criarOperacoesBooleanas(servicos) {
     const definitivo = new Map(provisorios.map((v, k) => [v, idDoPasso(i, k)]));   // do id 1000 em diante, a faixa estendida do passo
     const idFinal = (v) => definitivo.get(v) ?? v;
 
+    /* os pesos, calculados com as faces ainda como entraram: o vértice novo leva a média do que cada face de origem dele
+       interpola (na linha de corte, a face de um sólido e a do outro); o canto que a solda trocou por um gêmeo sem peso
+       passa o peso ao gêmeo */
+    const pesosNovos = new Map();
+    if (st.pesos.size) {
+      const fontes = new Map();
+      for (const [fid, P, aux] of [...cortadas, ...pedacosNovos]) if (!aux) for (const v of P) if (v < 0) (fontes.get(v) ?? fontes.set(v, new Set()).get(v)).add(fid);
+      for (const [v, faces] of fontes) {
+        const pesos = misturarPesos([...faces].map((fid) => [pesoNaFace(st, st.F.get(fid).vs, posNova.get(v)), 1]));
+        if (pesos) pesosNovos.set(v, pesos);
+      }
+      for (const [v, rep] of repDe) if (v !== rep && !st.pesos.has(rep) && st.pesos.has(v)) st.pesos.set(rep, new Map(st.pesos.get(v)));
+    }
+
     // ---- daqui em diante nada pode falhar: aplica ----
     for (const v of provisorios) addV(st, definitivo.get(v), posNova.get(v));
+    for (const [v, pesos] of pesosNovos) st.pesos.set(definitivo.get(v), pesos);
     const faces = [...mantidas];
     /* a troca de cantos coincidentes, calculada antes do portão de casca fechada, vale só onde o id antigo deixaria aresta aberta */
     for (const [fid, vs] of vsDaMantida) {
@@ -1363,6 +1429,27 @@ export function criarOperacoesBooleanas(servicos) {
       if (doCordao.size) {
         refinado = refinarFaixaDaCostura(st, { faces, costura: facesDaCostura, arestasDaCostura: costuraFinal, arestasDoPe: doCordao, cordoes: refino.cordoes, passo: refino.passo, faixa: refino.faixa, idV: (k) => idDoPasso(i, k), idF: (k) => idDoPasso(i, k), primeiroV: provisorios.length, primeiroF: pedacosNovos.length, limiteDeIds: BLOCO + FAIXA_ESTENDIDA, donos });
         if (!refinado) st.avisos.push({ passo: i, op, ref: 'refinoDaCostura', origemId, motivo: 'o refino da faixa em volta do pé do cordão deixaria a malha aberta (ou acabaria os ids do passo) e ficou de fora; a união sai sem ele, com os triângulos longos do corte' });
+      }
+    }
+    /* o vértice que ainda ficou sem peso (o do refino da faixa, o do tubo do arredondamento) leva a média dos vizinhos */
+    if (st.pesos.size) {
+      /* no subtrair de peça pesada, o canto da ferramenta sem peso vira parede do vão e herda da borda como um vértice novo */
+      const antigos = new Set(op === 'subtrair' && verticesDaPeca.some((v) => st.pesos.has(v)) ? verticesDaPeca : idsDasEntradas);
+      const vizinhos = new Map();
+      for (const fid of faces) {
+        const vs = st.F.get(fid).vs;
+        vs.forEach((v, k) => {
+          if (st.pesos.has(v) || antigos.has(v)) return;
+          const s = vizinhos.get(v) ?? vizinhos.set(v, new Set()).get(v);
+          s.add(vs[(k + 1) % vs.length]); s.add(vs[(k + vs.length - 1) % vs.length]);
+        });
+      }
+      for (let mudou = true; mudou;) {
+        mudou = false;
+        for (const [v, viz] of [...vizinhos].sort((a, b) => a[0] - b[0])) {
+          const pesos = misturarPesos([...viz].map((u) => [st.pesos.get(u), 1]));
+          if (pesos) { st.pesos.set(v, pesos); vizinhos.delete(v); mudou = true; }
+        }
       }
     }
     if (extra?.aoAplicar) extra.aoAplicar({ pedacosDeEntrada, consumidas: [...consumidas] });

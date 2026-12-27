@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3214 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3324 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -443,6 +443,29 @@
 
 - `TENTATIVAS.md` — Tentativas: o conversível low poly
 
+## docs/modelar/banco-de-provas/corpo-e-movimento-2026-12-26/
+
+- `1-inventario.md` — Inventário: o que há para personagem com ossos e animação
+- `2-corpo-e-pele.md` — Corpo, esqueleto e pele em níveis de detalhe
+- `3-movimento-e-fisica.md` — Movimento e física sem captura de movimento
+- `4-auditoria-e-agentes.md` — Como uma IA entende, audita e corrige movimento, e que agentes e ferramentas isso pede
+- `5-revisao.md` — Revisão adversarial da proposta
+- `README.md` — Corpo com ossos e movimento
+- `TENTATIVAS.md` — Tentativas
+
+## docs/modelar/banco-de-provas/corpo-e-movimento-2026-12-26/critico/
+
+- `RESULTADO.md` — Ensaio do crítico de movimento
+- `gerar.mjs` — gerar.mjs — as 15 tiras do ensaio do crítico de movimento: 10 com um defeito plantado cada e 5 limpas.
+
+## docs/modelar/banco-de-provas/corpo-e-movimento-2026-12-26/ensaios/
+
+- `corpo-de-teste.mjs` — corpo-de-teste.mjs — grava em tmp/movimento/unity/ o que o teste na Unity abre: o corpo sintético de 22 ossos em duas densidades (.glb e .movimentos.json) e …
+- `ensaio-ops.mjs` — Peso sobrevive a unir/arranja/subdivisao-posterior? E a receita com pele passa pelo descrever e pela bancada neutra (adaptar-three)?
+- `ensaio-pele.mjs` — Ensaio: braço de dois ossos passa por receita -> núcleo -> adaptador -> animação -> glTF?
+- `ensaio-uniao-e-doc.mjs` — Peso apos uniao booleana; formas de ESQUELETO/ANIMACOES que a skill criar-peca documenta.
+- `perna.mjs` — Ensaio: perna de 2 ossos, caminhada no lugar, escorregao do tornozelo no apoio. Sem dependencias.
+
 ## docs/modelar/banco-de-provas/correcao-de-superficie-2026-11-16/
 
 - `README.md` — Correção de superfície: chapas de prova, linha de base, corte com simetria, alisamento e emenda declarada
@@ -666,6 +689,12 @@
 
 - `TENTATIVAS.md` — Tentativas: o hatch no gerador de carro low poly
 
+## docs/modelar/banco-de-provas/humanoides-2026-12-26/
+
+- `ESTUDO-PARAMETROS.md` — Como geradores de personagem separam os parâmetros
+- `README.md` — Humanoides com variações
+- `TENTATIVAS.md` — Tentativas
+
 ## docs/modelar/banco-de-provas/importar-objeto-2026-10-15/
 
 - `FONTE.md` — Fonte do objeto-prova da importação de código
@@ -719,6 +748,15 @@
 ## docs/modelar/banco-de-provas/material-transparencia-2026-12-14/
 
 - `README.md` — Material com transparência — as medidas
+
+## docs/modelar/banco-de-provas/motor-de-pessoas-2026-12-26/
+
+- `1-corpo.md` — Frente 1 — gerador de corpo e rosto
+- `2-esqueleto.md` — Frente 2: esqueleto, rig e movimento em qualquer estatura
+- `3-roupa.md` — Frente 3: gerador de roupa, tecido, acessório e armadura
+- `4-exportacao.md` — Frente 4: exportação do pacote humanoide
+- `5-motor-e-processo.md` — 5. O que o motor de carros ensina, e o processo para fazer pessoas com agentes
+- `README.md` — Motor de pessoas: as análises de 2026-12-26
 
 ## docs/modelar/banco-de-provas/navegacao-de-receitas-2026-11-05/
 
@@ -1101,6 +1139,7 @@
 - `MATERIAL.md` — Ficha da capacidade de material
 - `README.md` — Guias
 - `modelar-carroceria.md` — Modelar carroceria de chapa contínua
+- `modelar-corpo-com-ossos.md` — Modelar corpo com ossos e movimento
 - `modelar-pecas-low-poly.md` — Modelar peças low poly de paleta fixa
 - `modelar-veiculo-em-chassi-e-lataria.md` — Modelar um veículo em chassi e lataria
 - `modelar-veiculos.md` — Modelar veículos a partir de uma fonte de referência
@@ -1120,6 +1159,9 @@
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
 - `2026-12-26-cantos-arredondados-no-low-poly.md` — O motor arredonda as quinas do low poly
+- `2026-12-26-contrato-da-pessoa.md` — Contrato da pessoa e lote de prova
+- `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
+- `2026-12-26-pacote-para-o-jogo.md` — Pacote pronto para o jogo
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -1174,6 +1216,8 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
+- `2026-12-26-gerador-de-roupa.md` — Gerador de roupa
+- `2026-12-26-motor-de-pessoas.md` — Motor de pessoas: plano-raiz do corpo, esqueleto, roupa e pacote
 
 ## docs/modelar/usar/
 
@@ -1288,14 +1332,17 @@
 - `glb.js` — glb.js — o contêiner glTF binário (.glb): cabeçalho de 12 bytes, o pedaço JSON (preenchido com espaços até múltiplo de 4) e o pedaço BIN (preenchido com zero…
 - `index.js` — index.js — porta pública do exportador glTF 2.0 binário (.glb) da malha neutra.
 - `montagem.js` — montagem.js — junta as instâncias posicionadas de uma montagem num glTF só: um nó por instância, com o nome dela, a malha da peça no referencial da própria p…
+- `pele.js` — pele.js — o que o .glb ganha com `esqueleto` e `clipes`: os ossos em árvore de nós, a pele (matrizes inversas de ligação), JOINTS_0 e WEIGHTS_0 por vértice, …
 - `script-do-blender.js` — script-do-blender.js — o script do Blender que monta o cabo vivo (`blender/cabo-vivo.py`), lido do disco para quem o grava ao lado do .glb.
 
 ## modulos/exportador-gltf/tests/
 
 - `articulacao.test.js` — articulacao.test.js — o glTF da montagem com junta e cabo (gate 6 do plano dos cabos), na fixture dos dois atuadores com o cabo de 150 mm entre as portas `ca…
 - `caixas.js` — caixas.js — a conferência do glTF de montagem: a caixa de cada nó lida do ARQUIVO (bytes, com a matriz do nó aplicada) e a da mesma instância posicionada pel…
+- `corpo-sintetico.js` — corpo-sintetico.js — o corpo de prova da pele e dos clipes: um humanoide de 22 ossos (a `raiz` sem malha e 21 com um tubo cada), em repouso com os braços a 4…
 - `exportador-gltf.test.js` — exportador-gltf.test.js — estrutura do glTF, extensões, TEXCOORD só com relevo, determinismo, unidade e o validador oficial.
 - `montagem.test.js` — montagem.test.js — o glTF de uma montagem pequena, de fixture: três instâncias (a peça de prova duas vezes, uma delas girada 90° em y e deslocada, e a peça d…
+- `pele.test.js` — pele.test.js — ossos, pele e clipes no .glb. A conferência lê o ARQUIVO (nós, JOINTS_0, WEIGHTS_0, matrizes inversas e animações, com interpolação própria da…
 
 ## modulos/exportador-obj/
 
@@ -1368,6 +1415,32 @@
 - `manual-real.test.mjs` — manual-real.test.mjs — o manual sobre uma montagem do acervo: a lista confere com a contagem independente das instâncias, a saída é igual byte a byte e a opç…
 - `passos.test.js` — passos.test.js — o agrupamento de etapas seguidas, o texto por passo e os nomes de exibição, sobre montagens mínimas.
 
+## modulos/movimento/
+
+- `FORMATO.md` — Formato de esqueleto, movimento e clipe
+- `README.md` — Movimento
+
+## modulos/movimento/src/
+
+- `cinematica.js` — cinematica.js — onde cada osso está (cinemática direta) e que giros levam a ponta ao alvo (cinemática inversa).
+- `hash.js` — hash.js — o sha256 do clipe em JSON com as chaves em ordem, que a aprovação guarda. Fica à parte porque usa `node:crypto`.
+- `index.js` — index.js — a porta pública do módulo de movimento: validar, resolver e medir.
+- `marcha.js` — marcha.js — o corpo em qualquer fase de um ciclo de apoios, com qualquer número de pés.
+- `medidas.js` — medidas.js — os defeitos de um clipe em número, com o osso e o pior instante.
+- `poses.js` — poses.js — o corpo em qualquer instante de uma lista de poses-chave.
+- `quadro.js` — quadro.js — um instante do corpo: os giros declarados primeiro, e depois cada cadeia com alvo resolvida sobre eles.
+- `resolver.js` — resolver.js — do movimento descrito ao clipe gravado (`modelar.clipe@1`), sempre com os mesmos bytes para a mesma entrada.
+- `validar.js` — validar.js — a recusa do esqueleto, do movimento e do clipe (../FORMATO.md), com o caminho do campo e o nome que não existe.
+- `vetor.js` — vetor.js — vetor de três, quaternion `[x, y, z, w]` e curvas, sem estado e sem dependência. Ângulo entra em radiano.
+
+## modulos/movimento/tests/
+
+- `cinematica.test.js` — cinematica.test.js — a ponta chega ao alvo, a dobra vai para o lado pedido e os ângulos voltam iguais. --- defeito: ponta da cadeia que não chega ao alvo, jo…
+- `corpo-de-prova.js` — Duas pernas e uma bacia, sem nenhum corpo do produto: o bastante para a marcha, as poses e as medidas.
+- `medidas.test.js` — medidas.test.js — cada medida num clipe certo e num com o defeito plantado. --- defeito: medida que não vê o pé que escorrega, entra no chão ou flutua, o cic…
+- `resolver.test.js` — resolver.test.js — determinismo, ciclo fechado, velocidade do pé, herança de poses e contato preso. --- defeito: clipe que muda entre duas execuções, ciclo q…
+- `validar.test.js` — validar.test.js — o que é recusado sai com o nome do campo ou da referência. --- defeito: campo desconhecido ou referência inexistente aceitos, ou recusados …
+
 ## modulos/pesquisa/
 
 - `README.md` — Pesquisa
@@ -1398,16 +1471,19 @@
 - `desgaste.js` — Camada de uso por cima da cor base (porte de `_aplicar_desgaste` do Blender, em linear): tinta amarelada, encardido, escorridos, ferrugem e tinta lascada.
 - `erro.js` — Erro de entrada ou de tipo de material que o gerador ainda não cobre.
 - `estrago.js` — Estrago por cima do material (porte de `_aplicar_estrago` do Blender, sem `podre`, que é da madeira): manchas irregulares com auréola amarelada de umidade e …
+- `imagem-de-cor.js` — imagem-de-cor.js — as imagens de cor que um material cita por gerador: `imagem: { gerador: 'xadrez', lado: 512, quadrado: 32 }`. A imagem nunca vem de arquiv…
 - `index.js` — Gerador determinístico da imagem de cor de um material, em JavaScript puro (sem Blender, sem Three.js e sem o núcleo do Modelar). A entrada é o material no f…
 - `liso.js` — Cor chapada de tinta ou plástico com variação suave e ruído fraco (porte de `_liso` do Blender).
 - `madeira.js` — Madeira (porte de `_madeira` do Blender para um tile contínuo).
 - `mapas.js` — Mapas de relevo (normal e altura) e de aspereza que acompanham a imagem de cor. Mesma regra do módulo: a mesma entrada e a mesma semente dão os mesmos bytes,…
 - `metal.js` — Metal (porte de `_metal` do Blender para um tile contínuo).
+- `png.js` — png.js — escreve PNG só com conta inteira, sem o zlib do Node: cada versão do zlib comprime de um jeito, e o mesmo desenho sairia com outro sha256 no servido…
 - `ruido.js` — Ruído determinístico e contínuo nas bordas do tile (gradiente de Perlin com rede periódica). Sem Math.random: todo número vem de um hash inteiro da semente e…
 - `tecido.js` — Tecido (porte de `_tecido` do Blender para um tile contínuo): trama simples de dois fios que se cruzam alternados (xadrez de fios por cima e por baixo), cada…
 
 ## modulos/textura/tests/
 
+- `imagem-de-cor.test.js` — A imagem de cor por gerador: o xadrez numerado, o PNG escrito sem zlib e a declaração no material, certos e com defeito plantado. --- defeito: imagem com out…
 - `mapas.test.js` — Testes dos mapas de relevo e de aspereza: determinismo, tile sem emenda, escala em metros, normal unitária, banda centrada e simétrica, letras numa linha e r…
 - `metal-tecido.test.js` — Testes de metal e tecido: determinismo, tile contínuo, efeito de cada campo, e regressão de madeira e liso.
 - `textura.test.js` — Testes do gerador de textura: determinismo, tile contínuo, veio, tábuas, liso e recusas.
@@ -1630,6 +1706,42 @@
 - `conferir.test.js` — conferir.test.js — o conferidor do cobre sobre o traçado declarado à mão na placa de prova: o certo passa sem violação, cada traçado errado é recusado pela r…
 - `geometria.js` — geometria.js — o cobre traçado de uma placa declarada, em mm, no plano [x, z] da placa: os polígonos de cada trecho e de cada via, e a união de polígonos de …
 - `tracador.js` — tracador.js — o traçador automático do cobre de uma placa declarada: um roteador em grade sobre as duas faces, com via onde troca de face.
+
+## procedural/familias/corpo/
+
+- `cabeca-no-corpo.js` — cabeca-no-corpo.js — o corpo de um perfil inteiro: os tubos de `tubos.js` até o pescoço, com a cabeça de `cabeca.js` costurada ponto a ponto no último anel d…
+- `cabeca.js` — cabeca.js — a malha de uma cabeça a partir de medidas nomeadas, em milímetro e grau, costurada ponto a ponto no último anel do pescoço.
+- `cabeca.test.mjs` — A cabeça: os quatro rostos prontos na mesma malha-base, as medidas do rosto, a ferida e a costura no pescoço, certos e com defeito plantado. --- defeito: ros…
+- `camadas.js` — camadas.js — as escolhas de cada camada da ficha, como dados: portes, compleições, cabeças, cabelos, roupas, estados e pinturas, e as fichas curtas de que sa…
+- `composicoes.js` — composicoes.js — as composições da família `corpo`, uma por corpo, nível e detalhe, porque a composição v1 só substitui valores. O corpo contínuo é uma parte…
+- `conferencia.js` — conferencia.js — a ficha conferida inteira: as malhas de todas as versões (fechadas, sem cruzar em repouso, com o rosto no lugar) e, nas contínuas, os pisos …
+- `coordenada-de-imagem.test.mjs` — A coordenada de imagem por canto, do núcleo às saídas: o que cada operação faz com ela, a forma canônica, a bancada, o glTF, o OBJ, a paleta e o adaptador da…
+- `corpo-de-base.js` — corpo-de-base.js — o corpo antes das camadas, no formato de `tubos.js`, em milímetro, sobre o esqueleto `palito-humanoide` de 1,80 m. Cada seção tem um `pont…
+- `corpo.js` — corpo.js — dos parâmetros da família à malha: o corpo contínuo no nível 1 e o de partes rígidas no nível 0, em milímetro, com o chão em y = 0 e a frente em +z.
+- `corpo.test.mjs` — A família `corpo`: a malha dos dois corpos nos dois níveis e nos dois detalhes, os pesos, o .glb com movimento e as medidas da deformação, num corpo certo e …
+- `derivar.js` — derivar.js — a chamada da composição do corpo: os parâmetros vão como vieram, e a operação da família faz a malha.
+- `esqueleto.js` — esqueleto.js — o esqueleto dos corpos da família: o `HUMANOIDE` dos movimentos, com o mesmo nome, porque os clipes são dele, e um osso auxiliar em cada ombro…
+- `extensao.js` — extensao.js — a operação `corpoDeTubos`, que a família traz: emite o corpo em metro, com os pesos de cada vértice, e publica as zonas de aparência como orige…
+- `ferida.js` — ferida.js — a ferida aberta na pele: uma elipse irregular dentro de um lugar da malha, com a beira saltada, a parede e o fundo. O lugar é uma volta de pontos…
+- `ficha-campos.test.mjs` — Todo campo da ficha muda alguma malha ou cor: o teste passa por cada um, mexe e gera. O que não muda nada está na lista de exceções, com o motivo. --- defeit…
+- `ficha.js` — ficha.js — o personagem como dados, no formato `modelar.humanoide@1`: a ficha curta escolhe uma coisa em cada camada, `resolver` escreve todos os valores, e …
+- `ficha.test.mjs` — A ficha do personagem: o formato, as camadas, os pontos nomeados, o estado sobre qualquer pessoa e as fichas salvas, certos e com defeito plantado. --- defei…
+- `grupos.js` — grupos.js — as zonas de aparência, os ângulos de sombreado e os ossos com peça de cada corpo, por nível (0 em partes, 1 contínuo) e detalhe. É declarado, e n…
+- `imagem-no-corpo.test.mjs` — O lugar de cada face do corpo na imagem: as ilhas, as medidas delas, o mesmo ponto no mesmo pixel em qualquer personagem e o corpo exportado com o xadrez, ce…
+- `index.js` — index.js — a família `corpo`: o corpo com ossos e pesos, contínuo ou em partes rígidas. A receita que a chama declara `ESQUELETO: ESQUELETO_DO_CORPO`.
+- `limites.js` — limites.js — os pisos da deformação, por pose e por clipe, em fração do repouso. Abaixo deles a junta estrangula à vista; acima, a forma ainda é da pessoa. A…
+- `lugares-da-imagem.js` — lugares-da-imagem.js — onde cada ilha do molde fica na imagem de 512 por 512: `[x, y, quartos de volta, pixels por milímetro]`, com x e y em pixels do ponto …
+- `mapa-da-imagem.js` — mapa-da-imagem.js — o lugar de cada canto do corpo na imagem do personagem. O corpo de base é aberto uma vez em ilhas (`molde-da-imagem.js`), postas em `luga…
+- `medidas-da-imagem.js` — medidas-da-imagem.js — o que se confere no lugar de cada face na imagem: dobra, face virada ou sem área, uma ilha em cima da outra, a folga entre elas, e qua…
+- `medidas-do-rosto.js` — medidas-do-rosto.js — recusa o rosto com as partes fora do lugar, medindo a malha pronta pelos pontos nomeados, e não as medidas de entrada. Não diz que o ro…
+- `medidas.js` — medidas.js — o que a pele faz quando os ossos giram: volume e seção de cada junta contra o repouso, triângulo que vira ou some, malha que se atravessa longe …
+- `molde-da-imagem.js` — molde-da-imagem.js — a pele do corpo de base aberta em ilhas planas, em milímetro. Cada canto de face tem um nome, `ilha|anel|lado` nos tubos e `ilha|ponto` …
+- `perfis.js` — perfis.js — os corpos da família pelo nome, cada um montado da ficha salva em `personagens/`.
+- `planificar.js` — planificar.js — abre no plano um pedaço da pele, em milímetro: parte de um desenho sem dobra e o relaxa até cada triângulo ficar o mais perto possível do tam…
+- `poses-extremas.js` — poses-extremas.js — as poses em que as juntas de um corpo humanoide são medidas e vistas: graus nos eixos nomeados de cada osso do esqueleto. O repouso tem o…
+- `receita.js` — receita.js — a receita pronta de um corpo da família: os passos, o esqueleto e as cores. É a entrada de `executarReceita` e de `exportarGltf`.
+- `rostos.js` — rostos.js — o rosto e as cores de cada ficha salva, como `cabeca.js` os consome. O zumbi B e a pessoa 1 são os dos perfis `zumbi` e `neutro`. O zumbi A e a p…
+- `tubos.js` — tubos.js — a malha de um corpo a partir de cadeias de ossos, em milímetro: um tubo por cadeia, com seções declaradas ao longo de cada osso, e a costura de ca…
 
 ## procedural/familias/corrente/
 
@@ -1865,6 +1977,14 @@
 - `tabela.js` — tabela.js — as bitolas da tubulação, em milímetro, por material.
 - `tracado.js` — tracado.js — a leitura e a conferência do traçado de uma rede de tubos, em milímetro.
 
+## procedural/movimentos/
+
+- `esqueletos.js` — esqueletos.js — os dois corpos de palitos em que os movimentos são julgados antes de existir corpo de verdade.
+- `excecoes.js` — excecoes.js — o que um clipe aprovado pela pessoa passa do limite de uma medida, por clipe e osso, até o número escrito.
+- `index.js` — index.js — a biblioteca de movimentos em palitos: cada grupo é um movimento que a pessoa julga, com as variantes dele.
+- `marchas.js` — marchas.js — andar arrastado (1,0 m/s), andar rápido (2,5 m/s), perseguir (5,5 m/s) e o andar de quatro apoios.
+- `poses.js` — poses.js — parado, golpe e queda, escritos como poses-chave. O golpe e a queda saem da primeira pose de `parado`.
+
 ## procedural/nucleo/
 
 - `CLAUDE.md` — Núcleo: o que só vale nesta pasta
@@ -2007,6 +2127,7 @@
 - `pedacos-da-divisao.js` — pedacos-da-divisao.js — os pedaços que a `divisaoPorContorno` deixa de cada face que corta, para quem lê faces por origem.
 - `perfil2d.js` — perfil2d.js — perfil 2D com furos e deslocamento de contorno, sobre a CrossSection da Manifold (Clipper2).
 - `perfil2d.test.mjs` — perfil2d.test.mjs — perfil 2D com furos e deslocamento de contorno sobre a CrossSection da Manifold.
+- `pesos-e-clipe.test.mjs` — pesos-e-clipe.test.mjs — malha com ESQUELETO e pesos: a recusa de vértice sem peso, o peso que acompanha `extruda`, `espelha` e `unir`, a recusa de trilha em…
 - `ponto-na-malha.js` — ponto-na-malha.js — o ponto mais próximo de uma malha de triângulos, com grade espacial
 - `ponto-na-malha.test.mjs` — ponto-na-malha.test.mjs — o ponto mais próximo de uma malha, com a grade, dá o mesmo que a varredura de todos os triângulos.
 - `ponto-nomeado.test.ts` — ponto-nomeado.test.ts — um nome pode guardar um ponto inteiro (A-8 e A-29).
@@ -4075,6 +4196,21 @@
 - `geradores-sem-pacote.test.mjs` — geradores-sem-pacote.test.mjs — cada gerador que o passo "Juntar à main" do CI roda (`GERADORES_DO_REPOSITORIO` em juntar-a-main.sh) carrega sem `node_module…
 - `juntar-a-main.test.mjs` — juntar-a-main.test.mjs — o passo de juntar à main do CI em repositórios de verdade: avança a main quando ela não andou, junta a main andada ao ramo e dispara…
 
+## tools/corpo/
+
+- `biblioteca.mjs` — biblioteca.mjs — o corpo exportado com os movimentos do zumbi, para a página, as imagens e a linha de comando.
+- `corpo.mjs` — corpo.mjs — mede, exporta, fotografa e mostra os corpos da família `corpo` com os movimentos do zumbi. O que ele gera sai em `tmp/movimento/`, que não é vers…
+- `corpo.test.mjs` — corpo.test.mjs — a página do corpo sai autônoma, com os 13 movimentos e um botão por pose, e a linha de comando recusa nome errado. O que ela mede está em `d…
+- `deformacao-do-estado.test.mjs` — deformacao-do-estado.test.mjs — o estado zumbi sobre cada pessoa salva, medido nas poses extremas e nos 13 clipes, de perto e de longe: nenhuma junta abaixo …
+- `deformacao.test.mjs` — deformacao.test.mjs — o corpo medido nas poses extremas e nos 13 clipes, de perto e de longe: nenhuma junta abaixo do piso, e o que se atravessa é acusado. O…
+- `fichas.mjs` — fichas.mjs — as fichas salvas de `procedural/familias/corpo/personagens/`: mostra, grava com o sha256 da malha e das cores, e confere que o gerador ainda faz…
+- `pagina.mjs` — pagina.mjs — monta a página única que toca o corpo exportado: o programa de `pagina/`, com o three dentro, e os `.glb` em texto. Não pede nada à rede.
+
+## tools/corpo/pagina/
+
+- `modelo.html` — modelo.html — a página do corpo em movimento e nas poses extremas, sem os dados e o programa, que pagina.mjs põe dentro.
+- `palco.js` — palco.js — a página que toca o `.glb` do corpo, com os movimentos dele e as poses extremas. A malha, os pesos e os clipes vêm do arquivo exportado: a pessoa …
+
 ## tools/fixtures/
 
 - `requisitos-da-peca-de-prova.js` — requisitos-da-peca-de-prova.js — o que uma peça precisa TER para as guardas provarem o que dizem provar.
@@ -5626,6 +5762,22 @@
 - `triangulo-fino.test.mjs` — triangulo-fino.test.mjs — a régua conta o leque que cruza uma região plana e deixa passar o que a triangulação não pode evitar.
 - `triangulo-invertido.mjs` — triangulo-invertido.mjs — régua de malha: a face que sai da triangulação com um triângulo de giro contrário ao dela (fatia 4 do plano "gaiola rala na origem").
 - `triangulo-invertido.test.mjs` — triangulo-invertido.test.mjs — a régua acusa o leque do canto 0 de uma face côncava e deixa passar a face que a triangulação do núcleo parte certo.
+
+## tools/movimento/
+
+- `aprovacao.mjs` — aprovacao.mjs — confere, regrava e compara os clipes que a pessoa aprovou (`procedural/movimentos/aprovacao.json`).
+- `aprovacao.test.mjs` — aprovacao.test.mjs — os clipes de hoje são os que a pessoa aprovou, e a conferência acusa o que mudou, sobrou ou sumiu. --- defeito: clipe ou esqueleto mudad…
+- `biblioteca.mjs` — biblioteca.mjs — resolve e mede os movimentos de `procedural/movimentos/`, para a linha de comando, a tira e a página.
+- `movimento.mjs` — movimento.mjs — mede, desenha e mostra os movimentos de `procedural/movimentos/` (`npm run movimento`).
+- `movimento.test.mjs` — movimento.test.mjs — a biblioteca inteira dentro dos limites, a tira, a página e a linha de comando. --- defeito: movimento da biblioteca fora dos limites do…
+- `navegador.mjs` — navegador.mjs — grava os SVG das tiras como PNG no Chromium do Playwright, que o repositório já usa.
+- `pagina.mjs` — pagina.mjs — monta a página única que toca os clipes: o programa de `pagina/`, com o three dentro, e os clipes em texto.
+- `tira.mjs` — tira.mjs — a tira de quadros de um clipe em SVG: de lado, de frente e o rastro, com o chão que anda e os contatos.
+
+## tools/movimento/pagina/
+
+- `modelo.html` — modelo.html — a página dos movimentos em palitos, sem os dados e o programa, que pagina.mjs põe dentro.
+- `palco.js` — palco.js — a página que toca os clipes em palitos. O lugar de cada osso vem do mesmo leitor de clipe das medidas (`modulos/movimento/`), e o three só desenha…
 
 ## tools/oficina/
 

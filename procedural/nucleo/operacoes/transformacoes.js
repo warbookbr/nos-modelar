@@ -292,6 +292,23 @@ export function criarOperacoesTransformacoes(servicos) {
       const novo = idDoPasso(i, cursorV); cursorV++;
       addV(st, novo, q);
       mapa.set(v, novo);
+      /* a cópia leva o peso; no espelho em x (o plano esquerda/direita do corpo), o osso vira o `par` dele */
+      const pesos = st.pesos.get(v);
+      if (pesos) st.pesos.set(novo, new Map([...pesos].map(([osso, w]) => [(eixo === 'x' && st.esqueleto?.par.get(osso)) || osso, w])));
+    }
+    if (eixo === 'x' && st.esqueleto) {
+      const semPar = new Set();
+      for (const v of vertsOrdenados) {
+        const pesos = st.pesos.get(v);
+        if (!pesos) continue;
+        for (const [osso, w] of pesos) if (w > 0 && !st.esqueleto.par.has(osso)) semPar.add(osso);
+        /* o vértice soldado no plano é dos dois lados: metade do peso fica, metade vai para o par */
+        if (mapa.get(v) !== v) continue;
+        const media = new Map();
+        for (const [osso, w] of pesos) for (const lado of [osso, st.esqueleto.par.get(osso) ?? osso]) media.set(lado, (media.get(lado) ?? 0) + w / 2);
+        st.pesos.set(v, media);
+      }
+      for (const osso of [...semPar].sort()) st.avisos.push({ passo: i, op: 'espelha', ref: osso, motivo: `o osso '${osso}' não tem 'par': a cópia espelhada em x ficou nele mesmo; isso está certo se ele é um osso central` });
     }
 
     // faces novas: cursor de face PRÓPRIO, cantos revertidos (desfaz a troca de mão do espelho)
@@ -310,6 +327,7 @@ export function criarOperacoesTransformacoes(servicos) {
       if (estrutural) copias.set(fid, novo);
       const nf = st.F.get(novo);
       nf.cor = f.cor; nf.material = f.material; nf.parte = f.parte; nf.liso = f.liso; nf.solido = f.solido;
+      if (f.uv) nf.uv = Object.fromEntries(f.vs.map((v) => [mapa.get(v), [...f.uv[v]]]));   // o mesmo lugar da imagem: o desenho sai espelhado na cópia
     }
     if (estrutural) registraOrigem(st, i, 'espelha', a.origemId, {
       derivaDe, copias, transformacao: { tipo: 'espelho', eixo: ax, pos },

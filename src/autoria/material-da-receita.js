@@ -19,6 +19,7 @@
  *
  * Nada aqui lê disco, relógio ou acaso: a mesma declaração dá sempre o mesmo material. */
 
+import { normalizarImagem } from '../../modulos/textura/src/imagem-de-cor.js';
 import { OPACIDADE_TRANSPARENTE_PADRAO } from '../../procedural/nucleo/adaptador.js';
 
 const HEX = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
@@ -58,6 +59,8 @@ export const CAMPOS = Object.freeze({
   tomDoVidro: { tipo: 'cor', padrao: null },
   flocos: faixa(0, 1, 0),
   relevo: { tipo: 'relevo', padrao: null },
+  /* a imagem de cor, por gerador (`modulos/textura/src/imagem-de-cor.js`): cai no lugar que cada face traz (`face.uv`) */
+  imagem: { tipo: 'imagem', padrao: null },
 });
 
 export const CAMPOS_ACEITOS = Object.freeze(Object.keys(CAMPOS));
@@ -67,7 +70,7 @@ export const CAMPOS_ACEITOS = Object.freeze(Object.keys(CAMPOS));
    acabamento, brilho, desgaste e afins) seguem fora da revisão, como sempre estiveram: incluí-los mudaria as revisões gravadas. */
 export const CAMPOS_DA_APARENCIA = Object.freeze([
   'cor', 'emissivo', 'aspereza', 'metalicidade', 'semLuz', 'contorno', 'mistura', 'opacidade',
-  'verniz', 'asperezaDoVerniz', 'transmissao', 'indiceDeRefracao', 'tomDoVidro', 'flocos', 'relevo',
+  'verniz', 'asperezaDoVerniz', 'transmissao', 'indiceDeRefracao', 'tomDoVidro', 'flocos', 'relevo', 'imagem',
 ]);
 
 /* O relevo é um objeto declarado por tipo. A escala é o período do padrão em milímetro (o passo do prisma, o passo do desenho da
@@ -210,6 +213,7 @@ function campoNormalizado(nome, campo, valor) {
       if (!spec.opcoes.includes(valor)) throw recusa(nome, campo, `precisa ser um de ${spec.opcoes.join(', ')} (recebido ${dizer(valor)}).`);
       return valor;
     case 'relevo': return relevoNormalizado(nome, valor);
+    case 'imagem': try { return normalizarImagem(valor); } catch (erro) { throw recusa(nome, campo, erro.message); }
     default: throw new Error(`material-da-receita: tipo de campo '${spec.tipo}' sem validador.`);
   }
 }
@@ -231,6 +235,10 @@ export function normalizarMaterial(nome, definicao = {}) {
   for (const campo of CAMPOS_ACEITOS) {
     const valor = definicao[campo];
     saida[campo] = valor === undefined ? CAMPOS[campo].padrao : campoNormalizado(nome, campo, valor);
+  }
+  /* A imagem usa a coordenada que a face traz, e o relevo e os flocos, a que sai da projeção: a malha leva uma só. A cor é a da imagem, e uma cor declarada se perderia. */
+  if (saida.imagem) for (const [campo, tem, por] of [['relevo', saida.relevo, 'o relevo usa outra coordenada de textura'], ['flocos', saida.flocos > 0, 'os flocos usam outra coordenada de textura'], ['cor', saida.cor, 'a cor sai da imagem']]) {
+    if (tem) throw recusa(nome, 'imagem', `não vale junto com '${campo}': ${por}. Tire um dos dois.`);
   }
   /* A opacidade padrão depende da mistura, como no adaptador do Three.js: 0,58 quando é transparente, 1 nos demais. */
   if (saida.opacidade === null) saida.opacidade = saida.mistura === 'transparente' ? OPACIDADE_TRANSPARENTE_PADRAO : 1;

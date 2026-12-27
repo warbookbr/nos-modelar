@@ -1,0 +1,131 @@
+{
+  "camadas": {
+    "cabeca": {
+      "altura": 94,
+      "avanco": 0,
+      "boca": { "abre": 1.6, "altura": 66, "canto": 0, "largura": 48, "salta": 0 },
+      "bochecha": { "funda": 6 },
+      "cranio": { "frente": 94, "largura": 146, "topo": 104, "tras": 97 },
+      "dentes": { "baixo": 0, "cima": 0, "comprimento": 9, "falhas": [] },
+      "labio": { "baixo": 10, "cima": 8, "salta": 3 },
+      "lados": {},
+      "maca": { "altura": 27, "largura": 120, "salta": 2 },
+      "mandibula": { "angulo": 76, "avanca": 0, "cai": 0, "desvia": 0, "gira": 0, "largura": 110, "torce": 0 },
+      "nariz": { "altura": 44, "arrebita": -5, "corcova": 0, "largura": 30, "ponte": 11, "salta": 23 },
+      "olho": { "afasta": 32, "baixo": 4.6, "cima": 6.6, "fundo": 0, "globo": 19, "inclina": 1, "iris": 6.2, "largura": 34, "olharAlto": 0, "olharLado": 0 },
+      "orbita": { "altura": 36, "cai": 0, "fundo": 5, "largura": 46 },
+      "orelha": { "abre": 13, "altura": 58, "lobulo": 10 },
+      "papada": { "cheia": 0 },
+      "pescoco": { "largura": 100 },
+      "queixo": { "baixo": 118, "largura": 33, "salta": -1 },
+      "supercilio": { "altura": 22, "carrega": -2, "salta": 1, "sobrancelha": 1 },
+      "testa": { "altura": 74, "recua": 14 },
+      "vinco": 60
+    },
+    "cabelo": {
+      "lados": { "E": { "cabelo": { "recorte": { "h0": 5, "h1": 6, "h2": 3, "h3": -2, "h4": -6, "h7": -8, "h8": -4, "p1": 9, "p2": 1, "p3": -5 } } } },
+      "massas": [
+        { "ate": "p3", "cheia": 10, "de": "h0", "lado": "D", "pico": 0.6, "ponta": 9, "suja": 0, "vira": -1 },
+        { "ate": "h5", "cheia": 6, "de": "p3", "lado": "D", "pico": 0.5, "ponta": 4, "suja": 0, "vira": 0 },
+        { "ate": "p7", "cheia": 9, "de": "h5", "lado": "D", "pico": 0.5, "ponta": 6, "suja": 0, "vira": 1 },
+        { "ate": "h8", "cheia": 13, "de": "p7", "lado": "D", "pico": 0.65, "ponta": 22, "suja": 0, "vira": -1 },
+        { "ate": "h3", "cheia": 8, "de": "h1", "lado": "E", "pico": 0.5, "ponta": 2, "suja": 0, "vira": 1 },
+        { "ate": "p6", "cheia": 5, "de": "h3", "lado": "E", "pico": 0.5, "ponta": 3, "suja": 0, "vira": 0 },
+        { "ate": "h7", "cheia": 14, "de": "p6", "lado": "E", "pico": 0.6, "ponta": 14, "suja": 0, "vira": -1 },
+        { "ate": "h8", "cheia": 7, "de": "h7", "lado": "E", "pico": 0.5, "ponta": 14, "suja": 0, "vira": 0 }
+      ],
+      "mechas": [
+        { "ate": "h2", "de": "p1", "desce": 16, "lado": "D", "sai": 8, "suja": 0, "vira": 8, "volta": 0 },
+        { "ate": "h5", "de": "h3", "desce": 12, "lado": "E", "sai": 10, "suja": 0, "vira": 0, "volta": 2 },
+        { "ate": "p8", "de": "h6", "desce": 30, "lado": "D", "sai": 20, "suja": 0, "vira": -8, "volta": 1 },
+        { "ate": "h8", "de": "p7", "desce": 22, "lado": "E", "sai": 23, "suja": 1, "vira": 6, "volta": 1 },
+        { "ate": "p7", "de": "h5", "desce": 22, "lado": "E", "sai": 13, "suja": 0, "vira": 6, "volta": 2 }
+      ],
+      "volume": {
+        "avanca": 2,
+        "frente": 9,
+        "lado": 5,
+        "nuca": 4,
+        "recorte": { "h0": 5, "h1": -5, "h2": -13, "h3": -5, "h4": -8, "h5": 0, "h6": 4, "h7": -8, "h8": -6, "p1": 0, "p2": -10, "p3": -9, "p6": 0, "p7": -4, "p8": 2 },
+        "topo": 12,
+        "tufos": 2
+      }
+    },
+    "compleicao": {
+      "regioes": {
+        "antebraco": 1,
+        "bacia": 1,
+        "barriga": 1,
+        "braco": 1,
+        "canela": 1,
+        "cotovelo": 1,
+        "coxa": 1,
+        "coxa-alta": 1,
+        "cranio": 1,
+        "joelho": 1,
+        "mao": 1,
+        "ombro": 1,
+        "panturrilha": 1,
+        "pe": 1,
+        "peito": 1,
+        "pescoco": 1,
+        "polegar": 1,
+        "tornozelo": 1
+      }
+    },
+    "estado": {
+      "lados": { "D": { "soma": {}, "vezes": {} }, "E": { "soma": {}, "vezes": {} } },
+      "nome": "vivo",
+      "novos": { "falhas": [], "feridas": [], "feridasDoRosto": [], "relevos": [] },
+      "soma": { "cabeca": {}, "pontos": {}, "relevos": {} },
+      "tinta": {},
+      "vezes": { "cabeca": {}, "regioes": {}, "relevos": {} }
+    },
+    "pintura": {
+      "cores": {
+        "boca": "#3A1A18",
+        "cabelo": "#4A3328",
+        "calca": "#4B5566",
+        "camisa": "#6F8FA8",
+        "dente": "#EDE6D6",
+        "iris": "#3C5A66",
+        "labio": "#A8655A",
+        "mecha": "#5C4133",
+        "olho": "#F1EDE4",
+        "orbita": "#A97B62",
+        "orelha": "#BC8D71",
+        "palpebra": "#BC8D71",
+        "pele": "#D0A283",
+        "sapato": "#3A3431"
+      }
+    },
+    "porte": { "altura": "1.80" },
+    "roupa": {
+      "pecas": [
+        {
+          "peca": "camiseta",
+          "trechos": [{ "ate": "gola", "de": "barra-da-camisa", "tubo": "tronco" }, { "ate": "barra-da-manga", "de": "ombro", "tubo": "braco" }],
+          "zona": "camisa"
+        },
+        {
+          "peca": "calca",
+          "trechos": [{ "ate": "barra-da-camisa", "de": "virilha", "tubo": "tronco" }, { "ate": "barra-da-calca", "de": "coxa-alta", "tubo": "perna" }],
+          "zona": "calca"
+        },
+        { "peca": "sapato", "trechos": [{ "de": "barra-da-calca", "tubo": "perna" }], "zona": "sapato" }
+      ]
+    }
+  },
+  "cores": "sha256:b7b759fa11ab8c48d05b5e5b3228553d14076db441e6ee94b5e6c256b4eecd9e",
+  "forma": "sem-aprovacao",
+  "formato": "modelar.humanoide@1",
+  "id": "pessoa-1",
+  "malha": {
+    "longe": "sha256:1e5434d5fbba6b42ccb773740420cd491f66a9351380895703474fef86ba6a20",
+    "perto": "sha256:58f4b08b1afcf1d1e91430dd24c08cd13ebb71a54c6082ae4814ceabf4e94f16",
+    "rigido": "sha256:d997105cb502b034f0a01979774bf97b771849c5b36b3c5dca2b433ed845d4ad",
+    "rigido-longe": "sha256:c476594ae8c70cf46b82375b25520ce1d56fc341b08280f838b366b1677fee9c"
+  },
+  "semente": 0,
+  "titulo": "Pessoa 1"
+}

@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "name": "@modelar/movimento",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Valida esqueleto, movimento e clipe, resolve marcha e poses em clipe por cinemática inversa e mede os defeitos do movimento."
+}

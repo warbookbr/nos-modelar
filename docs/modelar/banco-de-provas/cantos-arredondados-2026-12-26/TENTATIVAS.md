@@ -70,7 +70,7 @@ A largura do pé é a da cabine na altura do plano de cima. Os três caminhos es
 
 ## A tira embaixo do vidro, e os 19
 
-A pessoa aprovou as colunas nos quatro carros, com o ombro 5 cm mais largo de cada lado e a tira de lataria embaixo do vidro, e que as duas fossem aos outros 15: "sim, aprovo e vamo seguir suas recomendações" (por: brigsd, 2026-12-26). É aprovação da regra e dos quatro carros; o aceite dos 19 está pendente.
+A pessoa aprovou as colunas nos quatro carros, com o ombro 5 cm mais largo de cada lado e a tira de lataria embaixo do vidro, e que as duas fossem aos outros 15: "sim, aprovo e vamo seguir suas recomendações" (por: brigsd, 2026-12-26). É aprovação da regra e dos quatro carros; os 19 foram aceitos depois, sobre as imagens desta seção: "sim, aceito os 19 e pode enviar" (por: brigsd, 2026-12-27).
 
 | Hipótese | Ensaio | Resultado medido | Destino |
 |---|---|---|---|

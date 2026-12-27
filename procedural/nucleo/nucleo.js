@@ -10,6 +10,7 @@
    renumera e os passos pendurados viram órfãos que GRITAM, nunca corrompem.
    O modo explícito `lados:{desvio}` põe o raio na derivação da contagem: nele,
    mudar raio PODE renumerar, por contrato, para conservar a tolerância. */
+import { conferirAuxiliares } from './animacao.js';
 import { criarResolverNumerico, distanciaDeEdicao, ErroDeResolucao, nomesProximos } from './expressoes.js';
 import { TIPO_MALHA_POLIGONAL, artefatoDaMalha, criarEstadoDeProcedencia, procedenciaCanonica, registrarProcedencia } from './artefatos.js';
 import { criarRegistroOperacoes } from './registro.js';
@@ -435,6 +436,7 @@ function resolverEsqueleto(ESQUELETO, vec) {
     nome: o.nome,
     pai: o.pai != null ? o.pai : null,
     pivo: o.pivo != null ? vec(o.pivo) : [0, 0, 0],   // dimensional (pode citar PARAM), como os outros pontos
+    ...(o.auxiliar != null ? { auxiliar: o.auxiliar } : {}),
   }));
   if (ossos.length > TETO_OSSOS) throw new Error(`oficina: esqueleto com ${ossos.length} ossos excede o teto de ${TETO_OSSOS} (limite de uniformes do VS skinado)`);
   const nomes = new Set();
@@ -451,7 +453,20 @@ function resolverEsqueleto(ESQUELETO, vec) {
       cur = ossos[idx.get(cur.pai)];
     }
   }
-  return { ossos, idx };
+  conferirAuxiliares(ossos);
+  /* `par`: o osso do outro lado, que o `espelha` em x usa para trocar o peso; vale nas duas direções */
+  const par = new Map();
+  for (const o of ESQUELETO.ossos || []) {
+    if (o.par == null) continue;
+    if (!idx.has(o.par)) throw new Error(`oficina: osso '${o.nome}' tem par '${o.par}' que não existe no ESQUELETO`);
+    for (const [a, b] of [[o.nome, o.par], [o.par, o.nome]]) {
+      if (par.has(a) && par.get(a) !== b) throw new Error(`oficina: osso '${a}' com dois pares no ESQUELETO ('${par.get(a)}' e '${b}')`);
+      par.set(a, b);
+    }
+  }
+  /* `cadeias` e `apoios` seguem como declarados: é contra eles que o clipe é conferido */
+  const { id, cadeias, apoios } = ESQUELETO;
+  return { ossos, idx, par, ...(id != null ? { id } : {}), ...(cadeias ? { cadeias } : {}), ...(apoios ? { apoios } : {}) };
 }
 
 /* ----------------------------------------------------------------------------
@@ -575,11 +590,13 @@ function comPassoNoErro(i, op, args, corpo) {
    `vertice` e `face` devolvem uma referência a vértice ou face JÁ lida, para a nova face citá-la sem copiá-la;
    `consumirFace` tira da malha, na publicação, uma face lida (ela entra em `consumidas`, como no `furo` e nas booleanas,
    e o vértice que nenhuma face usa mais sai); `declararOrigem` publica a origem estrutural do resultado. Face emitida
-   pode herdar cor, material, parte, liso e sólido de uma face lida (`herda`). */
+   pode herdar cor, material, parte, liso e sólido de uma face lida (`herda`). O vértice emitido pode levar `pesos`, pares
+   [osso, peso], conferidos sempre: valem como um `pesar` do mesmo passo, e na peça sem ESQUELETO saem descartados, com aviso.
+   A face emitida pode levar `uv`, um [u, v] de 0 a 1 por canto, com v para baixo: o lugar dela na imagem de cor do material. */
 function contextoNativo(st, i, { leitura = false, op = null } = {}) {
   const vertices = new Map(), faces = new Map();
-  const lidosV = new Map(), lidasF = new Map(), herancas = new Map(), consumir = new Set();
-  let origem = null;
+  const lidosV = new Map(), lidasF = new Map(), herancas = new Map(), consumir = new Set(), pesados = new Map(), coordenadas = new Map();
+  let origem = null, pesosSemOsso = 0;
   /* ids do bloco do passo e, dali em diante, a faixa estendida (`idDoPasso`): extensão que emite mais de BLOCO vértices ou faces continua posicional */
   const local = (id, tipo) => { if (!Number.isSafeInteger(id) || id < 0 || id >= BLOCO + FAIXA_ESTENDIDA) throw new Error(`${tipo} local precisa ser inteiro entre 0 e ${BLOCO + FAIXA_ESTENDIDA - 1}`); return id; };
   const refExistente = (v) => v !== null && typeof v === 'object' && Object.hasOwn(v, 'existente');
@@ -588,6 +605,17 @@ function contextoNativo(st, i, { leitura = false, op = null } = {}) {
   const contexto = {
     numero: (valor) => st.num(valor), vetor: (valor) => st.vec(valor),
     limiteDeIds: BLOCO,
+    /* a extensão que mediu a malha para um esqueleto recusa outro: os ossos dela, em metro, no mesmo lugar e com o mesmo auxiliar. Sem ESQUELETO, nada a conferir */
+    conferirEsqueleto(ossos) {
+      if (!st.esqueleto) return; const tem = new Map(st.esqueleto.ossos.map((o) => [o.nome, o]));
+      for (const o of ossos) {
+        const e = tem.get(o.nome); if (!e) throw new Error(`o ESQUELETO da peça não tem o osso '${o.nome}'`);
+        if (e.pai !== (o.pai ?? null) || e.pivo.some((x, k) => Math.abs(x - o.pivo[k]) > 1e-6)) throw new Error(`o osso '${o.nome}' do ESQUELETO está em ${e.pivo.join(' ')}, filho de '${e.pai}', e a malha foi feita para ${o.pivo.join(' ')}, filho de '${o.pai ?? null}'`);
+        if (JSON.stringify(e.auxiliar ?? null) !== JSON.stringify(o.auxiliar ?? null)) throw new Error(`o osso '${o.nome}' do ESQUELETO tem outro 'auxiliar' que o da malha`);
+      }
+    },
+    /* os grupos com nome livre da extensão que não tem contrato próprio: citam-se por { op: 'gruposDaExtensao', id, grupo } */
+    declararGrupos(origemId, grupos) { contexto.declararOrigem(origemId, grupos); origem.op = 'gruposDaExtensao'; },
     declararOrigem(origemId, grupos) {
       if (origem) throw new Error('a origem do passo já foi declarada');
       if (!Number.isSafeInteger(origemId) || origemId < 0) throw new Error('origemId precisa ser inteiro não-negativo');
@@ -597,19 +625,47 @@ function contextoNativo(st, i, { leitura = false, op = null } = {}) {
       for (const lista of Object.values(grupos)) for (const f of lista) if (!(refExistente(f) ? lidasF.has(f.existente) : faces.has(f))) throw new Error(`a origem cita a face ${refExistente(f) ? f.existente : f}, que não é desta extensão`);
       origem = { id: origemId, grupos };
     },
-    emitirVertice(id, ponto) { id = local(id, 'vértice'); if (vertices.has(id)) throw new Error(`vértice local ${id} duplicado`); vertices.set(id, st.vec(ponto)); },
+    emitirVertice(id, ponto, { pesos = null } = {}) {
+      id = local(id, 'vértice'); if (vertices.has(id)) throw new Error(`vértice local ${id} duplicado`);
+      if (pesos != null) {
+        if (typeof pesos === 'string' || typeof pesos[Symbol.iterator] !== 'function') throw new Error(`os pesos do vértice local ${id} precisam ser pares [osso, peso]`);
+        const m = new Map();
+        for (const par of pesos) {
+          if (!Array.isArray(par) || par.length !== 2 || typeof par[0] !== 'string' || !par[0]) throw new Error(`os pesos do vértice local ${id} precisam ser pares [osso, peso], e veio ${JSON.stringify(par)}`);
+          const [osso, peso] = par;
+          if (st.ossoSet && !st.ossoSet.has(osso)) throw new Error(`o vértice local ${id} pesa no osso '${osso}', que não existe em ESQUELETO`);
+          if (!Number.isFinite(peso) || peso <= 0) throw new Error(`o vértice local ${id} tem peso ${peso} no osso '${osso}'; o peso é um número maior que zero`);
+          m.set(osso, (m.get(osso) ?? 0) + peso);
+        }
+        if (!m.size) throw new Error(`o vértice local ${id} veio com a lista de pesos vazia; dê ao menos um par [osso, peso]`);
+        if (st.ossoSet) pesados.set(id, m); else pesosSemOsso += 1;
+      }
+      vertices.set(id, st.vec(ponto));
+    },
     emitirFace(id, vs, opcoes = {}) {
       id = local(id, 'face');
       if (faces.has(id) || !Array.isArray(vs) || vs.length < 3 || new Set(vs.map(chaveV)).size !== vs.length || vs.some((v) => !ok(v))) throw new Error(`face local ${id} inválida`);
       if (opcoes.herda != null && !lidasF.has(opcoes.herda)) throw new Error(`face local ${id} herda de uma face que a extensão não leu`);
+      const { uv = null } = opcoes;
+      if (uv === null && opcoes.herda != null && st.F.get(opcoes.herda)?.uv) throw new Error(`face local ${id} herda da face ${opcoes.herda}, que tem coordenada de imagem, e veio sem a dela`);
+      if (uv !== null) {
+        if (!Array.isArray(uv) || uv.length !== vs.length) throw new Error(`face local ${id}: \`uv\` precisa de um [u, v] por canto (${vs.length}), e veio ${Array.isArray(uv) ? uv.length : typeof uv}`);
+        const ruim = uv.find((c) => !Array.isArray(c) || c.length !== 2 || c.some((x) => !Number.isFinite(x) || x < 0 || x > 1));
+        if (ruim !== undefined) throw new Error(`face local ${id}: a coordenada de imagem é [u, v] de 0 a 1, e veio ${JSON.stringify(ruim)}`);
+        coordenadas.set(id, uv.map((c) => [c[0], c[1]]));
+      }
       faces.set(id, vs.slice());
       if (opcoes.herda != null) herancas.set(id, opcoes.herda);
     },
     publicar() {
       const gv = (v) => (refExistente(v) ? v.existente : idDoPasso(i, v));
       for (const [id, ponto] of vertices) addV(st, idDoPasso(i, id), ponto);
+      for (const [id, pesos] of pesados) st.pesos.set(idDoPasso(i, id), pesos);
+      if (pesosSemOsso) st.avisos.push({ passo: i, op, ref: 'pesosSemEsqueleto', vertices: pesosSemOsso, texto: `os pesos de ${pesosSemOsso} vértices foram descartados, porque a peça não declara ESQUELETO` });
       for (const [id, vs] of faces) {
         addF(st, idDoPasso(i, id), vs.map(gv));
+        /* a coordenada fica por id de vértice: virar a face ou mover o vértice não a troca de canto */
+        if (coordenadas.has(id)) { st.temCoordenada = true; st.F.get(idDoPasso(i, id)).uv = Object.fromEntries(coordenadas.get(id).map((c, k) => [gv(vs[k]), c])); }
         const de = herancas.get(id);
         if (de != null && st.F.has(de)) {
           const f = st.F.get(idDoPasso(i, id)), o = st.F.get(de);
@@ -627,7 +683,7 @@ function contextoNativo(st, i, { leitura = false, op = null } = {}) {
       if (origem) {
         const global = (f) => (refExistente(f) ? f.existente : idDoPasso(i, f));
         const grupos = Object.fromEntries(Object.entries(origem.grupos).map(([nome, lista]) => [nome, lista.map(global).filter((f) => st.F.has(f)).sort((a, b) => a - b)]));
-        registraOrigem(st, i, op, origem.id, { ...grupos, passo: i });
+        registraOrigem(st, i, origem.op ?? op, origem.id, { ...grupos, passo: i });
       }
     },
   };
@@ -1872,6 +1928,22 @@ CONTRATOS_ORIGEM.chapaDobrada = {
     }
     const faces = [...new Set(ids)].filter((f) => st.F.has(f)).sort((a, b) => a - b);
     return faces.length ? { faces } : { erro: `${nome} não tem nenhuma face viva nessa citação${origem.tampa != null && (origem.aba != null || origem.dobra != null) ? " (a tampa de uma aba ou dobra só existe com tampas:'em-tiras')" : ''}` };
+  },
+};
+
+/* gruposDaExtensao — os grupos de faces que uma extensão nativa nomeou com `declararGrupos`. `grupo` é o nome livre que ela deu; sem ele, a
+   citação é a malha toda dela. */
+CONTRATOS_ORIGEM.gruposDaExtensao = {
+  validar(origem) {
+    const livre = origem.grupo == null || (typeof origem.grupo === 'string' && origem.grupo.trim() !== '');
+    return livre && Object.keys(origem).every((k) => ['op', 'id', 'grupo'].includes(k)) ? null : 'gruposDaExtensao usa op, id e, opcional, grupo, um nome';
+  },
+  resolver(st, registro, origem) {
+    const nome = `origem gruposDaExtensao:${origem.id}`; const { op: _op, passo: _passo, ...grupos } = registro; const ids = grupos[origem.grupo ?? 'faces'];
+    if (!Array.isArray(ids)) return { erro: `${nome} não tem o grupo '${origem.grupo}'; tem: ${Object.keys(grupos).sort().join(', ')}` };
+    for (const f of ids) { const consumo = conferirConsumo(st, f, `a face ${f} da ${nome}`); if (consumo) return { erro: consumo }; }
+    const faces = ids.filter((f) => st.F.has(f)).sort((a, b) => a - b);
+    return faces.length ? { faces } : { erro: `${nome} não tem nenhuma face viva nessa citação` };
   },
 };
 
@@ -3897,6 +3969,7 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
     }
     st.novosV = escrita?.V === 'acrescenta' ? [] : null;
     st.novosF = escrita?.F === 'acrescenta' ? [] : null;
+    const comCoordenada = st.temCoordenada ? retratarCoordenadas(st) : null;
     /* O REGISTRO DE LEITURA (`OPCOES.leitura: 'conferido'` ou `OPCOES.aoLer`), desligado por padrão: as chaves que os mapas tinham antes do
        passo e a leitura rastreada durante a função da operação, para dizer de que entradas anteriores o passo depende. */
     const existentes = registrarLeitura ? { V: new Set(Map.prototype.keys.call(st.V)), F: new Set(Map.prototype.keys.call(st.F)), origens: new Set(Map.prototype.keys.call(st.origens)) } : null;
@@ -3907,6 +3980,8 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
       if (fn.nativaModelar) { try { const contexto = contextoNativo(st, i, { leitura: (registrada.artefatos?.entra ?? []).length > 0, op: registrada.nome }); fn(contexto, args); contexto.publicar(); } catch (erro) { grita(st, i, op, null, `extensão nativa recusou: ${erro.message}`); return; } }
       else comPassoNoErro(i, op, args, () => fn(st, args, i));
       leitura?.parar();
+      if (registrada.nome === 'extruda' && st.pesos.size) herdarPesosDaExtrusao(st, i);
+      if (comCoordenada) comPassoNoErro(i, op, args, () => conferirCoordenadas(st, registrada.nome, comCoordenada));
       if (pose) aplicarPoseDeCriacao(st, antes, pose);
     } finally {
       for (const mapa of rastreados) { delete mapa.set; delete mapa.delete; delete mapa.clear; }
@@ -3992,6 +4067,7 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
 
   /* depois de tudo que lê as faces dos passos (a hierarquia das partes e o aviso da cópia no lugar): a junção dos filhos coplanares que nenhum passo tocou, só nas subdivisões com `juntar: true` (`operacoes/subdivisao.js`) */
   aplicarJuncaoDaSubdivisao(st);
+  recusarVerticeSemPeso(st);
 
   /* `materiais` faz parte do estado neutro: a face só guarda o NOME, mas uma
      revisão sem o dicionário não conseguiria dizer se uma alteração de cor ou
@@ -4040,6 +4116,50 @@ export function nucleo(PASSOS, PARAMS = {}, TOPO = {}, MATERIAIS = {}, ESQUELETO
   return saida;
 }
 
+/* A COORDENADA DE IMAGEM (`face.uv`, por id de vértice) passa por toda operação que não troca os cantos da face; a que troca recusa aqui, no despacho,
+   porque o lugar do canto novo na imagem ninguém disse. `retratarCoordenadas` guarda o que havia antes do passo, e só roda na peça que tem coordenada. */
+function retratarCoordenadas(st) {
+  const faces = new Set(st.F.keys()), com = new Set(), vertices = new Set();
+  for (const [id, f] of st.F) if (f.uv) { com.add(id); for (const v of f.vs) vertices.add(v); }
+  return { faces, com, vertices };
+}
+function conferirCoordenadas(st, op, antes) {
+  const recusa = (id, motivo) => { throw new Error(`oficina: '${op}' perderia a coordenada de imagem: a face ${id} ${motivo}. Rode '${op}' antes do passo que cria as faces com coordenada, ou numa seleção que não as alcance`); };
+  let nova = null;
+  for (const [id, f] of st.F) {
+    if (f.uv) {
+      const sem = f.vs.find((v) => !Object.hasOwn(f.uv, v)); if (sem !== undefined) recusa(id, `ficou com o canto ${sem} sem lugar na imagem`);
+      if (Object.keys(f.uv).length !== f.vs.length) f.uv = Object.fromEntries(f.vs.map((v) => [v, f.uv[v]]));
+    } else if (antes.com.has(id)) recusa(id, 'saiu sem a que tinha');
+    else if (!antes.faces.has(id)) { nova ??= id; if (f.vs.some((v) => antes.vertices.has(v))) recusa(id, 'é nova, encosta numa que tem coordenada e nasceu sem a dela'); }
+  }
+  if (nova !== null) for (const id of antes.com) if (!st.F.has(id)) recusa(id, `tinha coordenada e deu lugar a faces novas sem ela (a ${nova})`);
+}
+
+/* `extruda` em malha pesada: cada vértice novo herda o peso do vértice de onde saiu. A parede k do passo é [a, b, novoB, novoA]. */
+function herdarPesosDaExtrusao(st, i) {
+  const b = baseDoPasso(i);
+  for (let k = 0; st.F.has(b + k); k++) {
+    const vs = st.F.get(b + k).vs;
+    const pesos = st.pesos.get(vs[0]);
+    if (pesos) st.pesos.set(vs[3], new Map(pesos));
+  }
+}
+
+/* Malha com ESQUELETO e pesos: todo vértice de face precisa de algum peso positivo, ou a parte sem peso fica parada no
+   repouso enquanto o resto anda. Sem esqueleto ou sem nenhum `pesar`, nada é conferido. */
+function recusarVerticeSemPeso(st) {
+  if (!st.esqueleto || !st.pesos.size) return;
+  const usados = new Set();
+  for (const f of st.F.values()) for (const v of f.vs) usados.add(v);
+  const sem = [...usados].filter((v) => ![...(st.pesos.get(v)?.values() ?? [])].some((w) => w > 0)).sort((x, y) => x - y);
+  if (!sem.length) return;
+  /* o id posicional diz o passo que criou o vértice */
+  const passos = new Set(sem.map((v) => (v < BASE_ESTENDIDA ? Math.floor(v / BLOCO) : Math.floor((v - BASE_ESTENDIDA) / FAIXA_ESTENDIDA))));
+  const criadores = [...passos].sort((x, y) => x - y).map((i) => `passo ${i} (${st.passos[i]?.[0]})`).join(', ');
+  throw new Error(`oficina: ${sem.length} de ${usados.size} vértices da malha com ESQUELETO ficaram sem peso (ex.: vértice ${sem[0]}), criados no ${criadores}; pese-os com 'pesar' depois desse passo`);
+}
+
 /* forma canônica e ORDENADA do neutro — a base de toda comparação (replay da
    bancada, testes de determinismo). Ids crescentes; posições e atributos
    explícitos. JSON dela ida-e-volta é idêntico bit-a-bit quando o objeto é o
@@ -4072,6 +4192,8 @@ export function neutroCanonico(neutro) {
          como objeto `{ quebras: [[a, b], ...] }`, tipo disjunto do tinta (array) e da parte (string); a face sem quebra
          canoniza byte-idêntica à de antes. */
       if (Array.isArray(f.quebras) && f.quebras.length) row.push({ quebras: f.quebras.map(([a, b]) => [a, b]) });
+      /* coordenada de imagem: um [u, v] por canto, na ordem de `vs`, só na face que a tem, como objeto `{ uv: [...] }`. */
+      if (f.uv) row.push({ uv: f.vs.map((v) => f.uv[v]?.slice() ?? null) });
       /* parte (13a): mesmo padrão do tinta — só anexa quando a face TEM parte. Face
          SEM parte => linha byte-idêntica ao de antes (peças/testes de 1..12b não mudam
          de canon). Vem DEPOIS do tinta (o outro opcional-de-cauda): tinta é array, parte

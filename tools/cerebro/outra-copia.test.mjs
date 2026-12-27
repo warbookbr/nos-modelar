@@ -8,7 +8,7 @@
  * origem: plano cérebro por etapa e técnica, fatia 5, 2026-12-22
  * prova: tools/cerebro/outra-copia.test.mjs, caso "todo comando e toda opção citados numa ficha estão numa das duas tabelas"
  * --- */
-import { spawnSync } from 'node:child_process';
+import { execFile, spawnSync } from 'node:child_process';
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
@@ -29,6 +29,10 @@ const rodarEm = (raiz, script, args = [], antes = []) => {
   const r = spawnSync(process.execPath, [...antes, join(raiz, script), ...args], { cwd: raiz, encoding: 'utf8', timeout: 90_000 });
   return { codigo: r.status, texto: `${r.stdout}${r.stderr}` };
 };
+/* a mesma chamada sem esperar uma pela outra: as três de cada peça só leem, e em fila passaram de 60 s no CI (2026-12-26) */
+const rodarJunto = (raiz, script, args, antes = []) => new Promise((pronto) => {
+  execFile(process.execPath, [...antes, join(raiz, script), ...args], { cwd: raiz, encoding: 'utf8', timeout: 90_000, maxBuffer: 1 << 26 }, (erro, saida, erros) => pronto({ codigo: erro ? erro.code ?? null : 0, texto: `${saida}${erros}` }));
+});
 
 beforeAll(() => {
   for (const pasta of ['tools', 'src', 'modulos', 'docs/modelar/cerebro', 'docs/modelar/planos', 'docs/modelar/decisoes', 'package.json']) {
@@ -36,22 +40,22 @@ beforeAll(() => {
   }
   cpSync(join(REPO, 'procedural'), join(COPIA, 'procedural'), { recursive: true, filter: (de) => !/^\/procedural\/pecas\/./.test(de.slice(REPO.length)) });
   for (const peca of DO_ACERVO) cpSync(join(REPO, 'procedural/pecas', peca), join(COPIA, 'procedural/pecas', peca), { recursive: true });
-  symlinkSync(realpathSync(join(REPO, 'node_modules')), join(COPIA, 'node_modules'));
+  symlinkSync(realpathSync(join(REPO, 'node_modules')), join(COPIA, 'node_modules'), 'junction');
 }, 60_000);
 
 describe('a mesma pasta dá a mesma ficha', () => {
-  it('byte a byte, em dois processos e noutra cópia do repositório, com o relógio noutro dia e sem caminho absoluto', () => {
+  it('byte a byte, em dois processos e noutra cópia do repositório, com o relógio noutro dia e sem caminho absoluto', async () => {
     const relogio = (antes) => Number(spawnSync(process.execPath, [...antes, '-p', 'new Date().getTime() - Date.UTC(2020, 0)'], { encoding: 'utf8' }).stdout);
     expect(relogio(['--import', ADIANTADO]) - relogio([]), 'o relógio adiantado não pegou').toBeGreaterThan(399 * 864e5);
     for (const peca of DO_ACERVO) {
-      const [aqui, denovo, la] = [[REPO], [REPO, ['--import', ADIANTADO]], [COPIA]].map(([raiz, antes]) => rodarEm(raiz, 'tools/cerebro/lugar.mjs', [peca], antes));
+      const [aqui, denovo, la] = await Promise.all([[REPO], [REPO, ['--import', ADIANTADO]], [COPIA]].map(([raiz, antes]) => rodarJunto(raiz, 'tools/cerebro/lugar.mjs', [peca], antes)));
       expect(aqui.codigo, aqui.texto).toBe(0);
       expect(aqui.texto).toContain(peca);
       expect(denovo.texto).toBe(aqui.texto);
       expect(la.texto).toBe(aqui.texto);
       for (const proibido of [REPO, COPIA]) expect(aqui.texto).not.toContain(proibido);
     }
-  }, 60_000);
+  }, 120_000);
 });
 
 /* ---------- a tabela do que grava ---------- */

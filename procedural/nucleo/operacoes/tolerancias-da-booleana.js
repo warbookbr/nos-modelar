@@ -34,6 +34,9 @@ export const TOLERANCIAS = Object.freeze({
   escalaDoPoligono: { valor: 1e-6, natureza: 'relativa', unidade: 'fração da meia caixa', decide: 'tolerância do ponto dentro de polígono coplanar na atribuição de triângulos; tinha piso de 1 unidade (max(meia caixa, 1)), tirado na fatia 3 do plano da booleana por volume depois de medir 147 peças iguais bit a bit' },
   sobreposicaoDeCaixas: { valor: 1e-12, natureza: 'relativa', unidade: 'fração da meia caixa', decide: 'sobreposição mínima das caixas de dois operandos para valerem como se cruzando' },
 
+  /* ---- o peso de osso da costura ---- */
+  pesoDesprezivel: { valor: 1e-9, natureza: 'relativa', unidade: 'fração do peso total do vértice', decide: 'o osso com fração abaixo disto sai da mistura de pesos do vértice novo' },
+
   /* ---- lascas e áreas ---- */
   escalaMinimaDaPeca: { valor: 1e-9, natureza: 'absoluta', unidade: 'unidade do modelo', decide: 'piso da escala do sólido (o dobro da meia caixa), só para uma caixa degenerada' },
   pisoDaLasca: { valor: 2e-9, natureza: 'relativa', unidade: 'fração do quadrado da escala do sólido', decide: 'área abaixo da qual um triângulo é lasca, o dobro do piso da guarda de malha' },
@@ -83,6 +86,7 @@ export const TOLERANCIAS = Object.freeze({
   folgaDaTampa: { valor: 1e-9, natureza: 'relativa', unidade: 'fração de max(1, |v|)', decide: 'folga do ponto da tampa em relação à face' },
   limparDoRaio: { valor: 0.005, natureza: 'relativa', unidade: 'fração do raio', decide: 'tolerância de limpeza de lascas do arredondar, quando `limpar` é true' },
   limparDaDiagonal: { valor: 6e-6, natureza: 'relativa', unidade: 'fração da diagonal do sólido aparado', decide: 'tolerância de limpeza de lascas do aparar, quando `limpar` é true' },
+  pesoDesprezivel: { valor: 1e-9, natureza: 'adimensional', unidade: 'fração da soma dos pesos de osso do vértice', decide: 'influência de osso que o vértice novo do corte não leva' },
 });
 
 /* O objeto de números, para quem só quer o valor; congelado como a tabela. */

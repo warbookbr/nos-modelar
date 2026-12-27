@@ -1567,10 +1567,20 @@ lista, não tente adivinhar. `sel` AUSENTE grita nas ops de face, mas em
 `rotaciona`/`transladar`/`displace` significa a malha inteira (herança
 histórica, não simetria).
 
-**Animação/esqueleto** (exportados junto, opcionais): `ANIMACOES =
-{nome:{duracao,repete,trilhas:[{parte|osso,canal,chaves:[[t,v],...]}]}}` (canais
-`rotX/rotY/rotZ/pos...`, interpolação smoothstep) e `ESQUELETO =
-{ossos:{b0:{pai,pivo:[x,y,z]},...}}` — a assinatura completa é
+**Animação/esqueleto** (opcionais): `ANIMACOES =
+{nome:{duracao,repete,trilhas:[{parte,canal,chaves:[[t,v],...]}]}}` move só parte
+rígida (canais `rotX/rotY/rotZ/pos...`, interpolação smoothstep); trilha que
+aponta um osso é recusada, porque osso se move por clipe `modelar.clipe@1`
+(`modulos/movimento/FORMATO.md`). `ESQUELETO` é o `modelar.esqueleto@1`, com
+`ossos` em lista: `{ossos:[{nome:'b0'},{nome:'b1',pai:'b0',pivo:[x,y,z]}]}`; o
+`par` declarado num osso faz o `espelha` em x trocar o peso de lado, o vértice
+soldado no plano fica com a média dos dois lados, e osso pesado sem `par` gera
+aviso (o osso central não tem). `pesar` acumula; `substitui:true` apaga antes os
+pesos dos vértices. Peça com `ESQUELETO` e algum `pesar` é recusada se sobrar
+vértice sem peso, e a recusa diz o passo que o criou: `extruda`, `espelha`,
+`arranja` e as booleanas levam o peso junto (no `subtrair`, a parede do vão
+herda da borda), e o vértice criado por outra operação precisa de `pesar` depois
+dela — a assinatura completa é
 `executar(PASSOS, PARAMS, TOPO, ctx, MATERIAIS = {}, ANIMACOES = {}, ESQUELETO = null, ALIASES = [])`
 (e `colisaoDe(PASSOS, PARAMS, TOPO, MATERIAIS = {}, ALIASES = [])`,
 `nucleo(PASSOS, PARAMS, TOPO, MATERIAIS = {}, ESQUELETO = null, ALIASES = [])` —

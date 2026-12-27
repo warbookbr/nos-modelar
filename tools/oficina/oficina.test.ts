@@ -755,21 +755,24 @@ describe('passo 14a — esqueleto com deformação suave', () => {
     M[2] * p[0] + M[6] * p[1] + M[10] * p[2] + M[14],
   ];
 
+  /* malha pesada não pode deixar vértice sem peso: os outros sete vão para b0 */
+  const resto: any[] = ['pesar', { osso: 'b0', vs: [1, 2, 3, 4, 5, 6, 7], peso: 1 }];
+
   it('1) op pesar: acumula por (vértice,osso); órfão de osso/vértice/face GRITA sem corromper; peso viaja por ID', () => {
     // acumula: dois pesar no mesmo (v,osso) somam
-    const n = nucleo([cubo, ['pesar', { osso: 'b0', vs: [0], peso: 0.3 }], ['pesar', { osso: 'b0', vs: [0], peso: 0.2 }], ['pesar', { osso: 'b1', vs: [0], peso: 0.5 }]], {}, {}, {}, ESQ);
+    const n = nucleo([cubo, ['pesar', { osso: 'b0', vs: [0], peso: 0.3 }], ['pesar', { osso: 'b0', vs: [0], peso: 0.2 }], ['pesar', { osso: 'b1', vs: [0], peso: 0.5 }], resto], {}, {}, {}, ESQ);
     expect(n.orfaos).toHaveLength(0);
     expect(n.pesos.get(0).get('b0')).toBeCloseTo(0.5, 9);   // 0.3 + 0.2 ACUMULADOS
     expect(n.pesos.get(0).get('b1')).toBeCloseTo(0.5, 9);
     // faces: pesa TODOS os vértices distintos da face
-    const nf = nucleo([cubo, ['pesar', { osso: 'b0', faces: [0], peso: 1 }]], {}, {}, {}, ESQ);
-    expect([...nf.pesos.keys()].sort((a, b) => a - b)).toEqual([0, 1, 2, 3]);   // a face 0 (fundo) tem 4 cantos
+    const nf = nucleo([cubo, ['pesar', { osso: 'b0', faces: [0], peso: 1 }], ['pesar', { osso: 'b1', vs: [4, 5, 6, 7], peso: 1 }]], {}, {}, {}, ESQ);
+    expect([...nf.pesos].filter(([, m]: any) => m.has('b0')).map(([v]: any) => v).sort((a: number, b: number) => a - b)).toEqual([0, 1, 2, 3]);   // a face 0 (fundo) tem 4 cantos
     // órfão: osso fora do ESQUELETO grita, malha intacta, nada pesado
     const o1 = nucleo([cubo, ['pesar', { osso: 'fantasma', vs: [0], peso: 1 }]], {}, {}, {}, ESQ);
     expect(o1.orfaos.some((x: any) => x.op === 'pesar' && x.ref === 'fantasma')).toBe(true);
     expect(o1.pesos.size).toBe(0); expect(o1.V.size).toBe(8);
     // órfão: vértice inexistente grita, o VÁLIDO ainda é pesado
-    const o2 = nucleo([cubo, ['pesar', { osso: 'b0', vs: [0, 999], peso: 1 }]], {}, {}, {}, ESQ);
+    const o2 = nucleo([cubo, ['pesar', { osso: 'b0', vs: [0, 999], peso: 1 }], resto], {}, {}, {}, ESQ);
     expect(o2.orfaos.some((x: any) => x.op === 'pesar' && x.ref === 999)).toBe(true);
     expect(o2.pesos.has(0)).toBe(true); expect(o2.V.size).toBe(8);
     // órfão: face inexistente grita
@@ -782,13 +785,13 @@ describe('passo 14a — esqueleto com deformação suave', () => {
   });
 
   it('2) canon: peso do vértice na CAUDA (compat: sem peso -> linha de 4 byte-idêntica); determinismo/replay', () => {
-    const passos = [cubo, ['pesar', { osso: 'b0', vs: [0], peso: 0.5 }], ['pesar', { osso: 'b1', vs: [0], peso: 0.5 }]];
+    const passos = [cubo, ['pesar', { osso: 'b0', vs: [0], peso: 0.5 }], ['pesar', { osso: 'b1', vs: [0], peso: 0.5 }], resto];
     const canon = neutroCanonico(nucleo(passos, {}, {}, {}, ESQ));
     const r0 = canon.V.find((r: any[]) => r[0] === 0) as any[];
     const r1 = canon.V.find((r: any[]) => r[0] === 1) as any[];
     expect(r0.length).toBe(5);                                   // [id,x,y,z, PESO]
     expect(r0[4]).toEqual([['b0', 0.5], ['b1', 0.5]]);           // pares [osso,peso] ORDENADOS por nome do osso (o peso CRU acumulado)
-    expect(r1.length).toBe(4);                                   // vértice SEM peso: linha de 4 (byte-compat)
+    expect(r1[4]).toEqual([['b0', 1]]);
     // determinismo (2x) + round-trip JSON da LISTA; e a canon COM peso difere da SEM
     const a = J(neutroCanonico(nucleo(passos, {}, {}, {}, ESQ)));
     const b = J(neutroCanonico(nucleo(JSON.parse(J(passos)), {}, {}, {}, ESQ)));
@@ -820,7 +823,7 @@ describe('passo 14a — esqueleto com deformação suave', () => {
     expect(r.lotes[0].mesh.v.length % 16).toBe(0);
     expect(r.lotes[0].esqueleto).toBe(true);
     expect(r.lotes[0].nOssos).toBe(2);
-    // vértice 0 (100% b0) -> boneIndex 0, peso 1; vértice sem peso -> tudo 0 (o shader cai na identidade)
+    // vértice 0 (100% b0) -> boneIndex 0, peso 1
     // primeiro triângulo da face 0 (fundo): canto 0 primeiro. layout: pos3 uv2 nrm3 idx4 w4
     const v0 = r.lotes[0].mesh.v.slice(0, 16);
     expect(v0.slice(8, 12)).toEqual([0, 0, 0, 0]);   // boneIndex (b0 = 0)
@@ -830,7 +833,7 @@ describe('passo 14a — esqueleto com deformação suave', () => {
     const n5 = nucleo([cubo,
       ['pesar', { osso: 'a', vs: [0], peso: 5 }], ['pesar', { osso: 'b', vs: [0], peso: 4 }],
       ['pesar', { osso: 'c', vs: [0], peso: 3 }], ['pesar', { osso: 'd', vs: [0], peso: 2 }],
-      ['pesar', { osso: 'e', vs: [0], peso: 1 }]], {}, {}, {}, ESQ5);
+      ['pesar', { osso: 'e', vs: [0], peso: 1 }], ['pesar', { osso: 'a', vs: [1, 2, 3, 4, 5, 6, 7], peso: 1 }]], {}, {}, {}, ESQ5);
     const r5: any = adaptarV3(n5, fakeCtx, {});
     const w0 = r5.lotes[0].mesh.v.slice(12, 16) as number[];   // pesos do vértice 0
     expect(w0.reduce((s, x) => s + x, 0)).toBeCloseTo(1, 9);   // normalizado (soma 1)
@@ -838,51 +841,13 @@ describe('passo 14a — esqueleto com deformação suave', () => {
     expect(w0[0]).toBeCloseTo(5 / 14, 9);   // a=5 sobre a soma dos top-4 (5+4+3+2=14)
   });
 
-  it('5) skinning (montarAnimar+skin): bind pose = identidade; filho gira no pivô; raiz fica; MISTO = combinação convexa; determinístico', () => {
-    const infoPorLote = [null];   // 1 lote skinado
-    const esqR = nucleo([cubo], {}, {}, {}, ESQ).esqueleto;   // esqueleto RESOLVIDO (pivô default + idx) — o que executar passa
-    const ANIM = { curl: { duracao: 2, repete: false, trilhas: [{ parte: 'b1', canal: 'rotZ', chaves: [[0, 0], [2, Math.PI / 2]] }] } };
-    const animar = montarAnimar(ANIM, infoPorLote, {}, esqR);
-    expect(typeof animar).toBe('function');
-    const mk = () => [{ matriz: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ossos: new Float32Array(32) }];
-    // T=0: bind pose -> AMBOS os ossos identidade (deforma 0)
-    const A = mk(); animar(0, A);
-    const I16 = [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1];
-    expect(Array.from(A[0].ossos.slice(0, 16))).toEqual(I16);    // b0 identidade
-    expect(Array.from(A[0].ossos.slice(16, 32))).toEqual(I16);   // b1 identidade (bind pose)
-    // T=2 (fim, rotZ=90°): b0 fica identidade; b1 gira EM TORNO do pivô [0,1,0]
-    const B = mk(); animar(2, B);
-    expect(Array.from(B[0].ossos.slice(0, 16))).toEqual(I16);    // raiz FICA
-    const skB1 = B[0].ossos.slice(16, 32);
-    const piv = aplica(skB1, [0, 1, 0]);                          // o pivô é PONTO FIXO da rotação do osso
-    expect(piv[0]).toBeCloseTo(0, 9); expect(piv[1]).toBeCloseTo(1, 9); expect(piv[2]).toBeCloseTo(0, 9);
-    // um ponto do filho (topo [0,2,0]) gira 90° em torno de [0,1,0]: (0,2,0)->(-1,1,0)
-    const topo = aplica(skB1, [0, 2, 0]);
-    expect(topo[0]).toBeCloseTo(-1, 9); expect(topo[1]).toBeCloseTo(1, 9); expect(topo[2]).toBeCloseTo(0, 9);
-    // MISTO 50/50: um ponto vale 0.5·skinB0·p + 0.5·skinB1·p -> ESTRITAMENTE ENTRE os dois (convexo, não rígido)
-    const p = [0, 2, 0];
-    const a0 = aplica(B[0].ossos.slice(0, 16), p), a1 = aplica(skB1, p);
-    const mix = [0.5 * a0[0] + 0.5 * a1[0], 0.5 * a0[1] + 0.5 * a1[1], 0.5 * a0[2] + 0.5 * a1[2]];
-    const d0 = Math.hypot(mix[0] - a0[0], mix[1] - a0[1], mix[2] - a0[2]);
-    const d1 = Math.hypot(mix[0] - a1[0], mix[1] - a1[1], mix[2] - a1[2]);
-    expect(d0).toBeGreaterThan(1e-6); expect(d1).toBeGreaterThan(1e-6);   // não é rígido de NENHUM dos dois
-    expect(mix[0]).toBeCloseTo((a0[0] + a1[0]) / 2, 9);                    // é a MÉDIA exata (peso 50/50)
-    // determinismo: mesmo T -> mesmas matrizes bit-a-bit
-    const C = mk(); animar(2, C);
-    expect(J(Array.from(B[0].ossos))).toBe(J(Array.from(C[0].ossos)));
-    // ANIMACOES vazio -> undefined (mesmo com esqueleto: o render vê animar||null=null)
-    expect(montarAnimar({}, infoPorLote, {}, esqR)).toBeUndefined();
-  });
-
-  it('6) osso vs parte: a trilha resolve o alvo — nome de OSSO dirige skinning (L.ossos), nome de PARTE dirige L.matriz', () => {
-    // um lote skinado (parte null) + uma trilha que mira o OSSO b1: escreve L.ossos, NÃO L.matriz
-    const ANIM = { a: { duracao: 2, repete: false, trilhas: [{ parte: 'b1', canal: 'rotZ', chaves: [[0, 0], [2, 1]] }] } };
+  it('5) lote skinado fica na pose de repouso; a trilha de ANIMACOES que aponta um osso é recusada', () => {
     const esqR = nucleo([cubo], {}, {}, {}, ESQ).esqueleto;
-    const animar = montarAnimar(ANIM, [null], {}, esqR);
-    const L = [{ matriz: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ossos: new Float32Array(32) }];
-    animar(2, L);
-    expect(J(L[0].matriz)).toBe(J([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]));   // matriz INTOCADA (b1 é osso, não parte)
-    expect(Array.from(L[0].ossos.slice(16, 32))).not.toEqual([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1]);   // mas o osso b1 mexeu
+    const trilha = (parte: string) => ({ curl: { duracao: 2, repete: false, trilhas: [{ parte, canal: 'rotZ', chaves: [[0, 0], [2, 1]] }] } });
+    expect(() => montarAnimar(trilha('b1'), [null], {}, esqR)).toThrow(/osso 'b1'.*clipe/);
+    const L: any = [{ matriz: [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1], ossos: new Float32Array(32) }];
+    montarAnimar(trilha('tampa'), [null], {}, esqR)!(2, L);
+    expect(Array.from(L[0].ossos)).toEqual(Array.from(bindPoseOssos(2)));
   });
 
   it('7) executar fia ESQUELETO -> lotes skinados com L.ossos bind pose; SEM ESQUELETO byte-compat (sem L.ossos, mesh 8 floats)', () => {

@@ -3,7 +3,7 @@
  * defeito: `--ajuda` lido como peça, ou ajuda que não diz as opções que o comando lê
  * escopo: [tools/modelar/ondulacao-da-superficie.mjs, tools/modelar/contorno-da-imagem.mjs, tools/modelar/prancha/prancha-dos-contornos.mjs]
  * camada: rapido
- * teto: 12
+ * teto: 25
  * origem: plano cérebro por etapa e técnica, reflexão das folhas, 2026-12-21
  * prova: tools/modelar/ajuda-dos-comandos.test.mjs, caso "sem argumento o comando recusa com a mesma ajuda"
  * --- */

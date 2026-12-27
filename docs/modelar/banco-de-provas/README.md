@@ -46,6 +46,9 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Conferências de cena: as medidas](conferencias-de-cena-2026-12-24/README.md) — `conferencias-de-cena-2026-12-24`
 - [Banco de provas — conformação na chapa e sobreposição 3D (2026-11-20)](conformacao-e-sobreposicao-3d-2026-11-20/README.md) — `conformacao-e-sobreposicao-3d-2026-11-20`
 - [Tentativas: o conversível low poly](conversivel-lowpoly-2026-12-25/TENTATIVAS.md) — `conversivel-lowpoly-2026-12-25`
+- [Corpo com ossos e movimento](corpo-e-movimento-2026-12-26/README.md) — `corpo-e-movimento-2026-12-26`
+  - [Tentativas](corpo-e-movimento-2026-12-26/TENTATIVAS.md) — `corpo-e-movimento-2026-12-26`
+  - [Ensaio do crítico de movimento](corpo-e-movimento-2026-12-26/critico/RESULTADO.md) — `corpo-e-movimento-2026-12-26/critico`
 - [Correção de superfície: chapas de prova, linha de base, corte com simetria, alisamento e emenda declarada](correcao-de-superficie-2026-11-16/README.md) — `correcao-de-superficie-2026-11-16`
 - [Corrente e esteira: roda dentada, corrente de rolos e esteira de sapatas](corrente-e-esteira-2026-11-24/README.md) — `corrente-e-esteira-2026-11-24`
 - [Cordão de solda na costura de tubos: rodadas de forma e medidas](costura-em-no-de-tubos-2026-11-15/README.md) — `costura-em-no-de-tubos-2026-11-15`
@@ -90,6 +93,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Gaiola rala na origem: a medida da fatia 1](gaiola-rala-2026-11-30/README.md) — `gaiola-rala-2026-11-30`
   - [Censo da gaiola da chapa do furgão](gaiola-rala-2026-11-30/censo.md) — `gaiola-rala-2026-11-30`
 - [Tentativas: o hatch no gerador de carro low poly](hatch-lowpoly-2026-12-23/TENTATIVAS.md) — `hatch-lowpoly-2026-12-23`
+- [Humanoides com variações](humanoides-2026-12-26/README.md) — `humanoides-2026-12-26`
 - [Fonte do objeto-prova da importação de código](importar-objeto-2026-10-15/FONTE.md) — `importar-objeto-2026-10-15`
 - [Instruções curtas: a medida de partida](instrucoes-curtas-2026-12-04/README.md) — `instrucoes-curtas-2026-12-04`
   - [Prova das skills `alinhar-modelagem` e `laco-de-modelagem`: a preparação](instrucoes-curtas-2026-12-04/ENSAIO-ALINHAR-E-LACO.md) — `instrucoes-curtas-2026-12-04`
@@ -104,6 +108,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Limites do sólido por laços — provas das fatias 1 a 3](limites-do-solido-por-lacos-2026-11-05/README.md) — `limites-do-solido-por-lacos-2026-11-05`
 - [Mesma malha em qualquer motor: a medida (fatia 1)](malha-entre-motores-2026-11-29/README.md) — `malha-entre-motores-2026-11-29`
 - [Material com transparência — as medidas](material-transparencia-2026-12-14/README.md) — `material-transparencia-2026-12-14`
+- [Motor de pessoas: as análises de 2026-12-26](motor-de-pessoas-2026-12-26/README.md) — `motor-de-pessoas-2026-12-26`
 - [Navegação de receitas, 2026-11-05](navegacao-de-receitas-2026-11-05/README.md) — `navegacao-de-receitas-2026-11-05`
 - `nucleo-para-receita-2026-11-14`
 - [Opções de material do furgão: brancos, plásticos e aços de roda](opcoes-de-material-furgao-2026-12-03/README.md) — `opcoes-de-material-furgao-2026-12-03`

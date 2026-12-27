@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<!-- modelo.html — a página do corpo em movimento e nas poses extremas, sem os dados e o programa, que pagina.mjs põe dentro. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>O zumbi e a pessoa em movimento</title>
+<link rel="icon" href="data:,">
+<style>
+  :root { --tinta: #20242b; --fraco: #5c6470; --linha: #d5d9e0; --fundo: #eef0f4; --cor: #1f5fc4; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; color: var(--tinta); background: var(--fundo); }
+  main { max-width: 1400px; margin: 0 auto; padding: 10px 12px 40px; }
+  h1 { font-size: 19px; margin: 4px 0 2px; }
+  p { margin: 4px 0; }
+  .fraco { color: var(--fraco); font-size: 14px; }
+  button { font: inherit; font-size: 15px; min-height: 42px; padding: 6px 13px; border: 1px solid var(--linha); border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+  button[aria-pressed=true] { background: var(--cor); border-color: var(--cor); color: #fff; }
+  button:focus-visible, textarea:focus-visible, input:focus-visible { outline: 3px solid #f0a500; outline-offset: 1px; }
+  .fila { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0; }
+  #movimentos, #poses { flex-wrap: nowrap; overflow-x: auto; padding: 4px 3px; }
+  #movimentos button, #poses button { white-space: nowrap; flex: none; }
+  .grupo { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+  .grupo > span { font-size: 14px; color: var(--fraco); }
+  #palco { position: relative; height: min(56vh, 560px); min-height: 300px; border-radius: 10px; overflow: hidden; background: #dfe4ea; }
+  #palco canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #palco.marcando canvas { cursor: crosshair; }
+  #palco.marcando { outline: 4px solid #f0a500; }
+  .letra { position: absolute; top: 8px; font-weight: 700; font-size: 18px; padding: 2px 10px; background: #ffffffd8; border-radius: 6px; pointer-events: none; }
+  #tempo { flex: 1 1 180px; min-width: 120px; height: 32px; }
+  #relogio { font-variant-numeric: tabular-nums; min-width: 62px; }
+  #cartoes { display: grid; gap: 8px; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); }
+  .cartao { background: #fff; border: 1px solid var(--linha); border-radius: 10px; padding: 10px; }
+  .bloco { background: #fff; border: 1px solid var(--linha); border-radius: 10px; padding: 12px; margin-top: 12px; }
+  textarea { width: 100%; font: inherit; padding: 8px; border: 1px solid var(--linha); border-radius: 8px; }
+  #aviso { color: #8a4b00; font-weight: 600; }
+  #marcas li { margin: 6px 0; }
+  #marcas button { min-height: 34px; padding: 3px 9px; font-size: 14px; }
+  .bola { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; }
+  #pequeno { display: none; }
+  @media (max-width: 600px) { #pequeno { display: block; } #palco { height: 42vh; min-height: 260px; } }
+  [hidden] { display: none !important; }
+  #piores { font: inherit; padding: 8px; min-height: 44px; width: 100%; max-width: 480px; min-width: 0; border: 1px solid var(--linha); border-radius: 8px; background: #fff; }
+  #poses { flex-wrap: wrap; overflow: visible; }
+</style>
+</head>
+<body>
+<main>
+  <h1>O zumbi e a pessoa em movimento</h1>
+  <p class="fraco">Veja o rosto de perto e às distâncias do jogo, e olhe se o pescoço e as feridas ficam bem quando ele se mexe. Arraste a imagem para girar.</p>
+  <div class="fila"><div class="grupo" id="corpos"><span>Corpo</span></div></div>
+  <div class="fila" id="movimentos" role="group" aria-label="Movimentos"></div>
+  <div class="fila" id="poses" role="group" aria-label="Poses extremas"></div>
+  <div class="fila"><label class="grupo"><span>Piores instantes</span> <select id="piores"><option value="">escolha um</option></select></label></div>
+  <div id="palco"><canvas aria-label="Corpo em movimento"></canvas></div>
+  <p class="fraco" id="pequeno">Para ver um corpo só, maior, use os botões "só a A", "só a B" ou "só a C".</p>
+  <div class="fila" id="controles">
+    <button id="tocar" aria-pressed="true">Parar</button>
+    <button id="antes" aria-label="Voltar um quadro">◀ um quadro</button>
+    <button id="depois" aria-label="Avançar um quadro">um quadro ▶</button>
+    <input id="tempo" type="range" min="0" max="1000" value="0" aria-label="Momento do movimento">
+    <span id="relogio">0,00 s</span>
+  </div>
+  <div class="fila">
+    <div class="grupo" id="velocidades"><span>Velocidade</span></div>
+    <div class="grupo" id="vistas"><span>Ver de</span></div>
+    <div class="grupo" id="olhares"><span>Olhar</span></div>
+    <div class="grupo" id="quais"><span>Mostrar</span></div>
+    <button id="ossos" aria-pressed="false">Mostrar os ossos</button>
+  </div>
+  <div id="cartoes"></div>
+  <div class="fila" id="outras"></div>
+
+  <section class="bloco">
+    <div class="fila" style="margin-top:0"><button id="aqui" aria-pressed="false"><b>É aqui</b></button><span class="fraco">Viu algo estranho? Aperte, toque no ponto do corpo e escreva o que é.</span></div>
+    <p id="aviso" role="status"></p>
+    <div id="escrever" hidden>
+      <label for="frase" id="onde"></label>
+      <textarea id="frase" rows="2" placeholder="Por exemplo: o cotovelo afina demais"></textarea>
+      <div class="fila"><button id="guardar">Guardar</button><button id="desistir">Desistir</button></div>
+    </div>
+    <ul id="marcas"></ul>
+  </section>
+
+  <section class="bloco">
+    <label for="geral">Mais alguma coisa que queira dizer</label>
+    <textarea id="geral" rows="2"></textarea>
+    <div class="fila"><button id="copiar"><b>Copiar todas as respostas</b></button><span id="copiado" role="status" class="fraco"></span></div>
+    <p class="fraco">Depois é só colar na conversa.</p>
+    <textarea id="texto" rows="8" readonly hidden aria-label="Respostas em texto"></textarea>
+  </section>
+</main>
+<script type="application/json" id="dados">/*DADOS*/</script>
+<script>/*PROGRAMA*/</script>
+</body>
+</html>

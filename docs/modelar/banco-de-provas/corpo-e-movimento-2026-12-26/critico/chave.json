@@ -1,0 +1,170 @@
+{
+  "semente": 20261226,
+  "tiras": {
+    "tira-01": {
+      "clipe": "trote-c",
+      "defeito": "tronco que dá tranco",
+      "onde": "tronco jogado para trás, só no quadro 4",
+      "deslocamento": {
+        "mm": 564,
+        "osso": "mao.E",
+        "instante": 0.32887
+      },
+      "asMedidasRecusam": []
+    },
+    "tira-02": {
+      "clipe": "arrastado-b",
+      "defeito": "pé que escorrega 60 mm",
+      "onde": "pé esquerdo, durante o apoio dele, para a frente",
+      "deslocamento": {
+        "mm": 75,
+        "osso": "canela.E",
+        "instante": 0.828821
+      },
+      "asMedidasRecusam": [
+        "desvioDoApoio",
+        "velocidade"
+      ]
+    },
+    "tira-03": {
+      "clipe": "golpe-b",
+      "defeito": null,
+      "onde": null,
+      "deslocamento": null,
+      "asMedidasRecusam": []
+    },
+    "tira-04": {
+      "clipe": "golpe-c",
+      "defeito": null,
+      "onde": null,
+      "deslocamento": null,
+      "asMedidasRecusam": []
+    },
+    "tira-05": {
+      "clipe": "arrastado-a",
+      "defeito": "braço que salta entre quadros",
+      "onde": "braço direito, só no quadro 5",
+      "deslocamento": {
+        "mm": 610,
+        "osso": "mao.D",
+        "instante": 0.549389
+      },
+      "asMedidasRecusam": []
+    },
+    "tira-06": {
+      "clipe": "quatro-apoios",
+      "defeito": "corpo inteiro afundado 50 mm",
+      "onde": "os quatro pés abaixo do chão, no clipe inteiro",
+      "deslocamento": {
+        "mm": 50,
+        "osso": "cabeca",
+        "instante": 0.490985
+      },
+      "asMedidasRecusam": [
+        "desvioDoApoio",
+        "entradaNoChao"
+      ]
+    },
+    "tira-07": {
+      "clipe": "parado",
+      "defeito": "cabeça virada para trás",
+      "onde": "cabeça, no clipe inteiro",
+      "deslocamento": {
+        "mm": 230,
+        "osso": "cabeca",
+        "instante": 0.375
+      },
+      "asMedidasRecusam": [
+        "limiteDeJunta"
+      ]
+    },
+    "tira-08": {
+      "clipe": "golpe-a",
+      "defeito": "pé flutuando 80 mm no apoio",
+      "onde": "pé esquerdo, no clipe inteiro",
+      "deslocamento": {
+        "mm": 154,
+        "osso": "canela.E",
+        "instante": 0.4
+      },
+      "asMedidasRecusam": [
+        "desvioDoApoio",
+        "peFlutuando",
+        "limiteDeJunta"
+      ]
+    },
+    "tira-09": {
+      "clipe": "trote-b",
+      "defeito": "joelho ao contrário",
+      "onde": "os dois joelhos dobram para trás, no ciclo inteiro",
+      "deslocamento": {
+        "mm": 681,
+        "osso": "canela.E",
+        "instante": 0.494803
+      },
+      "asMedidasRecusam": [
+        "limiteDeJunta"
+      ]
+    },
+    "tira-10": {
+      "clipe": "trote-a",
+      "defeito": "perna dos dois lados na mesma fase",
+      "onde": "as duas pernas, no ciclo inteiro",
+      "deslocamento": {
+        "mm": 890,
+        "osso": "pe.D",
+        "instante": 0.354167
+      },
+      "asMedidasRecusam": []
+    },
+    "tira-11": {
+      "clipe": "perseguir-c",
+      "defeito": "passo de um lado só",
+      "onde": "a perna direita fica parada debaixo do corpo, e só a esquerda dá passos",
+      "deslocamento": {
+        "mm": 526,
+        "osso": "pe.D",
+        "instante": 0.253902
+      },
+      "asMedidasRecusam": [
+        "desvioDoApoio",
+        "peFlutuando",
+        "velocidade"
+      ]
+    },
+    "tira-12": {
+      "clipe": "queda-a",
+      "defeito": null,
+      "onde": null,
+      "deslocamento": null,
+      "asMedidasRecusam": []
+    },
+    "tira-13": {
+      "clipe": "perseguir-a",
+      "defeito": null,
+      "onde": null,
+      "deslocamento": null,
+      "asMedidasRecusam": []
+    },
+    "tira-14": {
+      "clipe": "arrastado-c",
+      "defeito": null,
+      "onde": null,
+      "deslocamento": null,
+      "asMedidasRecusam": []
+    },
+    "tira-15": {
+      "clipe": "perseguir-b",
+      "defeito": "cotovelo ao contrário",
+      "onde": "cotovelo direito, no ciclo inteiro",
+      "deslocamento": {
+        "mm": 564,
+        "osso": "mao.D",
+        "instante": 0.419261
+      },
+      "asMedidasRecusam": [
+        "limiteDeJunta"
+      ]
+    }
+  }
+}

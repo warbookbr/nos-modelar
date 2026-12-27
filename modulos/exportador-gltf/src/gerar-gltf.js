@@ -4,11 +4,14 @@
 import { PNG } from 'pngjs';
 import { anguloDoCanto, chaveDoCantoLiso, fatorDaFaceLisa, normalLisaDoCanto } from '../../../procedural/nucleo/liso-por-angulo.js';
 import { normalizarMaterial, normalizarMateriais } from '../../../src/autoria/material-da-receita.js';
-import { caixaDaParte, coordenadasDeTextura, itensDaRegiao, medidasDaProjecao } from '../../../src/autoria/coordenada-de-textura.js';
+import { caixaDaParte, coordenadasDaImagem, coordenadasDeTextura, itensDaRegiao, medidasDaProjecao } from '../../../src/autoria/coordenada-de-textura.js';
 import { gerarMapaDeFlocos, gerarMapasDoRelevo, metrosPorTileDoRelevo, METROS_POR_TILE_DOS_FLOCOS } from '../../textura/src/mapas.js';
 import { srgbParaLinear } from '../../textura/src/cor.js';
+import { gerarImagemDeCor } from '../../textura/src/imagem-de-cor.js';
+import { pngInteiro } from '../../textura/src/png.js';
 import { validarMalhaObj } from '../../exportador-obj/src/validar-malha.js';
 import { escreverGlb } from './glb.js';
+import { animacoesDe, matrizesInversas, movimentosDoGlb, nosDosOssos, prepararPele } from './pele.js';
 
 export const GERADOR = 'Modelar exportador-gltf 1.0';
 export const AMBIENTES = Object.freeze(['estudio', 'ceu']);
@@ -24,6 +27,8 @@ const PX_DOS_FLOCOS = 256;
 const SEMENTE_DOS_MAPAS = 1;
 
 const COMPONENTE_FLOAT = 5126;
+const COMPONENTE_U8 = 5121;
+const TAMANHO_DO_TIPO = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4, MAT4: 16 };
 const COMPONENTE_U16 = 5123;
 const COMPONENTE_U32 = 5125;
 const ALVO_VERTICES = 34962;
@@ -239,19 +244,23 @@ function separarRelevoComposto(lotes) {
 }
 
 /**
- * @param {{nome?: string, neutro: object, materiais?: object, ambiente?: 'estudio'|'ceu'}} opcoes
- * @returns {{json: object, bin: Uint8Array, bytes: Uint8Array, diagnostico: object}}
+ * @param {{nome?: string, neutro: object, materiais?: object, ambiente?: 'estudio'|'ceu', esqueleto?: object, clipes?: object[], ossosPorVertice?: number}} opcoes
+ * @returns {{json: object, bin: Uint8Array, bytes: Uint8Array, diagnostico: object, movimentos?: object}}
  */
 /* `semNormais`: o destino calcula a normal na hora (flatShading), então o arquivo sai sem o atributo NORMAL, os cantos de mesma posição
    (e uv) viram um vértice só e o índice sai em 16 bits quando cabe; com `semNormais: 'quebras'` o canto só se junta ao de mesma normal, para o
    destino recalcular a normal suave com computeVertexNormals e manter a quebra das faces sólidas; sem a opção a saída é a de sempre, byte a byte. */
-export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'estudio', poses = null, arvore = null, semNormais = false }) {
+export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'estudio', poses = null, arvore = null, semNormais = false, esqueleto = null, clipes = null, ossosPorVertice = null }) {
   if (!AMBIENTES.includes(ambiente)) {
     throw new ErroExportacaoGltf('ambiente-invalido', `Ambiente '${ambiente}' desconhecido. Aceitos: ${AMBIENTES.join(', ')}.`, { ambiente });
   }
   /* a mesma validação da malha do OBJ: face sem parte, vértice ausente e face sem área são recusados com o id */
   const malha = validarMalhaObj(neutro, { tolerancia: 0.001 });
   const catalogo = normalizarMateriais(materiais);
+  if (clipes && !esqueleto) throw new ErroExportacaoGltf('clipe-invalido', "'clipes' precisa de 'esqueleto'.");
+  if (esqueleto && (poses || arvore)) throw new ErroExportacaoGltf('pele-com-montagem', 'A malha com pele fica fora de transformação: `esqueleto` não vale com poses nem com hierarquia de montagem.');
+  if (ossosPorVertice !== null && !esqueleto) throw new ErroExportacaoGltf('teto-invalido', "'ossosPorVertice' precisa de 'esqueleto'.");
+  const pele = esqueleto ? prepararPele(neutro, esqueleto, new Set(malha.faces.flatMap((f) => f.triangulos.flat())), ErroExportacaoGltf, ossosPorVertice) : null;
   const originais = [...neutro.F.entries()].map(([mapId, f]) => ({ ...f, id: f?.id ?? mapId }));
   const porId = new Map(originais.map((f) => [f.id, f]));
   const faces = malha.faces
@@ -267,7 +276,8 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
   for (const f of faces) {
     const nomeMaterial = f.material ?? '(sem declaração)';
     const def = f.material && Object.hasOwn(catalogo, f.material) ? catalogo[f.material] : MATERIAL_SEM_DECLARACAO;
-    const cor = def.cor ?? f.original.cor ?? COR_PADRAO;
+    /* com imagem, a cor de base é branca: a imagem sai como foi gerada, e a cor da face não parte o lote */
+    const cor = def.imagem ? '#ffffff' : def.cor ?? f.original.cor ?? COR_PADRAO;
     const k = `${f.parte}\u0000${nomeMaterial}\u0000${cor}`;
     let lote = lotes.get(k);
     if (!lote) {
@@ -315,12 +325,18 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
   let totalTriangulos = 0;
   let totalVertices = 0;
 
-  const imagem = (chaveDaImagem, gerar) => {
+  /* as amostragens usadas: a repetida, dos mapas de relevo e flocos, e a que para na beira, da imagem de cor */
+  const samplers = [];
+  const amostragem = (borda) => {
+    const i = samplers.findIndex((s) => s.wrapS === borda); if (i >= 0) return i;
+    samplers.push({ magFilter: 9729, minFilter: 9987, wrapS: borda, wrapT: borda }); return samplers.length - 1;
+  };
+  const imagem = (chaveDaImagem, gerar, { borda = 10497, png = pngDe } = {}) => {
     if (imagemPorChave.has(chaveDaImagem)) return imagemPorChave.get(chaveDaImagem);
     const { rgba, largura, altura } = gerar();
-    const vista = pacote.adicionar(pngDe(rgba, largura, altura));
+    const vista = pacote.adicionar(png(rgba, largura, altura));
     imagens.push({ bufferView: vista, mimeType: 'image/png' });
-    texturas.push({ sampler: 0, source: imagens.length - 1 });
+    texturas.push({ sampler: amostragem(borda), source: imagens.length - 1 });
     imagemPorChave.set(chaveDaImagem, texturas.length - 1);
     return texturas.length - 1;
   };
@@ -361,6 +377,9 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
       m.emissiveFactor = cor.map((c) => arredonda(c * Math.min(1, def.emissivo)));
       if (def.emissivo > 1) exts.KHR_materials_emissive_strength = { emissiveStrength: def.emissivo };
     }
+    if (def.imagem) {
+      m.pbrMetallicRoughness.baseColorTexture = { index: imagem(`cor:${JSON.stringify(def.imagem)}`, () => gerarImagemDeCor(def.imagem), { borda: 33071, png: (rgba, largura, altura) => pngInteiro({ rgba, largura, altura }) }), texCoord: 0 };
+    }
     if (pedeMapas(def)) {
       const mapas = mapasDoMaterial(def, medidas);
       const chaveDosMapas = JSON.stringify([def.relevo, def.flocos, medidas && [medidas.larguraM, medidas.comprimentoM]]);
@@ -382,7 +401,7 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
       for (const e of Object.keys(exts)) extensoes.add(e);
     }
     let nomeFinal = lote.nomeMaterial;
-    if (lote.cor !== (def.cor ?? COR_PADRAO)) nomeFinal = `${nomeFinal} ${lote.cor}`;
+    if (!def.imagem && lote.cor !== (def.cor ?? COR_PADRAO)) nomeFinal = `${nomeFinal} ${lote.cor}`;
     if (nomesDeMaterial.has(nomeFinal)) nomeFinal = `${nomeFinal} (${lote.parte})`;
     for (let n = 2; nomesDeMaterial.has(nomeFinal); n += 1) nomeFinal = `${lote.nomeMaterial} (${lote.parte}) #${n}`;
     nomesDeMaterial.add(nomeFinal);
@@ -394,7 +413,7 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
 
   const acessor = (tipado, tipo, componente, alvo, comLimites) => {
     const vista = pacote.adicionar(bytesDe(tipado), alvo);
-    const n = tipo === 'SCALAR' ? 1 : tipo === 'VEC2' ? 2 : 3;
+    const n = TAMANHO_DO_TIPO[tipo];
     const a = { bufferView: vista, componentType: componente, count: tipado.length / n, type: tipo };
     if (comLimites) {
       const min = new Array(n).fill(Infinity);
@@ -426,6 +445,7 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
         uv = coordenadasDeTextura(lote.posicoes, proj.relevo, proj.metrosPorTile, caixa);
         mapasKey = JSON.stringify([lote.def.relevo, lote.def.flocos, medidas && [medidas.larguraM, medidas.comprimentoM]]);
       }
+      if (lote.def.imagem) uv = Float32Array.from(coordenadasDaImagem(porId, lote.faces.flatMap((f) => [f, f, f]), lote.cantos));
       /* indexa os cantos iguais (mesmo vértice, normal e uv) para o arquivo não repetir o que a bancada repete */
       const posF = Float32Array.from(lote.posicoes);
       const norF = Float32Array.from(lote.normais);
@@ -449,6 +469,18 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
       const atributos = { POSITION: acessor(posicao, 'VEC3', COMPONENTE_FLOAT, ALVO_VERTICES, true) };
       if (!semNormais) atributos.NORMAL = acessor(normal, 'VEC3', COMPONENTE_FLOAT, ALVO_VERTICES, false);
       if (coord) atributos.TEXCOORD_0 = acessor(coord, 'VEC2', COMPONENTE_FLOAT, ALVO_VERTICES, false);
+      if (pele) {
+        const juntasLargas = esqueleto.ossos.length > 255;
+        const juntasDoVertice = new (juntasLargas ? Uint16Array : Uint8Array)(ordem.length * 4);
+        const pesosDoVertice = new Float32Array(ordem.length * 4);
+        ordem.forEach((c, i) => {
+          const inf = pele.influencias.get(lote.cantos[c]);
+          juntasDoVertice.set(inf.idx, 4 * i);
+          pesosDoVertice.set(inf.w, 4 * i);
+        });
+        atributos.JOINTS_0 = acessor(juntasDoVertice, 'VEC4', juntasLargas ? COMPONENTE_U16 : COMPONENTE_U8, ALVO_VERTICES, false);
+        atributos.WEIGHTS_0 = acessor(pesosDoVertice, 'VEC4', COMPONENTE_FLOAT, ALVO_VERTICES, false);
+      }
       const curto = semNormais && ordem.length <= 65535;
       const idx = acessor(curto ? Uint16Array.from(indices) : Uint32Array.from(indices), 'SCALAR', curto ? COMPONENTE_U16 : COMPONENTE_U32, ALVO_INDICES, false);
       primitivas.push({ attributes: atributos, indices: idx, material: materialGltf(lote, medidas, mapasKey), mode: 4 });
@@ -462,6 +494,7 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
     nodes.push({
       name: parte,
       mesh: meshes.length - 1,
+      ...(pele ? { skin: 0 } : {}),
       ...(pose && matrizDoNo(pose) ? { matrix: matrizDoNo(pose) } : {}),
       ...(Object.keys(extrasDoNo).length ? { extras: extrasDoNo } : {}),
     });
@@ -469,6 +502,14 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
 
   /* A hierarquia (só com `arvore`): nós vazios acrescentados depois dos das partes, e o pai de cada nó pelo nome. Sem `arvore` todo nó fica na raiz da cena, como sempre. */
   const raizes = montarArvore(nodes, arvore);
+  let skins = null;
+  let animations = null;
+  if (pele) {
+    const { juntas, raiz } = nosDosOssos(nodes, pele, ErroExportacaoGltf);
+    raizes.push(raiz);
+    skins = [{ inverseBindMatrices: acessor(matrizesInversas(pele), 'MAT4', COMPONENTE_FLOAT, undefined, false), joints: juntas, skeleton: raiz }];
+    if (clipes) animations = animacoesDe(clipes, esqueleto, pele, juntas, (tipado, tipo, comLimites) => acessor(tipado, tipo, COMPONENTE_FLOAT, undefined, comLimites), ErroExportacaoGltf);
+  }
 
   const bin = pacote.juntar();
   const json = {
@@ -477,8 +518,10 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
     scenes: [{ name: nome, nodes: raizes, extras: { ambiente } }],
     nodes,
     meshes,
+    ...(skins ? { skins } : {}),
+    ...(animations ? { animations } : {}),
     materials: materiaisGltf,
-    ...(texturas.length ? { textures: texturas, images: imagens, samplers: [{ magFilter: 9729, minFilter: 9987, wrapS: 10497, wrapT: 10497 }] } : {}),
+    ...(texturas.length ? { textures: texturas, images: imagens, samplers } : {}),
     accessors,
     bufferViews: pacote.vistas,
     buffers: [{ byteLength: bin.length }],
@@ -486,11 +529,18 @@ export function gerarGltf({ nome = 'peca', neutro, materiais = {}, ambiente = 'e
   if (extensoes.size) json.extensionsUsed = [...extensoes].sort();
 
   const bytes = escreverGlb(json, bin);
+  const avisos = [
+    ...(!pele && neutro.pesos?.size ? ['a peça tem pesos de ossos e saiu sem `esqueleto`: o arquivo não leva ossos, pele nem animação'] : []),
+    ...(neutro.avisos ?? []).filter((a) => a.ref === 'pesosSemEsqueleto').map((a) => `passo ${a.passo} (${a.op}): ${a.texto}`),
+    ...(pele?.cortados.length ? [`${pele.cortados.length} vértices têm peso em mais de 4 ossos e saíram só com os 4 maiores (ex.: vértice ${pele.cortados[0]})`] : []),
+  ];
   return {
     json,
     bin,
     bytes,
+    ...(clipes ? { movimentos: movimentosDoGlb(clipes) } : {}),
     diagnostico: {
+      ...(avisos.length ? { avisos } : {}),
       nome,
       ambiente,
       unidade: 'm',

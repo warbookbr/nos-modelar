@@ -213,7 +213,9 @@ describe('a ficha curta', () => {
       expect(bytes(texto), contrato.id).toBeLessThanOrEqual(4000);
       expect(texto, contrato.id).not.toContain('{{');
       for (const perfil of Object.keys(contrato.perfis ?? {})) expect(texto, contrato.id).toContain(perfil);
-      expect(texto, contrato.id).toMatch(/medidas principais, em mm: \w+ de [\d.]+ a [\d.]+/);
+      /* o corpo com ossos não tem parâmetro em mm: a ficha diz isso em vez de deixar a linha vazia */
+      const temMedida = Object.values(contrato.parametros).some((p) => p.unidade === 'mm');
+      expect(texto, contrato.id).toMatch(temMedida ? /medidas principais, em mm: \w+ de [\d.]+ a [\d.]+/ : /medidas principais, em mm: nenhuma; a forma vem/);
     }
     const { texto } = await pedir('--nova', '--familia=carro-lowpoly');
     const { comprimento } = FAMILIAS.find((f) => f.contrato.id === 'carro-lowpoly').contrato.parametros;

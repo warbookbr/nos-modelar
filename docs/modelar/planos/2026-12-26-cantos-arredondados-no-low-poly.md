@@ -4,7 +4,7 @@
 
 **Núcleo:** sim
 
-**Território:** `procedural/nucleo/quinas-arredondadas.js`, `procedural/nucleo/quinas-arredondadas.test.mjs`, `procedural/nucleo/lacos-pelas-vistas.js`, `procedural/familias/carro-lowpoly/`, `docs/modelar/banco-de-provas/cantos-arredondados-2026-12-26/`
+**Território:** `procedural/nucleo/quinas-arredondadas.js`, `procedural/nucleo/quinas-arredondadas.test.mjs`, `.claude/skills/modelar-carro-low-poly/`, `procedural/nucleo/lacos-pelas-vistas.js`, `procedural/familias/carro-lowpoly/`, `docs/modelar/banco-de-provas/cantos-arredondados-2026-12-26/`
 
 **Responsável:** a IA da sessão conduz; a pessoa aprovou: "sim, pode abrir o plano dos cantos arredondados" (por: brigsd, 2026-12-26). O tamanho do canto é escolha dela, sobre os desenhos.
 
@@ -49,8 +49,8 @@ O arredondamento por planos: **ENVOLVER** o corte por plano que `solidoPelasVist
 ## Fatias
 
 1. Os desenhos e a escolha da pessoa. Feita em 2026-12-26: "sim, pode construir com o canto médio" (por: brigsd, 2026-12-26). Os desenhos estão no [banco de provas](../banco-de-provas/cantos-arredondados-2026-12-26/TENTATIVAS.md).
-2. O ajudante do núcleo, com a prova geral e o `revisor-adversarial`. Escrito em 2026-12-26, no campo `quinas` de `solidoPelasVistas`; falta o `revisor-adversarial`.
-3. O raio na família do carro e o `brinquedo` nos 19 perfis. A pessoa viu defeito no canto do sedã, que foi refeito primeiro e aceito: "sim, aceito o sedã e pode levar aos outros 18" (por: brigsd, 2026-12-26). Os outros 18 foram construídos no mesmo dia, com o raio por padrão no estilo. Ela suspendeu o aceite dos 19 por causa das linhas das colunas, que não encontravam as de baixo; o pé das colunas foi refeito em quatro carros, e ela aprovou a regra e a tira de lataria embaixo do vidro: "sim, aprovo e vamo seguir suas recomendações" (por: brigsd, 2026-12-26). As duas foram aos 19, que esperam o aceite dela.
+2. O ajudante do núcleo, com a prova geral e o `revisor-adversarial`. Escrito em 2026-12-26, no campo `quinas` de `solidoPelasVistas`; o `revisor-adversarial` achou dois defeitos graves e sete menores, corrigidos no mesmo dia.
+3. O raio na família do carro e o `brinquedo` nos 19 perfis. A pessoa viu defeito no canto do sedã, que foi refeito primeiro e aceito: "sim, aceito o sedã e pode levar aos outros 18" (por: brigsd, 2026-12-26). Os outros 18 foram construídos no mesmo dia, com o raio por padrão no estilo. Ela suspendeu o aceite dos 19 por causa das linhas das colunas, que não encontravam as de baixo; o pé das colunas foi refeito em quatro carros, e ela aprovou a regra e a tira de lataria embaixo do vidro: "sim, aprovo e vamo seguir suas recomendações" (por: brigsd, 2026-12-26). As duas foram aos 19, aceitos: "sim, aceito os 19 e pode enviar" (por: brigsd, 2026-12-27).
 4. O aceite, a skill, a prova com um agente novo e o fechamento.
 
 ## Riscos e parada

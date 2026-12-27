@@ -1,0 +1,107 @@
+{
+  "formato": "mecanifica.aprovacao-da-familia@1",
+  "familia": "corpo",
+  "versao": "1.1.0",
+  "mecanica": {
+    "data": "2026-12-26",
+    "pontos": {
+      "medio": {
+        "parametros": {
+          "corpo": "neutro",
+          "detalhe": "perto",
+          "imagem": "sem",
+          "nivel": 1,
+          "ossosPorVertice": 2,
+          "transicao": 1
+        },
+        "hash": "sha256:c75e8421e3d2165a1d26025ad48f260d8bae41d6567735c83c0ff4363dd61cf6",
+        "medidas": []
+      }
+    },
+    "varredura": {
+      "sondas": 12,
+      "recusasDeclaradas": []
+    },
+    "portas": [],
+    "perfis": {
+      "neutro": {
+        "parametros": {
+          "corpo": "neutro",
+          "detalhe": "perto",
+          "imagem": "sem",
+          "nivel": 1,
+          "ossosPorVertice": 2,
+          "transicao": 1
+        },
+        "hash": "sha256:c75e8421e3d2165a1d26025ad48f260d8bae41d6567735c83c0ff4363dd61cf6",
+        "medidas": []
+      },
+      "neutro-longe": {
+        "parametros": {
+          "corpo": "neutro",
+          "detalhe": "longe",
+          "imagem": "sem",
+          "nivel": 1,
+          "ossosPorVertice": 2,
+          "transicao": 1
+        },
+        "hash": "sha256:8a44f91541579c049b0c0c9e552a39ae964ecc5ec6e04372a9c232ac481b3d0f",
+        "medidas": []
+      },
+      "neutro-rigido": {
+        "parametros": {
+          "corpo": "neutro",
+          "detalhe": "perto",
+          "imagem": "sem",
+          "nivel": 0,
+          "ossosPorVertice": 2,
+          "transicao": 1
+        },
+        "hash": "sha256:d592b934692273a47de9943dac014a8f64d7b4dddd81dc12dd5b9dc186ffb7af",
+        "medidas": []
+      },
+      "zumbi": {
+        "parametros": {
+          "corpo": "zumbi",
+          "detalhe": "perto",
+          "imagem": "sem",
+          "nivel": 1,
+          "ossosPorVertice": 2,
+          "transicao": 1
+        },
+        "hash": "sha256:a74d3d8037ea5892861a22fe22673a5e9baad37f3a9882279cf09d61cda69f83",
+        "medidas": []
+      },
+      "zumbi-longe": {
+        "parametros": {
+          "corpo": "zumbi",
+          "detalhe": "longe",
+          "imagem": "sem",
+          "nivel": 1,
+          "ossosPorVertice": 2,
+          "transicao": 1
+        },
+        "hash": "sha256:e44f26b51e5834a47552157b776a89534ac6771332373c9551e003be9e4ed66d",
+        "medidas": []
+      },
+      "zumbi-rigido": {
+        "parametros": {
+          "corpo": "zumbi",
+          "detalhe": "perto",
+          "imagem": "sem",
+          "nivel": 0,
+          "ossosPorVertice": 2,
+          "transicao": 1
+        },
+        "hash": "sha256:33de38d67d9085d3deaf043492413b5d5fa227d32bacddc49ffd1da392b8da17",
+        "medidas": []
+      }
+    },
+    "escalasDosPerfis": {
+      "sondas": 36,
+      "recusasDeclaradas": []
+    }
+  },
+  "critico": null,
+  "pessoa": null
+}

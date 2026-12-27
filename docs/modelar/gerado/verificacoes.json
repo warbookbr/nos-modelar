@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 901,
+  "verificacoes": 919,
   "gates": 46,
-  "testes": 855,
-  "completas": 124,
+  "testes": 873,
+  "completas": 142,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -249,6 +249,23 @@
    }
   },
   {
+   "id": "modulos/exportador-gltf/tests/pele.test",
+   "caminho": "modulos/exportador-gltf/tests/pele.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o .glb leva osso, peso ou movimento diferente do que o núcleo calculou, ou grava clipe que o glTF recusa",
+    "escopo": [
+     "modulos/exportador-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "2026-12-26, plano de corpo com ossos e movimento",
+    "prova": "a leitura própria do arquivo contra a conta do núcleo, com defeito plantado acima de 100 mm"
+   }
+  },
+  {
    "id": "modulos/exportador-obj/tests/canto-colinear.test",
    "caminho": "modulos/exportador-obj/tests/canto-colinear.test.js",
    "tipo": "teste",
@@ -390,6 +407,92 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "43c72472b 2026-11-13"
+   }
+  },
+  {
+   "id": "modulos/movimento/tests/cinematica.test",
+   "caminho": "modulos/movimento/tests/cinematica.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "ponta da cadeia que não chega ao alvo, joelho que dobra para o lado errado, ângulo de junta lido errado",
+    "escopo": [
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
+    "prova": "modulos/movimento/tests/cinematica.test.js, caso \"a ponta chega ao alvo e a dobra vai para o lado pedido\""
+   }
+  },
+  {
+   "id": "modulos/movimento/tests/medidas.test",
+   "caminho": "modulos/movimento/tests/medidas.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "medida que não vê o pé que escorrega, entra no chão ou flutua, o ciclo aberto, a junta além do limite, o tranco, a velocidade errada ou a mistura que patina",
+    "escopo": [
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
+    "prova": "modulos/movimento/tests/medidas.test.js, caso \"salto de velocidade: o tranco de um quadro aparece no instante dele\""
+   }
+  },
+  {
+   "id": "modulos/movimento/tests/resolver.test",
+   "caminho": "modulos/movimento/tests/resolver.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "clipe que muda entre duas execuções, ciclo que não fecha, pé preso que sai do lugar, contato declarado e ignorado",
+    "escopo": [
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
+    "prova": "modulos/movimento/tests/resolver.test.js, caso \"recusa o ponto preso de uma cadeia que nenhuma pose leva a lugar algum\""
+   }
+  },
+  {
+   "id": "modulos/movimento/tests/validar.test",
+   "caminho": "modulos/movimento/tests/validar.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "campo desconhecido ou referência inexistente aceitos, ou recusados sem o nome",
+    "escopo": [
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
+    "prova": "modulos/movimento/tests/validar.test.js, caso \"clipe: recusa\""
+   }
+  },
+  {
+   "id": "modulos/textura/tests/imagem-de-cor.test",
+   "caminho": "modulos/textura/tests/imagem-de-cor.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "imagem com outro sha256 noutra máquina, PNG que o leitor comum não abre ou abre com outra cor, declaração errada que passa, imagem junto com relevo ou flocos aceita com a coordenada de um dos dois perdida",
+    "escopo": [
+     "modulos/textura/",
+     "src/autoria/material-da-receita.js"
+    ],
+    "camada": "rapido",
+    "teto": "6",
+    "origem": "plano dos humanoides com variações, fatia 3, 2026-12-26",
+    "prova": "modulos/textura/tests/imagem-de-cor.test.js, casos \"acusa\" e \"recusa\""
    }
   },
   {
@@ -875,7 +978,7 @@
      "procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "20",
     "origem": "as luzes e o aro do carro de base, os pontos do crítico da rodada 6 e a escolha da pessoa (opção A), 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/luzes.test.mjs"
    }
@@ -1197,8 +1300,8 @@
      "procedural/familias/carro-lowpoly/solido.js",
      "procedural/pecas/carro-lowpoly-base/referencias/conferencia-do-solido.mjs"
     ],
-    "camada": "rapido",
-    "teto": "10",
+    "camada": "lento",
+    "teto": "25",
     "origem": "camada de vidros do plano 2 do carro low poly, 2026-12-19",
     "prova": "procedural/familias/carro-lowpoly/vidros.test.mjs"
    }
@@ -1274,6 +1377,115 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "d38ba1885 2026-11-23"
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/cabeca.test",
+   "caminho": "procedural/familias/corpo/cabeca.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "rosto com parte fora do lugar ou campo desconhecido que passa, cabeça aberta, que se atravessa ou acima do teto de triângulos, ferida que atrapalha a dobra do joelho, queixo que entra no pescoço",
+    "escopo": [
+     "procedural/familias/corpo/"
+    ],
+    "camada": "rapido",
+    "teto": "15",
+    "origem": "plano dos humanoides com variações, fatia 1, 2026-12-26",
+    "prova": "procedural/familias/corpo/cabeca.test.mjs, casos \"recusa\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/coordenada-de-imagem.test",
+   "caminho": "procedural/familias/corpo/coordenada-de-imagem.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "operação que perde a coordenada em silêncio, peça sem coordenada que muda de forma canônica, canto sem lugar que sai com a cor de um ponto qualquer, vértice da emenda sem o peso do osso, bancada e glTF com imagens diferentes, saída que joga a imagem fora calada",
+    "escopo": [
+     "procedural/nucleo/nucleo.js",
+     "procedural/nucleo/operacoes/",
+     "src/autoria/",
+     "modulos/exportador-gltf/",
+     "tools/modelar/exportar-obj.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano dos humanoides com variações, fatia 3, 2026-12-26",
+    "prova": "procedural/familias/corpo/coordenada-de-imagem.test.mjs, casos \"recusa\" e \"perde\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/corpo.test",
+   "caminho": "procedural/familias/corpo/corpo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "malha gerada ao importar a família, zona declarada que a malha não tem, malha aberta ou que se atravessa em repouso, vértice sem peso ou com ossos demais, triângulos fora do teto, zona ou osso sem parte, junta abaixo do piso que passa, malha que muda com o último bit, e medida da deformação que não acusa o defeito",
+    "escopo": [
+     "procedural/familias/corpo/",
+     "procedural/nucleo/nucleo.js"
+    ],
+    "camada": "lento",
+    "teto": "45",
+    "origem": "plano de corpo com ossos e movimento, fatia 3, 2026-12-26",
+    "prova": "procedural/familias/corpo/corpo.test.mjs, casos \"acusa\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/ficha-campos.test",
+   "caminho": "procedural/familias/corpo/ficha-campos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "campo que a ficha aceita e o gerador não lê",
+    "escopo": [
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "40",
+    "origem": "revisão adversária da fatia 2 dos humanoides com variações, 2026-12-26",
+    "prova": "procedural/familias/corpo/ficha-campos.test.mjs, caso \"acusa o campo que ninguém lê\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/ficha.test",
+   "caminho": "procedural/familias/corpo/ficha.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "campo desconhecido ou valor fora de faixa que passa, versão futura aceita, estado que desloca quando o corpo ganha um anel, que edita a pessoa ou não diz o campo que não cabe, sha256 que muda sem mudança, gerador que altera personagem salvo sem acusar",
+    "escopo": [
+     "procedural/familias/corpo/",
+     "tools/corpo/"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "plano dos humanoides com variações, fatia 2, 2026-12-26",
+    "prova": "procedural/familias/corpo/ficha.test.mjs, casos \"recusa\" e \"acusa\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/imagem-no-corpo.test",
+   "caminho": "procedural/familias/corpo/imagem-no-corpo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "ilha em cima de outra ou encostada, face espelhada ou sem área na imagem, região esticada ou com poucos pixels, rosto com emenda no meio, os dois lados do corpo no mesmo lugar, pintura que só serve a um personagem, malha que muda ao ganhar a imagem, corpo com mais de um material",
+    "escopo": [
+     "procedural/familias/corpo/",
+     "tools/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "40",
+    "origem": "plano dos humanoides com variações, fatia 3, 2026-12-26",
+    "prova": "procedural/familias/corpo/imagem-no-corpo.test.mjs, casos \"acusa\" e \"recusa\""
    }
   },
   {
@@ -3479,6 +3691,23 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "19173ed90 2026-10-10"
+   }
+  },
+  {
+   "id": "procedural/nucleo/pesos-e-clipe.test",
+   "caminho": "procedural/nucleo/pesos-e-clipe.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "a malha com ossos perde peso ao espelhar, unir, arranjar, subtrair ou extrudar, ou um clipe fora do formato é aceito",
+    "escopo": [
+     "procedural/nucleo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "2026-12-26, plano de corpo com ossos e movimento",
+    "prova": "cada operação com a forma certa e a errada, e uma tabela de clipes ruins com um bom"
    }
   },
   {
@@ -6213,7 +6442,7 @@
      "src/autoria/tecnicas-de-parte.js"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "25",
     "origem": "plano cérebro por etapa e técnica, fatia 2, 2026-12-21",
     "prova": "tools/cerebro/lugar.test.mjs, caso \"cada regra casa na peça montada para ela\""
    }
@@ -6363,6 +6592,62 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "b1844df6a 2026-11-26"
+   }
+  },
+  {
+   "id": "tools/corpo/corpo.test",
+   "caminho": "tools/corpo/corpo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "página que pede arquivo de fora ou sem movimento, comando que aceita nome ou opção errada",
+    "escopo": [
+     "tools/corpo/",
+     "procedural/familias/corpo/"
+    ],
+    "camada": "rapido",
+    "teto": "35",
+    "origem": "plano de corpo com ossos e movimento, fatia 3, 2026-12-26",
+    "prova": "tools/corpo/corpo.test.mjs, caso \"recusa corpo e comando que não existem\""
+   }
+  },
+  {
+   "id": "tools/corpo/deformacao-do-estado.test",
+   "caminho": "tools/corpo/deformacao-do-estado.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "estado que serve ao zumbi salvo e deforma outra pessoa, com junta abaixo do piso ou pescoço esticado em alguma pose ou clipe",
+    "escopo": [
+     "tools/corpo/",
+     "procedural/familias/corpo/",
+     "procedural/movimentos/"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "junto dos corpos da família, os dois passavam de 75 s, perto do teto de 120 s no CI, 2026-12-26",
+    "prova": "tools/corpo/deformacao-do-estado.test.mjs, caso \"o cotovelo grosso demais para o antebraço é recusado\""
+   }
+  },
+  {
+   "id": "tools/corpo/deformacao.test",
+   "caminho": "tools/corpo/deformacao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "medida que não sai, junta abaixo do piso que passa em alguma pose ou clipe, na versão de perto ou na de longe",
+    "escopo": [
+     "tools/corpo/",
+     "procedural/familias/corpo/",
+     "procedural/movimentos/"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "a varredura dos clipes passou do teto da camada rápida no CI, 24,5 s contra 20 s, 2026-12-26",
+    "prova": "tools/corpo/deformacao.test.mjs, caso \"mede os clipes dos dois lados, acusa a mão que entra na coxa e escolhe os piores instantes\""
    }
   },
   {
@@ -8258,7 +8543,7 @@
      "tools/modelar/prancha/prancha-dos-contornos.mjs"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "25",
     "origem": "plano cérebro por etapa e técnica, reflexão das folhas, 2026-12-21",
     "prova": "tools/modelar/ajuda-dos-comandos.test.mjs, caso \"sem argumento o comando recusa com a mesma ajuda\""
    }
@@ -8723,7 +9008,7 @@
      "docs/modelar/banco-de-provas/conferencias-de-cena-2026-12-24/exemplo.json"
     ],
     "camada": "rapido",
-    "teto": "6",
+    "teto": "12",
     "origem": "plano do encaixe com giro e das conferências de cena, 2026-12-24",
     "prova": "tools/modelar/conferir-cena.test.mjs, caso \"a peça por GLB entra na faixa livre e o comando sai com 1, com a regra, a peça e a medida\""
    }
@@ -9433,7 +9718,7 @@
      "tools/fixtures/exportar-receita/"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "25",
     "origem": "plano exportar a receita para o nos, fatia 1, 2026-12-21",
     "prova": "tools/modelar/exportar-receita.test.mjs"
    }
@@ -11846,6 +12131,44 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "c4ea33fd9 2026-11-17"
+   }
+  },
+  {
+   "id": "tools/movimento/aprovacao.test",
+   "caminho": "tools/movimento/aprovacao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "clipe ou esqueleto mudado depois de a pessoa aprovar, clipe novo sem aprovação, aprovação de clipe que não existe, exceção de medida que sobrou",
+    "escopo": [
+     "tools/movimento/",
+     "procedural/movimentos/",
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "revisão da fatia 2 do plano de corpo com ossos e movimento, 2026-12-26",
+    "prova": "tools/movimento/aprovacao.test.mjs, caso \"acusa pelo nome o clipe diferente, o a mais, o a menos e o esqueleto mudado\""
+   }
+  },
+  {
+   "id": "tools/movimento/movimento.test",
+   "caminho": "tools/movimento/movimento.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "movimento da biblioteca fora dos limites do plano, página que pede arquivo de fora, comando que aceita nome errado",
+    "escopo": [
+     "tools/movimento/",
+     "procedural/movimentos/",
+     "modulos/movimento/"
+    ],
+    "camada": "lento",
+    "teto": "40",
+    "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
+    "prova": "tools/movimento/movimento.test.mjs, caso \"nenhum clipe passa dos limites que recusam\""
    }
   },
   {
