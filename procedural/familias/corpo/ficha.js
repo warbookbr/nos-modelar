@@ -1,6 +1,7 @@
 /* ficha.js — o personagem como dados, no formato `modelar.humanoide@1`: a ficha curta escolhe uma coisa em cada camada, `resolver` escreve todos os valores, e
    `montar` entrega o que o gerador consome, o perfil de `tubos.js` com o rosto de `cabeca.js` e as cores por zona. Campo desconhecido e valor fora de faixa são
    recusados com a camada e o campo. O estado só soma, multiplica e acrescenta, sobre qualquer pessoa. Ler um arquivo não gera malha. */
+import { defeitoDosAceites } from '../../nucleo/aceite.js';
 import { PADRAO, completar } from './cabeca.js';
 import { corpoDoPerfil, corpoRigidoDoPerfil } from './cabeca-no-corpo.js';
 import { CABECAS, CABELOS, COMPLEICOES, ESTADOS, FORMATO, PINTURAS, PORTES, ROUPAS, VERSAO } from './camadas.js';
@@ -142,12 +143,16 @@ const SHA = texto('um sha256', (v) => /^sha256:[0-9a-f]{64}$/.test(v));
 const TOPO = obj({
   formato: um(FORMATO), id: ID, titulo: texto('um texto', (v) => typeof v === 'string' && v.length > 0), semente: i(0, 4294967295), forma: um('sem-aprovacao', 'escolhida', 'aprovada'),
   camadas: { tipo: 'livre', valor: { tipo: 'qualquer' } }, malha: obj(Object.fromEntries(VERSOES_GRAVADAS.map((k) => [k, SHA]))), cores: SHA, imagem: SHA,
-  /* `repouso`: a forma parada, sem os pesos; `aceites`: o que a pessoa aceitou mudar no movimento sem a forma mudar */
-  repouso: obj(Object.fromEntries(VERSOES_GRAVADAS.map((k) => [k, SHA]))), aceites: lista(texto('o texto e a data do aceite', (v) => v.length > 0)),
-}, ['malha', 'cores', 'imagem', 'repouso', 'aceites']);
+  /* `repouso`: a forma parada, sem os pesos. A julgada diz em `aprovacao` de que ficha é a aprovação e de onde veio; `aceites` é o que a pessoa aceitou mudar no
+     movimento sem a forma mudar (nucleo/aceite.js). A @1 não tem selo: a edição à mão de `forma`, de `aprovacao` ou dos sha256 não é barrada aqui; a @2 sela */
+  repouso: obj(Object.fromEntries(VERSOES_GRAVADAS.map((k) => [k, SHA]))), aprovacao: obj({ id: ID, origem: texto('de onde veio a aprovação', (v) => v.length > 0) }),
+}, ['malha', 'cores', 'imagem', 'repouso', 'aprovacao']);
 function conferirTopo(f) {
-  const { camadas, ...resto } = f;
+  const { camadas, aceites: _, ...resto } = f; // os aceites têm conferência própria, abaixo
   conferir(resto, { ...TOPO, campos: Object.fromEntries(Object.entries(TOPO.campos).filter(([k]) => k !== 'camadas')) }, []);
+  if (f.forma === 'sem-aprovacao') { if (f.aprovacao !== undefined || f.aceites !== undefined) nao('aprovacao: a ficha sem aprovação não tem registro nem aceites'); }
+  else if (f.aprovacao?.id !== f.id) nao(`aprovacao: '${f.id}' está ${f.forma}, e o registro da aprovação é ${f.aprovacao ? `de '${f.aprovacao.id}'` : 'nenhum'}`);
+  if (f.aceites !== undefined) { const defeito = defeitoDosAceites(f.aceites, f.malha); if (defeito) nao(`aceites: ${defeito}`); }
   if (!ehObjeto(camadas)) nao('camadas não é um objeto');
   for (const k of Object.keys(camadas)) if (!CAMADAS.includes(k)) nao(`camadas.${k} não existe; existem: ${CAMADAS.join(', ')}`);
   for (const k of CAMADAS) if (camadas[k] === undefined) nao(`camadas: falta '${k}'`);
@@ -195,7 +200,7 @@ export function resolver(dados, opcoes) {
 /** A mesma pessoa com outro estado: outra ficha, com o id dela e sem aprovação. A que veio não muda. */
 export function comEstado(ficha, estado, id) {
   const nome = typeof estado === 'string' ? estado : estado.nome ?? estado.de ?? 'derivada';
-  return { ...structuredClone(sem(ficha, 'malha', 'cores', 'imagem', 'repouso', 'aceites')), id: id ?? `${ficha.id}-${nome}`, titulo: `${ficha.titulo}, ${nome}`, forma: 'sem-aprovacao', camadas: { ...structuredClone(ficha.camadas), estado: structuredClone(estado) } };
+  return { ...structuredClone(sem(ficha, 'malha', 'cores', 'imagem', 'repouso', 'aprovacao', 'aceites')), id: id ?? `${ficha.id}-${nome}`, titulo: `${ficha.titulo}, ${nome}`, forma: 'sem-aprovacao', camadas: { ...structuredClone(ficha.camadas), estado: structuredClone(estado) } };
 }
 
 /* ---- montar ---- */

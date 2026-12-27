@@ -20,9 +20,6 @@ const ESTILO = 'cartoon', SUPERFICIE = 'roupa-pintada';
 const FAIXA_DA_LARGURA = [0.75, 1.3];
 /* o que escolhemos para as quatro salvas; ninguém mais ganha idade sem que alguém a diga */
 const ESCOLHIDAS = Object.freeze({ 'pessoa-1': 30, 'pessoa-2': 40, 'zumbi-a': 35, 'zumbi-b': 30 });
-/* a resposta em que cada forma julgada se apoia */
-const APROVACOES = Object.freeze({ 'zumbi-b': 'plano dos humanoides com variações, andamento da fatia 2, 2026-12-26: "Aprovo o Zumbi B"' });
-
 /* o anel mais largo de cada região do corpo de base: é a meia largura dela */
 export const ANEL_DA_REGIAO = (() => {
   const { tubos } = corpoDeBase();
@@ -77,7 +74,7 @@ export const shaDoTexto = (ficha) => `sha256:${sha256Hex(serializar(ficha))}`;
 export const shaDaSaida = ({ migracao: _, ...resto }) => shaDoTexto(resto);
 
 /** A `@2` de uma ficha `@1`, com os mesmos sha256 e a mesma `forma`: migrar não aprova nem tira aprovação. A idade é dita por quem migra. */
-export function migrarFicha(antiga, { anos = ESCOLHIDAS[antiga.id], origemDaIdade = 'escolhida-por-nos', aprovacao = APROVACOES[antiga.id] } = {}) {
+export function migrarFicha(antiga, { anos = ESCOLHIDAS[antiga.id], origemDaIdade = 'escolhida-por-nos', aprovacao = antiga.aprovacao?.origem } = {}) {
   if (anos === undefined) throw new Error(`ficha: '${antiga.id}' não diz a idade; dê os anos, nenhum é suposto`);
   const r = resolver(antiga); const { porte, compleicao, roupa, estado, ...resto } = r.camadas;
   if (compleicao.regioes.cranio !== 1) throw new Error(`ficha: camada 'compleicao', campo 'regioes.cranio' = ${compleicao.regioes.cranio}: o tamanho do crânio é da camada 'cabeca'; a @2 não tem essa região`);
@@ -136,7 +133,9 @@ export function paraOGerador(ficha, { nivel = NIVEL_DE_HOJE, semPorte = false } 
     }),
   };
   const sha256 = ficha.niveis[nivel]?.sha256;
-  if (sha256) Object.assign(antiga, structuredClone(sha256)); const aceites = ficha.niveis[nivel]?.aprovacao?.aceites; if (aceites) antiga.aceites = [...aceites];
+  if (sha256) Object.assign(antiga, structuredClone(sha256));
+  const registro = ficha.niveis[nivel]?.aprovacao;
+  if (registro) { antiga.aprovacao = { id: registro.id, origem: registro.origem }; if (registro.aceites) antiga.aceites = structuredClone(registro.aceites); }
   /* o conteúdo das camadas do gerador é conferido por ele, campo a campo, até os anéis que a roupa e o estado citam; o porte, medido na malha */
   if (!recusas.some((r) => r.camada === 'compleicao')) {
     montar(antiga);

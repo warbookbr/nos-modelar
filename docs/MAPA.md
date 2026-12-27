@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3386 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3387 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -2045,6 +2045,7 @@
 ## procedural/nucleo/
 
 - `CLAUDE.md` — Núcleo: o que só vale nesta pasta
+- `aceite.js` — aceite.js — o que a pessoa aceitou mudar numa malha sem mudar a forma parada: `{ texto, data, de, para }`, com o sha256 de cada versão da malha antes e depoi…
 - `adaptador.js` — adaptador.js — projeção visual do neutro; não conhece receitas nem execução.
 - `ajuste-de-curva-lisa-lisura.test.mjs` — ajuste-de-curva-lisa-lisura.test.mjs — o objetivo de lisura de `ajustarCurvaLisa` e as opções da forma (pontos esparsos, trecho mínimo, rumo fixo nas pontas)…
 - `ajuste-de-curva-lisa-planta.test.mjs` — ajuste-de-curva-lisa-planta.test.mjs — a planta da lataria do carro-fastback (a TABELA da receita, só leitura, o contorno do polígono com filete da prancha) …

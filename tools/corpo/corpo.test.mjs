@@ -37,7 +37,7 @@ describe('a ferramenta do corpo', () => {
   it('recusa corpo e comando que não existem', () => {
     for (const [a, diz] of [
       [['medir', 'gato'], /corpo "gato" não existe/], [['voar'], /comando "voar" não existe/], [['toString'], /não existe/], [['medir', '--cor=1'], /--cor não existe/], [['exportar', '--transicao=1'], /exportar não usa --transicao/], [['medir', '--transicao=9'], /de 0\.3 a/],
-      [['medir', '--detalhe=medio'], /--detalhe é medio; use perto ou longe/], [['medir', '--transicao='], /use um número/], [['medir', '--transicao=abc'], /use um número/], [['medir', 'zumbi', 'neutro'], /nome a mais: "neutro"/], [['medir', 'zumbi-rigido'], /não existe em medir/], [['pagina', 'zumbi'], /não recebe corpo/], [['medir', '--json=sim'], /não recebe valor/],
+      [['medir', '--detalhe=medio'], /--detalhe é medio; use perto ou longe/], [['medir', '--transicao='], /use um número/], [['medir', '--transicao=abc'], /use um número/], [['medir', 'zumbi', 'neutro'], /nome a mais: "neutro"/], [['medir', 'zumbi-rigido'], /não existe em medir/], [['pagina', 'zumbi'], /não recebe corpo/], [['medir', '--json=sim'], /não recebe valor/], [['guardar', 'zumbi-b', '--aceite'], /--aceite pede o texto/], [['guardar', 'zumbi-b', '--aceite='], /--aceite pede o texto/],
     ]) expect(() => lerArgumentos(a), a.join(' ')).toThrow(diz);
     expect(lerArgumentos(['medir', 'zumbi', '--transicao=0.8'])).toMatchObject({ quais: ['zumbi'], transicao: 0.8, detalhe: 'perto' }); const r = rodar('medir', 'gato'); expect(r.status).toBe(1); expect(r.stderr).toMatch(/gato/);
     expect(rodar('--ajuda').status).toBe(0);

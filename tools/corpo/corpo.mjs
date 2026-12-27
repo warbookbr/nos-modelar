@@ -152,7 +152,7 @@ export function lerArgumentos(argumentos) {
   if (qual !== undefined && !livre && !aceitos.includes(qual)) nao(aceitos.length ? `${DE_FICHA.includes(comando) ? 'ficha' : 'corpo'} "${qual}" não existe em ${comando}; existem: ${aceitos.join(', ')}` : `${comando} não recebe corpo, e veio "${qual}"`);
   if (comando === 'ficha' && qual === undefined) nao(`ficha precisa do nome de uma: ${aceitos.join(', ')}`);
   if (mais.length) nao(`nome a mais: "${mais.join(' ')}"; ${comando} recebe no máximo um corpo`);
-  if (opcoes.aceite !== undefined && (opcoes.aceite === true || qual === undefined)) nao('--aceite pede o texto com a data e o nome de um personagem');
+  if (opcoes.aceite !== undefined && (opcoes.aceite === true || opcoes.aceite.trim() === '' || qual === undefined)) nao('--aceite pede o texto com a data e o nome de um personagem');
   if (opcoes.json !== undefined && opcoes.json !== true) nao('--json não recebe valor');
   if (opcoes.xadrez !== undefined && opcoes.xadrez !== true) nao('--xadrez não recebe valor');
   if (opcoes.pintado !== undefined && opcoes.pintado !== true) nao('--pintado não recebe valor'); if (opcoes.xadrez && opcoes.pintado) nao('use --xadrez ou --pintado, um de cada vez');
@@ -161,7 +161,7 @@ export function lerArgumentos(argumentos) {
   let transicao = FAIXA.padrao;
   if (opcoes.transicao !== undefined) { transicao = opcoes.transicao === true || opcoes.transicao.trim() === '' ? NaN : Number(opcoes.transicao); if (!(transicao >= FAIXA.minimo && transicao <= FAIXA.maximo)) nao(`--transicao é ${opcoes.transicao === true ? 'vazia' : opcoes.transicao}; use um número de ${FAIXA.minimo} a ${FAIXA.maximo}`); }
   const { detalhe = contrato.parametros.detalhe.padrao } = opcoes; if (!contrato.parametros.detalhe.opcoes.includes(detalhe)) nao(`--detalhe é ${detalhe === true ? 'vazio' : detalhe}; use ${contrato.parametros.detalhe.opcoes.join(' ou ')}`);
-  return { comando, quais: qual ? [qual] : comImagem ? COM_IMAGEM : aceitos, transicao, detalhe, json: Boolean(opcoes.json), ...(opcoes.xadrez ? { xadrez: true } : {}), ...(opcoes.pintado ? { pintado: true } : {}), ...(comando === 'guardar' ? { de: opcoes.de, substituir: Boolean(opcoes.substituir), ...(opcoes.aceite ? { aceite: opcoes.aceite } : {}) } : {}) };
+  return { comando, quais: qual ? [qual] : comImagem ? COM_IMAGEM : aceitos, transicao, detalhe, json: Boolean(opcoes.json), ...(opcoes.xadrez ? { xadrez: true } : {}), ...(opcoes.pintado ? { pintado: true } : {}), ...(comando === 'guardar' ? { de: opcoes.de, substituir: Boolean(opcoes.substituir), ...(opcoes.aceite !== undefined ? { aceite: opcoes.aceite } : {}) } : {}) };
 }
 
 async function principal(argumentos) {

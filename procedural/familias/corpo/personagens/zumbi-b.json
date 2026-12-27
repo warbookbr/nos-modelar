@@ -1,5 +1,23 @@
 {
-  "aceites": ["pode aplicar, 2026-12-26"],
+  "aceites": [
+    {
+      "data": "2026-12-26",
+      "de": {
+        "longe": "sha256:1ff78f67ff7f63c760b5916d46b66f8f2d961bfbcb938ada3c5840174f70e918",
+        "perto": "sha256:c4ac6848f3ae9f864791467f06a65a3d1bbf1a7396c1cc5544c3e6a94dde1e20",
+        "rigido": "sha256:eb78488f9f5b537b02a84bf2ff1e5af921157cbbc9d0527a149ae11d3415d0f0",
+        "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
+      },
+      "para": {
+        "longe": "sha256:bb03962f1d9598f6d9cbe65ebefe576bd4f64a0fe05dcb659488d0e6491fa3f7",
+        "perto": "sha256:05c4df4bf8e4de35a1158f04a9aa3b52ab75a16c580141c2b353a5b0812a41e0",
+        "rigido": "sha256:eb78488f9f5b537b02a84bf2ff1e5af921157cbbc9d0527a149ae11d3415d0f0",
+        "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
+      },
+      "texto": "pode aplicar"
+    }
+  ],
+  "aprovacao": { "id": "zumbi-b", "origem": "plano dos humanoides com variações, andamento da fatia 2, 2026-12-26: \"Aprovo o Zumbi B\"" },
   "camadas": {
     "cabeca": {
       "altura": 94,

@@ -83,6 +83,8 @@ A ficha com `roupa.pecas` vazia já monta. Falta tirar o volume de manga e calç
 
 A malha do ombro é refeita aqui, por observação da pessoa em 2026-12-26: a camisa torce na axila com o braço erguido e faz um degrau entre a manga e o tronco no golpe-b. As linhas da malha passam a contornar o ombro e a axila, com as faces compridas da emenda divididas onde o braço dobra. Remendos sobre a malha de hoje não bastaram: diagonais trocadas só mudam a prega de lugar, um anel a mais derruba o volume para 0,47 no golpe-a, e um osso por axila, que gira e desce com o braço, tira o degrau e deixa a prega do peito, com 17% a mais nos clipes. O osso é medido de novo sobre a malha nova, primeiro no nível médio. Gate: a pessoa prefere a malha nova no golpe-a e no golpe-b, de perto, e aprova a forma parada; os 13 clipes seguem sem recusa. O Zumbi B só recebe a malha nova com aprovação própria.
 
+A malha nova também responde pelo vinco atrás do ombro no golpe-b dos vivos, que o peso de 2026-12-26 piorou (pessoa-1 de 84 para 108 graus, pessoa-2 de 84 para 118) e o `ombro.test.mjs` guarda com teto de 120 como piora conhecida. Dividir meio a meio o peso do ponto de trás do anel devolve os 84, mas muda o Zumbi B já aceito.
+
 ### 5. Menor de idade
 
 `conferirFicha` passa a contar, em cada versão e nível, faces com zona `pele` cujo osso dominante é do tronco, quadril ou pernas quando a ficha declara `cobre`. Gate: 0 face nas fichas certas e 32 recusadas com a camisa encurtada até a cintura (medido no protótipo, perto e longe). Antes disso o gerador novo não atende menor.

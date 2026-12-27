@@ -110,8 +110,8 @@
   "id": "pessoa-2",
   "imagem": "sha256:3e6671a506e5c67c442c2ecd7d2f47ea633f2d28580375bf41ff6089df1dcf7e",
   "malha": {
-    "longe": "sha256:8925748a5efda8cdb3bce804ed48e09078887ddafa250d6f40c4ab353bc4f2f5",
-    "perto": "sha256:2ccdca68f37a2e33dc2e5ae97dbbbcaeff3724a1d0418aab774961a685514624",
+    "longe": "sha256:178007206caf9c6ffb6cb85f22178c5f22dad4924ae15338870b99f98e445ffc",
+    "perto": "sha256:710b5ad2adb207ddfaf0e11c691c8eda4aaa4e47c4f54eb481ac90c5d63f1fc7",
     "rigido": "sha256:e50253a2e98e19c118c8c13bd1987c26c6675723c79121791fcb7a2496bd6541",
     "rigido-longe": "sha256:c476594ae8c70cf46b82375b25520ce1d56fc341b08280f838b366b1677fee9c"
   },

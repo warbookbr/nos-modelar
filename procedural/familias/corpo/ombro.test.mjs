@@ -16,14 +16,16 @@ import { corpoDeBase } from './corpo-de-base.js';
 import { ESQUELETO_DO_CORPO as E } from './esqueleto.js';
 import { comEstado, malhaDaFicha } from './ficha.js';
 import { PISOS, TETO_DO_ESTICAO } from './limites.js';
-import { deformar, juntasDaMalha, lerClipeDoCorpo, medirPostura, posturaDosGiros, prepararEsqueleto } from './medidas.js';
+import { deformar, facesCruzadas, juntasDaMalha, lerClipeDoCorpo, medirPostura, posturaDosGiros, prepararEsqueleto } from './medidas.js';
 import { POSES_EXTREMAS } from './poses-extremas.js';
 
 const prep = prepararEsqueleto(E);
 const clipe = (id) => clipesDoZumbi().find((r) => r.clipe.id === id).clipe;
 const pessoa = (nome, regioes, estado) => {
   const f = JSON.parse(readFileSync(join(process.cwd(), 'procedural/familias/corpo/personagens', `${nome}.json`), 'utf8'));
-  delete f.malha; delete f.cores; delete f.imagem; Object.assign(f.camadas.compleicao.regioes, regioes); return estado ? comEstado(f, estado) : f;
+  /* só as camadas: o que prende a forma aprovada não vale para a ficha mudada aqui */
+  for (const c of ['malha', 'cores', 'imagem', 'repouso', 'aceites', 'aprovacao']) delete f[c];
+  f.forma = 'sem-aprovacao'; Object.assign(f.camadas.compleicao.regioes, regioes); return estado ? comEstado(f, estado) : f;
 };
 const pior = (m, id, osso) => medirNoClipe(m, prep, clipe(id), juntasDaMalha(m, E)).juntas.find((j) => j.osso === osso).volume;
 const semPesoDoLado = () => { const b = corpoDeBase(); delete b.tubos.find((t) => t.id === 'tronco').secoes.find((s) => s.ponto === 'alto-do-ombro').pesoDoLado; return b; };
@@ -88,6 +90,13 @@ describe('a dobra entre a gola e a manga com o braço erguido', () => {
     expect(dobraDoAlto(antes, 'golpe-b', 'E')).toBeGreaterThan(115);
   });
 });
+/* as pessoas: no golpe-a a dobra cai muito; no golpe-b, do lado esquerdo, ela ficou pior que a de antes (84 graus), porque o ponto de trás do anel fica no tórax e o do
+   lado vai para o ombro. Consertar isso muda o peso do Zumbi B, que a pessoa já aceitou; até ela decidir, o teto segura o que há */
+describe.each(['pessoa-1', 'pessoa-2'])('a dobra entre a gola e a manga da %s', (nome) => {
+  const f = pessoa(nome, {}); const novo = malhaDaFicha(f); const antes = malhaDaFicha(f, { base: semPesoDoLado() });
+  it('no golpe-a fica bem abaixo da do peso de antes', () => { expect(dobraDoAlto(novo, 'golpe-a', 'D')).toBeLessThan(150); expect(dobraDoAlto(antes, 'golpe-a', 'D')).toBeGreaterThan(200); });
+  it('no golpe-b piora, até o teto', () => { expect(dobraDoAlto(antes, 'golpe-b', 'E')).toBeLessThan(90); expect(dobraDoAlto(novo, 'golpe-b', 'E')).toBeLessThan(120); });
+});
 
 describe('o joelho na corrida', () => {
   const f = pessoa('pessoa-2', CORREDORA);
@@ -96,9 +105,25 @@ describe('o joelho na corrida', () => {
   it('acusa o peso de antes', () => { expect(longe({ base: joelhoLargo() })).toBeLessThan(PISOS.volume); });
 });
 
-describe('o pescoço com a cabeça girada', () => {
-  const f = pessoa('pessoa-2', { pescoco: 1.2 });
-  const esticao = (opcoes) => { const m = malhaDaFicha(f, opcoes); return medirPostura(m, prep, posturaDosGiros(prep, POSES_EXTREMAS.find((p) => p.id === 'cabeca-girada').giros), juntasDaMalha(m, E), { cruzamento: false }).esticao; };
-  it('o pescoço largo estica a pele abaixo do teto', () => { expect(esticao()).toBeLessThanOrEqual(TETO_DO_ESTICAO); });
-  it('acusa o peso de antes', () => { expect(esticao({ troca: { centro: -10, frente: 20 } })).toBeGreaterThan(TETO_DO_ESTICAO); });
+/* a faixa em que o peso passa do pescoço para a cabeça desce com a largura que a base do pescoço tem depois da compleição. Sem descer, o pescoço largo estica a pele além
+   do teto; descida demais, o queixo caído entra no peito com a cabeça abaixada */
+describe('o pescoço com a cabeça girada, abaixada e correndo', () => {
+  const SEM_DESCER = { centro: -10, frente: 20 }; const TODA = { centro: -20, frente: 30 };
+  const com = (nome, largura, regiao = 1) => { const f = pessoa(nome, { pescoco: regiao }); f.camadas.cabeca.pescoco.largura = largura; return f; };
+  const postura = (id) => posturaDosGiros(prep, POSES_EXTREMAS.find((p) => p.id === id).giros);
+  const esticao = (f, troca) => { const m = malhaDaFicha(f, { explica: false, ...(troca ? { troca } : {}) }); const j = juntasDaMalha(m, E); return Math.max(medirPostura(m, prep, postura('cabeca-girada'), j, { cruzamento: false }).esticao, medirNoClipe(m, prep, clipe('perseguir-b'), j).esticao); };
+  const queixo = (f, troca) => { const m = malhaDaFicha(f, { explica: false, ...(troca ? { troca } : {}) }); return facesCruzadas(deformar(m, prep, postura('cabeca-baixa')), m.faces).length; };
+  it.each([['pessoa-1', 106, 1], ['pessoa-1', 112, 1], ['pessoa-1', 100, 1.3], ['pessoa-1', 106, 1.2], ['pessoa-2', 122, 1.2]])('%s com rosto de %i e pescoço %f estica abaixo do teto', (nome, largura, regiao) => {
+    expect(esticao(com(nome, largura, regiao))).toBeLessThanOrEqual(TETO_DO_ESTICAO);
+  });
+  it('acusa a faixa que não desce, no médio e no grosso', () => {
+    expect(esticao(com('pessoa-1', 112), SEM_DESCER)).toBeGreaterThan(TETO_DO_ESTICAO);
+    expect(esticao(com('pessoa-1', 106, 1.2), SEM_DESCER)).toBeGreaterThan(TETO_DO_ESTICAO);
+  });
+  it.each([['pessoa-1', 85], ['pessoa-1', 106], ['pessoa-1', 112], ['pessoa-2', 122]])('%s com rosto de %i não enfia o queixo no peito', (nome, largura) => {
+    expect(queixo(com(nome, largura))).toBe(0);
+  });
+  it('acusa a faixa descida em toda largura', () => {
+    for (const [nome, largura] of [['pessoa-1', 85], ['pessoa-1', 112], ['pessoa-2', 122]]) expect(queixo(com(nome, largura), TODA), `${nome} ${largura}`).toBeGreaterThan(0);
+  });
 });

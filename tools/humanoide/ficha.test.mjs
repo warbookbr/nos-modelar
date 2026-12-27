@@ -18,7 +18,10 @@ import { CAMADAS_DA_FICHA, LEITORES, MEDIDAS_DO_PORTE, REGIOES_DA_FICHA, sha256D
 import { lerSalva, nomesSalvos } from '../corpo/fichas.mjs';
 import { comLargura } from './corpo-de-hoje.mjs';
 import { PASTA_DAS_FICHAS, atual, lerNova, medidasDo, migrarFicha, paraOGerador, serializar } from './ficha-de-hoje.mjs';
-import { conferirArquivo, conferirNova, guardarNova, migrarSalvas, textoMigrado } from './ficha.mjs';
+import { conferirArquivo, conferirNova, guardarNova, migrarSalvas, principal, textoMigrado } from './ficha.mjs';
+import { formaQueMudou } from '../corpo/fichas.mjs';
+import { sha256Hex } from '../../procedural/nucleo/sha256.js';
+import { defeitoDosAceites, lerAceite } from '../../procedural/nucleo/aceite.js';
 
 const nomes = nomesSalvos();
 const zumbi = () => structuredClone(lerNova('zumbi-b'));
@@ -227,9 +230,9 @@ describe('guardar, migrar e conferir', () => {
   });
   it('com o aceite do movimento a @2 aprovada continua quando só o peso mudou, e cai quando a forma muda', () => {
     const DITO = 'mexe no ombro, pode, 2027-01-05';
-    const pasta = copia('zumbi-b'); mexer(pasta, 'zumbi-b', (f) => { nivel(f).sha256.malha.perto = SHA; nivel(f).aprovacao.forma = sha256DaForma(nivel(f).sha256); });
+    const pasta = copia('zumbi-b'); mexer(pasta, 'zumbi-b', (f) => { nivel(f).sha256.malha.perto = SHA; nivel(f).aprovacao.aceites.at(-1).para.perto = SHA; nivel(f).aprovacao.forma = sha256DaForma(nivel(f).sha256); });
     expect(guardarNova('zumbi-b', { pasta, aceite: DITO, ...semMovimentos }).aviso).toBeNull();
-    const f = lerNova('zumbi-b', pasta); expect([nivel(f).forma, nivel(f).aprovacao.aceites.at(-1), nivel(f).aprovacao.forma]).toEqual(['aprovada', DITO, sha256DaForma(nivel(f).sha256)]);
+    const f = lerNova('zumbi-b', pasta); expect([nivel(f).forma, nivel(f).aprovacao.aceites.at(-1), nivel(f).aprovacao.forma]).toEqual(['aprovada', { texto: 'mexe no ombro, pode', data: '2027-01-05', de: { ...nivel(f).sha256.malha, perto: SHA }, para: nivel(f).sha256.malha }, sha256DaForma(nivel(f).sha256)]);
     mexer(pasta, 'zumbi-b', (x) => { x.camadas.cabeca.nariz.largura -= 2; });
     expect(() => guardarNova('zumbi-b', { pasta, aceite: DITO, ...semMovimentos })).toThrow(/não cobre/);
     expect(guardarNova('zumbi-b', { pasta, aceite: DITO, substituir: true, ...semMovimentos }).aviso).toContain('o aceite não vale');
@@ -253,9 +256,76 @@ describe('guardar, migrar e conferir', () => {
     const fina = comLargura(lerNova('pessoa-2'), 0.75, 'fina');
     expect(conferirNova(fina).join('\n')).toMatch(/poses e movimentos: .*punho/);
   });
-  it('o sha256 da forma muda com qualquer malha e com as cores, e não com a imagem', () => {
+  it('o selo da forma muda com qualquer malha, com as cores, com a imagem e com o repouso', () => {
     const s = nivel(zumbi()).sha256;
     for (const v of Object.keys(s.malha)) expect(sha256DaForma({ ...s, malha: { ...s.malha, [v]: SHA } })).not.toBe(sha256DaForma(s));
-    expect(sha256DaForma({ ...s, cores: SHA })).not.toBe(sha256DaForma(s)); expect(sha256DaForma({ ...s, imagem: SHA })).toBe(sha256DaForma(s));
+    expect(sha256DaForma({ ...s, cores: SHA })).not.toBe(sha256DaForma(s)); expect(sha256DaForma({ ...s, imagem: SHA })).not.toBe(sha256DaForma(s));
+    for (const v of Object.keys(s.repouso)) expect(sha256DaForma({ ...s, repouso: { ...s.repouso, [v]: SHA } })).not.toBe(sha256DaForma(s));
+    expect(sha256DaForma({ ...s, repouso: undefined })).not.toBe(sha256DaForma(s));
+  });
+
+  /* o zumbi-b com o peso de `perto` de antes: o registro, o selo e o último aceite dizem a mesma malha, que o gerador já não faz */
+  const pesoDeAntes = (muda = () => {}) => {
+    const pasta = copia('zumbi-b');
+    mexer(pasta, 'zumbi-b', (f) => { nivel(f).sha256.malha.perto = SHA; nivel(f).aprovacao.aceites.at(-1).para.perto = SHA; muda(nivel(f)); nivel(f).aprovacao.forma = sha256DaForma(nivel(f).sha256); });
+    return pasta;
+  };
+  const guarda = (pasta, opcoes) => guardarNova('zumbi-b', { pasta, ...semMovimentos, ...opcoes });
+  const estado = (pasta) => nivel(lerNova('zumbi-b', pasta));
+  it('o que da forma mudou é visto em cada versão do repouso, nas cores e na imagem', () => {
+    const s = nivel(zumbi()).sha256;
+    expect(formaQueMudou(s, s)).toEqual([]);
+    for (const v of Object.keys(s.malha)) expect(formaQueMudou(s, { ...s, repouso: { ...s.repouso, [v]: SHA } })).toEqual([`repouso de ${v}`]);
+    for (const c of ['cores', 'imagem']) expect(formaQueMudou(s, { ...s, [c]: SHA })).toEqual([c]);
+    /* a ficha de antes do repouso: a malha idêntica o prova; com o peso mudado, não há prova, e a recusa ensina a gravar */
+    const antiga = { ...s, repouso: undefined };
+    expect(formaQueMudou(antiga, s)).toEqual([]);
+    for (const v of Object.keys(s.malha)) expect(formaQueMudou(antiga, { ...s, malha: { ...s.malha, [v]: SHA } }).join()).toMatch(/grave-o com o gerador antigo/);
+  });
+  it('recusa o aceite com data que não existe, texto que já aceitou outra mudança ou sem mudança nenhuma', () => {
+    for (const ruim of ['xx 9999-99-99', 'ok 2026-13-45', 'pode, 2026-02-30', 'pode, 2027-02-29', '2026-12-26', 'pode aplicar', '']) expect(() => lerAceite(ruim), ruim).toThrow(/não diz o que a pessoa disse/);
+    expect(lerAceite('pode aplicar, 2028-02-29')).toEqual({ texto: 'pode aplicar', data: '2028-02-29' });
+    expect(() => guarda(pesoDeAntes(), { aceite: 'pode aplicar, 2027-01-05' })).toThrow(/já aceitou outra mudança/);
+    expect(() => guarda(copia('zumbi-b'), { aceite: 'nada, 2026-12-26' })).toThrow(/nada mudou no movimento/);
+    expect(() => guarda(copia('pessoa-1'), { aceite: 'x' })).toThrow();
+    expect(() => guardarNova('pessoa-1', { pasta: copia('pessoa-1'), aceite: 'pode, 2027-01-05', ...semMovimentos })).toThrow(/não tem aprovação a manter/);
+  });
+  it('a lista de aceites é presa à malha gravada, em cadeia', () => {
+    const s = nivel(zumbi()).sha256.malha; const [a] = nivel(zumbi()).aprovacao.aceites;
+    expect(defeitoDosAceites([a], s)).toBeNull();
+    const b = { texto: 'outro', data: '2027-01-05', de: s, para: { ...s, perto: SHA } };
+    expect(defeitoDosAceites([a, b], b.para)).toBeNull();
+    for (const [lista, malha, diz] of [
+      [[a], b.para, /não é o da malha gravada/], [[b, b], b.para, /não é a do aceite anterior/], [[{ ...a, data: '9999-99-99' }], s, /não existe/], [[{ ...a, para: a.de }], a.de, /nada mudou/],
+      [['pode aplicar, 2026-12-26'], s, /os campos são/], [[a, { ...b, texto: a.texto }], b.para, /já aceitou outra mudança/], [[], s, /pelo menos um/],
+    ]) expect(defeitoDosAceites(lista, malha)).toMatch(diz);
+  });
+  it('não leva adiante a aprovação cujo selo não é o da forma gravada, nem a que não tem registro', () => {
+    for (const estraga of [(f) => { nivel(f).aprovacao.forma = SHA; }, (f) => { nivel(f).sha256.repouso.perto = SHA; }, (f) => { nivel(f).sha256.imagem = SHA; }, (f) => { nivel(f).aprovacao = null; }]) {
+      const pasta = copia('zumbi-b'); mexer(pasta, 'zumbi-b', estraga);
+      for (const opcoes of [{}, { aceite: 'ok, 2027-01-05' }, { aceite: 'ok, 2027-01-05', substituir: true }]) expect(() => guarda(pasta, opcoes)).toThrow(/o registro não vale/);
+      expect(guarda(pasta, { substituir: true }).aviso).toContain('o registro não vale');
+      expect([estado(pasta).forma, estado(pasta).aprovacao]).toEqual(['sem-aprovacao', null]);
+    }
+  });
+  it('a imagem nova derruba a aprovação, mesmo com --substituir ou com o aceite', () => {
+    const pasta = pesoDeAntes((n) => { n.sha256.imagem = SHA; });
+    expect(() => guarda(pasta)).toThrow(/mudaria em .*imagem/);
+    expect(() => guarda(pasta, { aceite: 'ok, 2027-01-05' })).toThrow(/mudou imagem, o que o aceite de movimento não cobre/);
+    const so = copia('zumbi-b'); mexer(so, 'zumbi-b', (f) => { nivel(f).sha256.imagem = SHA; nivel(f).aprovacao.forma = sha256DaForma(nivel(f).sha256); });
+    expect(guarda(so, { substituir: true }).aviso).toContain('mudou em imagem');
+    expect([estado(so).forma, estado(so).aprovacao]).toEqual(['sem-aprovacao', null]);
+  });
+  it('a ficha de antes do repouso, com o selo de então e a malha, as cores e a imagem idênticas, fica aprovada e passa a dizê-lo', () => {
+    /* o selo gravado antes do repouso: o sha256 das quatro malhas e das cores */
+    const { malha, cores } = nivel(zumbi()).sha256; const deEntao = `sha256:${sha256Hex(JSON.stringify([['perto', 'longe', 'rigido', 'rigido-longe'].map((v) => malha[v]), cores]))}`;
+    const pasta = copia('zumbi-b'); mexer(pasta, 'zumbi-b', (f) => { delete nivel(f).sha256.repouso; nivel(f).aprovacao.forma = deEntao; });
+    expect(conferirArquivo(join(pasta, 'zumbi-b.json'), semMovimentos)).toEqual([]);
+    expect(() => guarda(pasta, { aceite: 'ok, 2027-01-05', substituir: true })).toThrow(/nada mudou no movimento/);
+    expect(guarda(pasta).aviso).toBeNull();
+    expect(estado(pasta)).toEqual(nivel(zumbi()));
+  });
+  it('recusa na linha de comando a opção sem valor, vazia ou de outro comando', () => {
+    for (const args of [['--aceite'], ['--aceite='], ['--aceite=  '], ['--aceito=ok, 2027-01-05'], ['--perder'], ['--aceite=a, 2027-01-05', '--aceite=b, 2027-01-05']]) expect(() => principal(['guardar', 'zumbi-b', ...args]), args.join(' ')).toThrow(/não serve a 'guardar'/);
   });
 });
