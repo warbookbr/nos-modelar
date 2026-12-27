@@ -50,6 +50,8 @@ export const TESTES_LENTOS = [
   'procedural/familias/corpo/ficha-campos.test.mjs',
   /* 2026-12-26: o ombro, o joelho e o pescoço em movimento, cada um com o peso de antes plantado; 10 s sozinho com outras cargas, contra o teto de 12 s no CI (fatia 6 dos humanoides com variações) */
   'procedural/familias/corpo/ombro.test.mjs',
+  /* 2026-12-27: um sorteio fixo de fichas e os cantos de ombro e peito, nas poses e nos 13 movimentos, com a boca e sem ela; perto de 1 minuto (revisão do ombro novo) */
+  'procedural/familias/corpo/ombro-sorteio.test.mjs',
   /* 2026-12-26: um repositório de prova com dois commits, cada lado num processo, e a bancada aberta duas vezes; de 20 a 30 s sozinho (plano do aceite por perfil, fatia 2) */
   'tools/modelar/antes-e-depois.test.mjs',
   /* 2026-12-25: cada opção de teto do carro low poly nos treze perfis; uns 6 s sozinho e de 14 a 17 s no CI, contra sete perfis antes das picapes e dos SUVs (plano das famílias do jogo, fatia 2) */

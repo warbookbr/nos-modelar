@@ -85,6 +85,8 @@ A malha do ombro é refeita aqui, por observação da pessoa em 2026-12-26: a ca
 
 Feita em 2026-12-27, com a forma parada ainda por aprovar. A malha nova também responde pelo vinco atrás do ombro no golpe-b dos vivos, que o peso de 2026-12-26 piorou (pessoa-1 de 84 para 108 graus, pessoa-2 de 84 para 118) e o `ombro.test.mjs` guarda com teto de 120 como piora conhecida. Dividir meio a meio o peso do ponto de trás do anel devolve os 84, mas muda o Zumbi B já aceito.
 
+A malha nova está no gerador desde 2026-12-27, com a forma do Zumbi B aprovada ("Aprovo a forma"). Onde ela cruza ou cai abaixo do piso, `ombro.js` usa o ombro antigo: 7 das fichas de ajuste e 3 das 100 de validação. Por isso duas fichas vizinhas podem sair com ombros diferentes. O corpo sem roupa refaz a boca para toda a faixa de larguras e tira essa volta; a manga que afina na axila com o braço todo erguido, no golpe-a, entra na mesma correção.
+
 ### 5. Menor de idade
 
 `conferirFicha` passa a contar, em cada versão e nível, faces com zona `pele` cujo osso dominante é do tronco, quadril ou pernas quando a ficha declara `cobre`. Gate: 0 face nas fichas certas e 32 recusadas com a camisa encurtada até a cintura (medido no protótipo, perto e longe). Antes disso o gerador novo não atende menor.

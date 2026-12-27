@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 935,
+  "verificacoes": 936,
   "gates": 46,
-  "testes": 889,
-  "completas": 158,
+  "testes": 890,
+  "completas": 159,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1573,6 +1573,23 @@
     "teto": "40",
     "origem": "plano dos humanoides com variações, fatia 3, 2026-12-26",
     "prova": "procedural/familias/corpo/imagem-no-corpo.test.mjs, casos \"acusa\" e \"recusa\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/ombro-sorteio.test",
+   "caminho": "procedural/familias/corpo/ombro-sorteio.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "a boca do braço recusa, em repouso ou em movimento, uma ficha que sem ela gerava",
+    "escopo": [
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "120",
+    "origem": "a revisão do ombro novo achou 23 recusas em 360 fichas novas, contra 10 antes, 2026-12-27",
+    "prova": "procedural/familias/corpo/ombro-sorteio.test.mjs, caso \"acusa a boca posta em toda ficha\""
    }
   },
   {

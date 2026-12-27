@@ -36,12 +36,13 @@ function tronco() {
 }
 /* o desenho da emenda do braço, no formato de `tubos.js`: a boca inclinada como a cava de uma camisa, com um laço que não passa pelo alto. Os números saíram de uma
    busca sobre o corpo de 1,80 m, pela quebra do ombro parado e nos golpes, e `ombro.test.mjs` cobra o que eles dão */
-const BOCA_DO_BRACO = {
+const congelar = (x) => { if (x && typeof x === 'object') Object.values(x).forEach(congelar); return Object.freeze(x); };
+const BOCA_DO_BRACO = congelar({
   osso: 'ombro.E', de: ['torax', 'pescoco'],
   contorno: { desliza: [0.2145, 0.0226, -0.0477, 0.0242], x: [0.0251, 0.1451, -0.0406, 0.3528], y: [0.062, -0.0736, -0.0131, -0.1219], paraOsso: [0.4092, 0.4775, 0.352, -0.1055], paraAnel: [-0.027100000000000006, 0.1572, 0.1219, 0.2087] },
   anel: { abre: [-0.1222, -0.0094, -0.17, -0.1888], avanca: [-0.1727, 0.0808, 0.0883, 0.4567], paraOsso: [-0.2243, -0.1863, 0.3314, -0.2045] },
   laco: { soPerto: true, desde: 0.15, em: [0.5056, -0.0968, -0.0102, -0.084], paraAnel: [0.4789, 0.0521, -0.1132, 0.1029], estufa: [0.0625, 0.0806, 0.1278, 0.2447] },
-};
+});
 function braco() {
   return {
     id: 'braco', suaviza: 0, transicoes: { 'antebraco.E': 0.6 }, lados: 12, espelha: true, raiz: 'torax', ossos: ['ombro.E', 'braco.E', 'antebraco.E', 'mao.E'], ponta: [690, 950, 0], frente: [0, 0, 1], lado: [1, 0, 0], incha: 3,

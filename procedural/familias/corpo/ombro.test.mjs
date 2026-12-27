@@ -103,6 +103,21 @@ describe.each(['pessoa-1', 'pessoa-2'])('a dobra entre a gola e a manga da %s', 
   it('no golpe-b fica abaixo de 80 graus, e sem a boca passa disso', () => { expect(dobraDoAlto(novo, 'golpe-b', 'E')).toBeLessThan(80); expect(dobraDoAlto(antes, 'golpe-b', 'E')).toBeGreaterThan(80); });
 });
 
+/* o laço existe para o golpe-b de perto, e não vai para a versão de longe */
+describe('o laço da boca', () => {
+  const f = pessoa('zumbi-b', {});
+  const semLaco = () => { const b = corpoDeBase(); const janela = b.tubos.find((t) => t.id === 'braco').inicio.janela; const { laco, ...boca } = janela.boca; janela.boca = boca; return b; };
+  it('segura o volume do braço no golpe-b de perto, e sem ele o braço cede', () => {
+    expect(pior(malhaDaFicha(f), 'golpe-b', 'braco.E')).toBeGreaterThan(0.875);
+    expect(pior(malhaDaFicha(f, { base: semLaco() }), 'golpe-b', 'braco.E')).toBeLessThan(0.86);
+  });
+  it('fica fora da versão de longe, e de perto acrescenta 36 triângulos', () => {
+    const faces = (detalhe, base) => malhaDaFicha(f, { detalhe, explica: false, ...(base ? { base } : {}) }).faces.length;
+    expect(faces('longe')).toBe(faces('longe', semLaco()));
+    expect(faces('perto') - faces('perto', semLaco())).toBe(36);
+  });
+});
+
 /* o fundo visto através da axila, de frente e parado, nos dois braços */
 function vaoDeFrente(m) {
   const postura = lerClipeDoCorpo(prep, clipe('parado')).postura(0); const V = deformar(m, prep, postura); const { posicoes } = cinematicaDireta(prep, postura);

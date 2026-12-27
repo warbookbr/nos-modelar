@@ -19,7 +19,8 @@
    Cada valor é `[constante, alto, frente, meio]` e vale em volta da boca como `c + alto·u + frente·f + meio·(u² − ½)`, com u de −1 embaixo a 1 no alto do anel e f
    de −1 atrás a 1 na frente. Os comprimentos são em raios do primeiro anel do ramo, para o desenho acompanhar a largura dele; x inverte no tubo espelhado.
    `{ osso, de, contorno: { desliza, x, y, paraOsso, paraAnel }, anel: { abre, avanca, paraOsso }, laco: { desde, em, paraAnel, estufa } }`: `desliza` é a fração
-   do caminho até o anel, `paraOsso` a fração do peso dos ossos `de` (ou de todo o peso, no anel) que vai para o `osso`, negativa devolve ao primeiro de `de`,
+   do caminho até o anel. No `contorno`, `paraOsso` positivo é a fração do peso dos ossos `de` que vai para o `osso`, e negativo é a fração do peso que o ponto já tem no
+   `osso` e que volta ao primeiro de `de`; no `anel`, é a fração de todo o peso que vai para o `osso`, e o negativo vale zero.
    `paraAnel` a fração que o ponto toma do peso do anel, `abre` afasta do eixo da boca e `avanca` vai ao longo dele. O laço existe onde o ponto está
    pelo menos `desde` abaixo do alto (0 no alto, 1 embaixo), na fração `em` do caminho, `estufa` para fora. O laço é opcional, e com `soPerto` sai da versão de longe.
    `suaviza` no tubo troca, na costura dele, o do perfil. O perfil declara em `esqueleto` o esqueleto para que foi medido, e outro é recusado.
