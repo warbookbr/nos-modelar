@@ -62,7 +62,7 @@ Instalar uma versão nova edita o mesmo prefab: guid, objetos, componentes e fil
 
 Volta ao valor do pacote a cada instalação: no osso e no nó, o nome, o pai, a posição, o giro e a escala locais; no `.anim`, as curvas, os ajustes de ciclo (`loopTime` e companhia) e os eventos `ModelarEvento`, e o que o jogo editar nisso se perde; no `PacoteModelar`, todos os campos.
 
-Osso que sai do pacote continua no prefab, com aviso de cada um. `-modelarRemoverOssos` o retira quando o jogo não pôs nada nele. Um osso novo pede montar de novo todos os pacotes da classe, e o instalador recusa mudar a pasta comum se algum instalado dela não vier junto. O Humanoid que a Unity não aceita é recusa, sem cair para Generic.
+Clipe renomeado pela tabela guarda o `.anim` e a referência do controlador, e o instalador avisa cada um, com as duas velocidades quando ela muda: nomes de estado e valores escritos no jogo não mudam sozinhos. Osso que sai do pacote continua no prefab, com aviso de cada um. `-modelarRemoverOssos` o retira quando o jogo não pôs nada nele. Um osso novo pede montar de novo todos os pacotes da classe, e o instalador recusa mudar a pasta comum se algum instalado dela não vier junto. O Humanoid que a Unity não aceita é recusa, sem cair para Generic.
 
 Depois de importar, o instalador confere o que o glTFast anotou de erro em cada `.glb` e se cada imagem dos materiais chegou numa textura do mesmo tamanho; o que faltar é recusado com a causa, e o projeto volta ao que era. O pacote UPM pede os módulos Image Conversion e Unity Web Request Texture, sem os quais o glTFast segue sem a pintura.
 

@@ -8,7 +8,7 @@ import { dirname, join } from 'node:path';
 import { montarPacote, sha256 } from '../src/index.js';
 import { escreverGlb, lerGlb } from '../../exportador-gltf/src/glb.js';
 import { pngInteiro } from '../../textura/src/png.js';
-import { articulado, comImagem, mexer } from '../tests/casos.js';
+import { articulado, comImagem, comMovimentos, mexer } from '../tests/casos.js';
 import { AQUI, UPM, projeto, rodar } from './unity.mjs';
 
 const PROJETO = join(tmpdir(), 'modelar-prova-unity');
@@ -31,8 +31,14 @@ const zero = { posicao: [0, 0, 0], giro: [0, 0, 0, 1] };
 const COLISORES = [{ id: 'cranio', osso: 'cabeca', forma: 'esfera', ...zero, medidas: [0.12] }, { id: 'peito', osso: 'peito', forma: 'capsula', ...zero, medidas: [0.15, 0.3] }];
 const QUADRIL = { id: 'quadril', osso: 'quadril', forma: 'esfera', ...zero, medidas: [0.14] };
 
-function gravar(nome, id, versao, { chapeu = true, colisores = COLISORES, tabela = null, anterior = null, estragar = null, longe = 'longe' } = {}) {
-  const niveis = ['perto', longe].map((n) => ({ nome: n, ...corpo(1500, chapeu) }));
+/* o clipe 'andando' com outro nome e outra velocidade */
+function correndo({ bytes, movimentos }) {
+  const m = { ...movimentos, clipes: movimentos.clipes.map((c) => (c.id === 'andando' ? { ...c, id: 'correndo', velocidade: [0, 0, 2.5] } : c)) };
+  return { bytes: comMovimentos(bytes, m), movimentos: m };
+}
+
+function gravar(nome, id, versao, { chapeu = true, colisores = COLISORES, tabela = null, anterior = null, estragar = null, longe = 'longe', muda = (x) => x } = {}) {
+  const niveis = ['perto', longe].map((n) => ({ nome: n, ...muda(corpo(1500, chapeu)) }));
   const { arquivos } = montarPacote({
     id, versao, classe: 'medio', niveis: niveis.map(({ nome: n, bytes }) => ({ nome: n, bytes, ...(n === 'perto' ? {} : { fracaoDaTela: 0.01 }) })), movimentos: niveis[0].movimentos,
     declaracoes: { encaixes: [{ id: 'na-mao', osso: 'mao.D', ...zero }], colisores }, tabela, versaoAnterior: anterior,
@@ -66,6 +72,7 @@ for (const id of ['a', 'b']) {
   gravar('v11', id, '1.1.0', { colisores: [QUADRIL, ...COLISORES], anterior: '1.0.0' });
   gravar('v2', id, '2.0.0', { chapeu: false, colisores: [QUADRIL, ...COLISORES], anterior: '1.1.0', tabela: { ossos: { chapeu: null }, nos: { chapeu: null } } });
   gravar('v3', id, '3.0.0', { chapeu: false, longe: 'distante', colisores: [QUADRIL, ...COLISORES], anterior: '2.0.0', tabela: { niveis: { longe: 'distante' } } });
+  gravar('v4', id, '4.0.0', { chapeu: false, longe: 'distante', colisores: [QUADRIL, ...COLISORES], anterior: '3.0.0', tabela: { clipes: { andando: 'correndo' }, eventos: { 'andando/passo': 'correndo/passo' } }, muda: correndo });
 }
 /* passam na conferência e falham depois da cópia */
 gravar('quebrado', 'a', '1.2.0', { anterior: '1.0.0', estragar: (m, arq) => trocar(arq, m, 'a', 'modelo.perto.glb', new Uint8Array(64)) });
