@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3395 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3396 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -768,6 +768,10 @@
 - `README.md` — Navegação de receitas, 2026-11-05
 - `hash-da-malha.mjs` — hash-da-malha.mjs — o hash da malha canônica de uma receita, para provar que a divisão em arquivos não muda nada.
 
+## docs/modelar/banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/
+
+- `TENTATIVAS.md` — Tentativas: o mesmo carro em mais de um nível de detalhe
+
 ## docs/modelar/banco-de-provas/nucleo-para-receita-2026-11-14/
 
 - `prova-memoria-do-sedan.mjs` — prova-memoria-do-sedan.mjs — a memória de execução na carroceria do sedã: o tempo e o neutro bit a bit. Uso, da raiz do repositório (cada modo leva de 3 a 4 …
@@ -1171,6 +1175,7 @@
 - `2026-12-26-contrato-da-pessoa.md` — Contrato da pessoa e lote de prova
 - `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
 - `2026-12-26-pacote-para-o-jogo.md` — Pacote pronto para o jogo
+- `2026-12-27-niveis-de-detalhe-do-carro.md` — O gerador de carro faz o mesmo carro em mais de um nível de detalhe
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -1227,7 +1232,6 @@
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
 - `2026-12-26-gerador-de-roupa.md` — Gerador de roupa
 - `2026-12-26-motor-de-pessoas.md` — Motor de pessoas: plano-raiz do corpo, esqueleto, roupa e pacote
-- `2026-12-27-niveis-de-detalhe-do-carro.md` — O gerador de carro faz o mesmo carro em mais de um nível de detalhe
 
 ## docs/modelar/usar/
 

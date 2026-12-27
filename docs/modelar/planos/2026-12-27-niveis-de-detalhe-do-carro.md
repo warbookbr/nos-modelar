@@ -1,14 +1,14 @@
 # O gerador de carro faz o mesmo carro em mais de um nível de detalhe
 
-**Estado:** rascunho
+**Estado:** ativo
 
 **Núcleo:** não
 
-**Território:** a declarar ao ativar o plano: `procedural/familias/carro-lowpoly/`, `.claude/skills/modelar-carro-low-poly/`, `docs/modelar/banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/`
+**Território:** `procedural/familias/carro-lowpoly/`, `.claude/skills/modelar-carro-low-poly/`, `docs/modelar/banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/`
 
-**Responsável:** a IA da sessão conduz; a pessoa escolhe o nível por imagem e aprova a forma. Ela pediu: "eu gostaria de um plano para ensinar o motor a variar para carros mais detalhados" (por: brigsd, 2026-12-27).
+**Responsável:** a IA da sessão conduz; a pessoa escolhe o nível por imagem e aprova a forma. Ela pediu: "eu gostaria de um plano para ensinar o motor a variar para carros mais detalhados" (por: brigsd, 2026-12-27), e aprovou a abertura: "sim, pode abrir o plano e começar pelos desenhos do sedã" (por: brigsd, 2026-12-27).
 
-**Repositório e base:** este repositório, na main de 2026-12-27; o commit se declara ao ativar.
+**Repositório e base:** este repositório, no commit `b8afd74d3`, de 2026-12-27.
 
 ## Problema observado
 

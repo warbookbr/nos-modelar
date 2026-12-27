@@ -111,6 +111,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Material com transparência — as medidas](material-transparencia-2026-12-14/README.md) — `material-transparencia-2026-12-14`
 - [Motor de pessoas: as análises de 2026-12-26](motor-de-pessoas-2026-12-26/README.md) — `motor-de-pessoas-2026-12-26`
 - [Navegação de receitas, 2026-11-05](navegacao-de-receitas-2026-11-05/README.md) — `navegacao-de-receitas-2026-11-05`
+- [Tentativas: o mesmo carro em mais de um nível de detalhe](niveis-de-detalhe-do-carro-2026-12-27/TENTATIVAS.md) — `niveis-de-detalhe-do-carro-2026-12-27`
 - `nucleo-para-receita-2026-11-14`
 - [Opções de material do furgão: brancos, plásticos e aços de roda](opcoes-de-material-furgao-2026-12-03/README.md) — `opcoes-de-material-furgao-2026-12-03`
 - [Operações repartidas entre núcleos: onde vai o tempo dentro do corte das aberturas](operacoes-repartidas-2026-11-26/README.md) — `operacoes-repartidas-2026-11-26`
