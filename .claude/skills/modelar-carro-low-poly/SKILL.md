@@ -23,7 +23,7 @@ A família `carro-lowpoly` faz sedã, hatch de quatro portas, perua de duas port
 4. Sem estilo, siga as proporções abaixo.
 5. Meça com `npm run descrever` e com a guarda do acervo da peça, e olhe lateral e isométricas por `npm run bancada -- --enquadrar`.
 6. Passe uma vez pelo `critico-visual`, como manda a ficha de `npm run lugar -- <peça>`.
-7. Capture de novo (o pacote as apaga) e leve à pessoa.
+7. Capture de novo (o pacote apaga) e leve à pessoa.
 
 ## As proporções que decidem
 
