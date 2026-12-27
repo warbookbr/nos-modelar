@@ -5,8 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3414 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
-3413 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3415 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1183,7 +1182,6 @@
 - `2026-12-26-contrato-da-pessoa.md` — Contrato da pessoa e lote de prova
 - `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
 - `2026-12-26-pacote-para-o-jogo.md` — Pacote pronto para o jogo
-- `2026-12-27-niveis-de-detalhe-do-carro.md` — O gerador de carro faz o mesmo carro em mais de um nível de detalhe
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
