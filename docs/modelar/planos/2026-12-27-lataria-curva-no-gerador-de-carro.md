@@ -50,6 +50,8 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
 ## Fatias
 
 1. O desenho: o mesmo sedã em três versões de lataria, a suavizada, a intermediária e a realista, ao lado do detalhado de hoje, com os triângulos, o tempo de geração e o que cada uma pede do gerador; a pessoa escolhe a versão e o teto.
+
+   Andamento em 2026-12-28: as três versões estão desenhadas e medidas em [`TENTATIVAS.md`](../banco-de-provas/lataria-curva-2026-12-27/TENTATIVAS.md), com 65.918, 112.442 e 204.452 triângulos. As curvas saem das medidas do perfil. Dos 19 perfis, os conversíveis ainda quebram e as picapes saem com a caçamba tampada. Falta a pessoa escolher a versão e o teto.
 2. A técnica escolhida no gerador, em quatro carros de formas diferentes, com a conferência da superfície e o aceite.
 3. Os outros perfis, com o aceite e a assinatura.
 4. A skill, a prova com o agente novo e o fechamento.

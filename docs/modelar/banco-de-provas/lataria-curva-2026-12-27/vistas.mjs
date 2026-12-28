@@ -17,6 +17,6 @@ export function vistas(E) {
     pontaDaFrente: { olho: [1500 * f, luz + 420, A.zFrente + 2600], alvo: [170, luz - 90, A.zFrente - 300], campo: 27, l, a: 700 },
     pontaDeTras: { olho: [1500 * f, luz + 560, A.zTras - 2700], alvo: [170, luz - 60, A.zTras + 300], campo: 27, l, a: 700 },
     paraLama: { olho: [X + 1900, 1000, A.zD + 1500], alvo: [X - 80, A.R + 170, A.zD - 30], campo: 28, l, a: 700 },
-    cintura: { olho: [X + 1700, E.corpo.at(-1)[1] + 380, A.zT - 300], alvo: [X - 80, E.corpo.at(-1)[1] - 130, 250], campo: 38, l, a: 700 },
+    cintura: { olho: [X + 1700, E.corpo.at(-1)[1] + 380, A.zT - 300], alvo: [X - 80, E.corpo.at(-1)[1] - 130, 250], campo: 43, l, a: 700 },
   };
 }

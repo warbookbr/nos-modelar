@@ -19,9 +19,9 @@ const pot = (t, e) => (t > 0 ? t ** e : 0);
    largura crescem com a largura do carro (`e`), e nenhuma depende de perfil */
 export const VERSOES = Object.freeze({
   suavizada: {
-    planta: 34, plantaAtras: 26, barriga: 12, inclina: 0.02, quinaDaCintura: 26, concavo: 0, arco: 6, largoDoArco: 120,
+    planta: 46, plantaAtras: 34, barriga: 12, inclina: 0.02, quinaDaCintura: 26, concavo: 0, arco: 6, largoDoArco: 120,
     coroaDoCapo: 16, crista: 0, coroaDoTeto: 16, arcoDoTeto: 14, barrilDaCabine: 7, plantaDaCabine: 12, vidro: 22, flechaDoVidro: 6,
-    pontaEmPlanta: 34, pontaDeitada: 14, cantoDeCima: 46, cantoDaPonta: 92, bordaDoCapo: 60, fundo: 40, tetoLado: 56, tetoVidro: 90, coluna: 40, uniao: 10, uniaoAtras: 16, paraChoqueNaChapa: false, cauda: 0,
+    pontaEmPlanta: 34, pontaDeitada: 14, cantoDeCima: 56, cantoDaPonta: 105, bordaDoCapo: 66, fundo: 40, tetoLado: 62, tetoVidro: 90, coluna: 48, uniao: 12, uniaoAtras: 16, paraChoqueNaChapa: false, cauda: 0,
   },
   intermediaria: {
     planta: 62, plantaAtras: 48, barriga: 16, inclina: 0.045, quinaDaCintura: 44, concavo: 5, arco: 16, largoDoArco: 135,
@@ -29,9 +29,9 @@ export const VERSOES = Object.freeze({
     pontaEmPlanta: 92, pontaDeitada: 34, cantoDeCima: 74, cantoDaPonta: 215, bordaDoCapo: 120, fundo: 70, tetoLado: 96, tetoVidro: 170, coluna: 62, uniao: 14, uniaoAtras: 60, paraChoqueNaChapa: false, cauda: 0,
   },
   realista: {
-    planta: 72, plantaAtras: 56, barriga: 20, inclina: 0.06, quinaDaCintura: 26, concavo: 11, arco: 19, largoDoArco: 125,
-    coroaDoCapo: 34, crista: 15, coroaDoTeto: 40, arcoDoTeto: 42, barrilDaCabine: 17, plantaDaCabine: 42, vidro: 56, flechaDoVidro: 14,
-    pontaEmPlanta: 122, pontaDeitada: 46, cantoDeCima: 66, cantoDaPonta: 250, bordaDoCapo: 105, fundo: 80, tetoLado: 88, tetoVidro: 190, coluna: 56, uniao: 14, uniaoAtras: 120, paraChoqueNaChapa: true, cauda: 9,
+    planta: 70, plantaAtras: 54, barriga: 20, inclina: 0.06, quinaDaCintura: 16, concavo: 10, soleira: 13, arco: 19, largoDoArco: 125,
+    coroaDoCapo: 32, crista: 11, domo: 10, coroaDoTeto: 40, arcoDoTeto: 42, barrilDaCabine: 17, plantaDaCabine: 42, vidro: 56, flechaDoVidro: 14,
+    pontaEmPlanta: 118, pontaDeitada: 40, cantoDeCima: 46, cantoDaPonta: 205, bordaDoCapo: 66, fundo: 60, tetoLado: 72, tetoVidro: 175, coluna: 48, uniao: 14, uniaoAtras: 120, paraChoqueNaChapa: true, cauda: 9,
   },
 });
 
@@ -65,6 +65,8 @@ export function campoDoCarro(E, V) {
     if (v.concavo) {
       const naPorta = 1 - suave(meiaPorta * 0.55, meiaPorta * 1.25, Math.abs(z - zMeio));
       baixo += v.concavo * naPorta * Math.exp(-(((y - yCavo) / (95 * e)) ** 2));
+      /* a soleira sai de novo embaixo do côncavo, com um vinco curto */
+      if (v.soleira) baixo -= v.soleira * naPorta * suave(ySoleira + 150 * e, ySoleira + 95 * e, y);
     }
     const u = Math.max(0, (y - yc) / (yOmbroAlto - yc));
     const cai = (M - xOmbroAlto) * 0.92;
@@ -107,7 +109,9 @@ export function campoDoCarro(E, V) {
     const r = s / (xOmbroAlto * 0.985);
     let y = meioDoTopo(z) - coroa(z) * r ** 2.2;
     /* a crista do para-lama sobe do capô entre o farol e a coluna; entre as duas fica o vale do capô */
-    if (v.crista) y += v.crista * Math.exp(-(((r - 0.83) / 0.16) ** 2)) * suave(pe[0] - 200, pe[0] + 200, z) * (1 - 0.4 * suave(A.zD, nariz[0], z));
+    if (v.crista) y += v.crista * Math.exp(-(((r - 0.83) / 0.13) ** 2)) * suave(pe[0] - 200, pe[0] + 200, z) * (1 - 0.4 * suave(A.zD, nariz[0], z));
+    /* dois vincos leves no capô: o meio dele fica um pouco acima dos lados */
+    if (v.domo) y += v.domo * suave(0.62, 0.5, r) * suave(pe[0] - 260, pe[0] + 60, z) * suave(nariz[0] + 10, nariz[0] - 420 * e, z);
     return y;
   };
 
@@ -118,7 +122,7 @@ export function campoDoCarro(E, V) {
     const yMeio = mistura(pc.yDe, pc.yAte, 0.8);
     const yAlto = luz.yAte;
     const fundoDaPonta = Math.min(...linha.map((p) => p[1]));
-    const sobe = Math.max(60, 0.45 * (yAlto - pc.yAte));
+    const sobe = Math.max(50, 0.32 * (yAlto - pc.yAte));
     return (s, y) => {
       let d = v.pontaEmPlanta * (s / M) ** 2.6 + v.pontaDeitada * pot((y - yMeio) / (yAlto - yMeio), 1.8) + 44 * e * pot((pc.yDe - y) / (pc.yDe - fundoDaPonta), 1.6);
       if (v.paraChoqueNaChapa) d -= avanca * (1 - suave(pc.yAte - 20, pc.yAte + sobe, y)) * suave(fundoDaPonta - 40, pc.yDe + 6, y);
@@ -192,7 +196,9 @@ export function campoDoCarro(E, V) {
     const k = 26;
     return (x, y, z) => {
       const s = Math.abs(x);
-      const alem = Math.abs(pc.zAte - luz.zFace);
+      /* a cava da placa tira o meio da barra da frente, que é o ponto mais avançado dela; o comprimento se mede na borda da cava */
+      const daPlaca = q > 0 ? Math.abs(dePonta(206, yM) - dePonta(0, yM)) : 0;
+      const alem = Math.abs(pc.zAte - luz.zFace) + daPlaca;
       const u = (y - yM) / h;
       let f = maior(s - Math.min(parede(yM, z) + 9 * e, M - 0.5), q * z - (dePonta(s, yM) - (dePonta(0, yM) - q * luz.zFace) + alem) + 5 * e * u * u, v.cantoDaPonta);
       f = maior(f, Math.abs(y - yM) - h, k);

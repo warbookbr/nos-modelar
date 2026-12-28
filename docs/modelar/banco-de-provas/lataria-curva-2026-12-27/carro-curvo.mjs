@@ -11,9 +11,9 @@ import { arredondar, caixa, correr, espelhar, osDois, porSecoes, prisma, reparti
 
 /* a malha e o acabamento de cada versão: `corda` e `giro` dizem até onde a chapa é repartida */
 const ACABAMENTO = {
-  suavizada: { corda: 3.5, giro: 27, celula: 200, menorLado: 40, lados: 24, fresta: 7, fundo: 9, cantoDaJanela: 14, cantoDaLuz: 8 },
-  intermediaria: { corda: 1, giro: 15, celula: 120, menorLado: 12, lados: 48, fresta: 6, fundo: 10, cantoDaJanela: 34, cantoDaLuz: 22 },
-  realista: { corda: 0.45, giro: 9, celula: 90, menorLado: 7, lados: 72, fresta: 4.5, fundo: 14, cantoDaJanela: 46, cantoDaLuz: 26 },
+  suavizada: { corda: 2, giro: 26, reflexo: 4, celula: 150, menorLado: 20, lados: 24, fresta: 7, fundo: 9, cantoDaJanela: 14, cantoDaLuz: 8 },
+  intermediaria: { corda: 0.9, giro: 22, reflexo: 1.8, celula: 110, menorLado: 10, lados: 48, fresta: 6, fundo: 10, cantoDaJanela: 34, cantoDaLuz: 22 },
+  realista: { corda: 0.5, giro: 14, reflexo: 1, celula: 90, menorLado: 6, lados: 72, fresta: 4.5, fundo: 14, cantoDaJanela: 46, cantoDaLuz: 26 },
 };
 const FORA = 60;
 const m2 = (a, b, t) => a + (b - a) * t;
@@ -38,14 +38,14 @@ export function carroCurvo(pedido, versao) {
   const malhas = new Map();
   const pele = (campo, limites, recuo, material, fino = 1) => {
     const chave = `${campo === C.cabine ? 'cabine' : campo === C.corpo ? 'corpo' : 'carro'} ${recuo} ${fino}`;
-    if (!malhas.has(chave)) malhas.set(chave, embrulhar(campo, limites, { ...W, corda: W.corda * fino, giro: Math.min(30, W.giro * (fino > 1 ? 1.5 : 1)), nivel: -recuo }));
+    if (!malhas.has(chave)) malhas.set(chave, embrulhar(campo, limites, { ...W, corda: W.corda * fino, giro: Math.min(30, W.giro * (fino > 1 ? 1.5 : 1)), reflexo: W.reflexo * fino, nivel: -recuo }));
     return solido(malhas.get(chave), chapa(material, campo));
   };
   let lataria = pele(C.carro, C.limites, 0, 'lataria');
   const RECUO_DO_VIDRO = V1 ? 5 : V3 ? 2.5 : 4;
   const FUNDO_DO_VIDRO = 22;
   const FUNDO_DA_LUZ = 30;
-  const [vidroFora, vidroFundo] = [RECUO_DO_VIDRO, FUNDO_DO_VIDRO].map((r, k) => pele(C.cabine, C.limitesDaCabine, r, k ? 'borracha' : 'vidro', k ? 3 : 1));
+  const [vidroFora, vidroFundo] = [RECUO_DO_VIDRO, FUNDO_DO_VIDRO].map((r, k) => pele(C.cabine, C.limitesDaCabine, r, k ? 'borracha' : 'vidro', k ? 3 : 0.5));
   const fundoDaLuz = pele(C.corpo, C.limites, FUNDO_DA_LUZ, 'bolsao', 3);
   const peleDaLuz = (recuo, material) => pele(C.corpo, C.limites, recuo, material, 1.5);
 
@@ -78,7 +78,7 @@ export function carroCurvo(pedido, versao) {
   };
   const JANELA = { dianteira: 'janelaDianteira', traseira: 'janelaTraseira', fixa: 'janelaFixa' };
   /* a janela sobe da linha do ombro o bastante para a chapa do pé dela aparecer, e fecha antes da coluna */
-  const janelas = Object.fromEntries(Object.entries(E.janelas).map(([k, pts]) => [k, limparContorno(pts).map(([z, y]) => [z, Math.max(y, A.yCintura + 10)])]));
+  const janelas = Object.fromEntries(Object.entries(E.janelas).map(([k, pts]) => [k, limparContorno(pts.map(([z, y]) => [z, Math.max(y, A.yCintura + 10)]))]));
   if (V3) {
     /* a faixa de vidro inteira: um contorno só, com as colunas de porta em preto atrás dos vidros */
     for (const grupo of [['dianteira', 'traseira'], ['fixa']]) {
@@ -96,7 +96,7 @@ export function carroCurvo(pedido, versao) {
         const coluna = caixa([0, X + 40], [A.yCintura - 40, A.altura], [zB, zA], plano('borracha', 30));
         /* a coluna de porta, em preto e rente ao vidro, com a fresta das duas portas no meio */
         const fenda = caixa([0, X + 40], [A.yCintura - 40, A.altura], [(zA + zB) / 2 - w, (zA + zB) / 2 + w], plano('borracha'));
-        nosDois('coluna', 'vidros', dentro.intersect(coluna).intersect(pele(C.cabine, C.limitesDaCabine, RECUO_DO_VIDRO, 'borracha')).subtract(vidroFundo).subtract(fenda.subtract(pele(C.cabine, C.limitesDaCabine, 12, 'borracha', 3))), ['lataria']);
+        nosDois('coluna', 'vidros', dentro.intersect(coluna).intersect(pele(C.cabine, C.limitesDaCabine, RECUO_DO_VIDRO, 'borracha', 0.5)).subtract(vidroFundo).subtract(fenda.subtract(pele(C.cabine, C.limitesDaCabine, 12, 'borracha', 3))), ['lataria']);
         colunas.push(caixa([0, X + 40], [A.yCintura - 40, A.altura], [zB - 5, zA + 5], plano('vidro')));
         const vidros = inteiro.subtract(unir(colunas));
         const naFrente = caixa([0, X + 40], [0, A.altura + 90], [(zA + zB) / 2, 4000], plano('vidro'));
@@ -166,10 +166,12 @@ export function carroCurvo(pedido, versao) {
     const faixaEm = (a, b) => caixa([0, X + 80], [m2(y[0], y[1], a), m2(y[0], y[1], b)], q > 0 ? [0, 4000] : [-4000, 0], plano(nome, 30));
     const folgado = molde(aro + 5, nome);
     if (q > 0) {
-      const tira = folgado.intersect(faixaEm(0.86, 1.3));
-      const r = alt * 0.29;
-      const olhos = [0, 1].map((k) => { const cx = m2(x[0], X, 0.26) + k * (2 * r + 14); const cy = m2(y[0], y[1], 0.47); return prisma('frente', circulo(r, 40).map(([a, b]) => [cx + a, cy + b]), [0, 4000], plano('farol', 30)); });
-      const pecas = unir([tira, ...olhos.map((o) => o.intersect(folgado))]);
+      /* a tira de luz no alto, que desce no canto de dentro, e dois blocos retos com um vão entre eles */
+      const dentroX = m2(x[0], X, 0.045);
+      const tira = folgado.intersect(faixaEm(0.84, 1.3).add(caixa([0, dentroX + 9], [y[0] - 40, y[1] + 40], [0, 4000], plano('farol', 30))));
+      const [larg, vao0] = [m2(0, X - x[0], 0.24), 13];
+      const blocos = [0, 1].map((k) => { const xa = dentroX + 24 + k * (larg + vao0); const [ya, yb] = [m2(y[0], y[1], 0.27), m2(y[0], y[1], 0.71)]; return prisma('frente', arredondar([[xa + 8, ya], [xa + larg, ya], [xa + larg, yb], [xa, yb]], 9, 5), [0, 4000], plano('farol', 30)); });
+      const pecas = unir([tira, ...blocos.map((o) => o.intersect(folgado))]);
       nosDois('farol', grupo, naChapa(lente, pecas), ['lataria', 'caixa do farol*']);
       nosDois('caixa do farol', grupo, naChapa(caixaEscura, total).subtract(pecas), ['lataria']);
     } else {
@@ -205,7 +207,7 @@ export function carroCurvo(pedido, versao) {
       const f = C.paraChoque(qual);
       const q = Math.sign(pc.zAte);
       const z = [pc.zDe - q * 170, pc.zAte + q * 40].sort((a, b) => a - b);
-      const barra = solido(embrulhar(f, { x: X + 20, y: [pc.yDe - 20, pc.yAte + 20], z }, { ...W, celula: W.celula * 0.6, corda: W.corda * 0.7 }), chapa('paraChoque', f));
+      const barra = solido(embrulhar(f, { x: X + 20, y: [pc.yDe - 20, pc.yAte + 20], z }, { ...W, celula: W.celula * 0.6, corda: W.corda * 0.7, reflexo: W.reflexo * 1.5, alisar: 3 }), chapa('paraChoque', f));
       paraChoques[nome] = barra.intersect(caixa([-X - 60, X + 60], [0, 2000], [pc.zDe, pc.zDe + q * 2000].sort((a, b) => a - b), plano('paraChoque')));
     }
   }
@@ -312,7 +314,7 @@ export function carroCurvo(pedido, versao) {
       const linha = [];
       for (let g = -0.42; g <= Math.PI + 0.42; g += V3 ? 0.035 : 0.07) { const [z, y] = [zc + (A.raioDoArco + 1) * Math.cos(g), A.R + (A.raioDoArco + 1) * Math.sin(g)]; const p = doLado(y, z); if (p && y > A.ySoleira + 20 && p[0] > 0.8 * X) linha.push(p); }
       const cordao = correr(linha, C.corpo, circulo(r, V3 ? 10 : 6).map(([a, b]) => [a, b - r + (V3 ? 1.6 : 1.2)]), { material: 'lataria', liso: 60 });
-      lataria = lataria.add(unir(osDois(cordao)));
+      lataria = lataria.add(unir(osDois(cordao)).intersect(caixa([-X, X], [0, A.altura], [-6000, 6000], plano('lataria'))));
     }
   }
   const semLataria = (m) => m.subtract(lataria);
@@ -328,7 +330,7 @@ export function carroCurvo(pedido, versao) {
     const [a, b] = [doLado(y, z0), doLado(y, z0 + L)];
     /* a concha na chapa, atrás do meio da barra */
     const c = doLado(y, z0 + L * 0.5);
-    const concha = V1 ? caixa([c[0] - 12, c[0] + 40], [y - 21, y + 21], [z0 + 22, z0 + L - 22], plano('bolsao')) : elipsoide([c[0] + 3, y - 2, c[2]], [V3 ? 21 : 18, 27, 58], V3 ? 36 : 24, plano('lataria', 50));
+    const concha = V1 ? caixa([c[0] - 12, c[0] + 40], [y - 21, y + 21], [z0 + 22, z0 + L - 22], plano('bolsao')) : elipsoide([c[0] + 3, y - 2, c[2]], [V3 ? 25 : 23, 27, 62], V3 ? 36 : 24, plano('lataria', 50));
     lataria = lataria.subtract(unir(osDois(concha)));
     /* a barra arqueada: afina nas pontas e se afasta da chapa no meio */
     const n = normal(C.carro, c);
@@ -340,7 +342,10 @@ export function carroCurvo(pedido, versao) {
       const [alta, grossa, fora] = V1 ? [11, 8, 6] : [12 * cheia, 6 * cheia, 8 + 7 * (1 - (2 * u - 1) ** 2)];
       return (V1 ? [[-1, -1], [1, -1], [1, 1], [-1, 1]] : circulo(1, 16)).map(([q, r]) => [p[0] + n[0] * (fora + r * grossa), p[1] + q * alta + n[1] * (fora + r * grossa), p[2]]);
     });
-    const pes = [z0 + 9, z0 + L - 9].map((z) => { const p = doLado(y, z); return porSecoes([[-10, 0], [16, 0]].map(([d]) => circulo(8, 12).map(([q, r]) => [p[0] + d, y + q, z + r])), plano(V3 ? 'lataria' : 'paraChoque', 40)); });
+    /* a barra não passa da largura do carro: o que passaria entra na concha */
+    const passa = Math.max(0, ...secoes.flat().map((q) => q[0] - (X - 0.5)));
+    for (const q of secoes.flat()) q[0] -= passa;
+    const pes = [z0 + 9, z0 + L - 9].map((z) => { const p = doLado(y, z); return porSecoes([-30, 10 - passa].map((d) => circulo(8, 12).map(([q, r]) => [p[0] + d, y + q, z + r])), plano(V3 ? 'lataria' : 'paraChoque', 40)); });
     nosDois(`macaneta ${nome} `, 'maçanetas', semLataria(unir([porSecoes(secoes, plano(V3 ? 'lataria' : 'paraChoque', V1 ? 0 : 50)), ...pes])), ['lataria']);
   }
 
@@ -422,7 +427,8 @@ export function carroCurvo(pedido, versao) {
   for (const [nome, zc] of [['dianteira', A.zD], ['traseira', A.zT]]) nosDois(`roda ${nome} `, 'rodas', roda([A.meiaBitola, A.R, zc], A.R, larguraDoPneu, W.lados, V1), []);
 
   corpos.unshift({ nome: 'lataria', grupo: 'lataria', m: lataria, apoios: [] });
-  return { E, C, corpos };
+  /* `pele` é a chapa de fora antes dos cortes, que é onde a ondulação se mede */
+  return { E, C, corpos, pele: malhas.get('carro 0 1') };
 }
 
 /* ================================================================ os contornos */

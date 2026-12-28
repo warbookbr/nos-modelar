@@ -113,8 +113,8 @@ export function torno(perfil, [xc, yc, zc], sx, lados, etiqueta) {
 }
 
 /** A malha de um sólido: vértices soldados, triângulos, o material de cada um e a normal de cada canto. A normal da chapa vem do campo; a do resto,
-    das faces vizinhas da mesma malha que giram menos que `liso`. */
-export function malha(m) {
+    das faces vizinhas da mesma malha que giram menos que `liso`. Com `semCampo`, em graus, a chapa também a tira das vizinhas, como a bancada faz. */
+export function malha(m, { semCampo = null } = {}) {
   const g = m.getMesh();
   const n = g.numProp;
   const total = g.vertProperties.length / n;
@@ -141,10 +141,16 @@ export function malha(m) {
     const e = donas[i];
     const c = [0, 1, 2].map((k) => (vertices[t[0]][k] + vertices[t[1]][k] + vertices[t[2]][k]) / 3);
     for (const v of t) {
-      if (e.campo) { normais.push(normal(e.campo, vertices[v].map((x, k) => x + (c[k] - x) * 0.02))); continue; }
-      const cos = Math.cos(((e.liso ?? 0) * Math.PI) / 180);
+      if (e.campo && semCampo === null) {
+        /* a face que um corte deixou do avesso da chapa, como o fundo de uma peça que a copia, olha para o outro lado */
+        const g = normal(e.campo, vertices[v].map((x, k) => x + (c[k] - x) * 0.02));
+        const avesso = g[0] * faces[i][0] + g[1] * faces[i][1] + g[2] * faces[i][2] < -0.3;
+        normais.push(avesso ? g.map((x) => -x) : g);
+        continue;
+      }
+      const cos = Math.cos(((semCampo ?? e.liso ?? 0) * Math.PI) / 180);
       const soma = [0, 0, 0];
-      for (const j of porVertice[v]) if (j === i || (donas[j] === e && e.liso && faces[i][0] * faces[j][0] + faces[i][1] * faces[j][1] + faces[i][2] * faces[j][2] >= cos)) for (let k = 0; k < 3; k += 1) soma[k] += cruz[j][k];
+      for (const j of porVertice[v]) if (j === i || (donas[j] === e && (semCampo ?? e.liso) && faces[i][0] * faces[j][0] + faces[i][1] * faces[j][1] + faces[i][2] * faces[j][2] >= cos)) for (let k = 0; k < 3; k += 1) soma[k] += cruz[j][k];
       normais.push(unidade(soma) ?? faces[i]);
     }
   });

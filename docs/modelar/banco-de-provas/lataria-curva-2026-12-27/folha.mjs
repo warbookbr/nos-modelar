@@ -20,7 +20,7 @@ const estudio=new T.Scene();
 estudio.add(new T.Mesh(new T.SphereGeometry(100,48,32),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 d;void main(){d=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'varying vec3 d;void main(){float y=normalize(d).y;vec3 c=y>0.?mix(vec3(.78,.80,.83),vec3(.55,.60,.68),smoothstep(.0,.55,y)):mix(vec3(.20,.195,.19),vec3(.34,.33,.32),smoothstep(-.02,-.6,y));gl_FragColor=vec4(c,1.);}'})));
 const painel=(l,c,x,y,z,k)=>{const m=new T.Mesh(new T.PlaneGeometry(l,c),new T.MeshBasicMaterial({color:new T.Color(k,k,k),side:T.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);estudio.add(m);};
-painel(16,90,0,60,0,3.6);painel(10,90,52,34,0,3.2);painel(10,90,-52,34,0,3.2);painel(60,9,0,34,62,2.2);painel(60,9,0,34,-62,2.2);
+painel(16,90,0,60,0,3.6);painel(10,90,52,34,0,3.2);painel(10,90,-52,34,0,3.2);painel(60,9,0,34,62,1.5);painel(60,9,0,34,-62,1.5);
 const amb=new T.PMREMGenerator(r).fromScene(estudio,0.006,0.1,300).texture;
 const zebra=()=>new T.ShaderMaterial({side:T.FrontSide,vertexShader:'varying vec3 n,p;void main(){n=normalize(normal);p=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:'varying vec3 n,p;uniform vec3 olho;uniform float plano;void main(){vec3 m=normalize(n);vec3 v=normalize(p-cameraPosition);if(plano>.5){m=normalize(cross(dFdx(p),dFdy(p)));}vec3 q=reflect(v,m);float a=atan(q.y,abs(q.x)+.0001)+.35*q.z;float s=sin(a*22.);float w=fwidth(a*22.)*.9;float t=smoothstep(-w,w,s);gl_FragColor=vec4(vec3(mix(.06,.96,t)),1.);}',uniforms:{plano:{value:0}}});
@@ -29,7 +29,7 @@ const b64=(s,Tipo)=>{const b=atob(s);const u=new Uint8Array(b.length);for(let i=
 window.carregar=(nome,grupos)=>{guardadas[nome]=grupos.map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(b64(g.pos,Float32Array),3));if(g.nor)q.setAttribute('normal',new T.BufferAttribute(b64(g.nor,Float32Array),3));else q.computeVertexNormals();return{material:g.material,plano:!g.nor,g:q};});};
 const BRILHO={lataria:[.22,1.15],vidro:[.08,1],farol:[.18,1],lanterna:[.2,1],pneu:[.85,.6],aro:[.32,1.1],espelho:[.05,1.3],bolsao:[1,.25],borracha:[.6,.6],paraChoque:[.55,.8],grade:[.5,.8]};
 window.desenhar=(nome,v,cores)=>{
-  const cena=new T.Scene();cena.background=new T.Color('#e4e7ea');cena.environment=amb;cena.environmentIntensity=.62;
+  const cena=new T.Scene();cena.background=new T.Color('#e4e7ea');cena.environment=amb;cena.environmentIntensity=.8;
   const s=Math.sign(v.olho[2])||1;
   const sol=new T.DirectionalLight('#fff',1.7);sol.position.set(3200,6500,s*3600);sol.castShadow=true;sol.shadow.mapSize.set(4096,4096);
   Object.assign(sol.shadow.camera,{left:-3400,right:3400,top:3400,bottom:-3400,near:100,far:14000});sol.shadow.normalBias=6;sol.shadow.bias=-0.0006;sol.shadow.radius=5;cena.add(sol);
