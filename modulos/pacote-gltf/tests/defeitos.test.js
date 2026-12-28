@@ -12,6 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { compararPacotes, conferirPacote, montarPacote, sha256 } from '../src/index.js';
 import { exportarGltf } from '../../exportador-gltf/src/index.js';
 import { lerGlb } from '../../exportador-gltf/src/glb.js';
+import { abrir, lerAcessor } from '../src/documento.js';
 import { PONTO, articulado, caixa, comArquivo, comImagem, comManifesto, comMovimentos, conferir, mexer, montar } from './casos.js';
 import { clipesSinteticos } from '../../exportador-gltf/tests/corpo-sintetico.js';
 
@@ -254,5 +255,20 @@ describe('o que a montagem decide pelo pacote', () => {
   it('a fração da troca é a do perfil', () => {
     const perto = (perfil) => feito({ perfil }).manifesto.niveis[0].fracaoDaTela;
     expect([perto('computador'), perto('web'), perto('celular')]).toEqual([0.115, 0.17, 0.35]);
+  });
+  it('o peso vai em 8 bits no web e no celular e em 16 no computador, somando o máximo em cada vértice; soma errada é acusada', async () => {
+    for (const [perfil, tipo, cheio] of [['computador', 5123, 65535], ['web', 5121, 255], ['celular', 5121, 255]]) {
+      const r = feito({ perfil }), doc = abrir(r.arquivos.get('objeto-a/modelo.perto.glb'));
+      const pesos = lerAcessor(doc, doc.json.meshes[0].primitives[0].attributes.WEIGHTS_0);
+      expect([pesos.componente, pesos.quantos > 0]).toEqual([tipo, true]);
+      for (let i = 0; i < pesos.dados.length; i += 4) expect(pesos.dados[i] + pesos.dados[i + 1] + pesos.dados[i + 2] + pesos.dados[i + 3]).toBe(cheio);
+      expect((await conferirPacote({ arquivos: r.arquivos, id: 'objeto-a' })).problemas).toEqual([]);
+    }
+    const r = feito({ perfil: 'web' }), bytes = Uint8Array.from(r.arquivos.get('objeto-a/modelo.perto.glb')), doc = abrir(bytes);
+    const a = doc.json.accessors[doc.json.meshes[0].primitives[0].attributes.WEIGHTS_0], v = doc.json.bufferViews[a.bufferView];
+    const binario = bytes.length - doc.bin.length;
+    bytes[binario + (v.byteOffset ?? 0)] ^= 1;
+    const estragado = new Map(r.arquivos).set('objeto-a/modelo.perto.glb', bytes);
+    expect((await conferirPacote({ arquivos: estragado, id: 'objeto-a' })).problemas.map((p) => p.codigo)).toContain('peso-errado');
   });
 });

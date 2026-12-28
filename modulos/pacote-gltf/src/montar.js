@@ -7,7 +7,7 @@ import { arquivoDoNivel, GERADOR, NOME_DA_CENA } from './fundir.js';
 import { arquivoDosClipes, clipesDoManifesto, esqueletoDe, FORMATO_DO_ESQUELETO } from './clipes.js';
 import { derivarNivel, juntarMateriais } from './descrever.js';
 import { idaEVolta } from './ida-e-volta.js';
-import { FRACOES, excessos, medirNivel, TETOS, tetoDo } from './perfis.js';
+import { FRACOES, PERFIS_COM_PESO_DE_8_BITS, excessos, medirNivel, TETOS, tetoDo } from './perfis.js';
 import { DECLARACOES, FORMATO, ID, LICENCA_PADRAO, declaradoDe, validarManifesto } from './manifesto.js';
 
 export const RELATORIO = 'modelar.relatorio-do-pacote@1';
@@ -48,7 +48,7 @@ export function montarPacote({ id, versao, perfil = 'computador', niveis, movime
   const feitos = ordenados.map((n) => {
     const doc = abrir(n.bytes);
     const desvios = {};
-    const saida = arquivoDoNivel(doc, desvios);
+    const saida = arquivoDoNivel(doc, desvios, { pesos8: PERFIS_COM_PESO_DE_8_BITS.includes(perfil) });
     return { ...n, doc, saida, desvios, derivado: derivarNivel(abrir(saida)), esqueleto: esqueletoDe(doc.json), clipes: doc.json.animations ? arquivoDosClipes(doc) : null };
   });
   const [primeiro] = feitos;

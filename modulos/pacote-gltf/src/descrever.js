@@ -2,20 +2,25 @@
    nós com a pele, os triângulos de cada malha com tudo o que o canto e o material levam, e a cor em separado. A ida e volta compara a
    descrição da entrada com a da saída, e o manifesto guarda o resumo dela e o que se tira do arquivo. */
 import { canonico, ordemDeTexto, sha256 } from './base.js';
+import { recomprimirPng } from './png.js';
 import { compactar, planoDe, QUANTIZACAO } from './compactar.js';
 import { lerAcessor, valorDe } from './documento.js';
 import { classeDoMaterial, corDoMaterial, funde, superficieDe } from './fundir.js';
 
 const bytesDaVista = ({ json, bin }, i) => { const v = json.bufferViews[i]; return bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength); };
-export const shaDaImagem = (doc, textura) => sha256(bytesDaVista(doc, doc.json.images[doc.json.textures[textura].source].bufferView));
+/* `entrada`: a imagem conta como o pacote a regrava, com os mesmos pontos */
+export function shaDaImagem(doc, textura, entrada = false) {
+  const imagem = doc.json.images[doc.json.textures[textura].source], bytes = bytesDaVista(doc, imagem.bufferView);
+  return sha256(entrada && imagem.mimeType === 'image/png' ? recomprimirPng(bytes) : bytes);
+}
 
 /* o material sem o nome e a cor, com cada textura trocada pelo sha256 da imagem e pela amostragem */
-function superficieCompleta(doc, m) {
+function superficieCompleta(doc, m, entrada) {
   const trocar = (v) => {
     if (Array.isArray(v)) return v.map(trocar);
     if (!v || typeof v !== 'object') return v;
     const o = Object.fromEntries(Object.entries(v).map(([k, x]) => [k, trocar(x)]));
-    if (Number.isInteger(o.index)) { const t = doc.json.textures[o.index]; o.index = [shaDaImagem(doc, o.index), doc.json.images[t.source].mimeType, doc.json.samplers?.[t.sampler] ?? null]; }
+    if (Number.isInteger(o.index)) { const t = doc.json.textures[o.index]; o.index = [shaDaImagem(doc, o.index, entrada), doc.json.images[t.source].mimeType, doc.json.samplers?.[t.sampler] ?? null]; }
     return o;
   };
   const { name: _, extras, pbrMetallicRoughness: pbr = {}, ...resto } = m;
@@ -46,7 +51,7 @@ export function nosDe(doc) {
 }
 
 /* `nomeDe`: o nome que o material terá no pacote (o de entrada) ou o que tem (o de saída) */
-function triangulosDe(doc, no, nomeDe, plano) {
+function triangulosDe(doc, no, nomeDe, plano, entrada) {
   const { json } = doc;
   const juntas = no.skin === undefined ? null : json.skins[no.skin].joints.map((i) => json.nodes[i].name);
   const lista = [];
@@ -55,7 +60,7 @@ function triangulosDe(doc, no, nomeDe, plano) {
     /* a entrada conta com a precisão em que o pacote a grava */
     const atributos = Object.fromEntries(Object.keys(p.attributes).map((k) => [k, compactar(plano.get(k), lerAcessor(doc, p.attributes[k])).acessor]));
     const m = json.materials[p.material], fator = corDoMaterial(m), cor = atributos.COLOR_0;
-    const material = canonico([nomeDe(m), superficieCompleta(doc, m), p.mode ?? 4, p.extras ?? null]);
+    const material = canonico([nomeDe(m), superficieCompleta(doc, m, entrada), p.mode ?? 4, p.extras ?? null]);
     const indices = p.indices === undefined ? Array.from({ length: atributos.POSITION.quantos }, (_, i) => i) : lerAcessor(doc, p.indices).dados;
     const canto = (i) => {
       const chave = [];
@@ -81,10 +86,10 @@ function triangulosDe(doc, no, nomeDe, plano) {
 }
 
 /** `entrada`: o documento é o de origem, e o material conta com o nome que a fusão lhe dará. */
-export function descrever(doc, { entrada = false } = {}) {
+export function descrever(doc, { entrada = false, pesos8 = false } = {}) {
   const { json } = doc;
   const nomeDe = entrada ? (m) => (funde(m) ? superficieDe(m).nome : m.name) : (m) => m.name;
-  const plano = entrada ? planoDe(doc) : new Map();
+  const plano = entrada ? planoDe(doc, { pesos8 }) : new Map();
   /* a extensão dos tipos menores é do pacote, e não do que o arquivo diz de si */
   const exigidas = (json.extensionsRequired ?? []).filter((e) => e !== QUANTIZACAO);
   return {
@@ -94,7 +99,7 @@ export function descrever(doc, { entrada = false } = {}) {
       const s = json.skins[n.skin];
       return { juntas: s.joints.map((i) => json.nodes[i].name), raiz: s.skeleton === undefined ? null : json.nodes[s.skeleton].name, inversas: s.inverseBindMatrices === undefined ? null : [...lerAcessor(doc, s.inverseBindMatrices).dados] };
     })),
-    malhas: new Map(json.nodes.filter((n) => n.mesh !== undefined).map((n) => [n.name, { proprios: canonico([json.meshes[n.mesh].name, json.meshes[n.mesh].extras ?? null, json.meshes[n.mesh].weights ?? null]), triangulos: triangulosDe(doc, n, nomeDe, plano) }])),
+    malhas: new Map(json.nodes.filter((n) => n.mesh !== undefined).map((n) => [n.name, { proprios: canonico([json.meshes[n.mesh].name, json.meshes[n.mesh].extras ?? null, json.meshes[n.mesh].weights ?? null]), triangulos: triangulosDe(doc, n, nomeDe, plano, entrada) }])),
   };
 }
 

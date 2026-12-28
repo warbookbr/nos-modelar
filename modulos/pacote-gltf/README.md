@@ -25,7 +25,7 @@ A gravação monta ao lado, confere o que está no disco e troca arquivo por arq
 | lado da imagem | 1.024 | 512 | 256 |
 | arquivo do nível | 1.024 KB | 250 KB | 150 KB |
 
-São números de partida, sem medida em celular nem em navegador. O módulo não reduz malha nem imagem: quem não cabe volta ao gerador com menos detalhe, ou usa como nível de perto a malha mais leve. Cada nível passa por três passagens, e o `relatorio.json` diz o que cada uma perde e mediu: separar os clipes, fundir materiais e gravar normal, coordenada de imagem e peso em 16 bits (`KHR_mesh_quantization`, que o glTFast lê).
+São números de partida, sem medida em celular nem em navegador. O módulo não reduz malha nem imagem: quem não cabe volta ao gerador com menos detalhe, ou usa como nível de perto a malha mais leve. Cada nível passa por três passagens, e o `relatorio.json` diz o que cada uma perde e mediu: separar os clipes, fundir materiais e gravar normal, coordenada de imagem e peso em 16 bits (`KHR_mesh_quantization`, que o glTFast lê). Nos perfis web e celular o peso vai em 8 bits, somando 255 em cada vértice, o que no Zumbi B move a pele até 0,4 mm de perto e 0,9 mm de longe; é tipo do próprio glTF, e o instalador lê sem mudança. O PNG é regravado com o filtro que dá o menor arquivo, com os mesmos pontos.
 
 ## Como o jogo usa
 

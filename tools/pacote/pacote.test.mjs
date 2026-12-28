@@ -13,9 +13,11 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
-import { montarPacote } from '../../modulos/pacote-gltf/src/index.js';
+import { TETOS, montarPacote, pontosDoPng } from '../../modulos/pacote-gltf/src/index.js';
+import { abrir } from '../../modulos/pacote-gltf/src/documento.js';
 import { caixa, comMovimentos, mexer, pequeno } from '../../modulos/pacote-gltf/tests/casos.js';
 import { clipesDoZumbi, exportarCorpo } from '../corpo/biblioteca.mjs';
+import { lerSalva } from '../corpo/fichas.mjs';
 import { lerArgumentos, montar } from './pacote.mjs';
 
 const REPO = process.cwd();
@@ -107,10 +109,15 @@ describe('a ferramenta do pacote', () => {
     await expect(pedir('s5', 'um', '1.1.1', comOsso, extra)).rejects.toThrow(/'dois' não se lê/);
   });
 
-  it('o corpo de perto, sem clipes, cabe em 250 KB', () => {
-    const clipes = clipesDoZumbi(), g = exportarCorpo('zumbi', clipes);
-    const r = montarPacote({ id: 'z', versao: '1.0.0', classe: 'adulto', niveis: [{ nome: 'perto', bytes: g.bytes }], movimentos: g.movimentos });
-    expect(r.arquivos.get('z/modelo.perto.glb').length).toBeLessThanOrEqual(250 * 1024);
+  it('o Zumbi B pintado, da ficha salva, cabe no teto de bytes do web, com o peso em 8 bits e os mesmos pontos de imagem', () => {
+    const g = exportarCorpo('zumbi', clipesDoZumbi(), { imagem: { gerador: 'personagem', ficha: lerSalva('zumbi-b') } });
+    const r = montarPacote({ id: 'z', versao: '1.0.0', perfil: 'web', classe: 'adulto', niveis: [{ nome: 'perto', bytes: g.bytes }], movimentos: g.movimentos });
+    const imagemDe = (bytes) => { const d = abrir(bytes), v = d.json.bufferViews[d.json.images[0].bufferView]; return d.bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength); };
+    const nivel = r.arquivos.get('z/modelo.perto.glb'), d = abrir(nivel);
+    expect(nivel.length).toBeLessThanOrEqual(TETOS.web.bytes);
+    expect(d.json.accessors[d.json.meshes[0].primitives[0].attributes.WEIGHTS_0].componentType).toBe(5121);
+    expect(imagemDe(nivel).length).toBeLessThan(imagemDe(g.bytes).length);
+    expect(Buffer.from(pontosDoPng(imagemDe(nivel))).equals(pontosDoPng(imagemDe(g.bytes)))).toBe(true);
     expect(r.manifesto.materiais).toHaveLength(1);
   });
 

@@ -2,7 +2,7 @@
    o que só se declara é repetido no relatório e comparado. Com `entradas`, também a ida e volta contra os arquivos de origem. O
    validador do glTF vem de quem chama. */
 import { canonico, lerJson, sha256 } from './base.js';
-import { abrir, conferirNomes } from './documento.js';
+import { abrir, conferirNomes, lerAcessor } from './documento.js';
 import { canaisDe, clipesDoManifesto, FORMATO_DO_ESQUELETO, ossosDosNos, shaDoEsqueleto } from './clipes.js';
 import { derivarNivel, juntarMateriais } from './descrever.js';
 import { idaEVolta, TETO_DE_COR } from './ida-e-volta.js';
@@ -113,6 +113,18 @@ export async function conferirPacote({ arquivos, id, validar = null, entradas = 
     if (!doc) continue;
     const { json } = doc;
     if (json.scenes[0].name !== NOME_DA_CENA) acusar('nome-de-cena', `'${n.arquivo}' tem a cena '${json.scenes[0].name}'.`);
+    /* o peso inteiro soma o máximo do tipo em cada vértice, sem sobra que o motor tenha de repartir */
+    tentar(() => {
+      for (const prim of json.meshes.flatMap((x) => x.primitives)) {
+        if (prim.attributes.WEIGHTS_0 === undefined || prim.attributes.WEIGHTS_1 !== undefined) continue;
+        const a = lerAcessor(doc, prim.attributes.WEIGHTS_0);
+        if (!a.normalizado) continue;
+        const cheio = a.componente === 5121 ? 255 : 65535;
+        let fora = 0;
+        for (let i = 0; i < a.dados.length; i += 4) if (a.dados[i] + a.dados[i + 1] + a.dados[i + 2] + a.dados[i + 3] !== cheio) fora += 1;
+        if (fora) acusar('peso-errado', `'${n.arquivo}' tem ${fora} vértices com peso de osso que não soma ${cheio}.`);
+      }
+    });
     if (json.animations) acusar('clipes-no-nivel', `'${n.arquivo}' leva clipes; eles moram na pasta comum.`);
     const d = tentar(() => derivarNivel(doc));
     if (!d) continue;

@@ -23,4 +23,5 @@ export { compararPacotes, CLASSES } from './comparar.js';
 export { validarManifesto, validarTabela, declaradoDe, FORMATO, LICENCA_PADRAO, PERFIS, DECLARACOES, FORMA } from './manifesto.js';
 export { idaEVolta, TETO_DE_COR } from './ida-e-volta.js';
 export { NOME_DA_CENA } from './fundir.js';
-export { FRACOES, TETOS, medirNivel, excessos } from './perfis.js';
+export { FRACOES, TETOS, medirNivel, excessos, PERFIS_COM_PESO_DE_8_BITS } from './perfis.js';
+export { pontosDoPng, recomprimirPng } from './png.js';

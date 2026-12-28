@@ -14,7 +14,9 @@ const semGerador = ({ generator: _, ...asset }) => asset;
 
 export function idaEVolta(entrada, nivel, clipes = null) {
   const a = abrir(entrada), b = abrir(nivel);
-  const antes = descrever(a, { entrada: true }), depois = descrever(b);
+  /* a entrada conta com o peso na precisão que o nível usou */
+  const pesos8 = b.json.meshes.some((x) => x.primitives.some((p) => b.json.accessors[p.attributes.WEIGHTS_0]?.componentType === 5121));
+  const antes = descrever(a, { entrada: true, pesos8 }), depois = descrever(b);
   const nao = (m, detalhes) => recusar('ida-e-volta', m, detalhes);
   if (b.json.scenes[0].name !== NOME_DA_CENA) nao(`A cena precisa se chamar '${NOME_DA_CENA}'.`);
   if (antes.geral !== depois.geral) nao('Os nós, a cena ou o que o arquivo declara de si mudaram.');
