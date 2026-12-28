@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 940,
+  "verificacoes": 941,
   "gates": 46,
-  "testes": 894,
-  "completas": 163,
+  "testes": 895,
+  "completas": 164,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1277,14 +1277,36 @@
     "defeito": "construção ou perfil que ainda não sai aceito calado, escolha do realista aceita e ignorada no carro simples, identidade dos carros de",
     "escopo": [
      "procedural/familias/carro-lowpoly/realista-pedido.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
      "procedural/familias/carro-lowpoly/realista-enxugar.js",
      "procedural/familias/carro-lowpoly/composicoes.js",
      "procedural/pecas/carro-lowpoly-base/receita.js"
     ],
     "camada": "rapido",
     "teto": "20",
-    "origem": "em 2026-12-28 o gerador passou a fazer o carro de chapa curva, só no sedã e só com as portas riscadas",
+    "origem": "em 2026-12-28 o gerador passou a fazer o carro de chapa curva, só no sedã e só com as portas riscadas; no mesmo dia vieram as portas em peças",
     "prova": "procedural/familias/carro-lowpoly/realista-pedido.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria, a vizinha ou o retrovisor em algum ângulo, dobradiça em lugar errado que a conferência deixa passar, porta",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-articulacao.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/extensao.js"
+    ],
+    "camada": "lento",
+    "teto": "1200",
+    "origem": "em 2026-12-28 a pessoa pediu as portas em peças, com o vidro nelas, para poderem abrir",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas.test.mjs"
    }
   },
   {

@@ -1,12 +1,16 @@
 {
   "formato": "mecanifica.aprovacao-da-familia@1",
   "familia": "carro-lowpoly",
-  "versao": "0.18.0",
+  "versao": "0.19.0",
   "mecanica": {
     "data": "2026-12-28",
     "pontos": {
       "medio": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -63,8 +67,40 @@
       }
     },
     "varredura": {
-      "sondas": 118,
+      "sondas": 130,
       "recusasDeclaradas": [
+        {
+          "ponto": "aberturaDianteiraDir=meia",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaDianteiraDir=aberta",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaDianteiraEsq=meia",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaDianteiraEsq=aberta",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaTraseiraDir=meia",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaTraseiraDir=aberta",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaTraseiraEsq=meia",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaTraseiraEsq=aberta",
+          "restricao": "so-com-portas"
+        },
         {
           "ponto": "afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
@@ -159,6 +195,10 @@
     "perfis": {
       "alto": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -215,6 +255,10 @@
       },
       "baixo": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -271,6 +315,10 @@
       },
       "base": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -327,6 +375,10 @@
       },
       "compacto": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -383,6 +435,10 @@
       },
       "conversivel": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -439,6 +495,10 @@
       },
       "conversivel-compacto": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -495,6 +555,10 @@
       },
       "grande": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -551,6 +615,10 @@
       },
       "hatch": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -607,6 +675,10 @@
       },
       "minivan": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 173,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -663,6 +735,10 @@
       },
       "perua": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -719,6 +795,10 @@
       },
       "picape": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 200,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -775,6 +855,10 @@
       },
       "picape-dupla": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 200,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -831,6 +915,10 @@
       },
       "picape-estendida": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 200,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -887,6 +975,10 @@
       },
       "roadster": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -943,6 +1035,10 @@
       },
       "suv": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 165,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -999,6 +1095,10 @@
       },
       "suv-curto": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 165,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -1055,6 +1155,10 @@
       },
       "suv-longo": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 165,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -1111,6 +1215,10 @@
       },
       "van": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 176,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -1167,6 +1275,10 @@
       },
       "van-furgao": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 176,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,

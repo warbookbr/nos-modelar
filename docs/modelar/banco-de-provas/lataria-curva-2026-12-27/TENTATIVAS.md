@@ -201,3 +201,30 @@ A maior ondulação é de 0,39 mm, no ombro ao comprido, e já está na forma do
 | O que serve ao sedã de base serve aos outros sedãs. | Os cinco perfis de sedã. | No `grande` a barra soltava da moldura, e no `compacto` o limpador só encostava no vidro. | A moldura acompanha a barra, e o limpador entra 0,2 mm no vidro. |
 
 O que ainda não está bom: o reflexo em listras sai um pouco mais serrilhado que no desenho, porque a peça salva não leva a normal da curva, e sim a calculada das faces. Em 99% da área a diferença é de até 2°. Os defeitos de forma da seção dos quatro carros continuam: lateral sem vinco, cantos de janela quase vivos e tampa lisa.
+
+## O sedã no gerador, construção `portas`
+
+`construcao: 'portas'` faz o mesmo sedã com a carroceria oca e quatro portas em peças, na versão 0.19.0, nos cinco perfis e com os três faróis. A imagem é `sedan-com-portas.png`, e os números saem de `node com-portas.mjs medir [perfil]`. Os contornos das portas são os do `inteiro`, e a lataria é repartida depois de pronta, no meio da fresta que já tinha; por isso a porta fechada é a mesma chapa.
+
+A abertura de cada porta se pede em `aberturaDianteiraEsq` e nas outras três, com `fechada` (o padrão), `meia` (35 graus) ou `aberta` (68), e qualquer ângulo de 0 a 68 sai de `carroRealistaDe(tabela, { dianteiraEsq: 33 })`. O ângulo não é parâmetro numérico porque a aprovação da família prova os extremos de todo número em cada perfil do carro simples, que não tem porta, e recusaria o contrato por um extremo que nunca se constrói.
+
+A dobradiça fica 15 mm dentro da chapa e de 55 a 59 mm atrás da borda da frente da porta. O recuo é o menor em que a quina de fora da porta avança até 3,4 mm sobre a fresta de 4,5 ao girar. As duas dobradiças de cada porta partilham o mesmo eixo, inclinado de 2 a 3 graus para acompanhar a chapa. O fim do curso é de 68 graus, dentro dos 65 a 70 pedidos, e é ele que dá a profundidade do batente: a borda da frente da porta aberta entra atrás do para-lama, e o batente fica 3 mm além dela, a 68 mm da chapa no sedã de base e a 71 no `grande`.
+
+| Medida | base, farol A | base, B | base, C | compacto | alto | baixo | grande |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Triângulos | 165.382 | 150.760 | 160.862 | 159.456 | 179.320 | 167.024 | 176.472 |
+
+No sedã de base, 99% dos pontos à vista do `inteiro` ficam a até 0,02 mm do carro de portas fechadas, e 99,9% a até 3,45 mm. As distâncias maiores estão dentro da fresta, onde o fundo do sulco deu lugar ao batente: 6 mm num sentido e 55 mm no outro. A fresta das portas vai de 4,35 a 4,60 mm no sedã de base e de 4,35 a 4,80 nos cinco perfis, para 4,5 pedidos.
+
+A conferência gira cada porta de 0 a 68 graus, com passo de meio grau até 3 graus, contra a carroceria, e contra a vizinha do mesmo lado em todas as combinações de ângulo. A menor folga nos cinco perfis é de 1,4 mm, entre a porta e a carroceria com ela toda aberta, e também entre as duas portas quando a da frente está a 1 grau e a de trás fechada. A articulação do projeto (`src/autoria/conferir-articulacao.js`) também aceita as quatro, com 34 posições no curso, 12 até 3 graus e as aberturas simultâneas. Ela recebe uma montagem feita na hora com os corpos do carro, porque a família não grava montagem.
+
+A dobradiça 60 mm mais atrás e a 40 mm mais funda reprovam mesmo sem os pinos na conta, porque a própria porta bate na carroceria. O eixo torto em 4 graus não faz a porta bater, e quem o acusa é o pino no furo do olhal. A porta com um pedaço solto e a fresta 2 mm fora também reprovam.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| A porta sai da lataria por um corte reto, de lado. | Corte pelo contorno da porta. | No alto, onde a chapa se inclina, sobrava uma tira de lataria presa à carroceria. | O corte segue a normal da chapa até o fundo da fresta. |
+| Um batente de 58 mm serve a todos. | Os cinco perfis, no curso inteiro. | A borda da frente batia nele de 61 a 68 graus. | A profundidade sai da conta do giro de cada perfil. |
+| A porta pode ter a mesma medida por fora e por dentro. | A porta de trás a 4 graus. | A quina de dentro batia no teto e na vizinha. | Dos 11 mm da chapa para dentro, a porta é 22 mm menor na frente e atrás e 10 no alto. |
+| O contorno do vidro fecha a janela da porta. | A porta aberta, olhada contra a luz. | Pela junta de 9 mm da coluna preta se via o outro lado. | Uma guarnição preta fecha a junta por dentro. |
+
+O que ainda não está bom: no alto e no pé da coluna preta, a borda da porta aberta mostra um recorte pequeno, que é a junta de 9 mm do vidro vista de topo. O preto da borracha contorna a borda da porta, no lugar da cor da lataria. De longe aparecem na porta dois ou três pontos claros sobre as dobradiças, onde a chapa tem 4,5 mm e o desenho da sombra a atravessa; de perto não aparecem. A cabine é escura e lisa, e a chapa do lado oposto se vê vermelha pelo vão, com as dobradiças dela, até a construção `interior` pôr os forros.

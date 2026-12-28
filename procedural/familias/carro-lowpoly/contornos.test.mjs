@@ -18,7 +18,7 @@ import { ESPEC as LATERAL } from '../../pecas/carro-lowpoly-base/referencias/lat
 import { ESPEC as FRONTAL } from '../../pecas/carro-lowpoly-base/referencias/frontal.prancha.mjs';
 import { ESPEC as SUPERIOR } from '../../pecas/carro-lowpoly-base/referencias/superior.prancha.mjs';
 import { parametrosDoCarroDeBase } from '../../pecas/carro-lowpoly-base/referencias/contornos-da-familia.mjs';
-import { ESCOLHAS, PARAMETROS, contornosDaFamilia, esqueletoDaFamilia } from './contornos.js';
+import { ESCOLHAS, ESCOLHAS_DO_REALISTA, PARAMETROS, contornosDaFamilia, esqueletoDaFamilia } from './contornos.js';
 
 const FOLHAS = { lateral: LATERAL, frontal: FRONTAL, superior: SUPERIOR };
 const conferir = (parametros) => Object.fromEntries(Object.entries(FOLHAS).map(([nome, espec]) => [nome, conferirContornos(espec, contornosDaFamilia(parametros))]));
@@ -27,8 +27,8 @@ const reprovados = (r) => r.vistas[0].trechos.filter((t) => !t.ok).map((t) => t.
 describe('contornos da família contra a prancha aprovada', () => {
   it('lê os 27 parâmetros da ficha e as duas escolhas do carro de base', () => {
     expect(PARAMETROS).toHaveLength(27);
-    /* o nível de detalhe não muda contorno que a prancha desenhe, e a ficha não o traz */
-    expect(Object.keys(parametrosDoCarroDeBase()).sort()).toEqual([...PARAMETROS, ...Object.keys(ESCOLHAS)].filter((nome) => nome !== 'detalhe').sort());
+    /* o nível de detalhe, com as escolhas que só ele usa, não muda contorno que a prancha desenhe, e a ficha não o traz */
+    expect(Object.keys(parametrosDoCarroDeBase()).sort()).toEqual([...PARAMETROS, ...Object.keys(ESCOLHAS)].filter((nome) => nome !== 'detalhe' && !ESCOLHAS_DO_REALISTA.includes(nome)).sort());
   });
 
   it('passa nos limites do gate nas três folhas, com o carro de base', () => {

@@ -16,6 +16,7 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { FAMILIAS } from '../../procedural/familias/index.js';
 import { impressaoDasFontes, linhaDaAcao } from '../modelar/rodada-de-modelagem.mjs';
 import { rodar as rodarAlinhamento } from './alinhamento.mjs';
+import { contratoDaFamilia, linhasDoGerador } from './gerador.mjs';
 import { linhaDoLugar, lugarDaPeca, rodar } from './lugar.mjs';
 
 const REPO = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -222,6 +223,27 @@ describe('a ficha curta', () => {
     expect(texto).toContain(`comprimento de ${comprimento.minimo} a ${comprimento.maximo}; largura de`);
     expect(texto).toContain('perfilDaTraseira (tres-volumes, hatch, perua, picape, suv, van, conversivel)');
     expect(texto).toContain('em `estilo`: brinquedo (comprimento de 2200 a 5600, altura de 1100 a 2300); detalhado; minimo');
+  });
+
+  it('a escolha que só vale com uma opção de outra sai para quem pede essa opção, e para os outros fica o comando que a lista', async () => {
+    const carro = await contratoDaFamilia('carro-lowpoly');
+    const escolhasEm = (pedido) => linhasDoGerador(carro, pedido).join('\n');
+    const [calada, pedida] = [escolhasEm('um sedã simples, de um realismo qualquer'), escolhasEm('quero um sedã Realista, com portas')];
+    for (const nome of ['construcao (inteiro', 'farol (projetores', 'aberturaDianteiraEsq']) { expect(calada).not.toContain(nome); expect(pedida).toContain(nome); }
+    expect(calada).toContain('há mais com detalhe `realista`, perfilDaTraseira `picape` ou `conversivel`: `npm run familia -- ver carro-lowpoly`');
+    expect(escolhasEm('um conversível')).toMatch(/lugares \(quatro.*\n.*há mais com detalhe `realista`, perfilDaTraseira `picape`:/);
+    expect(pedida).not.toContain('detalhe `realista`');
+    expect(calada).toContain('detalhe (simples, detalhado, realista)');
+    /* na peça que existe, o pedido dela e a receita dizem qual é */
+    for (const [nome, pedido, tem] of [['carro-realista', 'um sedã realista', true], ['carro-simples', 'um sedã', false]]) {
+      peca(nome, { familia: 'carro-lowpoly', pedido, tecnicasDasEsferas: null });
+      const receita = readFileSync(join(pastaDe(nome), 'receita.js'), 'utf8').replace("obter('rolamento')", "obter('carro-lowpoly')").replace("perfil: 'rolamento-6204'", "perfil: 'base'");
+      gravar(nome, 'receita.js', receita);
+      const { arquivo, texto } = (await lugarDe(nome)).ficha;
+      expect(arquivo).toMatch(/alinhar-gerador\.md$/);
+      expect([texto.includes('farol (projetores'), texto.includes('com detalhe `realista`')], nome).toEqual([tem, !tem]);
+    }
+    for (const [escolha, opcoes] of Object.entries(carro.soCom)) for (const [opcao, nomes] of Object.entries(opcoes)) { expect(carro.parametros[escolha].opcoes).toContain(opcao); for (const n of nomes) expect(carro.parametros[n]?.tipo).toBe('escolha'); }
   });
 
   it('a ficha geral ganhou até 300 bytes, com os geradores e o que faz quem está sem a pessoa', async () => {

@@ -5,7 +5,9 @@
  * chamada dela: a peça com uma parte feita à mão pede o aceite do alinhamento, como a feita do zero. O objeto de várias peças também o pede, porque o gerador
  * não responde como elas se juntam; e a peça que já tem esse aceite segue as regras de sempre.
  *
- * `linhasDoGerador` escreve na ficha as formas e as faixas do contrato da família. O registro só se carrega quando a peça cita uma família. */
+ * `linhasDoGerador` escreve na ficha as formas e as faixas do contrato da família. A escolha que só vale com uma opção de outra, que o módulo da
+ * família diz em `ESCOLHAS_SO_COM` (`{ detalhe: { realista: ['farol'] } }`), só sai na ficha da peça cujo pedido ou receita fala daquela opção; nas
+ * outras sai uma linha com a opção e o comando que as lista. O registro só se carrega quando a peça cita uma família. */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -20,7 +22,8 @@ export async function contratoDaFamilia(id) {
   const { FAMILIAS } = await import('../../procedural/familias/index.js');
   const achada = FAMILIAS.find((f) => f.contrato.id === id);
   if (!achada) throw new Error(`--familia recebeu '${id}'; esperado um de: ${FAMILIAS.map((f) => f.contrato.id).join(', ')}. Se o objeto é da linha de um deles e falta a forma, não a modele à mão: diga à pessoa o que falta e recomende um plano que a acrescente (npm run lugar -- --trabalho=plano). Sem parentesco com nenhum, peça a ficha sem --familia.`);
-  return achada.contrato;
+  const { ESCOLHAS_SO_COM = {} } = await import(`../../procedural/familias/${id}/index.js`);
+  return { ...achada.contrato, soCom: ESCOLHAS_SO_COM };
 }
 
 /* Os passos que só dão nome, material ou porta ao que a família fez. */
@@ -75,8 +78,17 @@ export function faltaDoPedido(f) {
   return existsSync(alvo) && readFileSync(alvo, 'utf8').trim() ? [] : ['o pedido da pessoa, com as palavras dela, em referencias/alvo.md'];
 }
 
-/** O gerador na ficha: as formas prontas, as escolhas e as faixas das medidas principais, lidas do contrato. A escolha de uma opção só não é escolha. */
-export function linhasDoGerador(c) {
+/** O que a peça já pede: as palavras da pessoa e a receita, num texto só. */
+export function textoDoPedido(f) {
+  return [join(f.pasta, 'referencias/alvo.md'), f.unidades?.[0]?.receita].filter((arquivo) => arquivo && existsSync(arquivo)).map((arquivo) => readFileSync(arquivo, 'utf8')).join('\n');
+}
+
+/** O gerador na ficha: as formas prontas, as escolhas e as faixas das medidas principais, lidas do contrato. A escolha de uma opção só não é escolha,
+ *  e a que só vale com uma opção de outra sai quando `pedido`, o texto da peça, tem o nome dessa opção. */
+export function linhasDoGerador(c, pedido = '') {
+  const semAcento = pedido.normalize('NFD').replace(/\p{M}/gu, '');
+  const condicoes = Object.entries(c.soCom ?? {}).flatMap(([escolha, opcoes]) => Object.entries(opcoes).map(([opcao, nomes]) => ({ escolha, opcao, nomes, pedida: new RegExp(`(?<![a-z\\d-])${opcao}(?![a-z\\d-])`, 'i').test(semAcento) })));
+  const caladas = condicoes.filter(({ pedida }) => !pedida);
   const parametros = Object.entries(c.parametros);
   const perfis = Object.entries(c.perfis ?? {});
   const descritas = perfis.map(([nome, { descricao }]) => `${nome} (${descricao})`).join('; ');
@@ -85,11 +97,15 @@ export function linhasDoGerador(c) {
   /* a medida que o estilo leva a outra faixa vai com ele, para a ficha não mandar parar num tamanho que ele aceita */
   const doEstilo = ({ faixas = {} }) => medidas.filter(([nome]) => faixas[nome]).map(([nome]) => `${nome} de ${faixas[nome].minimo} a ${faixas[nome].maximo}`).join(', ');
   const estilos = Object.entries(c.estilos ?? {}).map(([nome, e]) => `${nome}${doEstilo(e) ? ` (${doEstilo(e)})` : ''}`);
-  const escolhas = parametros.filter(([, p]) => p.tipo === 'escolha' && p.opcoes.length > 1);
+  const escolhas = parametros.filter(([, p]) => p.tipo === 'escolha' && p.opcoes.length > 1).filter(([nome]) => !caladas.some(({ nomes }) => nomes.includes(nome)));
+  /* as escolhas de opções iguais saem juntas */
+  const juntas = new Map();
+  for (const [nome, p] of escolhas) { const opcoes = [p.padrao, ...p.opcoes.filter((o) => o !== p.padrao)].join(', '); juntas.set(opcoes, [...(juntas.get(opcoes) ?? []), nome]); }
   return [
     `gerador: \`${c.id}\``,
     `formas prontas, em \`perfil\`: ${formas || 'nenhuma; os parâmetros dizem tudo'}`,
-    ...(escolhas.length ? [`escolhas, com a padrão primeiro: ${escolhas.map(([nome, p]) => `${nome} (${[p.padrao, ...p.opcoes.filter((o) => o !== p.padrao)].join(', ')})`).join('; ')}`] : []),
+    ...(escolhas.length ? [`escolhas, com a padrão primeiro: ${[...juntas].map(([opcoes, nomes]) => `${nomes.join(', ')} (${opcoes})`).join('; ')}`] : []),
+    ...(caladas.length ? [`há mais com ${Object.keys(c.soCom).map((escolha) => [escolha, caladas.filter((q) => q.escolha === escolha).map(({ opcao }) => `\`${opcao}\``)]).filter(([, q]) => q.length).map(([escolha, q]) => `${escolha} ${q.join(' ou ')}`).join(', ')}: \`npm run familia -- ver ${c.id}\``] : []),
     medidas.length ? `medidas principais, em mm: ${medidas.map(([nome, p]) => `${nome} de ${p.minimo} a ${p.maximo}`).join('; ')}` : 'medidas principais, em mm: nenhuma; a forma vem inteira do perfil escolhido',
     ...(estilos.length ? [`em \`estilo\`: ${estilos.join('; ')}`] : []),
   ];

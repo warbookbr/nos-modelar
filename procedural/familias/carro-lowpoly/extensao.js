@@ -18,7 +18,8 @@ import { PARTES_DA_CABINE } from './interior.js';
 import { esqueletoDaFamilia } from './contornos.js';
 import { PARTES_DO_DETALHADO, ehDetalhado } from './detalhado.js';
 import { carroRealista } from './realista.js';
-import { LISOS_DO_REALISTA, conferirPedido, ehRealista, grupoDoLiso } from './realista-pedido.js';
+import { abrirPortas } from './realista-portas.js';
+import { ABERTURA_DA_PORTA, LISOS_DO_REALISTA, angulosDoPedido, conferirPedido, ehRealista, grupoDoLiso } from './realista-pedido.js';
 
 export const NOME_DA_OPERACAO = 'carroLowpoly';
 const PARTES = Object.freeze(['carroceria', 'rodas', 'vidros', 'paraChoques', 'frestas', 'farois', 'grade', 'lanternas', ...PARTES_DA_CABINE]);
@@ -80,12 +81,15 @@ function solidoDe(parametros) {
 }
 
 let realista = { chave: null, carro: null };
-/** O carro realista dos parâmetros completos, em mm, com o último guardado: a receita o executa e a conferência o mede sem fazê-lo duas vezes. */
+/** O carro realista dos parâmetros completos, em mm, com o último guardado, de portas fechadas: a receita o executa e a conferência o mede sem fazê-lo duas vezes. */
 export function carroDe(completos) {
-  const chave = JSON.stringify(completos);
+  const nomes = Object.values(ABERTURA_DA_PORTA);
+  const chave = JSON.stringify(Object.entries(completos).filter(([nome]) => !nomes.includes(nome)));
   if (realista.chave !== chave) { const E = esqueletoDaFamilia(completos); realista = { chave, carro: { esqueleto: E, ...carroRealista(E, completos) } }; }
-  return realista.carro;
+  return comPortasEm(realista.carro, angulosDoPedido(completos));
 }
+/** O carro com as portas nos ângulos dados, em graus: `corpos` são os abertos e `fechados`, os de portas fechadas, que a conferência mede. */
+export const comPortasEm = (carro, angulos) => (Object.keys(angulos).length ? { ...carro, corpos: abrirPortas(carro.fechados ?? carro.corpos, carro.eixos, angulos), fechados: carro.fechados ?? carro.corpos } : carro);
 function emitirRealista(contexto, { corpos }, origemId) {
   const grupos = { faces: [] };
   let base = 0;

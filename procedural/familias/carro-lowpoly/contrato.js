@@ -62,8 +62,10 @@
    não têm esse carro, e quem os recusa é `conferirDetalhado`, em código.
 
    A terceira opção de `detalhe`, `realista`, é de 2026-12-28 (docs/modelar/banco-de-provas/lataria-curva-2026-12-27): o carro inteiro sai de
-   `realista.js`, com a chapa curva, e traz duas escolhas só dele, `construcao` e `farol`. Quem recusa o que ainda não sai é `conferirPedido`
-   (`realista-pedido.js`), em código, e as duas escolhas ficam fora da identidade dos outros carros. Não há estilo com o nome dela, porque um
+   `realista.js`, com a chapa curva, e traz escolhas só dele: `construcao`, `farol` e, com a construção `portas`, a abertura de cada porta.
+   A abertura é escolha de três posições, e não número, porque a aprovação por perfis sonda o extremo de todo número no carro simples, onde ela
+   não existe; o ângulo livre está em `carroRealistaDe`. Quem recusa o que não sai é `conferirPedido` (`realista-pedido.js`), em código, e
+   as escolhas ficam fora da identidade dos outros carros. Não há estilo com o nome dela, porque um
    estilo pede a assinatura dos 19 perfis, e por ora só o sedã sai.
 
    A aprovação é por perfis (`"aprovacao": "por-perfis"`): o canto com todos os parâmetros no mínimo e o com todos no máximo não são

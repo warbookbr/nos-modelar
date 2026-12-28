@@ -19,7 +19,8 @@ import { FRESTA_DA_LENTE } from './realista-luzes.js';
 
 /** Os limites. `encosto`, `cruzada` e `ruido` (mm³) têm a folga de duas peças que perdem triângulos cada uma por si; o resto é da forma. */
 export const LIMITES = Object.freeze({ onda: 0.8, dobra: 18, trocas: 0, longe: 1.5, foraDaChapa: 1, moldura: 3.5, placa: 2, encosto: 0.25, cruzada: 0.4, ruido: 20, pe: 8, lente: 0.15, fresta: 0.4, medida: 1 });
-const PASSAM_DA_CHAPA = ['carroceria', 'macanetas', 'retrovisores', 'pesDosRetrovisores', 'espelhos', 'limpadores', 'escapamento', 'rodas'];
+const DA_LATARIA = ['carroceria', 'portas'];
+const PASSAM_DA_CHAPA = [...DA_LATARIA, 'macanetas', 'retrovisores', 'pesDosRetrovisores', 'espelhos', 'limpadores', 'escapamento', 'rodas'];
 const GRAU = 180 / Math.PI;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
 const vezes = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -129,15 +130,15 @@ function ateOCampo(f, p) {
 function daChapa(corpos, f) {
   let [viradas, dobra, longe] = [0, 0, 0];
   for (const { parte, vertices, triangulos, etiquetas } of corpos) triangulos.forEach((t, i) => {
-    const { campo, material } = etiquetas[i];
-    if (!campo) return;
+    const { campo, material, recuo } = etiquetas[i];
+    if (!campo || recuo) return;
     const p = t.map((v) => vertices[v]);
     const n = vezes(sub(p[1], p[0]), sub(p[2], p[0]));
     if (tamanho(n) < 16 || tamanho(n) / Math.max(tamanho(sub(p[1], p[0])), tamanho(sub(p[2], p[1])), tamanho(sub(p[0], p[2]))) < 1) return;
     const centro = [0, 1, 2].map((k) => (p[0][k] + p[1][k] + p[2][k]) / 3);
     const m = normal(campo, centro);
     const cosseno = (n[0] * m[0] + n[1] * m[1] + n[2] * m[2]) / tamanho(n);
-    if (parte !== 'carroceria' || material !== 'lataria' || campo !== f) return;
+    if (!DA_LATARIA.includes(parte) || material !== 'lataria' || campo !== f) return;
     if (cosseno < 0) viradas += 1; else dobra = Math.max(dobra, Math.acos(Math.min(1, cosseno)) * GRAU);
     longe = Math.max(longe, Math.abs(ateOCampo(f, centro)));
   });
@@ -178,7 +179,9 @@ function largurasDaFresta(pecas, f, voltas) {
 /** Mede o carro de `carroRealistaDe` e devolve `{ medidas, defeitos }`; `defeitos` é a lista do que passa de `LIMITES`, em texto. */
 export const conferirRealista = (carro) => naOficina(() => conferir(carro));
 function conferir(carro) {
-  const { esqueleto: E, campo: C, chapa, corpos, voltasDasLentes } = carro;
+  /* as portas se medem fechadas; o curso delas é de `conferencia-das-portas.js` */
+  const { esqueleto: E, campo: C, chapa, voltasDasLentes } = carro;
+  const corpos = carro.fechados ?? carro.corpos;
   const { A } = E;
   const defeitos = [];
   const medidas = {};
@@ -223,7 +226,7 @@ function conferir(carro) {
   const com = (nome) => pecas.find((p) => p.nome === nome)?.s;
   const pe = com('peDoRetrovisorEsq');
   if (pe) {
-    const [aLataria, aoTriangulo] = [pe.m.minGap(com('carroceria').m, 60), pe.m.minGap(com('trianguloEsq').m, 60)];
+    const [aLataria, aoTriangulo] = [Math.min(...pecas.filter((p) => DA_LATARIA.includes(p.parte)).map((p) => pe.m.minGap(p.s.m, 60))), pe.m.minGap(com('trianguloEsq').m, 60)];
     exigir('peALataria', aLataria, aLataria >= LIMITES.pe, `retrovisor: o pé fica a ${f2(aLataria)} mm da lataria, e precisa de ${LIMITES.pe}`);
     exigir('peAoTriangulo', aoTriangulo, aoTriangulo <= LIMITES.encosto, `retrovisor: o pé fica a ${f2(aoTriangulo)} mm do triângulo que o segura`);
   }

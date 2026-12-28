@@ -70,12 +70,18 @@ export const ESCOLHAS = Object.freeze({
   cantos: Object.freeze(['chanfro-inteiro', 'chanfro-ate-o-ombro', 'reto', 'chanfro-nas-luzes']),
   /* o chanfro do ombro no capô, onde o capô desce abaixo do pé da estufa (`OMBRO_NA_FRENTE`, abaixo) */
   ombroNaFrente: Object.freeze(['afinando', 'constante']),
-  /* o nível de detalhe (`detalhado.js` e `realista-pedido.js`), que muda aqui só os lados do arco e do pneu, e as duas escolhas do realista: como
-     o carro se divide e o desenho das luzes */
+  /* o nível de detalhe (`detalhado.js` e `realista-pedido.js`), que muda aqui só os lados do arco e do pneu, e as escolhas do realista: como
+     o carro se divide, o desenho das luzes e, nas portas em peças, o quanto cada uma está aberta */
   detalhe: Object.freeze(['simples', 'detalhado', 'realista']),
   construcao: Object.freeze(['inteiro', 'portas', 'interior']),
   farol: Object.freeze(['projetores', 'regua', 'refletor']),
+  aberturaDianteiraEsq: Object.freeze(['fechada', 'meia', 'aberta']),
+  aberturaDianteiraDir: Object.freeze(['fechada', 'meia', 'aberta']),
+  aberturaTraseiraEsq: Object.freeze(['fechada', 'meia', 'aberta']),
+  aberturaTraseiraDir: Object.freeze(['fechada', 'meia', 'aberta']),
 });
+/** As escolhas que só valem no `detalhe: 'realista'`; nenhuma muda contorno daqui. */
+export const ESCOLHAS_DO_REALISTA = Object.freeze(Object.keys(ESCOLHAS).filter((nome) => nome === 'construcao' || nome === 'farol' || nome.startsWith('abertura')));
 
 /* O chanfro do ombro no capô, a escolha `ombroNaFrente`, pedida pelo crítico da rodada 7 do carro de base (2026-12-21): o capô desce do
    pé do para-brisa ao nariz abaixo da altura do pé da estufa, e o chanfro do ombro, que a seção de frente põe entre a linha do ombro e

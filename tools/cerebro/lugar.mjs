@@ -41,7 +41,7 @@ import { linhasDasEscolhas, escolhaEmAberto as esbocoEmAberto } from './escolha-
 import { apoiosSemMede, fechamentosDasReferencias, imagensNaFicha, imagensSemPapel, linhasDosPapeis } from './imagens.mjs';
 import { faltaParaOCritico, fichaDaReferencia, janelasDaReferencia, pontoDaReferencia, soOPasso } from './referencia.mjs';
 import { daMontagemEDaExportacao, faltaExportar, ilegiveisDe, lerMontagemConferida, pontoDeMontar, pontoIrregular } from './montar-e-exportar.mjs';
-import { contratoDaFamilia, faltaDoPedido, geradorDaPeca, linhasDoGerador, rodadaJulgada } from './gerador.mjs';
+import { contratoDaFamilia, faltaDoPedido, geradorDaPeca, linhasDoGerador, rodadaJulgada, textoDoPedido } from './gerador.mjs';
 import { folhasDaParte } from './tecnicas.mjs';
 import { linhasDoProjeto, linhasDosRegistros } from './estado-do-projeto.mjs';
 
@@ -748,7 +748,7 @@ function preenchida(modelo, fatos, lugar, papel) {
     [JANELAS.peca]: () => fatos.peca,
     [JANELAS.instancia]: () => u.instancias[0],
     [JANELAS.foco]: () => lugar.foco,
-    [JANELAS.gerador]: () => lista(linhasDoGerador(fatos.gerador)),
+    [JANELAS.gerador]: () => lista(linhasDoGerador(fatos.gerador, textoDoPedido(fatos))),
     [JANELAS.familia]: () => fatos.gerador.id,
     [JANELAS.esboco]: () => { const e = esbocoEmAberto(fatos); return `${relative(fatos.raiz, fatos.pastaDasReferencias).split(sep).join('/')}/${e.arquivo.replace(/\.esboco\.json$/, '')}`; },
   };

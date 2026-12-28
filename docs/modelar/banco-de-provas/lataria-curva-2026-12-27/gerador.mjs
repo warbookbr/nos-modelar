@@ -66,7 +66,7 @@ function oQueSeVe(corpos) {
 
 /** Até onde o que se vê de `daqui` se afasta da superfície de `dela`. Os triângulos entram numa grade de 25 mm, e a busca cresce de anel em anel até
     o achado caber nela. */
-function distancias(daqui, dela) {
+export function distancias(daqui, dela) {
   const LADO = 25;
   const grade = new Map();
   const casa = (x, y, z) => (x + 200) * 160000 + (y + 200) * 400 + z + 200;
@@ -81,7 +81,9 @@ function distancias(daqui, dela) {
   return oQueSeVe(daqui).map(({ p, nome }) => ({ d: ate(p), p, nome })).sort((a, b) => b.d - a.d);
 }
 
-if (process.argv[2] === 'desenhar') {
+/* só quando chamado direto: `com-portas.mjs` importa daqui */
+const pedido = process.argv[1] === fileURLToPath(import.meta.url) ? process.argv[2] : null;
+if (pedido === 'desenhar') {
   const carros = {};
   const pagina = await abrir(CORES);
   for (const [farol, letra] of FAROIS) {
@@ -98,7 +100,7 @@ if (process.argv[2] === 'desenhar') {
   await pagina.montar(path.join(AQUI, 'sedan-do-gerador.png'), 'O sedã aprovado e o que o gerador faz', [{ nome: 'Desenho aprovado', nota: `(${milhar(carros.A.d)} triângulos)` }, { nome: 'Gerador', nota: `(${milhar(carros.A.g)} triângulos)` }], imagens, 40);
   await pagina.fechar();
 }
-if (process.argv[2] === 'medir') for (const [farol, letra] of FAROIS.filter(([f]) => !process.argv[3] || f === process.argv[3])) {
+if (pedido === 'medir') for (const [farol, letra] of FAROIS.filter(([f]) => !process.argv[3] || f === process.argv[3])) {
   const d = versao('realista', { perfil: 'base' }, { luzes: letra });
   const g = carroRealistaDe({ farol });
   const daqui = d.pecas.map(({ nome, malha }) => ({ ...malha, nome }));
