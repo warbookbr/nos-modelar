@@ -14,17 +14,20 @@ import { derivar } from './derivar.js';
 import { EXTENSAO } from './extensao.js';
 import { solidoDoCarro } from './solido.js';
 import { bolsoesDasRodas } from './camadas.js';
-import { esqueletoDaFamilia } from './contornos.js';
+import { ESCOLHAS_DO_REALISTA, esqueletoDaFamilia } from './contornos.js';
 import { RAIO_DO_ARO } from './roda.js';
 import { MATERIAL_DO_DETALHADO, ehDetalhado } from './detalhado.js';
 import { MATERIAIS_NOVOS, MATERIAL_DO_REALISTA, conferirPedido, ehRealista, materiaisDoRealista } from './realista-pedido.js';
 import { origemDoCarro } from './composicoes.js';
-import { GRUPOS_DE_MATERIAL, carroDe, grupoDoMaterial } from './extensao.js';
+import { GRUPOS_DE_MATERIAL, carroDe, comPortasEm, grupoDoMaterial } from './extensao.js';
 import { montagemDosParametros } from './montagem.js';
 
 export { CONTRATO, MATERIAIS_NOVOS, MATERIAL_DO_DETALHADO, MATERIAL_DO_REALISTA };
 export const CARRO_LOWPOLY = definirFamilia({ contrato: CONTRATO, composicoes: COMPOSICOES, derivar, extensoes: [EXTENSAO] });
 export const CONTRATO_LIDO = CARRO_LOWPOLY.contrato;
+
+/** As escolhas que só valem com uma opção de outra, para a ficha do gerador (`tools/cerebro/gerador.mjs`) as mostrar a quem pede aquela opção. */
+export const ESCOLHAS_SO_COM = Object.freeze({ detalhe: { realista: ESCOLHAS_DO_REALISTA }, perfilDaTraseira: { picape: ['cabine'], conversivel: ['lugares'] } });
 
 /** Os parâmetros completos e conferidos de uma chamada; recusa com `ErroChamadaDeFamilia`. */
 export function parametrosDoCarro(parametros = {}) {
@@ -35,8 +38,14 @@ export function parametrosDoCarro(parametros = {}) {
 export function carroLowpoly(parametros = {}) {
   return solidoDoCarro(parametrosDoCarro(parametros));
 }
-/** O carro realista pelos parâmetros, em mm, com o esqueleto, o campo da chapa, os contornos e os corpos (`realista.js`). */
-export const carroRealistaDe = (parametros = {}) => carroDe(parametrosDoCarro({ ...parametros, detalhe: 'realista' }));
+/** O carro realista pelos parâmetros, em mm, com o esqueleto, o campo da chapa, os contornos e os corpos (`realista.js`). Na construção `portas`,
+    `angulos` põe cada porta em qualquer ângulo do curso, `{ dianteiraEsq: 30 }`, no lugar das posições do pedido. */
+export function carroRealistaDe(parametros = {}, angulos = null) {
+  const carro = carroDe(parametrosDoCarro({ ...parametros, detalhe: 'realista' }));
+  if (!angulos) return carro;
+  if (!carro.eixos) throw new Error("carro realista: só a construcao 'portas' tem porta que abre");
+  return comPortasEm({ ...carro, corpos: carro.fechados ?? carro.corpos }, angulos);
+}
 
 /* os parâmetros da família numa chamada, sem as sementes */
 const daFamilia = (parametros) => Object.fromEntries(Object.entries(parametros).filter(([nome]) => nome === 'perfil' || nome === 'estilo' || Object.hasOwn(CONTRATO_LIDO.parametros, nome)));

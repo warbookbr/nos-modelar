@@ -8,7 +8,7 @@
 import { esqueletoDaFamilia, yDoAltoDoVidro } from './contornos.js';
 import { ehDetalhado } from './detalhado.js';
 import { conferirPedido, ehRealista } from './realista-pedido.js';
-import { ID_DO_REALISTA, idDaComposicaoDetalhada, origemDoCarro, carroceriaDoEsqueleto, DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, DIRECAO_DO_VIDRO_EM_PE, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaCabine, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
+import { idDoRealista, idDaComposicaoDetalhada, origemDoCarro, carroceriaDoEsqueleto, DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, DIRECAO_DO_VIDRO_EM_PE, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaCabine, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
 import { LADOS } from './vidros.js';
 import { meioDoParaBrisa } from './cabine-aberta.js';
 import { raiosDoInterior } from './interior.js';
@@ -21,7 +21,7 @@ const meio = (pts, e) => (Math.min(...pts.map((q) => q[e])) + Math.max(...pts.ma
 export function derivar(parametros, { estilo = 'atual' } = {}) {
   conferirPedido(parametros, estilo);
   /* o realista e o detalhado não têm semente: a operação dá o grupo de cada parte, e a origem é a do carro */
-  if (ehRealista(parametros)) return { composicao: ID_DO_REALISTA, argumentos: { ...parametros, origemId: origemDoCarro(parametros) } };
+  if (ehRealista(parametros)) return { composicao: idDoRealista(parametros), argumentos: { ...parametros, origemId: origemDoCarro(parametros) } };
   const E = esqueletoDaFamilia(parametros);
   if (ehDetalhado(parametros)) return { composicao: idDaComposicaoDetalhada(E), argumentos: { ...parametros, ...(estilo === 'atual' ? {} : { estilo }), origemId: origemDoCarro(parametros) } };
   const { A } = E;

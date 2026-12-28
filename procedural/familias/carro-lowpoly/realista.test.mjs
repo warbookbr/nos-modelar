@@ -79,8 +79,8 @@ describe('o carro realista', () => {
     for (const acusa of [/^solta: .*macanetaDianteiraDir/, /^cruzada: .*carroceria e macanetaTraseiraEsq/, /^fora da chapa: lenteDoLanternaDir/, /^fora da chapa: barra3DaGrade aparece/, /^retrovisor: o pé fica a .* da lataria/, /^fresta da lente: vai de/, /^medida: largura/]) expect(texto).toMatch(new RegExp(acusa.source, 'm'));
   }, TEMPO);
 
-  it('a receita feita só com a tabela tem as partes, os materiais, os contatos e as formas que declara', () => {
-    const daVez = receitaComTabela(receita, { detalhe: 'realista' });
+  it.each(['base', 'compacto', 'alto', 'baixo', 'grande'])('a receita feita só com a tabela, no perfil %s, tem as partes, os materiais, os contatos e as formas que declara', (perfil) => {
+    const daVez = receitaComTabela(receita, { detalhe: 'realista', perfil });
     const { neutro } = executarReceita(daVez);
     expect(neutro.orfaos).toEqual([]);
     const faces = [...neutro.F.values()];

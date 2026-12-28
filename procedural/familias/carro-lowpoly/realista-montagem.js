@@ -1,6 +1,6 @@
 /* realista-montagem.js — o que a receita do carro realista declara: as partes, os pares que se tocam por desenho, a forma de cada parte e os
    critérios de reprovação, na forma de `montagemDosParametros` (`montagem.js`), que a devolve. Função pura e determinística. */
-import { PARTES_DO_REALISTA } from './realista-pedido.js';
+import { PARTES_DA_CONSTRUCAO } from './realista-pedido.js';
 
 /* cada peça perde triângulos por si, e duas que se encostam podem entrar até isto uma na outra, em metro */
 const ENCOSTO = 0.0004;
@@ -24,11 +24,21 @@ const CONTATOS = [
   par('placas', 'carroceria', 'cada placa enche a cava rasa dela'),
   par('escapamento', 'carroceria', 'cada ponteira sobe até o fundo da lataria, que a segura'),
 ];
+/* com as portas em peças, o que assentava na lataria da porta assenta na porta, e as dobradiças ligam a porta à carroceria */
+const DA_PORTA = ['colunas', 'macanetas'];
+const CONTATOS_DAS_PORTAS = [
+  ...CONTATOS.map((c) => (DA_PORTA.includes(c.par[0]) && c.par[1] === 'carroceria' ? { ...c, par: [c.par[0], 'portas'] } : c)),
+  par('vidros', 'portas', 'o vidro de cada porta assenta no fundo do vão da janela dela, 2,5 mm atrás da chapa'),
+  par('dobradicas', 'carroceria', 'o garfo de cada dobradiça nasce no suporte do batente'),
+  par('dobradicas', 'portas', 'a aba do olhal de cada dobradiça entra na chapa de dentro da porta'),
+];
 /* a forma das partes que não mudam com o farol: as luzes e a lataria têm furos que mudam com as medidas, e a conferência mede se elas fecham */
 const FORMAS = Object.freeze({
   colunas: 'solido', vidros: 'solido', lentes: 'solido', barras: 'solido', macanetas: 'solido', placas: 'solido', retrovisores: 'solido', pesDosRetrovisores: 'solido', espelhos: 'solido', limpadores: 'solido', escapamento: 'solido',
   molduras: { furos: 2, corpos: 2 }, rodas: { furos: 4, corpos: 4 },
 });
+/* a porta tem o vão da janela, e o olhal de cada dobradiça, o furo do pino */
+const FORMAS_DAS_PORTAS = Object.freeze({ portas: { furos: 4, corpos: 4 }, dobradicas: { furos: 8, corpos: 16 } });
 const CRITERIOS = [
   'onda, amassado ou dobra que ninguém pediu na lataria, vista pelo reflexo',
   'linha de porta que muda de sentido ao atravessar a chapa',
@@ -38,11 +48,13 @@ const CRITERIOS = [
   'peça pequena solta, enterrada ou diferente da do outro lado',
 ];
 
-export const montagemDoRealista = (ilhas) => ({
-  partes: [...PARTES_DO_REALISTA],
-  partesDoPlano: PARTES_DO_REALISTA.map((nome) => ({ nome, forma: `${nome}, como a família faz no carro realista`, tecnica: 'família carro-lowpoly, operação carroLowpoly, detalhe realista', tecnicas: ['familia'] })),
-  criterios: [...CRITERIOS],
-  contatos: CONTATOS.map((c) => ({ ...c, par: [...c.par] })),
+const CRITERIOS_DAS_PORTAS = ['buraco no batente, na soleira ou na borda da porta que mostre o avesso', 'porta aberta que atravessa a lataria, a vizinha ou o retrovisor'];
+
+export const montagemDoRealista = ({ construcao }, ilhas) => ({
+  partes: [...PARTES_DA_CONSTRUCAO[construcao]],
+  partesDoPlano: PARTES_DA_CONSTRUCAO[construcao].map((nome) => ({ nome, forma: `${nome}, como a família faz no carro realista`, tecnica: 'família carro-lowpoly, operação carroLowpoly, detalhe realista', tecnicas: ['familia'] })),
+  criterios: [...CRITERIOS, ...(construcao === 'portas' ? CRITERIOS_DAS_PORTAS : [])],
+  contatos: (construcao === 'portas' ? CONTATOS_DAS_PORTAS : CONTATOS).map((c) => ({ ...c, par: [...c.par] })),
   ilhas,
-  formas: { ...FORMAS },
+  formas: { ...FORMAS, ...(construcao === 'portas' ? FORMAS_DAS_PORTAS : {}) },
 });

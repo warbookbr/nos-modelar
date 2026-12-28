@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.18.0",
+  "versao": "0.19.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -421,6 +421,42 @@
         "refletor"
       ],
       "padrao": "projetores"
+    },
+    "aberturaDianteiraEsq": {
+      "tipo": "escolha",
+      "opcoes": [
+        "fechada",
+        "meia",
+        "aberta"
+      ],
+      "padrao": "fechada"
+    },
+    "aberturaDianteiraDir": {
+      "tipo": "escolha",
+      "opcoes": [
+        "fechada",
+        "meia",
+        "aberta"
+      ],
+      "padrao": "fechada"
+    },
+    "aberturaTraseiraEsq": {
+      "tipo": "escolha",
+      "opcoes": [
+        "fechada",
+        "meia",
+        "aberta"
+      ],
+      "padrao": "fechada"
+    },
+    "aberturaTraseiraDir": {
+      "tipo": "escolha",
+      "opcoes": [
+        "fechada",
+        "meia",
+        "aberta"
+      ],
+      "padrao": "fechada"
     }
   },
   "restricoes": [
@@ -1742,7 +1778,7 @@
       }
     },
     "compacto": {
-      "descricao": "sedã",
+      "descricao": "sedã, 3,4 m",
       "motivo": "o menor carro de passeio que a família deve fazer, com o balanço traseiro curto que aperta o arco de trás",
       "parametros": {
         "comprimento": 3400,
@@ -1755,7 +1791,7 @@
       }
     },
     "grande": {
-      "descricao": "sedã",
+      "descricao": "sedã, 5,2 m",
       "motivo": "o maior carro de passeio que a família deve fazer, com o comprimento e a largura perto do máximo da faixa",
       "parametros": {
         "comprimento": 5200,
@@ -1767,7 +1803,7 @@
       }
     },
     "baixo": {
-      "descricao": "sedã",
+      "descricao": "altura 1,15 m",
       "motivo": "a altura perto do mínimo, com o para-brisa deitado, aperta a estufa e o arco contra a cintura",
       "parametros": {
         "altura": 1150,
@@ -1780,7 +1816,7 @@
       }
     },
     "alto": {
-      "descricao": "sedã",
+      "descricao": "altura 1,85 m",
       "motivo": "a altura perto do máximo, com a estufa alta e o para-brisa em pé",
       "parametros": {
         "altura": 1850,
@@ -1810,7 +1846,7 @@
       }
     },
     "perua": {
-      "descricao": "2 portas",
+      "descricao": "4,77 m, 2 portas",
       "motivo": "o carro de dois volumes longo que a pessoa desenhou por cima do esboço, com a coluna de trás que alarga de cima para baixo",
       "parametros": {
         "perfilDaTraseira": "perua",
@@ -1828,7 +1864,7 @@
       }
     },
     "picape": {
-      "descricao": "simples",
+      "descricao": "4,90 m, simples",
       "motivo": "o carro de carga que a pessoa aprovou por desenho, com a cabine curta de parede em pé e a caçamba aberta de mais de 1,8 m",
       "parametros": {
         "perfilDaTraseira": "picape",
@@ -2020,7 +2056,7 @@
       }
     },
     "minivan": {
-      "descricao": "baixa",
+      "descricao": "4,60 m, baixa",
       "motivo": "a van baixa do desenho aprovado, de frente em cunha e três janelas de cada lado",
       "parametros": {
         "perfilDaTraseira": "van",
@@ -2044,7 +2080,7 @@
       }
     },
     "conversivel": {
-      "descricao": "4 lugares",
+      "descricao": "4,51 m, 4 lugares",
       "motivo": "o conversível comprido do desenho aprovado, com banco atrás e a capota recolhida",
       "parametros": {
         "perfilDaTraseira": "conversivel",
@@ -2066,7 +2102,7 @@
       }
     },
     "roadster": {
-      "descricao": "2 lugares",
+      "descricao": "3,94 m, 2 lugares",
       "motivo": "o de dois lugares do desenho aprovado, curto e baixo, com a barra atrás dos bancos",
       "parametros": {
         "perfilDaTraseira": "conversivel",
@@ -2089,7 +2125,7 @@
       }
     },
     "conversivel-compacto": {
-      "descricao": "barra",
+      "descricao": "3,98 m, barra",
       "motivo": "o conversível curto do desenho aprovado, com a barra no meio e a capota recolhida",
       "parametros": {
         "perfilDaTraseira": "conversivel",
