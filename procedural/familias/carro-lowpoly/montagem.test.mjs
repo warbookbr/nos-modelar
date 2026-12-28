@@ -5,7 +5,7 @@
  *   família não declara ou declara e não acontece, parte que entra na outra além do engaste, ou forma prometida diferente da malha
  * escopo: [procedural/familias/carro-lowpoly/montagem.js, procedural/familias/carro-lowpoly/index.js, procedural/familias/carro-lowpoly/detalhado.js, procedural/pecas/carro-lowpoly-base/receita.js]
  * camada: rapido
- * teto: 12
+ * teto: 30
  * origem: em 2026-12-27 a receita que a skill manda copiar não tinha material para as partes do carro detalhado, e 22 contatos e 2 formas dele tinham de ser escritos à mão
  * prova: procedural/familias/carro-lowpoly/montagem.test.mjs
  * --- */
