@@ -13,7 +13,9 @@ const pagina = `<!doctype html><meta charset="utf-8"><style>*{box-sizing:border-
 figure{margin:0}figcaption{font-size:18px;color:#444;padding:4px 2px 0}img{display:block;border:1px solid #ddd}</style><h1></h1><div id="q"></div>
 <script type="importmap">{"imports":{"three":"/three/build/three.module.js"}}</script><script type="module">
 import * as T from 'three';
-const r=new T.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.setPixelRatio(1);
+/* sem a suavização do desenhista: nele a face quase de perfil vaza pela chapa que a tapa, e a dobradiça aparecia na porta como um risco claro. A imagem
+   sai no dobro do tamanho e encolhe */
+const r=new T.WebGLRenderer({antialias:false,preserveDrawingBuffer:true});r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.setPixelRatio(1);
 r.toneMapping=T.NeutralToneMapping;r.toneMappingExposure=1;
 /* o estúdio: céu claro, horizonte escuro para a chapa ter contraste, e duas fileiras de painéis de luz ao comprido */
 const estudio=new T.Scene();
@@ -29,7 +31,7 @@ const b64=(s,Tipo)=>{const b=atob(s);const u=new Uint8Array(b.length);for(let i=
 window.carregar=(nome,grupos)=>{guardadas[nome]=grupos.map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(b64(g.pos,Float32Array),3));if(g.nor)q.setAttribute('normal',new T.BufferAttribute(b64(g.nor,Float32Array),3));else q.computeVertexNormals();return{material:g.material,plano:!g.nor,g:q};});};
 const BRILHO={lataria:[.22,1.15],vidro:[.08,1],farol:[.18,1],lanterna:[.2,1],pneu:[.85,.6],aro:[.32,1.1],espelho:[.05,1.3],bolsao:[1,.25],borracha:[.6,.6],paraChoque:[.55,.8],grade:[.5,.8]};
 /* a lente é transparente como na bancada: mistura simples, sem escrever profundidade nem lançar sombra */
-const LENTE={lenteClara:.1,lenteFume:.36,lenteVermelha:.6,lenteAmbar:.6};Object.assign(BRILHO,{lenteClara:[.03,1.4],lenteFume:[.05,1.2],lenteVermelha:[.08,1.2],lenteAmbar:[.08,1.2],refletor:[.3,1.25],projetor:[.03,1.5],mascara:[.42,.8],luzDia:[.35,1],luzVermelha:[.3,1],ambar:[.3,1]});
+const LENTE={vidroClaro:.16,lenteClara:.1,lenteFume:.36,lenteVermelha:.6,lenteAmbar:.6};Object.assign(BRILHO,{vidroClaro:[.04,1.3],couro:[.62,.8],plastico:[.7,.7],comando:[.55,.8],mostrador:[.5,.8],forro:[.85,.7],carpete:[1,.5],lenteClara:[.03,1.4],lenteFume:[.05,1.2],lenteVermelha:[.08,1.2],lenteAmbar:[.08,1.2],refletor:[.3,1.25],projetor:[.03,1.5],mascara:[.42,.8],luzDia:[.35,1],luzVermelha:[.3,1],ambar:[.3,1]});
 const METAL={aro:.75,espelho:1,refletor:.6};
 window.desenhar=(nome,v,cores)=>{
   const cena=new T.Scene();cena.background=new T.Color('#e4e7ea');cena.environment=amb;cena.environmentIntensity=.8;
@@ -40,7 +42,7 @@ window.desenhar=(nome,v,cores)=>{
   for(const{material,plano,g}of guardadas[nome]){let m;if(v.zebra&&material==='lataria'){m=zebra();m.uniforms.plano.value=plano?1:0;}else{const[ro,en]=BRILHO[material]??[.5,.9];m=new T.MeshStandardMaterial({color:v.zebra?'#3a3d42':cores[material],roughness:ro,metalness:METAL[material]??0,flatShading:plano,envMapIntensity:en});if(LENTE[material]&&!v.zebra)Object.assign(m,{transparent:true,opacity:LENTE[material],depthWrite:false});}
     const o=new T.Mesh(g,m);o.castShadow=!m.transparent;o.receiveShadow=!v.zebra;cena.add(o);}
   const f=v.l/v.a;const c=v.sem?new T.OrthographicCamera(-v.meia*f*1.7,v.meia*f*1.7,v.meia*1.7,-v.meia*1.7,10,30000):new T.PerspectiveCamera(v.campo,f,50,30000);
-  c.position.set(...v.olho);c.lookAt(...v.alvo);r.setSize(v.l,v.a);r.render(cena,c);return r.domElement.toDataURL('image/png');};
+  c.position.set(...v.olho);c.lookAt(...v.alvo);r.setSize(2*v.l,2*v.a);r.render(cena,c);const t=document.createElement('canvas');[t.width,t.height]=[v.l,v.a];const x=t.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(r.domElement,0,0,v.l,v.a);return t.toDataURL('image/png');};
 window.pronto=true;
 </script>`;
 
