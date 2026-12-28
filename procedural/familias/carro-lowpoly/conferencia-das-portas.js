@@ -22,19 +22,20 @@ const cruzam = (a, b) => {
 };
 const texto = ({ volume, grossura, em }) => `${Math.round(volume)} mm³ de ${grossura.toFixed(2)} mm perto de (${[0, 1, 2].map((k) => Math.round((em.min[k] + em.max[k]) / 2)).join(', ')})`;
 
-/* a largura da fresta em volta de uma porta fechada, a 10 mm da chapa, onde as paredes dela são paralelas: do meio dela à porta mais do meio ao que há do outro lado */
+/* a largura da fresta em volta de uma porta fechada, do meio dela à porta mais do meio ao que há do outro lado. Cada parede se mede onde ela é reta: a da porta
+   a 2,2 mm da chapa, na virada, antes da borracha recuada, e a da carroceria e a da coluna a 10 */
 export function largurasDaFresta(corpos, nome, linha, f) {
-  const deLata = corpos.filter((c) => c.parte === 'carroceria' || (['portas', 'colunas'].includes(c.parte) && c.nome.endsWith('Esq'))).map((c) => ({ dela: c.porta === `${nome}Esq`, m: solido(c, { material: c.parte }).m }));
+  const deLata = corpos.filter((c) => c.parte === 'carroceria' || (['portas', 'colunas'].includes(c.parte) && c.nome.endsWith('Esq'))).map((c) => ({ dela: c.porta === `${nome}Esq`, funda: c.parte === 'portas' ? 2.2 : 10, m: solido(c, { material: c.parte }).m }));
   /* onde as duas portas e a carroceria se encontram a fresta é um largo de três bocas */
   const [ys, zs] = [1, 2].map((k) => linha.map((p) => p[k]));
   const zMeio = nome === 'dianteira' ? Math.min(...zs) : Math.max(...zs);
   const noLargo = (p) => Math.abs(p[2] - zMeio) < 30 && (p[1] < Math.min(...ys) + 60 || p[1] > Math.max(...ys) - 60);
   return linha.filter((p, i) => i % 7 === 0 && !noLargo(p)).map((p) => {
     const n = normal(f, p);
-    const [x, y, z] = p.map((v, k) => v - 10 * n[k]);
-    const gota = caixa([x - 0.05, x + 0.05], [y - 0.05, y + 0.05], [z - 0.05, z + 0.05], { material: 'lataria' }).m;
-    const ate = (dela) => Math.min(...deLata.filter((c) => c.dela === dela).map((c) => c.m.minGap(gota, 30)));
-    return ate(true) + ate(false) + 0.1;
+    const gotaA = (funda) => { const [x, y, z] = p.map((v, k) => v - funda * n[k]); return caixa([x - 0.05, x + 0.05], [y - 0.05, y + 0.05], [z - 0.05, z + 0.05], { material: 'lataria' }).m; };
+    const gotas = { 2.2: gotaA(2.2), 10: gotaA(10) };
+    const ate = (dela) => Math.min(...deLata.filter((c) => c.dela === dela).map((c) => c.m.minGap(gotas[c.funda], 30)));
+    return { largura: ate(true) + ate(false) + 0.1, em: p };
   });
 }
 
@@ -80,8 +81,9 @@ export const conferirPortas = (carro, { eixos = carro.eixos, portas = PORTAS_DO_
   }
   medidas.fresta = Object.fromEntries(Object.entries(carro.linhasDasPortas).filter(([nome]) => portas.includes(`${nome}Esq`)).map(([nome, linha]) => {
     const larguras = largurasDaFresta(corpos, nome, linha, carro.campo.carro);
-    const [a, b] = [Math.min(...larguras), Math.max(...larguras)];
-    if (Math.abs(a - LARGURA_DA_FRESTA) > LIMITES.fresta || Math.abs(b - LARGURA_DA_FRESTA) > LIMITES.fresta) defeitos.push(`fresta: a da porta ${nome} vai de ${a.toFixed(2)} a ${b.toFixed(2)} mm, e o pedido é ${LARGURA_DA_FRESTA}`);
+    larguras.sort((p, q) => p.largura - q.largura);
+    const [a, b] = [larguras[0].largura, larguras.at(-1).largura];
+    if (Math.abs(a - LARGURA_DA_FRESTA) > LIMITES.fresta || Math.abs(b - LARGURA_DA_FRESTA) > LIMITES.fresta) defeitos.push(`fresta: a da porta ${nome} vai de ${a.toFixed(2)} a ${b.toFixed(2)} mm, a mais larga perto de (${larguras.at(-1).em.map(Math.round).join(', ')}), e o pedido é ${LARGURA_DA_FRESTA}`);
     return [nome, [a, b]];
   }));
   return { medidas, defeitos };

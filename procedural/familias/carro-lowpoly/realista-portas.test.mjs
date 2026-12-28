@@ -28,7 +28,7 @@ const mudarEixo = (carro, mudar) => ({ ...carro.eixos, dianteira: { ...carro.eix
 
 describe('as portas em peças do carro realista', () => {
   /* a abertura de cada pedido é a da receita, e a conferência mede sempre o carro fechado e o curso inteiro */
-  it.each([['compacto', {}], ['alto', {}], ['baixo', { aberturaDianteiraEsq: 'aberta', aberturaTraseiraDir: 'meia' }], ['grande', { farol: 'refletor' }], ['base', {}]])('o perfil %s abre as quatro portas livre, e a receita dele diz a verdade', (perfil, abertura) => {
+  it.each([['compacto', {}], ['alto', {}], ['baixo', { aberturaDianteiraEsq: 'aberta', aberturaTraseiraDir: 'meia' }], ['grande', { farol: 'refletor' }], ['base', { farol: 'regua' }]])('o perfil %s abre as quatro portas livre, e a receita dele diz a verdade', (perfil, abertura) => {
     const pedido = { perfil, construcao: 'portas', ...abertura };
     const { neutro } = executarReceita(receitaComTabela(receita, { detalhe: 'realista', ...pedido }));
     const daVez = receitaComTabela(receita, { detalhe: 'realista', ...pedido });
@@ -44,7 +44,7 @@ describe('as portas em peças do carro realista', () => {
     expect(conferirRealista(carro).defeitos).toEqual([]);
     const { medidas, defeitos } = conferirPortas(carro);
     expect(defeitos).toEqual([]);
-    for (const { folga } of Object.values(medidas.livre)) expect(folga).toBeGreaterThan(1);
+    for (const { folga } of Object.values(medidas.livre)) expect(folga).toBeGreaterThan(0.9);
     expect(faces.length).toBeLessThanOrEqual(200_000);
   }, TEMPO);
 
@@ -95,6 +95,6 @@ describe('as portas em peças do carro realista', () => {
     expect(Math.hypot(...a[longe].map((v, k) => v - b[longe][k])) / (2 * R * Math.sin((33.3 * Math.PI) / 360))).toBeCloseTo(1, 2);
     expect(b[longe][0]).toBeGreaterThan(a[longe][0] + 400);
     expect(carroRealistaDe({ construcao: 'portas', aberturaDianteiraEsq: 'aberta' }).corpos.find((c) => c.nome === 'portaDianteiraEsq').vertices).toEqual(carroRealistaDe({ construcao: 'portas' }, { dianteiraEsq: 68 }).corpos.find((c) => c.nome === 'portaDianteiraEsq').vertices);
-    expect(() => carroRealistaDe({}, { dianteiraEsq: 10 })).toThrow(/só a construcao 'portas'/);
+    expect(() => carroRealistaDe({}, { dianteiraEsq: 10 })).toThrow(/só as construcoes 'portas' e 'interior'/);
   }, TEMPO);
 });

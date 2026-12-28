@@ -1,8 +1,8 @@
-/* realista-pedido.js — o que o carro realista (`detalhe: 'realista'`) aceita do pedido, e o que cada opção dele traz: as partes, os materiais e o que
-   ainda não sai, com o motivo na recusa.
+/* realista-pedido.js — o que o carro realista (`detalhe: 'realista'`) aceita do pedido, e o que cada opção dele traz: as partes e os
+   materiais. O que ainda não sai é recusado com o motivo.
 
    As escolhas dele são `farol`, um dos três desenhos de `realista-luzes.js`; `construcao`, como o carro se divide (`inteiro`, `portas` e
-   `interior`); e a abertura de cada porta, que só vale na construção `portas`. As escolhas do carro simples que só dizem a faceta de uma quina, como `ladosDoArco` e `ladosDoPneu`, não mudam nada aqui, porque as
+   `interior`); e a abertura de cada porta, que só vale nas construções `portas` e `interior`. As escolhas do carro simples que só dizem a faceta de uma quina, como `ladosDoArco` e `ladosDoPneu`, não mudam nada aqui, porque as
    voltas são lisas. Função pura e determinística. */
 import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
 import { PEDE, conferirDetalhado } from './detalhado.js';
@@ -14,26 +14,29 @@ export const ehRealista = ({ detalhe }) => detalhe === 'realista';
 export const MATERIAL_DO_REALISTA = Object.freeze({
   carroceria: 'lataria', colunas: 'borracha', vidros: 'vidro', farois: 'mascara', lanternas: 'mascara', lentes: 'lenteClara', molduras: 'aro', barras: 'grade', macanetas: 'lataria',
   retrovisores: 'lataria', pesDosRetrovisores: 'paraChoque', espelhos: 'espelho', limpadores: 'grade', placas: 'placa', escapamento: 'aro', rodas: 'pneu',
-  portas: 'lataria', dobradicas: 'aro',
+  portas: 'lataria', dobradicas: 'aro', bancos: 'couro', painel: 'plastico', comandos: 'comando', mostradores: 'mostrador', tapetes: 'carpete',
 });
 const SO_COM_PORTAS = ['portas', 'dobradicas'];
+const SO_COM_INTERIOR = ['bancos', 'painel', 'comandos', 'mostradores', 'tapetes'];
+const partesSem = (...fora) => Object.keys(MATERIAL_DO_REALISTA).filter((nome) => !fora.includes(nome));
 /** As partes de cada construção que sai. */
-export const PARTES_DA_CONSTRUCAO = Object.freeze({ inteiro: Object.keys(MATERIAL_DO_REALISTA).filter((nome) => !SO_COM_PORTAS.includes(nome)), portas: Object.keys(MATERIAL_DO_REALISTA) });
+export const PARTES_DA_CONSTRUCAO = Object.freeze({ inteiro: partesSem(...SO_COM_PORTAS, ...SO_COM_INTERIOR), portas: partesSem(...SO_COM_INTERIOR), interior: partesSem() });
 /** O parâmetro que diz a abertura de cada porta, e quantos graus é cada opção dele. */
 export const ABERTURA_DA_PORTA = Object.freeze({ dianteiraEsq: 'aberturaDianteiraEsq', dianteiraDir: 'aberturaDianteiraDir', traseiraEsq: 'aberturaTraseiraEsq', traseiraDir: 'aberturaTraseiraDir' });
 export const GRAUS_DA_ABERTURA = Object.freeze({ fechada: 0, meia: 35, aberta: CURSO_DA_PORTA });
-export const temPortas = (parametros) => ehRealista(parametros) && parametros.construcao === 'portas';
+export const temPortas = (parametros) => ehRealista(parametros) && parametros.construcao !== 'inteiro';
 /** `{ dianteiraEsq: graus, ... }` das portas abertas do pedido. */
 export const angulosDoPedido = (parametros) => (temPortas(parametros) ? Object.fromEntries(Object.entries(ABERTURA_DA_PORTA).map(([porta, nome]) => [porta, GRAUS_DA_ABERTURA[parametros[nome]]]).filter(([, g]) => g)) : {});
 /* os materiais que as faces levam, uma peça podendo ter vários: os de todo carro e os que só um farol usa */
 const DE_TODOS = ['lataria', 'bolsao', 'borracha', 'vidro', 'grade', 'aro', 'pneu', 'paraChoque', 'espelho', 'placa', 'mascara', 'refletor', 'luzDia', 'luzVermelha', 'lenteClara'];
 const DO_FAROL = Object.freeze({ projetores: ['projetor', 'ambar', 'lenteFume'], regua: ['projetor', 'ambar', 'lenteFume'], refletor: ['lenteAmbar', 'lenteVermelha'] });
-export const materiaisDoRealista = ({ farol }) => [...DE_TODOS, ...DO_FAROL[farol]];
+const DO_INTERIOR = ['vidroClaro', 'couro', 'plastico', 'comando', 'mostrador', 'forro', 'carpete'];
+export const materiaisDoRealista = ({ farol, construcao }) => [...DE_TODOS.filter((nome) => construcao !== 'interior' || nome !== 'vidro'), ...DO_FAROL[farol], ...(construcao === 'interior' ? [...DO_INTERIOR, ...(DO_FAROL[farol].includes('projetor') ? [] : ['projetor'])] : [])];
 /** As duas sombras lisas, cada uma o grupo de faces dela e até quantos graus duas vizinhas se leem como uma curva só. A chapa é a mais curta: a boca
     quebrada de uma fresta vira perto de 45 graus, e tem de ficar nítida. */
 export const LISOS_DO_REALISTA = Object.freeze({ lisoDaChapa: 30, lisoDasPecas: 45 });
 export const grupoDoLiso = ({ liso }) => (liso ? (liso <= LISOS_DO_REALISTA.lisoDaChapa ? 'lisoDaChapa' : 'lisoDasPecas') : null);
-/** Os materiais que a receita do carro simples não tem: a borracha, o que fica dentro das luzes e as lentes, transparentes. */
+/** Os materiais que a receita do carro simples não tem: a borracha, o que fica dentro das luzes e as lentes e o vidro da cabine à vista, transparentes. */
 export const MATERIAIS_NOVOS = Object.freeze({
   borracha: { tipo: 'liso', cor: '#141517', aspereza: 0.6 },
   mascara: { tipo: 'liso', cor: '#25282c', aspereza: 0.42 },
@@ -46,12 +49,9 @@ export const MATERIAIS_NOVOS = Object.freeze({
   lenteFume: { tipo: 'liso', cor: '#7a1015', aspereza: 0.05, mistura: 'transparente', opacidade: 0.36 },
   lenteVermelha: { tipo: 'liso', cor: '#b3141a', aspereza: 0.08, mistura: 'transparente', opacidade: 0.6 },
   lenteAmbar: { tipo: 'liso', cor: '#e08a14', aspereza: 0.08, mistura: 'transparente', opacidade: 0.6 },
+  vidroClaro: { tipo: 'liso', cor: '#5d6b70', aspereza: 0.05, mistura: 'transparente', opacidade: 0.16 },
 });
 
-/* o que falta para cada pedido que ainda não sai */
-const CONSTRUCOES_QUE_FALTAM = Object.freeze({
-  interior: 'o carro com bancos, painel, volante e forros à vista pelos vidros',
-});
 const PERFIL_QUE_SAI = 'tres-volumes';
 
 /** Confere o pedido em qualquer nível de detalhe e devolve os parâmetros como vieram, ou recusa dizendo o que serve. */
@@ -59,14 +59,13 @@ export function conferirPedido(parametros, estilo = 'atual') {
   conferirDetalhado(parametros, estilo);
   const recusar = (nome, restricao, motivo) => { throw new ErroChamadaDeFamilia({ familia: 'carro-lowpoly', campo: `parametros.${nome}`, valor: parametros[nome], aceito: motivo, restricao, motivo }); };
   const [, aberta] = Object.entries(ABERTURA_DA_PORTA).find(([, nome]) => parametros[nome] !== 'fechada') ?? [];
-  if (aberta && !temPortas(parametros)) recusar(aberta, 'so-com-portas', `a ${aberta} '${parametros[aberta]}' pede as portas em peças; peça detalhe 'realista' com construcao 'portas', ou tire a ${aberta} do pedido`);
+  if (aberta && !temPortas(parametros)) recusar(aberta, 'so-com-portas', `a ${aberta} '${parametros[aberta]}' pede as portas em peças; peça detalhe 'realista' com construcao 'portas' ou 'interior', ou tire a ${aberta} do pedido`);
   if (!ehRealista(parametros)) {
     if (parametros.construcao !== 'inteiro') recusar('construcao', 'so-no-realista', `a construcao '${parametros.construcao}' é do carro realista; peça detalhe 'realista', ou tire a construcao do pedido`);
     if (parametros.farol !== 'projetores') recusar('farol', 'so-no-realista', `o farol '${parametros.farol}' é do carro realista; peça detalhe 'realista', ou tire o farol do pedido (nos outros níveis o farol é a escolha farois)`);
     return parametros;
   }
   if (estilo !== 'atual') recusar('detalhe', 'realista-so-no-atual', `o estilo '${estilo}' não tem o carro realista, só o estilo 'atual'; tire o estilo ou o detalhe do pedido`);
-  if (CONSTRUCOES_QUE_FALTAM[parametros.construcao]) recusar('construcao', 'construcao-ainda-nao', `a construcao '${parametros.construcao}', ${CONSTRUCOES_QUE_FALTAM[parametros.construcao]}, ainda não está pronta; peça construcao 'portas', com as portas em peças e a cabine vazia, ou 'inteiro'`);
   if (parametros.perfilDaTraseira !== PERFIL_QUE_SAI) recusar('perfilDaTraseira', 'realista-so-no-seda', `o carro realista por ora só sai como sedã (perfilDaTraseira '${PERFIL_QUE_SAI}'); peça um perfil de sedã, ou detalhe 'detalhado' neste`);
   if (parametros.raioDosCantos !== 0) recusar('raioDosCantos', 'realista-pede-as-pecas', 'os cantos do carro realista saem da curva da chapa; tire o raioDosCantos do pedido, ou peça outro detalhe');
   const fora = Object.entries(PEDE).find(([nome, opcao]) => parametros[nome] !== opcao);

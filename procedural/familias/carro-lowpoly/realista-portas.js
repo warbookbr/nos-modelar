@@ -21,8 +21,11 @@ export const LARGURA_DA_FRESTA = 4.5;
 const MEIA_FRESTA = LARGURA_DA_FRESTA / 2;
 const GROSSURA = 40;
 const [MENOR, DA_ALTURA] = [22, 10];
+/* no carro com interior, a cor da chapa entra até aqui na borda da porta e na do vão */
+const ATE_ONDE_PINTA = 26;
+const [VIRADA, DA_BORRACHA] = [3, 5];
 const [FORRO, SAI_DO_FORRO] = [38, 72];
-const ABA = 28;
+const [ABA, ABA_DA_DOBRADICA] = [28, 50];
 /* a grossura da aba do batente, e o que sobra entre ele e a borda da porta aberta */
 const [GROSSURA_DA_ABA, SOBRA] = [22, 3];
 /* a dobradiça: quanto o eixo fica dentro da chapa, os raios do pino e do olhal, e as meias alturas do olhal, do garfo e da cava na porta */
@@ -76,12 +79,13 @@ function dentroDaLinha(pontos, normalEm, [xDentro, xFora], material) {
   return porSecoes([aneis[0].map(([, y, z]) => [xFora, y, z]), ...aneis, aneis[1].map(([, y, z]) => [xDentro, y, z])], cor(material));
 }
 
-/** Separa a lataria. Recebe a `lataria` já com os recortes, `chapaA(d, material)`, o sólido da chapa `d` mm para dentro, os `contornos` do lado, a folga
-    da `junta` do vidro e as medidas `A` do carro. Devolve `{ carroceria, portas: { nome: sólido }, dobradicas: [{ porta, fixa, movel }], eixos }`; as
-    portas e as dobradiças são as da esquerda. */
-export function separarPortas({ lataria, chapaA, doLado, normalEm, contornos, junta, A }) {
+/** Separa a lataria. Recebe a `lataria` já com os recortes; `daPorta`, a mesma por porta, com a parede da fresta na cor da chapa, de que a porta
+    sai; `chapaA(d, material, fino)`, o sólido da chapa `d` mm para dentro; os `contornos` do lado, a folga da `junta` do vidro e as medidas `A` do carro. Devolve `{ carroceria, portas: { nome: sólido }, dobradicas: [{ porta, fixa, movel }], eixos }`; as
+    portas e as dobradiças são as da esquerda. Com `interior`, `{ cabine, forro }`, a cabine é o sólido que ele diz e a porta fica forrada por dentro. */
+export function separarPortas({ lataria, daPorta, chapaA, doLado, normalEm, contornos, junta, A, interior = null }) {
   const { portas, faixas, triangulo, janelas } = contornos;
   const X = A.meiaLargura;
+  const doForro = interior ? 'forro' : 'paraChoque';
   const linhas = Object.entries(portas);
   const eixos = eixosDasPortas(portas, doLado, A.yCintura);
   const deLado = [0.3 * X, X + 60];
@@ -92,33 +96,36 @@ export function separarPortas({ lataria, chapaA, doLado, normalEm, contornos, ju
   const piso = Math.max(yBaixo + 16, A.ySoleira + daCabine + 4);
   /* perto do fundo a chapa recuada anda para o meio do carro, e a porta e o vão param antes */
   const soleira = (folga) => caixa([0, X - 130 + folga], [0, yBaixo + 80 + folga], [-6000, 6000], cor('lataria'));
-  const [naBorda, naGrossura, noBatente, naCabine] = [chapaA(BORDA, 'lataria'), chapaA(GROSSURA, 'lataria'), chapaA(batente, 'lataria'), chapaA(daCabine, 'mascara')];
+  const [naBorda, naGrossura, noBatente, naCabine] = [chapaA(BORDA, 'lataria'), chapaA(GROSSURA, interior ? 'plastico' : 'lataria'), chapaA(batente, 'lataria'), chapaA(daCabine, 'mascara')];
+  const naVirada = chapaA(VIRADA, 'lataria', 1.5).menos(chapaA(BORDA + 1, 'borracha'));
   /* a chapa sobre a dobradiça tem 4,5 mm, siga ela a curva que seguir */
   const sobAChapa = chapaA(4.5, 'lataria');
+  const pousada = (pts) => repartir(pts, 60, true).map(([z, y]) => doLado(y, z));
+  /* de dentro da cabine se vê, pelo canto do batente, o fundo da borda da porta e o do vão: com interior os dois têm a cor do
+     forro dali para dentro. Os dois pedaços se sobrepõem 2 mm: encostados numa face só, a soma deixava lascas sem grossura no vão */
+  const doFundo = (fazer) => (interior ? fazer('lataria').menos(chapaA(ATE_ONDE_PINTA + 2, 'plastico')).mais(fazer('plastico').comum(chapaA(ATE_ONDE_PINTA, 'plastico'))) : fazer('lataria'));
   const partidas = linhas.map(([nome, linha]) => {
     const eixo = eixos[nome];
-    const pousada = (pts) => repartir(pts, 60, true).map(([z, y]) => doLado(y, z));
     const fora = dentroDaLinha(pousada(linha), normalEm, deLado, 'lataria');
-    const folgada = dentroDaLinha(pousada(encolher(linha, -6)), normalEm, deLado, 'lataria');
+    const folgada = doFundo((material) => dentroDaLinha(pousada(encolher(linha, -6)), normalEm, deLado, material));
     /* o miolo da porta, menor em volta que a chapa dela, e o vão da janela aberto por dentro do vidro */
     const daLinha = linha.map((p) => p[0]);
     const [zAtras, zNaFrente] = [Math.min(...daLinha), Math.max(...daLinha)];
-    const beirada = naBorda.menos(doContorno(recuar(noFundoDaFresta(pousada(linha), normalEm).map(([, y, z]) => [z, y]), DA_ALTURA), 'lataria').comum(caixa([0, X + 60], [0, A.altura], [zAtras + MENOR, zNaFrente - MENOR], cor('lataria'))));
+    const miolo = (material) => doContorno(recuar(noFundoDaFresta(pousada(linha), normalEm).map(([, y, z]) => [z, y]), DA_ALTURA), material).comum(caixa([0, X + 60], [0, A.altura], [zAtras + MENOR, zNaFrente - MENOR], cor(material)));
+    const beirada = naBorda.menos(doFundo(miolo));
+    /* a virada da chapa tem 3 mm e a cor dela, e a borracha corre atrás, 5 mm para dentro */
+    const aBorracha = naVirada.menos(doContorno(recuar(noFundoDaFresta(pousada(linha), normalEm).map(([, y, z]) => [z, y]), MEIA_FRESTA + DA_BORRACHA), 'borracha'));
     const { contorno } = faixas.find(({ vaos }) => vaos.includes(nome));
     const zs = janelas[nome].map((p) => p[0]);
     const vidro = [Math.min(...zs) + (nome === 'dianteira' ? 16 : junta + 10), (nome === 'dianteira' ? triangulo.zDivisa : Math.max(...zs)) - 16];
     const janela = prisma('lado', recuar(contorno, junta + 10), deLado, cor('borracha')).comum(caixa([0, X + 60], [0, A.altura], vidro, cor('borracha')));
     /* no canto do retrovisor a borda da porta corre rente ao vão da janela: atrás dele fica uma tira da chapa, senão o vão varava até a fresta */
     const doCanto = doContorno(encolher(contorno, -8), 'lataria').comum(doContorno(recuar(linha, 3), 'lataria')).comum(caixa([0, X + 60], [0, A.altura], [triangulo.zDivisa - 10, 6000], cor('lataria'))).menos(chapaA(30, 'lataria'));
-    let porta = lataria.comum(fora).menos(soleira(6)).menos(naGrossura).menos(beirada.menos(doCanto)).menos(janela);
+    let porta = daPorta[nome].comum(fora).menos(soleira(6)).menos(naGrossura).menos(beirada.menos(doCanto)).menos(aBorracha.menos(doCanto)).menos(janela);
     /* o forro, do pé da porta ao pé da janela, atrás das dobradiças */
-    const painel = prisma('lado', recuar(linha, 46), deLado, cor('paraChoque')).comum(caixa([X - 330, X + 60], [piso + 16, A.yCintura - 14], [-6000, eixo.centro[2] - 34], cor('paraChoque', 0)));
-    /* a guarnição da coluna: fecha, acima e abaixo da metade da coluna preta, a junta por onde a porta aberta deixava ver o outro lado */
-    const meio = nome === 'dianteira' ? zAtras : zNaFrente;
-    const daColuna = nome === 'dianteira' ? [meio + MEIA_FRESTA, Math.min(...zs) + junta] : [Math.max(...zs) - junta, meio - MEIA_FRESTA];
-    const aJunta = doContorno(encolher(contorno, -4), 'borracha').menos(doContorno(encolher(contorno, junta), 'borracha')).comum(caixa([0, X + 60], [0, A.altura], daColuna, cor('borracha')));
-    porta = porta.mais(chapaA(BORDA - 3, 'borracha').menos(chapaA(2 * BORDA + 1, 'borracha')).comum(aJunta).comum(doContorno(recuar(linha, 3), 'borracha')));
-    porta = porta.mais(chapaA(FORRO, 'paraChoque').menos(chapaA(SAI_DO_FORRO, 'paraChoque')).comum(painel));
+    const painel = prisma('lado', recuar(linha, 46), deLado, cor(doForro)).comum(caixa([X - 330, X + 60], [piso + 16, A.yCintura - 14], [-6000, eixo.centro[2] - 34], cor(doForro, 0)));
+    const liso = chapaA(FORRO, doForro).menos(chapaA(SAI_DO_FORRO, doForro)).comum(painel);
+    porta = porta.mais(interior ? interior.forro(nome, liso, { z: [zAtras + 46, eixo.centro[2] - 34], fundo: SAI_DO_FORRO }) : liso);
     const dobradicas = eixo.alturas.map((y) => {
       const { bloco, cilindro } = quadroDa(eixo, y);
       const ateOBatente = NA_CHAPA - batente;
@@ -131,19 +138,28 @@ export function separarPortas({ lataria, chapaA, doLado, normalEm, contornos, ju
         movel: unir([cilindro(OLHAL, [-MEIO_OLHAL, MEIO_OLHAL], 'aro'), bloco([-6, 3], [-MEIO_OLHAL, MEIO_OLHAL], [-34, 0], 'aro')]).menos(cilindro(FURO, [-40, 40], 'aro')),
       };
     });
-    return { nome, linha, fora, folgada, porta: semLascas(porta), dobradicas };
+    return { nome, linha, folgada, porta: semLascas(porta), dobradicas };
   });
 
   /* a carroceria: o vão até o batente, a abertura por dentro da aba e a cabine, longe das caixas de roda */
-  const vaos = partidas.flatMap(({ fora, folgada }) => [fora.menos(soleira(0)).menos(noBatente), naBorda.menos(noBatente).comum(folgada).menos(soleira(0))]);
-  const aberturas = partidas.map(({ linha }) => doContorno(recuar(linha, ABA), 'borracha').comum(caixa([0, X + 60], [piso + 8, A.altura], [-6000, 6000], cor('borracha'))));
+  const vaos = partidas.flatMap(({ linha, folgada }) => [doFundo((material) => dentroDaLinha(pousada(linha), normalEm, deLado, material)).menos(soleira(0)).menos(noBatente), naBorda.menos(noBatente).comum(folgada).menos(soleira(0))]);
+  /* no lado da dobradiça a aba é mais larga; no resto da volta uma borracha sobe dela até 2,5 mm da porta fechada. Sem as duas, de dentro da cabine se
+     via a rua pela fresta */
+  const atras = (linha, d) => Math.max(...linha.map((p) => p[0])) - d;
+  const aberturas = partidas.map(({ linha }) => doContorno(recuar(linha, ABA), 'borracha').comum(caixa([0, X + 60], [piso + 8, A.altura], [-6000, atras(linha, ABA_DA_DOBRADICA)], cor('borracha'))));
+  const daAba = (folga, onde) => partidas.map(({ linha }) => doContorno(recuar(linha, ABA - 5), 'borracha').menos(doContorno(recuar(linha, ABA), 'borracha')).comum(chapaA(GROSSURA + folga, 'borracha').menos(chapaA(batente + 1, 'borracha'))).comum(onde(linha)));
+  const ateZ = (x, y, z) => caixa([x, X + 60], [y, A.altura], [-6000, z], cor('borracha'));
+  const borrachas = daAba(2.5, (linha) => ateZ(X - 130, 0, atras(linha, 90)));
+  /* com interior ela corre também por cima da janela, por onde quem senta atrás via a borda do vão: ali a chapa vira para o teto e a folga é maior, e o
+     alto da porta avança ao abrir */
+  if (interior) borrachas.push(...daAba(5, (linha) => ateZ(0.4 * X, A.yCintura, atras(linha, 280))));
   const zs = linhas.flatMap(([, l]) => l.map((p) => p[0]));
   const larguraDoPneu = 2 * (X - A.meiaBitola);
   const rodas = [A.zD, A.zT].flatMap((zc) => osDois(prisma('lado', circulo(A.raioDoArco + 20, 48).map(([a, b]) => [zc + a, A.R + b]), [A.meiaBitola - larguraDoPneu - 80, X + 90], cor('mascara', 20))));
-  const cabine = naCabine.comum(caixa([-X, X], [piso, A.altura], [Math.min(...zs) - 60, Math.max(...zs) + 30], cor('mascara', 0))).menos(unir(rodas));
+  const cabine = interior ? interior.cabine({ funda: daCabine, soleira: piso }) : naCabine.comum(caixa([-X, X], [piso, A.altura], [Math.min(...zs) - 60, Math.max(...zs) + 30], cor('mascara', 0))).menos(unir(rodas));
   let carroceria = lataria.menos(unir([...vaos, ...aberturas].flatMap(osDois).concat(cabine)));
   const dobradicas = partidas.flatMap((p) => p.dobradicas);
-  carroceria = carroceria.mais(unir(dobradicas.flatMap(({ suporte }) => osDois(suporte))));
+  carroceria = carroceria.mais(unir([...dobradicas.map(({ suporte }) => suporte), ...borrachas].flatMap(osDois)));
   return {
     carroceria, eixos,
     portas: Object.fromEntries(partidas.map(({ nome, porta }) => [nome, porta])),

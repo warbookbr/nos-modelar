@@ -26,6 +26,8 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
+  /* 2026-12-28: o carro com interior nos cinco perfis, visto de cada lugar e com as portas em todo o curso, e os defeitos plantados (plano da lataria curva, fatia 2) */
+  'procedural/familias/carro-lowpoly/realista-interior.test.mjs',
   /* 2026-12-28: o carro de portas em peças nos cinco perfis, com o curso de cada porta amostrado e as dobradiças erradas plantadas (plano da lataria curva, fatia 2) */
   'procedural/familias/carro-lowpoly/realista-portas.test.mjs',
   /* 2026-12-28: o carro de chapa curva gerado sete vezes e conferido, com os defeitos plantados; 110 s sozinho (plano da lataria curva, fatia 2) */

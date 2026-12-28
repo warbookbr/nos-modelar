@@ -227,4 +227,55 @@ A dobradiça 60 mm mais atrás e a 40 mm mais funda reprovam mesmo sem os pinos 
 | A porta pode ter a mesma medida por fora e por dentro. | A porta de trás a 4 graus. | A quina de dentro batia no teto e na vizinha. | Dos 11 mm da chapa para dentro, a porta é 22 mm menor na frente e atrás e 10 no alto. |
 | O contorno do vidro fecha a janela da porta. | A porta aberta, olhada contra a luz. | Pela junta de 9 mm da coluna preta se via o outro lado. | Uma guarnição preta fecha a junta por dentro. |
 
-O que ainda não está bom: no alto e no pé da coluna preta, a borda da porta aberta mostra um recorte pequeno, que é a junta de 9 mm do vidro vista de topo. O preto da borracha contorna a borda da porta, no lugar da cor da lataria. De longe aparecem na porta dois ou três pontos claros sobre as dobradiças, onde a chapa tem 4,5 mm e o desenho da sombra a atravessa; de perto não aparecem. A cabine é escura e lisa, e a chapa do lado oposto se vê vermelha pelo vão, com as dobradiças dela, até a construção `interior` pôr os forros.
+### Os acabamentos das portas
+
+A versão 0.20.0 muda o que aparecia nas bordas. A virada da chapa, com 3 mm, tem a cor da lataria, e a borracha fica numa canaleta a 5 mm da face, para dentro. A coluna preta vai de ponta a ponta na borda da porta, sem o recorte no alto e no pé, e uma aba mais larga do lado das dobradiças fecha a fenda que se via contra a luz na coluna do meio.
+
+Os pontos claros sobre as dobradiças eram do desenho da imagem, e a sombra não tinha parte neles: continuam com as sombras desligadas, e somem sem a suavização de serrilhado do navegador ou sem as dobradiças na cena. A suavização deixava passar a cor da dobradiça, vista quase de topo atrás da chapa. A imagem agora se desenha no dobro do tamanho e se reduz, sem essa suavização.
+
+As medidas abaixo saem de `node com-portas.mjs medir <perfil>`, com o farol A. O desvio é a distância dos pontos à vista do `inteiro` ao carro de portas fechadas. O maior de todos está dentro da fresta, onde o fundo do sulco deu lugar ao batente.
+
+| Medida, em mm | base | compacto | alto | baixo | grande |
+| --- | --- | --- | --- | --- | --- |
+| Triângulos | 170.440 | 164.646 | 183.680 | 172.724 | 181.532 |
+| Desvio de 99% dos pontos | 0,03 | 0,02 | 0,03 | 0,03 | 0,03 |
+| Desvio de 99,9% dos pontos | 7,0 | 4,3 | 7,1 | 4,5 | 7,0 |
+| Desvio maior | 7,9 | 7,9 | 7,9 | 8,0 | 9,6 |
+| Fresta, com 4,5 pedidos | 4,35 a 4,52 | 4,41 a 4,60 | 4,40 a 4,56 | 4,38 a 4,66 | 4,42 a 4,61 |
+| Menor folga no curso | 1,32 | 0,99 | 1,42 | 1,41 | 1,67 |
+
+A fresta passou a ser medida onde cada parede é reta, porque a virada e a canaleta davam larguras falsas. O farol B entrou no teste permanente, no sedã de base, sem carro a mais.
+
+O que ainda não está bom: numa vista de trás e de lado, a linha da porta fechada fica um pouco mais fina e menos escura que no `inteiro`, porque a parede dela agora tem a cor da chapa. De frente e de lado ela é igual.
+
+## O sedã no gerador, construção `interior`
+
+`construcao: 'interior'` faz o carro de portas com os vidros transparentes e a cabine dentro, na versão 0.20.0, nos cinco perfis e com os três faróis. A imagem é `sedan-com-interior.png`, e os números saem de `node com-interior.mjs medir [perfil] [farol]`. São dois bancos da frente com apoio de cabeça, banco traseiro inteiriço, painel com capuz, três mostradores, quatro saídas de ar e rádio, volante com coluna, console com câmbio e freio de mão, três pedais, tapete, espelho, e o forro das portas, com apoio de braço e puxador, do teto e das colunas. O volante fica à esquerda, e as cores são as dos conversíveis.
+
+| Medida | base | compacto | alto | baixo | grande |
+| --- | --- | --- | --- | --- | --- |
+| Triângulos, farol A | 212.072 | 205.942 | 226.760 | 213.780 | 223.654 |
+| Assento, do calcanhar ao quadril, em mm | 260 | 282 | 340 | 150 | 285 |
+| Encosto deitado, em graus | 25 | 25 | 25 | 41 | 25 |
+| Encosto ao volante, em mm | 590 | 515 | 630 | 582 | 592 |
+| Coxa ao volante, em mm | 247 | 259 | 333 | 165 | 252 |
+| Quadril ao pedal, em mm | 827 | 740 | 803 | 780 | 819 |
+| Cabeça ao teto na frente, em mm | 74 | 96 | 381 | 47 | 96 |
+| Maior estatura no banco de trás, em m | 1,77 | 1,75 | 2,27 | 1,60 | 1,85 |
+| Quadril de trás ao banco da frente, em mm | 531 | 481 | 601 | 487 | 601 |
+| Forro da porta ao que há dentro, no curso todo, em mm | 15 | 16 | 16 | 23 | 18 |
+
+No sedã de base o farol B dá 197.454 triângulos e o C, 207.588. As faixas aceitas estão em `USO`, em `conferencia-do-interior.js`, com o que cada uma guarda. São de conhecimento geral de projeto de sedã, com a pessoa de 1,75 m como medida, e nenhuma norma foi consultada. A altura do assento sai do vão entre o tapete e o teto, e o encosto só deita além dos 25 graus quando a cabeça não cabe.
+
+A conferência olha para todos os lados dos olhos de quem senta em cada lugar. Onde se vê a cor da lataria falta forro, e onde se vê a rua sem vidro há um buraco. Nos quatro lugares não há rua, e a chapa aparece em até 0,1% da vista: é a borda da porta da frente, que quem senta atrás vê pelo canto da coluna do meio. As outras conferências da família medem os cruzamentos, as peças soltas e o curso das portas contra o interior, e dão zero defeito nos cinco perfis.
+
+Reprovam o banco 60 mm para a porta, o volante no para-brisa, o pedal solto, o volante à direita, o encosto a 380 mm do volante, o apoio de braço 60 mm mais largo, a porta sem forro e o carro sem para-brisa.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| O pedal pende na distância certa do banco. | Os cinco perfis. | Ele sumia dentro da caixa da roda da frente. | O lugar dele sai da largura real do pneu. |
+| A peça cortada pela parede da cabine encosta nela sem atravessar. | A conferência dos cruzamentos. | O painel entrava de 0,5 a 0,8 mm na carroceria, porque as duas malhas perdem triângulos em separado. | O painel e os bancos param 5 mm antes da parede e só tocam onde assentam. |
+| O fundo da borda da porta muda de cor numa face só. | A folga de porta fechada. | Contato de 0,00 mm em três perfis, por lascas sem grossura. | Os dois pedaços se sobrepõem 2 mm. |
+| A divisa das duas cores na borda da porta ondula por causa da malha afrouxada, ou da retirada de triângulos. | A malha fina ali, e depois a retirada quase desligada. | A ondulação continuou nos dois. | Aberto. |
+
+O que ainda não está bom: com a porta de trás aberta, a divisa entre o vermelho e o cinza na borda dela ondula, e se nota de perto; o tamanho disso não foi medido. As costuras do banco de trás também ondulam. A borracha por cima da janela acaba num corte seco perto do para-brisa, visto de dentro. No perfil `baixo` o banco de trás só serve a quem tem até 1,60 m. As dobradiças têm um fundo vermelho pequeno, à vista com a porta aberta. O espelho de dentro é cinza liso e não reflete.
