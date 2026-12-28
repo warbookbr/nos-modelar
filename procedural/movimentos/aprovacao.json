@@ -75,10 +75,11 @@
       "em": "palitos"
     },
     "golpe-c": {
-      "sha256": "abb50b004c0010ff51c25a2ec1603af028c22bc27d5e8f02185a503d3cfc97ce",
+      "sha256": "85149b6618a0a191befe35c2f2b88ce7458aa6c03bc9e911a43cdf0f881901fc",
       "esqueleto": "9a2cee36521e7b7af3f9d1281c437bf9e5ed35a1a2b6f9af61c37ec9ecd0c2d8",
-      "pessoa": "2026-12-26",
-      "em": "palitos"
+      "pessoa": "2026-12-27",
+      "em": "palitos",
+      "fala": "aprovo sim"
     },
     "queda-a": {
       "sha256": "86964c18791f0415446193064d67975971ac92f7a9a13cf8aea2b681a4e3dbef",

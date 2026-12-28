@@ -10,7 +10,6 @@ export const EXCECOES_DA_MANGA = Object.freeze([
   { onde: 'perseguir-a', ossos: ['braco.E'], piso: 0.65, motivo: VISTO },
   { onde: 'correr-a', ossos: ['braco.E'], piso: 0.66, motivo: VISTO },
   { onde: 'golpe-c', ossos: ['braco.E'], piso: 0.67, motivo: VISTO },
-  { onde: 'golpe-c', ossos: ['braco.D'], piso: 0.66, motivo: 'o golpe-c aprovado em 2026-12-26 afina a manga direita; a pose corrigida espera a pessoa ver' },
 ]);
 export function abaixoDaManga(onde, larguras, { piso = PISO_DA_MANGA, excecoes = EXCECOES_DA_MANGA } = {}) {
   return larguras.flatMap((j) => { const p = excecoes.find((e) => e.onde === onde && e.ossos.includes(j.osso))?.piso ?? piso; return j.largura >= p ? [] : [`${onde}, ${j.osso}: manga ${j.largura.toFixed(2)}, abaixo de ${p.toFixed(2)}, em ${j.em.toFixed(2)} s`]; });

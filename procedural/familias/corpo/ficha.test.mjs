@@ -27,7 +27,7 @@ describe('o formato', () => {
   it('as fichas salvas estão resolvidas, no texto estável, e passam de novo sem mudar', () => {
     expect(nomesSalvos()).toEqual(['pessoa-1', 'pessoa-2', 'zumbi-a', 'zumbi-b']);
     for (const nome of nomesSalvos()) { const f = salva(nome); expect(resolver(f), nome).toEqual(f); expect(serializar(f), nome).toBe(readFileSync(join(PASTA, `${nome}.json`), 'utf8').replaceAll('\r\n', '\n')); }
-    expect(nomesSalvos().map((n) => salva(n).forma)).toEqual(['sem-aprovacao', 'sem-aprovacao', 'sem-aprovacao', 'sem-aprovacao']);
+    expect(nomesSalvos().map((n) => salva(n).forma)).toEqual(['sem-aprovacao', 'sem-aprovacao', 'sem-aprovacao', 'aprovada']);
   });
   it('a ficha curta resolve na salva, com todos os valores escritos', () => {
     for (const [nome, curta] of Object.entries(FICHAS)) { const { malha, repouso, aceites, ...f } = salva(nome); expect(resolver(curta), nome).toEqual((({ cores, imagem, ...resto }) => resto)(f)); }

@@ -334,13 +334,17 @@
   "id": "zumbi-b",
   "idade": { "anos": 30, "origem": "escolhida-por-nos" },
   "migracao": {
-    "de": "sha256:895554eadf689a27398150ed029b97bb6238ba74158759e083609d311fa6526b",
-    "saida": "sha256:a708d96970e9c2c65df53b5bf72c5452586a4f6d38c471176fd7a52e517ffba0"
+    "de": "sha256:bff51fb70161ef89859832805c2efd2e577c03e342ce95ea6ac59b9360d43e32",
+    "saida": "sha256:fad3db2992f84f85c3dcbdc4500be18419fe27392760794da471e713b7a4c088"
   },
   "niveis": {
     "low-poly": {
-      "aprovacao": null,
-      "forma": "sem-aprovacao",
+      "aprovacao": {
+        "forma": "sha256:116dcad8a8a24bf46a9b07838fea32584b54d87f42c810545d9a9019d37360fa",
+        "id": "zumbi-b",
+        "origem": "plano dos humanoides com variações, andamento da fatia 5, 2026-12-27: \"aprovo sim\""
+      },
+      "forma": "aprovada",
       "sha256": {
         "cores": "sha256:8a5768d3c74ae06d527f99868ecae023980405c49acf80d891eda449010711a3",
         "imagem": "sha256:6f856eb8c7248f54bd77b1ab47f085a30f630a1c54f270f143e91fefd219aa9f",

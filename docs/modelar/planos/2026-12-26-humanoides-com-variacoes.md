@@ -147,6 +147,8 @@ Entrega da fatia 5, 2026-12-27: a pessoa viu o Zumbi B na Unity de prova, com a 
 
 Forma nova do Zumbi B, 2026-12-27: a pessoa viu as imagens pintadas com o ombro novo e respondeu "Aprovo a forma"; vale para a malha de perto 24663a4a093f. No mesmo dia aprovou as três corridas a 3,8 m/s ("Pode colocar"), que entram no lugar das de 5,5 no zumbi normal. O pacote do jogo é refeito com as duas coisas.
 
+Mãos com dedos e golpes, 2026-12-27: a pessoa notou que os corpos não tinham dedos ("Pode pôr os dedos") e que a manga torcia na axila com o braço erguido. O corpo de perto ganhou quatro dedos e polegar, sem osso novo, com a mão viva e a garra. A torção saiu pela pose: Golpe A com o braço mais aberto ("Pode trocar") e Golpe C ajustado. Um osso a mais por braço e pesos novos foram medidos e descartados. Ela aprovou o conjunto ("aprovo sim"); vale para a malha de perto 18c4bc19144f. O Zumbi B está a 12 triângulos do teto da web. A manga é cobrada só nas quatro fichas salvas, com piso de 0,68 e exceções nomeadas; cobrar de toda ficha pede antes corrigir a junção do braço.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.
