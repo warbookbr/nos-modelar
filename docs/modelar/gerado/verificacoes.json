@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 938,
+  "verificacoes": 940,
   "gates": 46,
-  "testes": 892,
-  "completas": 161,
+  "testes": 894,
+  "completas": 163,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1265,6 +1265,52 @@
     "teto": "40",
     "origem": "a quebra da tampa e a cunha da estufa sobre o porta-malas da rodada 4 do carro de base, como opções para a pessoa, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/porta-malas.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-pedido.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-pedido.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "construção ou perfil que ainda não sai aceito calado, escolha do realista aceita e ignorada no carro simples, identidade dos carros de",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-pedido.js",
+     "procedural/familias/carro-lowpoly/realista-enxugar.js",
+     "procedural/familias/carro-lowpoly/composicoes.js",
+     "procedural/pecas/carro-lowpoly-base/receita.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "em 2026-12-28 o gerador passou a fazer o carro de chapa curva, só no sedã e só com as portas riscadas",
+    "prova": "procedural/familias/carro-lowpoly/realista-pedido.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "chapa ondulada, dobrada ou virada, linha de porta que muda de sentido, aresta aberta, peça solta, cruzada ou fora da chapa, pé do",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-campo.js",
+     "procedural/familias/carro-lowpoly/realista-malha.js",
+     "procedural/familias/carro-lowpoly/realista-solidos.js",
+     "procedural/familias/carro-lowpoly/realista-contornos.js",
+     "procedural/familias/carro-lowpoly/realista-luzes.js",
+     "procedural/familias/carro-lowpoly/realista-pecas.js",
+     "procedural/familias/carro-lowpoly/realista-enxugar.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js"
+    ],
+    "camada": "lento",
+    "teto": "900",
+    "origem": "em 2026-12-28 a pessoa aprovou o sedã de chapa curva por desenho, e o gerador passou a fazê-lo; as linhas das portas e o pé do retrovisor já tinham saído errados antes de haver medida",
+    "prova": "procedural/familias/carro-lowpoly/realista.test.mjs"
    }
   },
   {

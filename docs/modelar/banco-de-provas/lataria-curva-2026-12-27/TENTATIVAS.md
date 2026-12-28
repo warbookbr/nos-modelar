@@ -176,3 +176,28 @@ A peça vai da ponta da janela até onde a borda inclinada chega a 0,38 da altur
 Os controles acusaram todos. O pé 90 mm para a frente ficou 28 mm fora da linha da porta. O pé 25 mm para fora ficou a 24 mm do triângulo e saiu como solto. A casca 70 mm para fora saiu solta, a 60 mm do pé. O pé 60 mm para baixo cruzou 77.865 mm³ da lataria. O triângulo 4 mm para cima deu folgas de 13 e 5,8 mm e 45.574 mm³ entre os dois lados. Um triângulo de malha a menos deu 3 arestas abertas, e o retrovisor contado na largura deu 1.974,4 mm.
 
 O que ainda não está bom: o preto do triângulo e o do vidro são próximos, e de longe a divisa quase some. O espelho é cinza liso e não reflete o carro. A caçamba da picape segue tampada, para a fatia seguinte.
+
+## O sedã no gerador, construção `inteiro`
+
+A família `carro-lowpoly` passou a fazer este sedã na versão 0.18.0, com `detalhe: 'realista'`, `construcao: 'inteiro'` e `farol` em `projetores` (A), `regua` (B) ou `refletor` (C). `receita-do-sedan.js` é a receita feita só com a tabela, `sedan-do-gerador.png` põe o desenho aprovado ao lado do gerador, e `node gerador.mjs medir [farol]` compara as duas superfícies. O desenho desta pasta continua como estava.
+
+A comparação olha o carro de 14 direções e mede só os pontos que alguma delas vê. Do gerador ao desenho, 99% dos pontos ficam a até 0,6 mm. Os vidros, os retrovisores e as rodas ficam a até 0,5 mm, e a chapa a até 0,8 mm, tirando a borda de baixo junto das rodas, a 2,1 mm. As distâncias maiores são de superfície que o gerador tirou por não aparecer: a fenda atrás da entrada de ar, que entrava 330 mm a mais no miolo do carro (96 mm), o fundo das lanternas (3,3 mm) e as costas das molduras (8 mm).
+
+| Medida | Farol A | Farol B | Farol C |
+| --- | --- | --- | --- |
+| Triângulos no desenho | 289.268 | 250.628 | 296.456 |
+| Triângulos no gerador | 138.612 | 123.990 | 134.092 |
+| Arestas abertas, faces viradas, peças soltas e pares cruzados | 0 | 0 | 0 |
+| Fresta da lente, em mm (pedida: 3,2) | 3,05 a 3,24 | 3,04 a 3,25 | 3,02 a 3,24 |
+| Pé do retrovisor à lataria, em mm | 15,5 | 15,5 | 15,5 |
+
+A maior ondulação é de 0,39 mm, no ombro ao comprido, e já está na forma do desenho. Nenhuma linha de porta muda de sentido. O carro leva de 13 a 16 s, contra 51 s do desenho: perto de 5 s na chapa, 5 s para tirar triângulos, 3,5 s nos cortes e 1 s nas luzes. A receita inteira executa em 15 s.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| Tirar triângulos junta vértices sem mudar o reflexo. | Limite de 0,1 mm na forma e 1° na normal. | A malha cai pela metade. A conferência achou uma face 43° fora, porque a marca de quina não acompanhava a troca. | Marca corrigida, e a conferência fica na família. |
+| A bancada calcula a normal da peça salva com um ângulo só. | 40° em tudo. | Traços vermelhos ao longo da fresta do para-choque. | Dois grupos: 30° na chapa e 45° nas peças. |
+| A lente acaba onde o contorno acaba. | `descrever` na receita. | A lente da lanterna tocava o degrau da abertura no canto de baixo. | A lente fica 0,3 mm acima dele, e a conferência mede isso. |
+| O que serve ao sedã de base serve aos outros sedãs. | Os cinco perfis de sedã. | No `grande` a barra soltava da moldura, e no `compacto` o limpador só encostava no vidro. | A moldura acompanha a barra, e o limpador entra 0,2 mm no vidro. |
+
+O que ainda não está bom: o reflexo em listras sai um pouco mais serrilhado que no desenho, porque a peça salva não leva a normal da curva, e sim a calculada das faces. Em 99% da área a diferença é de até 2°. Os defeitos de forma da seção dos quatro carros continuam: lateral sem vinco, cantos de janela quase vivos e tampa lisa.
