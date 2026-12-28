@@ -12,6 +12,8 @@ export function vistas(E) {
   const X = A.meiaLargura;
   const luz = E.luzes.frente.pecas[0].y[1];
   const [l, a] = [1080, 620];
+  const daPorta = E.janelas?.dianteira ?? [[A.zD * 0.6, A.yCintura]];
+  const [zR, yR] = [Math.max(...daPorta.map((p) => p[0])) - 100, Math.min(...daPorta.map((p) => p[1])) + 60];
   return {
     frente: { olho: [4300 * f, 2100 * f, 6200 * f + zM], alvo: [0, 0.42 * A.altura, zM + 40], campo: 20, l, a },
     tras: { olho: [4300 * f, 2100 * f, -6200 * f + zM], alvo: [0, 0.42 * A.altura, zM - 40], campo: 20, l, a },
@@ -21,6 +23,8 @@ export function vistas(E) {
     farolDePerto: { olho: [X * 0.62 + 1150, luz + 330, E.luzes.frente.zFace + 1350], alvo: [X - 150, luz - 40, E.luzes.frente.zFace - 60], campo: 20, l, a: 700 },
     farolDeFrente: { olho: [X * 0.72, luz + 60, E.luzes.frente.zFace + 1900], alvo: [X * 0.72, luz - 45, E.luzes.frente.zFace], campo: 17, l, a: 700 },
     lanternaDePerto: { olho: [X * 0.62 + 1050, luz + 330, E.luzes.traseira.zFace - 1450], alvo: [X - 150, luz - 40, E.luzes.traseira.zFace + 60], campo: 20, l, a: 700 },
+    retrovisor: { olho: [X + 1000, yR + 260, zR + 1350], alvo: [X - 10, yR - 20, zR - 40], campo: 19, l, a: 700 },
+    retrovisorDeTras: { olho: [X + 850, yR + 170, zR - 1450], alvo: [X - 10, yR - 20, zR], campo: 19, l, a: 700 },
     paraLama: { olho: [X + 1900, 1000, A.zD + 1500], alvo: [X - 80, A.R + 170, A.zD - 30], campo: 28, l, a: 700 },
     cintura: { olho: [X + 1700, E.corpo.at(-1)[1] + 380, A.zT - 300], alvo: [X - 80, E.corpo.at(-1)[1] - 130, 250], campo: 43, l, a: 700 },
   };
