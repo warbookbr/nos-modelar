@@ -13,17 +13,17 @@ abertura: descricao
 
 ## O gerador faz este carro?
 
-A família `carro-lowpoly` faz os perfis da ficha do passo 1; o hatch só com quatro portas, a perua com duas e o conversível de capota recolhida. Outra forma: pare, como a ficha manda.
+A família `carro-lowpoly` faz os perfis da ficha do passo 1; o hatch só com quatro portas, a perua com duas e o conversível de capota recolhida. Outra forma: pare.
 
 ## Passos
 
-1. Rode `npm run lugar -- <peça> --nova --familia=carro-lowpoly` e siga a ficha; no passo 3 dela valem os passos 2 a 5 daqui. Fora das faixas, pare.
+1. Rode `npm run lugar -- <peça> --nova --familia=carro-lowpoly` e siga a ficha; o passo 3 dela são os 2 a 5 daqui. Fora das faixas, pare.
 2. O sedã vai sem `perfil`; os outros, com o da ficha (`'van'` leva passageiros, `'van-furgao'` carga). Picape sem cabine dita: pergunte. SUV: as portas pedidas e o comprimento mais próximo. As medidas do pedido entram na `TABELA`.
 3. Do modelo `procedural/pecas/carro-lowpoly-base/receita.js` copie os imports, o trecho de `let registro` ao fim de `gerarPassos` e, da `receita`, os getters `contatos`, `ilhas` e `formas`. Troque a cor da `lataria`. Não copie a `TABELA` dele: as escolhas de forma vencem o estilo.
 4. No `PLANO`, `partes` é `montagemDoCarro(TABELA).partesDoPlano`, e os critérios de reprovação são os do pedido e `montagemDoCarro(TABELA).criterios`.
-5. Carro detalhado, ou com peças como retrovisor, maçaneta e placa: `detalhe: 'detalhado'` na `TABELA`, sem `estilo`. `brinquedo` e `minimo` o recusam: pergunte qual vale. Teto: 4.000 triângulos (`faces` no `descrever`), 4.500 no conversível. Estilo pedido: `estilo: 'brinquedo'` (curto, cantos redondos) ou `'minimo'` (poucos triângulos), com as cores `{ ...MATERIAIS, ...materiaisDoEstilo(estilo, { lataria: '#…' }) }`, função do `index.js` da família; `piso` é o da caçamba.
-   Sedã realista: `detalhe: 'realista'`, sem `estilo`, e `farol` (`'projetores'`, `'regua'` ou `'refletor'`).
-6. Meça com `npm run descrever -- <peça>` e pela ficha de `npm run lugar -- <peça>`, e olhe: `npm run bancada -- <peça> --capturas='[{"vistas":"direita,isometrica,isometrica-traseira","enquadrar":true},{"vistas":"isometrica-traseira","mirar":"0,400,-2000,2500"}]'`, com o z da traseira do carro no `mirar` (`x,y,z,distância`, em mm).
+5. Carro detalhado, com retrovisor, maçaneta e placa: `detalhe: 'detalhado'` na `TABELA`, sem `estilo`. `brinquedo` e `minimo` o recusam: pergunte qual vale. Teto: 4.000 triângulos (`faces` no `descrever`), 4.500 no conversível. Estilo: `estilo: 'brinquedo'` (curto, cantos redondos) ou `'minimo'` (poucos triângulos), com as cores `{ ...MATERIAIS, ...materiaisDoEstilo(estilo, { lataria: '#…' }) }`, função do `index.js` da família; `piso` é o da caçamba.
+   Sedã realista: `detalhe: 'realista'`, sem `estilo`, e `farol` (`'projetores'`, `'regua'` ou `'refletor'`). Portas que abrem: `construcao: 'portas'` e `aberturaDianteiraEsq: 'aberta'`, uma por porta.
+6. Meça com `npm run descrever -- <peça>` e pela ficha de `npm run lugar -- <peça>`, e olhe: `npm run bancada -- <peça> --capturas='[{"vistas":"direita,isometrica,isometrica-traseira","enquadrar":true},{"vistas":"isometrica-traseira","mirar":"0,400,-2000,2500"}]'`, com o z da traseira no `mirar` (`x,y,z,distância`, em mm).
 7. Passe uma vez pelo `critico-visual`, capture de novo (o pacote apaga) e mostre à pessoa.
 
 ## As proporções que decidem
