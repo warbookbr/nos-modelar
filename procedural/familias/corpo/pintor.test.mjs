@@ -71,7 +71,7 @@ const vermelho = ([r, g, b]) => r > 55 && r > 1.9 * Math.max(g, b);
 
 describe('a mão pintada', () => {
   it('sugere a unha nas costas da ponta de cada dedo, mais clara no vivo e mais escura no morto', () => {
-    const luz = (l) => l.reduce((s, x) => s + x.cor[0] + x.cor[1] + x.cor[2], 0) / (3 * l.length); const limpo = (f) => com(f, (c, g) => { g.id += '-limpo'; c.pintura = { ...resolver(f).camadas.pintura }; c.pintura.detalhes = { ...c.pintura.detalhes, ...LIMPO }; });
+    const luz = (l) => l.reduce((s, x) => s + x.cor[0] + x.cor[1] + x.cor[2], 0) / (3 * l.length); const limpo = (f) => com(f, (c, g) => { g.id += '-limpo'; g.forma = 'sem-aprovacao'; delete g.aprovacao; c.pintura = { ...resolver(f).camadas.pintura }; c.pintura.detalhes = { ...c.pintura.detalhes, ...LIMPO }; });
     for (const [f, sinal] of [[P, 1], [limpo(Z), -1]]) { const l = nosDedos(f).filter((x) => x.costas > 0.45); for (const ilha of new Set(l.map((x) => x.ilha))) { const d = l.filter((x) => x.ilha === ilha), unha = d.filter((x) => x.longe < 9), resto = d.filter((x) => x.longe > 25); expect(unha.length, ilha).toBeGreaterThan(0); expect(sinal * (luz(unha) - luz(resto)), `${f.id} ${ilha}`).toBeGreaterThan(8); } }
   });
   it('o sangue do dedo fica do lado da palma, em alguns dedos e não em todos, e a pessoa viva não o tem', () => {
