@@ -1,0 +1,274 @@
+/* realista-enxugar.js — a malha de um corpo do carro realista com menos triângulos e sem as lascas que os cortes deixam. Cada vértice que sai vai para
+   um vizinho, e só sai quando a forma e o reflexo não mudam: a superfície anda no máximo `desvio` mm, a normal que se perde fica a até `reflexo`
+   graus da que a malha nova interpola ali, e nenhuma face vira. A quina e a divisa entre dois materiais só perdem pontos ao longo delas mesmas.
+   Função pura e determinística. */
+
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const vezes = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
+const escalar = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const tamanho = (a) => Math.sqrt(escalar(a, a));
+const LADO = 2 ** 25;
+const aresta = (a, b) => (a < b ? a * LADO + b : b * LADO + a);
+const graus = (g) => Math.cos((g * Math.PI) / 180);
+/* a quina: duas faces que giram mais que isto uma para a outra */
+const QUINA = graus(40);
+/* o quanto uma face boa gira, no máximo, quando a vizinha dela é resto de corte e some */
+const FIRME = graus(20);
+/* a forma da face, a área pelo quadrado do maior lado: 0,43 na de lados iguais */
+const forma = (a, b, c) => { const [u, w] = [sub(b, a), sub(c, a)]; const v = sub(b, c); return tamanho(vezes(u, w)) / 2 / Math.max(escalar(u, u), escalar(w, w), escalar(v, v), 1e-12); };
+/* abaixo disto a face é lasca, e perde o vértice mesmo que a forma das vizinhas piore um pouco */
+const BOA = 0.05;
+const LASCA = 0.004;
+/* o dobro da área, em mm², abaixo do qual a bancada recusa a face, com folga */
+const SEM_AREA = 0.02;
+/* a aresta mais curta que isto, em mm, é resto de corte: some mesmo na quina */
+const MIUDA = 0.25;
+
+/** A distância de um ponto a um triângulo, e as frações dos três cantos no ponto mais perto. */
+export function ateOTriangulo(p, a, b, c) {
+  const [ab, ac, ap] = [sub(b, a), sub(c, a), sub(p, a)];
+  const n = vezes(ab, ac);
+  const n2 = escalar(n, n);
+  if (n2 > 1e-18) {
+    const v = escalar(vezes(ap, ac), n) / n2;
+    const w = escalar(vezes(ab, ap), n) / n2;
+    if (v >= 0 && w >= 0 && v + w <= 1) return [Math.abs(escalar(ap, n)) / Math.sqrt(n2), [1 - v - w, v, w]];
+  }
+  let melhor = [Infinity, null];
+  for (const [i, p0, p1] of [[0, a, b], [1, b, c], [2, c, a]]) {
+    const d = sub(p1, p0);
+    const t = Math.min(1, Math.max(0, escalar(sub(p, p0), d) / (escalar(d, d) || 1)));
+    const r = tamanho(sub(p, [p0[0] + d[0] * t, p0[1] + d[1] * t, p0[2] + d[2] * t]));
+    if (r < melhor[0]) { const f = [0, 0, 0]; f[i] = 1 - t; f[(i + 1) % 3] = t; melhor = [r, f]; }
+  }
+  return melhor;
+}
+
+/** `{ vertices, triangulos, etiquetas }` enxuta. `normalEm(ponto, etiqueta)` dá a normal da superfície de origem num vértice, ou `null` quando ela vem
+    das faces. */
+export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desvio = 0.1, reflexo = 1, giro = 9, normalEm = () => null, voltas = 30 } = {}) {
+  const etiquetas = [...deFora];
+  const V = vertices.map((p) => [...p]);
+  const T = triangulos.map((t) => [...t]);
+  const vivo = new Uint8Array(T.length).fill(1);
+  const de = V.map(() => []);
+  T.forEach((t, i) => { for (const v of t) de[v].push(i); });
+  const normalDe = (t) => { const n = vezes(sub(V[t[1]], V[t[0]]), sub(V[t[2]], V[t[0]])); const L = tamanho(n); return L > 1e-12 ? [n[0] / L, n[1] / L, n[2] / L] : null; };
+  const area = (t) => tamanho(vezes(sub(V[t[1]], V[t[0]]), sub(V[t[2]], V[t[0]])));
+  const normais = T.map(normalDe);
+
+  /* as superfícies: as faces ligadas sem quina nem troca de material no meio */
+  const vizinhas = new Map();
+  T.forEach((t, i) => { for (let k = 0; k < 3; k += 1) { const c = aresta(t[k], t[(k + 1) % 3]); const l = vizinhas.get(c); if (l) l.push(i); else vizinhas.set(c, [i]); } });
+  const pai = T.map((_, i) => i);
+  const raiz = (i) => { while (pai[i] !== i) { pai[i] = pai[pai[i]]; i = pai[i]; } return i; };
+  const marcadas = new Set();
+  for (const [c, [i, j]] of vizinhas) {
+    /* a lasca não tem normal que preste: ela segue a vizinha do mesmo material */
+    const lasca = [i, j].some((k) => !normais[k] || forma(...T[k].map((v) => V[v])) < LASCA);
+    if (etiquetas[i] !== etiquetas[j] || (!lasca && escalar(normais[i], normais[j]) < QUINA)) marcadas.add(c); else pai[Math.max(raiz(i), raiz(j))] = Math.min(raiz(i), raiz(j));
+  }
+  const superficie = T.map((_, i) => raiz(i));
+  const quinas = V.map(() => 0);
+  for (const c of marcadas) { quinas[Math.floor(c / LADO)] += 1; quinas[c % LADO] += 1; }
+
+  /* a normal de cada vértice em cada superfície que passa por ele: a da origem, ou a média das faces pelo ângulo do canto */
+  const guardadas = V.map(() => new Map());
+  T.forEach((t, i) => {
+    if (!normais[i]) return;
+    for (let k = 0; k < 3; k += 1) {
+      const [p, a, b] = [V[t[k]], V[t[(k + 1) % 3]], V[t[(k + 2) % 3]]];
+      const [u, w] = [sub(a, p), sub(b, p)];
+      const g = Math.acos(Math.min(1, Math.max(-1, escalar(u, w) / (tamanho(u) * tamanho(w) || 1))));
+      const soma = guardadas[t[k]].get(superficie[i]) ?? [0, 0, 0];
+      for (let c = 0; c < 3; c += 1) soma[c] += normais[i][c] * g;
+      guardadas[t[k]].set(superficie[i], soma);
+    }
+  });
+  guardadas.forEach((m, v) => { for (const [s, soma] of m) { const daOrigem = normalEm(V[v], etiquetas[s]); const L = tamanho(soma) || 1; const n = soma.map((x) => x / L); m.set(s, daOrigem ? (escalar(daOrigem, n) < 0 ? daOrigem.map((x) => -x) : daOrigem) : n); } });
+
+  const erro = new Float64Array(V.length);
+  const [noReflexo, noGiro] = [graus(reflexo), graus(giro)];
+  const anel = (v) => { const s = new Set(); for (const i of de[v]) for (const w of T[i]) if (w !== v) s.add(w); return s; };
+  /* o vértice `v` pode ir para `w`? Devolve a pior forma das faces que ficam, ou -1 */
+  const cabe = (v, w, doAnel, antes) => {
+    const apertado = antes < LASCA;
+    let comuns = 0;
+    for (const u of anel(w)) if (doAnel.has(u)) comuns += 1;
+    if (comuns !== 2) return -1;
+    if (antes < BOA && tamanho(sub(V[v], V[w])) < MIUDA) {
+      let pior = 1;
+      for (const i of de[v]) {
+        if (T[i].includes(w)) continue;
+        const [n, era] = [normalDe(T[i].map((x) => (x === v ? w : x))), normalDe(T[i])];
+        if (!n || (era && forma(...T[i].map((x) => V[x])) > LASCA && escalar(n, era) < FIRME)) return -1;
+        pior = Math.min(pior, forma(...T[i].map((x) => V[x === v ? w : x])));
+      }
+      if (pior > antes) return pior;
+    }
+    if (apertado && de[v].length === 3) {
+      /* o vértice de três faces com uma lasca: tirá-lo deixa a face dos três vizinhos, se ele está nela ou se é a ponta de uma folha sem grossura */
+      const i = de[v].find((k) => !T[k].includes(w));
+      const cantos = T[i].map((x) => V[x === v ? w : x]);
+      const q = forma(...cantos);
+      if (q > antes && (ateOTriangulo(V[v], ...cantos)[0] < desvio || Math.abs(escalar(vezes(sub(cantos[1], cantos[0]), sub(cantos[2], cantos[0])), sub(V[v], cantos[0]))) < 0.05)) return q;
+    }
+    if (quinas[v] && quinas[v] !== 2) return -1;
+    const outra = quinas[v] ? [...doAnel].find((u) => u !== w && marcadas.has(aresta(v, u))) : null;
+    if (quinas[v]) {
+      if (outra === undefined || !marcadas.has(aresta(v, w)) || marcadas.has(aresta(w, outra))) return -1;
+      const [a, b] = [V[outra], V[w]];
+      const d = sub(b, a); const L = tamanho(d);
+      if (L < 1e-9 || erro[v] + tamanho(vezes(sub(V[v], a), d)) / L > desvio) return -1;
+    }
+    let pior = 1;
+    const perto = new Map();
+    for (const i of de[v]) {
+      const t = T[i];
+      if (t.includes(w)) continue;
+      const novo = t.map((x) => (x === v ? w : x));
+      const [a, b, c] = novo.map((x) => V[x]);
+      const n = normalDe(novo);
+      const q = forma(a, b, c);
+      if (!n || (q < LASCA && !(apertado && q > antes))) return -1;
+      pior = Math.min(pior, q);
+      const s = superficie[i];
+      const cantos = novo.map((x) => guardadas[x].get(s));
+      if (cantos.some((m) => !m)) return -1;
+      const media = [0, 1, 2].map((k) => cantos[0][k] + cantos[1][k] + cantos[2][k]);
+      if (escalar(media, n) < noGiro * tamanho(media)) return -1;
+      const [d, f] = ateOTriangulo(V[v], a, b, c);
+      if (!perto.has(s) || d < perto.get(s)[0]) perto.set(s, [d, [0, 1, 2].map((k) => cantos[0][k] * f[0] + cantos[1][k] * f[1] + cantos[2][k] * f[2])]);
+    }
+    let anda = 0;
+    for (const [s, [d, n]] of perto) {
+      anda = Math.max(anda, d);
+      const m = guardadas[v].get(s);
+      if (!m) return -1;
+      if (!apertado && escalar(n, m) < noReflexo * tamanho(n)) return -1;
+    }
+    return erro[v] + anda > desvio ? -1 : pior;
+  };
+
+  const doisDe = (a, b) => de[a].filter((i) => T[i].includes(b));
+  /* a aresta de uma face que mudou de superfície é quina quando a do outro lado é outra, ou quando a dobra é mesmo de quina */
+  const remarcar = (a, b) => {
+    const [i, j] = doisDe(a, b);
+    const [n, m] = [normalDe(T[i]), normalDe(T[j])];
+    const quina = superficie[i] !== superficie[j] || (marcadas.has(aresta(a, b)) && n && m && escalar(n, m) < QUINA);
+    if (quina === marcadas.has(aresta(a, b))) return;
+    if (quina) marcadas.add(aresta(a, b)); else marcadas.delete(aresta(a, b));
+    for (const x of [a, b]) quinas[x] += quina ? 1 : -1;
+  };
+  /* a face achatada que não perde vértice troca o lado maior pela outra diagonal; se esse lado é quina, a quina passa a seguir pelo vértice do meio.
+     Devolve os vértices em volta das trocas */
+  const virarAchatadas = () => {
+    const mexidos = new Set();
+    for (let i = 0; i < T.length; i += 1) {
+      if (!vivo[i]) continue;
+      const q = forma(...T[i].map((x) => V[x]));
+      if (q >= LASCA) continue;
+      const L = [0, 1, 2].map((k) => tamanho(sub(V[T[i][k]], V[T[i][(k + 1) % 3]])));
+      const k = L.indexOf(Math.max(...L));
+      const [a, b, c] = [0, 1, 2].map((s) => T[i][(k + s) % 3]);
+      const quina = marcadas.has(aresta(a, b));
+      if (quina && 2 * q * L[k] > desvio) continue;
+      const j = doisDe(a, b).find((x) => x !== i);
+      const d = T[j].find((x) => x !== a && x !== b);
+      if (c === d || doisDe(c, d).length) continue;
+      const novas = [[a, d, c], [d, b, c]];
+      const daVizinha = normalDe(T[j]);
+      if (novas.some((t) => { const n = normalDe(t); return !n || (daVizinha && escalar(n, daVizinha) < FIRME) || (forma(...t.map((x) => V[x])) <= q && area(t) < 10 * area(T[i])); })) continue;
+      if (quina) {
+        marcadas.delete(aresta(a, b));
+        quinas[a] -= 1; quinas[b] -= 1;
+        etiquetas[i] = etiquetas[j]; superficie[i] = superficie[j];
+        if (!guardadas[c].has(superficie[j])) guardadas[c].set(superficie[j], guardadas[a].get(superficie[j]) ?? guardadas[b].get(superficie[j]) ?? daVizinha ?? [0, 0, 0]);
+      }
+      [T[i], T[j]] = novas;
+      de[a] = de[a].filter((x) => x !== i && x !== j); de[a].push(i);
+      de[b] = de[b].filter((x) => x !== i && x !== j); de[b].push(j);
+      de[c].push(j); de[d].push(i);
+      if (quina) for (const x of [a, b]) remarcar(x, c);
+      for (const x of [a, b, c, d]) mexidos.add(x);
+    }
+    return mexidos;
+  };
+
+  let fila = V.map((_, v) => v).filter((v) => de[v].length);
+  for (let volta = 0; volta < voltas && fila.length; volta += 1) {
+    const mexidos = new Set();
+    for (const v of fila) {
+      if (!de[v].length) continue;
+      const doAnel = anel(v);
+      const antes = de[v].reduce((m, i) => Math.min(m, forma(...T[i].map((x) => V[x]))), 1);
+      let [melhor, alvo] = [-1, null];
+      for (const w of doAnel) { const q = cabe(v, w, doAnel, antes); if (q > melhor) [melhor, alvo] = [q, w]; }
+      if (alvo === null || (melhor < BOA && melhor <= antes)) continue;
+      /* a troca */
+      const marcados = [...doAnel].filter((u) => marcadas.has(aresta(v, u)));
+      const anda = de[v].filter((i) => !T[i].includes(alvo)).reduce((m, i) => Math.min(m, ateOTriangulo(V[v], ...T[i].map((x) => V[x === v ? alvo : x]))[0]), Infinity);
+      erro[alvo] = Math.max(erro[alvo], erro[v] + (Number.isFinite(anda) ? anda : 0));
+      const tres = de[v].length === 3 ? [...doAnel] : null;
+      if (tres) {
+        const [fica, maior] = [de[v].find((k) => !T[k].includes(alvo)), de[v].reduce((a, b) => (area(T[b]) > area(T[a]) ? b : a))];
+        etiquetas[fica] = etiquetas[maior]; superficie[fica] = superficie[maior];
+      }
+      for (const i of de[v]) {
+        if (T[i].includes(alvo)) { vivo[i] = 0; for (const x of T[i]) if (x !== v) de[x] = de[x].filter((j) => j !== i); continue; }
+        T[i] = T[i].map((x) => (x === v ? alvo : x));
+        de[alvo].push(i);
+      }
+      de[v] = [];
+/* as quinas de `v` passam para o alvo; onde duas viram uma só, fica quina se as superfícies dos dois lados são outras */
+      for (const u of marcados) {
+        marcadas.delete(aresta(v, u)); quinas[v] -= 1; quinas[u] -= 1;
+        if (u === alvo) continue;
+        const nova = aresta(alvo, u);
+        const [i, j] = doisDe(alvo, u);
+        if (!marcadas.has(nova)) { marcadas.add(nova); quinas[alvo] += 1; quinas[u] += 1; } else if (superficie[i] === superficie[j]) { marcadas.delete(nova); quinas[alvo] -= 1; quinas[u] -= 1; }
+      }
+      if (tres) for (const [k, x] of tres.entries()) remarcar(x, tres[(k + 1) % 3]);
+      for (const [s, n] of guardadas[v]) if (!guardadas[alvo].has(s)) guardadas[alvo].set(s, n);
+      for (const u of doAnel) mexidos.add(u);
+    }
+    for (const v of virarAchatadas()) mexidos.add(v);
+    fila = [...mexidos].sort((a, b) => a - b);
+  }
+
+  /* a face que ainda não tem área anda um dos cantos dela uns centésimos de milímetro, na direção de um vizinho, até ter */
+  for (let volta = 0; volta < 8; volta += 1) {
+    let faltam = 0;
+    for (let i = 0; i < T.length; i += 1) {
+      if (!vivo[i] || area(T[i]) >= SEM_AREA) continue;
+      faltam += 1;
+      let melhor = [1e-9, null, null];
+      for (const v of T[i]) {
+        const era = V[v];
+        const soma = () => de[v].reduce((m, j) => m + Math.min(area(T[j]), SEM_AREA), 0);
+        const tinha = soma();
+        const antes = de[v].map((j) => (area(T[j]) >= SEM_AREA ? normalDe(T[j]) : null));
+        for (const u of anel(v)) for (const passo of [0.04, 0.08, 0.16]) {
+          const d = sub(V[u], era); const L = tamanho(d);
+          if (L < 4 * passo) continue;
+          V[v] = era.map((x, k) => x + (d[k] / L) * passo);
+          const vira = de[v].some((j, k) => { const n = antes[k] && normalDe(T[j]); return antes[k] && (!n || escalar(n, antes[k]) < 0.9); });
+          const ganho = soma() - tinha;
+          if (!vira && ganho > melhor[0]) melhor = [ganho, v, V[v]];
+          V[v] = era;
+        }
+      }
+      if (melhor[1] !== null) V[melhor[1]] = melhor[2];
+    }
+    if (!faltam) break;
+  }
+
+  const novo = new Map();
+  const saida = { vertices: [], triangulos: [], etiquetas: [] };
+  T.forEach((t, i) => {
+    if (!vivo[i]) return;
+    saida.triangulos.push(t.map((v) => { if (!novo.has(v)) { novo.set(v, saida.vertices.length); saida.vertices.push(V[v]); } return novo.get(v); }));
+    saida.etiquetas.push(etiquetas[i]);
+  });
+  return saida;
+}

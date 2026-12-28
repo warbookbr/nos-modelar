@@ -15,7 +15,7 @@
  * A operação `carroLowpoly` vem da família e está também no registro de operações da receita comum (`REGISTRO_DA_RECEITA`), que
  * soma as operações das famílias: a bancada, as variantes, o `descrever` e a `guarda:acervo` executam a receita sem registro próprio. */
 import { chamar, criarRegistroDeFamilias } from '../../familias/index.js';
-import { MATERIAL_DO_DETALHADO, arosDasRodas, bolsoesDaCarroceria, fundosEscuros, interiorDoVao, montagemDoCarro, pisoDaCacamba } from '../../familias/carro-lowpoly/index.js';
+import { MATERIAIS_NOVOS, MATERIAL_DO_DETALHADO, MATERIAL_DO_REALISTA, arosDasRodas, bolsoesDaCarroceria, fundosEscuros, interiorDoVao, materiaisDasFaces, montagemDoCarro, pisoDaCacamba } from '../../familias/carro-lowpoly/index.js';
 import { expandirChamadasDeComposicao } from '../../nucleo/composicoes.js';
 
 /* `ombro` é a escolha do ombro da cintura da família. O padrão da família é o `duplo`; o carro de base é o `simples`, escolhido pela
@@ -73,12 +73,14 @@ export const MATERIAIS = {
   /* as duas cores que só o carro detalhado usa */
   espelho: { tipo: 'liso', cor: '#a9b6bd' },
   placa: { tipo: 'liso', cor: '#c9c8c0' },
+  /* a borracha, o interior das luzes e as lentes, que só o carro realista usa */
+  ...MATERIAIS_NOVOS,
 };
 
 /* Parte sem material é erro. O sulco do vinco é da carroceria e fica na lataria, sem cor própria. A parte `frestas` só existe com a
    fresta por linha, que o carro de base não usa e o grupo `frestas` mostra, e é o escuro do bolsão. As partes
    que só o carro detalhado tem (`detalhe: 'detalhado'`) vêm da família, com o material de cada uma: a mesma receita serve aos dois, trocando só a TABELA. */
-export const MATERIAL_DA_PARTE = { carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao', farois: 'farol', grade: 'grade', lanternas: 'lanterna',
+export const MATERIAL_DA_PARTE = { ...MATERIAL_DO_REALISTA, carroceria: 'lataria', rodas: 'pneu', vidros: 'vidro', paraChoques: 'paraChoque', frestas: 'bolsao', farois: 'farol', grade: 'grade', lanternas: 'lanterna',
   bancos: 'couro', painel: 'plastico', comandos: 'comando', mostradores: 'mostrador', forro: 'forro', barra: 'paraChoque', capota: 'lona', ...MATERIAL_DO_DETALHADO };
 
 /* O aro de cada roda (a borda, a calota e o miolo, que a família seleciona por `arosDasRodas`) sai do pneu e tem o cinza dele. O piso da
@@ -104,6 +106,8 @@ export function gerarPassos(t = TABELA) {
   const daCarroceria = [...bolsoes, ...(piso ? [['material', { usa: MATERIAL_DO_PISO, sel: piso }]] : []), ...interiorDoVao(chamada.argumentos).map(({ nome, sel }) => ['material', { usa: MATERIAL_DO_VAO[nome] ?? MATERIAL_DO_VAO.padrao, sel }])];
   /* o fundo das rodas com raios e a boca do escapamento, no escuro do bolsão: só no carro detalhado, em que a última parte já veio */
   const fundos = fundosEscuros(chamada.argumentos).map(({ sel }) => ['material', { usa: MATERIAL_DOS_BOLSOES, sel }]);
+  /* no carro realista cada peça tem mais de um material, que a família diz por face */
+  const porFace = materiaisDasFaces(chamada.argumentos).map(({ usa, sel }) => ['material', { usa, sel }]);
   /* as faces do aro são escolhidas no grupo das quatro rodas, que se completa na última parte delas */
   const ultimaRoda = daFamilia.findLastIndex(([operacao, argumentos]) => operacao === 'parte' && argumentos.nome === 'rodas');
   return [...daFamilia.flatMap((passo, k) => {
@@ -112,7 +116,7 @@ export function gerarPassos(t = TABELA) {
     const usa = MATERIAL_DA_PARTE[argumentos.nome];
     if (!usa) throw new Error(`carro-lowpoly-base: a parte '${argumentos.nome}' da família não tem material na receita`);
     return [passo, ['material', { usa, sel: argumentos.sel }], ...(argumentos.nome === 'carroceria' ? daCarroceria : []), ...(k === ultimaRoda ? aros : [])];
-  }), ...fundos];
+  }), ...fundos, ...porFace];
 }
 
 /* Os cinco perfis do contrato da família, na ordem em que o contrato os motiva. */
@@ -234,7 +238,7 @@ const receita = {
       { nome: 'lanternas', forma: 'duas lanternas vermelhas escuras nos cantos da face de trás, que dobram o canto reto em 90 graus para a lateral', tecnica: 'família carro-lowpoly, camada de detalhes, escolha lanternas com cantos reto: recorte rente na face de trás e na lateral' },
       { nome: 'paraChoques', forma: 'dois para-choques cinza escuros, rentes à lataria, cada um do canto da frente ou da cauda até o retorno pelo flanco que a folha lateral desenha, entre as alturas do perfil na ponta', tecnica: 'família carro-lowpoly, camada de detalhes (detalhes.js): a carroceria perde o recorte do para-choque e a peça, interseção das vistas do corpo de baixo cortadas pelo retorno, o enche com a face de fora na da lataria' },
       ...partesAMais(this.PARAMS),
-    ],
+    ].filter(({ nome }) => montagemDoCarro(this.PARAMS).partes.includes(nome)),
     criteriosDeReprovacao: [
       'A lateral perde a leitura dos três volumes: capô, cabine e porta-malas não se distinguem na silhueta.',
       'O arco da roda aparece com lábio, ombro ou alargador no carro de base.',

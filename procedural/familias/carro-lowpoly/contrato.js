@@ -61,6 +61,11 @@
    ganha as peças de `detalhado.js`, e o estilo `detalhado` é o nome curto dela, com os 19 perfis assinados à parte. Os outros estilos ainda
    não têm esse carro, e quem os recusa é `conferirDetalhado`, em código.
 
+   A terceira opção de `detalhe`, `realista`, é de 2026-12-28 (docs/modelar/banco-de-provas/lataria-curva-2026-12-27): o carro inteiro sai de
+   `realista.js`, com a chapa curva, e traz duas escolhas só dele, `construcao` e `farol`. Quem recusa o que ainda não sai é `conferirPedido`
+   (`realista-pedido.js`), em código, e as duas escolhas ficam fora da identidade dos outros carros. Não há estilo com o nome dela, porque um
+   estilo pede a assinatura dos 19 perfis, e por ora só o sedã sai.
+
    A aprovação é por perfis (`"aprovacao": "por-perfis"`): o canto com todos os parâmetros no mínimo e o com todos no máximo não são
    carros que se constroem, e os perfis declarados, cada um com o motivo, tomam o lugar deles. */
 import contrato from './familia.json' with { type: 'json' };

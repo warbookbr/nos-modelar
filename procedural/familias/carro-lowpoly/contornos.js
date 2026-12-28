@@ -70,8 +70,11 @@ export const ESCOLHAS = Object.freeze({
   cantos: Object.freeze(['chanfro-inteiro', 'chanfro-ate-o-ombro', 'reto', 'chanfro-nas-luzes']),
   /* o chanfro do ombro no capô, onde o capô desce abaixo do pé da estufa (`OMBRO_NA_FRENTE`, abaixo) */
   ombroNaFrente: Object.freeze(['afinando', 'constante']),
-  /* o nível de detalhe (`detalhado.js`): o `detalhado` muda aqui só os lados do arco e do pneu */
-  detalhe: Object.freeze(['simples', 'detalhado']),
+  /* o nível de detalhe (`detalhado.js` e `realista-pedido.js`), que muda aqui só os lados do arco e do pneu, e as duas escolhas do realista: como
+     o carro se divide e o desenho das luzes */
+  detalhe: Object.freeze(['simples', 'detalhado', 'realista']),
+  construcao: Object.freeze(['inteiro', 'portas', 'interior']),
+  farol: Object.freeze(['projetores', 'regua', 'refletor']),
 });
 
 /* O chanfro do ombro no capô, a escolha `ombroNaFrente`, pedida pelo crítico da rodada 7 do carro de base (2026-12-21): o capô desce do
@@ -499,7 +502,7 @@ function lerParametros(parametros) {
     const v = parametros[nome] ?? opcoes[0];
     if (!opcoes.includes(v)) throw new ErroContornos(`parametros.${nome}: a opção ${JSON.stringify(v)} não tem forma colhida; as que têm são ${opcoes.join(', ')}`);
   }
-  return parametros.detalhe === 'detalhado' ? { ...parametros, ladosDoArco: LADOS_DO_DETALHADO, ladosDoPneu: LADOS_DO_DETALHADO } : parametros;
+  return parametros.detalhe === 'detalhado' || parametros.detalhe === 'realista' ? { ...parametros, ladosDoArco: LADOS_DO_DETALHADO, ladosDoPneu: LADOS_DO_DETALHADO } : parametros;
 }
 
 /* As âncoras, em mm, que os parâmetros dão. */

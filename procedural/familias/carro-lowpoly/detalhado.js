@@ -19,7 +19,7 @@ export const MATERIAL_DO_DETALHADO = Object.freeze({ molduras: 'grade', barras: 
 export const ehDetalhado = ({ detalhe }) => detalhe === 'detalhado';
 
 /* as peças novas se apoiam nas do carro aceito, e a opção que tira o apoio, ou que muda a face dele, não tem desenho */
-const PEDE = Object.freeze({ ombro: 'simples', portaMalas: 'tampa-no-pe', fresta: 'vinco', paraChoque: 'peca', farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota', cantos: 'reto', ombroNaFrente: 'afinando' });
+export const PEDE = Object.freeze({ ombro: 'simples', portaMalas: 'tampa-no-pe', fresta: 'vinco', paraChoque: 'peca', farois: 'dois-retangulares', lanternas: 'nos-cantos', aro: 'calota', cantos: 'reto', ombroNaFrente: 'afinando' });
 /* os estilos que têm o carro detalhado: o de hoje e o que só liga o detalhe */
 const DO_DETALHADO = 'detalhado';
 const ESTILOS_COM_O_DETALHADO = Object.freeze(['atual', DO_DETALHADO]);

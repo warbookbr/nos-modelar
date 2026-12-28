@@ -16,24 +16,27 @@ import { solidoDoCarro } from './solido.js';
 import { bolsoesDasRodas } from './camadas.js';
 import { esqueletoDaFamilia } from './contornos.js';
 import { RAIO_DO_ARO } from './roda.js';
-import { MATERIAL_DO_DETALHADO, conferirDetalhado, ehDetalhado } from './detalhado.js';
-import { origemDoDetalhado } from './composicoes.js';
-import { GRUPOS_DE_MATERIAL } from './extensao.js';
+import { MATERIAL_DO_DETALHADO, ehDetalhado } from './detalhado.js';
+import { MATERIAIS_NOVOS, MATERIAL_DO_REALISTA, conferirPedido, ehRealista, materiaisDoRealista } from './realista-pedido.js';
+import { origemDoCarro } from './composicoes.js';
+import { GRUPOS_DE_MATERIAL, carroDe, grupoDoMaterial } from './extensao.js';
 import { montagemDosParametros } from './montagem.js';
 
-export { CONTRATO, MATERIAL_DO_DETALHADO };
+export { CONTRATO, MATERIAIS_NOVOS, MATERIAL_DO_DETALHADO, MATERIAL_DO_REALISTA };
 export const CARRO_LOWPOLY = definirFamilia({ contrato: CONTRATO, composicoes: COMPOSICOES, derivar, extensoes: [EXTENSAO] });
 export const CONTRATO_LIDO = CARRO_LOWPOLY.contrato;
 
 /** Os parâmetros completos e conferidos de uma chamada; recusa com `ErroChamadaDeFamilia`. */
 export function parametrosDoCarro(parametros = {}) {
-  return conferirDetalhado(conferirParametros(CONTRATO_LIDO, parametros), parametros.estilo);
+  return conferirPedido(conferirParametros(CONTRATO_LIDO, parametros), parametros.estilo);
 }
 
-/** O carro low poly pelos parâmetros (o que não vier sai do padrão do contrato, o carro de base). */
+/** O carro low poly pelos parâmetros (o que não vier sai do padrão do contrato, o carro de base). O realista não é este sólido: é o de `carroRealistaDe`. */
 export function carroLowpoly(parametros = {}) {
   return solidoDoCarro(parametrosDoCarro(parametros));
 }
+/** O carro realista pelos parâmetros, em mm, com o esqueleto, o campo da chapa, os contornos e os corpos (`realista.js`). */
+export const carroRealistaDe = (parametros = {}) => carroDe(parametrosDoCarro({ ...parametros, detalhe: 'realista' }));
 
 /* os parâmetros da família numa chamada, sem as sementes */
 const daFamilia = (parametros) => Object.fromEntries(Object.entries(parametros).filter(([nome]) => nome === 'perfil' || nome === 'estilo' || Object.hasOwn(CONTRATO_LIDO.parametros, nome)));
@@ -62,7 +65,7 @@ const ACIMA = 10;
 export function arosDasRodas(parametros = {}) {
   const completos = parametrosDoCarro(daFamilia(parametros));
   const { A, aro } = esqueletoDaFamilia(completos);
-  if (aro !== 'calota') return [];
+  if (aro !== 'calota' || ehRealista(completos)) return [];
   if (ehDetalhado(completos)) return [doDetalhado(GRUPOS_DE_MATERIAL.aros, parametros, completos)];
   const m = (mm) => mm / 1000;
   return [['dianteira', A.zD], ['traseira', A.zT]].flatMap(([eixo, z]) => [['Esq', 1], ['Dir', -1]].map(([lado, sx]) => ({
@@ -71,11 +74,17 @@ export function arosDasRodas(parametros = {}) {
   })));
 }
 /* a origem é a da chamada, quando os parâmetros são os argumentos dela, ou a que `derivar` daria a eles */
-const doDetalhado = (grupo, { origemId }, completos) => ({ nome: grupo, sel: { origem: { op: 'gruposDaExtensao', id: origemId ?? origemDoDetalhado(completos), grupo } } });
+const doDetalhado = (grupo, { origemId }, completos) => ({ nome: grupo, sel: { origem: { op: 'gruposDaExtensao', id: origemId ?? origemDoCarro(completos), grupo } } });
 /** A seleção do fundo escuro das rodas com raios e da boca do escapamento, para a receita dar a eles o material do bolsão: vazia no carro simples. */
 export function fundosEscuros(parametros = {}) {
   const completos = parametrosDoCarro(daFamilia(parametros));
   return ehDetalhado(completos) ? [doDetalhado(GRUPOS_DE_MATERIAL.fundosEscuros, parametros, completos)] : [];
+}
+/** O material de cada face do carro realista, `[{ usa, sel }]`, para a receita aplicar depois das partes: uma peça dele tem mais de um. Vazia nos
+    outros níveis. */
+export function materiaisDasFaces(parametros = {}) {
+  const completos = parametrosDoCarro(daFamilia(parametros));
+  return ehRealista(completos) ? materiaisDoRealista(completos).map((usa) => ({ usa, sel: doDetalhado(grupoDoMaterial(usa), parametros, completos).sel })) : [];
 }
 /** A seleção do piso da caçamba da picape, só o fundo, sem a borda nem as laterais: `null` nos outros perfis. */
 export function pisoDaCacamba(parametros = {}) {
@@ -112,7 +121,9 @@ const ABAIXO = -10;
 /** A seleção das faces de cada bolsão de roda na carroceria (`bolsoesDasRodas`, em camadas.js), em metro, para a receita dar a elas
     um material: `[{ nome, sel }]`. Recebe os parâmetros da chamada (os argumentos de `derivar`, com as sementes, que ficam de fora). */
 export function bolsoesDaCarroceria(parametros = {}) {
-  const { A, cacamba } = esqueletoDaFamilia(parametrosDoCarro(daFamilia(parametros)));
+  const completos = parametrosDoCarro(daFamilia(parametros));
+  if (ehRealista(completos)) return [];
+  const { A, cacamba } = esqueletoDaFamilia(completos);
   const m = (mm) => mm / 1000;
   /* na picape, a caçamba tem faces à mesma distância do eixo; o pedaço ligado ao fundo da caixa, que o raio de baixo toca, é o do bolsão */
   return bolsoesDasRodas(A, cacamba).map(({ nome, por, raio, menos }) => ({

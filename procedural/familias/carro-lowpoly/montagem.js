@@ -1,9 +1,11 @@
 /* montagem.js — o que a receita de um carro declara e a família já sabe: as partes que saem do pedido, os pares que se tocam por desenho, a
    ilha das rodas e a forma de cada parte, para a receita não os escrever à mão nem deixar um de fora. Vale para os 19 perfis, os estilos e
-   o carro detalhado. Quem confere se é verdade é a medida da peça (`descrever` e a guarda do acervo), que olha a malha, e o teste
+   o carro detalhado; os do realista estão em `realista-montagem.js`. Quem confere se é verdade é a medida da peça (`descrever` e a guarda do acervo), que olha a malha, e o teste
    `montagem.test.mjs`. */
 import { PARTES_DO_DETALHADO, ehDetalhado } from './detalhado.js';
 import { DETALHES_A_PARTE, carroceriaDoEsqueleto } from './composicoes.js';
+import { montagemDoRealista } from './realista-montagem.js';
+import { ehRealista } from './realista-pedido.js';
 import { esqueletoDaFamilia } from './contornos.js';
 
 /* `entra`, em mm, é quanto uma parte se engasta na outra de propósito (`ENGASTE`, em interior.js); a medida reprova o que passar disso */
@@ -71,6 +73,7 @@ const CRITERIOS_DO_DETALHADO = ['peça pequena solta, torta ou diferente da do o
 /** O que a receita declara do carro dos parâmetros completos: `{ partes, contatos, ilhas, formas }`, na forma que a receita usa, e, para o
     PLANO, `partesDoPlano`, as mesmas partes com o texto e as vistas de perto, e `criterios`, os de reprovação do carro detalhado. */
 export function montagemDosParametros(p) {
+  if (ehRealista(p)) return montagemDoRealista(ILHAS.map((i) => ({ ...i })));
   const E = esqueletoDaFamilia(p);
   const detalhado = ehDetalhado(p);
   const tem = { paraChoques: p.paraChoque === 'peca', frestas: p.fresta === 'linha', farois: p.farois !== 'nenhum', lanternas: p.lanternas !== 'nenhuma' };
