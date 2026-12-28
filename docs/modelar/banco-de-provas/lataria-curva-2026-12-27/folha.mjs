@@ -28,14 +28,17 @@ const guardadas={};
 const b64=(s,Tipo)=>{const b=atob(s);const u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new Tipo(u.buffer);};
 window.carregar=(nome,grupos)=>{guardadas[nome]=grupos.map(g=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(b64(g.pos,Float32Array),3));if(g.nor)q.setAttribute('normal',new T.BufferAttribute(b64(g.nor,Float32Array),3));else q.computeVertexNormals();return{material:g.material,plano:!g.nor,g:q};});};
 const BRILHO={lataria:[.22,1.15],vidro:[.08,1],farol:[.18,1],lanterna:[.2,1],pneu:[.85,.6],aro:[.32,1.1],espelho:[.05,1.3],bolsao:[1,.25],borracha:[.6,.6],paraChoque:[.55,.8],grade:[.5,.8]};
+/* a lente é transparente como na bancada: mistura simples, sem escrever profundidade nem lançar sombra */
+const LENTE={lenteClara:.1,lenteFume:.36,lenteVermelha:.6,lenteAmbar:.6};Object.assign(BRILHO,{lenteClara:[.03,1.4],lenteFume:[.05,1.2],lenteVermelha:[.08,1.2],lenteAmbar:[.08,1.2],refletor:[.3,1.25],projetor:[.03,1.5],mascara:[.42,.8],luzDia:[.35,1],luzVermelha:[.3,1],ambar:[.3,1]});
+const METAL={aro:.75,espelho:1,refletor:.6};
 window.desenhar=(nome,v,cores)=>{
   const cena=new T.Scene();cena.background=new T.Color('#e4e7ea');cena.environment=amb;cena.environmentIntensity=.8;
   const s=Math.sign(v.olho[2])||1;
   const sol=new T.DirectionalLight('#fff',1.7);sol.position.set(3200,6500,s*3600);sol.castShadow=true;sol.shadow.mapSize.set(4096,4096);
   Object.assign(sol.shadow.camera,{left:-3400,right:3400,top:3400,bottom:-3400,near:100,far:14000});sol.shadow.normalBias=6;sol.shadow.bias=-0.0006;sol.shadow.radius=5;cena.add(sol);
   const chao=new T.Mesh(new T.PlaneGeometry(60000,60000),new T.ShadowMaterial({opacity:.3}));chao.rotation.x=-Math.PI/2;chao.receiveShadow=true;cena.add(chao);
-  for(const{material,plano,g}of guardadas[nome]){let m;if(v.zebra&&material==='lataria'){m=zebra();m.uniforms.plano.value=plano?1:0;}else{const[ro,en]=BRILHO[material]??[.5,.9];m=new T.MeshStandardMaterial({color:v.zebra?'#3a3d42':cores[material],roughness:ro,metalness:material==='aro'?.75:material==='espelho'?1:0,flatShading:plano,envMapIntensity:en});}
-    const o=new T.Mesh(g,m);o.castShadow=true;o.receiveShadow=!v.zebra;cena.add(o);}
+  for(const{material,plano,g}of guardadas[nome]){let m;if(v.zebra&&material==='lataria'){m=zebra();m.uniforms.plano.value=plano?1:0;}else{const[ro,en]=BRILHO[material]??[.5,.9];m=new T.MeshStandardMaterial({color:v.zebra?'#3a3d42':cores[material],roughness:ro,metalness:METAL[material]??0,flatShading:plano,envMapIntensity:en});if(LENTE[material]&&!v.zebra)Object.assign(m,{transparent:true,opacity:LENTE[material],depthWrite:false});}
+    const o=new T.Mesh(g,m);o.castShadow=!m.transparent;o.receiveShadow=!v.zebra;cena.add(o);}
   const f=v.l/v.a;const c=v.sem?new T.OrthographicCamera(-v.meia*f*1.7,v.meia*f*1.7,v.meia*1.7,-v.meia*1.7,10,30000):new T.PerspectiveCamera(v.campo,f,50,30000);
   c.position.set(...v.olho);c.lookAt(...v.alvo);r.setSize(v.l,v.a);r.render(cena,c);return r.domElement.toDataURL('image/png');};
 window.pronto=true;

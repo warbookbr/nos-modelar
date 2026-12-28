@@ -21,18 +21,18 @@ O pedido é 4.120,0 x 1.650,0 x 1.420,0 mm, sem contar os retrovisores.
 | Medida | 0. Hoje | 1. Suavizada | 2. Intermediária | 3. Realista |
 | --- | --- | --- | --- | --- |
 | Comprimento, largura e altura, em mm | 4.120,0 x 1.650,0 x 1.420,0 | 4.119,8 x 1.649,0 x 1.419,8 | 4.119,8 x 1.650,0 x 1.419,9 | 4.120,0 x 1.650,0 x 1.420,0 |
-| Triângulos | 3.736 | 65.918 | 112.442 | 204.452 |
-| Lataria | 1.304 | 39.616 | 64.706 | 153.164 |
+| Triângulos | 3.736 | 65.918 | 112.442 | 207.536 |
+| Lataria | 1.304 | 39.616 | 64.706 | 154.564 |
 | Rodas | 1.368 | 6.200 | 11.496 | 16.272 |
 | Vidros | 88 | 4.634 | 7.122 | 11.028 |
 | Para-choques | 60 | 7.556 | 16.390 | na lataria |
-| Faróis, grade e lanternas | 420 | 4.360 | 4.348 | 12.146 |
-| Entrada de ar | com a grade | 1.778 | 1.550 | 2.628 |
-| Retrovisores, maçanetas, limpadores, placas e escapamento | 496 | 1.774 | 6.830 | 9.214 |
-| Tempo de geração | 0,5 s | 7,4 s | 13,1 s | 39,4 s |
+| Faróis, grade e lanternas | 420 | 4.360 | 4.348 | 12.944 |
+| Entrada de ar | com a grade | 1.778 | 1.550 | 3.154 |
+| Retrovisores, maçanetas, limpadores, placas e escapamento | 496 | 1.774 | 6.830 | 9.574 |
+| Tempo de geração | 0,5 s | 7,4 s | 13,1 s | 31,0 s |
 | Arestas abertas, em todos os corpos | 0 | 0 | 0 | 0 |
 | Faces viradas na pele, antes dos cortes | não se aplica | 0 | 0 | 0 |
-| Faces finas, no carro e na lataria | 0 e 0 | 899 e 591 | 1.963 e 1.211 | 3.455 e 2.260 |
+| Faces finas, no carro e na lataria | 0 e 0 | 899 e 591 | 1.963 e 1.211 | 3.711 e 2.442 |
 | Peças soltas e pares com volume comum | 0 e 0 | 0 e 0 | 0 e 0 | 0 e 0 |
 | Maior distância da malha à forma, em mm | não se aplica | 3,00 | 1,62 | 1,05 |
 | Maior afundamento no teto, para-brisa, capô e tampa, em mm | não medido | 0,00 | 0,02 | 0,00 |
@@ -47,7 +47,7 @@ A primeira conferência de peça solta não acusou o retrovisor solto, porque o 
 
 ## O mesmo código em outros carros
 
-O hatch, o sedã grande e a SUV saíram nas versões 2 e 3 trocando só o perfil do pedido, com 0 aresta aberta, 0 peça solta e 0 volume comum. A maior diferença de medida foi 1,0 mm, no comprimento do sedã grande realista. As gerações levaram de 12,9 a 14,6 s na versão 2 e de 30,2 a 36,8 s na 3.
+O hatch, o sedã grande e a SUV saíram nas versões 2 e 3 trocando só o perfil do pedido, com 0 aresta aberta, 0 peça solta e 0 volume comum. A maior diferença de medida foi 1,0 mm, no comprimento do sedã grande realista. As gerações levaram de 12,9 a 14,6 s na versão 2 e de 28,5 a 34,9 s na 3.
 
 Dois defeitos apareceram nesses carros e foram corrigidos no código geral. No hatch, a cabine passava da traseira. No sedã grande, a janela de trás se cruzava e ocupava 7,6 milhões de mm³ da lataria.
 
@@ -65,4 +65,37 @@ A realista pede ainda vincos no capô, soleira, para-choque integrado e luzes co
 
 ## O que ainda não está bom
 
-O reflexo da suavizada e da intermediária tem listras serrilhadas no para-lama e na porta, porque a malha é grossa para a curva; na cor vermelha isso quase não aparece. As rodas são iguais em todos os carros, e o pneu é liso. As duas saídas do escapamento passam por baixo do para-choque sem recorte. Na realista vista de lado, as barras da entrada de ar aparecem como dentes na silhueta de baixo. O farol dela ainda lembra um bloco encaixado, e a lateral da porta é pouco marcada. Os retrovisores da suavizada seguem facetados. O tempo e os triângulos vêm antes de qualquer detalhe novo.
+O reflexo da suavizada e da intermediária tem listras serrilhadas no para-lama e na porta, porque a malha é grossa para a curva; na cor vermelha isso quase não aparece. As rodas são iguais em todos os carros, e o pneu é liso. As duas saídas do escapamento das versões 1 e 2 são canos retos e compridos por baixo do para-choque. Na realista, a lateral da porta é pouco marcada. Os retrovisores da suavizada seguem facetados. O tempo e os triângulos vêm antes de qualquer detalhe novo.
+
+## Os faróis da versão realista em três opções
+
+A pessoa viu as versões e respondeu: "da pra melhorar a qualidade desses farois," (por: brigsd, 2026-12-28). O farol de antes era de blocos claros num buraco preto, sem lente nem fundo. As três opções estão em `farois-opcoes.png` e, no hatch e na SUV, em `farois-outros-carros.png`. O desenho está em `farois.mjs`, e as medidas saem de `node medir-farois.mjs <opção> <perfil>`. Nenhuma opção foi escolhida ainda.
+
+A opção A tem dois projetores redondos de tamanhos diferentes, tira de luz do dia no alto e no canto, e pisca na ponta. A B é fina, com régua de luz embaixo e módulos pequenos em fila. A C tem um refletor grande de facetas em volta da lâmpada e o pisca âmbar no canto. A lanterna de cada uma segue o mesmo desenho. Nas três, o conjunto vai da linha do capô à do para-choque, ou à metade dessa altura na B, dobra pelo para-lama, e a grade ganhou a mesma altura e o lado paralelo ao do farol.
+
+A lente é transparente. O material da receita já aceita `mistura: 'transparente'` com `opacidade`, e o `carro-quadrado` e o `furgao-realista` fazem assim, com refletor e lâmpada atrás. A opacidade do desenho é 0,10 na lente clara, 0,36 na fumê e 0,60 na vermelha e na âmbar. O plano deixa o vidro transparente de fora e não aceita material novo, e as opções usam os dois, porque o refletor, a máscara e as lentes têm cores que a receita do carro não tem. Levar qualquer uma ao gerador depende de a pessoa aceitar isso. As janelas seguem opacas.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| O fundo da caixa pode ser a chapa do carro inteiro recuada 96 mm. | Refletor da opção C no sedã. | O refletor ficou cortado, com um buraco no fundo, e o carro levou de 49 a 73 s. | Trocado por um fundo medido do eixo da quina do carro e cascas só do pedaço da luz, com 122 mm de fundo: 30 a 40 s, sem o buraco. |
+| Dois projetores iguais ligados por barras leem como farol. | Opção A de perto. | A leitura é de óculos. | Projetores de tamanhos diferentes, sem as barras. |
+| A tira de luz e a lâmpada assentam na caixa se a peça inteira a toca. | Conferência de cada pedaço da óptica contra a caixa. | Três pedaços flutuavam na opção A, com folga de 2,4 mm no que foi medido um a um; a conferência por peça não os via. | O tambor do módulo assenta no fundo do furo, e a conferência por pedaço ficou. |
+
+| Medida, no sedã | A | B | C |
+| --- | --- | --- | --- |
+| Triângulos de um farol e de uma lanterna | 32.590 e 18.104 | 17.680 e 12.962 | 27.554 e 27.840 |
+| Triângulos do carro, contra 207.536 com o farol de antes | 311.864 | 273.408 | 319.472 |
+| Tempo de geração | 31,8 s | 32,4 s | 34,3 s |
+| Arestas abertas, peças soltas, pedaços soltos e pares cruzados | 0 | 0 | 0 |
+| Largura da fresta do farol, pedida em 3,2 mm | 3,19 a 3,21 | 3,19 a 3,21 | 3,19 a 3,20 |
+| Largura da fresta da lanterna, em mm | 3,19 a 3,22 | 3,19 a 3,21 | 3,19 a 3,61 |
+| O que a lente passa da chapa, em mm | 0,50 | 0,00 | 0,50 |
+| Diferença entre os dois lados, em mm³ | 0,0 | 0,0 | 0,0 |
+
+O 3,61 da lanterna C está onde a lente se divide em três cores, e a medida pega a divisão junto. No hatch e na SUV as três opções dão 0 nas mesmas conferências, com a fresta do farol entre 3,19 e 3,21 mm e de 29,8 a 40,1 s. Os módulos redondos seguem redondos em todos os carros. Na B, o farol leva quatro módulos no sedã, no hatch e na SUV, com tamanho pela altura disponível.
+
+Os controles acusaram todos: a lente 1 mm para o lado deu fresta de 3,11 a 4,18 mm; 6 mm para a frente, passou 5,87 mm da chapa e saiu como solta; a óptica 30 mm para a frente cruzou a caixa e a lente; o pedaço solto plantado foi acusado; um lado 1% maior deu 72.165 mm³; e um triângulo a menos, 3 arestas abertas.
+
+A entrada de ar e o escapamento da versão realista também mudaram. As barras ficam de 5,4 a 7,9 mm atrás da chapa na ponta da boca, e com 25 mm para a frente a medida acusa 17,1 mm na silhueta. A ponteira do escapamento é curta e sobe até o fundo.
+
+O que ainda não está bom nos faróis: o interior custa de 66 a 112 mil triângulos no carro, com os dois lados, a grade e os recortes na lataria. Na A, os aros redondos com fundo escuro ainda lembram olhos quando vistos bem de frente. Na B, a lanterna é escura, os módulos dela quase não aparecem, e na SUV só cabem dois. Na C, o refletor fica acinzentado e liso, sem os frisos que a lente clássica tem. As lâmpadas da lanterna C são bolas lisas.

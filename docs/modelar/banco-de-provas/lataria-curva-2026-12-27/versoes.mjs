@@ -28,9 +28,9 @@ function deHoje(pedido) {
   }
   return { E: s.esqueleto, pecas };
 }
-export function versao(nome, pedido) {
+export function versao(nome, pedido, opcoes = {}) {
   const t = performance.now();
-  const c = nome === 'hoje' ? deHoje(pedido) : carroCurvo(pedido, nome);
+  const c = nome === 'hoje' ? deHoje(pedido) : carroCurvo(pedido, nome, opcoes);
   const pecas = c.pecas ?? c.corpos.map((q) => ({ ...q, malha: malha(q.m) }));
   return { ...c, nome, pecas, ms: Math.round(performance.now() - t), triangulos: pecas.reduce((s, p) => s + p.malha.triangulos.length, 0) };
 }

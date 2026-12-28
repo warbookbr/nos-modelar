@@ -7,6 +7,7 @@ import { solidoDoCarro } from '../../../../procedural/familias/carro-lowpoly/sol
 import { parametrosDoCarro } from '../../../../procedural/familias/carro-lowpoly/index.js';
 import { VERSOES, campoDoCarro, noCaminho, normal } from './campo.mjs';
 import { embrulhar } from './embrulho.mjs';
+import { luzesDaRealista } from './farois.mjs';
 import { arredondar, caixa, correr, espelhar, osDois, porSecoes, prisma, repartir, solido, torno, unir } from './solidos.mjs';
 
 /* a malha e o acabamento de cada versão: `corda` e `giro` dizem até onde a chapa é repartida */
@@ -19,7 +20,8 @@ const FORA = 60;
 const m2 = (a, b, t) => a + (b - a) * t;
 const naReta = ([a, b], y) => a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]);
 
-export function carroCurvo(pedido, versao) {
+/** `luzes` é a opção de farol de `farois.mjs` (A, B ou C), só na versão realista; sem ela sai o farol do primeiro desenho. */
+export function carroCurvo(pedido, versao, { luzes = null } = {}) {
   const E = solidoDoCarro(parametrosDoCarro({ ...pedido, detalhe: 'detalhado' })).esqueleto;
   const { A } = E;
   const C = campoDoCarro(E, VERSOES[versao]);
@@ -136,7 +138,20 @@ export function carroCurvo(pedido, versao) {
   const rente = peleDaLuz(V3 ? 1.5 : 1, 'grade');
   const naChapa = (sol, molde) => molde.intersect(sol).subtract(fundoDaLuz);
   const lentes = { farol: lente, lanterna: peleDaLuz(V1 ? 8 : 4, 'lanterna') };
-  for (const luz of [E.luzes.frente, E.luzes.traseira]) {
+  /* as linhas que cercam as luzes: a do capô, a da tampa e as duas do para-choque */
+  const daLuz = (luz) => luz.pecas.find((p) => !p.centro);
+  const yDoCapo = m2(E.luzes.frente.pecas[0].y[1], E.luzes.frente.yAte, V1 ? 0.4 : 0.52);
+  const yDaCapa = [daLuz(E.luzes.frente).y[0] - 16, E.paraChoques.traseiro.yAte + 26];
+  const voltasDasLentes = [];
+  if (luzes) {
+    const novas = luzesDaRealista(luzes, { E, C, yCapo: yDoCapo, yParaChoque: yDaCapa[0], yTampa: daLuz(E.luzes.traseira).y[1] + 24, yDeTras: yDaCapa[1] });
+    for (const [lado, grupo] of [['frente', 'faróis e grade'], ['traseira', 'lanternas']]) {
+      const { abertura, corpos: pecas, volta } = novas[lado];
+      tiras.push(...osDois(abertura));
+      voltasDasLentes.push([lado, volta]);
+      for (const [nome, m] of pecas) nosDois(nome, grupo, m);
+    }
+  } else for (const luz of [E.luzes.frente, E.luzes.traseira]) {
     const q = luz.sentido;
     const { nome, x, y, dobra } = luz.pecas.find((p) => !p.centro);
     const [grupo, alt] = [q > 0 ? 'faróis e grade' : 'lanternas', y[1] - y[0]];
@@ -182,19 +197,27 @@ export function carroCurvo(pedido, versao) {
       nosDois('caixa da lanterna', grupo, naChapa(caixaEscura, total).subtract(unir([vermelha, re])), ['lataria']);
     }
   }
+  /* o quanto a chapa recua do meio até um x: a barra fica atrás disso, e de lado não passa do contorno da ponta */
+  const recuoAte = (L, y) => Math.abs(dePonta(1)(0, y)[2] - dePonta(1)(L, y)[2]);
+  const fundoFundo = V3 ? pele(C.corpo, C.limites, 96, 'bolsao', 3) : fundoDaLuz;
   const barras = (molde, [y0, y1], quantas, altura, sol, nome, grupo) => {
     const vao = (y1 - y0 - quantas * altura) / (quantas + 1);
-    for (let k = 0; k < quantas; k += 1) { const y = y0 + vao + k * (altura + vao); por(`barra ${k + 1} ${nome}`, grupo, naChapa(sol, molde.intersect(caixa([-X, X], [y, y + altura], [0, 4000], plano('aro', 30)))), ['lataria']); }
+    for (let k = 0; k < quantas; k += 1) { const y = y0 + vao + k * (altura + vao); por(`barra ${k + 1} ${nome}`, grupo, molde.intersect(caixa([-X, X], [y, y + altura], [0, 4000], plano('aro', 30))).intersect(sol).subtract(fundoFundo), ['lataria']); }
   };
   {
     const { x, y } = E.luzes.frente.pecas.find((p) => p.centro);
     const alt = y[1] - y[0];
-    const pts = V1 ? [[x[0], y[0]], [x[1], y[0]], [x[1], y[1]], [x[0], y[1]]] : [[x[0] + alt * 0.45, y[0] - alt * (V3 ? 0.16 : 0.05)], [x[1] - alt * 0.45, y[0] - alt * (V3 ? 0.16 : 0.05)], [x[1] - (V3 ? 0 : 6), y[1] - alt * 0.06], [x[0] + (V3 ? 0 : 6), y[1] - alt * 0.06]];
+    /* com os faróis novos a grade vai da linha do para-choque à do capô, e o lado dela é paralelo ao do farol */
+    const [gb, ga] = [yDaCapa[0] + 13, yDoCapo - 13];
+    const lado = { A: [0.17, 0], B: [-0.1, 0], C: [0, 0] }[luzes];
+    const g = daLuz(E.luzes.frente).x[0] - 24 * e;
+    const novo = luzes && [[-g - lado[0] * (ga - gb), gb], [g + lado[0] * (ga - gb), gb], [g, m2(gb, ga, 0.95)], [-g, m2(gb, ga, 0.95)]];
+    const pts = novo ? novo : V1 ? [[x[0], y[0]], [x[1], y[0]], [x[1], y[1]], [x[0], y[1]]] : [[x[0] + alt * 0.45, y[0] - alt * (V3 ? 0.16 : 0.05)], [x[1] - alt * 0.45, y[0] - alt * (V3 ? 0.16 : 0.05)], [x[1] - (V3 ? 0 : 6), y[1] - alt * 0.06], [x[0] + (V3 ? 0 : 6), y[1] - alt * 0.06]];
     const molde = (enc, mat) => prisma('frente', arredondar(enc ? encolher(pts, enc) : pts, Math.max(3, W.cantoDaLuz - enc), V1 ? 2 : 6), [A.zD * 0.5, 4000], plano(mat, 30));
-    tiras.push(molde(0, 'bolsao').subtract(fundoDaLuz));
+    tiras.push(molde(0, 'bolsao').subtract(fundoFundo));
     const aro = V3 ? 9 : 12;
     por('moldura da grade', 'faróis e grade', naChapa(V3 ? peleDaLuz(-2.5, 'aro') : rente, molde(0, 'grade').subtract(molde(aro, 'grade'))), ['lataria']);
-    barras(molde(aro, 'aro'), [pts[0][1] + aro, pts[2][1] - aro], V3 ? 5 : 3, V3 ? 7 : 13, peleDaLuz(V3 ? 8 : 7, V3 ? 'grade' : 'aro'), 'da grade', 'faróis e grade');
+    barras(molde(aro, 'aro'), [pts[0][1] + aro, pts[2][1] - aro], V3 ? Math.round((pts[2][1] - pts[0][1]) / 22) : 3, V3 ? 7 : 13, peleDaLuz(V3 ? 8 + recuoAte(pts[2][0], pts[2][1]) : 7, V3 ? 'grade' : 'aro'), 'da grade', 'faróis e grade');
   }
 
   /* ---------------------------------------------------------------- para-choques, a entrada de ar e as placas */
@@ -219,9 +242,9 @@ export function carroCurvo(pedido, versao) {
     const L = V3 ? largura * 1.12 : largura;
     const pts = V1 ? [[-L, ys[0]], [L, ys[0]], [L, ys[1]], [-L, ys[1]]] : [[-L, ys[0]], [L, ys[0]], [L * 0.9, ys[1]], [-L * 0.9, ys[1]]];
     const forma = (enc, mat) => prisma('frente', arredondar(enc ? encolher(pts, enc) : pts, Math.max(3, W.cantoDaLuz * 0.8 - enc), V1 ? 2 : 6), [A.zD * 0.5, 4000], plano(mat, 30));
-    tiras.push(forma(0, 'bolsao').subtract(fundoDaLuz));
+    tiras.push(forma(0, 'bolsao').subtract(fundoFundo));
     por('moldura da entrada de ar', 'entrada de ar', naChapa(rente, forma(0, 'grade').subtract(forma(8, 'grade'))), ['lataria']);
-    barras(forma(8, 'grade'), [ys[0] + 8, ys[1] - 8], 2, V3 ? 8 : 11, peleDaLuz(9, 'grade'), 'da entrada de ar', 'entrada de ar');
+    barras(forma(8, 'grade'), [ys[0] + 8, ys[1] - 8], 2, V3 ? 8 : 11, peleDaLuz(V3 ? 8 + recuoAte(L, ys[0]) : 9, 'grade'), 'da entrada de ar', 'entrada de ar');
   }
 
   /* ---------------------------------------------------------------- frestas de porta, capô e tampa */
@@ -249,7 +272,7 @@ export function carroCurvo(pedido, versao) {
   {
     /* o capô: do pé do para-brisa ao nariz, por dentro da crista, e de través acima das luzes */
     const luz = E.luzes.frente;
-    const yVolta = m2(luz.pecas[0].y[1], luz.yAte, V1 ? 0.4 : 0.52);
+    const yVolta = yDoCapo;
     const { peEm, xPe } = pesDosVidros.paraBrisa;
     const zDoPe = (s) => noCaminho(C.cabine, [s, peEm(s), 5000], [s, peEm(s), 0], 0, 400)[2];
     const xCapo = (z) => m2(xPe - 14 * e, luz.pecas.find((p) => !p.centro).x[0] + (X - luz.pecas.find((p) => !p.centro).x[0]) * 0.52, Math.min(1, Math.max(0, (z - E.basePB[0]) / (luz.zFace - E.basePB[0]))) ** 1.4);
@@ -273,7 +296,7 @@ export function carroCurvo(pedido, versao) {
     const xDentro = xLuzDeTras - 40;
     const { peEm, xPe } = pesDosVidros.vidroTraseiro;
     const zDoPe = (s) => noCaminho(C.cabine, [s, peEm(s), -5000], [s, peEm(s), 0], 0, 400)[2];
-    const yFim = V3 ? pcs.traseiro.yAte + 26 : pcs.traseiro.yAte - 10;
+    const yFim = V3 ? yDaCapa[1] : pcs.traseiro.yAte - 10;
     const desce = (x, de, ate) => { const l = []; for (let y = de; y > ate; y -= Math.min(PASSO, 24)) l.push(daPonta.atras(x, y)); l.push(daPonta.atras(x, ate)); return l; };
     if (C.semTampa) {
       /* a porta de trás leva o vidro: a linha desce ao lado dele, passa por dentro da lanterna e fecha no para-choque */
@@ -295,7 +318,7 @@ export function carroCurvo(pedido, versao) {
     }
     if (V3) {
       /* a capa do para-choque: a linha dá a volta na ponta, de arco a arco, embaixo das luzes */
-      for (const [q, zc, y] of [[1, A.zD, E.luzes.frente.pecas.find((p) => !p.centro).y[0] - 16], [-1, A.zT, yFim]]) {
+      for (const [q, zc, y] of [[1, A.zD, yDaCapa[0]], [-1, A.zT, yFim]]) {
         const zCentro = zc;
         const volta = (g) => noCaminho(C.corpo, [2600 * Math.sin(g), y, zCentro + q * 2600 * Math.cos(g)], [0, y, zCentro], 0, 200);
         const l = [];
@@ -418,9 +441,20 @@ export function carroCurvo(pedido, versao) {
     const x = xLuzDeTras - 40;
     const n = V1 ? 12 : 32;
     const z0 = Math.max(E.paraChoques.traseiro.zAte + 14, zPe - 60);
+    if (V3) {
+      /* a ponteira curta: sai rente à capa do para-choque, anda pouco e sobe até o fundo, que a segura */
+      const embaixo = (z) => noCaminho(C.corpo, [x, 0, z], [x, 900, z], 0, 400)?.[1];
+      const zFim = noCaminho(C.corpo, [x, yFundo + 26, -5000], [x, yFundo + 26, 0], 0, 600)[2] + 22;
+      const yT = embaixo(zFim + 90) - r - 9;
+      const eixo = [[yT, zFim], [yT, zFim + 34], [yT, zFim + 62], [yT + 6, zFim + 80], [yT + 20, zFim + 96], [yT + 62, zFim + 118], [yT + 110, zFim + 143]];
+      const secoes = eixo.map(([yy, z], i) => { const [a, b] = [eixo[Math.max(0, i - 1)], eixo[Math.min(eixo.length - 1, i + 1)]]; const g = i < 2 ? 0 : Math.atan2(b[0] - a[0], b[1] - a[1]); return circulo(r, n).map(([p, s]) => [x + p, yy + s * Math.cos(g), z - s * Math.sin(g)]); });
+      const furo = porSecoes([-10, 46].map((d) => circulo(r - 4, n).map(([p, s]) => [x + p, yT + s, zFim + d])), plano('bolsao', 30));
+      nosDois('escapamento', 'escapamento', semLataria(porSecoes(secoes, plano('aro', 40)).subtract(furo)), ['lataria']);
+    } else {
     const tubo = torno([[0, r - 5], [0, r], [230, r], [230, 6], [70, 6], [70, r - 5]], [0, 0, 0], 1, n, plano('aro', 30)).rotate([0, -90, 0]).translate([x, y, z0]);
     const suporte = caixa([x - 9, x + 9], [y + r - 4, yFundo + 90], [z0 + 140, z0 + 165], plano('grade'));
     nosDois('escapamento', 'escapamento', semLataria(tubo.add(suporte)), ['lataria']);
+    }
   }
 
   /* ---------------------------------------------------------------- rodas: as medidas da família, com o pneu e o aro de volta lisa */
@@ -428,7 +462,7 @@ export function carroCurvo(pedido, versao) {
 
   corpos.unshift({ nome: 'lataria', grupo: 'lataria', m: lataria, apoios: [] });
   /* `pele` é a chapa de fora antes dos cortes, que é onde a ondulação se mede */
-  return { E, C, corpos, pele: malhas.get('carro 0 1') };
+  return { E, C, corpos, pele: malhas.get('carro 0 1'), voltasDasLentes };
 }
 
 /* ================================================================ os contornos */
