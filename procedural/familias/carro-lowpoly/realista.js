@@ -13,7 +13,7 @@
    dos vidros e o triângulo do retrovisor), `linhasDasPortas`, as mesmas linhas pousadas na chapa, e o campo, cujo nível `-d` é a chapa `d` mm para
    dentro. */
 import { campoDoCarro, noCaminho, normal } from './realista-campo.js';
-import { arredondar, arredondarAberto, circulo, contornosDoLado, cortesNaAltura, encolher, entre, limparContorno, repartir } from './realista-contornos.js';
+import { arredondar, arredondarAberto, circulo, contornosDoLado, cortesNaAltura, encolher, entre, limparContorno, recuar, repartir } from './realista-contornos.js';
 import { enxugarMalha } from './realista-enxugar.js';
 import { luzesDoRealista } from './realista-luzes.js';
 import { embrulhar } from './realista-malha.js';
@@ -83,11 +83,11 @@ function montar(E, farol, comPortas) {
   const w = LARGA / 2;
   const perfilDaFresta = [[-w, -FUNDA], [w, -FUNDA], [w, -1.6], [w + 1.8, 0.4], [w + 1.8, 12], [-w - 1.8, 12], [-w - 1.8, 0.4], [-w, -1.6]];
   const tiras = [];
-  const riscar = (pontos, { fechado = false, dosDois = false } = {}) => {
+  const riscar = (pontos, { fechado = false, dosDois = false, perfil = perfilDaFresta, material = 'bolsao', em = tiras } = {}) => {
     const limpos = pontos.filter(Boolean);
     const caminho = enxugar(fechado ? [...limpos, limpos[0]] : limpos, C.carro);
-    const m = correr(fechado ? caminho.slice(0, -1) : caminho, C.carro, perfilDaFresta, cor('bolsao'), fechado);
-    tiras.push(...(dosDois ? osDois(m) : [m]));
+    const m = correr(fechado ? caminho.slice(0, -1) : caminho, C.carro, perfil, cor(material), fechado);
+    em.push(...(dosDois ? osDois(m) : [m]));
   };
 
   /* ---------------------------------------------------------------- os vãos das rodas */
@@ -113,8 +113,10 @@ function montar(E, farol, comPortas) {
       /* a coluna de porta, rente ao vidro, com a fresta das duas portas no meio */
       const [zA, zB] = [Math.min(...janelas.dianteira.map((p) => p[0])), Math.max(...janelas.traseira.map((p) => p[0]))];
       const fenda = caixa([0, X + 40], alto, [(zA + zB) / 2 - w, (zA + zB) / 2 + w], cor('borracha'));
-      const coluna = preto(caixa([0, X + 40], alto, [zB, zA], cor('borracha')));
-      if (comPortas) for (const [porta, zs] of [['dianteira', [(zA + zB) / 2 + w, 4000]], ['traseira', [-4000, (zA + zB) / 2 - w]]]) nosDois('colunas', `coluna${porta[0].toUpperCase()}${porta.slice(1)}`, coluna.comum(caixa([0, X + 40], alto, zs, cor('borracha'))), porta);
+      /* com as portas em peças ela enche o vão de alto a baixo: a borda da porta aberta mostra a coluna de topo, e a junta ali seria um degrau */
+      const noMolde = caixa([0, X + 40], alto, [zB, zA], cor('borracha'));
+      const coluna = comPortas ? prisma('lado', arredondar(contorno, CANTO_DA_JANELA, 8), deLado, cor('borracha')).comum(noMolde).comum(vidroFora('borracha')).menos(vidroFundo) : preto(noMolde);
+      if (comPortas) for (const [porta, zs] of [['dianteira', [(zA + zB) / 2 + w, 4000]], ['traseira', [-4000, (zA + zB) / 2 - w]]]) nosDois('colunas', `coluna${porta[0].toUpperCase()}${porta.slice(1)}`, coluna.comum(caixa([0, X + 40], alto, zs, cor('borracha'))).comum(prisma('lado', recuar(contornos.portas[porta], w), deLado, cor('borracha'))), porta);
       else nosDois('colunas', 'coluna', coluna.menos(fenda.menos(pele('cabine', 12, 'borracha', 3))));
       vidro = vidro.menos(caixa([0, X + 40], alto, [zB - 5, zA + 5], cor('vidro')));
       const naFrente = caixa([0, X + 40], [0, A.altura + 90], [(zA + zB) / 2, 4000], cor('vidro'));
@@ -210,7 +212,19 @@ function montar(E, farol, comPortas) {
 
   /* ---------------------------------------------------------------- frestas de porta, capô, tampa e para-choques */
   const linhasDasPortas = Object.fromEntries(Object.entries(contornos.portas).map(([nome, linha]) => [nome, repartir(linha, PASSO, true).map(([z, y]) => doLado(y, z))]));
-  for (const linha of Object.values(linhasDasPortas)) riscar(linha, { fechado: true, dosDois: true });
+  /* na porta em peça a virada da chapa tem a cor da lataria, menos na borda da dobradiça, que a porta aberta esconde. A boca quebrada fica escura: é ela
+     que se lê como a linha da porta fechada */
+  const [noVao, naPorta] = [comPortas ? [] : tiras, {}];
+  for (const [nome, linha] of Object.entries(linhasDasPortas)) {
+    riscar(linha, { fechado: true, dosDois: true, em: noVao });
+    if (!comPortas) continue;
+    const [escura, virada] = [[], []];
+    riscar(linha, { fechado: true, em: escura });
+    riscar(linha, { fechado: true, perfil: perfilDaFresta.slice(2, 8), em: escura });
+    riscar(linha, { fechado: true, perfil: [[-w, -FUNDA], [w, -FUNDA], [w, -1.5], [-w, -1.5]], material: 'lataria', em: virada });
+    const daDobradica = caixa([0, X + 60], [0, A.yCintura], [Math.max(...linha.map((p) => p[2])) - 40, 6000], cor('bolsao'));
+    naPorta[nome] = [escura[0].comum(daDobradica), escura[1], virada[0].menos(daDobradica)];
+  }
   {
     /* o capô: do pé do para-brisa ao nariz, por dentro da crista, e de través acima das luzes */
     const luz = E.luzes.frente;
@@ -277,7 +291,8 @@ function montar(E, farol, comPortas) {
     tiras.push(cava);
     por('placas', nome, chapaDela);
   }
-  lataria = semLascas(lataria.menos(unir(tiras)));
+  const daPorta = Object.fromEntries(Object.entries(naPorta).map(([nome, dela]) => [nome, lataria.menos(unir([...tiras, ...dela]))]));
+  lataria = semLascas(lataria.menos(unir(comPortas ? [...tiras, ...noVao] : tiras)));
   /* a borda do arco: a chapa virada para dentro, um cordão fino que corre rente a ela */
   for (const zc of [A.zD, A.zT]) {
     const linha = [];
@@ -292,8 +307,8 @@ function montar(E, farol, comPortas) {
   if (comPortas) {
     const zs = Object.values(contornos.portas).flatMap((l) => l.map((p) => p[0]));
     /* as chapas de dentro só se veem no vão das portas */
-    const noVao = ([, , z]) => (z < Math.min(...zs) - 60 || z > Math.max(...zs) + 60 ? Infinity : 1);
-    const separada = separarPortas({ lataria, chapaA: (d, material) => pele('carro', d, material, 4, noVao), doLado, normalEm: (q) => normal(C.carro, q, 1), contornos, junta: JUNTA, A });
+    const noTrecho = ([, , z]) => (z < Math.min(...zs) - 60 || z > Math.max(...zs) + 60 ? Infinity : 1);
+    const separada = separarPortas({ lataria, daPorta, chapaA: (d, material, fino = 4) => pele('carro', d, material, fino, noTrecho), doLado, normalEm: (q) => normal(C.carro, q, 1), contornos, junta: JUNTA, A });
     ({ carroceria: lataria, eixos } = separada);
     for (const [nome, m] of Object.entries(separada.portas)) nosDois('portas', `porta${nome[0].toUpperCase()}${nome.slice(1)}`, m, nome);
     separada.dobradicas.forEach(({ porta, fixa, movel }, i) => {
