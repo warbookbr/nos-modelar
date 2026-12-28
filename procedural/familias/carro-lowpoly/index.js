@@ -38,12 +38,12 @@ export function parametrosDoCarro(parametros = {}) {
 export function carroLowpoly(parametros = {}) {
   return solidoDoCarro(parametrosDoCarro(parametros));
 }
-/** O carro realista pelos parâmetros, em mm, com o esqueleto, o campo da chapa, os contornos e os corpos (`realista.js`). Na construção `portas`,
+/** O carro realista pelos parâmetros, em mm, com o esqueleto, o campo da chapa, os contornos e os corpos (`realista.js`). Nas construções `portas` e `interior`,
     `angulos` põe cada porta em qualquer ângulo do curso, `{ dianteiraEsq: 30 }`, no lugar das posições do pedido. */
 export function carroRealistaDe(parametros = {}, angulos = null) {
   const carro = carroDe(parametrosDoCarro({ ...parametros, detalhe: 'realista' }));
   if (!angulos) return carro;
-  if (!carro.eixos) throw new Error("carro realista: só a construcao 'portas' tem porta que abre");
+  if (!carro.eixos) throw new Error("carro realista: só as construcoes 'portas' e 'interior' têm porta que abre");
   return comPortasEm({ ...carro, corpos: carro.fechados ?? carro.corpos }, angulos);
 }
 

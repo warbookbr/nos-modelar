@@ -3,7 +3,7 @@
  * ---
  * defeito: construção ou perfil que ainda não sai aceito calado, escolha do realista aceita e ignorada no carro simples, identidade dos carros de
  *   antes trocada pelas escolhas novas, porta que abre para dentro ou além do curso, material de face sem cor, ou malha enxuta que abre, foge da de origem ou perde a quina
- * escopo: [procedural/familias/carro-lowpoly/realista-pedido.js, procedural/familias/carro-lowpoly/realista-portas.js, procedural/familias/carro-lowpoly/realista-enxugar.js, procedural/familias/carro-lowpoly/composicoes.js, procedural/pecas/carro-lowpoly-base/receita.js]
+ * escopo: [procedural/familias/carro-lowpoly/realista-pedido.js, procedural/familias/carro-lowpoly/realista-portas.js, procedural/familias/carro-lowpoly/realista-interior.js, procedural/familias/carro-lowpoly/realista-enxugar.js, procedural/familias/carro-lowpoly/composicoes.js, procedural/pecas/carro-lowpoly-base/receita.js]
  * camada: rapido
  * teto: 20
  * origem: em 2026-12-28 o gerador passou a fazer o carro de chapa curva, só no sedã e só com as portas riscadas; no mesmo dia vieram as portas em peças
@@ -15,6 +15,10 @@ import { origemDoCarro } from './composicoes.js';
 import { abertas } from './conferencia-do-realista.js';
 import { montagemDoCarro, parametrosDoCarro } from './index.js';
 import { ateOTriangulo, enxugarMalha } from './realista-enxugar.js';
+import { USO } from './conferencia-do-interior.js';
+import { esqueletoDaFamilia } from './contornos.js';
+import { campoDoCarro } from './realista-campo.js';
+import { medidasDoInterior } from './realista-interior.js';
 import { MATERIAL_DO_REALISTA, materiaisDoRealista } from './realista-pedido.js';
 import { abrirPortas, eixoDaPorta, eixosDasPortas, girarCorpo } from './realista-portas.js';
 
@@ -25,8 +29,7 @@ describe('o pedido do carro realista', () => {
     for (const perfil of ['base', 'compacto', 'alto', 'baixo', 'grande']) for (const farol of ['projetores', 'regua', 'refletor']) expect(pedir({ perfil, farol })().farol).toBe(farol);
   });
   it('recusa o que ainda não sai, dizendo o que serve', () => {
-    expect(pedir({ construcao: 'interior' })).toThrow(/bancos, painel, volante.*peça construcao 'portas'/);
-    expect(pedir({ aberturaDianteiraEsq: 'aberta' })).toThrow(/peça detalhe 'realista' com construcao 'portas'/);
+    expect(pedir({ aberturaDianteiraEsq: 'aberta' })).toThrow(/peça detalhe 'realista' com construcao 'portas' ou 'interior'/);
     expect(() => parametrosDoCarro({ aberturaTraseiraDir: 'meia' })).toThrow(/pede as portas em peças/);
     expect(pedir({ perfil: 'suv' })).toThrow(/só sai como sedã/);
     expect(pedir({ fresta: 'nenhuma' })).toThrow(/tire o fresta do pedido/);
@@ -45,12 +48,22 @@ describe('o pedido do carro realista', () => {
     expect(origemDoCarro(pedir({ construcao: 'portas', aberturaDianteiraEsq: 'aberta' })())).not.toBe(origemDoCarro(pedir({ construcao: 'portas' })()));
   });
   it('todo material de face tem cor na receita, e a montagem só cita partes que existem', () => {
-    for (const farol of ['projetores', 'regua', 'refletor']) for (const usa of materiaisDoRealista({ farol })) expect(MATERIAIS[usa]?.cor, usa).toMatch(/^#/);
-    for (const construcao of ['inteiro', 'portas']) {
+    for (const farol of ['projetores', 'regua', 'refletor']) for (const construcao of ['inteiro', 'portas', 'interior']) for (const usa of materiaisDoRealista({ farol, construcao })) expect(MATERIAIS[usa]?.cor, usa).toMatch(/^#/);
+    const PORTAS = ['portas', 'dobradicas'];
+    const INTERIOR = ['bancos', 'painel', 'comandos', 'mostradores', 'tapetes'];
+    for (const [construcao, sem] of [['inteiro', [...PORTAS, ...INTERIOR]], ['portas', INTERIOR], ['interior', []]]) {
       const m = montagemDoCarro({ detalhe: 'realista', construcao });
-      expect(m.partes).toEqual(Object.keys(MATERIAL_DO_REALISTA).filter((nome) => construcao === 'portas' || !['portas', 'dobradicas'].includes(nome)));
+      expect(m.partes).toEqual(Object.keys(MATERIAL_DO_REALISTA).filter((nome) => !sem.includes(nome)));
       for (const { par } of m.contatos) for (const nome of par) expect(m.partes).toContain(nome);
     }
+  });
+  it('o interior tem as medidas de quem senta e dirige nos cinco perfis, e a cabine curta demais acusa', () => {
+    const medir = (perfil, mudar = (E) => E) => { const E = mudar(esqueletoDaFamilia(pedir({ perfil })())); return medidasDoInterior(E, campoDoCarro(E)).uso; };
+    const fora = (uso) => Object.entries(USO).filter(([nome, [de, ate]]) => !(uso[nome] >= de && uso[nome] <= ate)).map(([nome]) => nome);
+    for (const perfil of ['base', 'compacto', 'alto', 'baixo', 'grande']) expect(fora(medir(perfil)), perfil).toEqual([]);
+    /* o teto 200 mm mais baixo sobre as mesmas janelas */
+    const baixar = (E) => ({ ...E, A: { ...E.A, altura: E.A.altura - 200 }, estufa: E.estufa.map(([x, y], i) => [x, i ? y - 200 : y]), topoD: [E.topoD[0], E.topoD[1] - 200], topoT: [E.topoT[0], E.topoT[1] - 200] });
+    expect(fora(medir('baixo', baixar)).length).toBeGreaterThan(0);
   });
   it('o eixo da porta fica perto da chapa e recuado da borda, e girar uma porta pelo eixo a leva para fora', () => {
     /* uma porta reta de 1 m numa chapa em pé a 800 mm do meio */
