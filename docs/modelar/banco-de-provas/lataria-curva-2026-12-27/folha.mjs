@@ -70,15 +70,17 @@ export async function abrir(cores) {
   await aba.waitForFunction('window.pronto');
   const carregar = (nome, malhas) => aba.evaluate(([n, g]) => window.carregar(n, g), [nome, empacotar(malhas)]);
   const desenhar = (nome, vista) => aba.evaluate(([n, w, c]) => window.desenhar(n, w, c), [nome, vista, cores]);
-  async function montar(arquivo, titulo, colunas, imagens) {
-    await aba.evaluate(([t, cs, ls]) => {
+  /* `letra` é o tamanho das letras da folha, para a que a pessoa olha de longe */
+  async function montar(arquivo, titulo, colunas, imagens, letra = 0) {
+    await aba.evaluate(([t, cs, ls, letra]) => {
       document.querySelector('h1').textContent = t;
       const q = document.querySelector('#q');
       q.innerHTML = '';
       q.style.setProperty('--c', cs.length ?? cs);
       for (const { nome, nota } of cs.length ? cs : []) { const h = document.createElement('h2'); h.innerHTML = `${nome} <span>${nota}</span>`; q.append(h); }
       for (const { url, legenda } of ls) { const f = document.createElement('figure'); f.innerHTML = `<img src="${url}"><figcaption>${legenda}</figcaption>`; q.append(f); }
-    }, [titulo, colunas, imagens]);
+      if (letra) for (const [quais, vezes] of [['h1', 1], ['h2', 1.2], ['figcaption', 0.75]]) for (const x of document.querySelectorAll(quais)) x.style.fontSize = `${letra * vezes}px`;
+    }, [titulo, colunas, imagens, letra]);
     await aba.waitForFunction(() => [...document.images].every((i) => i.complete));
     const largura = await aba.evaluate(() => Math.ceil(Math.max(...[...document.querySelectorAll('#q img')].map((e) => e.getBoundingClientRect().right))) + 18);
     await aba.setViewportSize({ width: largura, height: 1200 });

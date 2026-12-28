@@ -69,7 +69,7 @@ O reflexo da suavizada e da intermediária tem listras serrilhadas no para-lama 
 
 ## Os faróis da versão realista em três opções
 
-A pessoa viu as versões e respondeu: "da pra melhorar a qualidade desses farois," (por: brigsd, 2026-12-28). O farol de antes era de blocos claros num buraco preto, sem lente nem fundo. As três opções estão em `farois-opcoes.png` e, no hatch e na SUV, em `farois-outros-carros.png`. O desenho está em `farois.mjs`, e as medidas saem de `node medir-farois.mjs <opção> <perfil>`. Nenhuma opção foi escolhida ainda.
+A pessoa viu as versões e respondeu: "da pra melhorar a qualidade desses farois," (por: brigsd, 2026-12-28). O farol de antes era de blocos claros num buraco preto, sem lente nem fundo. As três opções estão em `farois-opcoes.png` e, no hatch e na SUV, em `farois-outros-carros.png`. O desenho está em `farois.mjs`, e as medidas saem de `node medir-farois.mjs <opção> <perfil>`. As três ficam, como opção do gerador. A pessoa disse: "as 3 variações pode ser, já que o motor pode gerar né. Só oque me preocupa é a linha das portas, que esta distorcida por causa da lataria" (por: brigsd, 2026-12-28). Isso ainda não aprova a versão 3 nem a lente transparente.
 
 A opção A tem dois projetores redondos de tamanhos diferentes, tira de luz do dia no alto e no canto, e pisca na ponta. A B é fina, com régua de luz embaixo e módulos pequenos em fila. A C tem um refletor grande de facetas em volta da lâmpada e o pisca âmbar no canto. A lanterna de cada uma segue o mesmo desenho. Nas três, o conjunto vai da linha do capô à do para-choque, ou à metade dessa altura na B, dobra pelo para-lama, e a grade ganhou a mesma altura e o lado paralelo ao do farol.
 
@@ -99,3 +99,48 @@ Os controles acusaram todos: a lente 1 mm para o lado deu fresta de 3,11 a 4,18 
 A entrada de ar e o escapamento da versão realista também mudaram. As barras ficam de 5,4 a 7,9 mm atrás da chapa na ponta da boca, e com 25 mm para a frente a medida acusa 17,1 mm na silhueta. A ponteira do escapamento é curta e sobe até o fundo.
 
 O que ainda não está bom nos faróis: o interior custa de 66 a 112 mil triângulos no carro, com os dois lados, a grade e os recortes na lataria. Na A, os aros redondos com fundo escuro ainda lembram olhos quando vistos bem de frente. Na B, a lanterna é escura, os módulos dela quase não aparecem, e na SUV só cabem dois. Na C, o refletor fica acinzentado e liso, sem os frisos que a lente clássica tem. As lâmpadas da lanterna C são bolas lisas.
+
+## As linhas das portas e o teto da versão realista
+
+A pessoa apontou dois defeitos na versão 3: a linha das portas, na frase acima, e o teto: "é que parece um teto de fusca, ta tipo redondo, não combina com o sedã" (por: brigsd, 2026-12-28). A troca está em `antes-e-depois.png` e, nos outros carros, em `antes-e-depois-outros-carros.png`. Os números saem de `node medir-forma.mjs <perfil> <realista ou realistaAntes>`. As folhas de versões e de faróis, e as tabelas acima, mostram a versão 3 de antes, que o código guarda como `realistaAntes`.
+
+A chapa do lado mudava de sentido três vezes da soleira à janela: na soleira saliente, na cava do meio da porta e no ombro, que caía 50 mm e virava de repente para a janela. A linha da porta, que corre sobre ela, mostrava cada uma. Agora o lado é uma curva só, da soleira ao alto da janela, com a barriga a 0,62 da altura da chapa. O volume do para-lama acaba antes da linha da porta. A borda de trás desce rente à janela, faz uma volta e segue o arco à distância constante; a da frente vira com 260 mm de raio.
+
+O teto novo sai de frações do perfil. A coroa é 1,1% do comprimento do teto e 2,8% da meia largura. O raio na virada para o para-brisa é 18% da altura da cabine. Para o vidro de trás são 18% com porta-malas e 12% sem ele, e para o lado, 6%.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| Cabine e corpo podem dividir a mesma parede, com a mistura de sempre no encontro. | Sedã, com o reflexo em listras. | Um calombo descia da coluna de trás pelo para-lama, e pontos escuros apareciam na porta, onde a cabine acabava rente à chapa. | A mistura vale zero na parede, e abaixo do ombro a cabine entra no corpo. |
+| O volume do para-lama pode ter a mesma largura em todo carro. | SUV, em que o arco fica a 49 mm da linha da frente. | A linha da frente mudava de sentido uma vez e desviava 12,3 mm. | O volume acaba a 0,95 da distância até a linha: 0 mudança e 4,6 mm. |
+| Toda porta de trás contorna o arco. | Os perfis do gerador, só com o contorno. | Na van, de porta reta, a volta saía 27 m para trás. | A porta reta segue reta. |
+
+A conta de mudanças de sentido só aceita trecho que vira 1 grau ou mais, porque abaixo disso, em 100 mm de linha, a flecha é de 0,4 mm, um décimo da fresta. O desvio é a maior distância da seção ao cubo que melhor a segue. Cada par da tabela é antes e depois.
+
+| Medida | Sedã | Hatch | SUV | Sedã grande |
+| --- | --- | --- | --- | --- |
+| Mudanças de sentido na seção, linha da frente | 3 e 0 | 3 e 0 | 4 e 0 | 3 e 0 |
+| Na linha entre as portas | 3 e 0 | 3 e 0 | 4 e 0 | 3 e 0 |
+| Na linha de trás | 3 e 0 | 6 e 2 | 5 e 0 | 3 e 0 |
+| Mudanças na linha de trás, vista de lado | 1 e 1 | 1 e 1 | 1 e 1 | 1 e 1 |
+| Mudanças da chapa em planta, no meio da porta | 0 e 0 | 0 e 0 | 0 e 0 | 0 e 0 |
+| Desvio da linha entre as portas, em mm | 16,9 e 4,8 | 17,4 e 4,8 | 23,9 e 4,4 | 24,9 e 4,5 |
+| Quebra da linha ao entrar na coluna preta, em graus | 20,8 e 1,4 | 22,3 e 1,3 | 24,5 e 1,0 | 26,7 e 1,3 |
+| Distância da linha de trás até o arco, depois, em mm | 101,9 | 100,1 a 100,2 | 65,2 | 104,5 |
+| Teto a até 3 graus do plano, em mm | 455 e 1.090 | 825 e 1.510 | 1.360 e 2.080 | 540 e 1.350 |
+| Comprimento do teto no esqueleto, em mm | 1.151 | 1.597 | 2.190 | 1.366 |
+| Maior queda do teto abaixo do esqueleto, em mm | 52,4 e 13,7 | 52,7 e 23,6 | 59,6 e 28,6 | 62,1 e 15,3 |
+| Flecha do para-brisa de perfil, em mm | 17,2 e 1,7 | 14,7 e 1,7 | 14,3 e 1,9 | 22,0 e 2,1 |
+| Flecha do vidro de trás de perfil, em mm | 15,0 e 1,4 | 4,4 e 1,3 | 9,6 e 4,1 | 18,6 e 1,8 |
+| Maior distância do para-brisa ao esqueleto, em mm | 29,8 e 16,9 | 30,8 e 17,0 | 34,0 e 18,8 | 34,5 e 20,1 |
+| Maior distância do vidro de trás ao esqueleto, em mm | 29,8 e 16,6 | 24,7 e 13,6 | 31,3 e 17,3 | 31,7 e 20,1 |
+| Extensão da virada do teto para o para-brisa, em mm | 605 e 95 | 560 e 110 | 495 e 150 | 700 e 100 |
+| Extensão da virada para o vidro de trás, em mm | 580 e 110 | 405 e 125 | 390 e 130 | 795 e 75 |
+| De frente, extensão do canto do teto, em mm | 365 e 95 | 360 e 105 | 390 e 125 | 420 e 115 |
+| De frente, maior distância do lado da cabine ao esqueleto, em mm | 16,4 e 9,8 | 16,5 e 12,2 | 18,4 e 18,5 | 19,5 e 17,2 |
+| Raio pedido no para-brisa, no vidro de trás e no lado, em mm | 93, 93 e 31 | 100, 67 e 33 | 113, 75 e 38 | 97, 97 e 32 |
+
+A mudança de sentido da linha de trás vista de lado é a passagem da volta para o arco, e fica. As duas que sobram na seção do hatch vêm do contorno: a linha passa por cima da roda e anda para a frente enquanto a chapa estreita para trás. De perto e de trás ela se vê limpa.
+
+Com o farol A, os quatro carros dão 0 aresta aberta, 0 peça solta e 0 par cruzado, e as medidas ficam a até 0,2 mm do pedido. O sedã tem 284.352 triângulos, contra 311.864, e leva cerca de 40 s. Com os faróis B e C o sedã também dá 0 nas mesmas conferências. A van, a perua e a picape também saem fechadas. O `compacto` solta a luz de ré do farol antigo a 4,6 mm, antes e depois da troca.
+
+O que ainda não está bom: com o ombro liso, a lateral não tem nenhum vinco e o volume vem só dos para-lamas. Os cantos das janelas são quase vivos em cima, o que deixa a cabine com ar de carro antigo. O reflexo em listras ainda serrilha na volta do arco de trás. A tampa do porta-malas é lisa e reta.

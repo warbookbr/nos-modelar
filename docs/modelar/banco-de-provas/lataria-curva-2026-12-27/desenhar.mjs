@@ -1,5 +1,6 @@
 /* desenhar.mjs — as folhas deste ensaio, todas com a página de `folha.mjs` e as câmeras de `vistas.mjs`.
-   `node desenhar.mjs` grava todas; `node desenhar.mjs <folha>` grava uma: `versoes`, `outros`, `farois`, `farois-outros` ou `normais`. */
+   `node desenhar.mjs` grava todas; `node desenhar.mjs <folha>` grava uma: `versoes`, `outros`, `farois`, `farois-outros`, `normais`, `antes-e-depois` ou
+   `antes-e-depois-outros`. As cinco primeiras mostram a versão realista com a lateral e o teto que a pessoa recusou, e as duas últimas, a troca. */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { abrir } from './folha.mjs';
@@ -15,7 +16,7 @@ const nota = (c) => `(${milhar(c.triangulos)} triângulos)`;
 const doFarol = (c) => ['faróis e grade', 'lanternas'].map((g) => c.pecas.filter((p) => p.grupo === g && p.nome.endsWith('Esq')).reduce((s, p) => s + p.malha.triangulos.length, 0));
 const so = process.argv[2];
 const pagina = await abrir(CORES);
-const gravar = (nome, titulo, colunas, imagens) => pagina.montar(path.join(AQUI, nome), titulo, colunas, imagens);
+const gravar = (nome, titulo, colunas, imagens, letra) => pagina.montar(path.join(AQUI, nome), titulo, colunas, imagens, letra);
 
 if (!so || so === 'versoes') {
   const carros = [];
@@ -38,7 +39,7 @@ if (!so || so === 'outros') {
 }
 if (!so || so === 'farois') {
   const carros = [];
-  for (const [opcao, titulo] of [[null, 'Farol de antes'], ...OPCOES]) { const c = versao('realista', { perfil: 'base' }, { luzes: opcao }); const n = doFarol(c); await pagina.carregar(titulo, c.pecas.map((p) => p.malha)); carros.push({ titulo, E: c.E, n }); }
+  for (const [opcao, titulo] of [[null, 'Farol de antes'], ...OPCOES]) { const c = versao('realistaAntes', { perfil: 'base' }, { luzes: opcao }); const n = doFarol(c); await pagina.carregar(titulo, c.pecas.map((p) => p.malha)); carros.push({ titulo, E: c.E, n }); }
   const imagens = [];
   for (const [vista, legenda] of [['frente', 'De frente'], ['farolDePerto', 'Farol de três quartos'], ['farolDeFrente', 'Farol de frente'], ['lanternaDePerto', 'Lanterna']]) for (const c of carros) imagens.push({ url: await pagina.desenhar(c.titulo, vistas(c.E)[vista]), legenda });
   await gravar('farois-opcoes.png', 'O sedã realista com três desenhos de farol e lanterna', carros.map((c) => ({ nome: c.titulo, nota: `(${milhar(c.n[0])} triângulos no farol, ${milhar(c.n[1])} na lanterna)` })), imagens);
@@ -47,7 +48,7 @@ if (!so || so === 'farois-outros') {
   const imagens = []; const colunas = [['hatch', 'Hatch, 3,75 m'], ['suv', 'SUV, 4,56 m']];
   const VISTAS = [['frente', 'de frente'], ['farolDePerto', 'farol'], ['lanternaDePerto', 'lanterna']];
   for (const [opcao, titulo] of OPCOES) for (const [perfil] of colunas) {
-    const c = versao('realista', { perfil }, { luzes: opcao }); await pagina.carregar(perfil, c.pecas.map((p) => p.malha));
+    const c = versao('realistaAntes', { perfil }, { luzes: opcao }); await pagina.carregar(perfil, c.pecas.map((p) => p.malha));
     for (const [vista, legenda] of VISTAS) imagens.push({ url: await pagina.desenhar(perfil, vistas(c.E)[vista]), legenda: `${titulo}, ${legenda}` });
   }
   await gravar('farois-outros-carros.png', 'Os mesmos faróis nas medidas de outros carros', colunas.flatMap(([, nome]) => VISTAS.map(() => ({ nome, nota: '' }))), imagens);
@@ -60,4 +61,16 @@ if (!so || so === 'normais') {
   for (const zebra of [false, true]) for (const nome of ['campo', 'vizinhas']) imagens.push({ url: await pagina.desenhar(nome, { ...vistas(c.E).paraLama, zebra }), legenda: zebra ? 'Reflexo em listras' : 'Arco e para-lama' });
   await gravar('normais.png', 'A mesma malha com a normal lida de dois jeitos', [{ nome: 'Normal da forma', nota: '(o desenho)' }, { nome: 'Normal das faces vizinhas, até 30 graus', nota: '(a leitura de hoje)' }], imagens);
 }
+/* a lateral e o teto, antes e depois, com o farol A */
+const antesEDepois = async (nome, titulo, perfis, vistasDaFolha) => {
+  const imagens = [];
+  for (const [perfil, carro] of perfis) {
+    const carros = [];
+    for (const qual of ['realistaAntes', 'realista']) { const c = versao(qual, { perfil }, { luzes: 'A' }); await pagina.carregar(qual, c.pecas.map((p) => p.malha)); carros.push([qual, c.E]); }
+    for (const [vista, legenda] of vistasDaFolha) for (const [qual, E] of carros) imagens.push({ url: await pagina.desenhar(qual, vistas(E)[vista]), legenda: `${carro}${legenda}` });
+  }
+  await gravar(nome, titulo, [{ nome: 'Antes', nota: '' }, { nome: 'Depois', nota: '' }], imagens, 44);
+};
+if (!so || so === 'antes-e-depois') await antesEDepois('antes-e-depois.png', 'O sedã: teto e portas', [['base', '']], [['lado', 'De lado'], ['frente', 'Inteiro'], ['cintura', 'As portas, de perto']]);
+if (!so || so === 'antes-e-depois-outros') await antesEDepois('antes-e-depois-outros-carros.png', 'Os outros carros: teto e portas', [['hatch', 'Hatch, '], ['suv', 'SUV, '], ['grande', 'Sedã grande, ']], [['lado', 'de lado'], ['frente', 'inteiro'], ['tras', 'de trás'], ['cintura', 'as portas']]);
 await pagina.fechar();

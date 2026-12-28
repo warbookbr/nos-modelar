@@ -7,8 +7,10 @@ import { carroCurvo } from './carro-curvo.mjs';
 import { malha, wasm } from './solidos.mjs';
 
 export const VERSOES = [
-  ['hoje', '0. Detalhado de hoje'], ['suavizada', '1. Suavizada'], ['intermediaria', '2. Intermediária'], ['realista', '3. Realista'],
+  ['hoje', '0. Detalhado de hoje'], ['suavizada', '1. Suavizada'], ['intermediaria', '2. Intermediária'], ['realistaAntes', '3. Realista'],
 ];
+/** A versão 3 com a lateral numa curva só e o teto firme, que tomou o lugar da que a pessoa viu primeiro. */
+export const DEPOIS = ['realista', '3. Realista, com a lateral e o teto novos'];
 const MATERIAL = { ...MATERIAL_DA_PARTE, ...MATERIAL_DO_DETALHADO };
 const DA_RODA = { aro: 'aro', fundo: 'bolsao', bordaDoAro: 'aro', calota: 'aro', ladoDoMiolo: 'aro', tampaDoMiolo: 'aro' };
 const GRUPO = { carroceria: 'lataria', farois: 'faróis e grade', grade: 'faróis e grade', barras: 'faróis e grade', fundos: 'faróis e grade', molduras: 'faróis e grade', paraChoques: 'para-choques', pesDosRetrovisores: 'retrovisores', espelhos: 'retrovisores', macanetas: 'maçanetas' };

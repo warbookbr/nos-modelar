@@ -17,6 +17,15 @@ const pot = (t, e) => (t > 0 ? t ** e : 0);
 
 /* o que muda de uma versão para outra: quanto cada parede curva e o raio de cada canto, em mm no sedã de 1.650 de largura. As medidas de
    largura crescem com a largura do carro (`e`), e nenhuma depende de perfil */
+const REALISTA_ANTES = {
+  planta: 70, plantaAtras: 54, barriga: 20, inclina: 0.06, quinaDaCintura: 16, concavo: 10, soleira: 13, arco: 19, largoDoArco: 125,
+  coroaDoCapo: 32, crista: 11, domo: 10, coroaDoTeto: 40, arcoDoTeto: 42, barrilDaCabine: 17, plantaDaCabine: 42, vidro: 56, flechaDoVidro: 14,
+  pontaEmPlanta: 118, pontaDeitada: 40, cantoDeCima: 46, cantoDaPonta: 205, bordaDoCapo: 66, fundo: 60, tetoLado: 72, tetoVidro: 175, coluna: 48, uniao: 14, uniaoAtras: 120, paraChoqueNaChapa: true, cauda: 9,
+};
+/* `realistaAntes` é a chapa que a pessoa recusou, guardada para a comparação. Em `realista`, `ladoInteiro` faz o lado do carro numa curva só, da
+   soleira ao alto da janela: `dobra` é o quanto a chapa cai da barriga à soleira, `arqueia`, o quanto a janela é abaulada, e `vinco`, a mudança de
+   inclinação na linha de cintura. `tetoFirme` diz o teto em frações do perfil: a coroa ao longo pelo comprimento do teto, a de través pela meia
+   largura dele, e os raios em que o teto vira vidro ou lado pela altura da cabine */
 export const VERSOES = Object.freeze({
   suavizada: {
     planta: 46, plantaAtras: 34, barriga: 12, inclina: 0.02, quinaDaCintura: 26, concavo: 0, arco: 6, largoDoArco: 120,
@@ -28,19 +37,32 @@ export const VERSOES = Object.freeze({
     coroaDoCapo: 34, crista: 6, coroaDoTeto: 34, arcoDoTeto: 34, barrilDaCabine: 15, plantaDaCabine: 34, vidro: 46, flechaDoVidro: 12,
     pontaEmPlanta: 92, pontaDeitada: 34, cantoDeCima: 74, cantoDaPonta: 215, bordaDoCapo: 120, fundo: 70, tetoLado: 96, tetoVidro: 170, coluna: 62, uniao: 14, uniaoAtras: 60, paraChoqueNaChapa: false, cauda: 0,
   },
+  realistaAntes: REALISTA_ANTES,
   realista: {
-    planta: 70, plantaAtras: 54, barriga: 20, inclina: 0.06, quinaDaCintura: 16, concavo: 10, soleira: 13, arco: 19, largoDoArco: 125,
-    coroaDoCapo: 32, crista: 11, domo: 10, coroaDoTeto: 40, arcoDoTeto: 42, barrilDaCabine: 17, plantaDaCabine: 42, vidro: 56, flechaDoVidro: 14,
-    pontaEmPlanta: 118, pontaDeitada: 40, cantoDeCima: 46, cantoDaPonta: 205, bordaDoCapo: 66, fundo: 60, tetoLado: 72, tetoVidro: 175, coluna: 48, uniao: 14, uniaoAtras: 120, paraChoqueNaChapa: true, cauda: 9,
+    ...REALISTA_ANTES, ladoInteiro: true, dobra: 46, arqueia: 14, vinco: 0, largoDoArco: 105, uniaoAtras: 30, plantaDaCabine: 22, vidro: 40, flechaDoVidro: 5,
+    tetoFirme: { coroaAoLongo: 0.011, coroaDeTraves: 0.028, raioNoParaBrisa: 0.18, raioNoVidroTraseiro: 0.18, raioNaPortaDeTras: 0.12, raioNoLado: 0.06 },
   },
 });
+
+/* o quanto a direção vira do teto para um vidro que sobe de `baixo` a `alto` */
+const viraEm = (baixo, alto) => Math.atan2(alto[1] - baixo[1], Math.abs(alto[0] - baixo[0]));
+/* a faixa de mistura que dá o raio pedido no meio do canto, para duas faces que viram `giro` de uma para a outra */
+const faixaDoRaio = (raio, giro) => (raio * 4 * Math.sin(giro / 2) ** 2) / Math.cos(giro / 2);
+/** A coroa e os raios do teto em mm, a partir das medidas do perfil. */
+export function raiosDoTeto(t, { comprimento, xEt, altura, noParaBrisa, noVidroTraseiro, noLado, semTampa }) {
+  const [frente, atras, lado] = [t.raioNoParaBrisa * altura, (semTampa ? t.raioNaPortaDeTras : t.raioNoVidroTraseiro) * altura, t.raioNoLado * altura];
+  return {
+    aoLongo: t.coroaAoLongo * comprimento, deTraves: t.coroaDeTraves * xEt, frente, atras, lado,
+    faixaDaFrente: faixaDoRaio(frente, noParaBrisa), faixaDeTras: faixaDoRaio(atras, noVidroTraseiro), faixaDoLado: faixaDoRaio(lado, noLado),
+  };
+}
 
 /** O campo do carro: `{ carro, cabine, corpo, paraChoque, ... }`, com as funções das paredes e as linhas que as peças seguem. */
 export function campoDoCarro(E, V) {
   const { A } = E;
   const M = A.meiaLargura;
   const e = M / 825;
-  const v = Object.fromEntries(Object.entries(V).map(([k, x]) => [k, typeof x === 'number' && k !== 'inclina' ? x * e : x]));
+  const v = Object.fromEntries(Object.entries(V).map(([k, x]) => [k, typeof x === 'number' && k !== 'inclina' && k !== 'vinco' ? x * e : x]));
   const luzF = E.luzes.frente;
   const luzT = E.luzes.traseira;
   const yFarol = luzF.pecas.find((p) => !p.centro).y;
@@ -58,8 +80,19 @@ export function campoDoCarro(E, V) {
   const [zMeio, meiaPorta] = [(A.zD + A.zT) / 2, (A.zD - A.zT) / 2 - A.raioDoArco];
   const yCavo = mistura(ySoleira, yCinturaT, 0.42);
   const rodas = [A.zD, A.zT];
+  /* o volume do para-lama acaba antes da linha da porta, para ela correr só na parede */
+  const atePorta = rodas.map((zc) => Math.min(Infinity, ...Object.values(E.portas).flat().filter(([z, y]) => y < A.R + 0.6 * A.raioDoArco && (zc > zMeio ? z > zMeio : z < zMeio)).map(([z, y]) => Math.hypot(z - zc, y - A.R) - A.raioDoArco)));
+  const largoDoArco = atePorta.map((d) => (v.ladoInteiro ? Math.max(40 * e, Math.min(v.largoDoArco, 0.95 * d)) : v.largoDoArco));
+  /* o lado inteiro: a barriga fica a 0,62 da altura da chapa. Dela para baixo a parede fecha até a soleira; para cima, cai o bastante para chegar
+     ao pé da janela já na inclinação dela, e a janela segue dali. A curvatura nunca troca de lado */
+  const [xAlto, yAltoDaEstufa] = E.estufa[1];
+  const yBarriga = mistura(ySoleira, yOmbroAlto, 0.62);
+  const [hCai, hJanela] = [yOmbroAlto - yBarriga, yAltoDaEstufa - yOmbroAlto];
+  const caiAteOOmbro = v.ladoInteiro ? (M - xAlto - v.arqueia - v.vinco * (yOmbroAlto - yLinha(zMeio) + hJanela)) / (1 + (2 * hJanela) / hCai) : 0;
+  const ladoInteiro = (y, z) => (y < yBarriga ? v.dobra * ((yBarriga - y) / (yBarriga - ySoleira)) ** 2 : caiAteOOmbro * ((y - yBarriga) / hCai) ** 2 + (v.vinco ? v.vinco * maior(y - yLinha(z), 0, 40 * e) : 0));
   function parede(y, z) {
     const yc = yLinha(z);
+    if (v.ladoInteiro) return comParaLama(planta(z) - ladoInteiro(y, z), y, z);
     const t = (yc - y) / (yc - ySoleira);
     let baixo = v.inclina * (yc - y) + (M - xSoleira) * 0.35 * pot(t, 2) + v.barriga * pot(t, 2.6);
     if (v.concavo) {
@@ -71,11 +104,14 @@ export function campoDoCarro(E, V) {
     const u = Math.max(0, (y - yc) / (yOmbroAlto - yc));
     const cai = (M - xOmbroAlto) * 0.92;
     const cima = (y > yc ? 0.62 * cai * u + 0.38 * cai * u * u : (0.62 * cai * (y - yc)) / (yOmbroAlto - yc));
-    let X = planta(z) - maior(baixo, cima, v.quinaDaCintura);
+    return comParaLama(planta(z) - maior(baixo, cima, v.quinaDaCintura), y, z);
+  }
+  function comParaLama(largura, y, z) {
+    let X = largura;
     /* o para-lama sai da chapa em volta de cada roda, da borda do arco para fora */
-    for (const zc of rodas) {
+    for (const [i, zc] of rodas.entries()) {
       const r = Math.hypot(z - zc, y - A.R) - A.raioDoArco;
-      const borda = menor(planta(z) + v.arco * 1.1, M + ajuste.x, 14 * e) - v.arco * 2.4 * (Math.max(r, 0) / v.largoDoArco) ** 2 - 0.5 * v.arco * (Math.max(r, 0) / v.largoDoArco);
+      const borda = menor(planta(z) + v.arco * 1.1, M + ajuste.x, 14 * e) - v.arco * 2.4 * (Math.max(r, 0) / largoDoArco[i]) ** 2 - 0.5 * v.arco * (Math.max(r, 0) / largoDoArco[i]);
       X = maior(X, borda, 26 * e);
     }
     return X;
@@ -148,13 +184,24 @@ export function campoDoCarro(E, V) {
   const [[xEb, yEb], [xEt, yEt]] = E.estufa;
   const [zPico] = E.pico;
   const [zTf, zTt] = [E.topoD[0], E.topoT[0]];
+  const firme = v.tetoFirme && raiosDoTeto(v.tetoFirme, { comprimento: zTf - zTt, xEt, altura: yEt - yEb, noParaBrisa: viraEm(pe, E.topoD), noVidroTraseiro: viraEm(peT, E.topoT), noLado: Math.PI / 2 - Math.atan2(xEb - xEt, yEt - yEb), semTampa });
   const teto = (s, z) => {
     const d = z > zPico ? (z - zPico) / (zTf - zPico) : (zPico - z) / (zPico - zTt);
+    if (firme) return A.altura - firme.aoLongo * Math.min(d, 1.6) ** 2 - firme.deTraves * (s / xEt) ** 2;
     return A.altura - v.arcoDoTeto * Math.min(d, 2.2) ** 2.2 - v.coroaDoTeto * (s / xEt) ** 2.2;
   };
   const ladoDaCabine = (y, z) => {
     const t = (y - yEb) / (yEt - yEb);
+    /* abaixo do ombro a cabine é a própria parede, e logo entra para dentro do corpo, onde o pé dela não aparece */
+    if (v.ladoInteiro && y <= yOmbroAlto) return parede(y, z) - 90 * e * suave(yOmbroAlto - 70 * e, yOmbroAlto - 200 * e, y);
     const u = z > zPico ? pot((z - zPico) / (pe[0] - zPico), 2.4) : 1.35 * pot((zPico - z) / (zPico - peT[0]), 2.4);
+    if (v.ladoInteiro) {
+      /* a janela sai do ombro na inclinação da chapa e se arqueia até a borda do teto */
+      const w = (y - yOmbroAlto) / hJanela;
+      const pe0 = parede(yOmbroAlto, z);
+      const desce = (pe0 - parede(yOmbroAlto - 1, z)) * hJanela;
+      return pe0 + desce * w + (xAlto - v.plantaDaCabine * u - pe0 - desce) * w * w;
+    }
     /* abaixo da cintura a parede volta para dentro do corpo, e não aparece */
     return mistura(xEb, xEt, t) - 700 * e * pot(-t, 2) - 150 * e * pot(-t, 1.5) + v.barrilDaCabine * 4 * limitar(t, -0.1, 1) * (1 - limitar(t, -0.1, 1)) - v.plantaDaCabine * u;
   };
@@ -174,9 +221,9 @@ export function campoDoCarro(E, V) {
   const yDentro = A.ySoleira + 0.55 * (yOmbroAlto - A.ySoleira);
   function cabine(x, y, z) {
     const s = Math.abs(x);
-    let f = maior(paraBrisa(s, y, z), y - teto(s, z), v.tetoVidro);
-    f = maior(f, vidroTraseiro(s, y, z), semTampa ? v.tetoVidro * 0.6 : v.tetoVidro);
-    f = maior(f, s - ladoDaCabine(y, z), mistura(v.coluna, v.tetoLado, suave(yEb + 0.45 * (yEt - yEb), yEt, y)));
+    let f = maior(paraBrisa(s, y, z), y - teto(s, z), firme ? firme.faixaDaFrente : v.tetoVidro);
+    f = maior(f, vidroTraseiro(s, y, z), firme ? firme.faixaDeTras : semTampa ? v.tetoVidro * 0.6 : v.tetoVidro);
+    f = maior(f, s - ladoDaCabine(y, z), mistura(v.coluna, firme ? firme.faixaDoLado : v.tetoLado, suave(yEb + 0.45 * (yEt - yEb), yEt, y)));
     /* sem tampa atrás, o vidro acaba na face de trás do corpo */
     if (semTampa) f = maior(f, -z - atras(s, Math.min(y, luzT.yAte)) + 6 + 0.6 * pot(luzT.yAte - y, 1), 60 * e);
     return Math.max(f, yDentro - y);
@@ -184,7 +231,9 @@ export function campoDoCarro(E, V) {
   /* o encontro da cabine com o corpo: justo sob as janelas e aberto no pé da coluna de trás */
   const zFimDasJanelas = Math.min(...Object.values(E.janelas).flat().map((p) => p[0]));
   const uniao = (z) => mistura(v.uniao, v.uniaoAtras, suave(zFimDasJanelas + 30, Math.min(zFimDasJanelas - 80, peT[0]), z));
-  const carro = (x, y, z) => menor(corpo(x, y, z), cabine(x, y, z), uniao(z));
+  /* no lado inteiro as duas chapas são a mesma parede, e misturá-las ali faria um calombo: a mistura só vale dela para dentro */
+  const mistas = (x, y, z) => (v.ladoInteiro ? uniao(z) * suave(4 * e, 44 * e, parede(y, z) - Math.abs(x)) : uniao(z));
+  const carro = (x, y, z) => { const k = mistas(x, y, z); return k < 1e-3 ? Math.min(corpo(x, y, z), cabine(x, y, z)) : menor(corpo(x, y, z), cabine(x, y, z), k); };
 
   /* o para-choque solto das versões 1 e 2: a barra que segue a ponta e dobra para o lado */
   const paraChoque = (qual) => {
@@ -215,7 +264,7 @@ export function campoDoCarro(E, V) {
   const alarga = ajuste.alargou;
   const naLargura = (f) => (x, y, z) => f(Math.abs(x) - alarga * suave(0.35 * M, 0.8 * M, Math.abs(x)), y, z);
   return {
-    E, v, e, M, carro: naLargura(carro), corpo: naLargura(corpo), cabine, paraChoque, yLinha, topo, meioDoTopo, ladoDaCabine, semTampa, alarga,
+    E, v, e, M, carro: naLargura(carro), corpo: naLargura(corpo), cabine: v.ladoInteiro ? naLargura(cabine) : cabine, paraChoque, yLinha, topo, meioDoTopo, ladoDaCabine, semTampa, alarga, firme, largoDoArco,
     /* a caixa e o miolo de cada forma, para a malha sair dela */
     limites: { x: M + 30, y: [Math.min(A.ySoleira, yPeF) - 40, A.altura + 60], z: [Math.min(E.paraChoques.traseiro.zAte, luzT.zFace) - 60, Math.max(E.paraChoques.dianteiro.zAte, luzF.zFace) + 60] },
     limitesDaCabine: { x: xEb + 60, y: [yDentro - 40, A.altura + 60], z: [Math.min(peT[0], zTt) - 260, pe[0] + 420] },

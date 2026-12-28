@@ -25,8 +25,10 @@ export function carroCurvo(pedido, versao, { luzes = null } = {}) {
   const E = solidoDoCarro(parametrosDoCarro({ ...pedido, detalhe: 'detalhado' })).esqueleto;
   const { A } = E;
   const C = campoDoCarro(E, VERSOES[versao]);
-  const W = ACABAMENTO[versao];
-  const V3 = versao === 'realista';
+  const W = ACABAMENTO[versao === 'realistaAntes' ? 'realista' : versao];
+  const V3 = versao.startsWith('realista');
+  const LISAS = Boolean(VERSOES[versao].ladoInteiro);
+  const linhasDasPortas = {};
   const V1 = versao === 'suavizada';
   const X = A.meiaLargura;
   const e = C.e;
@@ -264,8 +266,10 @@ export function carroCurvo(pedido, versao, { luzes = null } = {}) {
       return [z, yy];
     });
     const raio = V1 ? 0 : contorno.map(([, y]) => (y > yJ ? 40 : y < A.ySoleira + 90 ? 46 : 400));
-    const linha = arredondarPor(limparContorno(contorno), Array.isArray(raio) ? raio.slice(0, limparContorno(contorno).length) : contorno.map(() => 0), 7);
+    const lisa = LISAS && E.portas.traseira && janela && linhaDaPorta(nome, pts, janela, yJ + DO_VIDRO, DO_VIDRO, A);
+    const linha = lisa ? lisa : arredondarPor(limparContorno(contorno), Array.isArray(raio) ? raio.slice(0, limparContorno(contorno).length) : contorno.map(() => 0), 7);
     const caminho = repartir(linha, PASSO, true).map(([z, y]) => doLado(y, z));
+    linhasDasPortas[nome] = caminho.filter(Boolean);
     if (caminho.every(Boolean)) riscar(...osDois(fresta(caminho, true)));
     else { const bons = caminho.filter(Boolean); console.error(`${versao}: ${caminho.length - bons.length} pontos da porta ${nome} fora da chapa`); riscar(...osDois(fresta(bons, true))); }
   }
@@ -462,7 +466,7 @@ export function carroCurvo(pedido, versao, { luzes = null } = {}) {
 
   corpos.unshift({ nome: 'lataria', grupo: 'lataria', m: lataria, apoios: [] });
   /* `pele` é a chapa de fora antes dos cortes, que é onde a ondulação se mede */
-  return { E, C, corpos, pele: malhas.get('carro 0 1'), voltasDasLentes };
+  return { E, C, corpos, pele: malhas.get('carro 0 1'), voltasDasLentes, linhasDasPortas };
 }
 
 /* ================================================================ os contornos */
@@ -491,6 +495,48 @@ const arredondarPor = (pts, raios, passos) => arredondar(pts, raios, passos);
 /* onde um contorno cruza uma altura */
 function cortesNaAltura(pts, y) {
   return pts.flatMap((a, i) => { const b = pts[(i + 1) % pts.length]; return (a[1] <= y) !== (b[1] <= y) ? [a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1])] : []; });
+}
+/* o contorno de uma porta por retas e arcos tangentes, em [z, y]: em cima e na coluna, à distância `d` da janela; na porta de trás, uma volta só
+   sai da janela e pousa no arco, a que a linha segue com folga constante até a soleira */
+export function linhaDaPorta(nome, pts, janela, yAlto, d, A) {
+  const frente = nome === 'dianteira';
+  const q = frente ? 1 : -1;
+  const yBaixo = Math.min(...pts.map((p) => p[1]));
+  const zMeio = frente ? Math.min(...pts.map((p) => p[0])) : Math.max(...pts.map((p) => p[0]));
+  /* a borda da janela do lado da coluna: a que fica mais longe da outra porta */
+  const lados = janela.map((a, i) => [a, janela[(i + 1) % janela.length]]).filter(([a, b]) => Math.abs(a[1] - b[1]) > 60).map(([a, b]) => (a[1] > b[1] ? [a, b] : [b, a]));
+  const [alto, baixo] = lados.sort((s, t) => q * (t[0][0] + t[1][0] - s[0][0] - s[1][0]))[0];
+  const L = Math.hypot(baixo[0] - alto[0], baixo[1] - alto[1]);
+  const u = [(baixo[0] - alto[0]) / L, (baixo[1] - alto[1]) / L];
+  const paraFora = [-q * u[1], q * u[0]];
+  const p0 = [alto[0] + paraFora[0] * d, alto[1] + paraFora[1] * d];
+  const na = (y) => [p0[0] + (u[0] * (y - p0[1])) / u[1], y];
+  if (frente) {
+    const zF = Math.max(...pts.map((p) => p[0]));
+    const yQ = p0[1] + ((zF - p0[0]) * u[1]) / u[0];
+    return arredondarPor([[zF, yBaixo], [zF, yQ], na(yAlto), [zMeio, yAlto], [zMeio, yBaixo]], [46, 260, 40, 40, 46], 14);
+  }
+  /* a porta reta, como a da van, fica longe do arco e não o contorna */
+  const zReta = Math.min(...pts.map((p) => p[0]));
+  if (pts.filter((p) => p[0] < zMeio - 1).every((p) => p[0] < zReta + 1)) return arredondarPor([[zMeio, yBaixo], [zMeio, yAlto], [zReta, yAlto], [zReta, yBaixo]], [46, 40, 40, 46], 14);
+  const roda = [A.zT, A.R];
+  const rho = Math.hypot(pts.reduce((m, p) => (p[1] < yBaixo + 1 && p[0] < m ? p[0] : m), Infinity) - roda[0], yBaixo - roda[1]);
+  /* a volta: o círculo que toca a borda da janela em P e, por fora, o arco de raio `rho` em torno da roda */
+  const P = na(baixo[1] + 30);
+  const n = [-paraFora[0], -paraFora[1]];
+  const v = [P[0] - roda[0], P[1] - roda[1]];
+  const r = (v[0] ** 2 + v[1] ** 2 - rho ** 2) / (2 * (rho - n[0] * v[0] - n[1] * v[1]));
+  const c = [P[0] + n[0] * r, P[1] + n[1] * r];
+  const g0 = Math.atan2(P[1] - c[1], P[0] - c[0]);
+  let g1 = Math.atan2(roda[1] - c[1], roda[0] - c[0]);
+  while (g1 < g0) g1 += 2 * Math.PI;
+  const volta = Array.from({ length: 25 }, (_, i) => { const g = g0 + ((g1 - g0) * i) / 24; return [c[0] + r * Math.cos(g), c[1] + r * Math.sin(g)]; });
+  const h0 = Math.atan2(c[1] - roda[1], c[0] - roda[0]);
+  const noRaio = (y) => [roda[0] + Math.sqrt(rho ** 2 - (y - roda[1]) ** 2), y];
+  const h1 = Math.asin((yBaixo + 70 - roda[1]) / rho);
+  const arco = Array.from({ length: 25 }, (_, i) => { const h = h0 + ((h1 - h0) * (i + 1)) / 25; return [roda[0] + rho * Math.cos(h), roda[1] + rho * Math.sin(h)]; });
+  const cantos = [[zMeio, yBaixo], [zMeio, yAlto], na(yAlto), ...volta, ...arco, noRaio(yBaixo)];
+  return arredondarPor(cantos, cantos.map((_, i) => (i === cantos.length - 1 || i === 0 ? 46 : i < 3 ? 40 : 0)), 8);
 }
 /* a janela da frente e a de trás num contorno só */
 function uniaoDeJanelas(d, t) {

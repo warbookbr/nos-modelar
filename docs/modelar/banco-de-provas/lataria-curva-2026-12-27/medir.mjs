@@ -5,7 +5,7 @@ import { facesFinas } from '../../../../procedural/familias/carro-lowpoly/solido
 import { noCaminho } from './campo.mjs';
 import { afundamento, linhaDaMalha } from './ondulacao.mjs';
 import { espelhar } from './solidos.mjs';
-import { VERSOES, versao } from './versoes.mjs';
+import { DEPOIS, VERSOES, versao } from './versoes.mjs';
 
 /* abaixo disto, em mm³, o volume comum é arredondamento da Manifold; e a folga a partir da qual a peça está solta, em mm */
 const RUIDO = 20;
@@ -66,7 +66,7 @@ function linhaDoCampo(f, { eixo, valor, ao, fora, de, ate, passo = 10 }) {
 if (process.argv[1]?.endsWith('medir.mjs')) {
   const [perfil = 'base', so] = process.argv.slice(2);
   const f1 = (v) => v.toFixed(1);
-  for (const [nome, titulo] of VERSOES.filter(([n]) => !so || n === so)) {
+  for (const [nome, titulo] of [...VERSOES, DEPOIS].filter(([n]) => !so || n === so)) {
     const c = versao(nome, { perfil });
     const { A } = c.E;
     const pedidas = [A.zFrente - A.zTras, 2 * A.meiaLargura, A.altura];
