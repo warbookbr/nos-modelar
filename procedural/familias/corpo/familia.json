@@ -18,7 +18,7 @@
   "perguntas": {
     "corpo": [ "O corpo parece uma pessoa de pé, com ombro, cintura, quadril e panturrilha no lugar?", "O ombro e o quadril passam do tronco ao membro sem degrau nem buraco?" ],
     "cabeca": [ "A cabeça tem frente e lado que se distinguem, com queixo, nariz, olhos, boca e orelhas no lugar?", "O cabelo tem mechas e contorno, sem parecer um capacete?" ],
-    "mao": [ "A mão parece uma mão fechada em bloco, com o polegar para a frente?" ]
+    "mao": [ "De perto, a mão tem os quatro dedos separados e o polegar para a frente, e nenhum parece colado no outro?" ]
   },
   "perfis": {
     "neutro": { "descricao": "humanoide neutro de 1,80 m, contínuo", "motivo": "o corpo em que as juntas são medidas", "parametros": { "corpo": "neutro", "nivel": 1 } },

@@ -60,6 +60,20 @@
     },
     "estado": {
       "lados": { "D": { "soma": { "olho": { "cima": 1.5 } }, "vezes": {} }, "E": { "soma": { "olho": { "cima": -2 }, "supercilio": { "carrega": 3 } }, "vezes": {} } },
+      "mao": {
+        "afunila": 0.92,
+        "dedos": {
+          "anelar": { "abre": -4, "dobra": [-17, 54, 38], "largo": 7.8, "longo": 76 },
+          "indicador": { "abre": 8, "dobra": [-24, 48, 36], "largo": 8, "longo": 74 },
+          "medio": { "abre": 2, "dobra": [-21, 53, 38], "largo": 8.2, "longo": 83 },
+          "minimo": { "abre": -13, "dobra": [-15, 48, 36], "largo": 6.8, "longo": 61 }
+        },
+        "junta": 1.12,
+        "nos": 3,
+        "palma": { "grossa": 0.95, "larga": 0.98 },
+        "polegar": { "dobra": 5, "fim": [5, 4.5], "junta": [10, 9.5], "meio": [8.8, 8.8], "ponta": [101, -16, 74], "raiz": [13, 12] },
+        "ponta": 0.6
+      },
       "nome": "zumbi",
       "novos": {
         "falhas": ["cima-5"],
@@ -238,16 +252,16 @@
   "forma": "sem-aprovacao",
   "formato": "modelar.humanoide@1",
   "id": "zumbi-a",
-  "imagem": "sha256:5206c55fcc23dee1e1351284b50800cea35bcba639d185274d68002e764c0085",
+  "imagem": "sha256:8984e6e09065f63747e35d719bdfedc09bf380f949c79287464632c46b9dd57f",
   "malha": {
     "longe": "sha256:09721435b932a9ccf5d59a6de458b00eb7d7a4a31aed25d2e803fd6863f99fe8",
-    "perto": "sha256:db150eb47318a8cb0f16e9ac830f83ab59ebd80dff66f9456249a2d47bd0871e",
+    "perto": "sha256:0ae0fd3fd14fdc8388a7a38de627ad5c16a387825869ea1f34606ef88802e654",
     "rigido": "sha256:692d080f85ada149f8f71734497b4ab3bb53044270c05c729a8339c23c8bf69f",
     "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
   },
   "repouso": {
     "longe": "sha256:1f7d75e4a745ae287914e30431c1415c5c948894e3bcae69ced175afba05023d",
-    "perto": "sha256:35bcdf9e6bbc64b3e30f13b7dace31e3fa08c9d2f60950da906b1bbe72984800",
+    "perto": "sha256:d4888ac0a53a676921d978af51ba8633e224e30698f0a22ab5663f7c8d3b2fb1",
     "rigido": "sha256:0866d2ced85b7fb055457008eeee376138b6e2246e913de8d935aa9656c54201",
     "rigido-longe": "sha256:14ec3a9dd25cbd0aa8c6bc94c854451640a232e19581a31bf82c1bddbc48b43d"
   },

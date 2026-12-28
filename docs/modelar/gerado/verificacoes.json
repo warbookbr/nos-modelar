@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 937,
+  "verificacoes": 939,
   "gates": 46,
-  "testes": 891,
-  "completas": 160,
+  "testes": 893,
+  "completas": 162,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1605,6 +1605,40 @@
    }
   },
   {
+   "id": "procedural/familias/corpo/mao-sorteio.test",
+   "caminho": "procedural/familias/corpo/mao-sorteio.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "a mão de dedos recusa uma ficha que com a mão fechada gerava, como a de polegar largo na mão viva, em que a raiz dele atravessava a palma",
+    "escopo": [
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "120",
+    "origem": "a revisão da mão de dedos achou a Pessoa 1 recusada com o polegar a 1,2 e a mão a 1, 2026-12-27",
+    "prova": "procedural/familias/corpo/mao-sorteio.test.mjs, caso \"acusa a raiz do polegar sem o limite dela\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/mao.test",
+   "caminho": "procedural/familias/corpo/mao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "um dedo some ou fica aberto, dois dedos se colam, a mão de um lado difere da outra, ou a mão de perto muda a malha de longe",
+    "escopo": [
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "30",
+    "origem": "a mão era um bloco fechado e a pessoa pediu os dedos, 2026-12-27",
+    "prova": "procedural/familias/corpo/mao.test.mjs, casos \"acusa cada defeito plantado\" e \"recusa o fim de tubo que perde um ramo\""
+   }
+  },
+  {
    "id": "procedural/familias/corpo/ombro-sorteio.test",
    "caminho": "procedural/familias/corpo/ombro-sorteio.test.mjs",
    "tipo": "teste",
@@ -1653,6 +1687,7 @@
      "procedural/familias/corpo/pintor-pele.js",
      "procedural/familias/corpo/pintor-roupa.js",
      "procedural/familias/corpo/pintor-lugares.js",
+     "procedural/familias/corpo/pintor-mao.js",
      "modulos/textura/"
     ],
     "camada": "lento",

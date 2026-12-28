@@ -18,13 +18,18 @@ function semCabeca(perfil) {
 }
 /* O perfil visto de longe: sem as seções e os tubos marcados com `soPerto`, com as pintas e as feridas nos anéis que ficam. */
 function deLonge(perfil) {
-  return { ...perfil, tubos: perfil.tubos.filter((t) => !t.soPerto).map((t) => {
+  return { ...perfil, tubos: perfil.tubos.filter((t) => !t.soPerto).map(({ dePerto: _, ...t }) => {
     const nova = (i) => t.secoes.slice(0, i).filter((q) => !q.soPerto).length; const muda = (l) => l?.map((q) => ({ ...q, aneis: [nova(q.aneis[0]), Math.max(nova(q.aneis[0]) + 1, nova(q.aneis[1]))] }));
     /* o trecho da ferida que perdeu um anel é outro, e `meio` a leva para perto de onde ela estava. Abrir o trecho até o anel de antes tiraria o da panturrilha, e o joelho perde volume */
     const ferida = (f) => { const [a, b] = f.aneis.map((i) => t.secoes[i]), perdeu = (a.soPerto || b.soPerto) && a.osso === b.osso; return { ...muda([f])[0], ...(perdeu ? { meio: { osso: a.osso, em: (a.em + b.em) / 2 } } : {}) }; };
     const janela = t.inicio?.janela; const inicio = janela?.boca?.laco?.soPerto ? { janela: { ...janela, boca: { ...janela.boca, laco: undefined } } } : t.inicio;
     return { ...t, ...(inicio ? { inicio } : {}), secoes: t.secoes.filter((q) => !q.soPerto), ...(t.pintas ? { pintas: muda(t.pintas) } : {}), ...(t.feridas ? { feridas: t.feridas.map(ferida) } : {}) };
   }) };
+}
+/* O perfil visto de perto: o tubo que diz em `dePerto` outro desenho de si é trocado por ele. A versão de longe e o corpo em partes ficam com o de fora. */
+function dePerto(perfil) {
+  const recusa = perfil.tubos.find((t) => t.dePerto?.recusa); if (recusa) throw new Error(`corpo: o tubo '${recusa.id}' não tem desenho de perto: ${recusa.dePerto.recusa}`);
+  return perfil.tubos.some((t) => t.dePerto) ? { ...perfil, tubos: perfil.tubos.map((t) => t.dePerto ?? t) } : perfil;
 }
 const degrau = (u) => { const x = Math.min(1, Math.max(0, u)); return x * x * (3 - 2 * x); };
 /* A faixa em que o peso passa do pescoço para a cabeça, em milímetro a partir do pivô dela: o centro, a meia altura e quanto a frente troca mais embaixo que o lado, porque
@@ -47,7 +52,7 @@ function comCabeca(perfil, esqueleto, opcoes) {
   const tampa = vizinhos.findIndex((v) => v.size === noAnel.size && [...v].every((x) => noAnel.has(x))); const tira = (v) => (v > tampa ? v - 1 : v); const fica = corpo.faces.map((f) => !f.includes(tampa));
   const m = {
     vertices: corpo.vertices.filter((_, i) => i !== tampa), pesos: corpo.pesos.filter((_, i) => i !== tampa), faces: corpo.faces.filter((_, i) => fica[i]).map((f) => f.map(tira)), zonas: corpo.zonas.filter((_, i) => fica[i]),
-    ossosDasFaces: corpo.ossosDasFaces.filter((_, i) => fica[i]), ...(corpo.cantos ? { cantos: corpo.cantos.filter((_, i) => fica[i]) } : {}), aneis: corpo.aneis.map((a) => ({ ...a, vs: a.vs.map(tira) })),
+    ossosDasFaces: corpo.ossosDasFaces.filter((_, i) => fica[i]), vincos: corpo.faces.map((_, i) => corpo.vincos?.[i] ?? VINCO.corpo).filter((_, i) => fica[i]), ...(corpo.cantos ? { cantos: corpo.cantos.filter((_, i) => fica[i]) } : {}), aneis: corpo.aneis.map((a) => ({ ...a, vs: a.vs.map(tira), ...(a.ponta === undefined ? {} : { ponta: tira(a.ponta) }) })),
   };
   const C = cabeca(perfil.rosto, anel.vs.map((v) => corpo.vertices[v]), opcoes); const costura = anel.vs.map(tira), de = m.vertices.length - 16, novo = (v) => (v < 16 ? costura[v] : v + de);
   const pivo = esqueleto.ossos.find((o) => o.nome === 'cabeca').pivo[1] * 1000, ordem = new Map(esqueleto.ossos.map((o, i) => [o.nome, i])), doPescoco = new Set(C.pescoco);
@@ -57,7 +62,7 @@ function comCabeca(perfil, esqueleto, opcoes) {
   C.vertices.slice(16).forEach((p, i) => {
     m.vertices.push(p); m.pesos.push(doPescoco.has(i + 16) ? troca(p) : new Map([['cabeca', 1]]));
   });
-  m.vincos = m.faces.map(() => VINCO.corpo); m.cantos?.push(...C.cantos); C.faces.forEach((f, i) => { m.faces.push(f.map(novo)); m.zonas.push(C.zonas[i]); m.ossosDasFaces.push(null); m.vincos.push(vincoDaCabeca(C, i)); });
+  m.cantos?.push(...C.cantos); C.faces.forEach((f, i) => { m.faces.push(f.map(novo)); m.zonas.push(C.zonas[i]); m.ossosDasFaces.push(null); m.vincos.push(vincoDaCabeca(C, i)); });
   m.aneis.splice(m.aneis.findLastIndex((a) => a.tubo === 'tronco') + 1, 0, { tubo: 'tronco', s: anel.s + 32, osso: 'cabeca', vs: C.pescoco.map(novo) });
   m.nomes = new Map([...C.nomes].map(([n, v]) => [n, novo(v)])); conferirPele(m, esqueleto); conferirRosto(m); return m;
 }
@@ -76,8 +81,8 @@ export function corpoDoPerfil(inteiro, esqueleto, { imagem = false, ...opcoes } 
 export const SO_DE_PERTO = 'a imagem é só do corpo contínuo visto de perto; o de longe e o em partes saem com a cor lisa de cada zona';
 usarGerador((perfil, mapa) => semImagem(perfil, perfil.esqueleto, { mapa }));
 function semImagem(inteiro, esqueleto, { detalhe = 'perto', ...resto }) {
-  const longe = detalhe === 'longe', perfil = longe ? deLonge(inteiro) : inteiro, opcoes = { ...resto, feridasPintadas: longe };
-  if (perfil.rosto) return comCabeca(perfil, esqueleto, { ...opcoes, detalhe }); const m = corpoContinuo(perfil, esqueleto, opcoes); return { ...m, vincos: m.faces.map(() => VINCO.corpo) };
+  const longe = detalhe === 'longe', perfil = longe ? deLonge(inteiro) : dePerto(inteiro), opcoes = { ...resto, feridasPintadas: longe };
+  if (perfil.rosto) return comCabeca(perfil, esqueleto, { ...opcoes, detalhe }); const m = corpoContinuo(perfil, esqueleto, opcoes); return { ...m, vincos: m.faces.map((_, i) => m.vincos?.[i] ?? VINCO.corpo) };
 }
 
 /** O corpo em partes rígidas de um perfil. De perto a cabeça é a da malha própria, na versão de longe dela; de longe, é o trecho do tubo. */

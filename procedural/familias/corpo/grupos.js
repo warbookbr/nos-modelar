@@ -11,10 +11,10 @@ const grupo = (zonas, vincos, ossos = []) => Object.freeze({ zonas: [...zonas].s
 export const GRUPOS = Object.freeze({
   neutro: [
     { perto: grupo(ROSTO, [28, 60, 62], OSSOS), longe: grupo(TUBOS, [62], OSSOS) },
-    { perto: grupo(DE_PERTO, [28, 60, 62]), longe: grupo(ROSTO, [28, 60, 62]) },
+    { perto: grupo(DE_PERTO, [28, 60, 62, 80]), longe: grupo(ROSTO, [28, 60, 62]) },
   ],
   zumbi: [
     { perto: grupo([...ROSTO, ...DO_ZUMBI], [28, 48, 62], OSSOS), longe: grupo(TUBOS, [62], OSSOS) },
-    { perto: grupo([...DE_PERTO, ...DO_ZUMBI, 'osso'], [28, 48, 62]), longe: grupo([...ROSTO, ...DO_ZUMBI], [28, 48, 62]) },
+    { perto: grupo([...DE_PERTO, ...DO_ZUMBI, 'osso'], [28, 48, 62, 80]), longe: grupo([...ROSTO, ...DO_ZUMBI], [28, 48, 62]) },
   ],
 });

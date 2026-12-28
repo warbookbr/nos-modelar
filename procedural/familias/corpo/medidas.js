@@ -101,7 +101,7 @@ export function juntasDaMalha(malha, esqueleto) {
 }
 
 /* a aresta de uma face que passa pelo miolo da outra */
-function fura(V, f, t) {
+export function fura(V, f, t) {
   return [0, 1, 2].some((i) => {
     const o = V[f[i]], d = menos(V[f[(i + 1) % 3]], o), a = V[t[0]], e1 = menos(V[t[1]], a), e2 = menos(V[t[2]], a), h = cruz(d, e2), det = escalar(e1, h); if (Math.abs(det) < 1e-9) return false;
     const s = menos(o, a), u = escalar(s, h) / det, q = cruz(s, e1), v = escalar(d, q) / det, r = escalar(e2, q) / det, m = 1e-4; return u > m && v > m && u + v < 1 - m && r > m && r < 1 - m;

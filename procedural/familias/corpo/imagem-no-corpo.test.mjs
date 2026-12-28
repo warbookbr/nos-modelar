@@ -34,7 +34,7 @@ describe('as ilhas', () => {
   it('o rosto fica de frente numa ilha só, sem emenda no meio, e cada lado do corpo tem o lugar dele', () => {
     const p = pontosDaImagem(), m = com('pessoa-1'); const meio = m.ilhas.flatMap((x, i) => (x === 'rosto' && m.faces[i].every((v) => Math.abs(m.vertices[v][0]) < 25 && m.vertices[v][2] > 60) ? m.cantos[i] : []));
     const [u] = caixa(m, 'rosto'); expect(meio.length).toBeGreaterThan(60); for (const [x] of meio) expect(Math.abs(x * LADO - (u[0] + u[1]) / 2)).toBeLessThan(45);
-    for (const ilha of ['braco', 'perna', 'polegar', 'sola', 'peito-do-pe', 'orelha', 'olho', 'ponta-da-mao']) { const [e, d] = ['E', 'D'].map((l) => new Set(m.cantos.flatMap((c, i) => (m.ilhas[i] === `${ilha}.${l}` ? c.map(String) : [])))); expect(e.size, ilha).toBeGreaterThan(5); expect(e.size, ilha).toBe(d.size); expect([...e].filter((c) => d.has(c)), ilha).toEqual([]); }
+    for (const ilha of ['braco', 'perna', 'polegar', 'sola', 'peito-do-pe', 'orelha', 'olho', 'indicador', 'medio', 'anelar', 'minimo', 'ponta-do-polegar']) { const [e, d] = ['E', 'D'].map((l) => new Set(m.cantos.flatMap((c, i) => (m.ilhas[i] === `${ilha}.${l}` ? c.map(String) : [])))); expect(e.size, ilha).toBeGreaterThan(5); expect(e.size, ilha).toBe(d.size); expect([...e].filter((c) => d.has(c)), ilha).toEqual([]); }
     for (const [, [x, y]] of p) { expect(Number.isInteger(x * 8192)).toBe(true); expect(Number.isInteger(y * 8192)).toBe(true); }
   });
   it('acusa ilha em cima de outra, encostada, fora da imagem, face espelhada, sem área, sem lugar, região esticada e com poucos pixels', () => {
@@ -68,9 +68,9 @@ describe('o corpo com a imagem', () => {
     const p = structuredClone(PERFIS.zumbi), t = p.tubos.find((x) => x.id === 'tronco'); t.feridas[0].lados = [6, 10]; expect(() => corpoDoPerfil(p, ESQUELETO_DO_CORPO)).not.toThrow(); expect(() => corpoDoPerfil(p, ESQUELETO_DO_CORPO, { imagem: true })).toThrow(/a ferida dos anéis 4,7 e dos lados 6,10 atravessa a emenda da pele na imagem/);
     const mapa = mapaDaImagem(); mapa.ferida(6); expect(() => mapa.ferida(8)).toThrow(/há mais de 8 feridas/); expect(() => mapa.feridaDoRosto(1, [], [])).toThrow(/há mais de 8 feridas, contando as do rosto/); expect(() => mapa.dente('cima', 10)).toThrow(/há mais de 10 dentes na fileira de cima/);
   });
-  it('exporta com um material e uma imagem, passa no validador, e a emenda acrescenta menos de 5% de vértices', async () => {
+  it('exporta com um material e uma imagem, passa no validador, e a emenda acrescenta menos de 6% de vértices', async () => {
     const um = clipesDoZumbi().slice(0, 1), xadrez = exportarCorpo('zumbi', um, { imagem: { gerador: 'xadrez' } }), liso = exportarCorpo('zumbi', um); const conta = (j) => j.meshes.flatMap((m) => m.primitives).reduce((s, p) => s + j.accessors[p.attributes.POSITION].count, 0);
-    expect([xadrez.json.materials.length, xadrez.json.images.length, xadrez.json.meshes.flatMap((m) => m.primitives).length]).toEqual([1, 1, 1]); expect(liso.json.images).toBeUndefined(); expect(conta(xadrez.json) / conta(liso.json)).toBeLessThan(1.05);
+    expect([xadrez.json.materials.length, xadrez.json.images.length, xadrez.json.meshes.flatMap((m) => m.primitives).length]).toEqual([1, 1, 1]); expect(liso.json.images).toBeUndefined(); expect(conta(xadrez.json) / conta(liso.json)).toBeLessThan(1.06);
     const r = await validador.validateBytes(xadrez.bytes); expect([r.issues.numErrors, r.issues.numWarnings]).toEqual([0, 0]); expect(regiaoDe('osso-da-ferida-3')).toBe('osso-da-ferida'); expect(regiaoDe('braco.E')).toBe('braco');
   });
 });

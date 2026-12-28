@@ -50,6 +50,10 @@ export const TESTES_LENTOS = [
   'procedural/familias/corpo/ficha-campos.test.mjs',
   /* 2026-12-26: o ombro, o joelho e o pescoço em movimento, cada um com o peso de antes plantado; 10 s sozinho com outras cargas, contra o teto de 12 s no CI (fatia 6 dos humanoides com variações) */
   'procedural/familias/corpo/ombro.test.mjs',
+  /* 2026-12-27: a mão de dedos nas quatro fichas e em três larguras, com cada defeito plantado; 15 s sozinho */
+  'procedural/familias/corpo/mao.test.mjs',
+  /* 2026-12-27: a grade de mão e polegar e um sorteio fixo de fichas, nas poses e nos 13 movimentos, com os dedos e com a mão fechada; perto de 1 minuto (revisão da mão de dedos) */
+  'procedural/familias/corpo/mao-sorteio.test.mjs',
   /* 2026-12-27: um sorteio fixo de fichas e os cantos de ombro e peito, nas poses e nos 13 movimentos, com a boca e sem ela; perto de 1 minuto (revisão do ombro novo) */
   'procedural/familias/corpo/ombro-sorteio.test.mjs',
   /* 2026-12-26: um repositório de prova com dois commits, cada lado num processo, e a bancada aberta duas vezes; de 20 a 30 s sozinho (plano do aceite por perfil, fatia 2) */

@@ -2,11 +2,12 @@
    `lugares-da-imagem.js`, e daí em diante o nome do canto dá o pixel: a largura do corpo, o rosto e a pose não entram na conta.
    O que só uns têm fica em celas próprias, na ordem em que a ficha o diz: as feridas (as do corpo primeiro, da 1 em diante; as do rosto da 8 para trás), os ossos
    delas e os dentes. A mecha usa o lugar do cabelo que ela troca, e a beira da ferida, o da pele. */
-import { corpoDeBase } from './corpo-de-base.js';
+import { MAOS, corpoDeBase } from './corpo-de-base.js';
 import { ESQUELETO_DO_CORPO } from './esqueleto.js';
 import { LUGARES } from './lugares-da-imagem.js';
+import { ateOsRamos, baseComDedos, entreAsMaos } from './mao.js';
 import { LADO, PASSOS } from './medidas-da-imagem.js';
-import { fazerMolde, nomesDaPlaca, nomesDaTampa, nomesDoQuadro } from './molde-da-imagem.js';
+import { DA_MAO, fazerMolde, nomesDaPlaca, nomesDaPontaDoRamo, nomesDaTampa, nomesDoQuadro, nomesDoRamo } from './molde-da-imagem.js';
 
 const nao = (m) => { throw new Error(`corpo: ${m}`); };
 export const FERIDAS = 8, OSSOS = 8, DENTES = Object.freeze({ cima: [1, 10], baixo: [11, 10], ferida: [21, 8] });
@@ -19,13 +20,18 @@ const DENTE = (() => { const [A, B, C, D] = [[2, 0], [5.5, 0], [2, 5], [5.5, 5]]
 const guardados = new Map(); let malhaDeBase = null;
 /** Quem faz a malha do corpo de base, para o molde: `cabeca-no-corpo.js` se apresenta aqui, porque é ele que usa este mapa. */
 export const usarGerador = (f) => { malhaDeBase = f; };
-const tubosDeBase = new Map(corpoDeBase().tubos.map((t) => [t.id, t]));
+/* os nomes seguem os anéis do corpo de base, e os do polegar, os da mão de dedos. O braço da mão de dedos acaba num anel do de base, com o número dele */
+const daMao = (() => { const b = baseComDedos(corpoDeBase(), entreAsMaos(MAOS.viva, MAOS.garra)); return { ...b, tubos: b.tubos.map(ateOsRamos) }; })();
+const tubosDeBase = new Map(corpoDeBase().tubos.map((t) => [t.id, t.id === 'polegar' ? daMao.tubos.find((q) => q.id === t.id) : t]));
+function abrirBase(base, rosto, so) {
+  const perfil = { ...base, esqueleto: ESQUELETO_DO_CORPO, rosto, tubos: base.tubos.map((t) => ({ ...t, secoes: t.secoes.map((s) => ({ zona: 'pele', ...s })) })) };
+  const m = malhaDeBase(perfil, { quadro: (id, i, k) => nomesDoQuadro(tubosDeBase, id, i, k), tampa: nomesDaTampa, placa: nomesDaPlaca, ramo: nomesDoRamo, pontaDoRamo: nomesDaPontaDoRamo });
+  /* a tampa da mão fechada e a do pescoço não têm lugar */
+  const tem = m.cantos.map((c) => Boolean(c)); return fazerMolde({ tubos: tubosDeBase, malha: m.cantos.filter((_, i) => tem[i]), vertices: m.faces.filter((_, i) => tem[i]).map((f) => f.map((v) => m.vertices[v])), so }).lugares;
+}
+/* o corpo se abre com a mão fechada, que é a do corpo de base, e as ilhas dos dedos e do polegar, com a que fica entre a viva e a garra, e as duas usam o mesmo lugar */
 function moldeDoCorpo() {
-  if (!guardados.has('molde')) {
-    const base = corpoDeBase(); const perfil = { ...base, esqueleto: ESQUELETO_DO_CORPO, rosto: {}, tubos: base.tubos.map((t) => ({ ...t, secoes: t.secoes.map((s) => ({ zona: 'pele', ...s })) })) };
-    const m = malhaDeBase(perfil, { quadro: (id, i, k) => nomesDoQuadro(tubosDeBase, id, i, k), tampa: nomesDaTampa, placa: nomesDaPlaca });
-    guardados.set('molde', fazerMolde({ tubos: tubosDeBase, malha: m.cantos, vertices: m.faces.map((f) => f.map((v) => m.vertices[v])) }));
-  }
+  if (!guardados.has('molde')) guardados.set('molde', { lugares: new Map([...abrirBase(corpoDeBase(), {}, null), ...abrirBase(daMao, undefined, DA_MAO)]) });
   return guardados.get('molde');
 }
 const VOLTA = [([x, y]) => [x, y], ([x, y]) => [-y, x], ([x, y]) => [-x, -y], ([x, y]) => [y, -x]];
@@ -69,6 +75,8 @@ export function mapaDaImagem() {
     /* o ponto novo no meio de um lado de placa, na fração `t` dele: é o do laço da boca, e a placa só se reparte */
     entre: (a, b, t) => novo(a.map((x, e) => x + (b[e] - x) * t), ilhas.get(a)),
     placa,
+    ramo: (id, ramo, j, i) => nomesDoRamo(id, ramo, j, i).map(de),
+    pontaDoRamo: (id, ramo, j, i) => nomesDaPontaDoRamo(id, ramo, j, i).map(de),
     ferida(k) { doCorpo = Math.max(doCorpo, k + 1); if (k >= FERIDAS) nao(`há mais de ${FERIDAS} feridas, e a imagem tem lugar para ${FERIDAS}`); return cela(k + 1); },
     feridaDoRosto(k, contorno, placas) {
       const numero = FERIDAS - k; if (numero <= doCorpo) nao(`há mais de ${FERIDAS} feridas, contando as do rosto, e a imagem tem lugar para ${FERIDAS}`);

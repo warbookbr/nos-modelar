@@ -86,7 +86,7 @@ export function migrarFicha(antiga, { anos = ESCOLHIDAS[antiga.id], origemDaIdad
       porte: { versao: 1, ...porteDe(r, porte.altura) },
       compleicao: { versao: 1, regioes: Object.fromEntries(REGIOES_DA_FICHA.map((k) => [k, { superficie: SUPERFICIE, mm: emMm(BASE[k] * compleicao.regioes[k]) }])) },
       roupa: { versao: 1, pecas: roupa.pecas.map((p) => ({ modo: 'pintada', cobre: cobertura(p), ...p })) },
-      estado: { versao: 1, condicao: condicaoDe(estado), ...estado },
+      estado: { versao: estado.mao ? 2 : 1, condicao: condicaoDe(estado), ...estado },
       ...Object.fromEntries(Object.entries(resto).map(([c, d]) => [c, { versao: 1, ...d }])),
     },
     niveis: { [NIVEL_DE_HOJE]: { forma: r.forma, sha256, aprovacao: r.forma === 'sem-aprovacao' ? null : { id: r.id, forma: sha256DaForma(sha256), origem: aprovacao, ...(r.aceites ? { aceites: [...r.aceites] } : {}) } } },

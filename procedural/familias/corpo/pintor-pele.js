@@ -13,7 +13,7 @@ export const DE_PELE = ['pele', 'orbita', 'palpebra', 'orelha'];
 const VOLTA_DA_BOCA = ['m-la-c', 'la-c1', 'la-c2', 'la-canto', 'la-b2', 'la-b1', 'm-la-b'];
 
 /** Prepara a pintura da pele de um personagem: `{ pele, cabelo, olho, labio, boca, dente }`, cada uma da amostra à cor. */
-export function pintorDaPele({ lugares, cores, morte, detalhes, semente }) {
+export function pintorDaPele({ lugares, cores, morte, detalhes, semente, mao }) {
   const { ponto, linha, anel } = lugares;
   const tons = Object.fromEntries(DE_PELE.map((z) => [z, tonsDaPele(cores[z] ?? cores.pele, morte)]));
   const morto = morte > 0.3;
@@ -62,7 +62,7 @@ export function pintorDaPele({ lugares, cores, morte, detalhes, semente }) {
     const naCabeca = p[1] > queixo[1] - 25;
     /* no corpo, as massas grandes de luz e sombra; no rosto, só as dos lugares dele, para não virar máscara. A parte de baixo fica na sombra */
     if (!naCabeca) { const massa = manchaEm(p, 150, semente + 1); pinta(t.luz, 0.7 * cobertura((0.66 - massa) * 260, w * 2)); pinta(t.sombra, 0.7 * cobertura((massa - 0.31) * 260, w * 2)); }
-    pinta(t.sombra, cobertura((n[1] + 0.6) * 30, w));
+    const embaixo = cobertura((n[1] + 0.6) * 30, w); pinta(t.sombra, naCabeca ? embaixo : mao.sombra(a, embaixo));
     /* a pele morta: poucas manchas, de beira irregular, perto do tom da pele */
     if (morto) pinta(t.extra, (naCabeca ? 0.4 : 0.5) * cobertura((0.73 - manchaEm(p, 60, semente + 2) - 0.34 * (manchaEm(p, 17, semente + 6) - 0.5)) * 130, w * 2));
     const s = p[0] >= 0 ? 'E' : 'D', l = lados[s];
@@ -86,7 +86,7 @@ export function pintorDaPele({ lugares, cores, morte, detalhes, semente }) {
     }
     if (a.zona === 'orelha') pinta(t.extra, 0.5);
     if (veias.length) pinta(misturarCor(t.sombra, [58, 50, 96], 0.7), Math.min(1, detalhes.veia * 1.3) * cobertura(distanciaAVeia(p), w));
-    return cor;
+    return mao.pontas(a, cor, t.sombra);
   }
 
   /* o cabelo: mechas largas que descem, em três tons, e o alto pegando luz */

@@ -1,9 +1,10 @@
-/* conferencia.js — a ficha conferida inteira: as malhas de todas as versões (fechadas, sem cruzar em repouso, com o rosto no lugar) e, nas contínuas, os pisos
+/* conferencia.js — a ficha conferida inteira: as malhas de todas as versões (fechadas, sem cruzar em repouso, com o rosto no lugar), a mão de dedos da de perto e, nas contínuas, os pisos
    de volume, seção e cintura e o esticão do pescoço nas poses extremas e em cada quadro dos clipes dados. Quem chama resolve os clipes: `guardar` e `conferir`
    dão os treze do zumbi. O que se atravessa nos clipes não é recusa da ficha; `npm run corpo -- medir` o informa. */
 import { ESQUELETO_DO_CORPO } from './esqueleto.js';
 import { VERSOES, malhaDaFicha } from './ficha.js';
 import { abaixoDoPiso, acimaDoEsticao } from './limites.js';
+import { recusasDaMao } from './medidas-da-mao.js';
 import { juntasDaMalha, lerClipeDoCorpo, medirPostura, posturaDosGiros, prepararEsqueleto } from './medidas.js';
 import { POSES_EXTREMAS } from './poses-extremas.js';
 
@@ -32,6 +33,6 @@ export function conferirFicha(ficha, { clipes = [] } = {}) {
     if (opcoes.nivel === 0) return [];
     const juntas = juntasDaMalha(malha, ESQUELETO_DO_CORPO);
     const nasPoses = POSES_EXTREMAS.flatMap((p) => { const m = medirPostura(malha, prep, posturaDosGiros(prep, p.giros), juntas, { cruzamento: false }); return [...abaixoDoPiso(p.id, m.juntas), ...acimaDoEsticao(p.id, m.esticao)]; });
-    return [...nasPoses, ...clipes.flatMap((c) => medirNoClipe(malha, prep, c, juntas).recusas)].map((q) => `${versao}: ${q}`);
+    return [...recusasDaMao(malha, { perto: opcoes.detalhe !== 'longe' }), ...nasPoses, ...clipes.flatMap((c) => medirNoClipe(malha, prep, c, juntas).recusas)].map((q) => `${versao}: ${q}`);
   });
 }
