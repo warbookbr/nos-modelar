@@ -198,6 +198,7 @@
     {"arquivo":"tools/testes-lentos.mjs","comandos":["test:lentos","test:rapidos"],"faz":"Guarda a lista dos testes lentos e roda cada uma das duas baterias de teste.","tipo":"gate"}
   ],
   "apoioDeTeste": [
+    {"arquivo":"tools/corpo/golpe-erguido.mjs"},
     {"arquivo":"tools/arquitetura/nucleo-sem-three.mjs"},
     {"pasta":"tools/mcp/fixtures/","arquivos":[
       "tools/mcp/fixtures/ensaio-ponta-a-ponta/receitas/pino-guia.mjs",

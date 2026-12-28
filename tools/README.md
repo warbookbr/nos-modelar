@@ -219,6 +219,7 @@ Outra ferramenta chama, ou é ferramenta de manutenção, que ninguém chama ao 
 
 Só os testes usam; a conferência exige que algum teste importe cada um.
 
+- `corpo/golpe-erguido.mjs`
 - `arquitetura/nucleo-sem-three.mjs`
 - `mcp/fixtures/`, a pasta
 - `modelar/acervo-reduzido.mjs`
