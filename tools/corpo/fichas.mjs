@@ -62,7 +62,7 @@ export function comAceite(aceites, dito, de, para) {
 const semAprovacao = ({ aprovacao: _, aceites: __, ...ficha }) => ({ ...ficha, forma: 'sem-aprovacao' });
 /* os treze movimentos que valem, resolvidos uma vez */
 let movimentos = null;
-const conferirInteira = (ficha) => conferirFicha(ficha, { clipes: (movimentos ??= clipesDoZumbi().map((r) => r.clipe)) });
+const conferirInteira = (ficha) => conferirFicha(ficha, { clipes: (movimentos ??= clipesDoZumbi().map((r) => r.clipe)), manga: true });
 const lista = (recusas) => `${recusas.slice(0, 12).join('\n  ')}${recusas.length > 12 ? `\n  e mais ${recusas.length - 12}` : ''}`;
 
 /**

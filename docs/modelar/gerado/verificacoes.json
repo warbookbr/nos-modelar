@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 939,
+  "verificacoes": 940,
   "gates": 46,
-  "testes": 893,
-  "completas": 162,
+  "testes": 894,
+  "completas": 163,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1602,6 +1602,24 @@
     "teto": "40",
     "origem": "plano dos humanoides com variações, fatia 3, 2026-12-26",
     "prova": "procedural/familias/corpo/imagem-no-corpo.test.mjs, casos \"acusa\" e \"recusa\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/manga.test",
+   "caminho": "procedural/familias/corpo/manga.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pose de braço erguido que achata a manga abaixo do ombro sem mudar o volume de junta nenhuma, e exceção de manga que já não é usada",
+    "escopo": [
+     "procedural/familias/corpo/",
+     "procedural/movimentos/"
+    ],
+    "camada": "rapido",
+    "teto": "30",
+    "origem": "a manga do golpe-a afinando na axila, vista pela pessoa, 2026-12-27",
+    "prova": "procedural/familias/corpo/manga.test.mjs, caso \"acusa o golpe-a de antes\""
    }
   },
   {

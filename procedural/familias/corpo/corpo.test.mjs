@@ -12,6 +12,7 @@ import validador from 'gltf-validator';
 import { describe, expect, it } from 'vitest';
 import { exportarGltf } from '../../../modulos/exportador-gltf/src/index.js';
 import { executarReceita } from '../../../src/autoria/executar-receita.js';
+import { golpeErguido } from '../../../tools/corpo/golpe-erguido.mjs';
 import { escolher, resolver } from '../../../tools/movimento/biblioteca.mjs';
 import { corpoDoPerfil, corpoRigidoDoPerfil } from './cabeca-no-corpo.js';
 import { ESQUELETO_DO_CORPO, corpo, gruposDoCorpo } from './corpo.js';
@@ -117,7 +118,7 @@ describe('as medidas da deformação', () => {
 });
 
 describe('o ombro e os pisos', () => {
-  const golpe = resolver(escolher(['golpe'])).map((x) => x.clipe).find((c) => c.id === 'golpe-a'); const ombro = (m) => junta(medirPostura(m, prep, lerClipeDoCorpo(prep, golpe).postura(0.4), undefined, { cruzamento: false }), 'braco.D');
+  const golpe = golpeErguido(); const ombro = (m) => junta(medirPostura(m, prep, lerClipeDoCorpo(prep, golpe).postura(0.4), undefined, { cruzamento: false }), 'braco.D');
   it('o osso auxiliar segura o golpe, e o braço sem ele estrangula e é recusado', () => {
     const P = structuredClone(PERFIS.zumbi); P.tubos.find((t) => t.id === 'braco').secoes[0].pesos = { 'ombro.E': 0.6, 'braco.E': 0.4 };
     const certo = ombro(malha('zumbi')), ruim = ombro(corpoContinuo(P, ESQUELETO_DO_CORPO)); expect(certo.volume).toBeGreaterThan(0.7); expect(certo.cintura).toBeGreaterThan(0.6); expect(ruim.volume).toBeLessThan(0.6);

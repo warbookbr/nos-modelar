@@ -66,7 +66,7 @@ export const GOLPE = [
         giros: {
           lombar: { flexao: -6, lado: -2, torcao: -10 }, torax: { flexao: -8, lado: -6, torcao: -20 },
           pescoco: { flexao: 12, lado: 4, torcao: 26 }, cabeca: { flexao: -2, lado: 2, torcao: 16 },
-          'ombro.D': { avanco: -10, elevacao: 28 }, 'braco.D': { flexao: 158, abertura: -18, torcao: 0 }, 'antebraco.D': { flexao: 92 }, 'mao.D': { flexao: -40 },
+          'ombro.D': { avanco: -10, elevacao: 38 }, 'braco.D': { flexao: 118, abertura: 30, torcao: 0 }, 'antebraco.D': { flexao: 92 }, 'mao.D': { flexao: -40 },
           'ombro.E': { avanco: 18 }, 'braco.E': { flexao: 52, abertura: -34 }, 'antebraco.E': { flexao: 34 },
         },
       },

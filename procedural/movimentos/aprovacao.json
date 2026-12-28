@@ -62,10 +62,11 @@
       "em": "palitos"
     },
     "golpe-a": {
-      "sha256": "2be0944136e1274b95cedc90a47d3358dc8773cc04ee9121b73856ef49757f65",
+      "sha256": "24277104164e319f1e1af0cb6b88d885bea5040fd33d282827773eaf033b1c2c",
       "esqueleto": "9a2cee36521e7b7af3f9d1281c437bf9e5ed35a1a2b6f9af61c37ec9ecd0c2d8",
-      "pessoa": "2026-12-26",
-      "em": "palitos"
+      "pessoa": "2026-12-27",
+      "em": "palitos",
+      "fala": "Pode trocar"
     },
     "golpe-b": {
       "sha256": "c754887cee4999553833530ad5518209c539075d032f388e37a256bc1596b1b8",

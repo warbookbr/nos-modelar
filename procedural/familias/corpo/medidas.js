@@ -36,6 +36,44 @@ function pedacosDe(faces) {
   const l = new Map(); for (const f of faces) { const q = raiz(f[0]); if (!l.has(q)) l.set(q, []); l.get(q).push(f); } return [...l.values()];
 }
 
+/* A MANGA. A junta do ombro pode guardar volume e a manga, logo abaixo dele, achatar quando o braço sobe. A medida corta a pele de través do braço, a cada 15 mm de 15 a
+   90 mm do pivô, e compara a menor largura do contorno (o fecho dos pontos do corte) com a do repouso no mesmo lugar. Entram as faces que o braço pesa. */
+export const CORTES_DA_MANGA = Object.freeze([15, 30, 45, 60, 75, 90]);
+const PESO_DA_MANGA = 0.15, RAIO_DO_CORTE = 110;
+function eixoDoBraco(prep, postura, lado) {
+  const { posicoes } = cinematicaDireta(prep, postura); const a = vezes(posicoes[prep.indice.get(`braco.${lado}`)], 1000); return [a, unitario(menos(vezes(posicoes[prep.indice.get(`antebraco.${lado}`)], 1000), a))];
+}
+function fechoConvexo(P) {
+  P.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const meia = (l) => { const h = []; for (const p of l) { while (h.length > 1) { const o = h.at(-2), a = h.at(-1); if ((a[0] - o[0]) * (p[1] - o[1]) - (a[1] - o[1]) * (p[0] - o[0]) > 0) break; h.pop(); } h.push(p); } h.pop(); return h; };
+  return [...meia(P), ...meia([...P].reverse())];
+}
+const menorLargura = (H) => Math.min(...H.map((a, i) => { const b = H[(i + 1) % H.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.max(...H.map((p) => Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / L)); }));
+function corteDoBraco(V, faces, [origem, eixo], d) {
+  const c = soma(origem, vezes(eixo, d)); const u = unitario(cruz(eixo, Math.abs(eixo[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), v = cruz(eixo, u); const P = [];
+  for (const f of faces) for (let i = 0; i < 3; i += 1) {
+    const a = V[f[i]], b = V[f[(i + 1) % 3]], x = escalar(menos(a, c), eixo), y = escalar(menos(b, c), eixo); if ((x < 0) === (y < 0)) continue;
+    const q = menos(soma(a, vezes(menos(b, a), x / (x - y))), c); if (tamanho(q) < RAIO_DO_CORTE) P.push([escalar(q, u), escalar(q, v)]);
+  }
+  return P.length > 2 ? menorLargura(fechoConvexo(P)) : null;
+}
+/** O que se calcula uma vez por malha: as faces de cada braço e a largura de cada corte em repouso. */
+export function mangaDaMalha(malha, prep) {
+  const repouso = posturaDosGiros(prep, {});
+  return Object.fromEntries(['E', 'D'].map((lado) => {
+    const doBraco = new Set([`braco.${lado}`, `meio-braco.${lado}`, `antebraco.${lado}`]); const peso = (v) => [...malha.pesos[v]].reduce((s, [n, w]) => s + (doBraco.has(n) ? w : 0), 0);
+    const faces = malha.faces.filter((f) => f.reduce((s, v) => s + peso(v), 0) / 3 > PESO_DA_MANGA); const eixo = eixoDoBraco(prep, repouso, lado);
+    return [lado, { faces, repouso: CORTES_DA_MANGA.map((d) => corteDoBraco(malha.vertices, faces, eixo, d)) }];
+  }));
+}
+/** A menor largura de cada braço na postura, sobre a de repouso no mesmo corte; `vertices` é a malha já deformada nela. */
+export function larguraDaManga(manga, prep, postura, vertices) {
+  return Object.fromEntries(Object.entries(manga).map(([lado, { faces, repouso }]) => {
+    const eixo = eixoDoBraco(prep, postura, lado);
+    return [lado, Math.min(...CORTES_DA_MANGA.map((d, i) => { const l = repouso[i] && corteDoBraco(vertices, faces, eixo, d); return l ? l / repouso[i] : Infinity; }))];
+  }));
+}
+
 /** A postura de graus nos eixos nomeados de cada osso: `{ 'coxa.E': { flexao: -90 } }`. */
 export function posturaDosGiros(prep, giros) {
   const p = posturaDeRepouso(prep); const nomes = Object.keys(giros).filter((n) => !prep.indice.has(n)); if (nomes.length) throw new Error(`corpo: o esqueleto não tem o osso '${nomes[0]}'`);
