@@ -26,6 +26,11 @@ const REALISTA_ANTES = {
    soleira ao alto da janela: `dobra` é o quanto a chapa cai da barriga à soleira, `arqueia`, o quanto a janela é abaulada, e `vinco`, a mudança de
    inclinação na linha de cintura. `tetoFirme` diz o teto em frações do perfil: a coroa ao longo pelo comprimento do teto, a de través pela meia
    largura dele, e os raios em que o teto vira vidro ou lado pela altura da cabine */
+const REALISTA_DA_HASTE = {
+  ...REALISTA_ANTES, ladoInteiro: true, dobra: 46, arqueia: 14, vinco: 0, largoDoArco: 105, uniaoAtras: 30, plantaDaCabine: 22, vidro: 40, flechaDoVidro: 5,
+  tetoFirme: { coroaAoLongo: 0.011, coroaDeTraves: 0.028, raioNoParaBrisa: 0.18, raioNoVidroTraseiro: 0.18, raioNaPortaDeTras: 0.12, raioNoLado: 0.06 },
+};
+/* `realistaDaHaste` é a mesma chapa com o retrovisor de antes, na haste; `espelhoNaJanela` o põe no triângulo da janela da frente */
 export const VERSOES = Object.freeze({
   suavizada: {
     planta: 46, plantaAtras: 34, barriga: 12, inclina: 0.02, quinaDaCintura: 26, concavo: 0, arco: 6, largoDoArco: 120,
@@ -38,10 +43,8 @@ export const VERSOES = Object.freeze({
     pontaEmPlanta: 92, pontaDeitada: 34, cantoDeCima: 74, cantoDaPonta: 215, bordaDoCapo: 120, fundo: 70, tetoLado: 96, tetoVidro: 170, coluna: 62, uniao: 14, uniaoAtras: 60, paraChoqueNaChapa: false, cauda: 0,
   },
   realistaAntes: REALISTA_ANTES,
-  realista: {
-    ...REALISTA_ANTES, ladoInteiro: true, dobra: 46, arqueia: 14, vinco: 0, largoDoArco: 105, uniaoAtras: 30, plantaDaCabine: 22, vidro: 40, flechaDoVidro: 5,
-    tetoFirme: { coroaAoLongo: 0.011, coroaDeTraves: 0.028, raioNoParaBrisa: 0.18, raioNoVidroTraseiro: 0.18, raioNaPortaDeTras: 0.12, raioNoLado: 0.06 },
-  },
+  realistaDaHaste: REALISTA_DA_HASTE,
+  realista: { ...REALISTA_DA_HASTE, espelhoNaJanela: true },
 });
 
 /* o quanto a direção vira do teto para um vidro que sobe de `baixo` a `alto` */

@@ -18,6 +18,7 @@ const ACABAMENTO = {
 };
 const FORA = 60;
 const m2 = (a, b, t) => a + (b - a) * t;
+const limitado = (t) => Math.min(1, Math.max(0, t));
 const naReta = ([a, b], y) => a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]);
 
 /** `luzes` é a opção de farol de `farois.mjs` (A, B ou C), só na versão realista; sem ela sai o farol do primeiro desenho. */
@@ -25,7 +26,7 @@ export function carroCurvo(pedido, versao, { luzes = null } = {}) {
   const E = solidoDoCarro(parametrosDoCarro({ ...pedido, detalhe: 'detalhado' })).esqueleto;
   const { A } = E;
   const C = campoDoCarro(E, VERSOES[versao]);
-  const W = ACABAMENTO[versao === 'realistaAntes' ? 'realista' : versao];
+  const W = ACABAMENTO[versao.startsWith('realista') ? 'realista' : versao];
   const V3 = versao.startsWith('realista');
   const LISAS = Boolean(VERSOES[versao].ladoInteiro);
   const linhasDasPortas = {};
@@ -83,6 +84,8 @@ export function carroCurvo(pedido, versao, { luzes = null } = {}) {
   const JANELA = { dianteira: 'janelaDianteira', traseira: 'janelaTraseira', fixa: 'janelaFixa' };
   /* a janela sobe da linha do ombro o bastante para a chapa do pé dela aparecer, e fecha antes da coluna */
   const janelas = Object.fromEntries(Object.entries(E.janelas).map(([k, pts]) => [k, limparContorno(pts.map(([z, y]) => [z, Math.max(y, A.yCintura + 10)]))]));
+  /* o triângulo do retrovisor: a ponta da frente da janela, até a divisa em pé onde começa o vidro */
+  const triangulo = VERSOES[versao].espelhoNaJanela && janelas.dianteira ? trianguloDoRetrovisor(janelas.dianteira, e) : null;
   if (V3) {
     /* a faixa de vidro inteira: um contorno só, com as colunas de porta em preto atrás dos vidros */
     for (const grupo of [['dianteira', 'traseira'], ['fixa']]) {
@@ -93,7 +96,12 @@ export function carroCurvo(pedido, versao, { luzes = null } = {}) {
       const faixa = [0.35 * X, X + 40];
       tiras.push(...osDois(prisma('lado', arredondar(contorno, raio, 8), faixa, plano('borracha', 30)).subtract(vidroFundo)));
       const dentro = prisma('lado', arredondar(encolher(contorno, JUNTA), raio - JUNTA, 8), faixa, plano('vidro', 30));
-      const inteiro = dentro.intersect(vidroFora).subtract(vidroFundo);
+      let inteiro = dentro.intersect(vidroFora).subtract(vidroFundo);
+      if (triangulo && daqui.includes('dianteira')) {
+        const daDivisa = (z) => caixa([0, X + 40], [0, A.altura + 90], [z, 4000], plano('borracha', 30));
+        nosDois('triangulo do retrovisor ', 'vidros', dentro.intersect(daDivisa(triangulo.zDivisa)).intersect(pele(C.cabine, C.limitesDaCabine, RECUO_DO_VIDRO, 'borracha', 0.5)).subtract(vidroFundo), ['lataria']);
+        inteiro = inteiro.subtract(daDivisa(triangulo.zDivisa - 5));
+      }
       const colunas = [];
       if (daqui.length > 1) {
         const [zA, zB] = [Math.min(...janelas.dianteira.map((p) => p[0])), Math.max(...janelas.traseira.map((p) => p[0]))];
@@ -266,7 +274,7 @@ export function carroCurvo(pedido, versao, { luzes = null } = {}) {
       return [z, yy];
     });
     const raio = V1 ? 0 : contorno.map(([, y]) => (y > yJ ? 40 : y < A.ySoleira + 90 ? 46 : 400));
-    const lisa = LISAS && E.portas.traseira && janela && linhaDaPorta(nome, pts, janela, yJ + DO_VIDRO, DO_VIDRO, A);
+    const lisa = LISAS && (nome === 'dianteira' || E.portas.traseira) && janela && linhaDaPorta(nome, pts, janela, yJ + DO_VIDRO, DO_VIDRO, A);
     const linha = lisa ? lisa : arredondarPor(limparContorno(contorno), Array.isArray(raio) ? raio.slice(0, limparContorno(contorno).length) : contorno.map(() => 0), 7);
     const caminho = repartir(linha, PASSO, true).map(([z, y]) => doLado(y, z));
     linhasDasPortas[nome] = caminho.filter(Boolean);
@@ -380,22 +388,38 @@ export function carroCurvo(pedido, versao, { luzes = null } = {}) {
   {
     const zJ = Math.max(...janelas.dianteira.filter(([, y]) => y < A.yCintura + 40).map((p) => p[0]));
     const yB = E.corpo.at(-1)[1];
-    const [cx, cy, cz] = [X + 82, yB + 88, zJ - 66];
-    const meia = [92, 62, 66];
+    const meia = triangulo ? [92 * e, 62 * e, 66 * e] : [92, 62, 66];
+    const noVidro = (y, z) => noCaminho(C.cabine, [X + 80, y, z], [0, y, z], -RECUO_DO_VIDRO)[0];
+    /* no triângulo, a casca fica rente à base da janela e a 45 mm do vidro, no meio da altura dela */
+    const yCasca = triangulo && triangulo.yBase + 12 * e + meia[1];
+    const [cx, cy, cz] = triangulo ? [noVidro(yCasca, triangulo.pe[0]) + 45 * e + meia[0], yCasca, triangulo.pe[0]] : [X + 82, yB + 88, zJ - 66];
     const forma = V1 ? 6 : 3;
     /* a casca cheia, mais larga em cima e fina para a frente */
     const casca = (x, y, z) => { const t = (z - cz) / meia[2]; const afina = 1 - 0.2 * Math.max(0, t) ** 2; const [a, b, c] = [(x - cx) / (meia[0] * afina), (y - cy + 5 * t) / (meia[1] * afina), t]; const r = (Math.abs(a) ** forma + Math.abs(b) ** forma + Math.abs(c) ** (V1 ? 6 : 2.4)) ** (1 / forma); return (r - 1) * 60; };
-    const cheia = solido(embrulharBola(casca, [cx, cy, cz], 1.5 * meia[0], V1 ? 3 : V3 ? 14 : 8), V1 ? plano('lataria', 25) : chapa('lataria', casca));
+    const cheia = solido(embrulharBola(casca, [cx, cy, cz], 1.5 * meia[0], V1 ? 3 : triangulo ? 20 : V3 ? 14 : 8), V1 ? plano('lataria', 25) : chapa('lataria', casca));
     const zE = cz - meia[2] * 0.42;
     const corte = caixa([cx - 200, cx + 200], [cy - 200, cy + 200], [cz - 400, zE], plano('grade'));
     const oval = (enc) => { const pts = []; for (let i = 0; i < (V1 ? 12 : 40); i += 1) { const g = (2 * Math.PI * i) / (V1 ? 12 : 40); let [a, b] = [0, 200]; for (let k = 0; k < 30; k += 1) { const m = (a + b) / 2; if (casca(cx + m * Math.cos(g), cy + m * Math.sin(g), zE) < 0) a = m; else b = m; } pts.push([cx + (a - enc) * Math.cos(g), cy + (a - enc) * Math.sin(g)]); } return pts; };
     const cava = prisma('frente', oval(7), [zE - 20, zE + 12], plano('grade', 30));
     const casco = cheia.subtract(corte).subtract(cava);
+    if (triangulo) {
+      /* o pé: do meio do triângulo até dentro da casca, curto e grosso, mais largo na raiz */
+      const { pe: [zP, yP], raizDoPe } = triangulo;
+      const xP = noVidro(yP, zP);
+      const [xFim, yFim] = [cx - 0.5 * meia[0], cy - 0.3 * meia[1]];
+      const secao = (x, y, z, a, b) => circulo(1, 40).map(([p, q]) => { const r = (Math.abs(p) ** 3 + Math.abs(q) ** 3) ** (-1 / 3); return [x, y + q * r * b, z + p * r * a]; });
+      const haste = porSecoes(Array.from({ length: 13 }, (_, i) => { const t = i / 12; const s = t * t * (3 - 2 * t); const meio = (raizDoPe / 1.13) * (0.74 + 0.26 * (1 - t) ** 4); return secao(m2(xP - 10, xFim, t), m2(yP, yFim, s), zP + 10 * e * s, meio, meio); }), plano('paraChoque', 50));
+      const tri = corpos.find((c) => c.nome === 'triangulo do retrovisor Esq').m;
+      nosDois('retrovisor', 'retrovisores', casco, []);
+      nosDois('pe do retrovisor', 'retrovisores', haste.subtract(cheia).subtract(tri), ['triangulo do retrovisor *', 'retrovisor*']);
+      nosDois('espelho', 'retrovisores', prisma('frente', oval(7), [zE + 5, zE + 12], plano('espelho', 30)), ['retrovisor*']);
+    } else {
     const p = [doLado(yB - 12, zJ - 34)[0], yB - 12, zJ - 34];
     const secoes = [[p[0] - 26, yB - 22, 15, 30], [p[0] + 14, yB - 2, 13, 27], [X + 20, cy - meia[1] * 0.72, 12, 25], [X + 48, cy - meia[1] * 0.3, 12, 25]].map(([x, y, ry, rz], i) => circulo(1, V1 ? 8 : 20).map(([a, b]) => [x - (i > 1 ? 0.55 : 0.2) * b * ry, y + b * ry * (i > 1 ? 0.6 : 1), zJ - 44 + a * rz]));
     nosDois('retrovisor', 'retrovisores', casco, []);
     nosDois('pe do retrovisor', 'retrovisores', semLataria(porSecoes(secoes, plano('paraChoque', V1 ? 0 : 60))).subtract(cheia).subtract(unir(corpos.filter((c) => c.nome === 'janelaDianteiraEsq').map((c) => c.m))), ['lataria', 'retrovisor*']);
     nosDois('espelho', 'retrovisores', prisma('frente', oval(7), [zE + 5, zE + 12], plano('espelho', 30)), ['retrovisor*']);
+    }
   }
 
   /* ---------------------------------------------------------------- limpadores: a palheta corre sobre o vidro e o braço nasce no pé dele */
@@ -466,7 +490,7 @@ export function carroCurvo(pedido, versao, { luzes = null } = {}) {
 
   corpos.unshift({ nome: 'lataria', grupo: 'lataria', m: lataria, apoios: [] });
   /* `pele` é a chapa de fora antes dos cortes, que é onde a ondulação se mede */
-  return { E, C, corpos, pele: malhas.get('carro 0 1'), voltasDasLentes, linhasDasPortas };
+  return { E, C, corpos, pele: malhas.get('carro 0 1'), voltasDasLentes, linhasDasPortas, triangulo, janelas };
 }
 
 /* ================================================================ os contornos */
@@ -495,6 +519,25 @@ const arredondarPor = (pts, raios, passos) => arredondar(pts, raios, passos);
 /* onde um contorno cruza uma altura */
 function cortesNaAltura(pts, y) {
   return pts.flatMap((a, i) => { const b = pts[(i + 1) % pts.length]; return (a[1] <= y) !== (b[1] <= y) ? [a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1])] : []; });
+}
+/** O triângulo do retrovisor, pela janela da frente: ele vai da ponta dela até onde a borda inclinada chega a 0,38 da altura, e nunca passa de 0,3
+    do comprimento. Numa janela de frente quase em pé essa conta daria uma lasca, e a peça vira uma faixa de 90 mm com a mesma divisa. O pé
+    nasce no centro do maior círculo que cabe nela. */
+export function trianguloDoRetrovisor(janela, e) {
+  const [zs, ys] = [janela.map((p) => p[0]), janela.map((p) => p[1])];
+  const [zPonta, yBase, alto] = [Math.max(...zs), Math.min(...ys), Math.max(...ys) - Math.min(...ys)];
+  const h = 0.38 * alto;
+  const pelaAltura = zPonta - Math.max(...cortesNaAltura(janela, yBase + h));
+  const faixa = pelaAltura < 90 * e;
+  const comprido = Math.min(Math.max(pelaAltura, 90 * e), 0.3 * (zPonta - Math.min(...zs)));
+  const zDivisa = zPonta - comprido;
+  /* o maior círculo que cabe na peça, o mais baixo se houver mais de um */
+  const lados = janela.map((a, i) => [a, janela[(i + 1) % janela.length]]);
+  const ate = ([z, y]) => Math.min(z - zDivisa, ...lados.map(([a, b]) => { const [u, w] = [b[0] - a[0], b[1] - a[1]]; const t = limitado(((z - a[0]) * u + (y - a[1]) * w) / (u * u + w * w)); return Math.hypot(z - a[0] - u * t, y - a[1] - w * t); }));
+  let [raio, pe] = [0, null];
+  for (let y = yBase + 10; y <= yBase + h; y += 1) { const borda = Math.max(...cortesNaAltura(janela, y)); for (let z = zDivisa + 1; z < borda; z += 1) { const r = ate([z, y]); if (r > raio + 0.01) [raio, pe] = [r, [z, y]]; } }
+  /* na raiz o pé fica a 14 mm da moldura, 5 além da folga do vidro */
+  return { zDivisa, zPonta, yBase, comprido, faixa, pe, raizDoPe: raio - 14 * Math.max(1, e) };
 }
 /* o contorno de uma porta por retas e arcos tangentes, em [z, y]: em cima e na coluna, à distância `d` da janela; na porta de trás, uma volta só
    sai da janela e pousa no arco, a que a linha segue com folga constante até a soleira */

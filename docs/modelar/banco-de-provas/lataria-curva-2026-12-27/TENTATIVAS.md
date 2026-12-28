@@ -144,3 +144,35 @@ A mudança de sentido da linha de trás vista de lado é a passagem da volta par
 Com o farol A, os quatro carros dão 0 aresta aberta, 0 peça solta e 0 par cruzado, e as medidas ficam a até 0,2 mm do pedido. O sedã tem 284.352 triângulos, contra 311.864, e leva cerca de 40 s. Com os faróis B e C o sedã também dá 0 nas mesmas conferências. A van, a perua e a picape também saem fechadas. O `compacto` solta a luz de ré do farol antigo a 4,6 mm, antes e depois da troca.
 
 O que ainda não está bom: com o ombro liso, a lateral não tem nenhum vinco e o volume vem só dos para-lamas. Os cantos das janelas são quase vivos em cima, o que deixa a cabine com ar de carro antigo. O reflexo em listras ainda serrilha na volta do arco de trás. A tampa do porta-malas é lisa e reta.
+
+## O retrovisor no triângulo da janela
+
+A pessoa aprovou a versão realista e pediu: "só antes disso precisa ajustar os retrovisores dentro da moldura da janela ou aonde ele pertence, não me lembro como é em carro" (por: brigsd, 2026-12-28). A troca está em `retrovisor-antes-e-depois.png` e, nos quatro carros, em `retrovisor-outros-carros.png`. Os números saem de `node medir-retrovisor.mjs <perfil>`. O código guarda o retrovisor de antes como `realistaDaHaste`, e as folhas da seção acima o mostram.
+
+O retrovisor ficou no canto dianteiro de baixo da janela da frente. Uma peça preta e opaca toma a ponta aguda dela e acompanha a base e a borda inclinada com a folga do vidro. A divisa com o vidro é em pé. O pé sai do centro do maior círculo que cabe nessa peça e entra no lado de dentro da casca.
+
+A peça vai da ponta da janela até onde a borda inclinada chega a 0,38 da altura, sem passar de 0,3 do comprimento. Se isso der menos de 90 mm na largura do sedã, a janela é quase em pé, e a peça vira uma faixa de 90 mm com a mesma divisa. Dos 19 perfis, só o `suv-curto` cai na faixa, com 96 mm, e sai fechado. A van dá triângulo de 181 mm. Os três conversíveis não têm janela da frente no esqueleto e ficam sem a peça.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| O tamanho do pé pode ser uma fração do comprimento e da altura do triângulo. | Os quatro carros. | Na SUV, de janela mais em pé, a raiz do pé encostava na lataria. | O pé sai do maior círculo que cabe na peça, e fica a 17,8 mm da lataria na SUV. |
+| A linha nova da porta só serve a carro de quatro portas. | Picape, de perto. | A linha da frente ainda fazia o joelho junto da ponta da janela. | A regra passou a valer também com duas portas. |
+
+| Medida | Sedã | Hatch | SUV | Picape |
+| --- | --- | --- | --- | --- |
+| Pé ao triângulo, pé à casca e espelho à casca, em mm | 0 | 0 | 0 | 0 |
+| Arestas abertas, peças soltas e pares cruzados | 0 | 0 | 0 | 0 |
+| Pé até a lataria, em mm | 15,3 | 15,5 | 17,8 | 17,0 |
+| Pé por dentro da linha da porta, em mm | 34,1 | 34,2 | 37,4 | 37,6 |
+| Folga do triângulo e do vidro na moldura, em mm | 9 e 9 | 9 e 9 | 9 e 9 | 9 e 9 |
+| Folga entre o triângulo e o vidro, em mm | 5 | 5 | 5 | 5 |
+| Casca, largura x altura x fundo, em mm | 184 x 125 x 94 | 184 x 125 x 94 | 203 x 138 x 103 | 201 x 136 x 102 |
+| Casca até o vidro e a lataria, em mm | 38,4 | 39,0 | 44,6 | 42,1 |
+| Diferença entre os dois lados, em mm³ | 0 | 0 | 0 | 0 |
+| Largura do carro e pedida, em mm | 1.650,1 e 1.650 | 1.650,1 e 1.650 | 1.820,2 e 1.820 | 1.800,1 e 1.800 |
+| Largura com os retrovisores, em mm | 1.974 | 1.984 | 2.210 | 2.154 |
+| Triângulos do carro | 289.268 | 281.272 | 319.566 | 313.698 |
+
+Os controles acusaram todos. O pé 90 mm para a frente ficou 28 mm fora da linha da porta. O pé 25 mm para fora ficou a 24 mm do triângulo e saiu como solto. A casca 70 mm para fora saiu solta, a 60 mm do pé. O pé 60 mm para baixo cruzou 77.865 mm³ da lataria. O triângulo 4 mm para cima deu folgas de 13 e 5,8 mm e 45.574 mm³ entre os dois lados. Um triângulo de malha a menos deu 3 arestas abertas, e o retrovisor contado na largura deu 1.974,4 mm.
+
+O que ainda não está bom: o preto do triângulo e o do vidro são próximos, e de longe a divisa quase some. O espelho é cinza liso e não reflete o carro. A caçamba da picape segue tampada, para a fatia seguinte.
