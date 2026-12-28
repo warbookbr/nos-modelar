@@ -107,6 +107,18 @@ As posições (aberta, relaxada, garra, punho e, só na completa, apontar e segu
 
 Pedida no mesmo dia, depois da fatia 7. É só forma, sem osso novo, pelo método que desenha os dedos da mão em `tubos.js`. Entra como opção de quem aparece descalço, e o pé calçado continua como está. O corpo descalço ganha teto de triângulos próprio, medido na fatia, acima dos 3.300 do corpo comum; os dedos das duas mãos custaram 188. Gate: malha idêntica sem a opção; sola no chão nos clipes de andar; dedos sem se atravessar na faixa de tamanhos do pé; a pessoa aprova a forma.
 
+### 9. Validação por anatomia medida
+
+Pedida pela pessoa em 2026-12-28 ("Pode pôr no plano"), com o movimento antes da forma. Entram só números de estudos publicados, com a fonte ao lado de cada um; nenhum modelo de corpo de terceiro entra. O SMPL fica fora, porque o uso comercial dele pede licença à parte.
+
+A parte do movimento não espera as fatias 5 a 8. Hoje `esqueletos.js` limita cada osso sozinho, com faixas sem fonte escrita, e nada confere se ossos ligados se movem juntos. Os limites de ombro, cotovelo, quadril, joelho e tornozelo passam a ser comparados com a [amplitude das juntas medida pelo CDC](https://archive.cdc.gov/www_cdc_gov/ncbddd/jointrom/index.html) em 674 pessoas de 2 a 69 anos. Ela é passiva, com o examinador movendo a junta, e serve de teto, e não de movimento típico. Uma medida nova confere se a cintura do ombro acompanha a subida do braço, pelo [ritmo do ombro](https://pmc.ncbi.nlm.nih.gov/articles/PMC2841046), de cerca de 2 graus do braço para 1 da escápula. O esqueleto tem a clavícula e não a escápula, então a conversão de uma para a outra se estabelece na fatia, com fonte. O caso conhecido é a `queda-a`, com o braço a 170 graus e a clavícula em 18.
+
+Na pessoa viva a medida recusa. No zumbi ela avisa e não barra, porque ele foge do normal de propósito. Clipe já aprovado que reprovar vai à pessoa e não muda sozinho. Gate: a `queda-a` atual é acusada, um defeito plantado por junta também, e a lista do que os clipes aprovados acusam é vista pela pessoa antes de a recusa valer.
+
+A parte da forma entra com as alturas da fatia 6. A proporção entre altura, ombros, quadril, braço e perna se confere contra as 93 medidas de 6.068 pessoas do [ANSUR II](https://www.openlab.psu.edu/ansur2/), homens e mulheres separados. São militares, não representam a população geral, e a página não declara licença: a licença se confere antes de qualquer número entrar. Gate: as fichas aprovadas passam ou têm exceção nomeada, e um corpo de proporção impossível é recusado.
+
+Para a torção da pele não há fonte escolhida; valem as medidas próprias de volume, largura e quina até uma pesquisa achar outra.
+
 ## Gate de saída
 
 1. Ao menos 90% de um sorteio novo de 96 passa em poses, clipes e nas quatro versões.
@@ -127,6 +139,7 @@ Pedida no mesmo dia, depois da fatia 7. É só forma, sem osso novo, pelo métod
 | 6 | o lote de 24 pessoas |
 | 7 | as mãos simples e completa em cada posição, e um zumbi agarrando |
 | 8 | o pé descalço parado e andando |
+| 9 | a lista dos movimentos acusados, com a imagem de cada um |
 
 ## Riscos e parada
 
