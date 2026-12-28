@@ -20,7 +20,7 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
 
 ## Filtro Agent-First
 
-**USAR DIRETO** as operações do núcleo que fazem e cortam chapa curva: a rede de curvas, a subdivisão, a abertura por contorno e os painéis por vãos. **REFATORAR** a família para que o perfil dê as curvas da chapa como hoje dá as vistas. **ADIAR** o interior dos carros fechados, o vidro transparente das janelas e a pintura com verniz.
+**USAR DIRETO** as operações do núcleo que fazem e cortam chapa curva: a rede de curvas, a subdivisão, a abertura por contorno e os painéis por vãos. **REFATORAR** a família para que o perfil dê as curvas da chapa como hoje dá as vistas. **ADAPTAR** a cabine dos conversíveis ao carro fechado e a articulação do projeto às portas. **ADIAR** a pintura com verniz e o capô e a tampa que abrem.
 
 ## Incluído
 
@@ -29,13 +29,14 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
 - para-lamas com volume em volta das rodas;
 - frente e traseira arredondadas, com faróis, lanternas, grade e para-choques que seguem a chapa;
 - as linhas de porta, capô e tampa na chapa curva;
+- as três construções do mesmo carro, como opção do gerador: `inteiro`, com as portas riscadas na chapa; `portas`, com a carroceria oca e cada porta uma peça que abre com o vidro e o retrovisor dela; `interior`, que soma bancos, painel, volante e forros, com os vidros das janelas transparentes;
 - a conferência da superfície, com defeito plantado: ondulação, dobra que ninguém pediu, encontro aberto e peça fora da chapa.
 
 ## Excluído
 
 - mudança de forma nos carros já aprovados, simples, detalhados, `brinquedo` e `minimo`;
 - carro que copie modelo ou marca real;
-- interior nos carros fechados, vidro transparente nas janelas e material novo fora dos faróis e lanternas;
+- capô e tampa do porta-malas que abrem, e material novo fora dos faróis, das lanternas e dos vidros;
 - operação nova no núcleo: se a fatia 1 mostrar que falta uma, a fatia para e a pessoa decide.
 
 ## Gate de saída
@@ -52,7 +53,7 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
 1. O desenho: o mesmo sedã em três versões de lataria, a suavizada, a intermediária e a realista, ao lado do detalhado de hoje, com os triângulos, o tempo de geração e o que cada uma pede do gerador; a pessoa escolhe a versão e o teto.
 
    Feita em 2026-12-28, com as medidas em [`TENTATIVAS.md`](../banco-de-provas/lataria-curva-2026-12-27/TENTATIVAS.md). A pessoa escolheu a versão realista, já com o teto firme, as linhas de porta limpas e a lente transparente com cores novas só nos faróis e lanternas: "sim, aprovo e pode construir os quatro, só antes disso precisa ajustar os retrovisores dentro da moldura da janela ou aonde ele pertence" (por: brigsd, 2026-12-28). Os faróis A, B e C ficam os três: "as 3 variações pode ser, já que o motor pode gerar né" (por: brigsd, 2026-12-28). O teto de triângulos ela fixa ao ver os quatro carros; o sedã do desenho tem 284.352. Os conversíveis ainda quebram e as picapes saem com a caçamba tampada.
-2. O retrovisor no lugar certo e a técnica escolhida no gerador, no sedã, no hatch, no SUV e na picape, com os três faróis como opção, a conferência da superfície e o aceite.
+2. O retrovisor no lugar certo e o sedã no gerador nas três construções, uma de cada vez e nesta ordem: `inteiro`, `portas` e `interior`, com os três faróis como opção e a conferência da superfície. A pessoa pediu as portas: "e não tem como fazer as portas peças a parte? Para poderem abrir, com o vidro nelas em si como abertura bonitinho?", e aprovou: "sim, aprovo e pode começar pelo sedã. Assim da pra ensinar o gerador/ motor a fazer carro fechado da maneira como esta agora, sem as portas separadas, depois com elas separadas, depois com interior. Assim o gerador passa a cobrir as variações" (por: brigsd, 2026-12-28). A porta abre sem atravessar a carroceria em todo o curso, e o aceite vê o sedã de portas fechadas e abertas. O hatch, o SUV e a picape vêm depois do aceite do sedã, nas mesmas três construções.
 3. Os outros perfis, com o aceite e a assinatura.
 4. A skill, a prova com o agente novo e o fechamento.
 
