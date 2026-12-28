@@ -10,17 +10,10 @@
   "prova"
  ],
  "contagem": {
-<<<<<<< HEAD
-  "verificacoes": 940,
+  "verificacoes": 941,
   "gates": 46,
-  "testes": 894,
-  "completas": 163,
-=======
-  "verificacoes": 938,
-  "gates": 46,
-  "testes": 892,
-  "completas": 161,
->>>>>>> origin/main
+  "testes": 895,
+  "completas": 164,
   "pendentes": 777,
   "gatesPendentes": 0
  },
