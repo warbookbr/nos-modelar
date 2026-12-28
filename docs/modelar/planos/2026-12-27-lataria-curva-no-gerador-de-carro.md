@@ -20,7 +20,7 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
 
 ## Filtro Agent-First
 
-**USAR DIRETO** as operações do núcleo que fazem e cortam chapa curva: a rede de curvas, a subdivisão, a abertura por contorno e os painéis por vãos. **REFATORAR** a família para que o perfil dê as curvas da chapa como hoje dá as vistas. **ADIAR** o interior dos carros fechados, o vidro transparente e a pintura com verniz.
+**USAR DIRETO** as operações do núcleo que fazem e cortam chapa curva: a rede de curvas, a subdivisão, a abertura por contorno e os painéis por vãos. **REFATORAR** a família para que o perfil dê as curvas da chapa como hoje dá as vistas. **ADIAR** o interior dos carros fechados, o vidro transparente das janelas e a pintura com verniz.
 
 ## Incluído
 
@@ -35,7 +35,7 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
 
 - mudança de forma nos carros já aprovados, simples, detalhados, `brinquedo` e `minimo`;
 - carro que copie modelo ou marca real;
-- interior nos carros fechados, vidro transparente e material novo;
+- interior nos carros fechados, vidro transparente nas janelas e material novo fora dos faróis e lanternas;
 - operação nova no núcleo: se a fatia 1 mostrar que falta uma, a fatia para e a pessoa decide.
 
 ## Gate de saída
@@ -51,8 +51,8 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
 
 1. O desenho: o mesmo sedã em três versões de lataria, a suavizada, a intermediária e a realista, ao lado do detalhado de hoje, com os triângulos, o tempo de geração e o que cada uma pede do gerador; a pessoa escolhe a versão e o teto.
 
-   Andamento em 2026-12-28: as três versões estão desenhadas e medidas em [`TENTATIVAS.md`](../banco-de-provas/lataria-curva-2026-12-27/TENTATIVAS.md), com 65.918, 112.442 e 207.536 triângulos. As curvas saem das medidas do perfil. Dos 19 perfis, os conversíveis ainda quebram e as picapes saem com a caçamba tampada. Falta a pessoa escolher a versão e o teto. A pessoa pediu faróis melhores: há três opções de farol e lanterna para a versão realista, e as três ficam como opção do gerador. Falta ela dizer se aceita a lente transparente e as cores novas, que o plano deixa de fora. Ela também apontou a linha das portas e o teto da versão realista, que foram redesenhados e aguardam a resposta dela.
-2. A técnica escolhida no gerador, em quatro carros de formas diferentes, com a conferência da superfície e o aceite.
+   Feita em 2026-12-28, com as medidas em [`TENTATIVAS.md`](../banco-de-provas/lataria-curva-2026-12-27/TENTATIVAS.md). A pessoa escolheu a versão realista, já com o teto firme, as linhas de porta limpas e a lente transparente com cores novas só nos faróis e lanternas: "sim, aprovo e pode construir os quatro, só antes disso precisa ajustar os retrovisores dentro da moldura da janela ou aonde ele pertence" (por: brigsd, 2026-12-28). Os faróis A, B e C ficam os três: "as 3 variações pode ser, já que o motor pode gerar né" (por: brigsd, 2026-12-28). O teto de triângulos ela fixa ao ver os quatro carros; o sedã do desenho tem 284.352. Os conversíveis ainda quebram e as picapes saem com a caçamba tampada.
+2. O retrovisor no lugar certo e a técnica escolhida no gerador, no sedã, no hatch, no SUV e na picape, com os três faróis como opção, a conferência da superfície e o aceite.
 3. Os outros perfis, com o aceite e a assinatura.
 4. A skill, a prova com o agente novo e o fechamento.
 
