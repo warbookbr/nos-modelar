@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 941,
+  "verificacoes": 942,
   "gates": 46,
-  "testes": 895,
-  "completas": 164,
+  "testes": 896,
+  "completas": 165,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -509,6 +509,23 @@
     "teto": "25",
     "origem": "2026-12-26, plano do pacote para o jogo, fatia 2",
     "prova": "os defeitos plantados e as mudanças quebradoras, cada um sobre um pacote que passa"
+   }
+  },
+  {
+   "id": "modulos/pacote-gltf/tests/medidas.test",
+   "caminho": "modulos/pacote-gltf/tests/medidas.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o manifesto diz um espaço que a malha não ocupa, o pacote sem a medida deixa de valer, ou o clipe alarga sem a comparação avisar",
+    "escopo": [
+     "modulos/pacote-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "15",
+    "origem": "2026-12-27, o jogo escrevia à mão a lista do que cabe na porta e um clipe deixou de caber sem ninguém ver",
+    "prova": "tests/medidas.test.js, a caixa girada contra a conta à mão e a mesma caixa girada ao contrário"
    }
   },
   {

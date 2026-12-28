@@ -521,7 +521,16 @@ namespace Modelar.Pacote.Editor
                 var feito = Gravar(novo, caminho);
                 prontos.Add(feito);
                 var v = C(c, "velocidade");
-                comp.clipes.Add(new PacoteModelar.Clipe { id = id, clipe = feito, repete = repete, duracao = duracao, temVelocidade = v != null, velocidade = v != null ? Ponto(v) : Vector3.zero });
+                var doJogo = new PacoteModelar.Clipe { id = id, clipe = feito, repete = repete, duracao = duracao, temVelocidade = v != null, velocidade = v != null ? Ponto(v) : Vector3.zero };
+                var medidas = O(C(c, "medidas"));
+                if (medidas != null)
+                {
+                    float M(string campo) => Convert.ToSingle(C(medidas, campo), CultureInfo.InvariantCulture);
+                    doJogo.temMedidas = true;
+                    doJogo.largura = M("largura"); doJogo.ladoMaior = M("ladoMaior"); doJogo.esquerda = M("esquerda"); doJogo.direita = M("direita");
+                    doJogo.altura = M("altura"); doJogo.frente = M("frente"); doJogo.atras = M("atras");
+                }
+                comp.clipes.Add(doJogo);
             }
             return prontos;
         }

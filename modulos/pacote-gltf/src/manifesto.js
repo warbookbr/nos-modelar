@@ -36,11 +36,13 @@ const quatro = lista(numero, 4, 4);
 
 const OSSO = obj({ nome: texto, pai: ouNulo(texto), translacao: tres, rotacao: quatro, escala: tres });
 const NO = obj({ nome: texto, pai: ouNulo(texto), translacao: tres, rotacao: quatro, escala: tres, matriz: ouNulo(lista(numero, 16, 16)), malha: ouNulo(texto), pele: logico });
+/* o espaço que o clipe ocupa (ver medidas.js); opcional, e refeito na conferência quando vem */
+const MEDIDAS = obj({ largura: positivo, ladoMaior: numero, esquerda: numero, direita: numero, altura: numero, frente: numero, atras: numero });
 const CLIPE = obj({
   id: texto, sha256: sha, duracao: positivo, repete: logico, velocidade: ouNulo(tres),
   contatos: lista(obj({ apoio: texto, ponto: texto, de: positivo, ate: positivo, arrasta: logico }, ['apoio', 'ponto', 'arrasta'])),
-  eventos: lista(obj({ nome: texto, tempo: positivo })), conteudo: sha,
-});
+  eventos: lista(obj({ nome: texto, tempo: positivo })), conteudo: sha, medidas: MEDIDAS,
+}, ['medidas']);
 const TABELA = obj({ ...Object.fromEntries(GRUPOS_DA_TABELA.map((g) => [g, mapa(ouNulo(texto))])), aceitas: nomes }, [...GRUPOS_DA_TABELA, 'aceitas']);
 const DOS_DECLARADOS = {
   encaixes: lista(obj({ id, osso: texto, posicao: tres, giro: quatro }), 1),

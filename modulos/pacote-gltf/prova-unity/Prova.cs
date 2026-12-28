@@ -149,6 +149,8 @@ public static class Prova
     {
         var r = Instalar("v1");
         Conferir("primeira instalação", r.montados == 2 && r.recusados == 0, r.relatorio.Trim());
+        var medidos = Prefab_("a").GetComponent<PacoteModelar>().clipes;
+        Conferir("o componente leva as medidas de cada clipe", medidos.Count > 0 && medidos.All(c => c.temMedidas && c.altura > 0 && c.largura > 0 && Mathf.Approximately(c.ladoMaior, Mathf.Max(c.esquerda, c.direita)) && Mathf.Abs(c.largura - c.esquerda - c.direita) < 0.0015f), string.Join("; ", medidos.Select(c => c.id + " " + c.largura + " m")));
         var antes = Arquivos();
         Instalar("v1");
         Conferir("reinstalar igual não muda arquivo", Mudaram(antes) == "", antes.Count + " arquivos; mudaram: " + Mudaram(antes));
@@ -216,6 +218,7 @@ public static class Prova
         var cranio = No(p, "colisor:cranio");
         Conferir("colisor mudado pelo jogo fica, com o novo na frente da lista", cranio.GetComponent<SphereCollider>().isTrigger && Mathf.Approximately(cranio.GetComponent<SphereCollider>().radius, 0.5f) && cranio.gameObject.layer == 9 && No(p, "colisor:quadril") != null, "raio " + cranio.GetComponent<SphereCollider>().radius);
         Conferir("o que o jogo pendurou fica", No(p, "pena") != null && p.GetComponent<CoisaDoJogo>().alvo != null);
+        Conferir("o pacote sem as medidas instala e o componente diz que não as tem", p.GetComponent<PacoteModelar>().clipes.All(c => !c.temMedidas && c.largura == 0));
         Conferir("asset do jogo não salvo não é gravado", File.ReadAllText("Assets/do-jogo.mat") == materialNoDisco);
 
         AssetDatabase.CreateFolder("Assets", "Personagens");

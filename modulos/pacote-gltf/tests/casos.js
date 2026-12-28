@@ -87,6 +87,18 @@ export function pequeno() {
   return { bytes: r.bytes, movimentos: r.movimentos };
 }
 
+/* uma caixa de 0,2 x 0,1 x 0,05 m com um canto na origem, presa a um osso que gira `graus` em volta do eixo Y em 1 s: o espaço que
+   ela ocupa sai da conta à mão */
+export function girada(graus) {
+  const pts = [[0, 0, 0], [0.2, 0, 0], [0.2, 0.1, 0], [0, 0.1, 0], [0, 0, 0.05], [0.2, 0, 0.05], [0.2, 0.1, 0.05], [0, 0.1, 0.05]];
+  const tris = [[0, 2, 1], [0, 3, 2], [4, 5, 6], [4, 6, 7], [0, 1, 5], [0, 5, 4], [3, 7, 6], [3, 6, 2], [0, 4, 7], [0, 7, 3], [1, 2, 6], [1, 6, 5]];
+  const neutro = { V: new Map(pts.map((p, i) => [i, p])), F: new Map(tris.map((t, i) => [i, { id: i, vs: t, parte: 'forma', material: 'a' }])), pesos: new Map(pts.map((_, i) => [i, new Map([['haste', 1]])])) };
+  const meio = (graus * Math.PI) / 360;
+  const gira = { ...clipe('gira', false), canais: [{ osso: 'haste', caminho: 'rotacao', interpolacao: 'linear', tempos: [0, 1], valores: [[0, 0, 0, 1], [0, Math.sin(meio), 0, Math.cos(meio)]] }] };
+  const r = exportarGltf({ nome: 'girada', neutro, materiais: { a: { cor: '#336699' } }, esqueleto: OSSOS, clipes: [gira] });
+  return montarPacote({ id: 'objeto-a', versao: '1.0.0', classe: 'medio', niveis: [{ nome: 'perto', bytes: r.bytes }], movimentos: r.movimentos });
+}
+
 /* o .glb que diz o mesmo que `movimentos`, como o exportador faz */
 export function comMovimentos(bytes, movimentos) {
   return mexer(bytes, (j) => {

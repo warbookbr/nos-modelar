@@ -119,6 +119,8 @@ describe('a ferramenta do pacote', () => {
     expect(imagemDe(nivel).length).toBeLessThan(imagemDe(g.bytes).length);
     expect(Buffer.from(pontosDoPng(imagemDe(nivel))).equals(pontosDoPng(imagemDe(g.bytes)))).toBe(true);
     expect(r.manifesto.materiais).toHaveLength(1);
+    /* o trote que cruza a metade de uma porta de 0,76 m por meio centímetro de um lado */
+    expect(r.manifesto.clipes.find((c) => c.id === 'trote-b').medidas.ladoMaior).toBe(0.385);
   });
 
   it('recusa comando, opção e valor que não existem', () => {

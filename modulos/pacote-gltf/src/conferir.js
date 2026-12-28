@@ -6,6 +6,7 @@ import { abrir, conferirNomes, lerAcessor } from './documento.js';
 import { canaisDe, clipesDoManifesto, FORMATO_DO_ESQUELETO, ossosDosNos, shaDoEsqueleto } from './clipes.js';
 import { derivarNivel, juntarMateriais } from './descrever.js';
 import { idaEVolta, TETO_DE_COR } from './ida-e-volta.js';
+import { medirClipes } from './medidas.js';
 import { excessos, medirNivel, TETOS, tetoDo } from './perfis.js';
 import { declaradoDe, validarManifesto } from './manifesto.js';
 import { GERADOR, NOME_DA_CENA, superficieDe } from './fundir.js';
@@ -163,7 +164,12 @@ export async function conferirPacote({ arquivos, id, validar = null, entradas = 
     if (!doc || !mov) acusar('clipe-ausente', 'O manifesto declara clipes e os arquivos deles não vieram.');
     else {
       const derivadosDosClipes = tentar(() => clipesDoManifesto(doc, mov));
-      if (derivadosDosClipes) igual(m.clipes, derivadosDosClipes, 'clipe-errado', 'Os clipes do manifesto não são os de clipes.glb e movimentos.json.');
+      if (derivadosDosClipes) igual(m.clipes.map(({ medidas: _, ...c }) => c), derivadosDosClipes, 'clipe-errado', 'Os clipes do manifesto não são os de clipes.glb e movimentos.json.');
+      const perto = bytesDe.get(m.niveis[0].arquivo);
+      if (perto && m.clipes.some((c) => c.medidas)) tentar(() => {
+        const medidas = medirClipes(abrir(perto), doc);
+        for (const c of m.clipes) if (c.medidas) igual(c.medidas, medidas.get(c.id), 'clipe-errado', `As medidas do clipe '${c.id}' não são as da malha de '${m.niveis[0].nome}' nesse clipe.`);
+      });
       igual(m.origem.movimentos, { sha256: sha256(canonico(mov)) }, 'origem-errada', 'O arquivo de movimentos não é o registrado.');
       if (doc.json.scenes[0].name !== NOME_DA_CENA) acusar('nome-de-cena', `'clipes.glb' tem a cena '${doc.json.scenes[0].name}'.`);
       for (const n of m.niveis) {
