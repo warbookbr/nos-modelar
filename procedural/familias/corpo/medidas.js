@@ -196,3 +196,25 @@ export function diferencaDePeso(a, b, prep, postura) {
   const [A, B] = [a, b].map((m) => deformar(m, prep, postura)); const d = A.map((p, v) => distancia(p, B[v])); const maior = Math.max(...d); return { maior, vertice: d.indexOf(maior), media: d.reduce((s, x) => s + x, 0) / d.length };
 }
 export { prepararEsqueleto };
+
+/**
+ * A área, em mm², do fundo que se vê através da malha e não toca a borda da janela: um furo de um lado a outro, fechado pela própria pele. A malha pode estar fechada e
+ * ter um, entre um membro e o tronco que deixaram de se tocar. A vista é ortográfica, de frente virada `rumo` e levantada `cima` (radianos), numa janela quadrada de
+ * meio lado `raio` em volta de `centro`, com pontos a cada `passo` milímetros.
+ */
+export function vaoQueSeVe(V, faces, centro, { raio = 130, passo = 1, rumo = 0, cima = 0 } = {}) {
+  const d = [Math.sin(rumo) * Math.cos(cima), Math.sin(cima), Math.cos(rumo) * Math.cos(cima)]; const direita = [Math.cos(rumo), 0, -Math.sin(rumo)]; const alto = cruz(d, direita);
+  const n = Math.ceil((2 * raio) / passo); const cheio = new Uint8Array(n * n);
+  const P = V.map((p) => [direita, alto].map((e) => (escalar(menos(p, centro), e) + raio) / passo));
+  for (const f of faces) {
+    const [a, b, c] = f.map((v) => P[v]); const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]); if (Math.abs(area) < 1e-9) continue;
+    const [x0, y0] = [0, 1].map((e) => Math.max(0, Math.floor(Math.min(a[e], b[e], c[e])))); const [x1, y1] = [0, 1].map((e) => Math.min(n - 1, Math.ceil(Math.max(a[e], b[e], c[e]))));
+    for (let y = y0; y <= y1; y += 1) for (let x = x0; x <= x1; x += 1) {
+      const dentro = (p, q) => ((q[0] - p[0]) * (y + 0.5 - p[1]) - (q[1] - p[1]) * (x + 0.5 - p[0])) / area >= -1e-9; if (dentro(a, b) && dentro(b, c) && dentro(c, a)) cheio[y * n + x] = 1;
+    }
+  }
+  const fila = []; const poe = (i) => { if (!cheio[i]) { cheio[i] = 2; fila.push(i); } };
+  for (let i = 0; i < n; i += 1) { poe(i); poe((n - 1) * n + i); poe(i * n); poe(i * n + n - 1); }
+  while (fila.length) { const i = fila.pop(), x = i % n; if (x) poe(i - 1); if (x < n - 1) poe(i + 1); if (i >= n) poe(i - n); if (i < n * (n - 1)) poe(i + n); }
+  return cheio.reduce((s, x) => s + (x === 0 ? 1 : 0), 0) * passo * passo;
+}

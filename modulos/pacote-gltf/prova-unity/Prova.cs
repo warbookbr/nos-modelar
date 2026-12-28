@@ -8,6 +8,7 @@ using System.Text.RegularExpressions;
 using Modelar.Pacote;
 using Modelar.Pacote.Editor;
 using UnityEditor;
+using UnityEditor.Animations;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 
@@ -252,5 +253,18 @@ public static class Prova
         var desvio = r.montados == 1 ? DesvioDaPintura(Prefab_("c")) : r.relatorio;
         Conferir("a textura do prefab é a imagem que pintamos", desvio == "0" || desvio == "1", "maior desvio " + desvio);
         Recusa("imagem que o importador não lê", () => Instalar("imagem-estragada"), "não leu");
+
+        AssetDatabase.DeleteAsset("Assets/Copias/dois.prefab");
+        var controlador = AnimatorController.CreateAnimatorControllerAtPath("Assets/jogo.controller");
+        var estado = controlador.layers[0].stateMachine.AddState("andando");
+        estado.motion = Prefab(a).GetComponent<PacoteModelar>().clipes.First(c => c.id == "andando").clipe;
+        AssetDatabase.SaveAssets();
+        var referencia = AssetDatabase.GetAssetPath(estado.motion);
+        var guidDoClipe = AssetDatabase.AssetPathToGUID(referencia);
+        r = Instalar("v4");
+        Conferir("clipe renomeado é avisado, com as duas velocidades", r.montados == 2 && r.relatorio.Contains("o clipe 'andando' passou a se chamar 'correndo' e a velocidade dele passou de 1 m/s para 2.5 m/s"), r.relatorio.Trim());
+        Conferir("o estado do jogo passa a tocar o clipe renomeado", estado.motion != null && estado.motion.name == "correndo" && AssetDatabase.AssetPathToGUID(AssetDatabase.GetAssetPath(estado.motion)) == guidDoClipe, estado.motion == null ? "sem clipe" : AssetDatabase.GetAssetPath(estado.motion));
+        r = Instalar("v4");
+        Conferir("reinstalar não repete o aviso do clipe", r.montados == 2 && !r.relatorio.Contains("passou a se chamar 'correndo'"), r.relatorio.Trim());
     }
 }

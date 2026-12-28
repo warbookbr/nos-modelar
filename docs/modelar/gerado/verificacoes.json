@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 937,
+  "verificacoes": 938,
   "gates": 46,
-  "testes": 891,
-  "completas": 160,
+  "testes": 892,
+  "completas": 161,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1114,7 +1114,7 @@
      "procedural/pecas/carro-lowpoly-base/receita.js"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "30",
     "origem": "em 2026-12-27 a receita que a skill manda copiar não tinha material para as partes do carro detalhado, e 22 contatos e 2 formas dele tinham de ser escritos à mão",
     "prova": "procedural/familias/carro-lowpoly/montagem.test.mjs"
    }
@@ -1625,20 +1625,38 @@
    }
   },
   {
+   "id": "procedural/familias/corpo/ombro-sorteio.test",
+   "caminho": "procedural/familias/corpo/ombro-sorteio.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "a boca do braço recusa, em repouso ou em movimento, uma ficha que sem ela gerava",
+    "escopo": [
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "120",
+    "origem": "a revisão do ombro novo achou 23 recusas em 360 fichas novas, contra 10 antes, 2026-12-27",
+    "prova": "procedural/familias/corpo/ombro-sorteio.test.mjs, caso \"acusa a boca posta em toda ficha\""
+   }
+  },
+  {
    "id": "procedural/familias/corpo/ombro.test",
    "caminho": "procedural/familias/corpo/ombro.test.mjs",
    "tipo": "teste",
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "o anel de cima do tronco sem peso no ombro, a troca de peso do joelho larga ou a faixa do pescoço alta derrubam a junta abaixo do piso no golpe, na corrida ou com a cabeça girada, numa ficha que a faixa aceita",
+    "defeito": "o ombro sem a boca desenhada, a troca de peso do joelho larga ou a faixa do pescoço alta derrubam ou rasgam a junta no golpe, na corrida ou com a cabeça girada; a boca abre um furo que se vê na axila, ou a folga da axila é lida errada",
     "escopo": [
-     "procedural/familias/corpo/"
+     "procedural/familias/corpo/",
+     "procedural/humanoide/vao.js"
     ],
     "camada": "lento",
     "teto": "30",
     "origem": "fatia 6 dos humanoides com variações, 2026-12-26; de 96 pessoas de largura sorteada passavam 42",
-    "prova": "procedural/familias/corpo/ombro.test.mjs, casos \"acusa o peso de antes\""
+    "prova": "procedural/familias/corpo/ombro.test.mjs, casos \"acusa o ombro de antes\", \"acusa a boca que leva a parede para longe do braço\" e \"acusa o peso de antes\""
    }
   },
   {

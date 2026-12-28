@@ -123,7 +123,7 @@ export function folhasDoCorpo(qual, piores) {
     ].map(([item, foco, r]) => ({ corpo: qual, item, foco, rumo: r, altura: 0.1, zoom: 3.2, texto: item })) },
     { nome: `${qual}-piores`, colunas: 4, largura: 400, altura: 400, fotos: piores.flatMap((p) => [[FRENTE, 'frente'], [LADO, 'direita dele'], [-LADO, 'esquerda dele'], [Math.PI, 'costas']].map(([r, t]) => ({ corpo: qual, item: p.item, letra: p.letra, t: p.posicao, osso: p.ossos[0], rumo: r, altura: 0.12, zoom: 2.6, texto: `${p.clipe} ${p.instante.toFixed(2)} s, ${t}` }))) },
     { nome: `${qual}-rosto`, colunas: 5, largura: 400, altura: 400, fotos: [...DO_ZUMBI.map((item) => [item, 'A', 0.35, TRES]), ...DO_ZUMBI.map((item) => [item, 'A', 0.6, LADO])].map(([item, letra, t, r]) => ({ corpo: qual, item, letra, t, rumo: r, altura: 0.05, olhar: 'rosto', texto: item })) },
-    ...[['arrastado', 'a'], ['perseguir', 'a'], ['golpe', 'c']].map(([item, l]) => ({ nome: `${qual}-${item}-${l}`, colunas: 8, largura: 260, altura: 380, fotos: [LADO, TRES].flatMap((r) => Array.from({ length: 8 }, (_, i) => ({ corpo: qual, item, letra: l.toUpperCase(), t: i / (item === 'golpe' ? 7 : 8), rumo: r, texto: String(i + 1) }))) })),
+    ...[['arrastado', 'a'], ['correr', 'a'], ['golpe', 'c']].map(([item, l]) => ({ nome: `${qual}-${item}-${l}`, colunas: 8, largura: 260, altura: 380, fotos: [LADO, TRES].flatMap((r) => Array.from({ length: 8 }, (_, i) => ({ corpo: qual, item, letra: l.toUpperCase(), t: i / (item === 'golpe' ? 7 : 8), rumo: r, texto: String(i + 1) }))) })),
   ];
 }
 

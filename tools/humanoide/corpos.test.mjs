@@ -45,7 +45,7 @@ const pior = (l, c) => Math.max(...l.map((x) => x[c]));
 
 /* escritos à mão a partir do corpo do meio: se o raio, o lado ou o trecho mudarem de regra, estes não acompanham */
 const ESPERADOS = {
-  gola: [0, 1509.9, 52], 'cava.E': [176.8, 1387.6, 0], 'punho.D': [-578.5, 1095.5, 0], 'joelho.E': [95, 504.4, 64.3], 'barra-da-calca.D': [-147, 114, 0.3],
+  gola: [0, 1509.9, 52], 'cava.E': [178.5, 1389.3, 0], 'punho.D': [-578.5, 1095.5, 0], 'joelho.E': [95, 504.4, 64.3], 'barra-da-calca.D': [-147, 114, 0.3],
   'bolso-de-tras.D': [-64.5, 919, -111.7], mochila: [0, 1360, -110], 'entre-as-pernas': [0, 876.2, 0],
 };
 /* o osso que tem de pesar mais em cada lugar */

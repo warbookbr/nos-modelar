@@ -1,23 +1,5 @@
 {
-  "aceites": [
-    {
-      "data": "2026-12-26",
-      "de": {
-        "longe": "sha256:1ff78f67ff7f63c760b5916d46b66f8f2d961bfbcb938ada3c5840174f70e918",
-        "perto": "sha256:c4ac6848f3ae9f864791467f06a65a3d1bbf1a7396c1cc5544c3e6a94dde1e20",
-        "rigido": "sha256:eb78488f9f5b537b02a84bf2ff1e5af921157cbbc9d0527a149ae11d3415d0f0",
-        "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
-      },
-      "para": {
-        "longe": "sha256:bb03962f1d9598f6d9cbe65ebefe576bd4f64a0fe05dcb659488d0e6491fa3f7",
-        "perto": "sha256:05c4df4bf8e4de35a1158f04a9aa3b52ab75a16c580141c2b353a5b0812a41e0",
-        "rigido": "sha256:eb78488f9f5b537b02a84bf2ff1e5af921157cbbc9d0527a149ae11d3415d0f0",
-        "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
-      },
-      "texto": "pode aplicar"
-    }
-  ],
-  "aprovacao": { "id": "zumbi-b", "origem": "plano dos humanoides com variações, andamento da fatia 2, 2026-12-26: \"Aprovo o Zumbi B\"" },
+  "aprovacao": { "id": "zumbi-b", "origem": "plano dos humanoides com variações, andamento da fatia 5, 2026-12-27: \"Aprovo a forma\"" },
   "camadas": {
     "cabeca": {
       "altura": 94,
@@ -308,16 +290,16 @@
   "forma": "aprovada",
   "formato": "modelar.humanoide@1",
   "id": "zumbi-b",
-  "imagem": "sha256:769aac6c2e1e37f8d8e0ec5b71cee23ccbec697ab60cdf9af29da3e33af1d167",
+  "imagem": "sha256:8ed7166761e2929a8d0832fc8f4b59887032a5dd3a261c8b6bd6f1284512ed18",
   "malha": {
-    "longe": "sha256:bb03962f1d9598f6d9cbe65ebefe576bd4f64a0fe05dcb659488d0e6491fa3f7",
-    "perto": "sha256:05c4df4bf8e4de35a1158f04a9aa3b52ab75a16c580141c2b353a5b0812a41e0",
+    "longe": "sha256:69970fa6eee3b0e29cc002b1e8eaa2ba1aefc0b2b2b9dd4b7b5819234cecf39b",
+    "perto": "sha256:24663a4a093fe092204727f4848632f430d3b09c87c7918abf2c67de89667086",
     "rigido": "sha256:eb78488f9f5b537b02a84bf2ff1e5af921157cbbc9d0527a149ae11d3415d0f0",
     "rigido-longe": "sha256:d15244742feb04d6a8073ef0625ad79eac22e0878ffbc819bfa8f96752df1f2b"
   },
   "repouso": {
-    "longe": "sha256:e3ae8286312985fea3c11e3d00f36f2113a24d832ae1efe1a923f039a1b7b8ef",
-    "perto": "sha256:7b1aafb0696b3d818275e2bd24153d415198841ece13fcbe89e8185fc0b159a0",
+    "longe": "sha256:2aa00c767741ae6ece1b15f6241554ffdc741c3b67e2693514720520bf538634",
+    "perto": "sha256:5e86d63574425b5ce630a2784e31e68bce8e18792ab9cd8c619ed576e47274b0",
     "rigido": "sha256:54c81360c45f9de1e74e392ae667a740686d55fb56819d1938e72fbbc16952b3",
     "rigido-longe": "sha256:14ec3a9dd25cbd0aa8c6bc94c854451640a232e19581a31bf82c1bddbc48b43d"
   },

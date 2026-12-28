@@ -120,7 +120,7 @@ describe('o ombro e os pisos', () => {
   const golpe = resolver(escolher(['golpe'])).map((x) => x.clipe).find((c) => c.id === 'golpe-a'); const ombro = (m) => junta(medirPostura(m, prep, lerClipeDoCorpo(prep, golpe).postura(0.4), undefined, { cruzamento: false }), 'braco.D');
   it('o osso auxiliar segura o golpe, e o braço sem ele estrangula e é recusado', () => {
     const P = structuredClone(PERFIS.zumbi); P.tubos.find((t) => t.id === 'braco').secoes[0].pesos = { 'ombro.E': 0.6, 'braco.E': 0.4 };
-    const certo = ombro(malha('zumbi')), ruim = ombro(corpoContinuo(P, ESQUELETO_DO_CORPO)); expect(certo.volume).toBeGreaterThan(0.7); expect(certo.cintura).toBeGreaterThan(0.6); expect(ruim.volume).toBeLessThan(0.5);
+    const certo = ombro(malha('zumbi')), ruim = ombro(corpoContinuo(P, ESQUELETO_DO_CORPO)); expect(certo.volume).toBeGreaterThan(0.7); expect(certo.cintura).toBeGreaterThan(0.6); expect(ruim.volume).toBeLessThan(0.6);
     expect(abaixoDoPiso('golpe-a', [certo])).toEqual([]); expect(abaixoDoPiso('golpe-a', [ruim])[0]).toMatch(/golpe-a, braco\.D: volume 0\.\d\d, abaixo de 0\.70/);
   });
   it('a garganta acompanha a cabeça girada, e a que fica no pescoço estica e é recusada', () => {

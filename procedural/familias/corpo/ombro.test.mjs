@@ -1,26 +1,29 @@
-/* O peso do ombro, do joelho e do pescoço em movimento: três pessoas que caíam, cada uma com o peso de hoje e com o de antes plantado de volta.
+/* O ombro, o joelho e o pescoço em movimento, e a axila parada: cada caso com a malha de hoje e com o defeito plantado de volta.
  * ---
- * defeito: o anel de cima do tronco sem peso no ombro, a troca de peso do joelho larga ou a faixa do pescoço alta derrubam a junta abaixo do piso no golpe, na corrida ou com a cabeça girada, numa ficha que a faixa aceita
- * escopo: [procedural/familias/corpo/]
+ * defeito: o ombro sem a boca desenhada, a troca de peso do joelho larga ou a faixa do pescoço alta derrubam ou rasgam a junta no golpe, na corrida ou com a cabeça girada; a boca abre um furo que se vê na axila, ou a folga da axila é lida errada
+ * escopo: [procedural/familias/corpo/, procedural/humanoide/vao.js]
  * camada: lento
  * teto: 30
  * origem: fatia 6 dos humanoides com variações, 2026-12-26; de 96 pessoas de largura sorteada passavam 42
- * prova: procedural/familias/corpo/ombro.test.mjs, casos "acusa o peso de antes"
+ * prova: procedural/familias/corpo/ombro.test.mjs, casos "acusa o ombro de antes", "acusa a boca que leva a parede para longe do braço" e "acusa o peso de antes"
  * --- */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { clipesDoZumbi } from '../../../tools/corpo/biblioteca.mjs';
+import { escolher, resolver } from '../../../tools/movimento/biblioteca.mjs';
 import { medirNoClipe } from './conferencia.js';
 import { corpoDeBase } from './corpo-de-base.js';
 import { ESQUELETO_DO_CORPO as E } from './esqueleto.js';
 import { comEstado, malhaDaFicha } from './ficha.js';
+import { normaisDosVertices } from '../../humanoide/contas.js';
+import { menorVao } from '../../humanoide/vao.js';
+import { cinematicaDireta } from '../../../modulos/movimento/src/index.js';
 import { PISOS, TETO_DO_ESTICAO } from './limites.js';
-import { deformar, facesCruzadas, juntasDaMalha, lerClipeDoCorpo, medirPostura, posturaDosGiros, prepararEsqueleto } from './medidas.js';
+import { deformar, facesCruzadas, juntasDaMalha, lerClipeDoCorpo, medirPostura, posturaDosGiros, prepararEsqueleto, vaoQueSeVe } from './medidas.js';
 import { POSES_EXTREMAS } from './poses-extremas.js';
 
 const prep = prepararEsqueleto(E);
-const clipe = (id) => clipesDoZumbi().find((r) => r.clipe.id === id).clipe;
+const clipe = (id) => resolver(escolher([id]))[0].clipe;
 const pessoa = (nome, regioes, estado) => {
   const f = JSON.parse(readFileSync(join(process.cwd(), 'procedural/familias/corpo/personagens', `${nome}.json`), 'utf8'));
   /* só as camadas: o que prende a forma aprovada não vale para a ficha mudada aqui */
@@ -29,6 +32,9 @@ const pessoa = (nome, regioes, estado) => {
 };
 const pior = (m, id, osso) => medirNoClipe(m, prep, clipe(id), juntasDaMalha(m, E)).juntas.find((j) => j.osso === osso).volume;
 const semPesoDoLado = () => { const b = corpoDeBase(); delete b.tubos.find((t) => t.id === 'tronco').secoes.find((s) => s.ponto === 'alto-do-ombro').pesoDoLado; return b; };
+const semBoca = (b = corpoDeBase()) => { delete b.tubos.find((t) => t.id === 'braco').inicio.janela.boca; return b; };
+/* o ombro de antes: sem a boca desenhada e sem o peso do lado no alto do tronco */
+const antigo = () => semBoca(semPesoDoLado());
 const joelhoLargo = () => { const b = corpoDeBase(); b.tubos.find((t) => t.id === 'perna').transicoes = { 'canela.E': 0.6 }; return b; };
 /* a sorteada 15 do estudo, que caía no joelho vista de longe */
 const CORREDORA = { antebraco: 1.06, bacia: 0.9, barriga: 0.92, braco: 1.08, canela: 0.88, cotovelo: 1.16, coxa: 0.92, 'coxa-alta': 0.89, cranio: 0.87, joelho: 1.13, mao: 0.89, ombro: 0.99, panturrilha: 0.95, pe: 0.94, peito: 0.88, pescoco: 0.91, polegar: 0.87, tornozelo: 1.07 };
@@ -42,8 +48,8 @@ describe('o ombro no golpe', () => {
     expect(m.vertices).toEqual(antes.vertices);
     expect(m.pesos).not.toEqual(antes.pesos);
   });
-  it('acusa o peso de antes', () => {
-    expect(pior(malhaDaFicha(estreito, { base: semPesoDoLado() }), 'golpe-a', 'braco.D')).toBeLessThan(PISOS.volume);
+  it('acusa o ombro de antes', () => {
+    expect(pior(malhaDaFicha(estreito, { base: antigo() }), 'golpe-a', 'braco.D')).toBeLessThan(PISOS.volume);
   });
   it('os dois lados do anel respondem cada um ao próprio ombro, em espelho', () => {
     const { vertices: V, pesos } = malhaDaFicha(pessoa('pessoa-1', {}));
@@ -75,7 +81,7 @@ function dobraDoAlto(m, id, lado) {
   return pior;
 }
 describe('a dobra entre a gola e a manga com o braço erguido', () => {
-  const f = pessoa('zumbi-b', {}); const novo = malhaDaFicha(f); const antes = malhaDaFicha(f, { base: semPesoDoLado() });
+  const f = pessoa('zumbi-b', {}); const novo = malhaDaFicha(f); const antes = malhaDaFicha(f, { base: antigo() });
   it('o Zumbi B fica abaixo de 115 graus nos dois golpes de braço erguido', () => {
     expect(dobraDoAlto(novo, 'golpe-a', 'D')).toBeLessThan(115);
     expect(dobraDoAlto(novo, 'golpe-b', 'E')).toBeLessThan(115);
@@ -85,17 +91,72 @@ describe('a dobra entre a gola e a manga com o braço erguido', () => {
     const largo = malhaDaFicha(pessoa('zumbi-b', { barriga: 1.1, braco: 0.9, coxa: 1.17, ombro: 1.15, peito: 1.13, pescoco: 0.88 }));
     expect(dobraDoAlto(largo, 'golpe-a', 'D')).toBeLessThan(115);
   });
-  it('acusa o peso de antes', () => {
+  it('acusa o ombro de antes', () => {
     expect(dobraDoAlto(antes, 'golpe-a', 'D')).toBeGreaterThan(180);
     expect(dobraDoAlto(antes, 'golpe-b', 'E')).toBeGreaterThan(115);
   });
 });
-/* as pessoas: no golpe-a a dobra cai muito; no golpe-b, do lado esquerdo, ela ficou pior que a de antes (84 graus), porque o ponto de trás do anel fica no tórax e o do
-   lado vai para o ombro. Consertar isso muda o peso do Zumbi B, que a pessoa já aceitou; até ela decidir, o teto segura o que há */
+/* as pessoas: com a boca desenhada a dobra cai nos dois golpes, e sem ela o golpe-a rasga */
 describe.each(['pessoa-1', 'pessoa-2'])('a dobra entre a gola e a manga da %s', (nome) => {
-  const f = pessoa(nome, {}); const novo = malhaDaFicha(f); const antes = malhaDaFicha(f, { base: semPesoDoLado() });
-  it('no golpe-a fica bem abaixo da do peso de antes', () => { expect(dobraDoAlto(novo, 'golpe-a', 'D')).toBeLessThan(150); expect(dobraDoAlto(antes, 'golpe-a', 'D')).toBeGreaterThan(200); });
-  it('no golpe-b piora, até o teto', () => { expect(dobraDoAlto(antes, 'golpe-b', 'E')).toBeLessThan(90); expect(dobraDoAlto(novo, 'golpe-b', 'E')).toBeLessThan(120); });
+  const f = pessoa(nome, {}); const novo = malhaDaFicha(f); const antes = malhaDaFicha(f, { base: antigo() });
+  it('no golpe-a fica bem abaixo da do ombro de antes', () => { expect(dobraDoAlto(novo, 'golpe-a', 'D')).toBeLessThan(150); expect(dobraDoAlto(antes, 'golpe-a', 'D')).toBeGreaterThan(200); });
+  it('no golpe-b fica abaixo de 80 graus, e sem a boca passa disso', () => { expect(dobraDoAlto(novo, 'golpe-b', 'E')).toBeLessThan(80); expect(dobraDoAlto(antes, 'golpe-b', 'E')).toBeGreaterThan(80); });
+});
+
+/* o laço existe para o golpe-b de perto, e não vai para a versão de longe */
+describe('o laço da boca', () => {
+  const f = pessoa('zumbi-b', {});
+  const semLaco = () => { const b = corpoDeBase(); const janela = b.tubos.find((t) => t.id === 'braco').inicio.janela; const { laco, ...boca } = janela.boca; janela.boca = boca; return b; };
+  it('segura o volume do braço no golpe-b de perto, e sem ele o braço cede', () => {
+    expect(pior(malhaDaFicha(f), 'golpe-b', 'braco.E')).toBeGreaterThan(0.875);
+    expect(pior(malhaDaFicha(f, { base: semLaco() }), 'golpe-b', 'braco.E')).toBeLessThan(0.86);
+  });
+  it('fica fora da versão de longe, e de perto acrescenta 36 triângulos', () => {
+    const faces = (detalhe, base) => malhaDaFicha(f, { detalhe, explica: false, ...(base ? { base } : {}) }).faces.length;
+    expect(faces('longe')).toBe(faces('longe', semLaco()));
+    expect(faces('perto') - faces('perto', semLaco())).toBe(36);
+  });
+});
+
+/* o fundo visto através da axila, de frente e parado, nos dois braços */
+function vaoDeFrente(m) {
+  const postura = lerClipeDoCorpo(prep, clipe('parado')).postura(0); const V = deformar(m, prep, postura); const { posicoes } = cinematicaDireta(prep, postura);
+  return ['D', 'E'].flatMap((lado) => { const p = posicoes[prep.indice.get(`braco.${lado}`)].map((x) => x * 1000); return [0, 0.13, 0.26].map((cima) => vaoQueSeVe(V, m.faces, [p[0], p[1] - 40, p[2]], { cima })); }).reduce((s, x) => s + x, 0);
+}
+describe('a axila vista de frente', () => {
+  const f = pessoa('zumbi-b', {});
+  it('o Zumbi B parado não deixa ver o fundo entre o braço e o tronco', () => { expect(vaoDeFrente(malhaDaFicha(f))).toBe(0); });
+  it('acusa a boca que leva a parede para longe do braço', () => {
+    /* os valores do primeiro desenho da boca, que abriam um furo de um dedo no braço esquerdo */
+    const b = corpoDeBase(); const janela = b.tubos.find((t) => t.id === 'braco').inicio.janela;
+    janela.boca = { ...janela.boca,
+      contorno: { desliza: [0.17, 0.2092, -0.0952, -0.032], x: [0.0018, 0.2787, 0.0602, 0.4473], y: [0.0155, -0.1048, 0.1368, -0.1174], paraOsso: [0.372, 0.662, 0.379, 0.108], paraAnel: [0.17, -0.089, 0.061, 0.116] },
+      anel: { abre: [-0.0834, -0.046, -0.157, -0.1011], avanca: [0.0036, 0.0443, 0.0203, 0.5252], paraOsso: [-0.07, -0.114, 0.256, 0.154] },
+      laco: { desde: 0.15, em: [0.406, -0.102, -0.041, -0.174], paraAnel: [0.322, -0.129, -0.066, -0.046], estufa: [-0.0342, 0.1471, 0.1186, 0.1899] } };
+    expect(vaoDeFrente(malhaDaFicha(f, { base: b }))).toBeGreaterThan(200);
+  });
+});
+
+/* a folga da axila no corpo largo sem roupa, pela medida das pessoas. A parede do tronco em volta da boca segue um pouco o braço, e continua sendo parede */
+describe('a folga da axila medida com a boca que segue o braço', () => {
+  const corpoLargo = (mexe) => {
+    const f = pessoa('pessoa-1', {}); for (const k of Object.keys(f.camadas.compleicao.regioes)) f.camadas.compleicao.regioes[k] = 1.15; f.camadas.roupa = { pecas: [] };
+    const b = corpoDeBase(); const sec = (tubo, ponto) => b.tubos.find((t) => t.id === tubo).secoes.find((s) => s.ponto === ponto);
+    const { largura, frente, tras } = sec('braco', 'barra-da-manga'); Object.assign(sec('braco', 'boca-da-manga'), { largura, frente, tras }); sec('tronco', 'axila').largura *= 0.95; b.relevos = []; mexe?.(b);
+    return malhaDaFicha(f, { base: b, explica: false });
+  };
+  const folga = (m, o) => menorVao({ vertices: m.vertices, faces: m.faces, normais: normaisDosVertices(m.vertices, m.faces), pesos: m.pesos.map((p) => [...p]) }, E, { entre: 'braco.E', ...o }).mm;
+  /* uma boca que joga a parede mais para o braço que a de hoje: aqui, contar qualquer peso no braço tira a parede da medida */
+  const pesada = (b) => { const janela = b.tubos.find((t) => t.id === 'braco').inicio.janela; janela.boca = { ...janela.boca,
+    contorno: { desliza: [0.163, 0.251, -0.0344, -0.0111], x: [0.0131, 0.22, 0.0013, 0.3647], y: [0.0728, -0.1015, 0.1087, -0.0419], paraOsso: [0.3788, 0.7283, 0.3636, 0.0266], paraAnel: [0.1351, 0.175, 0.0251, 0.1164] },
+    anel: { abre: [-0.1266, -0.0493, -0.1389, -0.1298], avanca: [-0.105, 0.1281, -0.0091, 0.4779], paraOsso: [-0.031, -0.1221, 0.2843, -0.1133] },
+    laco: { soPerto: true, desde: 0.15, em: [0.3946, -0.1074, -0.0297, -0.1031], paraAnel: [0.3403, 0.0522, -0.1529, 0.2518], estufa: [-0.012, 0.0508, 0.119, 0.1664] } }; };
+  it('lê 12,8 mm sem a boca desenhada e 6,3 mm com ela, que aproxima a parede do braço', () => {
+    expect(folga(corpoLargo(semBoca))).toBeCloseTo(12.8, 1);
+    expect(folga(corpoLargo())).toBeCloseTo(6.3, 1);
+    expect(folga(corpoLargo(pesada))).toBeCloseTo(10, 0);
+  });
+  it('acusa a medida que deixa de ver a parede por qualquer peso no braço', () => { expect(folga(corpoLargo(pesada), { peso: 0 })).toBeGreaterThan(50); });
 });
 
 describe('o joelho na corrida', () => {

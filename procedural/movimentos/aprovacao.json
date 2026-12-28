@@ -102,6 +102,24 @@
       "esqueleto": "fdb0aecea48b8e23a1895b57e25d08d3284436173dd861041b909e7aac7d2c0d",
       "pessoa": "2026-12-26",
       "em": "palitos"
+    },
+    "correr-a": {
+      "sha256": "26b556988dd347c9218e984dade1797e04d8dad6fe2ed94d27a3c01ccaf259df",
+      "esqueleto": "9a2cee36521e7b7af3f9d1281c437bf9e5ed35a1a2b6f9af61c37ec9ecd0c2d8",
+      "pessoa": "2026-12-27",
+      "em": "palitos"
+    },
+    "correr-b": {
+      "sha256": "3e8abe705c59e626e98a336f37fa781afa5fbab874dfe2836c99ce8e57e9cf67",
+      "esqueleto": "9a2cee36521e7b7af3f9d1281c437bf9e5ed35a1a2b6f9af61c37ec9ecd0c2d8",
+      "pessoa": "2026-12-27",
+      "em": "palitos"
+    },
+    "correr-c": {
+      "sha256": "3b10ff8abf88b688509f78f6c0a279e829d2a158c853a089f600c05cf8a69a59",
+      "esqueleto": "9a2cee36521e7b7af3f9d1281c437bf9e5ed35a1a2b6f9af61c37ec9ecd0c2d8",
+      "pessoa": "2026-12-27",
+      "em": "palitos"
     }
   }
 }

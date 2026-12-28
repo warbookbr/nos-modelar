@@ -9,6 +9,7 @@
  * prova: tools/corpo/deformacao.test.mjs, caso "mede os clipes dos dois lados, acusa a mão que entra na coxa e escolhe os piores instantes"
  * --- */
 import { describe, expect, it } from 'vitest';
+import { escolher, resolver } from '../movimento/biblioteca.mjs';
 import { clipesDoZumbi } from './biblioteca.mjs';
 import { medirClipes, medirCorpo, pioresInstantes, tabela, tabelaDosClipes } from './corpo.mjs';
 
@@ -21,6 +22,11 @@ describe('a deformação do corpo', () => {
   });
   it('os 13 clipes ficam acima do piso nos dois corpos', () => {
     for (const qual of ['neutro', 'zumbi']) { const l = medirClipes(qual, clipesDoZumbi(), { atravessa: false }); expect(l).toHaveLength(13); expect(l.flatMap((c) => c.recusas), qual).toEqual([]); }
+  });
+  /* o zumbi comum persegue com o 'correr'; o 'perseguir', aprovado e guardado para um zumbi mais rápido, saiu dos 13 e só este caso o confere nos corpos */
+  it('o perseguir a 5,5 fica acima do piso nos dois corpos, de perto e de longe', () => {
+    const rapidos = resolver(escolher(['perseguir']));
+    for (const qual of ['neutro', 'zumbi']) for (const detalhe of ['perto', 'longe']) { const l = medirClipes(qual, rapidos, { detalhe, atravessa: false }); expect(l.map((c) => c.clipe)).toEqual(['perseguir-a', 'perseguir-b', 'perseguir-c']); expect(l.flatMap((c) => c.recusas), `${qual} ${detalhe}`).toEqual([]); }
   });
   it('mede os clipes dos dois lados, acusa a mão que entra na coxa e escolhe os piores instantes', () => {
     /* o defeito plantado é o trote-c sem o ajuste adotado, que é o que leva a mão para fora da coxa */

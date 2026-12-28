@@ -10,9 +10,9 @@
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { PASTA, conferirSalvas, guardar, lerSalva, nomesSalvos, shasDa } from '../../../tools/corpo/fichas.mjs';
-import { clipesDoZumbi } from '../../../tools/corpo/biblioteca.mjs';
+import { escolher, resolver as resolverClipes } from '../../../tools/movimento/biblioteca.mjs';
 import { corpoDoPerfil } from './cabeca-no-corpo.js';
 import { conferirFicha } from './conferencia.js';
 import { FICHAS } from './camadas.js';
@@ -152,6 +152,8 @@ describe('o estado', () => {
 
 /* o joelho fino entre coxa e panturrilha grossas perde volume na pose do joelho dobrado, e em repouso nada acusa */
 const FRACA = (c) => { c.compleicao.regioes.joelho = 0.75; c.compleicao.regioes.coxa = 1.05; c.compleicao.regioes.panturrilha = 1.05; };
+/* nenhuma ficha salva tem a forma aprovada agora: os casos da aprovação partem desta, aprovada só na prova */
+const aprovado = (f) => ({ ...f, forma: 'aprovada', aprovacao: { id: 'zumbi-b', origem: 'ficha de prova' }, aceites: [{ texto: 'ficha de prova', data: '2026-12-26', de: { ...f.malha, perto: `sha256:${'1'.repeat(64)}` }, para: { ...f.malha } }] });
 function emPastaDeProva(faz) {
   const pasta = mkdtempSync(join(tmpdir(), 'fichas-'));
   try { cpSync(PASTA, pasta, { recursive: true }); faz(pasta, (nome, muda) => writeFileSync(join(pasta, `${nome}.json`), serializar(com(muda, salva(nome))))); } finally { rmSync(pasta, { recursive: true, force: true }); }
@@ -176,7 +178,8 @@ describe('as fichas salvas', () => {
   it('guardar parte do arquivo editado, tira a aprovação do que mudou e não sobrescreve a escolhida sem a opção', () => {
     emPastaDeProva((pasta, poe) => {
       const arquivo = join(pasta, 'zumbi-b.json'), antes = readFileSync(arquivo, 'utf8');
-      poe('zumbi-b', (c) => { c.cabeca.nariz.salta += 1; }); writeFileSync(arquivo, serializar({ ...JSON.parse(readFileSync(arquivo, 'utf8')), forma: 'escolhida' }));
+      writeFileSync(arquivo, serializar(aprovado(salva('zumbi-b'))));
+      const mexida = aprovado(salva('zumbi-b')); mexida.camadas.cabeca.nariz.salta += 1; writeFileSync(arquivo, serializar({ ...mexida, forma: 'escolhida' }));
       expect(() => guardar('zumbi-b', { pasta })).toThrow(/'zumbi-b' está escolhida e mudaria em .*--substituir/);
       const feito = guardar('zumbi-b', { pasta, substituir: true }); expect(feito.aviso).toMatch(/voltou a sem-aprovacao/);
       const depois = JSON.parse(readFileSync(join(pasta, 'zumbi-b.json'), 'utf8')); expect(depois.forma).toBe('sem-aprovacao'); expect(depois.camadas.cabeca.nariz.salta).toBe(JSON.parse(antes).camadas.cabeca.nariz.salta + 1);
@@ -188,7 +191,7 @@ describe('as fichas salvas', () => {
     });
   });
   it('com o aceite do movimento a aprovação fica quando só o peso mudou, e cai quando a forma muda', () => {
-    const DITO = 'mexe no ombro, pode, 2027-01-05'; const ZB = salva('zumbi-b'); const velho = `sha256:${'0'.repeat(64)}`;
+    const DITO = 'mexe no ombro, pode, 2027-01-05'; const ZB = aprovado(salva('zumbi-b')); const velho = `sha256:${'0'.repeat(64)}`;
     /* o peso de antes é o sha256 da malha gravado diferente do que o gerador faz, com o mesmo repouso */
     const comPesoDeAntes = (muda = () => {}) => { const f = structuredClone(ZB); f.malha.perto = velho; f.aceites.at(-1).para.perto = velho; muda(f); return f; };
     emPastaDeProva((pasta) => {
@@ -209,7 +212,7 @@ describe('as fichas salvas', () => {
     });
   });
   it('a aprovação não passa a outra ficha, não vem de outro arquivo, cai com a imagem nova e fica com a malha idêntica sem repouso', () => {
-    const DITO = 'mexe no ombro, pode, 2027-01-05'; const ZB = salva('zumbi-b'); const velho = `sha256:${'0'.repeat(64)}`;
+    const DITO = 'mexe no ombro, pode, 2027-01-05'; const ZB = aprovado(salva('zumbi-b')); const velho = `sha256:${'0'.repeat(64)}`;
     emPastaDeProva((pasta) => {
       const poe = (nome, ficha) => writeFileSync(join(pasta, `${nome}.json`), serializar(ficha)); const lido = (nome = 'zumbi-b') => JSON.parse(readFileSync(join(pasta, `${nome}.json`), 'utf8'));
       /* copiada com outro id, a aprovação continua sendo do zumbi-b */
@@ -240,16 +243,21 @@ describe('as fichas salvas', () => {
       expect(() => guardar('pessoa-2', { pasta })).toThrow(/não passa na conferência/);
     });
   });
-  it('recusa a ficha que passa nas poses e falha num movimento, com o clipe, a junta, o valor e o instante', () => {
+  it('recusa a ficha que passa nas poses e falha num movimento, com o clipe, a junta, o valor e o instante', async () => {
     /* larguras sorteadas que deixam o joelho da corrida no piso: nenhuma pose extrema chega lá */
     const largas = { antebraco: 1.12, bacia: 0.89, barriga: 0.91, braco: 0.93, canela: 1.06, cotovelo: 1.14, coxa: 0.91, 'coxa-alta': 0.95, cranio: 0.86, joelho: 1.12, mao: 0.86, ombro: 1.13, panturrilha: 0.91, pe: 1.03, peito: 1.07, pescoco: 0.98, polegar: 0.86, tornozelo: 1.16 };
     const { malha: _, cores: __, imagem: ___, ...p2 } = salva('pessoa-2'); const zumbi = comEstado(com((c) => Object.assign(c.compleicao.regioes, largas), p2), 'zumbi');
     expect(conferirFicha(zumbi)).toEqual([]);
-    const corrida = clipesDoZumbi().filter((r) => r.clipe.id === 'perseguir-b').map((r) => r.clipe);
-    expect(conferirFicha(zumbi, { clipes: corrida })).toEqual(['perto: perseguir-b, canela.D: volume 0.70, abaixo de 0.70, em 0.03 s']);
+    const corrida = resolverClipes(escolher(['perseguir-b']));
+    expect(conferirFicha(zumbi, { clipes: corrida.map((r) => r.clipe) })).toEqual(['perto: perseguir-b, canela.D: volume 0.70, abaixo de 0.70, em 0.03 s']);
+    /* nenhuma ficha da faixa cai nos 13 movimentos de hoje: o perseguir-b entra na lista que o `guardar` pede, e o que se prova é que ele confere o que ela traz */
+    vi.resetModules();
+    vi.doMock('../../../tools/corpo/biblioteca.mjs', async (original) => { const real = await original(); return { ...real, clipesDoZumbi: () => [...real.clipesDoZumbi(), ...corrida] }; });
+    const { guardar: guardarComEle } = await import('../../../tools/corpo/fichas.mjs');
+    vi.doUnmock('../../../tools/corpo/biblioteca.mjs');
     emPastaDeProva((pasta) => {
       writeFileSync(join(pasta, 'zumbi-a.json'), serializar({ ...zumbi, id: 'zumbi-a', ...JSON.parse(JSON.stringify({ malha: salva('zumbi-a').malha, cores: salva('zumbi-a').cores, imagem: salva('zumbi-a').imagem })) }));
-      expect(() => guardar('zumbi-a', { pasta, substituir: true })).toThrow(/perseguir-b, canela\.D: volume 0\.70, abaixo de 0\.70, em 0\.03 s/);
+      expect(() => guardarComEle('zumbi-a', { pasta, substituir: true })).toThrow(/perseguir-b, canela\.D: volume 0\.70, abaixo de 0\.70, em 0\.03 s/);
     });
   });
 });

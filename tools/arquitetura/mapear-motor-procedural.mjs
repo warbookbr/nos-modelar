@@ -17,7 +17,7 @@ const raiz = resolve(import.meta.dirname, '../..');
 const rel = (arquivo) => relative(raiz, arquivo).replaceAll('\\', '/');
 const arquivoFachada = resolve(raiz, 'procedural/nucleo/entrada.js');
 const arquivoNucleo = resolve(raiz, 'procedural/nucleo/nucleo.js');
-const ignorados = new Set(['.git', 'node_modules', 'dist', 'coverage']);
+const ignorados = new Set(['.git', 'node_modules', 'dist', 'coverage', 'tmp']);
 
 function arquivosSob(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((entrada) => {
