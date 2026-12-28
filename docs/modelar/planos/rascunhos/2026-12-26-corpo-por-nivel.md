@@ -87,6 +87,8 @@ Feita em 2026-12-27, com a forma parada ainda por aprovar. A malha nova também 
 
 A malha nova está no gerador desde 2026-12-27, com a forma do Zumbi B aprovada ("Aprovo a forma"). Onde ela cruza ou cai abaixo do piso, `ombro.js` usa o ombro antigo: 7 das fichas de ajuste e 3 das 100 de validação. Por isso duas fichas vizinhas podem sair com ombros diferentes. O corpo sem roupa refaz a boca para toda a faixa de larguras e tira essa volta; a manga que afina na axila com o braço todo erguido, no golpe-a, entra na mesma correção.
 
+Em 2026-12-28 a pessoa pediu que as juntas não distorçam nas animações. O corpo sem roupa só vai à aprovação dela com quadril, joelho, tornozelo e ombro corrigidos, cada um com medida própria que reprova a construção anterior. O Zumbi B é medido com a mesma tabela e não muda sem aprovação própria.
+
 ### 5. Menor de idade
 
 `conferirFicha` passa a contar, em cada versão e nível, faces com zona `pele` cujo osso dominante é do tronco, quadril ou pernas quando a ficha declara `cobre`. Gate: 0 face nas fichas certas e 32 recusadas com a camisa encurtada até a cintura (medido no protótipo, perto e longe). Antes disso o gerador novo não atende menor.
@@ -94,6 +96,16 @@ A malha nova está no gerador desde 2026-12-27, com a forma do Zumbi B aprovada 
 ### 6. Alturas, compleições, níveis e estilos
 
 Escritas depois da fatia 4, com o plano B ao lado. Recebem os itens que vieram do plano de humanoides: 200 fichas sorteadas com 95%, medida de semelhança em 20 pares, o lote julgado pela pessoa, skill, guia e ensaio com sessão nova, ossos proporcionais ao detalhe e a ferida que rasga a roupa. O nível médio parte da gaiola subdividida. Com o conserto do ombro o golpe-a dela sobe de 0,610 para 0,735 na `pessoa-1`, mas fica em 0,683 no Zumbi B e 0,657 no ombro a 0,85; falta correção própria antes de ela entrar.
+
+### 7. Dedos das mãos que se mexem
+
+Pedida pela pessoa em 2026-12-28 ("Pode pôr no plano"), começa depois das juntas da fatia 4 e não espera as fatias 5 e 6. Hoje os dedos são malha numa posição fixa, viva ou garra, e andam com o osso da mão. O gerador passa a oferecer três mãos, escolhidas por personagem: a fixa de hoje, que continua sendo o padrão; a simples, com o polegar separado e os outros quatro dedos juntos, para os zumbis, com cerca de 8 ossos a mais nas duas mãos; e a completa, com cada dedo articulado, para personagem visto de perto, com 30. Os ossos entram como extensão declarada do esqueleto, e o personagem sem ela mantém o mesmo esqueleto e o mesmo sha256.
+
+As posições (aberta, relaxada, garra, punho e, só na completa, apontar e segurar) são uma camada sobre o clipe do corpo, para os clipes aprovados não serem reescritos. Gate: fichas salvas idênticas sem a extensão; nenhum dedo atravessa a palma nem o vizinho em cada posição, na faixa de tamanhos do sorteio da mão; defeito plantado recusado; o pacote instala na Unity com a extensão e sem ela; o custo com 40 zumbis no jogo medido antes de a mão simples ser adotada neles; a pessoa aprova cada posição.
+
+### 8. Dedos dos pés
+
+Pedida no mesmo dia, depois da fatia 7. É só forma, sem osso novo, pelo método que desenha os dedos da mão em `tubos.js`. Entra como opção de quem aparece descalço, e o pé calçado continua como está. O corpo descalço ganha teto de triângulos próprio, medido na fatia, acima dos 3.300 do corpo comum; os dedos das duas mãos custaram 188. Gate: malha idêntica sem a opção; sola no chão nos clipes de andar; dedos sem se atravessar na faixa de tamanhos do pé; a pessoa aprova a forma.
 
 ## Gate de saída
 
@@ -113,13 +125,15 @@ Escritas depois da fatia 4, com o plano B ao lado. Recebem os itens que vieram d
 | 4 | o manequim sem roupa em três larguras, andando |
 | 5 | nada muda na tela |
 | 6 | o lote de 24 pessoas |
+| 7 | as mãos simples e completa em cada posição, e um zumbi agarrando |
+| 8 | o pé descalço parado e andando |
 
 ## Riscos e parada
 
 - Os pesos mudam o sha256 do Zumbi B aprovado: se a pessoa preferir o antigo, o conserto vale só para ficha nova, por versão da compleição, e a ficha salva guarda o peso antigo.
 - O defeito aparece em outro clipe quando um é consertado, como o `golpe-b` no primeiro protótipo do ombro: todo conserto roda os 13 clipes e as 17 poses antes de entrar.
 - A meta não é alcançada com os três consertos: parar e levar os casos que sobram à pessoa antes de estreitar qualquer faixa da ficha.
-- Mexer em osso auxiliar ou esqueleto: parar, porque muda o que está salvo.
+- Mexer em osso auxiliar ou esqueleto: parar, porque muda o que está salvo. A exceção é a extensão da mão da fatia 7, que a pessoa aceitou e que não altera quem não a declara.
 
 ## Ensaios já feitos
 
