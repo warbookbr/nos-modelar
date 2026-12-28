@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3424 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3425 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -141,7 +141,7 @@
 
 ## .claude/skills/modelar-carro-low-poly/
 
-- `SKILL.md` — Faz sedã, hatch, perua, picape, SUV, van ou conversível low poly novos pelo gerador de carros, no estilo do carro de base, brinquedo ou mínimo, com uma rodad…
+- `SKILL.md` — Faz sedã, hatch, perua, picape, SUV, van ou conversível low poly novos pelo gerador de carros, simples ou detalhado, ou no estilo brinquedo ou mínimo, com um…
 
 ## .claude/skills/objeto-de-estudo/
 
@@ -1182,7 +1182,6 @@
 - `2026-12-26-contrato-da-pessoa.md` — Contrato da pessoa e lote de prova
 - `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
 - `2026-12-26-pacote-para-o-jogo.md` — Pacote pronto para o jogo
-- `2026-12-27-niveis-de-detalhe-do-carro.md` — O gerador de carro faz o mesmo carro em mais de um nível de detalhe
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -1719,6 +1718,8 @@
 - `medir-cabine.js` — medir-cabine.js — as medidas da cabine aberta do conversível que os testes leem (conversivel.test.mjs), pela Manifold e pela malha pronta: o que cada corpo d…
 - `medir-coluna-fina.js` — medir-coluna-fina.js — as medidas do SUV e da van que os testes deles leem (suv.test.mjs e van.test.mjs): as posições contra o desenho, a coluna da frente, a…
 - `medir-picape.js` — medir-picape.js — as medidas da picape que os testes das três cabines leem (picape.test.mjs e picape-cabines.test.mjs): a caçamba por dentro, numa grade de v…
+- `montagem.js` — montagem.js — o que a receita de um carro declara e a família já sabe: as partes que saem do pedido, os pares que se tocam por desenho, a ilha das rodas e a …
+- `montagem.test.mjs` — A receita do carro de base faz o carro detalhado trocando só a TABELA: toda face tem parte e material com cor, e o que a receita declara por `montagemDoCarro…
 - `ombro-na-frente.test.mjs` — O chanfro do ombro no capô do carro low poly, a escolha `ombroNaFrente` do contrato, pedida pelo crítico da rodada 7 do carro de base (2026-12-21): no `afina…
 - `ombro.test.mjs` — O ombro da cintura do carro low poly, a escolha `ombro` do contrato: os vincos que correm o carro no pé das janelas e nas bordas do capô e do porta-malas, pe…
 - `opcoes-de-antes.js` — opcoes-de-antes.js — as opções que eram o padrão da família até 2026-12-22, quando ele passou às escolhas do carro de base. Elas continuam no contrato e se p…

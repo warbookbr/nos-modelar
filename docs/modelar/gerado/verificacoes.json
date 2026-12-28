@@ -10,10 +10,17 @@
   "prova"
  ],
  "contagem": {
+<<<<<<< HEAD
   "verificacoes": 940,
   "gates": 46,
   "testes": 894,
   "completas": 163,
+=======
+  "verificacoes": 938,
+  "gates": 46,
+  "testes": 892,
+  "completas": 161,
+>>>>>>> origin/main
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -923,7 +930,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "peça do carro detalhado solta no ar, enterrada, diferente do outro lado ou com a cava em cima de outra, linha do capô ou da tampa",
+    "defeito": "escapamento sem ligação com o fundo, entrada de ar sem quadro, borda do vidro à vista, peça do carro detalhado solta no ar, enterrada, diferente do outro lado ou com a cava em cima de outra, linha do capô ou da tampa",
     "escopo": [
      "procedural/familias/carro-lowpoly/detalhado.js",
      "procedural/familias/carro-lowpoly/detalhado-linhas.js",
@@ -1097,6 +1104,26 @@
     "teto": "30",
     "origem": "as luzes e o aro do carro de base, os pontos do crítico da rodada 6 e a escolha da pessoa (opção A), 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/luzes.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/montagem.test",
+   "caminho": "procedural/familias/carro-lowpoly/montagem.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "parte do carro detalhado sem material na receita ou com material sem cor, aro ou fundo da roda na cor do pneu, contato que a",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/montagem.js",
+     "procedural/familias/carro-lowpoly/index.js",
+     "procedural/familias/carro-lowpoly/detalhado.js",
+     "procedural/pecas/carro-lowpoly-base/receita.js"
+    ],
+    "camada": "rapido",
+    "teto": "30",
+    "origem": "em 2026-12-27 a receita que a skill manda copiar não tinha material para as partes do carro detalhado, e 22 contatos e 2 formas dele tinham de ser escritos à mão",
+    "prova": "procedural/familias/carro-lowpoly/montagem.test.mjs"
    }
   },
   {

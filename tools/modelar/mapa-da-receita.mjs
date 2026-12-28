@@ -398,11 +398,13 @@ function entradasDoPlano(arquivos, planoCarregado) {
          a linha do PLANO é a do getter, e as entradas são as do objeto que a função devolve */
       const kGet = itens.findIndex((it, k) => ehId(it, 'PLANO') && ehId(itens[k - 1], 'get'));
       const kRet = kGet < 0 ? -1 : itens.findIndex((it, k) => k > kGet && ehId(it, 'return'));
-      const funcao = kRet < 0 ? null : itens[proximo(itens, kRet + 1)];
+      const kDevolvido = kRet < 0 ? -1 : proximo(itens, kRet + 1);
+      const funcao = itens[kDevolvido];
       const kDecl = ehId(funcao) ? itens.findIndex((it, k) => ehId(it, funcao.valor) && ehId(itens[k - 1], 'const') && ehP(itens[proximo(itens, k + 1)], '=')) : -1;
       const kSeta = kDecl < 0 ? -1 : itens.findIndex((it, k) => k > kDecl && ehP(it, '=>'));
       const kParen = kSeta < 0 ? -1 : proximo(itens, kSeta + 1);
-      const kChave = ehP(itens[kParen], '(') ? proximo(itens, kParen + 1) : -1;
+      /* `get PLANO() { return { ... }; }`, o objeto escrito no próprio getter, também conta */
+      const kChave = ehP(funcao, '{') ? kDevolvido : ehP(itens[kParen], '(') ? proximo(itens, kParen + 1) : -1;
       if (!ehP(itens[kChave], '{')) continue;
       kPlano = kGet; aPlano = kChave;
     }

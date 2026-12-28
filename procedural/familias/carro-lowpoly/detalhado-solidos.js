@@ -13,6 +13,18 @@ export const noLado = (nome, pts, xs) => barraDeSecoes(nome, xs.map((x) => pts.m
 export const caixa = (nome, xs, [y0, y1], [z0, z1]) => noLado(nome, [[z0, y0], [z1, y0], [z1, y1], [z0, y1]], xs);
 /** O tubo de oito lados ao longo de z, com o raio nos lados, entre dois z. */
 export const tubo = (nome, [x, y], raio, zs) => barraDeSecoes(nome, zs.map((z) => Array.from({ length: 8 }, (_, i) => { const a = (Math.PI * (i + 0.5)) / 4; const R = raio / Math.cos(Math.PI / 8); return [x + R * Math.cos(a), y + R * Math.sin(a), z]; })));
+/** O tubo que corre para a frente em z, de `z0`, e sobe por uma dobra até a face deitada na altura `teto`, onde acaba cortado rente: `avanco` é
+    quanto ele anda para a frente por mm que sobe, e a dobra fica em `zDobra`, no eixo. */
+export function tuboQueSobe(nome, [x, y], raio, z0, zDobra, teto, avanco) {
+  const naDobra = Math.tan(Math.atan2(1, avanco) / 2);
+  const volta = tubo(nome, [0, 0], raio, [0, 1]).vertices.slice(0, 8);
+  const dobra = ([, dy]) => zDobra - dy * naDobra;
+  return barraDeSecoes(nome, [
+    volta.map(([dx, dy]) => [x + dx, y + dy, z0]),
+    volta.map((v) => [x + v[0], y + v[1], dobra(v)]),
+    volta.map((v) => [x + v[0], teto, dobra(v) + (teto - y - v[1]) * avanco]),
+  ]);
+}
 /** O sólido espelhado em x, com as faces para fora. */
 export const espelhado = (s) => ({ ...s, vertices: s.vertices.map(([x, y, z]) => [-x, y, z]), triangulos: s.triangulos.map(([a, b, c]) => [a, c, b]) });
 /** O corpo de uma peça, o que se soma, o que se tira e onde ela encosta: `em` é a peça vizinha e `para`, o lado dela. */
