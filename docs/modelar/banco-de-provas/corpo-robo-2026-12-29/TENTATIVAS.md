@@ -52,3 +52,19 @@ Os motores mudaram de lugar antes da carcaça: o de abrir o quadril ficou centra
 O realista tem 15 vezes mais triângulos que os outros dois, e parte da diferença vem disso. Nenhum crítico o leu como cópia, e os dois o puseram na família dos humanoides atuais. Um terceiro crítico, que o comparou com as referências da pessoa, deu 5,5 de proximidade e achou as costas parecidas demais com as da referência: caixa central com grelha embaixo e cabo duplo descendo até a cintura.
 
 Defeitos que mais se repetiram: bacia estreita, com vazio entre ela e as coxas; cintura fina; canela que afina em lâmina e cilindros aos lados do tornozelo; dedos finos num cacho preto; pescoço fino; ombro em bloco com tampa redonda.
+
+## Nível realista, segunda montagem, 2026-12-29
+
+O arranjo dos motores e os volumes grandes foram refeitos antes do detalhe: bacia com mesa sobre os quadris, motor de cintura de 117 mm, garfo reto na canela, ombro em garfo e pescoço de 80 mm. O robô tem 98.340 triângulos e 472 peças, com 0 pares se atravessando em 60 instantes de cada movimento e com cada junta 3 graus fora nas poses-chave. A conferência nova de peça solta, `realista.mjs conferir`, achou a ponte do ombro torcida e parafusos flutuando, que nenhuma medida anterior acusava.
+
+| Desenho | Crítico 1 | Crítico 2 | Média |
+|---|---|---|---|
+| segunda montagem | 7,1 | 7,2 | 7,2 |
+| primeira montagem | 6,9 | 6,8 | 6,9 |
+| A, conchas lisas | 3,8 | 4,2 | 4,0 |
+
+O ganho é de 0,3, dentro do que dois críticos divergem, com 65% mais triângulos: detalhe a mais não compensa volume errado. Contra as referências, a proximidade foi a 6, e a sequência de peças da perna ficou parecida demais com a delas.
+
+Defeitos que mais se repetiram: bacia em forma de taça, que não abraça os quadris; mão que não fecha na caixa, com o polegar afastado da palma; coxa e canela lisas; pés como solas baixas sob um tornozelo fino; pescoço de pinos miúdos.
+
+Na primeira chamada, os dois críticos receberam nomes no lugar dos caminhos das figuras e não julgaram nada; a mesma falha já tinha acontecido no corpo. O caminho das figuras passa a ser escrito por quem conduz, e o júri sem nota para o trabalho.
