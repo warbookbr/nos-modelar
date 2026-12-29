@@ -59,7 +59,9 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
 
    No mesmo dia saiu a construção `portas`, na versão 0.19.0, nos cinco perfis de sedã e com os três faróis, e a pessoa aceitou a forma por `sedan-com-portas.png`, avisada de dois acertos em curso, a borda da porta na cor da lataria e o degrau da coluna preta: "sim, aceito as portas e pode seguir com o interior" (por: brigsd, 2026-12-28). Cada porta é uma peça fechada, com o vidro, a maçaneta e o retrovisor dela, e abre até 68 graus em duas dobradiças sem atravessar a carroceria nem a vizinha. O carro tem de 151 a 180 mil triângulos, e o `inteiro` e os 76 carros de antes saem com o mesmo hash.
 
-   Ainda em 2026-12-28 saiu a construção `interior`, na versão 0.20.0, nos mesmos perfis e faróis, à espera da palavra da pessoa sobre `sedan-com-interior.png`. O carro tem de 197 a 227 mil triângulos, dentro da meta de 250 mil, e as medidas de quem senta e dirige estão em [`TENTATIVAS.md`](../banco-de-provas/lataria-curva-2026-12-27/TENTATIVAS.md). As portas ganharam a borda da cor da lataria e a borracha recuada, e por isso a imagem delas foi refeita.
+   Ainda em 2026-12-28 saiu a construção `interior`, na versão 0.20.0, nos mesmos perfis e faróis, à espera da palavra da pessoa sobre `sedan-com-interior.png`. O carro tem de 193 a 228 mil triângulos, dentro da meta de 250 mil, e as medidas de quem senta e dirige estão em [`TENTATIVAS.md`](../banco-de-provas/lataria-curva-2026-12-27/TENTATIVAS.md). As portas ganharam a borda da cor da lataria e a borracha recuada, e por isso a imagem delas foi refeita.
+
+   Em 2026-12-29, na versão 0.21.0, o interior ganhou costuras retas no banco de trás, a divisa de cor reta na borda das portas e o acabamento da borracha por cima da janela, e a conferência passou a reprovar os três e a porta com menos de 0,9 mm de folga. Os testes do carro realista foram repartidos por perfil. A imagem tem uma vista a mais, a do banco de trás, e a forma continua à espera da palavra da pessoa.
 3. Os outros perfis, com o aceite e a assinatura.
 4. A skill, a prova com o agente novo e o fechamento.
 

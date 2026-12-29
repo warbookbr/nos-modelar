@@ -118,6 +118,9 @@ const noTopoDaPorta = (M, y) => M.doLado(y, 0);
 /* ------------------------------------------------------------ estofado */
 
 const semCanto = (d, r, p = 2.4) => (d >= r ? 1 : (1 - (1 - Math.max(0, d) / r) ** p) ** (1 / p));
+const FUNDO_DA_COSTURA = 7;
+/* as frações da meia largura onde a seção de um banco tem ponto, juntas nos lados redondos */
+const DE_LADO_A_LADO = Array.from({ length: 19 }, (_, i) => -Math.cos((Math.PI * i) / 18));
 /* as estações de um estofado de comprimento L: juntas nas pontas redondas e em volta das costuras */
 function estacoes(L, r, costuras, passo = 45) {
   const s = new Set([0.6, 0.04 * r, 0.12 * r, 0.24 * r, 0.4 * r, 0.65 * r, r].flatMap((d) => [d, L - d]));
@@ -126,16 +129,20 @@ function estacoes(L, r, costuras, passo = 45) {
   return [...s].filter((t) => t > 0 && t < L).sort((a, b) => a - b);
 }
 /** Um estofado: a seção corre pelo comprimento `L`, com as pontas e os lados redondos. `largo(t)` é a meia largura, `cheio(u, t)` o quanto a face de
-    cima passa da espessura em `u`, a fração da largura, `em(t, x, h)` põe o ponto no carro. */
-function estofado({ L, largo, grosso, r = 46, costuras = [], ateCostura = 0.6, cheio = () => 0, em, material = 'couro', lados = 19 }) {
-  const us = Array.from({ length: lados }, (_, i) => -Math.cos((Math.PI * i) / (lados - 1)));
-  return porSecoes(estacoes(L, r, costuras).map((t) => {
+    cima passa da espessura em `u`, a fração da largura, `em(t, x, h)` põe o ponto no carro. A costura vai nos `trechos` de `u`, onde a face é
+    lisa: sobre um relevo ela subiria e desceria com ele, e de lado pareceria torta. `quina` é o quanto o lado demora a cair. Devolve o sólido e onde
+    ficou cada costura, `{ m, linhas: [[ponta, ponta]] }`, com as pontas no fundo dela. */
+function estofado({ L, largo, grosso, r = 46, costuras = [], trechos = [[-0.6, 0.6]], cheio = () => 0, em, material = 'couro', us = DE_LADO_A_LADO, quina = 5 }) {
+  const canto = (u) => Math.max(0, 1 - Math.abs(u) ** quina) ** (1 / 3);
+  const linhas = costuras.flatMap((t) => trechos.map((trecho) => { const vao = us.filter((u) => u > trecho[0] && u < trecho[1]); return [vao[0], vao.at(-1)].map((u) => em(t, u * largo(t), ((grosso / 2) + cheio(u, t) - FUNDO_DA_COSTURA) * canto(u))); }));
+  const m = porSecoes(estacoes(L, r, costuras).map((t) => {
     const ponta = semCanto(Math.min(t, L - t), r);
     const W = largo(t) - r * 0.8 * (1 - ponta);
     const costura = costuras.reduce((m, c) => Math.max(m, Math.exp(-(((t - c) / 6) ** 2))), 0);
-    const lado = (u, cima) => { const canto = Math.max(0, 1 - Math.abs(u) ** 5) ** (1 / 3); const h = (grosso / 2) * ponta * canto; return cima ? h + (cheio(u, t) - (Math.abs(u) < ateCostura ? 7 * costura : 0)) * ponta * canto : -h; };
+    const lado = (u, cima) => { const h = (grosso / 2) * ponta * canto(u); return cima ? h + (cheio(u, t) - (trechos.some(([a, b]) => u > a && u < b) ? FUNDO_DA_COSTURA * costura : 0)) * ponta * canto(u) : -h; };
     return [...us.map((u) => em(t, u * W, lado(u, true))), ...us.slice(1, -1).reverse().map((u) => em(t, u * W, lado(u, false)))];
   }), cor(material));
+  return { m, linhas };
 }
 const rampa = (a, b, t) => { const u = Math.min(1, Math.max(0, (t - a) / (b - a))); return u * u * (3 - 2 * u); };
 const abas = (alta) => (u) => alta * rampa(0.56, 0.84, Math.abs(u));
@@ -153,27 +160,32 @@ function tubo(a, b, raios, material, lados = 16) {
 }
 const pastilha = (r) => [[0, 0.7 * r], [0.03, 0.93 * r], [0.08, r], [0.92, r], [0.97, 0.93 * r], [1, 0.7 * r]];
 
-/* um banco: o assento, o encosto e o apoio de cada cabeça. `quem` é o quadril; `apoios`, os x das cabeças */
-function banco(M, { quem, x, meia, abasDe, apoios, comprido, alto, afina, lados = 19 }) {
+/* um banco: o assento, o encosto e o apoio de cada cabeça. `quem` é o quadril; `apoios`, os x das cabeças; `forma`, os `us`, os `trechos` e a `quina` do
+   estofado. Devolve os sólidos e as `costuras`, `{ linha, ao, fora }`, com a direção do comprimento do estofado e a de quem senta */
+function banco(M, { quem, x, meia, abasDe, apoios, comprido, alto, afina, ...forma }) {
   const g = quem.deita * GRAU;
   const assento = quem.y - ATE_O_ASSENTO;
   const tras = quem.z - ATE_O_ENCOSTO - 78;
   const L = comprido + 78;
   /* a frente do assento sobe 9% e o estofado cai no joelho pela ponta redonda */
   const noAssento = (t, dx, h) => [x + dx, assento - GROSSO_DO_ASSENTO / 2 + 0.09 * (t - 200) + h, tras + t];
-  const almofada = estofado({ L, largo: () => meia, grosso: GROSSO_DO_ASSENTO, r: 52, costuras: [0.42 * L, 0.6 * L, 0.78 * L], cheio: abasDe(26), lados, em: noAssento });
+  const almofada = estofado({ L, largo: () => meia, grosso: GROSSO_DO_ASSENTO, r: 52, costuras: [0.42 * L, 0.6 * L, 0.78 * L], cheio: abasDe(26), ...forma, em: noAssento });
   /* o encosto nasce embaixo do assento e sobe pelo eixo deitado; a face da frente passa atrás do quadril */
   const [s, c] = [Math.sin(g), Math.cos(g)];
   const pe = [quem.y - 128, quem.z - ATE_O_ENCOSTO + 128 * Math.tan(g)];
   const noEncosto = (t, dx, h) => { const f = h - GROSSO_DO_ENCOSTO / 2 + 12 * Math.sin((Math.PI * Math.min(t, alto)) / alto); return [x + dx, pe[0] + t * c + f * s, pe[1] - t * s + f * c]; };
   const costuras = [0.4, 0.55, 0.7, 0.84].map((t) => t * alto);
-  const encosto = estofado({ L: alto, largo: (t) => meia * entre(1, afina, rampa(0.45 * alto, alto, t)), grosso: GROSSO_DO_ENCOSTO, r: 50, costuras, cheio: abasDe(30), lados, em: noEncosto });
+  const encosto = estofado({ L: alto, largo: (t) => meia * entre(1, afina, rampa(0.45 * alto, alto, t)), grosso: GROSSO_DO_ENCOSTO, r: 50, costuras, cheio: abasDe(30), ...forma, em: noEncosto });
   const cabecas = apoios.flatMap((dx) => {
     const noApoio = (t, d, h) => noEncosto(alto + 26 + t, dx + d, h + 6);
     const haste = (d) => tubo(noEncosto(alto - 40, dx + d, 0), noEncosto(alto + 60, dx + d, 0), [[0, 6], [1, 6]], 'aro', 10);
-    return [estofado({ L: 168, largo: (t) => 132 - 16 * rampa(90, 168, t), grosso: 88, r: 40, cheio: (u) => 10 * (1 - u * u), em: noApoio }), haste(-52), haste(52)];
+    return [estofado({ L: 168, largo: (t) => 132 - 16 * rampa(90, 168, t), grosso: 88, r: 40, cheio: (u) => 10 * (1 - u * u), em: noApoio }).m, haste(-52), haste(52)];
   });
-  return [almofada, encosto, ...cabecas];
+  const de = Math.hypot(1, 0.09);
+  return {
+    solidos: [almofada.m, encosto.m, ...cabecas],
+    costuras: [...almofada.linhas.map((linha) => ({ linha, ao: [0, 0.09 / de, 1 / de], fora: [0, 1 / de, -0.09 / de] })), ...encosto.linhas.map((linha) => ({ linha, ao: [0, c, -s], fora: [0, s, c] }))],
+  };
 }
 
 function bancos(M, cabine) {
@@ -187,13 +199,18 @@ function bancos(M, cabine) {
   const trilhos = [-1, 1].map((q) => caixa([M.x + q * 0.62 * M.meia - 16, M.x + q * 0.62 * M.meia + 16], [M.pe, M.pe + 30], [frente.z - 190, frente.z + 250], cor('comando', 0)));
   /* o de trás vai de lado a lado, com dois lugares marcados e o meio mais raso */
   const larga = Math.min(...[0, 120, 240].map((d) => M.doLado(tras.y - 60, tras.z + d))) - 102;
+  /* as costuras vão no liso de cada lugar, entre o meio, que é alto, e a aba do lado, como nos bancos da frente */
   const lugares = (alta) => (u) => { const x = Math.abs(u) * larga; return alta * 0.8 * (1 - rampa(70, 130, x)) + alta * rampa(M.x + 150, M.x + 250, x); };
   const altoDeTras = Math.min(600, (M.teto(M.x, tras.z - 330) - tras.y) / Math.cos(tras.deita * GRAU) + 128 - 215);
   const comprido = Math.min(385, 0.62 * M.uso.entreQuadris - 90);
-  const deTras = banco(M, { quem: tras, x: 0, meia: larga, abasDe: lugares, apoios: [-M.x, M.x], comprido, alto: altoDeTras, afina: 0.97, lados: 49 });
+  const [liso, aba] = [[142, M.x + 138], M.x + 250];
+  const pontos = [0, 40, 70, 85, 100, 115, 130, ...liso.flatMap((v) => [v - 6, v + 6]), M.x, M.x + 150, M.x + 175, M.x + 200, M.x + 225, aba].filter((v) => v < 0.9 * larga);
+  const us = [...new Set([...pontos.map((v) => v / larga), 0.9, 0.94, 0.97, 0.988, 1].flatMap((u) => [u, -u || 0]))].sort((a, b) => a - b);
+  const trechos = [liso, [-liso[1], -liso[0]]].map((t) => t.map((v) => v / larga));
+  const deTras = banco(M, { quem: tras, x: 0, meia: larga, abasDe: lugares, apoios: [-M.x, M.x], comprido, alto: altoDeTras, afina: 0.97, us, trechos, quina: (5 * larga) / M.meia });
   /* o pé do banco de trás: do assento ao piso, recuado */
   const caixao = caixa([-larga, larga], [M.pe, tras.y - ATE_O_ASSENTO - GROSSO_DO_ASSENTO / 2], [M.parede, tras.z + comprido - ATE_O_ENCOSTO - 60], cor('couro', 0));
-  return { bancoDaFrente: unir([...daFrente, porSecoes(saia, cor('plastico')), ...trilhos]).menos(tapete), bancoDeTras: unir([...deTras, caixao]).comum(cabine).menos(tapete) };
+  return { bancoDaFrente: unir([...daFrente.solidos, porSecoes(saia, cor('plastico')), ...trilhos]).menos(tapete), bancoDeTras: unir([...deTras.solidos, caixao]).comum(cabine).menos(tapete), costuras: { daFrente: daFrente.costuras, deTras: deTras.costuras } };
 }
 
 /* ------------------------------------------------------------ painel */
@@ -308,7 +325,7 @@ function mostradores(M, { corpo }) {
   return Object.fromEntries([['velocimetro', -70, 62, 48, 150], ['contaGiros', 70, 62, 48, 145], ['combustivel', 0, 38, 22, 230]].map(([nome, ...q]) => [nome, relogio(...q).menos(corpo)]));
 }
 
-/** As peças soltas da cabine, `[{ parte, nome, m, par? }]`: a de dois lados sai à esquerda, com o nome da outra em `par`. Todas ficam dentro da
+/** As peças soltas da cabine, `[{ parte, nome, m, par? }]`: a de dois lados sai à esquerda, com o nome da outra em `par`, e a costurada diz onde as `costuras` ficam. Todas ficam dentro da
     `cabine`, o sólido que se tirou da carroceria, e por isso longe da chapa, dos vidros e do forro das portas. O painel e o
     banco de trás param na `recuada`, 5 mm antes das paredes curvas: duas malhas curvas que se tocam, enxutas cada uma por si, se cruzam. */
 export function pecasDoInterior(M, cabine, recuada) {
@@ -317,8 +334,8 @@ export function pecasDoInterior(M, cabine, recuada) {
   const ligado = { em: p.em, H: p.H, corpo: p.inteiro, cabine };
   const tapete = cabine.comum(caixa([-3000, 3000], [M.piso - 5, M.pe], [-6000, 6000], cor('carpete', 0)));
   return [
-    { parte: 'bancos', nome: 'bancoDaFrenteEsq', par: 'bancoDaFrenteDir', m: assentos.bancoDaFrente },
-    { parte: 'bancos', nome: 'bancoDeTras', m: assentos.bancoDeTras },
+    { parte: 'bancos', nome: 'bancoDaFrenteEsq', par: 'bancoDaFrenteDir', m: assentos.bancoDaFrente, costuras: assentos.costuras.daFrente },
+    { parte: 'bancos', nome: 'bancoDeTras', m: assentos.bancoDeTras, costuras: assentos.costuras.deTras },
     { parte: 'painel', nome: 'painel', m: p.inteiro },
     ...Object.entries(comandos(M, ligado)).map(([nome, m]) => ({ parte: 'comandos', nome, m })),
     ...Object.entries(mostradores(M, ligado)).map(([nome, m]) => ({ parte: 'mostradores', nome, m })),

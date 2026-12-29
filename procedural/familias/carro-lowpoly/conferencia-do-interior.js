@@ -3,6 +3,8 @@
    - à vista: dos olhos de quem senta nos quatro lugares, para todos os lados, com as portas fechadas, a primeira coisa que se vê é forro, peça ou
      vidro. Onde se vê a cor da lataria, falta forro; onde se vê a rua sem vidro no meio, há um buraco;
    - uso: as medidas de quem senta e dirige, nas faixas de `USO`, e o volante do lado esquerdo;
+   - costura: cada costura de banco corre reta, medida no fundo dela contra a linha que liga as pontas;
+   - divisa: na borda da porta e na do vão, a cor da chapa e a do forro se encontram numa linha só, sempre no mesmo fundo;
    - inteira: cada peça da cabine é um pedaço só;
    - forro: a folga entre cada porta e o que há dentro do carro, em todo o curso.
 
@@ -10,7 +12,7 @@
    veem as peças da cabine como as outras. Medidas em mm e graus. */
 import { ANGULOS_DO_CURSO } from './conferencia-das-portas.js';
 import { PARTES_DO_INTERIOR_REALISTA } from './realista-interior.js';
-import { eixoDaPorta, girarCorpo } from './realista-portas.js';
+import { ATE_ONDE_PINTA, eixoDaPorta, girarCorpo } from './realista-portas.js';
 import { naOficina, solido, unir } from './realista-solidos.js';
 
 /** As faixas de uso, de conhecimento geral de projeto de sedã (nenhuma norma foi consultada), com o que cada uma guarda. */
@@ -29,6 +31,10 @@ export const USO = Object.freeze({
 const FOLGA_DA_PORTA = 4;
 const DE_RASPAO = 0.0012;
 const LADO = 160;
+/* o que se procura para cada lado da costura, o quanto ela pode sair da linha e o quanto a divisa das cores pode andar de fundo, em mm */
+const VIZINHANCA = 12;
+const COSTURA_RETA = 2;
+const DIVISA_RETA = 1;
 
 /** O que se vê de um ponto, nas seis faces de um cubo: em cada quadradinho, o triângulo mais perto: `[{ quem, material, em }]`. */
 export function vistaDe(olho, corpos) {
@@ -69,10 +75,58 @@ export function vistaDe(olho, corpos) {
   }));
 }
 
+/** O quanto o fundo de uma costura se afasta da reta entre as pontas dela, em mm: em 25 cortes, o ponto mais baixo da face de cima perto da linha. A costura
+    que some, sem os lados mais altos que o fundo, dá `Infinity`. */
+export function desvioDaCostura({ vertices, triangulos }, { linha: [a, b], ao, fora }) {
+  const ponto = (p, q) => p.reduce((s, v, k) => s + v * q[k], 0);
+  const L = Math.hypot(...b.map((v, k) => v - a[k]));
+  const w = b.map((v, k) => (v - a[k]) / L);
+  /* cada vértice no quadro da costura: ao longo dela, atravessado e para fora do estofado */
+  const V = vertices.map((p) => { const d = p.map((v, k) => v - a[k]); return [ponto(d, w), ponto(d, ao), ponto(d, fora)]; });
+  const perto = triangulos.map((t) => t.map((v) => V[v])).filter((t) => t.some(([, s, h]) => Math.abs(s) < 40 && Math.abs(h) < 60));
+  let pior = 0;
+  for (let i = 0; i < 25; i += 1) {
+    const u = L * (0.02 + (0.96 * i) / 24);
+    const perfil = Array(2 * VIZINHANCA + 1).fill(-Infinity);
+    for (const t of perto) {
+      const corte = t.flatMap((p, k) => { const q = t[(k + 1) % 3]; if ((p[0] > u) === (q[0] > u)) return []; const f = (u - p[0]) / (q[0] - p[0]); return [[1, 2].map((e) => p[e] + (q[e] - p[e]) * f)]; });
+      if (corte.length < 2) continue;
+      const [p, q] = corte.sort((x, y) => x[0] - y[0]);
+      /* a face de cima, a cada milímetro para os lados */
+      for (let s = Math.max(-VIZINHANCA, Math.ceil(p[0])); s <= Math.min(VIZINHANCA, q[0]); s += 1) { const h = q[0] - p[0] > 1e-9 ? p[1] + ((q[1] - p[1]) * (s - p[0])) / (q[0] - p[0]) : Math.max(p[1], q[1]); perfil[s + VIZINHANCA] = Math.max(perfil[s + VIZINHANCA], h); }
+    }
+    const fundo = Math.min(...perfil);
+    if (!(Math.min(Math.max(...perfil.slice(0, VIZINHANCA)), Math.max(...perfil.slice(VIZINHANCA + 1))) - fundo > 2)) return Infinity;
+    /* o fundo é achatado: vale o meio do trecho a até 0,2 mm do ponto mais baixo */
+    const baixos = perfil.flatMap((h, k) => (h - fundo < 0.2 ? [k - VIZINHANCA] : []));
+    pior = Math.max(pior, Math.hypot((baixos[0] + baixos.at(-1)) / 2, fundo));
+  }
+  return pior;
+}
+
+/** Entre que fundos, contados da chapa, a cor dela encontra a do forro na borda de uma porta ou do vão: `[de, até]`, sem o 1% mais raso nem o mais
+    fundo da linha, que são os cantos. */
+export function divisaDaCor({ vertices, triangulos, etiquetas }, naChapa) {
+  const materiais = new Map();
+  triangulos.forEach((t, i) => t.forEach((a, k) => { const b = t[(k + 1) % 3]; const chave = a < b ? `${a} ${b}` : `${b} ${a}`; materiais.set(chave, `${materiais.get(chave) ?? ''}|${etiquetas[i].material}`); }));
+  const trechos = [];
+  for (const [chave, lados] of materiais) {
+    if (!lados.includes('lataria') || !lados.includes('plastico')) continue;
+    const [p, q] = chave.split(' ').map((v) => vertices[+v]);
+    const funda = -naChapa(...p.map((v, k) => (v + q[k]) / 2));
+    /* mais fundo que isto a divisa é outra, a do batente e a da cabine */
+    if (funda < 1.3 * ATE_ONDE_PINTA) trechos.push([funda, Math.hypot(...p.map((v, k) => v - q[k]))]);
+  }
+  trechos.sort((a, b) => a[0] - b[0]);
+  const inteira = trechos.reduce((s, t) => s + t[1], 0);
+  const em = (parte) => { let s = 0; for (const [funda, l] of trechos) { s += l; if (s >= parte * inteira) return funda; } return NaN; };
+  return [em(0.01), em(0.99)];
+}
+
 /** Confere o interior e devolve `{ medidas, defeitos }`. */
 export const conferirInterior = (carro) => naOficina(() => {
   const corpos = carro.fechados ?? carro.corpos;
-  const { olhos, volante, ...uso } = carro.usoDoInterior;
+  const { olhos, volante, costuras, ...uso } = carro.usoDoInterior;
   const [defeitos, medidas] = [[], { uso, vista: {}, folgaDaPorta: {} }];
   for (const [nome, [de, ate, guarda]] of Object.entries(USO)) if (!(uso[nome] >= de && uso[nome] <= ate)) defeitos.push(`uso: ${nome} é ${Math.round(uso[nome])}, fora de ${de} a ${ate} (${guarda})`);
   const oVolante = corpos.find((c) => c.nome === 'volante');
@@ -88,6 +142,20 @@ export const conferirInterior = (carro) => naOficina(() => {
       const [pior] = ruins.slice(ruins.length >> 1);
       defeitos.push(`à vista: de ${lugar}, ${((100 * ruins.length) / vista.length).toFixed(2)}% do que se vê é lataria ou rua sem vidro, como ${pior.quem?.nome ?? 'a rua'} em (${pior.em.map(Math.round).join(', ')})`);
     }
+  }
+
+  medidas.costuras = {};
+  for (const [nome, linhas] of Object.entries(costuras)) {
+    const banco = corpos.find((c) => c.nome === nome);
+    const dela = linhas.map((costura) => desvioDaCostura(banco, costura));
+    medidas.costuras[nome] = Math.max(...dela);
+    if (!(medidas.costuras[nome] <= COSTURA_RETA)) defeitos.push(`costura: a ${dela.indexOf(medidas.costuras[nome]) + 1}ª de ${nome} sai ${medidas.costuras[nome].toFixed(1)} mm da linha dela, e o limite é ${COSTURA_RETA}`);
+  }
+  medidas.divisa = {};
+  for (const c of corpos.filter((q) => q.nome === 'carroceria' || q.parte === 'portas')) {
+    const [de, ate] = divisaDaCor(c, carro.campo.carro);
+    medidas.divisa[c.nome] = [de, ate];
+    if (!(ate - de <= DIVISA_RETA)) defeitos.push(`divisa: em ${c.nome} a cor da chapa acaba entre ${de.toFixed(1)} e ${ate.toFixed(1)} mm de fundo, e a linha pode andar ${DIVISA_RETA}`);
   }
 
   const deDentro = corpos.filter((c) => PARTES_DO_INTERIOR_REALISTA.includes(c.parte));

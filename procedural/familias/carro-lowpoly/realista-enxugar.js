@@ -236,6 +236,9 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
     fila = [...mexidos].sort((a, b) => a - b);
   }
 
+  /* a lasca solta que se reduziu a duas faces, uma de costas para a outra, sai: ela não tem volume, e contava como mais um corpo */
+  T.forEach((t, i) => { if (vivo[i] && t.every((v) => de[v].length === 2)) { vivo[i] = 0; } });
+
   /* a face que ainda não tem área anda um dos cantos dela uns centésimos de milímetro, na direção de um vizinho, até ter */
   for (let volta = 0; volta < 8; volta += 1) {
     let faltam = 0;

@@ -107,6 +107,13 @@ describe('a malha com menos triângulos', () => {
     expect(new Set(enxuta.etiquetas.map((e) => e.material))).toEqual(new Set(['cima', 'lado']));
     expect(enxugarMalha(inteira, { desvio: 0.1, reflexo: 1 })).toEqual(enxuta);
   });
+  it('defeito plantado: a lasca solta que se reduz a duas faces de costas uma para a outra não fica na malha', () => {
+    const n = inteira.vertices.length;
+    const lasca = [[0, 100, 0], [0.12, 100, 0], [0, 100.2, 0], [0.03, 100.05, 0.0004]];
+    const faces = [[0, 2, 1], [0, 1, 3], [1, 2, 3], [2, 0, 3]].map((t) => t.map((v) => v + n));
+    const comLasca = { vertices: [...inteira.vertices, ...lasca], triangulos: [...inteira.triangulos, ...faces], etiquetas: [...inteira.etiquetas, ...faces.map(() => inteira.etiquetas[0])] };
+    expect(enxugarMalha(comLasca, { desvio: 0.1, reflexo: 1 })).toEqual(enxuta);
+  });
   it('defeito plantado: a folga de forma e a de reflexo soltas deixam a malha fugir, e a medida acusa', () => {
     const solta = enxugarMalha(inteira, { desvio: 3, reflexo: 30, giro: 30 });
     expect(solta.triangulos.length).toBeLessThan(enxuta.triangulos.length);

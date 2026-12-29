@@ -46,7 +46,7 @@ const naReta = ([a, b], y) => a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]
 
 /** O carro realista inteiro pelo esqueleto da família e pela opção de farol: `{ corpos, campo, contornos, linhasDasPortas, voltasDasLentes }`.
     `corpos` é uma lista de `{ parte, nome, vertices, triangulos, etiquetas }`, cada um um sólido fechado. Nas construções `portas` e `interior`, o que se move com
-    uma porta traz o nome dela em `porta`, e `eixos` diz onde ela gira. Na `interior`, `usoDoInterior` traz as medidas de quem senta. */
+    uma porta traz o nome dela em `porta`, e `eixos` diz onde ela gira. Na `interior`, `usoDoInterior` traz as medidas de quem senta e o lugar das costuras. */
 export const carroRealista = (E, { farol, construcao = 'inteiro' }) => naOficina(() => montar(E, farol, construcao !== 'inteiro', construcao === 'interior'));
 
 function montar(E, farol, comPortas, comInterior) {
@@ -155,10 +155,13 @@ function montar(E, farol, comPortas, comInterior) {
     const contorno = [...curvaDoPe, ...lado, ...lado.map(([x, y]) => [-x, y]).reverse()];
     const raios = contorno.map((_, i) => (i === 0 || i === 8 ? CANTO_DA_JANELA * 0.8 : i === 11 || i === 12 ? CANTO_DA_JANELA * 1.3 : 0));
     const zs = q > 0 ? [zEm(yTopo) - 330, 4000] : [-4000, zEm(yTopo) + 330];
-    const forma = (enc, etiqueta) => prisma('frente', arredondar(enc ? encolher(contorno, enc) : contorno, raios.map((r) => Math.max(0, r - enc)), 8), zs, etiqueta);
+    const forma = (enc, etiqueta, ate = zs) => prisma('frente', arredondar(enc ? encolher(contorno, enc) : contorno, raios.map((r) => Math.max(0, r - enc)), 8), ate, etiqueta);
     tiras.push(forma(0, cor('borracha')).menos(vidroFundo));
     por('vidros', nome, forma(JUNTA, cor(doVidro)).comum(vidroFora(doVidro)).menos(aTrasDoVidro));
-    aberturasDosVidros.push(() => forma(JUNTA + 10, cor('borracha')).comum(pele('cabine', FUNDO_DO_VIDRO - 1, 'borracha', 3)));
+    /* a borracha acaba a 30 mm da chapa, e dali para dentro o recorte é do forro: ele atravessa o alto da cabine, e preto até o fim manchava o forro
+       junto da porta. Os dois pedaços se sobrepõem 2 mm, e o de dentro é um fio menor, como na borda da porta. O de dentro vai de ponta
+       a ponta da cabine: acabando no meio, deixava um degrau à vista por cima da janela */
+    aberturasDosVidros.push(() => forma(JUNTA + 10, cor('borracha')).comum(pele('cabine', FUNDO_DO_VIDRO - 1, 'borracha', 3)).menos(pele('cabine', 30, 'plastico', 3)).mais(forma(JUNTA + 10.25, cor('plastico'), q > 0 ? [-900, 4000] : [-4000, 900]).comum(pele('cabine', 28, 'plastico', 3))));
   }
 
   /* ---------------------------------------------------------------- faróis e lanternas, entre a linha do capô, a da tampa e as duas do para-choque */
@@ -328,7 +331,7 @@ function montar(E, farol, comPortas, comInterior) {
     };
     const separada = separarPortas({ lataria, daPorta, chapaA, interior, doLado, normalEm: (q) => normal(C.carro, q, 1), contornos, junta: JUNTA, A });
     ({ carroceria: lataria, eixos } = separada);
-    if (M) { usoDoInterior = M.uso; for (const { parte, nome, par, m } of pecasDoInterior(M, cabine, recuada)) corpos.push({ parte, nome, m, par }); }
+    if (M) { usoDoInterior = { ...M.uso, costuras: {} }; for (const { parte, nome, par, m, costuras } of pecasDoInterior(M, cabine, recuada)) { corpos.push({ parte, nome, m, par }); if (costuras) usoDoInterior.costuras[nome] = costuras; } }
     for (const [nome, m] of Object.entries(separada.portas)) nosDois('portas', `porta${nome[0].toUpperCase()}${nome.slice(1)}`, m, nome);
     separada.dobradicas.forEach(({ porta, fixa, movel }, i) => {
       const nome = `${porta[0].toUpperCase()}${porta.slice(1)}${i % 2 ? 'DeCima' : 'DeBaixo'}`;

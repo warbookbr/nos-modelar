@@ -250,11 +250,13 @@ O que ainda não está bom: numa vista de trás e de lado, a linha da porta fech
 
 ## O sedã no gerador, construção `interior`
 
-`construcao: 'interior'` faz o carro de portas com os vidros transparentes e a cabine dentro, na versão 0.20.0, nos cinco perfis e com os três faróis. A imagem é `sedan-com-interior.png`, e os números saem de `node com-interior.mjs medir [perfil] [farol]`. São dois bancos da frente com apoio de cabeça, banco traseiro inteiriço, painel com capuz, três mostradores, quatro saídas de ar e rádio, volante com coluna, console com câmbio e freio de mão, três pedais, tapete, espelho, e o forro das portas, com apoio de braço e puxador, do teto e das colunas. O volante fica à esquerda, e as cores são as dos conversíveis.
+`construcao: 'interior'` faz o carro de portas com os vidros transparentes e a cabine dentro, desde a versão 0.20.0, nos cinco perfis e com os três faróis. A imagem é `sedan-com-interior.png`, e os números saem de `node com-interior.mjs medir [perfil] [farol]`. São dois bancos da frente com apoio de cabeça, banco traseiro inteiriço, painel com capuz, três mostradores, quatro saídas de ar e rádio, volante com coluna, console com câmbio e freio de mão, três pedais, tapete, espelho, e o forro das portas, com apoio de braço e puxador, do teto e das colunas. O volante fica à esquerda, e as cores são as dos conversíveis.
 
 | Medida | base | compacto | alto | baixo | grande |
 | --- | --- | --- | --- | --- | --- |
-| Triângulos, farol A | 212.072 | 205.942 | 226.760 | 213.780 | 223.654 |
+| Triângulos, farol A | 212.262 | 206.768 | 228.250 | 214.754 | 223.570 |
+| Triângulos, farol B | 197.644 | 192.580 | 212.950 | 205.962 | 211.496 |
+| Triângulos, farol C | 207.778 | 201.882 | 228.338 | 207.774 | 220.338 |
 | Assento, do calcanhar ao quadril, em mm | 260 | 282 | 340 | 150 | 285 |
 | Encosto deitado, em graus | 25 | 25 | 25 | 41 | 25 |
 | Encosto ao volante, em mm | 590 | 515 | 630 | 582 | 592 |
@@ -265,17 +267,36 @@ O que ainda não está bom: numa vista de trás e de lado, a linha da porta fech
 | Quadril de trás ao banco da frente, em mm | 531 | 481 | 601 | 487 | 601 |
 | Forro da porta ao que há dentro, no curso todo, em mm | 15 | 16 | 16 | 23 | 18 |
 
-No sedã de base o farol B dá 197.454 triângulos e o C, 207.588. As faixas aceitas estão em `USO`, em `conferencia-do-interior.js`, com o que cada uma guarda. São de conhecimento geral de projeto de sedã, com a pessoa de 1,75 m como medida, e nenhuma norma foi consultada. A altura do assento sai do vão entre o tapete e o teto, e o encosto só deita além dos 25 graus quando a cabeça não cabe.
+As faixas aceitas estão em `USO`, em `conferencia-do-interior.js`, com o que cada uma guarda. São de conhecimento geral de projeto de sedã, com a pessoa de 1,75 m como medida, e nenhuma norma foi consultada. A altura do assento sai do vão entre o tapete e o teto, e o encosto só deita além dos 25 graus quando a cabeça não cabe.
 
-A conferência olha para todos os lados dos olhos de quem senta em cada lugar. Onde se vê a cor da lataria falta forro, e onde se vê a rua sem vidro há um buraco. Nos quatro lugares não há rua, e a chapa aparece em até 0,1% da vista: é a borda da porta da frente, que quem senta atrás vê pelo canto da coluna do meio. As outras conferências da família medem os cruzamentos, as peças soltas e o curso das portas contra o interior, e dão zero defeito nos cinco perfis.
+A conferência olha para todos os lados dos olhos de quem senta em cada lugar. Onde se vê a cor da lataria falta forro, e onde se vê a rua sem vidro há um buraco. Nos quatro lugares não há rua, e a chapa aparece em até 0,1% da vista: é a borda da porta da frente, que quem senta atrás vê pelo canto da coluna do meio. As outras conferências da família medem os cruzamentos, as peças soltas e o curso das portas contra o interior, e dão zero defeito nas quinze combinações de perfil e farol. O teste permanente tem cinco delas, e as outras foram medidas por fora.
 
-Reprovam o banco 60 mm para a porta, o volante no para-brisa, o pedal solto, o volante à direita, o encosto a 380 mm do volante, o apoio de braço 60 mm mais largo, a porta sem forro e o carro sem para-brisa.
+Reprovam o banco 60 mm para a porta, o volante no para-brisa, o pedal solto, o volante à direita, o encosto a 380 mm do volante, o apoio de braço 60 mm mais largo, a porta sem forro, o carro sem para-brisa, a costura que ondula ou some, a divisa de cor que anda e a porta com menos de 0,9 mm de folga.
 
 | Hipótese | Ensaio | Resultado medido | Destino |
 | --- | --- | --- | --- |
 | O pedal pende na distância certa do banco. | Os cinco perfis. | Ele sumia dentro da caixa da roda da frente. | O lugar dele sai da largura real do pneu. |
 | A peça cortada pela parede da cabine encosta nela sem atravessar. | A conferência dos cruzamentos. | O painel entrava de 0,5 a 0,8 mm na carroceria, porque as duas malhas perdem triângulos em separado. | O painel e os bancos param 5 mm antes da parede e só tocam onde assentam. |
 | O fundo da borda da porta muda de cor numa face só. | A folga de porta fechada. | Contato de 0,00 mm em três perfis, por lascas sem grossura. | Os dois pedaços se sobrepõem 2 mm. |
-| A divisa das duas cores na borda da porta ondula por causa da malha afrouxada, ou da retirada de triângulos. | A malha fina ali, e depois a retirada quase desligada. | A ondulação continuou nos dois. | Aberto. |
+| A divisa das duas cores na borda da porta ondula por causa da malha afrouxada, ou da retirada de triângulos. | A malha fina ali, e depois a retirada quase desligada. | A ondulação continuou nos dois. | Causa achada na versão 0.21.0, abaixo. |
 
-O que ainda não está bom: com a porta de trás aberta, a divisa entre o vermelho e o cinza na borda dela ondula, e se nota de perto; o tamanho disso não foi medido. As costuras do banco de trás também ondulam. A borracha por cima da janela acaba num corte seco perto do para-brisa, visto de dentro. No perfil `baixo` o banco de trás só serve a quem tem até 1,60 m. As dobradiças têm um fundo vermelho pequeno, à vista com a porta aberta. O espelho de dentro é cinza liso e não reflete.
+### Os acertos da versão 0.21.0
+
+A divisa das duas cores ia e vinha entre 26 e 28 mm de fundo porque os dois pedaços da borda, um da cor da chapa e outro da cor do forro, tinham 2 mm de sobreposição e as paredes no mesmo lugar: a soma escolhia a cor face a face. O pedaço de dentro agora é 0,25 mm menor em volta. As costuras do banco de trás passavam por cima do relevo entre os lugares, e agora ficam nas partes planas de cada um. O corte seco acima da janela tinha duas causas. A mancha preta era o recorte do para-brisa, que atravessava a cabine na cor da borracha e acabava num degrau; ele agora tem a cor do forro e vai de ponta a ponta. A ponta da borracha, que acabava em degrau, desce em rampa. O fundo das dobradiças passou a seguir a mesma linha entre a cor da chapa e a do forro, porque de perto o retângulo vermelho no meio do cinza parecia erro.
+
+| Medida nas quinze combinações, em mm | De | Até | Aceito |
+| --- | --- | --- | --- |
+| Desvio da costura à linha dela | 0,63 | 0,86 | 2 |
+| Fundo em que a cor da chapa acaba, com 28 pedidos | 27,81 | 28,61 | 1 de variação em cada peça |
+| Menor folga da porta no curso | 0,99 | 1,67 | 0,9 |
+
+A folga de 0,99 mm é a do `compacto`, e a conferência reprova abaixo de 0,9 em `portas` e em `interior`. A porta da frente 1,1 mm mais para dentro não encosta em nada nem muda a fresta, e só essa medida a acusa.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| O fio de 0,25 mm basta para a divisa ficar reta. | As quinze combinações. | No sedã de base sim; nos outros perfis ela andava até 1,7 mm, pela malha larga da superfície de corte. | A malha do corte ficou mais fina, e a variação maior é de 0,7 mm. |
+| O corte novo não deixa resto. | A receita nos cinco perfis. | Duas lascas de duas faces em cada porta da frente contavam como corpos soltos, e só a receita as acusou. | Quem tira triângulos descarta a lasca que se reduz a duas faces. |
+
+Os três testes lentos do carro realista viraram quinze arquivos, repartidos por perfil ou assunto. O mais longo leva 119 s, contra 612 antes. As conferências são as mesmas, e cada carro se faz uma vez por arquivo; os defeitos plantados usam o carro de base com o farol de menos triângulos. A conferência das portas também ficou mais rápida: 13 s, contra 21, no sedã de base, com as mesmas medidas.
+
+O que ainda não está bom: no perfil `baixo` o banco de trás só serve a quem tem até 1,60 m. O espelho de dentro é cinza liso e não reflete. Vista de dentro, a coluna do para-brisa mostra uma linha avermelhada fina.

@@ -1,5 +1,5 @@
 /* com-interior.mjs — o sedã com interior. `node com-interior.mjs desenhar` grava `sedan-com-interior.png`: fechado, com a cabine vista pelos vidros, com
-   as duas portas da esquerda abertas, e o painel com os bancos da frente, pela porta do motorista. `node com-interior.mjs medir [perfil] [farol]` escreve os triângulos de cada
+   as duas portas da esquerda abertas, o painel com os bancos da frente, pela porta do motorista, e o banco de trás, pela porta de trás. `node com-interior.mjs medir [perfil] [farol]` escreve os triângulos de cada
    parte, as medidas de quem senta e o que as três conferências acharam. */
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,9 +17,10 @@ if (process.argv[2] === 'desenhar') {
     ['fechado', { olho: [4700, 2350, 3700], alvo: [130, 690, -60], campo: 25, l, a }, 'Portas fechadas'],
     ['aberto', { olho: [5300, 1950, -2300], alvo: [420, 640, -80], campo: 27, l, a }, 'Portas da esquerda abertas'],
     ['perto', { olho: [1240, 1390, -120], alvo: [-20, 700, 130], campo: 57, l, a }, 'O painel e os bancos da frente'],
+    ['atras', { olho: [1330, 1180, -470], alvo: [40, 620, -900], campo: 56, l, a }, 'O banco de trás'],
   ];
   const pagina = await abrir(CORES);
-  for (const [nome, angulos] of [['fechado', {}], ['aberto', { dianteiraEsq: 68, traseiraEsq: 68 }], ['perto', { dianteiraEsq: 68 }]]) await pagina.carregar(nome, carroRealistaDe({ construcao: 'interior' }, angulos).corpos.map(paraAFolha));
+  for (const [nome, angulos] of [['fechado', {}], ['aberto', { dianteiraEsq: 68, traseiraEsq: 68 }], ['perto', { dianteiraEsq: 68 }], ['atras', { traseiraEsq: 68 }]]) await pagina.carregar(nome, carroRealistaDe({ construcao: 'interior' }, angulos).corpos.map(paraAFolha));
   const imagens = [];
   for (const [nome, vista, legenda] of vistas) imagens.push({ url: await pagina.desenhar(nome, vista), legenda });
   await pagina.montar(path.join(path.dirname(fileURLToPath(import.meta.url)), 'sedan-com-interior.png'), 'O sedã com interior', 1, imagens, 56);
