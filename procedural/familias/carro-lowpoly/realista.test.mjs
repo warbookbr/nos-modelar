@@ -1,28 +1,22 @@
-/* O carro realista: os três faróis passam na conferência da superfície, a conferência acusa um defeito plantado de cada tipo, e a receita feita só
-   com a tabela diz as partes, os materiais, os contatos e as formas que a malha tem.
+/* O carro realista: os três faróis passam na conferência da superfície, que acusa um defeito plantado de cada tipo, e o carro sai igual duas vezes. O que a
+   receita declara está em `realista-receita.test.mjs`.
  * ---
  * defeito: chapa ondulada, dobrada ou virada, linha de porta que muda de sentido, aresta aberta, peça solta, cruzada ou fora da chapa, pé do
- *   retrovisor na lataria, fresta da lente desigual, carro fora da medida pedida, malha que muda entre duas execuções, ou contato e forma
- *   declarados que a malha desmente
- * escopo: [procedural/familias/carro-lowpoly/realista.js, procedural/familias/carro-lowpoly/realista-campo.js, procedural/familias/carro-lowpoly/realista-malha.js, procedural/familias/carro-lowpoly/realista-solidos.js, procedural/familias/carro-lowpoly/realista-contornos.js, procedural/familias/carro-lowpoly/realista-luzes.js, procedural/familias/carro-lowpoly/realista-pecas.js, procedural/familias/carro-lowpoly/realista-enxugar.js, procedural/familias/carro-lowpoly/realista-montagem.js, procedural/familias/carro-lowpoly/conferencia-do-realista.js]
+ *   retrovisor na lataria, fresta da lente desigual, carro fora da medida pedida, ou malha que muda entre duas execuções
+ * escopo: [procedural/familias/carro-lowpoly/realista.js, procedural/familias/carro-lowpoly/realista-campo.js, procedural/familias/carro-lowpoly/realista-malha.js, procedural/familias/carro-lowpoly/realista-solidos.js, procedural/familias/carro-lowpoly/realista-contornos.js, procedural/familias/carro-lowpoly/realista-luzes.js, procedural/familias/carro-lowpoly/realista-pecas.js, procedural/familias/carro-lowpoly/realista-enxugar.js, procedural/familias/carro-lowpoly/conferencia-do-realista.js]
  * camada: lento
- * teto: 900
+ * teto: 600
  * origem: em 2026-12-28 a pessoa aprovou o sedã de chapa curva por desenho, e o gerador passou a fazê-lo; as linhas das portas e o pé do retrovisor já tinham saído errados antes de haver medida
  * prova: procedural/familias/carro-lowpoly/realista.test.mjs
  * --- */
 import { describe, expect, it } from 'vitest';
-import { receitaComTabela } from '../../../modulos/esboco-nucleo/src/variantes.js';
-import { contatosDaPeca } from '../../../src/autoria/contatos-da-peca.js';
-import { executarReceita } from '../../../src/autoria/executar-receita.js';
-import { formasDaPeca } from '../../../src/autoria/forma-da-parte.js';
-import receita, { MATERIAIS } from '../../pecas/carro-lowpoly-base/receita.js';
 import { conferirRealista, trocas } from './conferencia-do-realista.js';
-import { carroRealistaDe, parametrosDoCarro } from './index.js';
+import { carroRealistaDe } from './index.js';
+import { comPecas, mexer } from './provas-do-realista.mjs';
 import { carroRealista } from './realista.js';
 
 const TEMPO = 300_000;
-const andar = (c, d) => ({ ...c, vertices: c.vertices.map((p) => p.map((v, k) => v + d[k])) });
-const comPecas = (carro, mudar) => ({ ...carro, corpos: carro.corpos.map((c) => mudar[c.nome]?.(c) ?? c) });
+const andar = (c, d) => mexer((p) => p.map((v, k) => v + d[k]))(c);
 
 describe('o carro realista', () => {
   it.each(['regua', 'refletor'])('o farol %s passa na conferência', (farol) => {
@@ -77,19 +71,5 @@ describe('o carro realista', () => {
     }));
     const texto = defeitos.join('\n');
     for (const acusa of [/^solta: .*macanetaDianteiraDir/, /^cruzada: .*carroceria e macanetaTraseiraEsq/, /^fora da chapa: lenteDoLanternaDir/, /^fora da chapa: barra3DaGrade aparece/, /^retrovisor: o pé fica a .* da lataria/, /^fresta da lente: vai de/, /^medida: largura/]) expect(texto).toMatch(new RegExp(acusa.source, 'm'));
-  }, TEMPO);
-
-  it.each(['base', 'compacto', 'alto', 'baixo', 'grande'])('a receita feita só com a tabela, no perfil %s, tem as partes, os materiais, os contatos e as formas que declara', (perfil) => {
-    const daVez = receitaComTabela(receita, { detalhe: 'realista', perfil });
-    const { neutro } = executarReceita(daVez);
-    expect(neutro.orfaos).toEqual([]);
-    const faces = [...neutro.F.values()];
-    expect([...new Set(faces.filter((f) => !f.parte || !MATERIAIS[f.material]?.cor).map((f) => f.parte))]).toEqual([]);
-    expect([...new Set(faces.map((f) => f.parte))].sort()).toEqual([...daVez.PLANO.partes.map(({ nome }) => nome)].sort());
-    expect(new Set(faces.map((f) => f.liso))).toEqual(new Set([30, 45, ...(faces.some((f) => !f.liso) ? [faces.find((f) => !f.liso).liso] : [])]));
-    const c = contatosDaPeca(neutro, daVez);
-    expect([c.naoDeclarados, c.declaradosSemContato, c.atravessados].map((l) => l.map(({ par }) => par.join(' e ')))).toEqual([[], [], []]);
-    expect(formasDaPeca(neutro, daVez).divergentes.map(({ parte }) => parte)).toEqual([]);
-    expect(parametrosDoCarro({ detalhe: 'realista' }).construcao).toBe('inteiro');
   }, TEMPO);
 });

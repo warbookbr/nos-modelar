@@ -26,12 +26,23 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
-  /* 2026-12-28: o carro com interior nos cinco perfis, visto de cada lugar e com as portas em todo o curso, e os defeitos plantados (plano da lataria curva, fatia 2) */
+  /* 2026-12-29: o carro realista em quinze arquivos, um por perfil ou assunto, para as partes do CI ficarem parecidas: antes eram três, de 233 a 612 s sozinhos (plano da lataria curva,
+     fatia 2). O defeito plantado de cada construção está no arquivo sem perfil no nome */
   'procedural/familias/carro-lowpoly/realista-interior.test.mjs',
-  /* 2026-12-28: o carro de portas em peças nos cinco perfis, com o curso de cada porta amostrado e as dobradiças erradas plantadas (plano da lataria curva, fatia 2) */
+  'procedural/familias/carro-lowpoly/realista-interior-alto.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-interior-baixo.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-interior-base.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-interior-compacto.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-interior-grande.test.mjs',
   'procedural/familias/carro-lowpoly/realista-portas.test.mjs',
-  /* 2026-12-28: o carro de chapa curva gerado sete vezes e conferido, com os defeitos plantados; 110 s sozinho (plano da lataria curva, fatia 2) */
+  'procedural/familias/carro-lowpoly/realista-portas-alto.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-portas-articulacao.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-portas-baixo.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-portas-compacto.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-portas-grande.test.mjs',
   'procedural/familias/carro-lowpoly/realista.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-receita.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-receita-altos.test.mjs',
   /* 2026-12-26: a ficha do humanoide gerada, medida e conferida nos movimentos; 30 s sozinho (plano do contrato da pessoa, fatia 3) */
   'tools/humanoide/ficha.test.mjs',
   /* 2026-12-26: as duas páginas do corpo e o `conferir`, que roda os 13 movimentos das quatro fichas (plano dos humanoides com variações, fatia 5) */

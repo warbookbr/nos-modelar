@@ -1,0 +1,19 @@
+/* O interior do carro realista no perfil base: a cabine tem tudo, uma pessoa senta e dirige, ninguém vê a lataria de dentro, nada se atravessa nem fica solto
+   com as portas em qualquer ângulo, e a receita diz a verdade. O defeito plantado está em `realista-interior.test.mjs`.
+ * ---
+ * defeito: banco, volante, pedal ou painel fora do alcance ou atravessado, peça solta, costura torta, lataria à vista de quem está sentado, forro que bate ao abrir
+ *   a porta, vidro opaco, ou contato e forma declarados que a malha desmente
+ * escopo: [procedural/familias/carro-lowpoly/realista-interior.js, procedural/familias/carro-lowpoly/conferencia-do-interior.js, procedural/familias/carro-lowpoly/realista-portas.js, procedural/familias/carro-lowpoly/realista-montagem.js, procedural/familias/carro-lowpoly/provas-do-realista.mjs]
+ * camada: lento
+ * teto: 600
+ * origem: em 2026-12-28 cada perfil ganhou o arquivo dele, para o CI repartir o teste que levava 612 s
+ * prova: procedural/familias/carro-lowpoly/realista-interior-base.test.mjs
+ * --- */
+import { expect, it } from 'vitest';
+import { carroDesmentido, receitaDesmentida } from './provas-do-realista.mjs';
+
+const PEDIDO = { construcao: 'interior', perfil: 'base' };
+it('o interior do carro realista: o perfil base serve a quem senta, e nada se atravessa nem fica solto, e a receita dele diz a verdade', () => {
+  expect(receitaDesmentida(PEDIDO)).toEqual([]);
+  expect(carroDesmentido(PEDIDO)).toEqual([]);
+}, 600_000);
