@@ -1,3 +1,4 @@
+/* 5-joelho.mjs — varre a posição dos anéis e a transição de peso do joelho, nas poses de joelho. Registro do ensaio de 2026-12-26: não roda daqui. */
 import { base, clipes, comRegioes, juntasDaMalha, malha, noInstante, sorteada, vol, E } from './lib.mjs';
 import { juntaFixa, volumeFixo } from './janela.mjs';
 import { posturaDosGiros, medirPostura } from '../../procedural/familias/corpo/medidas.js';

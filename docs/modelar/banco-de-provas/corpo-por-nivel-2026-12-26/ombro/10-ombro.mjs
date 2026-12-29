@@ -1,3 +1,4 @@
+/* 10-ombro.mjs — varre a altura dos anéis do ombro, o giro do osso auxiliar e a divisão com o tórax, medindo o golpe-a. Registro do ensaio de 2026-12-26: não roda daqui. */
 import { clipes, comRegioes, juntasDaMalha, malha, sorteada, vol, E } from './lib.mjs';
 import { medirPostura, lerClipeDoCorpo, prepararEsqueleto, deformar } from '../../procedural/familias/corpo/medidas.js';
 const G = clipes['golpe-a'];

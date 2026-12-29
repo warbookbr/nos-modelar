@@ -1,3 +1,4 @@
+/* lib.mjs — o apoio dos ensaios do ombro: fichas sorteadas, malha com o perfil ou os pesos mexidos e as medidas num instante. Registro do ensaio de 2026-12-26: não roda daqui. */
 import { ESQUELETO_DO_CORPO as E } from '../../procedural/familias/corpo/esqueleto.js';
 import { comEstado, montar } from '../../procedural/familias/corpo/ficha.js';
 import { corpoDoPerfil, TROCA } from './cnc.mjs';

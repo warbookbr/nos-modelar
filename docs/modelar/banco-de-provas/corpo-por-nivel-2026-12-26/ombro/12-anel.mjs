@@ -1,3 +1,4 @@
+/* 12-anel.mjs — a divisão do anel alto do ombro com o osso do ombro, só na frente ou também atrás, nos golpes a e b. Registro do ensaio de 2026-12-26: não roda daqui. */
 import { clipes, comRegioes, sorteada, malha, noInstante, juntasDaMalha, E } from './lib.mjs';
 import { toraxAoOmbro, frenteTras } from './anel.mjs';
 const pior = (m, id, osso) => { const j = juntasDaMalha(m, E), c = clipes[id]; let min = 9; for (let t = 0; t <= c.duracao; t += 1 / 30) { const r = noInstante(m, c, t, j).juntas.find((x) => x.osso === osso); if (r) min = Math.min(min, r.volume); } return min.toFixed(3); };

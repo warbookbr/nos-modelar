@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 949,
+  "verificacoes": 955,
   "gates": 46,
-  "testes": 903,
-  "completas": 172,
+  "testes": 909,
+  "completas": 178,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1606,6 +1606,40 @@
    }
   },
   {
+   "id": "procedural/familias/corpo/defeitos-de-longe.test",
+   "caminho": "procedural/familias/corpo/defeitos-de-longe.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "medida que só acusa na malha de perto, sem que o dado e o relatório o digam",
+    "escopo": [
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "240",
+    "origem": "a revisão das ferramentas de 2026-12-29 achou dois defeitos que passavam de longe na conferência inteira; fatia 10 do plano de corpo por nível, ferramenta 5",
+    "prova": "procedural/familias/corpo/defeitos-de-longe.test.mjs, casos \"de longe: ...\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/defeitos.test",
+   "caminho": "procedural/familias/corpo/defeitos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "medida que deixa de acusar um defeito já visto, ou que passa a acusar ficha salva",
+    "escopo": [
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "180",
+    "origem": "a revisão de 2026-12-29 plantou dez defeitos e quatro passavam sem acusação; fatia 10 do plano de corpo por nível, ferramenta 5",
+    "prova": "procedural/familias/corpo/defeitos.test.mjs, casos \"acusa: ...\""
+   }
+  },
+  {
    "id": "procedural/familias/corpo/ficha-campos.test",
    "caminho": "procedural/familias/corpo/ficha-campos.test.mjs",
    "tipo": "teste",
@@ -1636,7 +1670,7 @@
     ],
     "camada": "lento",
     "teto": "200",
-    "origem": "plano dos humanoides com variações, fatia 2, 2026-12-26; desde a fatia 5 `guardar` e `conferir` rodam os treze movimentos",
+    "origem": "plano dos humanoides com variações, fatia 2, 2026-12-26; desde a fatia 10 do plano de corpo por nível `guardar` e `conferir` rodam todos os movimentos do corpo",
     "prova": "procedural/familias/corpo/ficha.test.mjs, casos \"recusa\" e \"acusa\""
    }
   },
@@ -1724,7 +1758,7 @@
     "camada": "lento",
     "teto": "120",
     "origem": "a pele do meio do braço formava um degrau no correr e no golpe, e nenhuma medida de junta a olhava, 2026-12-29",
-    "prova": "procedural/familias/corpo/medidas-do-osso.test.mjs, casos \"acusa: ...\""
+    "prova": "procedural/familias/corpo/medidas-do-osso.test.mjs, caso \"serve outro esqueleto\""
    }
   },
   {
@@ -6963,6 +6997,42 @@
    }
   },
   {
+   "id": "tools/corpo/comparacao.test",
+   "caminho": "tools/corpo/comparacao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "comparação que dá diferença entre versões iguais, deixa passar ponto ou peso mexido, ou não aponta a junta que piorou",
+    "escopo": [
+     "tools/corpo/",
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "240",
+    "origem": "corpo reprovado em 2026-12-29 por um degrau no meio do braço que nenhuma medida acusava; fatia 10 do plano de corpo por nível, ferramenta 1",
+    "prova": "tools/corpo/comparacao.test.mjs, caso \"do antes para o depois do conserto do ombro, a pele passa a dobrar no meio do braço\""
+   }
+  },
+  {
+   "id": "tools/corpo/conferencia.test",
+   "caminho": "tools/corpo/conferencia.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "conferência que deixa movimento, versão ou tamanho de fora, queda que muda o resultado da ficha, ou gerador que ignora calado um nome ou um número errado",
+    "escopo": [
+     "tools/corpo/",
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "240",
+    "origem": "corpo reprovado em 2026-12-29, que passava por \"0 recusas\" sem as quedas e sem contar triângulo e osso; fatia 10 do plano de corpo por nível, ferramenta 2",
+    "prova": "tools/corpo/conferencia.test.mjs, caso \"acusa no corpo reprovado o degrau, as quedas, os 2.136 triângulos de longe e os três ossos por ponto\""
+   }
+  },
+  {
    "id": "tools/corpo/corpo.test",
    "caminho": "tools/corpo/corpo.test.mjs",
    "tipo": "teste",
@@ -6976,7 +7046,7 @@
     ],
     "camada": "lento",
     "teto": "90",
-    "origem": "plano de corpo com ossos e movimento, fatia 3, 2026-12-26; desde a fatia 5 dos humanoides `conferir` roda os treze movimentos",
+    "origem": "plano de corpo com ossos e movimento, fatia 3, 2026-12-26; desde a fatia 5 dos humanoides `conferir` roda os treze movimentos, e desde a fatia 10 do corpo por nível todos os do corpo",
     "prova": "tools/corpo/corpo.test.mjs, caso \"recusa corpo e comando que não existem\""
    }
   },
@@ -7016,6 +7086,42 @@
     "teto": "60",
     "origem": "a varredura dos clipes passou do teto da camada rápida no CI, 24,5 s contra 20 s, 2026-12-26",
     "prova": "tools/corpo/deformacao.test.mjs, caso \"mede os clipes dos dois lados, acusa a mão que entra na coxa e escolhe os piores instantes\""
+   }
+  },
+  {
+   "id": "tools/corpo/imagens.test",
+   "caminho": "tools/corpo/imagens.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "folha que deixa o pior instante de fora, ou pasta do crítico que diz o nome do movimento ou da versão",
+    "escopo": [
+     "tools/corpo/",
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "240",
+    "origem": "a revisão de 2026-12-29, em que o degrau no braço só apareceu a quem escolheu o instante; fatia 10 do plano de corpo por nível, ferramenta 3",
+    "prova": "tools/corpo/imagens.test.mjs, casos \"o degrau do braço entra sem ninguém indicar o instante\" e \"recusa a pasta em que se plantou um nome\""
+   }
+  },
+  {
+   "id": "tools/corpo/proporcao.test",
+   "caminho": "tools/corpo/proporcao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "medida de proporção que sai do lugar, corpo de proporção impossível que passa, ficha salva recusada, ou número de fonte secundária que recusa",
+    "escopo": [
+     "tools/corpo/",
+     "procedural/familias/corpo/"
+    ],
+    "camada": "rapido",
+    "teto": "60",
+    "origem": "corpo reprovado em 2026-12-29, com cabeça, mão e pé fora da anatomia e nenhuma medida que comparasse o repouso com ela; fatia 10 do plano de corpo por nível, ferramenta 4",
+    "prova": "tools/corpo/proporcao.test.mjs, caso \"recusa a cabeça dobrada e o braço longo, com e sem cabelo\""
    }
   },
   {

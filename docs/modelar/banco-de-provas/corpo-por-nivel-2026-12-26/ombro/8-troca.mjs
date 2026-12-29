@@ -1,3 +1,4 @@
+/* 8-troca.mjs — varre a troca de peso do pescoço nas poses de cabeça, medindo o esticão da pele. Registro do ensaio de 2026-12-26: não roda daqui. */
 import { readFileSync } from 'node:fs';
 import { clipes, comRegioes, juntasDaMalha, malha, prep, E } from './lib.mjs';
 import { posturaDosGiros, medirPostura, lerClipeDoCorpo } from '../../procedural/familias/corpo/medidas.js';
