@@ -2,6 +2,7 @@
    25 m, as posturas do exame (`poses-do-exame.js`), os piores instantes que a medida achou e os quadros seguidos dos movimentos deles. Aqui só se escolhe e se posa; o desenho é de `desenho.js`
    e a medida é de `comparacao.js`. Cada célula é `{ V, faces, N, rumo, cima, alvo, meiaAltura, distancia?, silhueta?, legenda }`. As vistas sorteadas saem de uma
    semente, e a mesma entrada dá a mesma folha. Nada aqui nomeia osso, corpo ou clipe: a cabeça e as pontas saem da árvore do esqueleto. */
+import { ehAcessorio } from './musculos.js';
 import { cinematicaDireta } from '../../../modulos/movimento/src/cinematica.js';
 import { MEDIDAS } from './comparacao.js';
 import { enquadrar, normaisDoRepouso, normaisPostas } from './desenho.js';
@@ -70,14 +71,14 @@ const recorte = (p, posta, ossos) => { const fica = p.malha.faces.map((f) => f.s
 
 /* os ossos sem filho que não seja auxiliar: a cabeça é o de pivô mais alto, e os outros são as pontas dos membros */
 function pontas(esqueleto) {
-  const folhas = esqueleto.ossos.filter((o) => !o.auxiliar && !esqueleto.ossos.some((f) => f.pai === o.nome && !f.auxiliar));
+  const folhas = esqueleto.ossos.filter((o) => !ehAcessorio(o) && !esqueleto.ossos.some((f) => f.pai === o.nome && !ehAcessorio(f)));
   const [cabeca, ...membros] = [...folhas].sort((a, b) => b.pivo[1] - a.pivo[1]);
   return { cabeca, membros: membros.sort((a, b) => b.pivo[1] - a.pivo[1] || (a.nome < b.nome ? -1 : 1)) };
 }
 /* o ponto do repouso a `onde` do comprimento do osso: até o filho mais longe, ou pelo dobro do meio dos pontos dele */
 function trechoDoOsso(p, esqueleto, nome, onde) {
   const osso = esqueleto.ossos.find((o) => o.nome === nome), a = osso.pivo.map((x) => x * 1000), meus = p.malha.vertices.map((_, v) => v).filter((v) => p.donos[v] === nome);
-  const filhos = esqueleto.ossos.filter((o) => o.pai === nome && !o.auxiliar).map((o) => o.pivo.map((x) => x * 1000)).sort((x, y) => Math.hypot(...y.map((n, e) => n - a[e])) - Math.hypot(...x.map((n, e) => n - a[e])));
+  const filhos = esqueleto.ossos.filter((o) => o.pai === nome && !ehAcessorio(o)).map((o) => o.pivo.map((x) => x * 1000)).sort((x, y) => Math.hypot(...y.map((n, e) => n - a[e])) - Math.hypot(...x.map((n, e) => n - a[e])));
   const b = filhos[0] ?? [0, 1, 2].map((e) => 2 * (meus.reduce((s, v) => s + p.malha.vertices[v][e], 0) / meus.length) - a[e]);
   const d = b.map((n, e) => n - a[e]), L = d.reduce((s, x) => s + x * x, 0) || 1, ao = (v) => d.reduce((s, x, e) => s + x * (p.malha.vertices[v][e] - a[e]), 0) / L;
   const perto = meus.filter((v) => Math.abs(ao(v) - onde) < 0.2); return perto.length ? perto : meus;

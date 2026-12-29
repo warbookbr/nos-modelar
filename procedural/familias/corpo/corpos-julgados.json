@@ -9,5 +9,9 @@
   {"corpo":"segunda forma detalhada","data":"2026-12-29","notas":[6,6],"sha256":"c741f347de42a12b4cc456da6e10ae09e14c4cc3bc2d0c725d7087467bb0baf8","desvio":-0.12},
   {"corpo":"leve da terceira forma","data":"2026-12-29","notas":[5.7,5.7],"sha256":"7c775c5b985f60b54451291c48c1fcf0effd0d3e07857389f4fa4c1645cad7b5","desvio":-0.7,"arquivo":"docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26/ancoras/leve-da-terceira-forma.json.gz"},
   {"corpo":"intermediário da terceira forma","data":"2026-12-29","notas":[6.6,6.3],"sha256":"8b8ac06b9006fb83f7a7672c0478f923642cb6746648531546eff5db2dfc10d2","desvio":-0.7},
-  {"corpo":"terceira forma detalhada","data":"2026-12-29","notas":[7,6.6],"sha256":"fa8033a3fcb82504845531edb3dcdd805647e0b137523b8d8d7b5e979113740e","desvio":-0.7}
+  {"corpo":"terceira forma detalhada","data":"2026-12-29","notas":[7,6.6],"sha256":"fa8033a3fcb82504845531edb3dcdd805647e0b137523b8d8d7b5e979113740e","desvio":-0.7},
+  {"corpo":"quarta forma detalhada","data":"2026-12-29","notas":[7.5,7],"sha256":"6a30183d2c73d30164b69b692bfcb621dc185ab63377decd3af342d8b626ee1e","desvio":-0.9},
+  {"corpo":"intermediário da quarta forma","data":"2026-12-29","notas":[6.5,6],"sha256":"4af2147f41e48956fc917ebd0a6e5037a568d3a87d62941cc245090e20f4b4e0","desvio":-0.9},
+  {"corpo":"leve da quarta forma","data":"2026-12-29","notas":[5,5],"sha256":"9d25a34ae66dfb59e866814488bcc59181cb271806d7cb370fef6b6a00c32c59","desvio":-0.9},
+  {"corpo":"terceira forma detalhada com a prega","data":"2026-12-29","notas":[7,6.5],"sha256":"6fee724664d50a4ba660c0b816f7a0581231529c5b124ceee8513aea9980f7e5","desvio":-0.9}
 ]

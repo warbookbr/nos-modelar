@@ -1,22 +1,24 @@
 /* A base 2 do corpo sai do construtor byte a byte igual à construção de que veio, fechada, dentro dos tetos, e o ponto de troca funciona.
  * ---
  * defeito: dado ou peso de junta mudado sem querer, a prega do joelho ou do cotovelo deixando a pele de um lado entrar na do outro, malha com furo, ponto com mais ossos que o limite, versão acima do teto de triângulos, troca de forma que não chega à malha
- * escopo: [procedural/familias/corpo/base-2/, tools/corpo/base-2.mjs]
+ * escopo: [procedural/familias/corpo/base-2/, tools/corpo/base-2.mjs, tools/corpo/base-2-forma.mjs]
  * camada: lento
  * teto: 30
- * origem: plano de corpo por nível, fatia 10; a construção só existia em pasta sem versão, 2026-12-29
+ * origem: plano de corpo por nível, fatia 10; a construção só existia em pasta sem versão, e a forma nova pedia as três por um comando, 2026-12-29
  * prova: procedural/familias/corpo/base-2.test.mjs, casos "acusa o peso de junta mudado", "acusa o furo" e "acusa a prega sem o encosto"
  * --- */
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PASTA_DA_BASE_2, NOMES_DA_BASE_2, lerBase2, textoDaBase2 } from '../../../tools/corpo/base-2.mjs';
+import { PASTA_DA_BASE_2, NOMES_DA_BASE_2, dadosDaBase2, lerBase2, textoDaBase2 } from '../../../tools/corpo/base-2.mjs';
 import { lerArgumentos } from '../../../tools/corpo/corpo.mjs';
 import { lerVersao } from '../../../tools/corpo/comparacao.mjs';
 import { deformar, posturaDosGiros, prepararEsqueleto } from './medidas.js';
 import { DOBRAS } from './base-2/pesos/contato.js';
 import { FLANCO } from './base-2/pesos/tronco.js';
 import { PARTES, VERSOES_DA_BASE_2, partesDosPontos } from './base-2/index.js';
+import { decodificar } from './base-2/codec.js';
+import { altaNova, levarAForma, normaisDaPele, pousar } from './base-2/forma.js';
 
 /* o sha256 de cada corpo da construção de origem, gravado por `tools/corpo/base-2-dados.mjs` */
 const ORIGEM = JSON.parse(readFileSync(new URL('origem.json', PASTA_DA_BASE_2), 'utf8'));
@@ -79,5 +81,47 @@ describe('a base 2 do corpo', () => {
       expect(Object.keys(lerVersao(nome).malhas)).toEqual(['perto']);
     }
     expect(lerArgumentos(['exportar']).quais.filter((q) => q.startsWith('base2'))).toEqual([]);
+  });
+});
+
+describe('a forma nova da alta levada às três versões', () => {
+  const gravada = Object.fromEntries(['alto', 'medio', 'leve'].map((v) => [v, decodificar(dadosDaBase2(`base2-${v}`))]));
+  /* uma deformação lisa, que não é deslocamento igual para todos */
+  const mudar = ([x, y, z]) => [x * 1.05, y + 0.01 * Math.abs(x), z * 1.04];
+  const nova = { ...gravada.alto, vertices: gravada.alto.vertices.map(mudar) };
+  /* quanto muda, em média, a distância dos pontos à pele */
+  const folga = (malha, pele, outra, outraPele) => {
+    const de = (m, p) => pousar(m.vertices, normaisDaPele(m.vertices, m.faces), p.vertices, p.faces).map((o) => o.longe);
+    const a = de(malha, pele), b = de(outra, outraPele);
+    return a.reduce((s, x, i) => s + Math.abs(x - b[i]), 0) / a.length;
+  };
+
+  it('a mesma forma não muda nada', () => {
+    for (const v of ['medio', 'leve']) expect(levarAForma(gravada[v], gravada.alto, gravada.alto)).toEqual(gravada[v]);
+  });
+
+  it.each(['medio', 'leve'])('a %s acompanha a pele nova com a folga de antes, e acusa a que não andou', (v) => {
+    const levada = levarAForma(gravada[v], gravada.alto, nova);
+    expect(folga(gravada[v], gravada.alto, levada, nova)).toBeLessThan(0.6);
+    expect(folga(gravada[v], gravada.alto, gravada[v], nova)).toBeGreaterThan(1.5);
+    expect(levada.faces).toEqual(gravada[v].faces);
+    expect(levada.pesos).toEqual(gravada[v].pesos);
+  });
+
+  it('o ponto no meio de uma aresta partida recebe a média das pontas, e o solto é recusado', () => {
+    const alto = gravada.alto, [a, b] = alto.faces[0], n = alto.vertices.length;
+    const meio = alto.vertices[a].map((x, e) => (x + alto.vertices[b][e]) / 2);
+    const faces = [], normais = [], zonas = [], vincos = [];
+    alto.faces.forEach((f, i) => {
+      const k = f.findIndex((x, j) => [a, b].includes(x) && [a, b].includes(f[(j + 1) % 3]));
+      const partes = k < 0 ? [[0, 1, 2]] : [[k, 3, (k + 2) % 3], [3, (k + 1) % 3, (k + 2) % 3]];
+      for (const t of partes) { faces.push(t.map((j) => (j === 3 ? n : f[j]))); normais.push(t.map((j) => alto.normais[i][j === 3 ? k : j])); zonas.push(alto.zonas[i]); vincos.push(alto.vincos[i]); }
+    });
+    const forma = { vertices: [...alto.vertices, meio], faces, normais, zonas, vincos };
+    const feita = altaNova(alto, forma);
+    for (const osso of new Set([...alto.pesos[a].keys(), ...alto.pesos[b].keys()])) {
+      expect(feita.pesos[n].get(osso) ?? 0).toBeCloseTo(((alto.pesos[a].get(osso) ?? 0) + (alto.pesos[b].get(osso) ?? 0)) / 2, 2);
+    }
+    expect(() => altaNova(alto, { ...forma, faces: alto.faces, normais: alto.normais })).toThrow(/não está no meio/);
   });
 });

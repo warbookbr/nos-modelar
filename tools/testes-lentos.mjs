@@ -60,6 +60,8 @@ export const TESTES_LENTOS = [
   'procedural/familias/corpo/ombro.test.mjs',
   /* 2026-12-29: os três corpos da base 2 gerados e conferidos por sha256; 13 s sozinho, quase todo para carregar o comando do corpo (plano de corpo por nível, fatia 10) */
   'procedural/familias/corpo/base-2.test.mjs',
+  /* 2026-12-29: os músculos da base 2, com o .glb da intermediária exportado duas vezes e lido de volta; 19 s (plano de corpo por nível, fatia 10) */
+  'procedural/familias/corpo/base-2-musculos.test.mjs',
   /* 2026-12-27: a mão de dedos nas quatro fichas e em três larguras, com cada defeito plantado; 15 s sozinho */
   'procedural/familias/corpo/mao.test.mjs',
   /* 2026-12-27: a grade de mão e polegar e um sorteio fixo de fichas, nas poses e nos 13 movimentos, com os dedos e com a mão fechada; perto de 1 minuto (revisão da mão de dedos) */

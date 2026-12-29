@@ -3,6 +3,7 @@
    pelo lugar do punho no corpo (cotovelo resolvido pela cadeia); clavícula sempre declarada, porque o osso 'ombro' faz as vezes dela e da escápula. A perna apoiada se
    escreve pela inclinação da coxa e da canela no mundo, e o pé fica chato no chão. Osso auxiliar sai da regra do esqueleto. `rumo` é a vista da folha, em graus: 0 é de
    frente, 90 o lado esquerdo do corpo. */
+import { posturaComMusculos } from './musculos.js';
 import { cinematicaDireta, giroDosEixos, resolverCadeia } from '../../../modulos/movimento/src/cinematica.js';
 import { compor, girar, giroEntreReferenciais, inverso, menos, unitario } from '../../../modulos/movimento/src/vetor.js';
 import { giroDoAuxiliar } from '../../nucleo/animacao.js';
@@ -72,5 +73,5 @@ export function posturaDaPose(prep, pose) {
     }
   }
   prep.esqueleto.ossos.forEach((o, k) => { if (!o.auxiliar) return; const de = giros[prep.indice.get(o.auxiliar.de)]; giros[k] = giroDoAuxiliar(o.auxiliar, de[3] < 0 ? de.map((x) => -x) : de); });
-  return { giros, translacoes, ...(falta.length ? { falta } : {}) };
+  return posturaComMusculos(prep, { giros, translacoes, ...(falta.length ? { falta } : {}) });
 }
