@@ -237,12 +237,12 @@ As medidas abaixo saem de `node com-portas.mjs medir <perfil>`, com o farol A. O
 
 | Medida, em mm | base | compacto | alto | baixo | grande |
 | --- | --- | --- | --- | --- | --- |
-| Triângulos | 170.440 | 164.646 | 183.680 | 172.724 | 181.532 |
+| Triângulos | 177.928 | 172.182 | 193.170 | 181.414 | 189.180 |
 | Desvio de 99% dos pontos | 0,03 | 0,02 | 0,03 | 0,03 | 0,03 |
 | Desvio de 99,9% dos pontos | 7,0 | 4,3 | 7,1 | 4,5 | 7,0 |
 | Desvio maior | 7,9 | 7,9 | 7,9 | 8,0 | 9,6 |
 | Fresta, com 4,5 pedidos | 4,35 a 4,52 | 4,41 a 4,60 | 4,40 a 4,56 | 4,38 a 4,66 | 4,42 a 4,61 |
-| Menor folga no curso | 1,32 | 0,99 | 1,42 | 1,41 | 1,67 |
+| Menor folga no curso | 1,16 | 0,93 | 1,10 | 1,12 | 1,15 |
 
 A fresta passou a ser medida onde cada parede é reta, porque a virada e a canaleta davam larguras falsas. O farol B entrou no teste permanente, no sedã de base, sem carro a mais.
 
@@ -254,9 +254,9 @@ O que ainda não está bom: numa vista de trás e de lado, a linha da porta fech
 
 | Medida | base | compacto | alto | baixo | grande |
 | --- | --- | --- | --- | --- | --- |
-| Triângulos, farol A | 212.262 | 206.768 | 228.250 | 214.754 | 223.570 |
-| Triângulos, farol B | 197.644 | 192.580 | 212.950 | 205.962 | 211.496 |
-| Triângulos, farol C | 207.778 | 201.882 | 228.338 | 207.774 | 220.338 |
+| Triângulos, farol A | 217.860 | 212.002 | 234.688 | 218.440 | 227.208 |
+| Triângulos, farol B | 203.238 | 197.822 | 219.388 | 209.640 | 215.144 |
+| Triângulos, farol C | 213.396 | 207.128 | 234.772 | 211.456 | 223.986 |
 | Assento, do calcanhar ao quadril, em mm | 260 | 282 | 340 | 150 | 285 |
 | Encosto deitado, em graus | 25 | 25 | 25 | 41 | 25 |
 | Encosto ao volante, em mm | 590 | 515 | 630 | 582 | 592 |
@@ -269,7 +269,7 @@ O que ainda não está bom: numa vista de trás e de lado, a linha da porta fech
 
 As faixas aceitas estão em `USO`, em `conferencia-do-interior.js`, com o que cada uma guarda. São de conhecimento geral de projeto de sedã, com a pessoa de 1,75 m como medida, e nenhuma norma foi consultada. A altura do assento sai do vão entre o tapete e o teto, e o encosto só deita além dos 25 graus quando a cabeça não cabe.
 
-A conferência olha para todos os lados dos olhos de quem senta em cada lugar. Onde se vê a cor da lataria falta forro, e onde se vê a rua sem vidro há um buraco. Nos quatro lugares não há rua, e a chapa aparece em até 0,1% da vista: é a borda da porta da frente, que quem senta atrás vê pelo canto da coluna do meio. As outras conferências da família medem os cruzamentos, as peças soltas e o curso das portas contra o interior, e dão zero defeito nas quinze combinações de perfil e farol. O teste permanente tem cinco delas, e as outras foram medidas por fora.
+A conferência olha para todos os lados dos olhos de quem senta em cada lugar. Onde se vê a cor da lataria falta forro, e onde se vê a rua sem vidro há um buraco. Nos quatro lugares não há rua, e desde a versão 0.22.0 a chapa também não aparece. As outras conferências da família medem os cruzamentos, as peças soltas e o curso das portas contra o interior, e dão zero defeito nas quinze combinações de perfil e farol. O teste permanente tem cinco delas, e as outras foram medidas por fora.
 
 Reprovam o banco 60 mm para a porta, o volante no para-brisa, o pedal solto, o volante à direita, o encosto a 380 mm do volante, o apoio de braço 60 mm mais largo, a porta sem forro, o carro sem para-brisa, a costura que ondula ou some, a divisa de cor que anda e a porta com menos de 0,9 mm de folga.
 
@@ -288,9 +288,9 @@ A divisa das duas cores ia e vinha entre 26 e 28 mm de fundo porque os dois peda
 | --- | --- | --- | --- |
 | Desvio da costura à linha dela | 0,63 | 0,86 | 2 |
 | Fundo em que a cor da chapa acaba, com 28 pedidos | 27,81 | 28,61 | 1 de variação em cada peça |
-| Menor folga da porta no curso | 0,99 | 1,67 | 0,9 |
+| Menor folga da porta no curso, na versão 0.22.0 | 0,93 | 1,16 | 0,9 |
 
-A folga de 0,99 mm é a do `compacto`, e a conferência reprova abaixo de 0,9 em `portas` e em `interior`. A porta da frente 1,1 mm mais para dentro não encosta em nada nem muda a fresta, e só essa medida a acusa.
+A folga de 0,93 mm é a do `compacto`, e a conferência reprova abaixo de 0,9 em `portas` e em `interior`. A porta da frente 1,1 mm mais para dentro não encosta em nada nem muda a fresta, e só essa medida a acusa.
 
 | Hipótese | Ensaio | Resultado medido | Destino |
 | --- | --- | --- | --- |
@@ -299,4 +299,34 @@ A folga de 0,99 mm é a do `compacto`, e a conferência reprova abaixo de 0,9 em
 
 Os três testes lentos do carro realista viraram quinze arquivos, repartidos por perfil ou assunto. O mais longo leva 119 s, contra 612 antes. As conferências são as mesmas, e cada carro se faz uma vez por arquivo; os defeitos plantados usam o carro de base com o farol de menos triângulos. A conferência das portas também ficou mais rápida: 13 s, contra 21, no sedã de base, com as mesmas medidas.
 
-O que ainda não está bom: no perfil `baixo` o banco de trás só serve a quem tem até 1,60 m. O espelho de dentro é cinza liso e não reflete. Vista de dentro, a coluna do para-brisa mostra uma linha avermelhada fina.
+O que ainda não está bom: no perfil `baixo` o banco de trás só serve a quem tem até 1,60 m. O espelho de dentro é cinza liso e não reflete.
+
+### O vão das portas, na versão 0.22.0
+
+A pessoa aceitou o interior e apontou um defeito: "mas tem algo de errado com as portas, mesmo abertas parece ter algo ainda no lugar delas fechadas" (por: brigsd, 2026-12-29). Nenhum corpo de porta tinha ficado no vão. O que ela via era da carroceria: na coluna do para-brisa a aba do batente estava solta, com um rasgo por onde se via o vidro, e em volta do vão a chapa alternava preto, cinza, vermelho e preto, como uma segunda moldura. O antes e o depois estão em `vao-das-portas.png`, feitos por `node vao-das-portas.mjs <raiz de antes>`, com uma cópia do repositório no commit `8b53598d8`.
+
+O rasgo tinha duas causas, e cada uma se provou tirando a outra. A primeira só existia em `interior`: o recorte do para-brisa, que a versão 0.21.0 levou de ponta a ponta da cabine, cruzava a coluna por trás da parede do vão. Com ele passavam 26 raios por porta da frente, e sem ele, 1. A segunda valia também para `portas`: a fundura do batente se contava da chapa mais próxima, e naquela coluna a mais próxima é a do para-brisa. O fundo pedido era de 67 mm, e a 1.056 mm de altura ele ficava 232 mm para dentro do lado do carro.
+
+A fundura agora também se conta do lado, e em volta de cada vão há uma caixa que nenhum recorte de dentro atravessa. A parede e a aba têm a cor da lataria até uma borracha só, na beira da aba, e o suporte da dobradiça tem a cor da aba. O vão preto da janela passou a ser só da porta, porque na carroceria ele deixava uma lasca preta na ponta entre as duas portas. A linha da porta fechada se lia pelo preto da parede do vão; uma fita preta de 3 mm na borda de cada porta faz isso agora.
+
+| Medida nas trinta combinações de construção, perfil e farol | De | Até | Aceito |
+| --- | --- | --- | --- |
+| Raios que passam pela parede ou pela aba, de 3.348 a 4.356 por carro | 0 | 0 | 0 |
+| Cores da chapa à beira da aba | 2 | 2 | lataria e borracha |
+| Menor folga da porta no curso, em mm | 0,93 | 1,16 | 0,9 |
+| Fresta, com 4,5 pedidos, em mm | 4,35 | 4,66 | 0,3 de desvio |
+| Triângulos | 158.010 | 234.772 | 200 mil em `portas`, 250 mil em `interior` |
+
+A conferência está em `conferencia-do-vao.js`. No sedã de base da versão anterior ela acusa 52 raios em `interior` e 34 em `portas`, e a cor errada em 228 dos 340 lugares medidos. Reprovam também o recorte que fura a coluna, a aba de 3 mm sem corpo atrás e a parede pintada de preto.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| Um miolo maciço até a fundura do batente fecha a coluna. | O sedã de base. | A fundura contada da chapa mais próxima punha o miolo no chão e na frente do para-brisa. | A distância se conta do lado do carro. |
+| A parede vermelha não muda o carro fechado. | A mesma vista, antes e depois. | A linha das portas sumia no alto, na soleira e atrás. | A fita preta na borda da porta. |
+| A fita pode dar a volta inteira na porta. | O curso da porta. | A folga caiu a 0,09 mm no lado da dobradiça, que ao abrir entra na fresta. | Ela para 60 mm antes desse lado. |
+| A borracha que serve ao sedã de base serve a todos. | Os cinco perfis. | No `alto` a folga foi de 0,55 mm a 13 graus. | A borracha ao lado da janela fica 6 mm atrás da porta. |
+| O vão da janela não toca o da porta. | A conferência no perfil `baixo`. | O canto dele mordia a coluna, em preto. | Ele só se recorta na porta. |
+
+O desvio do `inteiro` ao carro de portas fechadas continua o da tabela das portas: 0,03 mm em 99% dos pontos no `base`, 7,9 mm no pior, dentro da fresta. A forma por fora é a mesma. A linha das portas ficou um pouco mais fina que antes no alto, na soleira e atrás, e perto da dobradiça a fita falta em 60 mm do alto e do pé, onde a linha é vermelha escura.
+
+A conferência da vista olhava o carro de portas fechadas, de dentro, e nenhuma olhava o vão com a porta aberta. É por isso que o defeito passou.
