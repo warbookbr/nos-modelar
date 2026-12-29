@@ -27,12 +27,15 @@ export function lerAprovacao(repo, arquivo = ARQUIVO) {
   return a;
 }
 
+/* Os clipes de grupo que `aguarda` a pessoa e que ela ainda não aprovou. */
+export const aEsperar = (resolvidas, aprovacao) => resolvidas.filter((r) => r.grupo.aguarda && !aprovacao.clipes[r.clipe.id]).map((r) => r.clipe.id);
+
 /* As diferenças entre o que se resolve hoje e o aprovado, cada uma com o nome do clipe. Vazia quer dizer conferido. */
 export function conferir(resolvidas, aprovacao) {
   const hoje = new Map(resolvidas.map((r) => [r.clipe.id, r])), falhas = [];
   for (const [id, r] of hoje) {
     const a = aprovacao.clipes[id];
-    if (!a) { falhas.push(`${id}: existe e não foi aprovado`); continue; }
+    if (!a) { if (!r.grupo.aguarda) falhas.push(`${id}: existe e não foi aprovado`); continue; }
     if (a.sha256 !== r.sha256) falhas.push(`${id}: o clipe mudou desde a aprovação (${String(a.sha256).slice(0, 8)} aprovado, ${r.sha256.slice(0, 8)} hoje)`);
     const e = hashDoEsqueleto(r.esqueleto);
     if (a.esqueleto !== e) falhas.push(`${id}: o esqueleto "${r.esqueleto.id}" mudou desde a aprovação (${String(a.esqueleto).slice(0, 8)} aprovado, ${e.slice(0, 8)} hoje)`);

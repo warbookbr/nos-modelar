@@ -61,6 +61,10 @@ USAR DIRETO o cálculo de contatos e poses e as medidas de movimento. ENVOLVER o
 - O teto do tornozelo com o pé apoiado e o do tronco vieram de estudos lidos só em resumo: ficam como aviso até haver fonte lida inteira.
 - A tabela e os limites do esqueleto dizem coisas diferentes sobre o punho. Vale a tabela; o esqueleto só se corrige quando outra mudança aprovada obrigar a regravá-lo.
 
+## Andamento
+
+Em 2026-12-29 as fatias 1 e 2 ficaram prontas. A conferência acusa cinco clipes aprovados do zumbi, só como aviso: a `queda-a`, com 19 graus além da folga, e, por até 3 graus, `golpe-a`, `golpe-b`, `correr-a` e `perseguir-a`. Na fatia 3, os três movimentos vivos passam nas medidas sobre os quatro corpos salvos. Críticos diferentes os leram como pessoa viva e separaram os dois do zumbi nas duas últimas rodadas, com notas de 6 a 7 na terceira, e a corrida mudou depois dela. O que mais apontaram foram as mãos abertas, que pedem a mão com posições, e os braços afastados, que dependem do corpo. A leitura se repete sobre o corpo de referência com a mão relaxada, e até lá as cinco folhas do gate 4 ficam em aberto.
+
 ## Fechamento
 
 Preencher ao concluir ou cancelar.

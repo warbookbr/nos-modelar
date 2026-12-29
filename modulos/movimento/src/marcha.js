@@ -7,8 +7,12 @@
  *
  * O BALANÇO. O tornozelo vai da saída ao próximo toque por uma curva que parte e chega com a velocidade do apoio, somada à altura
  * `alturaDoPe` e ao desvio lateral `circula`. O pé acompanha a canela, com `ar` graus a mais de ponta caída no meio. O pé que arrasta
- * mantém a ponta no chão o tempo todo. */
-import { comecarQuadro, porCadeia } from './quadro.js';
+ * mantém a ponta no chão o tempo todo.
+ *
+ * Longe demais, o alvo no ar se encurta a partir de `EXTENSAO_SEGURA`, e o apoio não. Quando a perna do apoio passa disso no toque ou
+ * na saída, o balanço não chega onde o apoio começa, e o pé salta. Com `chegaExata`, o encurtamento começa na maior extensão dessas
+ * duas pontas. É opção, e não a regra, para não mudar o clipe já aprovado. */
+import { EXTENSAO_SEGURA, comecarQuadro, porCadeia } from './quadro.js';
 import { GRAU, compor, girar, giroNoEixo, hermite, interpolarGiro, inverso, menos, soma, suave } from './vetor.js';
 
 const X = [1, 0, 0], Y = [0, 1, 0];
@@ -70,7 +74,7 @@ function giroNaCanela(k, p, s) {
   const fase = p.fase + p.fracaoDeApoio * s, q = quadroSemPernas(k, fase), pe = peNoApoio(k, p, s);
   let canela;
   try { canela = porCadeia(q, p.cadeia, pe.alvo, poloDoPe(q, p), pe.giro); } catch (e) { e.instante = (fase % 1) * k.duracao; throw e; }
-  return compor(inverso(canela), pe.giro);
+  return { giro: compor(inverso(canela), pe.giro), extensao: q.extensao[p.cadeia] };
 }
 
 function preparaBalanco(k, p) {
@@ -82,7 +86,10 @@ function preparaBalanco(k, p) {
   const teto = TETO_DO_RETORNO * Math.abs(chega[2] - sai[2]);
   for (const m of [mSai, mChega]) if (Math.abs(m[2]) > teto) m[2] = Math.sign(m[2]) * teto;
   p.balanco = { sai, chega, mSai, mChega };
-  if (!p.arrasta) p.canelaSai = giroNaCanela(k, p, 1), p.canelaChega = giroNaCanela(k, p, 0);
+  if (p.arrasta) return;
+  const sa = giroNaCanela(k, p, 1), ch = giroNaCanela(k, p, 0);
+  p.canelaSai = sa.giro; p.canelaChega = ch.giro;
+  p.noAr = p.chegaExata ? Math.max(EXTENSAO_SEGURA, sa.extensao, ch.extensao) : true;
 }
 
 function porPe(k, q, p, fase) {
@@ -108,7 +115,7 @@ function porPe(k, q, p, fase) {
   const folga = FOLGA_NO_AR * Math.sin(Math.PI * u) ** 2;
   // A altura do pé depende do giro da canela, que depende da altura: três voltas bastam para a ponta passar acima do chão.
   for (let volta = 0; volta < 4; volta++) {
-    porCadeia(q, p.cadeia, c, poloDoPe(q, p), (canela) => compor(canela, relativo), true);
+    porCadeia(q, p.cadeia, c, poloDoPe(q, p), (canela) => compor(canela, relativo), p.noAr);
     const i = k.prep.apoios[p.nome].osso;
     const baixo = Math.min(...[p.ponta, p.calcanhar ?? p.ponta].map((v) => q.corpo.posicoes[i][1] + girar(q.corpo.orientacoes[i], v)[1]));
     if (baixo >= folga - 1e-5) break;

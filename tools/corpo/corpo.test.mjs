@@ -29,7 +29,8 @@ describe('a ferramenta do corpo', () => {
     expect([...moldura.matchAll(/<\w+[^>]*\s(?:src|href)="([^"]*)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('data:'))).toEqual([]);
   });
   it('a página do primeiro zumbi leva a pintura, os 13 movimentos e um novo por candidato, e não pede nada à rede', async () => {
-    const html = await montarPrimeiroZumbi(REPO), dados = JSON.parse(/<script[^>]*id="dados"[^>]*>([\s\S]*?)<\/script>/.exec(html)[1]), ids = Object.keys(lerAjustes().candidatos);
+    const html = await montarPrimeiroZumbi(REPO), dados = JSON.parse(/<script[^>]*id="dados"[^>]*>([\s\S]*?)<\/script>/.exec(html)[1]), doZumbi = new Set(clipesDoZumbi().map((r) => r.clipe.id)), ids = Object.keys(lerAjustes().candidatos).filter((id) => doZumbi.has(id)); /* candidato de movimento que o zumbi não usa fica fora da página */
+   
     const glb = Buffer.from(dados.glb, 'base64'), json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
     expect(dados.movimentos).toHaveLength(13); expect(dados.mudados.map((m) => m.id).sort()).toEqual(ids.sort()); expect(json.animations).toHaveLength(13 + ids.length); expect(json.images).toHaveLength(1);
     const moldura = html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/g, '$1'); expect([...moldura.matchAll(/<\w+[^>]*\s(?:src|href)="([^"]*)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('data:'))).toEqual([]);

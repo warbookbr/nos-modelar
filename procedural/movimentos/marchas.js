@@ -4,9 +4,9 @@
  * pé esquerdo toca na fase 0. O esquerdo está no meio do apoio perto de 0,33 no andar, e o direito, perto de 0,83. */
 
 /* Onda: o valor médio e quanto ele sobe, com a fase em que chega ao alto e quantas vezes sobe por ciclo. */
-const o = (desvio, amplitude, atraso, vezes = 1) => ({ desvio, amplitude, atraso, vezes });
-const o2 = (desvio, ...ondas) => ({ desvio, ondas: ondas.map(([amplitude, atraso, vezes = 1]) => ({ amplitude, atraso, vezes })) });
-const marcha = (id, velocidade, cadencia, resto) => ({ formato: 'modelar.movimento@1', id, tipo: 'marcha', repete: true, velocidade, cadencia, ...resto });
+export const o = (desvio, amplitude, atraso, vezes = 1) => ({ desvio, amplitude, atraso, vezes });
+export const o2 = (desvio, ...ondas) => ({ desvio, ondas: ondas.map(([amplitude, atraso, vezes = 1]) => ({ amplitude, atraso, vezes })) });
+export const marcha = (id, velocidade, cadencia, resto) => ({ formato: 'modelar.movimento@1', id, tipo: 'marcha', repete: true, velocidade, cadencia, ...resto });
 
 export const ARRASTADO = [
   marcha('arrastado-a', 1.0, 106, {

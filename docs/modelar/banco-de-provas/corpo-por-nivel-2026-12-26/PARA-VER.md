@@ -6,6 +6,7 @@ Em 2026-12-29 ela pediu para o trabalho seguir sem revisão item a item. Nada da
 | --- | --- | --- |
 | Zumbi B 2.1.0 dentro do jogo | instalado e medido pela sessão do jogo | se gostou de ver no jogo |
 | Queda A com o ombro acompanhando o braço | versão nova pronta, com a atual guardada; não está no jogo | qual das duas fica |
+| Parado, andar e correr de pessoa viva | candidatos no gerador; a página sai de `npm run movimento -- pagina parado-vivo andar-vivo correr-vivo` | se parecem naturais; recomendamos ver já no corpo novo |
 | Mão relaxada e garra nos zumbis | aceitas em 2026-12-29 ("certo"); falta medir no jogo o custo de oito ossos a mais | nada, até a medida |
 | Rosto de pessoa viva: magro, comum e cheio | protótipo pintado; o cheio e o cabelo ainda vão mudar | a forma, junto com o humano |
 | Pé descalço com dedos, versão de 304 triângulos | protótipo | a forma, junto com o humano |
