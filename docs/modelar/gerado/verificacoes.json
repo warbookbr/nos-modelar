@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 955,
+  "verificacoes": 957,
   "gates": 46,
-  "testes": 909,
-  "completas": 178,
+  "testes": 911,
+  "completas": 180,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -7089,6 +7089,24 @@
    }
   },
   {
+   "id": "tools/corpo/exame.test",
+   "caminho": "tools/corpo/exame.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "luz que esconde o degrau na sombra, postura que ninguém faz, chave do júri que troca os corpos, ou normal salva que se perde",
+    "escopo": [
+     "tools/corpo/",
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "60",
+    "origem": "dois júris cegos de 2026-12-29, em que a linha da sombra foi lida como sulco e o agachado era de coxas paralelas",
+    "prova": "tools/corpo/exame.test.mjs, caso \"o degrau no peito muda mais a metade da sombra na luz de estúdio\""
+   }
+  },
+  {
    "id": "tools/corpo/imagens.test",
    "caminho": "tools/corpo/imagens.test.mjs",
    "tipo": "teste",
@@ -7101,7 +7119,7 @@
      "procedural/familias/corpo/"
     ],
     "camada": "lento",
-    "teto": "240",
+    "teto": "400",
     "origem": "a revisão de 2026-12-29, em que o degrau no braço só apareceu a quem escolheu o instante; fatia 10 do plano de corpo por nível, ferramenta 3",
     "prova": "tools/corpo/imagens.test.mjs, casos \"o degrau do braço entra sem ninguém indicar o instante\" e \"recusa a pasta em que se plantou um nome\""
    }
@@ -7122,6 +7140,24 @@
     "teto": "60",
     "origem": "corpo reprovado em 2026-12-29, com cabeça, mão e pé fora da anatomia e nenhuma medida que comparasse o repouso com ela; fatia 10 do plano de corpo por nível, ferramenta 4",
     "prova": "tools/corpo/proporcao.test.mjs, caso \"recusa a cabeça dobrada e o braço longo, com e sem cabelo\""
+   }
+  },
+  {
+   "id": "tools/corpo/veredito.test",
+   "caminho": "tools/corpo/veredito.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "versão nova pior que a anterior que segue adiante, nota lida pela letra da outra ordem, ou júri severo que reprova quem não piorou",
+    "escopo": [
+     "tools/corpo/",
+     "procedural/familias/corpo/corpos-julgados.json"
+    ],
+    "camada": "rapido",
+    "teto": "30",
+    "origem": "uma rodada em que a versão nova passou nas medidas e só o júri cego, depois das dobras e da redução, mostrou que ela ficara abaixo da anterior",
+    "prova": "tools/corpo/veredito.test.mjs, caso \"a versão nova abaixo da anterior sai com código 1\""
    }
   },
   {
