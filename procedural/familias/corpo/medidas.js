@@ -4,7 +4,6 @@
 
    A malha é `{ vertices, faces, pesos, aneis }` em milímetro, como `tubos.js` a dá, e serve qualquer esqueleto. A postura é a de `modulos/movimento/`. O osso auxiliar
    conta como o osso de que ele é parte. */
-import { comMusculos, donoDe, ehAcessorio, posturaComMusculos } from './musculos.js';
 import { comAuxiliares, giroDoAuxiliar } from '../../nucleo/animacao.js';
 import { cinematicaDireta, giroDosEixos, lerClipe, posturaDeRepouso, prepararEsqueleto } from '../../../modulos/movimento/src/cinematica.js';
 import { cruz, distancia, escalar, girar, menos, soma, tamanho, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
@@ -79,10 +78,10 @@ export function larguraDaManga(manga, prep, postura, vertices) {
 export function posturaDosGiros(prep, giros) {
   const p = posturaDeRepouso(prep); const nomes = Object.keys(giros).filter((n) => !prep.indice.has(n)); if (nomes.length) throw new Error(`corpo: o esqueleto não tem o osso '${nomes[0]}'`);
   const g = prep.nomes.map((n, i) => (giros[n] ? giroDosEixos(prep.esqueleto.ossos[i], giros[n]) : p.giros[i]));
-  return posturaComMusculos(prep, { ...p, giros: prep.esqueleto.ossos.map((o, i) => { if (!o.auxiliar) return g[i]; const q = g[prep.indice.get(o.auxiliar.de)]; return giroDoAuxiliar(o.auxiliar, q[3] < 0 ? q.map((x) => -x) : q); }) });
+  return { ...p, giros: prep.esqueleto.ossos.map((o, i) => { if (!o.auxiliar) return g[i]; const q = g[prep.indice.get(o.auxiliar.de)]; return giroDoAuxiliar(o.auxiliar, q[3] < 0 ? q.map((x) => -x) : q); }) };
 }
 /** O leitor do clipe neste corpo, com a trilha dos ossos auxiliares, que é a que sai no `.glb`. */
-export const lerClipeDoCorpo = (prep, clipe) => lerClipe(prep, comMusculos(comAuxiliares(clipe, prep.esqueleto), prep.esqueleto));
+export const lerClipeDoCorpo = (prep, clipe) => lerClipe(prep, comAuxiliares(clipe, prep.esqueleto));
 
 /** Os vértices na postura, pela mistura linear que o glTF manda. */
 export function deformar({ vertices, pesos }, prep, postura) {
@@ -114,7 +113,7 @@ function volumeDoPedaco(V, faces, beiras) {
 }
 
 /** O osso de que cada um é parte: o próprio, ou o do auxiliar. */
-export const donoDosOssos = (esqueleto) => new Map(esqueleto.ossos.map((o) => [o.nome, donoDe(o)]));
+export const donoDosOssos = (esqueleto) => new Map(esqueleto.ossos.map((o) => [o.nome, o.auxiliar?.de ?? o.nome]));
 /** O osso que mais pesa em cada ponto, com o peso do auxiliar somado ao do osso de que é parte; no empate, o primeiro nome em ordem alfabética. */
 export function donosDosPontos({ pesos }, esqueleto) {
   const dono = donoDosOssos(esqueleto);
@@ -133,7 +132,7 @@ const cinturaDe = (V, x) => areaDoMeio(V, x.de, x.ate) / x.area / Math.max(0.05,
  */
 export function juntasDaMalha(malha, esqueleto) {
   const { vertices: V, faces, aneis } = malha; const dono = donoDosOssos(esqueleto); const pesa = malha.pesos.map((w) => new Set([...w.keys()].map((n) => dono.get(n))));
-  return esqueleto.ossos.filter((o) => o.pai !== null && !ehAcessorio(o)).flatMap((o) => {
+  return esqueleto.ossos.filter((o) => o.pai !== null && !o.auxiliar).flatMap((o) => {
     const p = vezes(o.pivo, 1000); const usa = (v) => pesa[v].has(o.nome);
     const perto = aneis.map((a, i) => ({ a, i, d: distancia(centroDe(V, a.vs), p) })).filter(({ a }) => a.vs.some(usa)).sort((x, y) => x.d - y.d); if (!perto.length) return [];
     const c = centroDe(V, perto[0].a.vs); const raio = perto[0].a.vs.reduce((s, v) => s + distancia(V[v], c), 0) / perto[0].a.vs.length; const alcance = 1.8 * raio;

@@ -1,7 +1,6 @@
 /* conferencia.js — a ficha conferida inteira: as malhas de todas as versões (fechadas, sem cruzar em repouso, com o rosto no lugar), a mão de dedos da de perto e, nas contínuas, o peso
    solto, a forma no repouso ao longo do osso, a junta sem peso dividido e o ponto que salta, uma vez, e os pisos de volume, seção e cintura, o esticão do pescoço e a dobra e a largura ao longo do osso nas poses extremas e em cada quadro dos clipes dados, e nestes também, com `manga`, a largura da manga. A junta dura dos dois lados vai com a manga. A manga é cobrada das fichas salvas; o piso foi medido nelas, e largura sorteada ainda cai nele. Quem chama resolve os clipes: `guardar` e `conferir`
    dão todos os do corpo na biblioteca. O que se atravessa nos clipes não é recusa da ficha; `npm run corpo -- medir` o informa. */
-import { donoDe, ehAcessorio } from './musculos.js';
 import { ESQUELETO_DO_CORPO } from './esqueleto.js';
 import { VERSOES, malhaDaFicha } from './ficha.js';
 import { TETOS } from '../../../modulos/pacote-gltf/src/perfis.js';
@@ -68,11 +67,11 @@ function cobrirJuntas(prep, juntas, giradas, aoLongo) {
   const medidas = [], parciais = [], naoMedidas = [];
   for (const o of prep.esqueleto.ossos) {
     const dele = giradas.filter((j) => j.osso === o.nome);
-    const motivo = ehAcessorio(o) ? `é osso ${o.musculo ? 'de músculo' : 'auxiliar'}, contado em ${donoDe(o)}` : o.pai === null ? 'é a raiz, sem osso pai' : !juntas.some((j) => j.osso === o.nome) ? 'não tem anel com ponto que pese nele, ou não tem face perto do pivô' : !dele.length ? 'não gira mais de 1 grau em nenhuma pose nem movimento' : null;
+    const motivo = o.auxiliar ? `é osso auxiliar, contado em ${o.auxiliar.de}` : o.pai === null ? 'é a raiz, sem osso pai' : !juntas.some((j) => j.osso === o.nome) ? 'não tem anel com ponto que pese nele, ou não tem face perto do pivô' : !dele.length ? 'não gira mais de 1 grau em nenhuma pose nem movimento' : null;
     if (motivo) { naoMedidas.push([o.nome, motivo]); continue; }
     medidas.push(o.nome); const faltam = ['secao', 'cintura'].filter((k) => dele.every((j) => j[k] === null)); if (faltam.length) parciais.push([o.nome, `sem ${faltam.map((k) => (k === 'secao' ? 'seção' : k)).join(' nem ')}: não há anel perto`]);
   }
-  return { medidas, parciais, naoMedidas, semAoLongo: prep.esqueleto.ossos.filter((o) => !ehAcessorio(o) && !aoLongo.includes(o.nome)).map((o) => o.nome) };
+  return { medidas, parciais, naoMedidas, semAoLongo: prep.esqueleto.ossos.filter((o) => !o.auxiliar && !aoLongo.includes(o.nome)).map((o) => o.nome) };
 }
 /**
  * A conferência completa de um conjunto de versões `{ nome, detalhe, rigida?, malha | erro }`: o tamanho de todas e, nas contínuas, a forma parada, as poses e os

@@ -4,7 +4,6 @@
 
    O raio do osso é a mediana dos cortes entre 30% e 70% do comprimento, e o meio do osso começa e termina a 1,3 raio dos pivôs. O osso curto demais para ter meio
    fica de fora da dobra, da largura e do repouso. */
-import { ehAcessorio } from './musculos.js';
 import { cinematicaDireta } from '../../../modulos/movimento/src/cinematica.js';
 import { cruz, distancia, escalar, girar, menos, soma, tamanho, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
 import { donoDosOssos, fechoConvexo, menorLargura, normalDe } from './medidas.js';
@@ -25,7 +24,7 @@ const noTrecho = (p, a, b) => { const d = menos(b, a); return Math.min(1, Math.m
 const ateTrecho = (p, a, b) => distancia(p, soma(a, vezes(menos(b, a), noTrecho(p, a, b))));
 /* o osso termina no filho que o continua: o que não tem par, e entre os outros o mais longe */
 function pontaDe(esqueleto, osso) {
-  const f = esqueleto.ossos.filter((o) => o.pai === osso.nome && !ehAcessorio(o)), sem = f.filter((o) => !o.par); return (sem.length ? sem : f).sort((a, b) => distancia(b.pivo, osso.pivo) - distancia(a.pivo, osso.pivo))[0];
+  const f = esqueleto.ossos.filter((o) => o.pai === osso.nome && !o.auxiliar), sem = f.filter((o) => !o.par); return (sem.length ? sem : f).sort((a, b) => distancia(b.pivo, osso.pivo) - distancia(a.pivo, osso.pivo))[0];
 }
 
 /* ---------- o peso ---------- */
@@ -60,7 +59,7 @@ export function pesoSolto({ vertices, faces, pesos }, esqueleto) {
     if (trechos.has(nome)) return trechos.get(nome); const o = esqueleto.ossos.find((x) => x.nome === nome), a = vezes(o.pivo, 1000), V = vertices.filter((_, v) => [...pesos[v]].reduce((s, [n, w]) => s + (dono.get(n) === nome ? w : 0), 0) > 0.5), ponta = pontaDe(esqueleto, o);
     const b = ponta ? vezes(ponta.pivo, 1000) : V.length ? vezes(V.reduce(soma, [0, 0, 0]), 1 / V.length) : a; const t = { a, b, raio: V.length ? mediana(V.map((p) => ateTrecho(p, a, b))) : Infinity }; trechos.set(nome, t); return t;
   };
-  const comPonta = esqueleto.ossos.filter((o) => !ehAcessorio(o) && pontaDe(esqueleto, o));
+  const comPonta = esqueleto.ossos.filter((o) => !o.auxiliar && pontaDe(esqueleto, o));
   const lugarDe = (v) => { const p = vertices[v]; let melhor = null, perto = Infinity; for (const o of comPonta) { const { a, b } = doOsso(o.nome), d = ateTrecho(p, a, b); if (d < perto) [melhor, perto] = [{ osso: o.nome, t: noTrecho(p, a, b) }, d]; } return melhor; };
   for (const i of ilhas) { const t = doOsso(dono.get(i.osso)); i.longe = ateTrecho(vertices[i.vertice], t.a, t.b) / t.raio; }
   return { ilhas: ilhas.map((i) => ({ ...i, lugar: lugarDe(i.vertice) })), soltos: soltos.map((s) => ({ ...s, lugar: lugarDe(s.vertice) })) };
@@ -70,7 +69,7 @@ export function pesoSolto({ vertices, faces, pesos }, esqueleto) {
  *  poucos ossos por ponto a mistura salta um elo curto (o braço divide com o peito, por cima da clavícula). O osso auxiliar conta no dono, e a raiz fica de fora. */
 export function juntasSemDivisao({ pesos }, esqueleto, { parte = 0.001 } = {}) {
   const dono = donoDosOssos(esqueleto), pai = new Map(esqueleto.ossos.map((o) => [o.nome, dono.get(o.pai)])); const por = pesos.map((p) => { const r = new Map(); for (const [n, w] of p) r.set(dono.get(n), (r.get(dono.get(n)) ?? 0) + w); return r; });
-  const semDivisao = esqueleto.ossos.filter((o) => !ehAcessorio(o) && o.pai).flatMap(({ nome }) => {
+  const semDivisao = esqueleto.ossos.filter((o) => !o.auxiliar && o.pai).flatMap(({ nome }) => {
     const acima = []; for (let x = pai.get(nome); x; x = pai.get(x)) acima.push(x);
     return por.some((p) => p.get(nome) > parte && acima.some((x) => p.get(x) > parte)) ? [] : [{ osso: nome, pai: acima[0], semPeso: !por.some((p) => p.get(nome) > parte) }];
   });
@@ -79,7 +78,7 @@ export function juntasSemDivisao({ pesos }, esqueleto, { parte = 0.001 } = {}) {
 /** O ponto que mais salta: quanto ele passa, para fora, do vizinho que mais sai, cada um medido do meio dos seus vizinhos, em milímetro. A curva larga da pele sobe junto
  *  com as vizinhas e dá pouco; o caroço de um ponto só dá a altura dele. A ponta de um osso sem filho (cabeça, mão, pé) fica de fora: ali o nariz e os dedos saltam de propósito. */
 export function pontoSaliente({ vertices, faces, pesos }, esqueleto) {
-  const dono = donoDosOssos(esqueleto); const comFilho = new Set(esqueleto.ossos.filter((o) => !ehAcessorio(o) && o.pai).map((o) => dono.get(o.pai)));
+  const dono = donoDosOssos(esqueleto); const comFilho = new Set(esqueleto.ossos.filter((o) => !o.auxiliar && o.pai).map((o) => dono.get(o.pai)));
   /* os cantos repetidos de um mesmo lugar são um ponto só */
   const lugares = new Map(), pos = [], osso = []; const id = vertices.map((p, v) => {
     const k = p.map((x) => x.toFixed(2)).join(); if (!lugares.has(k)) { lugares.set(k, pos.length); pos.push(p); osso.push(dono.get([...pesos[v]].sort((a, b) => b[1] - a[1])[0][0])); } return lugares.get(k);
@@ -149,7 +148,7 @@ export function comprimentosDaMalha(malha, esqueleto) {
   const { vertices: V, faces, pesos } = malha; const g = guardados.get(faces); if (g && g.V === V && g.pesos === pesos && g.esqueleto === esqueleto) return g.ossos;
   const dono = donoDosOssos(esqueleto), porOsso = faces.map((f) => { const w = new Map(); for (const v of f) for (const [n, x] of pesos[v]) w.set(dono.get(n), (w.get(dono.get(n)) ?? 0) + x / 3); return w; });
   const maior = porOsso.map((w) => [...w].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0]);
-  const ossos = esqueleto.ossos.filter((o) => !ehAcessorio(o)).flatMap((o) => {
+  const ossos = esqueleto.ossos.filter((o) => !o.auxiliar).flatMap((o) => {
     const ponta = pontaDe(esqueleto, o); if (!ponta) return []; const a = vezes(o.pivo, 1000), b = vezes(ponta.pivo, 1000), L = distancia(a, b), eixo = unitario(menos(b, a));
     const raios = contornos(V, faces, a, eixo, [0.3, 0.4, 0.5, 0.6, 0.7].map((t) => t * L)).filter(Boolean).map((c) => c.raio); if (!raios.length) return []; const raio = mediana(raios), secao = Math.PI * raio * raio;
     const de = (DA_JUNTA * raio) / L, ate = 1 - de; if (ate - de < 0.1) return [];

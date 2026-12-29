@@ -7,7 +7,6 @@ import { executarReceita } from '../../src/autoria/executar-receita.js';
 import { escolher, resolver } from '../movimento/biblioteca.mjs';
 import { CORES_DO_CORPO } from '../../procedural/familias/corpo/perfis.js';
 import { lerBase2 } from './base-2.mjs';
-import { comMusculos } from '../../procedural/familias/corpo/musculos.js';
 
 export const CORPOS = [
   { id: 'neutro', titulo: 'Pessoa comum' }, { id: 'zumbi', titulo: 'Zumbi' },
@@ -36,5 +35,5 @@ export function exportarBase2(nome, resolvidas) {
   const { esqueleto, malha } = lerBase2(nome);
   const neutro = { V: new Map(malha.vertices.map((p, i) => [i, p.map((x) => x / 1000)])), F: new Map(malha.faces.map((vs, i) => [i, { vs, parte: 'corpo', material: malha.zonas[i], liso: true }])), pesos: new Map(malha.pesos.map((w, i) => [i, w])) };
   const materiais = Object.fromEntries([...new Set(malha.zonas)].map((z) => [z, { cor: CORES_DO_CORPO.neutro[z], aspereza: 0.9, metalicidade: 0 }]));
-  return exportarGltf({ nome: `corpo-${nome}`, neutro, materiais, esqueleto, ossosPorVertice: Math.max(...malha.pesos.map((w) => w.size)), clipes: resolvidas.map((r) => comMusculos(r.clipe, esqueleto)) });
+  return exportarGltf({ nome: `corpo-${nome}`, neutro, materiais, esqueleto, ossosPorVertice: Math.max(...malha.pesos.map((w) => w.size)), clipes: resolvidas.map((r) => r.clipe) });
 }
