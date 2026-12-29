@@ -66,7 +66,7 @@
    A abertura é escolha de três posições, e não número, porque a aprovação por perfis sonda o extremo de todo número no carro simples, onde ela
    não existe; o ângulo livre está em `carroRealistaDe`. Quem recusa o que não sai é `conferirPedido` (`realista-pedido.js`), em código, e
    as escolhas ficam fora da identidade dos outros carros. Não há estilo com o nome dela, porque um
-   estilo pede a assinatura dos 19 perfis, e por ora só o sedã sai.
+   estilo pede a assinatura dos 19 perfis, e por ora só o sedã e o hatch saem.
 
    A aprovação é por perfis (`"aprovacao": "por-perfis"`): o canto com todos os parâmetros no mínimo e o com todos no máximo não são
    carros que se constroem, e os perfis declarados, cada um com o motivo, tomam o lugar deles. */

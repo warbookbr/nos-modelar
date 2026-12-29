@@ -6,6 +6,7 @@
    - costura: cada costura de banco corre reta, medida no fundo dela contra a linha que liga as pontas;
    - divisa: na borda da porta, a cor da chapa e a do forro se encontram numa linha só, sempre no mesmo fundo;
    - inteira: cada peça da cabine é um pedaço só;
+   - prateleira: no carro sem porta-malas separado, o piso atrás do encosto, que se vê pelo vidro de trás, é uma chapa só, sem recorte;
    - forro: a folga entre cada porta e o que há dentro do carro, em todo o curso.
 
    O que se atravessa e o que ficou solto quem mede é `conferirRealista`, e o curso das portas contra tudo o que fica parado, `conferirPortas`: as duas
@@ -123,10 +124,33 @@ export function divisaDaCor({ vertices, triangulos, etiquetas }, naChapa) {
   return [em(0.01), em(0.99)];
 }
 
+/* o que a prateleira tem do encosto para trás, e o quanto a parede do lado entra da chapa, em mm */
+const [DA_PRATELEIRA, DO_LADO_A_PAREDE] = [300, 110];
+/** Onde a prateleira tem buraco: de cima, a cada 25 mm, o primeiro ponto da carroceria abaixo da altura dela. */
+export function buracosDaPrateleira({ vertices, triangulos }, { y, z }, naChapa) {
+  const buracos = [];
+  const perto = triangulos.map((t) => t.map((v) => vertices[v])).filter((t) => Math.min(...t.map((p) => p[2])) < z && Math.max(...t.map((p) => p[2])) > z - DA_PRATELEIRA);
+  for (let c = z - 12.3; c > z - DA_PRATELEIRA; c -= 25) for (let a = -900.7; a < 900; a += 25) {
+    if (naChapa(a, y, c) > -DO_LADO_A_PAREDE) continue;
+    let alto = -Infinity;
+    for (const [p, q, r] of perto) {
+      const area = (q[0] - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (q[2] - p[2]);
+      if (Math.abs(area) < 1e-9) continue;
+      const u = ((a - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (c - p[2])) / area;
+      const w = ((q[0] - p[0]) * (c - p[2]) - (a - p[0]) * (q[2] - p[2])) / area;
+      if (u < 0 || w < 0 || u + w > 1) continue;
+      const h = p[1] + (q[1] - p[1]) * u + (r[1] - p[1]) * w;
+      if (h < y + 5 && h > alto) alto = h;
+    }
+    if (alto < y - 2) buracos.push([a, alto, c]);
+  }
+  return buracos;
+}
+
 /** Confere o interior e devolve `{ medidas, defeitos }`. */
 export const conferirInterior = (carro) => naOficina(() => {
   const corpos = carro.fechados ?? carro.corpos;
-  const { olhos, volante, costuras, ...uso } = carro.usoDoInterior;
+  const { olhos, volante, costuras, prateleira, ...uso } = carro.usoDoInterior;
   const [defeitos, medidas] = [[], { uso, vista: {}, folgaDaPorta: {} }];
   for (const [nome, [de, ate, guarda]] of Object.entries(USO)) if (!(uso[nome] >= de && uso[nome] <= ate)) defeitos.push(`uso: ${nome} é ${Math.round(uso[nome])}, fora de ${de} a ${ate} (${guarda})`);
   const oVolante = corpos.find((c) => c.nome === 'volante');
@@ -156,6 +180,12 @@ export const conferirInterior = (carro) => naOficina(() => {
     const [de, ate] = divisaDaCor(c, carro.campo.carro);
     medidas.divisa[c.nome] = [de, ate];
     if (!(ate - de <= DIVISA_RETA)) defeitos.push(`divisa: em ${c.nome} a cor da chapa acaba entre ${de.toFixed(1)} e ${ate.toFixed(1)} mm de fundo, e a linha pode andar ${DIVISA_RETA}`);
+  }
+
+  if (prateleira) {
+    const buracos = buracosDaPrateleira(corpos.find((c) => c.nome === 'carroceria'), prateleira, carro.campo.carro);
+    medidas.buracosDaPrateleira = buracos.length;
+    if (buracos.length) defeitos.push(`prateleira: ${buracos.length} lugares dela estão abaixo de ${Math.round(prateleira.y)} mm, como ${Math.round(buracos[buracos.length >> 1][1])} perto de (${buracos[buracos.length >> 1].map(Math.round).join(', ')})`);
   }
 
   const deDentro = corpos.filter((c) => PARTES_DO_INTERIOR_REALISTA.includes(c.parte));

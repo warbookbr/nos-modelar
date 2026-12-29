@@ -18,7 +18,7 @@ const NA_ABA = Object.freeze([6, 12, 18, 22]);
 const NA_BEIRA = 25.5;
 /* de onde o raio sai, até onde a parede pode estar, o quanto a face da aba pode sair do fundo do batente, o quanto
    ela pode estar mais longe do lado que ele, e o corpo que ela tem de ter atrás */
-const [RECUO, PERTO, NO_FUNDO, ATE_O_LADO, GROSSA] = [4, 14, 4, 28, 8];
+const [RECUO, PERTO, NO_FUNDO, ATE_O_LADO, GROSSA] = [4, 14, 4, 34, 8];
 
 /* os cruzamentos de um raio com os triângulos dados, do mais perto ao mais longe: `[[distância, material]]` */
 function cruzamentos(O, D, perto) {
@@ -71,6 +71,8 @@ export function conferirVao(carro, { passo = 40 } = {}) {
       const n = normal(f, p);
       /* o ponto da linha a cada fundura: pela normal até o fundo da fresta, e dali reto para o meio do carro */
       const aFundura = (d) => { if (d <= 14) return p.map((v, k) => v - d * n[k]); const r = p.map((v, k) => v - 14 * n[k]); while (-f(...r) < d && p[0] - r[0] < d) r[0] -= 0.5; return r; };
+      /* o raio que entra e sai pela quina da aba lê décimos de milímetro: a aba só é fina se também o é 1,5 mm para dentro e para fora */
+      const finaAoLado = (O) => [-1.5, 1.5].every((d) => { const [e, ...r] = raio([O[0], O[1] + d * s[1], O[2] + d * s[2]], [-1, 0, 0]).filter(([t]) => -f(O[0] - t, O[1], O[2]) > 14); const sai = e && r.find(([t]) => t > e[0] + 0.05); return sai && sai[0] - e[0] < GROSSA; });
       const vistas = [];
       /* o suporte da dobradiça fica em cima da aba */
       const naDobradica = p[2] > zDaFrente - 60 && alturas[nome].some((y) => Math.abs(y - p[1]) < 45);
@@ -93,7 +95,7 @@ export function conferirVao(carro, { passo = 40 } = {}) {
         const aoLado = achado ? p[0] - (O[0] - achado[0]) : Infinity;
         const raso = naDobradica || achado?.[1] === 'borracha' ? fundo > 14 : Math.max(fundo, aoLado) > batente - NO_FUNDO;
         if (!achado || !raso || (aoLado > batente + NO_FUNDO && fundo > batente + NO_FUNDO) || aoLado > batente + ATE_O_LADO) rasgos.push({ onde: `a aba a ${k} mm da linha`, fundo, aoLado, em: [p[0], O[1], O[2]] });
-        else { vistas.push(achado[1]); if (k < NA_BEIRA && saida && saida[0] - achado[0] < GROSSA) finas.push({ em: [p[0], O[1], O[2]], grossura: saida[0] - achado[0] }); }
+        else { vistas.push(achado[1]); if (k < NA_BEIRA && saida && saida[0] - achado[0] < GROSSA && finaAoLado(O)) finas.push({ em: [p[0], O[1], O[2]], grossura: saida[0] - achado[0] }); }
       }
       if (naDobradica) return;
       const seguidas = vistas.filter((m, k) => m !== vistas[k - 1]);

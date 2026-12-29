@@ -53,6 +53,8 @@ function tabelaDaFicha() {
 const pior = (relato) => Math.max(...relato.vistas[0].trechos.map((t) => t.desvio));
 const fora = (relato) => relato.vistas[0].trechos.filter((t) => !t.ok).map((t) => t.nome).sort();
 
+const DO_REALISTA = ['farol', 'construcao', 'aberturaDianteiraEsq', 'aberturaDianteiraDir', 'aberturaTraseiraEsq', 'aberturaTraseiraDir'];
+
 describe('contrato da família carro-lowpoly', () => {
   it('tem os 27 parâmetros da ficha, com a faixa e o carro de base dela, e as duas escolhas só com a opção que tem forma', () => {
     const ficha = tabelaDaFicha();
@@ -67,8 +69,9 @@ describe('contrato da família carro-lowpoly', () => {
 
   it('com as opções de antes ditas por nome é o carro da prancha, e a chamada sem parâmetro tem as escolhas da TABELA do carro de base', () => {
     const { perfil: _perfil, ...daTabela } = TABELA;
+    /* as escolhas do carro realista não mudam carro nenhum enquanto `detalhe` não o pede */
     /* a escala da cabine, o raio dos cantos e o nível de detalhe entraram depois da ficha, e em 1, em 0 e em `simples` não mudam carro nenhum */
-    const daPrancha = { ...parametrosDoCarroDeBase(), escalaDaCabine: 1, raioDosCantos: 0, detalhe: 'simples' };
+    const daPrancha = { ...parametrosDoCarroDeBase(), escalaDaCabine: 1, raioDosCantos: 0, detalhe: 'simples', ...Object.fromEntries(DO_REALISTA.map((nome) => [nome, CONTRATO_LIDO.parametros[nome].padrao])) };
     expect(parametrosDoCarro({})).toEqual({ ...daPrancha, ...daTabela });
     expect(parametrosDeAntes({})).toEqual(daPrancha);
   });
@@ -77,7 +80,9 @@ describe('contrato da família carro-lowpoly', () => {
     const recusas = [];
     let maisTriangulos = 0;
     for (const [nome, p] of Object.entries(CONTRATO_LIDO.parametros)) {
-      for (const valor of p.tipo === 'escolha' ? p.opcoes : [p.minimo, p.maximo]) {
+      /* as escolhas do carro realista só valem com ele, e quem as confere é `realista-pedido.test.mjs` */
+      if (DO_REALISTA.includes(nome)) continue;
+      for (const valor of p.tipo === 'escolha' ? (nome === 'detalhe' ? p.opcoes.filter((o) => o !== 'realista') : p.opcoes) : [p.minimo, p.maximo]) {
         let s;
         /* o hatch, a perua, a picape e o SUV partem do perfil deles: sobre o carro de base, a restrição do vidro longe da face de trás os recusa */
         try { s = carroDeAntes({ ...(['hatch', 'perua', 'picape', 'suv', 'van', 'conversivel'].includes(valor) ? { perfil: valor } : {}), [nome]: valor }); } catch (erro) {

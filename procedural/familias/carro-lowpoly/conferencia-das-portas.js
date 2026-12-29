@@ -49,7 +49,8 @@ export const conferirPortas = (carro, { eixos = carro.eixos, portas = PORTAS_DO_
   const defeitos = [];
   /* cada porta é uma peça só, com um vão, o da janela: outro furo vara a chapa, e outro pedaço ficou solto ou preso por dentro */
   for (const c of corpos.filter((q) => q.parte === 'portas' && portas.includes(q.porta))) {
-    const pedacos = solido(c, { material: c.parte }).pedacos();
+    /* o de menos de um milésimo de mm³ é arredondamento da leitura: na malha ele está preso à porta */
+    const pedacos = solido(c, { material: c.parte }).pedacos().filter((q) => Math.abs(q.volume()) > 0.001);
     const furos = pedacos.reduce((n, q) => n + q.m.genus(), 0);
     if (pedacos.length !== 1 || furos !== 1) defeitos.push(`porta: ${c.nome} tem ${pedacos.length} pedaço(s) e ${furos} furo(s), e devia ter um de cada`);
   }

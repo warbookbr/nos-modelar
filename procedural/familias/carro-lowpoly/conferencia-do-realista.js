@@ -8,6 +8,8 @@
    - fora da chapa: a peça rente que passa da chapa, e a barra da grade que aparece na silhueta de lado;
    - solta: a peça que não chega à lataria, de contato em contato, e o pedaço de óptica ou de lente que não toca a caixa dela;
    - cruzada: o que duas peças ocupam juntas, pela grossura média do pedaço comum;
+   - a maçaneta sobre a linha da porta: o quanto ela deixa até a fresta mais próxima;
+   - o vidro dobrado: o quanto a face de fora de um vidro vira do pé ao alto dele, na linha do meio do carro;
    - o pé do retrovisor, que fica no triângulo da janela e longe da lataria;
    - a fresta da lente, medida em volta dela;
    - as medidas do carro contra as pedidas, sem os retrovisores.
@@ -18,7 +20,7 @@ import { caixa, naOficina, solido } from './realista-solidos.js';
 import { FRESTA_DA_LENTE } from './realista-luzes.js';
 
 /** Os limites. `encosto`, `cruzada` e `ruido` (mm³) têm a folga de duas peças que perdem triângulos cada uma por si; o resto é da forma. */
-export const LIMITES = Object.freeze({ onda: 0.8, dobra: 18, trocas: 0, longe: 1.5, foraDaChapa: 1, moldura: 3.5, placa: 2, encosto: 0.25, cruzada: 0.4, ruido: 20, pe: 8, lente: 0.15, fresta: 0.4, medida: 1 });
+export const LIMITES = Object.freeze({ onda: 0.8, dobra: 18, trocas: 0, longe: 1.5, foraDaChapa: 1, moldura: 3.5, placa: 2, encosto: 0.25, cruzada: 0.4, ruido: 20, pe: 8, lente: 0.15, fresta: 0.4, medida: 1, macaneta: 14, vidro: 15 });
 const DA_LATARIA = ['carroceria', 'portas'];
 const PASSAM_DA_CHAPA = [...DA_LATARIA, 'macanetas', 'retrovisores', 'pesDosRetrovisores', 'espelhos', 'limpadores', 'escapamento', 'rodas'];
 const GRAU = 180 / Math.PI;
@@ -83,15 +85,15 @@ function repartida(l) {
   let k = 0;
   return Array.from({ length: n + 1 }, (_, i) => { const t = (s.at(-1) * i) / n; while (k < s.length - 2 && s[k + 1] < t) k += 1; const u = (t - s[k]) / (s[k + 1] - s[k] || 1); return [l[k][0] + (l[k + 1][0] - l[k][0]) * u, l[k][1] + (l[k + 1][1] - l[k][1]) * u]; });
 }
-/** Quantas vezes uma linha muda de sentido, contando o trecho que vira um grau ou mais: menos que isso, em 100 mm, é flecha de 0,4 mm. */
-export function trocas(linha) {
+/** Quantas vezes uma linha muda de sentido, contando o trecho que vira `vira` graus ou mais: menos que um, em 100 mm, é flecha de 0,4 mm. */
+export function trocas(linha, vira = 1) {
   const l = repartida(linha);
   const d = [];
   for (let i = 2; i < l.length - 2; i += 1) { let g = Math.atan2(l[i + 2][1] - l[i - 2][1], l[i + 2][0] - l[i - 2][0]) * GRAU; if (d.length) { while (g - d.at(-1) > 180) g -= 360; while (g - d.at(-1) < -180) g += 360; } d.push(g); }
   let [sentido, pico, n, baixo, alto] = [0, d[0], 0, d[0], d[0]];
   for (const g of d) {
-    if (!sentido) { baixo = Math.min(baixo, g); alto = Math.max(alto, g); if (alto - baixo >= 1) { sentido = g === alto ? 1 : -1; pico = g; } continue; }
-    if (sentido * (g - pico) > 0) pico = g; else if (sentido * (pico - g) >= 1) { sentido = -sentido; pico = g; n += 1; }
+    if (!sentido) { baixo = Math.min(baixo, g); alto = Math.max(alto, g); if (alto - baixo >= vira) { sentido = g === alto ? 1 : -1; pico = g; } continue; }
+    if (sentido * (g - pico) > 0) pico = g; else if (sentido * (pico - g) >= vira) { sentido = -sentido; pico = g; n += 1; }
   }
   return n;
 }
@@ -109,7 +111,12 @@ function trocasDasPortas({ esqueleto: E, campo: C, linhasDasPortas }) {
       if (pts.length < 5) continue;
       /* de lado, a borda da porta de trás contorna o arco da roda e volta a subir: a mudança de sentido dela é o desenho */
       if (nome !== 'traseira' || lado === 'do meio') saida[`porta ${nome}, borda ${lado}, de lado`] = trocas(pts.map((p) => [p[2], p[1]]));
-      saida[`porta ${nome}, borda ${lado}, na seção`] = trocas(pts.map((p) => [p[0], p[1]]));
+      /* por cima da roda a linha da porta de trás corre deitada: contra a altura, um milímetro de largura vira dez graus. Ali ela se mede contra o caminho
+         andado de lado, e a passagem da estufa inclinada para o lado em pé vira até 2 graus sem onda nenhuma */
+      let andado = 0;
+      const peloCaminho = pts.map((p, i) => { andado += i ? Math.hypot(p[1] - pts[i - 1][1], p[2] - pts[i - 1][2]) : 0; return [p[0], andado]; });
+      const contraAltura = trocas(pts.map((p) => [p[0], p[1]]));
+      saida[`porta ${nome}, borda ${lado}, na seção`] = nome === 'traseira' && lado === 'de fora' ? Math.min(contraAltura, trocas(peloCaminho, 2.5)) : Math.min(contraAltura, trocas(peloCaminho));
     }
   }
   const [y, todas] = [(E.A.ySoleira + E.corpo.at(-1)[1]) / 2, Object.values(linhasDasPortas).flat().filter((p) => Math.abs(p[1] - (E.A.ySoleira + E.corpo.at(-1)[1]) / 2) < 30).map((p) => p[2])];
@@ -176,6 +183,25 @@ function largurasDaFresta(pecas, f, voltas) {
   });
 }
 
+/** O que cada maçaneta da esquerda deixa até a linha de porta mais próxima, em mm. */
+export function macanetasALinha({ corpos, linhasDasPortas }) {
+  const trechos = Object.values(linhasDasPortas).flatMap((l) => l.map((a, i) => [a, l[(i + 1) % l.length]]));
+  const ate = (p) => trechos.reduce((m, [a, b]) => { const d = sub(b, a); const u = Math.min(1, Math.max(0, ((p[0] - a[0]) * d[0] + (p[1] - a[1]) * d[1] + (p[2] - a[2]) * d[2]) / (d[0] ** 2 + d[1] ** 2 + d[2] ** 2 || 1))); return Math.min(m, Math.hypot(p[0] - a[0] - d[0] * u, p[1] - a[1] - d[1] * u, p[2] - a[2] - d[2] * u)); }, Infinity);
+  return Object.fromEntries(corpos.filter((c) => c.parte === 'macanetas' && c.nome.endsWith('Esq')).map((c) => [c.nome, Math.min(...c.vertices.map(ate))]));
+}
+/** O quanto a face de fora de um vidro vira do pé ao alto dele, em graus, no meio do carro. `q` é 1 no de frente e -1 no de trás. */
+export function viradaDoVidro({ vertices, triangulos }, q) {
+  const angulos = triangulos.flatMap((t) => {
+    const p = t.map((v) => vertices[v]);
+    if (Math.min(...p.map((v) => v[0])) > 60 || Math.max(...p.map((v) => v[0])) < -60) return [];
+    const n = vezes(sub(p[1], p[0]), sub(p[2], p[0]));
+    /* a borda do vidro tem a grossura dele, e a face de fora, o tamanho */
+    if (tamanho(n) < 200 || n[2] * q <= 0 || Math.max(...p.map((v) => v[1])) - Math.min(...p.map((v) => v[1])) < 8) return [];
+    return [Math.atan2(n[1], n[2] * q) * GRAU];
+  });
+  return angulos.length ? Math.max(...angulos) - Math.min(...angulos) : 0;
+}
+
 /** Mede o carro de `carroRealistaDe` e devolve `{ medidas, defeitos }`; `defeitos` é a lista do que passa de `LIMITES`, em texto. */
 export const conferirRealista = (carro) => naOficina(() => conferir(carro));
 function conferir(carro) {
@@ -199,6 +225,11 @@ function conferir(carro) {
   for (const [nome, v] of Object.entries(medidas.ondas)) if (v > LIMITES.onda) defeitos.push(`ondulada: ${nome} afunda ${f2(v)} mm`);
   medidas.trocas = trocasDasPortas(carro);
   for (const [nome, v] of Object.entries(medidas.trocas)) if (v > LIMITES.trocas) defeitos.push(`dobrada: ${nome} muda de sentido ${v} vez(es)`);
+
+  medidas.macanetas = macanetasALinha({ corpos, linhasDasPortas: carro.linhasDasPortas });
+  for (const [nome, v] of Object.entries(medidas.macanetas)) if (v < LIMITES.macaneta) defeitos.push(`maçaneta: ${nome} fica a ${f2(v)} mm da linha da porta, e precisa de ${LIMITES.macaneta}`);
+  medidas.vidros = Object.fromEntries([['paraBrisa', 1], ['vidroTraseiro', -1]].map(([nome, q]) => [nome, viradaDoVidro(corpos.find((c) => c.nome === nome), q)]));
+  for (const [nome, v] of Object.entries(medidas.vidros)) if (v > LIMITES.vidro) defeitos.push(`vidro: ${nome} vira ${f2(v)} graus do pé ao alto`);
 
   medidas.foraDaChapa = 0;
   for (const c of corpos.filter((q) => !PASSAM_DA_CHAPA.includes(q.parte))) {
