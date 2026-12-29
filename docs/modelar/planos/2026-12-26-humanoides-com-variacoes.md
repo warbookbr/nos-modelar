@@ -1,6 +1,6 @@
 # Humanoides com variações: rosto, corpo, roupa, estado e pintura
 
-**Estado:** ativo
+**Estado:** concluído
 
 **Núcleo:** sim
 
@@ -151,4 +151,8 @@ Mãos com dedos e golpes, 2026-12-27: a pessoa notou que os corpos não tinham d
 
 ## Fechamento
 
-Preencher ao concluir ou cancelar.
+Concluído em 2026-12-29, por quem conduz, com a autorização da pessoa para gerir os planos do motor ("Veja como criar os planos pode gerenciar eles"). As fatias 1 a 6 estão na main: a ficha em camadas, a cabeça de malha própria, a imagem de cor e o pintor, o Zumbi B com a forma aprovada (malha de perto 18c4bc19144f), os treze movimentos e o ombro, o joelho e o pescoço corrigidos. O pacote 2.1.0 está instalado no Jogo02, com 13 de 13 cenários e 40 zumbis no mesmo custo, medidos pela sessão de lá.
+
+Não foi cumprido aqui e tem dono novo: a visita da pessoa ao Zumbi B dentro do jogo passa ao plano do pacote; porte, compleição, sorteio de 200 fichas, medida de semelhança, lote, skill e ensaio com sessão nova passam ao plano de corpo por nível; roupa nova, ao gerador de roupa. As fichas do Zumbi A e das pessoas 1 e 2 seguem sem aprovação de forma.
+
+Devolução ao Cérebro: `docs/modelar/guias/modelar-corpo-com-ossos.md`, `docs/modelar/banco-de-provas/humanoides-2026-12-26/TENTATIVAS.md`
