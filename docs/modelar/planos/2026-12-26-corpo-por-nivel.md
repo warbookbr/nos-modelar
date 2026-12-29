@@ -153,6 +153,8 @@ Em 2026-12-29 as cinco ferramentas ficaram prontas em `npm run corpo` (`medir`, 
 
 Ainda em 2026-12-29 a construção do corpo mudou, porque o ajuste dos tubos parou em 4,5 na crítica cega. A base nova sai de uma gaiola: uma malha de controle de cerca de 500 quadriláteros, escrita ponto a ponto na pele, com o peso de cada ponto ao lado, e subdividida. A comparação está em [Três construções do corpo](../banco-de-provas/corpo-por-nivel-2026-12-26/README.md#três-construções-do-corpo). Os tubos continuam no gerador para as fichas salvas e para a versão em partes. A ordem agora é: forma e dobras do médio, com a cabeça viva e a mão em descanso; as outras compleições como deslocamento da gaiola; a crítica; e a entrada no gerador, com os pontos da gaiola em dados, no quadro do osso de cada um, para servirem às alturas da fatia 11. As massas musculares ficam como opção para corpos que não são de gente.
 
+No mesmo dia, remendar a gaiola leve parou em 5,5, e o que funcionou foi inverter a ordem: uma forma detalhada, com a anatomia de superfície, e as versões leve e média tiradas dela, com a normal copiada em cada ponto. A forma detalhada é também o nível alto pedido para depois do low poly. Cada júri leva os mesmos corpos já julgados como âncora, para as notas de rodadas diferentes se compararem. Os pisos de seção em dobra funda foram calibrados nos tubos e recusam o corpo novo; só mudam com prova de que os defeitos plantados continuam recusados.
+
 ### 11. Proporção variável
 
 Vem depois da fatia 10, da fatia 4 do [contrato da pessoa](2026-12-26-contrato-da-pessoa.md), que entrega o sorteio usado no gate, e da fatia 4 do [movimento de pessoa viva](2026-12-29-movimento-de-pessoa-viva.md), que ajusta os clipes à altura.

@@ -41,3 +41,5 @@ A junta dura dos dois lados só é cobrada da ficha salva, como a manga: de 156 
 ## Três construções do corpo
 
 Feito em 2026-12-29, depois que três rodadas de ajuste nos tubos pararam na nota 4,5. O mesmo homem médio, com o mesmo esqueleto e até 3.500 triângulos, foi feito por gaiola subdividida (A), por massas musculares (B) e por seções anatômicas (C), e comparado com os tubos (D): [em pé](construcao/em-pe.png) e [tronco](construcao/tronco.png). As notas e as recusas estão em [TENTATIVAS.md](TENTATIVAS.md). As cabeças e as mãos são as do corpo de tubos e não entraram no julgamento, e o sombreado mais liso de A e C vem em parte do ângulo de vinco de cada malha. Os roteiros ficaram em cópia local; a gaiola vai para o gerador na remodelagem.
+
+A gaiola serviu de partida, e o corpo passou a nascer de uma forma detalhada, com músculos e ossos descritos por código, da qual sai a versão leve. No júri cego, [em pé](construcao/juri-em-pe.png) e com o [braço erguido](construcao/juri-braco-erguido.png), A é o detalhado, E o leve, C o leve sem a normal copiada, D a gaiola remendada e B a gaiola de partida.
