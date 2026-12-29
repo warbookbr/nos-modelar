@@ -43,8 +43,8 @@ Instale os pacotes (abaixo) e arraste `Assets/ModelarGerado/<id>/<id>.prefab` pa
 var pessoa = Instantiate(prefab).GetComponent<PacoteModelar>();
 var animator = pessoa.GetComponent<Animator>();
 animator.runtimeAnimatorController = controladorDoJogo;   // feito com os .anim de Assets/ModelarGerado/comum/<classe>/
-pessoa.Evento += nome => { if (nome == "evento:acerto") AplicarDano(); };
-var passo = pessoa.Achar("andando");                      // passo.velocidade é a que não faz o pé escorregar
+pessoa.Evento += nome => { if (nome == "evento:contato") AplicarDano(); };   // o instante em que o golpe acerta
+var passo = pessoa.Achar("arrastado-a");                    // passo.velocidade é a que não faz o pé escorregar
 var naMao = pessoa.GetComponentsInChildren<Transform>().First(t => t.name == "encaixe:na-mao");
 ```
 
