@@ -1,16 +1,16 @@
 # Corpo e rosto por nível: o ombro primeiro, depois o corpo sem roupa
 
-**Estado:** rascunho
+**Estado:** ativo
 
 **Núcleo:** não
 
-**Território:** a declarar ao ativar: `procedural/familias/corpo/`, `tools/corpo/`, `docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26/`. Os caminhos se sobrepõem ao território do [plano de humanoides](../2026-12-26-humanoides-com-variacoes.md), ativo, e por isso este plano só é ativado quando aquele fechar; a fatia 1 roda antes, dentro do território dele (ver Fatias).
+**Território:** `procedural/familias/corpo/`, `tools/corpo/`, `tools/testes-lentos.mjs`, `.claude/skills/criar-humanoide/`, `docs/modelar/guias/modelar-corpo-com-ossos.md`, `docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26/`
 
-**Responsável:** a IA da sessão conduz, com um `implementador`; a pessoa aprova o plano e cada forma ou movimento.
+**Responsável:** a IA da sessão conduz, com um agente por tarefa. Em 2026-12-29 a pessoa autorizou seguir sem revisão item a item ("pode fazer tudo que no fim eu analiso quando eu quiser, mas pode ir trabalhando"), inclusive criar e gerir os planos. A forma que ela não viu fica registrada à espera da análise dela, e nunca como aprovada; o que está no jogo só muda com o sim dela.
 
-**Decisões que esperam a pessoa:** a malha nova do ombro (fatia 4), quando houver o antes e depois. O movimento novo do ombro e do joelho no Zumbi B foi aceito em 2026-12-26 ("pode aplicar"), e as fatias 1 e 2 estão feitas pelo plano de humanoides.
+**O que espera a análise da pessoa:** a lista única está em [PARA-VER.md](../banco-de-provas/corpo-por-nivel-2026-12-26/PARA-VER.md). As tentativas estão em [TENTATIVAS.md](../banco-de-provas/corpo-por-nivel-2026-12-26/TENTATIVAS.md).
 
-**Repositório e base:** este repositório, sobre `2835f9bfd`. Filho C do [motor de pessoas](2026-12-26-motor-de-pessoas.md). Em 2026-12-26 a pessoa autorizou começar o conserto do ombro quando este plano estivesse pronto ("Pode começar"), sem esperar o primeiro zumbi fechar; as demais fatias esperam.
+**Repositório e base:** este repositório, sobre `2835f9bfd`. Filho C do [motor de pessoas](rascunhos/2026-12-26-motor-de-pessoas.md). Em 2026-12-26 a pessoa autorizou começar o conserto do ombro quando este plano estivesse pronto ("Pode começar"), sem esperar o primeiro zumbi fechar; as demais fatias esperam.
 
 ## Problema observado
 
@@ -61,7 +61,7 @@ Arquivos que mudam:
 - `procedural/familias/corpo/ombro.test.mjs` (novo): o golpe nos dois braços e o defeito plantado;
 - `procedural/familias/corpo/personagens/{pessoa-1,pessoa-2,zumbi-a,zumbi-b}.json`: sha256 de `perto` e `longe`;
 - `procedural/familias/corpo/aprovacao.json`: o hash da família;
-- `tools/fixtures/humanoide/{corpo-090,corpo-100,corpo-115,manifesto}.json` e `tools/fixtures/humanoide/fichas/{pessoa-1,pessoa-2,zumbi-a,zumbi-b}.json`: regravados. São do território do [contrato da pessoa](../2026-12-26-contrato-da-pessoa.md), e quem conduz combina a gravação.
+- `tools/fixtures/humanoide/{corpo-090,corpo-100,corpo-115,manifesto}.json` e `tools/fixtures/humanoide/fichas/{pessoa-1,pessoa-2,zumbi-a,zumbi-b}.json`: regravados. São do território do [contrato da pessoa](2026-12-26-contrato-da-pessoa.md), e quem conduz combina a gravação.
 
 A lista vem de `git grep` dos sha256 das fichas salvas; um teste que prenda o hash da malha em outro lugar aparece na primeira rodada e entra aqui. Como o território `procedural/familias/corpo/` é do plano de humanoides, a fatia se ativa como item daquele plano; este plano fica em rascunho até ele fechar.
 
@@ -115,7 +115,7 @@ A parte do movimento não espera as fatias 5 a 8. Hoje `esqueletos.js` limita ca
 
 Na pessoa viva a medida recusa. No zumbi ela avisa e não barra, porque ele foge do normal de propósito. Clipe já aprovado que reprovar vai à pessoa e não muda sozinho. Gate: a `queda-a` atual é acusada, um defeito plantado por junta também, e a lista do que os clipes aprovados acusam é vista pela pessoa antes de a recusa valer.
 
-O protótipo de 2026-12-29 rodou nos 19 clipes humanoides e acusou quatro. A `queda-a` é clara: a clavícula fica parada com o braço a 155 graus do tórax, 19 além da folga. `golpe-a` (clavícula, 3 graus) e `correr-a` e `perseguir-a` (punho direito, 2 graus) são duvidosos. Ele também achou um defeito no esqueleto: na mão, o eixo `flexao` leva ao polegar ou ao mindinho e o `lado` é que dobra a palma, e por isso os limites aceitam 80 graus para o polegar, onde a pessoa chega a 37, e só 35 para a palma, onde ela chega a 98. A correção troca os limites sem mudar o ângulo gravado em clipe nenhum, e decide se o antebraço ganha um eixo de torção. O tornozelo com o pé apoiado e o tronco ainda pedem fonte melhor antes de a recusa valer neles.
+O protótipo de 2026-12-29 rodou nos 19 clipes humanoides e acusou quatro. A `queda-a` é clara: a clavícula fica parada com o braço a 155 graus do tórax, 19 além da folga. `golpe-a` (clavícula, 3 graus) e `correr-a` e `perseguir-a` (punho direito, 2 graus) são duvidosos. Ele também achou um defeito no esqueleto: na mão, o eixo `flexao` leva ao polegar ou ao mindinho e o `lado` é que dobra a palma, e por isso os limites aceitam 80 graus para o polegar, onde a pessoa chega a 37, e só 35 para a palma, onde ela chega a 98. Como o sha256 aprovado dos clipes inclui os limites, eles não mudam: a tabela de anatomia, com os limites certos, fica ao lado do esqueleto. A parte do movimento é do plano [Movimento de pessoa viva](2026-12-29-movimento-de-pessoa-viva.md). O tornozelo com o pé apoiado e o tronco ainda pedem fonte melhor antes de a recusa valer neles.
 
 A parte da forma entra com as alturas da fatia 6. A proporção entre altura, ombros, quadril, braço e perna se confere contra as 93 medidas de 6.068 pessoas do [ANSUR II](https://www.openlab.psu.edu/ansur2/), homens e mulheres separados. São militares, não representam a população geral, e a página não declara licença: a licença se confere antes de qualquer número entrar. Gate: as fichas aprovadas passam ou têm exceção nomeada, e um corpo de proporção impossível é recusado.
 
@@ -127,9 +127,11 @@ Pedido da pessoa em 2026-12-29: usar o humano como base, com a anatomia funciona
 
 A ordem é juntar num corpo só as juntas, a mão, os pés e os limites da anatomia; dar esse corpo a críticos visuais que não o construíram, um para a forma parada e outro para o movimento, e a um revisor adversarial; corrigir; repetir até uma rodada sem achado que uma pessoa leiga notaria; e só então levar à pessoa. Cada achado vira medida, opção do gerador ou instrução do módulo antes de a correção ser dada por pronta. O rosto da pessoa viva e a compleição do pesado entram na análise, porque hoje os quatro corpos têm a mesma cabeça. A revisão de 2026-12-29 reprovou o primeiro corpo junto por um degrau no meio do braço, que nenhuma medida acusava.
 
-Depois da aceitação, o [gerador de roupa](2026-12-26-gerador-de-roupa.md) veste esse corpo, e os clipes aprovados rodam nele com e sem roupa. Gate: os quatro corpos aceitos pela pessoa parados e em movimento, e uma ficha nova sorteada que sai no mesmo padrão sem ajuste à mão.
+Depois da aceitação, o [gerador de roupa](rascunhos/2026-12-26-gerador-de-roupa.md) veste esse corpo, e os clipes aprovados rodam nele com e sem roupa. Gate: os quatro corpos aceitos pela pessoa parados e em movimento, e uma ficha nova sorteada que sai no mesmo padrão sem ajuste à mão.
 
 Na mão da fatia 7, as posições relaxada e garra foram aceitas para os zumbis em 2026-12-29; o punho fica para refazer junto com a mão completa.
+
+A ordem das quatro fatias que ela junta é: remodelar o tronco, os membros e as quatro compleições pelas medidas de adulto; pôr nela o rosto vivo, a mão e o pé; refazer as medidas das juntas; e só então criticar. O corpo novo entra como segunda base, com versão, e as quatro fichas salvas ficam na antiga. Gate próprio: no máximo dois ossos por ponto, versão de longe em até 2.000 triângulos, nenhum nome de osso ou de tubo dentro de `tubos.js`, as três quedas na conferência e o degrau do braço reprovado pela medida nova.
 
 ## Gate de saída
 

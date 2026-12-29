@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3427 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3434 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -466,6 +466,12 @@
 - `ensaio-uniao-e-doc.mjs` — Peso apos uniao booleana; formas de ESQUELETO/ANIMACOES que a skill criar-peca documenta.
 - `perna.mjs` — Ensaio: perna de 2 ossos, caminhada no lugar, escorregao do tornozelo no apoio. Sem dependencias.
 
+## docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26/
+
+- `PARA-VER.md` — Para a pessoa ver quando quiser
+- `README.md` — Corpo e rosto por nível
+- `TENTATIVAS.md` — Tentativas do corpo e rosto por nível
+
 ## docs/modelar/banco-de-provas/correcao-de-superficie-2026-11-16/
 
 - `README.md` — Correção de superfície: chapas de prova, linha de base, corte com simetria, alisamento e emenda declarada
@@ -762,6 +768,10 @@
 - `5-motor-e-processo.md` — 5. O que o motor de carros ensina, e o processo para fazer pessoas com agentes
 - `README.md` — Motor de pessoas: as análises de 2026-12-26
 - `TENTATIVAS.md` — Contrato da pessoa: tentativas
+
+## docs/modelar/banco-de-provas/movimento-vivo-2026-12-29/
+
+- `README.md` — Movimento de pessoa viva
 
 ## docs/modelar/banco-de-provas/navegacao-de-receitas-2026-11-05/
 
@@ -1180,8 +1190,9 @@
 
 - `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
 - `2026-12-26-contrato-da-pessoa.md` — Contrato da pessoa e lote de prova
-- `2026-12-26-humanoides-com-variacoes.md` — Humanoides com variações: rosto, corpo, roupa, estado e pintura
+- `2026-12-26-corpo-por-nivel.md` — Corpo e rosto por nível: o ombro primeiro, depois o corpo sem roupa
 - `2026-12-26-pacote-para-o-jogo.md` — Pacote pronto para o jogo
+- `2026-12-29-movimento-de-pessoa-viva.md` — Movimento de pessoa viva e limites da anatomia
 - `BACKLOG.md` — Backlog aberto
 - `MODELO.md` — [ID] — resultado curto
 - `README.md` — Planos do Modelar
@@ -1236,9 +1247,9 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
-- `2026-12-26-corpo-por-nivel.md` — Corpo e rosto por nível: o ombro primeiro, depois o corpo sem roupa
 - `2026-12-26-gerador-de-roupa.md` — Gerador de roupa
 - `2026-12-26-motor-de-pessoas.md` — Motor de pessoas: plano-raiz do corpo, esqueleto, roupa e pacote
+- `2026-12-29-outros-corpos-com-ossos.md` — Outros corpos com ossos: da ossada ao dragão
 
 ## docs/modelar/usar/
 
@@ -1811,6 +1822,8 @@
 - `mapa-da-imagem.js` — mapa-da-imagem.js — o lugar de cada canto do corpo na imagem do personagem. O corpo de base é aberto uma vez em ilhas (`molde-da-imagem.js`), postas em `luga…
 - `medidas-da-imagem.js` — medidas-da-imagem.js — o que se confere no lugar de cada face na imagem: dobra, face virada ou sem área, uma ilha em cima da outra, a folga entre elas, e qua…
 - `medidas-da-mao.js` — medidas-da-mao.js — o que se cobra da mão de dedos do corpo de perto: os dedos todos, com comprimento e grossura de dedo, separados, sem uma face atravessar …
+- `medidas-do-osso.js` — medidas-do-osso.js — a pele ao longo do comprimento de cada osso, onde as medidas de junta não olham: o peso solto, o aperto e a diferença entre os lados no …
+- `medidas-do-osso.test.mjs` — medidas-do-osso.test.mjs — a pele ao longo do osso: as quatro fichas salvas passam, cada defeito plantado no Zumbi B é recusado pela medida dele, com o osso …
 - `medidas-do-rosto.js` — medidas-do-rosto.js — recusa o rosto com as partes fora do lugar, medindo a malha pronta pelos pontos nomeados, e não as medidas de entrada. Não diz que o ro…
 - `medidas.js` — medidas.js — o que a pele faz quando os ossos giram: volume e seção de cada junta contra o repouso, triângulo que vira ou some, malha que se atravessa longe …
 - `molde-da-imagem.js` — molde-da-imagem.js — a pele do corpo de base aberta em ilhas planas, em milímetro. Cada canto de face tem um nome, `ilha|anel|lado` nos tubos e `ilha|ponto` …

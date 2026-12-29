@@ -16,6 +16,7 @@ Ache o que foi pedido e rode só o comando dele:
 
 - Uma peça que já existe: `npm run lugar -- <peça>`
 - Uma peça nova: `npm run lugar -- <nome> --nova`
+- Pessoa ou zumbi: `npm run abrir -- corpo-com-ossos`. Robô, esqueleto e bicho ainda não têm gerador
 - Olhar e auditar, sem mudar, uma peça pronta: `npm run abrir -- auditar-peca`; um conjunto montado: `npm run abrir -- auditar-montagem`
 - Mudar código, ferramenta ou núcleo pelo plano ativo: `npm run lugar -- --trabalho=plano`
 - Corrigir um defeito que contradiz o que está escrito: `npm run lugar -- --trabalho=defeito`

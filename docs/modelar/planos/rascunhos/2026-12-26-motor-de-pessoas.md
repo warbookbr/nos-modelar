@@ -128,7 +128,8 @@ ENVOLVER o gerador de corpo, o módulo de movimento, a geração de casca e o ex
 ## Excluído
 
 - implementação neste plano;
-- expressão facial, fala, cabelo em fios, criatura e animal;
+- expressão facial, fala e cabelo em fios;
+- robô, ossada, criatura e animal, que têm raiz própria em [outros corpos com ossos](2026-12-29-outros-corpos-com-ossos.md);
 - simulação de pano ao vivo dentro do jogo, que é do consumidor.
 
 ## Decisões da pessoa
