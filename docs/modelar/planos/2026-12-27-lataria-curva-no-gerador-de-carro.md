@@ -64,6 +64,7 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
    Em 2026-12-29, na versão 0.21.0, o interior ganhou costuras retas no banco de trás, a divisa de cor reta na borda das portas e o acabamento da borracha por cima da janela, e a conferência passou a reprovar os três e a porta com menos de 0,9 mm de folga. Os testes do carro realista foram repartidos por perfil. A imagem tem uma vista a mais, a do banco de trás, e a forma continua à espera da palavra da pessoa.
 
    Ainda em 2026-12-29, na versão 0.22.0, o vão das portas foi corrigido: a coluna do para-brisa é maciça, e a parede e a aba têm a cor da lataria até uma borracha só. O defeito tinha duas causas, o recorte do para-brisa, que cruzava a coluna, e a fundura do batente, contada da chapa errada. Uma conferência nova mede o vão em volta inteira e acusa a versão anterior, e o antes e o depois estão em `vao-das-portas.png`, à espera da palavra da pessoa.
+   Ainda em 2026-12-29, na versão 0.23.0, o hatch saiu nas três construções e com os três faróis, em `hatch-realista.png`, à espera da palavra da pessoa. As medidas, os defeitos que ele mostrou e a corrida dos tamanhos vizinhos estão em [`TENTATIVAS.md`](../banco-de-provas/lataria-curva-2026-12-27/TENTATIVAS.md). O SUV e a picape vêm depois da palavra dela sobre o hatch, e perua, van e conversível continuam recusados.
 3. Os outros perfis, com o aceite e a assinatura.
 4. A skill, a prova com o agente novo e o fechamento.
 

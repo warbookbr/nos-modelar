@@ -330,3 +330,42 @@ A conferência está em `conferencia-do-vao.js`. No sedã de base da versão ant
 O desvio do `inteiro` ao carro de portas fechadas continua o da tabela das portas: 0,03 mm em 99% dos pontos no `base`, 7,9 mm no pior, dentro da fresta. A forma por fora é a mesma. A linha das portas ficou um pouco mais fina que antes no alto, na soleira e atrás, e perto da dobradiça a fita falta em 60 mm do alto e do pé, onde a linha é vermelha escura.
 
 A conferência da vista olhava o carro de portas fechadas, de dentro, e nenhuma olhava o vão com a porta aberta. É por isso que o defeito passou.
+
+### O hatch, na versão 0.23.0
+
+O hatch sai com `detalhe: 'realista'` nas três construções e com os três faróis, em `hatch-realista.png`. A ferramenta é `carro-do-gerador.mjs`, que mede e desenha qualquer perfil aceito e põe o carro detalhado ao lado do realista. A forma espera a palavra da pessoa.
+
+| Construção | Triângulos, do farol mais leve ao mais pesado | Tempo | Achados nos três faróis |
+| --- | --- | --- | --- |
+| `inteiro` | 122.420 a 135.682 | 10 a 12 s | 0 |
+| `portas` | 164.518 a 177.746 | 20 a 21 s | 0 |
+| `interior` | 205.294 a 218.526 | 35 a 36 s | 0 |
+
+As portas abrem 68 graus com folga mínima de 1,15 mm na dianteira, 1,21 na traseira e 1,57 entre as duas. A fresta vai de 4,41 a 4,50 mm. As medidas saem a menos de 0,1 mm das pedidas. Atrás cabe quem tem 1,84 m.
+
+As vinte combinações de perfil, construção e farol do sedã que se compararam saem com o mesmo hash de antes, contado sobre os vértices, os triângulos e as etiquetas de cada corpo, e os 76 carros simples e detalhados também. A ordem em que os sólidos nascem na biblioteca decide a ordem dos vértices: um sólido novo criado antes dos que já existiam muda o hash com a mesma forma. A comparação se faz sobre uma cópia parada do código, porque a corrida lê os arquivos a cada carro.
+
+Os quatro primeiros defeitos da tabela passavam sem que nenhuma conferência os acusasse, e só a imagem os mostrou. As conferências medem agora a maçaneta, o vidro e a prateleira, e os testes do hatch têm um defeito plantado de cada uma.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| A maçaneta pode ficar a uma distância fixa da borda de trás da porta. | O hatch, em que essa borda passa por cima da roda. | Ela ficava a 1,3 mm da linha da porta. | Ela anda para a frente até 30 mm de folga, e a conferência pede 14. Os sedãs têm de 28 a 68. |
+| O vidro de trás pode descer até onde descia o do sedã. | O hatch, de tampa em pé. | O vidro dobrava 30 graus no pé. | O pé é o do perfil, e a conferência aceita 15 graus. O hatch tem 6, e os sedãs, até 3,2. |
+| A abertura da porta de trás não toca a prateleira. | O hatch, em que a porta passa do encosto. | Ela comia a prateleira por baixo do vidro. | Dali para trás a abertura para no fundo da aba. |
+| A prateleira na altura da tampa fecha o canto do vidro. | A mesma vista. | Sobrava uma cunha em cada canto. | A prateleira vai até a borracha do vidro, e a conferência conta os lugares dela que faltam. |
+| O limite de 28 mm da aba do vão serve a todos. | O hatch. | Acusava rasgo por 1 ou 2 mm num carro estreito. O rasgo que motivou a medida tinha 232 mm. | O limite é de 34 mm. |
+
+#### Os tamanhos vizinhos do hatch
+
+`node carro-do-gerador.mjs vizinhos hatch 0 190` muda oito medidas ao mesmo tempo, cada uma em até 7% para mais ou para menos, com sorteio que se repete, e descarta o que o contrato recusa. Todos saem com interior, e o farol muda de um para o outro.
+
+Na versão final, 3 dos 190 têm achado, com limite de 5: no 64 a moldura da grade passa 3,57 mm da chapa, com limite de 3,5; no 154 a chapa se afasta 1,52 mm do desenho, com limite de 1,5; no 164 o alto da porta afunda 0,81 mm, com limite de 0,8. Cada carro leva perto de 70 s, contada a conferência, e os 190 levaram 2 h e 40 min em dois processos.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| O alto-falante da porta cabe sempre. | Vizinhos de porta curta embaixo, com a roda perto. | A borda dele batia na aba ao abrir, em 5 dos 35 primeiros. | Ele encolhe no que sobra entre a borda de trás e a dobradiça. |
+| Uma tira de chapa ao pé da janela fecha o segundo furo da porta. | Vizinhos em que a janela chega à borda da porta. | O furo aparecia no alto. Com a tira na grossura toda a folga caía a 0,31 mm, e com 18 mm o furo voltava. | A tira vai até o alto, com 24 mm de grossura acima do pé. |
+| O apoio de braço curto aceita o puxador no lugar de sempre. | Vizinho de porta curta. | A cava varava a ponta do apoio num túnel. | No apoio curto a cava recua. |
+| A raiz do pé do retrovisor acompanha o triângulo da janela. | Vizinhos altos. | Ela encostava na chapa embaixo do vidro. | A raiz tem no máximo 39 mm. |
+| A malha de fora com corda de 1 mm serve ao hatch. | Vizinhos. | A chapa se afastava até 1,72 mm do desenho embaixo da placa de trás, com limite de 1,5, e o alto da porta afundava 0,87, com limite de 0,8. | A corda da chapa de fora é de 0,8 mm sem tampa separada. Custa perto de mil triângulos. |
+| O banco da frente cabe na parede da cabine. | Vizinho estreito e baixo. | Ele entrava 1,3 mm nela, no pé. | Ele encolhe até deixar 12 mm. |
