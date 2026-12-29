@@ -115,6 +115,8 @@ A parte do movimento não espera as fatias 5 a 8. Hoje `esqueletos.js` limita ca
 
 Na pessoa viva a medida recusa. No zumbi ela avisa e não barra, porque ele foge do normal de propósito. Clipe já aprovado que reprovar vai à pessoa e não muda sozinho. Gate: a `queda-a` atual é acusada, um defeito plantado por junta também, e a lista do que os clipes aprovados acusam é vista pela pessoa antes de a recusa valer.
 
+O protótipo de 2026-12-29 rodou nos 19 clipes humanoides e acusou quatro. A `queda-a` é clara: a clavícula fica parada com o braço a 155 graus do tórax, 19 além da folga. `golpe-a` (clavícula, 3 graus) e `correr-a` e `perseguir-a` (punho direito, 2 graus) são duvidosos. Ele também achou um defeito no esqueleto: na mão, o eixo `flexao` leva ao polegar ou ao mindinho e o `lado` é que dobra a palma, e por isso os limites aceitam 80 graus para o polegar, onde a pessoa chega a 37, e só 35 para a palma, onde ela chega a 98. A correção troca os limites sem mudar o ângulo gravado em clipe nenhum, e decide se o antebraço ganha um eixo de torção. O tornozelo com o pé apoiado e o tronco ainda pedem fonte melhor antes de a recusa valer neles.
+
 A parte da forma entra com as alturas da fatia 6. A proporção entre altura, ombros, quadril, braço e perna se confere contra as 93 medidas de 6.068 pessoas do [ANSUR II](https://www.openlab.psu.edu/ansur2/), homens e mulheres separados. São militares, não representam a população geral, e a página não declara licença: a licença se confere antes de qualquer número entrar. Gate: as fichas aprovadas passam ou têm exceção nomeada, e um corpo de proporção impossível é recusado.
 
 Para a torção da pele não há fonte escolhida; valem as medidas próprias de volume, largura e quina até uma pesquisa achar outra.
