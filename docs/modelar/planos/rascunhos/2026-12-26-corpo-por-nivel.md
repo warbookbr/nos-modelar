@@ -121,6 +121,16 @@ A parte da forma entra com as alturas da fatia 6. A proporção entre altura, om
 
 Para a torção da pele não há fonte escolhida; valem as medidas próprias de volume, largura e quina até uma pesquisa achar outra.
 
+### 10. O humano de referência
+
+Pedido da pessoa em 2026-12-29: usar o humano como base, com a anatomia funcional e bem modelada, e ajustar de maneira fluida, para os módulos de criar humanos, de animação e de roupa ficarem completos e refinados. O corpo sem roupa da fatia 4 passa a ser essa base: o zumbi, a roupa e as outras pessoas se derivam dele, e um conserto feito nele chega a todos pelo gerador, e não por ficha.
+
+A ordem é juntar num corpo só as juntas, a mão, os pés e os limites da anatomia; dar esse corpo a críticos visuais que não o construíram, um para a forma parada e outro para o movimento, e a um revisor adversarial; corrigir; repetir até uma rodada sem achado que uma pessoa leiga notaria; e só então levar à pessoa. Cada achado vira medida, opção do gerador ou instrução do módulo antes de a correção ser dada por pronta. O rosto da pessoa viva e a compleição do pesado entram na análise, porque hoje os quatro corpos têm a mesma cabeça. A revisão de 2026-12-29 reprovou o primeiro corpo junto por um degrau no meio do braço, que nenhuma medida acusava.
+
+Depois da aceitação, o [gerador de roupa](2026-12-26-gerador-de-roupa.md) veste esse corpo, e os clipes aprovados rodam nele com e sem roupa. Gate: os quatro corpos aceitos pela pessoa parados e em movimento, e uma ficha nova sorteada que sai no mesmo padrão sem ajuste à mão.
+
+Na mão da fatia 7, as posições relaxada e garra foram aceitas para os zumbis em 2026-12-29; o punho fica para refazer junto com a mão completa.
+
 ## Gate de saída
 
 1. Ao menos 90% de um sorteio novo de 96 passa em poses, clipes e nas quatro versões.
@@ -142,6 +152,7 @@ Para a torção da pele não há fonte escolhida; valem as medidas próprias de 
 | 7 | as mãos simples e completa em cada posição, e um zumbi agarrando |
 | 8 | o pé descalço parado e andando |
 | 9 | a lista dos movimentos acusados, com a imagem de cada um |
+| 10 | o humano completo, parado e em movimento, nos quatro corpos |
 
 ## Riscos e parada
 
