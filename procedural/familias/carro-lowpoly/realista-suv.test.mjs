@@ -10,7 +10,7 @@
  * prova: procedural/familias/carro-lowpoly/realista-suv.test.mjs
  * --- */
 import { describe, expect, it } from 'vitest';
-import { conferirRealista, LIMITES, vincoAtras } from './conferencia-do-realista.js';
+import { conferirRealista, LIMITES, vincoAtras, vincoNaQuina } from './conferencia-do-realista.js';
 import { esqueletoDaFamilia } from './contornos.js';
 import { carroRealistaDe, parametrosDoCarro } from './index.js';
 import { comPecas, mexer, receitaDesmentida } from './provas-do-realista.mjs';
@@ -31,11 +31,13 @@ describe('o SUV realista', () => {
     expect(conferirRealista(plantado).defeitos.join('\n')).toMatch(/^vidro: vidroTraseiro vira/m);
   }, TEMPO);
 
-  it('defeito plantado: a chapa da tampa com o vinco de 10 graus com que o SUV curto saiu reprova', () => {
+  it('defeito plantado: a chapa da tampa com o vinco de 10 graus com que o SUV curto saiu, e a quina com um de 21, reprovam', () => {
     const { campo } = carroRealistaDe(pedido('regua'));
     const E = esqueletoDaFamilia(parametrosDoCarro({ perfil: 'suv' }));
     expect(vincoAtras(E, campo.carro)).toBeLessThan(LIMITES.vinco);
     const y0 = E.A.yCauda - 40;
     expect(vincoAtras(E, (x, y, z) => campo.carro(x, y, z - 0.18 * Math.max(0, y - y0)))).toBeGreaterThan(LIMITES.vinco);
+    expect(vincoNaQuina(E, campo.carro)).toBeLessThan(LIMITES.vincoDaQuina);
+    expect(vincoNaQuina(E, (x, y, z) => campo.carro(x, y, z - 0.8 * Math.max(0, y - y0)))).toBeGreaterThan(LIMITES.vincoDaQuina);
   }, TEMPO);
 });

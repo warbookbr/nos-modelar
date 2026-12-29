@@ -393,8 +393,8 @@ function montar(E, farol, comPortas, comInterior) {
       /* o enxugo pode fechar uma bolha dentro da porta, entre a concha da maçaneta e o miolo: ela sai como as outras lascas. */
       const deUma = m.enxuto(LASCA);
       /* na caixa das luzes o enxugo da biblioteca às vezes troca a dobra de um fundo por outra, até 1 mm fora do lugar: ali vale a malha inteira, que o
-         enxugo seguinte ainda reduz */
-      const dobrou = (parte === 'farois' || parte === 'lanternas') && [deUma.menos(m), m.menos(deUma)].some((d) => d.pedacos().some((q) => q.volume() > 20 && (2 * q.volume()) / q.m.surfaceArea() > 0.2));
+         enxugo seguinte ainda reduz. Os carros já aceitos não têm essa troca à vista, e a malha deles não muda */
+      const dobrou = E.janelas.fixa && (parte === 'farois' || parte === 'lanternas') && [deUma.menos(m), m.menos(deUma)].some((d) => d.pedacos().some((q) => q.volume() > 20 && (2 * q.volume()) / q.m.surfaceArea() > 0.2));
       const enxuta = parte === 'portas' ? semLascas(deUma) : dobrou ? m : deUma;
       const malha = enxugarMalha(malhaDe(enxuta), { desvio: comInterior && parte === 'vidros' ? DESVIO_DO_VIDRO : DESVIO, reflexo, normalEm: daChapa, peloMeio: E.janelas.fixa && ['farois', 'lanternas', 'carroceria'].includes(parte) ? 2 * DESVIO : undefined });
       const da = (lado) => (porta && comPortas ? { porta: `${porta}${lado}` } : {});

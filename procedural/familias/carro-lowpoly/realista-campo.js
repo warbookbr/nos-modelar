@@ -203,12 +203,15 @@ export function campoDoCarro(E) {
      misturá-las ali faria um calombo: a mistura só vale dela para dentro */
   const zFimDasJanelas = Math.min(...Object.values(E.janelas).flat().map((p) => p[0]));
   const uniao = lembrar((z) => mistura(v.uniao, v.uniaoAtras, suave(zFimDasJanelas + 30, Math.min(zFimDasJanelas - 80, peT[0]), z)));
+  /* na quina de trás do SUV a mistura chega até a parede: ali a cabine e o corpo se arredondam com raios diferentes, e sem ela ficava um vinco sobre a lanterna */
+  const naQuinaDeTras = lembrar((z) => (peNaFace === null ? 0 : suave(luzT.zFace + 400, luzT.zFace + 100, z)));
   const carro = (x, y, z) => {
     /* longe do encontro só uma das duas conta: nenhuma fica abaixo da parede dela mais fácil de ler */
     let [a, b] = [NaN, NaN];
     if (y < yOmbroAlto) { a = corpo(x, y, z); if (yDentro - y - a >= uniao(z)) return a; b = cabine(x, y, z); } else { b = cabine(x, y, z); if (y - topo(Math.abs(x), z) - b >= uniao(z)) return b; a = corpo(x, y, z); }
     if (Math.abs(a - b) >= uniao(z)) return Math.min(a, b);
-    const k = uniao(z) * suave(4 * e, 44 * e, parede(y, z) - Math.abs(x));
+    const q = naQuinaDeTras(z);
+    const k = uniao(z) * suave(mistura(4, -8, q) * e, mistura(44, 6, q) * e, parede(y, z) - Math.abs(x));
     return k < 1e-3 ? Math.min(a, b) : menor(a, b, k);
   };
 
