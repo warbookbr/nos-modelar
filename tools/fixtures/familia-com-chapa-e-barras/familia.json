@@ -19,7 +19,7 @@
   "portas": [],
   "ferramentas": ["chapa", "barras"],
   "perguntas": {
-    "suporte": ["A dobra da chapa tem o mesmo raio dos dois lados?"],
-    "quadro": ["Os cortes das barras fecham os nós sem fresta?"]
+    "suporte": ["Onde o raio da dobra da chapa muda de um lado para o outro?"],
+    "quadro": ["Em que nós os cortes das barras deixam fresta?"]
   }
 }

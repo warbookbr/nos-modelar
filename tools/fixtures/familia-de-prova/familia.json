@@ -30,10 +30,10 @@
   "ferramentas": ["rodaPneu", "repete"],
   "perguntas": {
     "pneu": [
-      "A banda tem a mesma espessura em toda a volta?",
-      "O flanco liga a banda ao aro sem degrau?"
+      "Onde a espessura da banda muda, em volta da roda?",
+      "Como o flanco liga a banda ao aro?"
     ],
-    "aro": ["O aro é concêntrico com o pneu e com o furo do cubo?"]
+    "aro": ["Onde fica o aro em relação ao pneu e ao furo do cubo?"]
   },
   "esboco": {
     "componente": "roda",

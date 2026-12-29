@@ -1,4 +1,5 @@
-/* familia.js — o contrato `mecanifica.familia@1` e o validador, puros e sem nenhum import.
+/* familia.js — o contrato `mecanifica.familia@1` e o validador, puros. Os dois imports são do validador das perguntas do crítico
+   (`perguntas-do-critico.js`) e da lista das famílias dispensadas dele (`familias-de-pergunta-antiga.js`), também puros.
 
    Uma família é uma peça paramétrica que a IA usa e varia por parâmetros em milímetro, graus ou contagem, ou por escolha
    entre opções nomeadas. O
@@ -12,6 +13,9 @@
    contra o núcleo. O vocabulário das ferramentas é o de `docs/modelar/ferramentas-por-objeto.json`, conferido do
    mesmo modo. */
 
+import { FAMILIAS_DE_PERGUNTA_ANTIGA } from './familias-de-pergunta-antiga.js';
+import { lerPergunta } from './perguntas-do-critico.js';
+
 export const FORMATO_FAMILIA = 'mecanifica.familia@1';
 export const NIVEIS_DE_FAMILIA = Object.freeze(['componente', 'objeto']);
 export const TIPOS_DE_PARAMETRO = Object.freeze(['numero', 'inteiro', 'escolha']);
@@ -19,8 +23,8 @@ export const TIPOS_DE_PARAMETRO = Object.freeze(['numero', 'inteiro', 'escolha']
    da restrição; a restrição que só vale para algumas opções as declara em `quando`. */
 export const TIPO_ESCOLHA = 'escolha';
 export const UNIDADES_DE_PARAMETRO = Object.freeze(['mm', 'graus', 'contagem', 'razao']);
-/* O teto de perguntas do crítico por componente da família. Repete `TETO_POR_COMPONENTE` de `perguntas-do-critico.js` porque o
-   arquivo não importa nada; o teste da família confere os dois. */
+/* O teto de perguntas do crítico por componente da família. Repete `TETO_POR_COMPONENTE` de `perguntas-do-critico.js`; o teste da
+   família confere os dois. */
 export const TETO_DE_PERGUNTAS_POR_COMPONENTE = 4;
 
 export const PAPEIS_POR_TIPO_DE_PORTA = Object.freeze({
@@ -507,6 +511,10 @@ export function lerFamilia(bruta, opcoes = {}) {
       const limpa = textoLivre(pergunta, `${campo}[${indice}]`, 'texto com a pergunta');
       if (vistas.has(limpa)) recusar(`${campo}[${indice}]`, pergunta, 'pergunta que ainda não foi feita sobre este componente');
       vistas.add(limpa);
+      /* Só confere: o que se guarda é o texto como a família o escreveu, e a leitura continua a mesma. */
+      if (!FAMILIAS_DE_PERGUNTA_ANTIGA.includes(bruta.id)) {
+        try { lerPergunta(limpa, campo); } catch (erro) { recusar(`${campo}[${indice}]`, pergunta, erro.aceito); }
+      }
       return limpa;
     });
   }

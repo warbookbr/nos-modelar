@@ -13,9 +13,10 @@
  *
  * O módulo só trata de forma, e só do que as vistas mostram: de que lado, preso a quê, apoiado onde, virado para onde.
  * Proporção vai para o `--medidas`, onde o crítico não precisa julgar um número, e parte que as vistas não mostram recebe "não
- * consigo responder". O validador recusa a pergunta sem palavra de pergunta ou que começa por verbo (a que se responde com sim ou não
- * convida o crítico a confirmar o que leu) e a que fala de proporção. O teto de perguntas por componente e por família existe para o
- * brief não crescer sem limite.
+ * consigo responder". O validador recusa a pergunta sem palavra de pergunta em posição de perguntar, ou que começa por verbo (a que
+ * se responde com sim ou não convida o crítico a confirmar o que leu), e a que fala de proporção. O teto de perguntas por componente e por família existe para o
+ * brief não crescer sem limite. A leitura é só do texto: há pergunta de sim ou não que passa ("O que se vê é uma pessoa de pé?"), e
+ * quem escreve a pergunta ainda a confere.
  *
  * Puro: não lê arquivo e não conhece Three.js nem o domínio. */
 
@@ -31,8 +32,37 @@ export const LIMITE_DA_REGRA = 200;
 /* A pergunta aberta que fecha a lista quando há perguntas específicas. */
 export const PERGUNTA_ABERTA = 'O que mais, nas imagens, parece estranho na forma e não foi coberto pelas perguntas acima?';
 
-const PALAVRA_DE_PERGUNTA = /\b(que|qual|quais|onde|como|quantos|quantas|quem)\b/;
-const COMECA_COM_VERBO = /^(esta|estao|e|sao|ha|existe|existem|tem|fica|ficam)\b/;
+/* A palavra de pergunta vale abrindo uma oração (no começo do texto ou depois de pontuação, com no máximo conjunção,
+   preposição e o artigo de "o que" antes dela), fechando a pergunta ("aponta para onde?"), logo depois de preposição ("dobra para
+   que lado"), em "onde," e em "tem que forma?". Em qualquer outro lugar o "que" é o relativo de "frente e lado que se distinguem",
+   e a pergunta continua sendo de sim ou não. O "quem" fica fora da regra da preposição por causa de "a mesa de quem atende". */
+const PALAVRA = '(que|qual|quais|onde|como|quantos|quantas|quem)\\b';
+const ANTES_DELA = 'e|ou|mas|entao|o|a|ao|aos|de|do|da|em|no|na|para|pra|por|pelo|pela|com|sem|sobre|sob|ate|desde|entre|contra|partir|perto|longe|dentro|fora|cima|baixo|frente|tras|lado';
+const ABRE_A_ORACAO = new RegExp(`^\\s*((?:(?:${ANTES_DELA})\\s+){0,4})${PALAVRA}`);
+const FECHA_A_PERGUNTA = new RegExp(`\\b${PALAVRA}\\s*\\?$`);
+const NO_MEIO_DA_ORACAO = [
+  /\b(para|pra|em|de|com|por|sobre|ate) (que|qual|quais|onde|como|quantos|quantas)\b/,
+  /\bonde\s*,/,
+  /\b(que|qual) (forma|formato|lado|parte|direcao|altura|posicao)\s*\?$/,
+];
+/* Na pergunta que começa pelo sujeito ("O tampo se lê como uma superfície, que passa..."), ou depois de uma oração que começa por
+   ele, o "que" e o "como" que seguem vírgula, parêntese, travessão ou dois-pontos são o relativo e o comparativo. Depois de um
+   adjunto ("Visto de lado, que forma...", "O encosto, visto de lado, como...") eles perguntam. */
+const COMECA_PELO_SUJEITO = /^\s*(o(?!\s+que\b)|a|os|as|um|uma|cada|tod[oa]s?|nenhum|nenhuma|ambos|ambas|seu|sua|este|esta|esse|essa)\b/;
+const ADJUNTO_DA_VISTA = /^\s*vist[oa]s?\b/;
+const RELATIVO_OU_COMPARATIVO = /^\s*(?:(?:e|ou|mas)\s+)?(que|como)\b/;
+const SEPARA_O_RELATIVO = /^[,:()\u2013\u2014]$/;
+function temPalavraDePergunta(texto) {
+  if (FECHA_A_PERGUNTA.test(texto) || NO_MEIO_DA_ORACAO.some((re) => re.test(texto))) return true;
+  const pedacos = texto.split(/([,;:.!?()\u2013\u2014])/);
+  return pedacos.some((oracao, i) => {
+    if (i % 2 !== 0 || !ABRE_A_ORACAO.test(oracao)) return false;
+    if (i === 0 || !SEPARA_O_RELATIVO.test(pedacos[i - 1]) || !RELATIVO_OU_COMPARATIVO.test(oracao)) return true;
+    const anterior = pedacos[i - 2];
+    return !(COMECA_PELO_SUJEITO.test(anterior) || (COMECA_PELO_SUJEITO.test(texto) && !ADJUNTO_DA_VISTA.test(anterior)));
+  });
+}
+const COMECA_COM_VERBO = /^(esta|estao|e|sao|ha|existe|existem|tem|fica|ficam|parece|parecem|ve-se|da para)\b/;
 const PROPORCAO = /\b(propor[cç][aã]o|raz[aã]o entre|se compara|compara[cç][aã]o|vezes (maior|menor|mais)|mais (largo|larga|alto|alta|baixo|baixa|estreito|estreita|fino|fina|grosso|grossa|comprido|curto|curta) que|menos (largo|larga|alto|alta|estreito|estreita|fino|fina|grosso|grossa) que)\b/i;
 const NOME = /^[a-z][a-z0-9]*(?:[-_][a-z0-9]+)*$/;
 
@@ -50,15 +80,15 @@ const plano = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 const recusar = (onde, valor, aceito) => { throw new ErroDePerguntas({ onde, valor, aceito }); };
 const semAcento = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 
-/* Uma pergunta de forma, limpa: texto de uma linha, com palavra de pergunta, terminado em `?`, sem tratar de proporção. */
+/* Uma pergunta de forma, limpa: texto de uma linha, com palavra de pergunta em posição de perguntar, terminado em `?`, sem tratar de proporção. */
 export function lerPergunta(valor, onde) {
   if (typeof valor !== 'string' || valor.trim() === '') recusar(onde, valor, 'texto com a pergunta');
   const texto = valor.trim().replace(/\s+/g, ' ');
   if (texto.length > LIMITE_DO_TEXTO) recusar(onde, `${texto.slice(0, 40)}... (${texto.length} caracteres)`, `pergunta de no máximo ${LIMITE_DO_TEXTO} caracteres`);
   if (!texto.endsWith('?')) recusar(onde, texto, 'pergunta terminada em "?"');
   const inicio = semAcento(texto.toLowerCase());
-  if (!PALAVRA_DE_PERGUNTA.test(inicio) || COMECA_COM_VERBO.test(inicio)) {
-    recusar(onde, texto, 'pergunta aberta, com uma palavra de pergunta (que, qual, quais, onde, como, quantos) e sem começar por verbo; a que se responde com sim ou não convida o crítico a confirmar o que leu em vez de olhar');
+  if (!temPalavraDePergunta(inicio) || COMECA_COM_VERBO.test(inicio)) {
+    recusar(onde, texto, 'pergunta aberta, com uma palavra de pergunta (que, qual, quais, onde, como, quantos) no começo de uma oração, no fim da pergunta ou logo depois de preposição, e sem começar por verbo; a que se responde com sim ou não convida o crítico a confirmar o que leu em vez de olhar');
   }
   if (PROPORCAO.test(texto)) recusar(onde, texto, 'pergunta de forma (de que lado, preso a quê, apoiado onde, virado para onde); a proporção entre dimensões vai para o `plano.medidas` e o `--medidas`');
   return texto;

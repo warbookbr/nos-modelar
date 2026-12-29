@@ -30,6 +30,55 @@ describe('a pergunta de forma', () => {
     expect(recusa(() => lerPergunta('', 'x')).aceito).toMatch(/texto com a pergunta/);
   });
 
+  it('a palavra de pergunta só vale abrindo uma oração ou fechando a pergunta: o "que" relativo não abre o sim ou não', () => {
+    for (const texto of [
+      'A cabeça tem frente e lado que se distinguem, com queixo no lugar?',
+      'O corpo se lê como uma caixa de chapa?',
+      'A porta, que fica na frente, está presa?',
+      'O tampo se lê como uma superfície contínua, que passa de um módulo para o outro sem fresta?',
+      'O corte é plano e deixa o lado de cima mais comprido, como no canto de um quadro?',
+      'O desvio leva a chapa para o lado do aro que o parâmetro pede?',
+    ]) expect(recusa(() => lerPergunta(texto, 'x')).aceito, texto).toMatch(/sim ou não/);
+    for (const texto of [
+      'Qual parte recebe o peso, e a que peças ela está presa?',
+      'Em cada vista, onde o plástico sai da lataria?',
+      'Visto de lado, que forma tem o encosto?',
+      'O polegar aponta para onde?',
+      'O que há sobre a cabeça, visto de lado?',
+      'Quantos dedos se contam em cada mão, e quais se tocam?',
+    ]) expect(() => lerPergunta(texto, 'x'), texto).not.toThrow();
+  });
+
+  it('aceita a palavra de pergunta depois de preposição, em "onde,", em "tem que forma?" e depois de adjunto da vista', () => {
+    for (const texto of [
+      'O joelho dobra para que lado?',
+      'A porta abre para qual lado?',
+      'Depois do joelho, a perna segue em que direção?',
+      'O pé está virado para onde em cada vista?',
+      'O braço termina onde, visto de lado?',
+      'O polegar aponta para que lado, visto de frente?',
+      'Cada pé toca o chão com que parte?',
+      'Visto de lado, o encosto tem que forma?',
+      'O encosto, visto de lado, como se liga ao assento?',
+    ]) expect(() => lerPergunta(texto, 'x'), texto).not.toThrow();
+  });
+
+  it('recusa o sim ou não que começa por determinante ou verbo, ou com "como" e "que" depois de parêntese ou conjunção', () => {
+    for (const texto of [
+      'O braço (que é longo) está preso?',
+      'O braço: que é longo, está preso?',
+      'A mão está fechada, e como um punho?',
+      'Todos os dedos estão separados, como na mão real?',
+      'Nenhum dedo fica colado no outro, como num bloco?',
+      'Seu queixo aparece, como numa pessoa?',
+      'De perto, a mão tem dedos separados, como a de uma pessoa?',
+      'Parece uma pessoa, como a da foto?',
+      'Vê-se o queixo, como numa pessoa?',
+      'Dá para ver a mão, como na foto?',
+      'A mesa de quem atende está presa?',
+    ]) expect(recusa(() => lerPergunta(texto, 'x')).aceito, texto).toMatch(/sim ou não/);
+  });
+
   it('recusa a pergunta de proporção, que vai para o --medidas', () => {
     for (const texto of ['Como a altura se compara à largura?', 'Qual a proporção entre a altura e o comprimento?', 'O que é mais alto que o encosto?', 'Qual a razão entre o tampo e a base?']) {
       expect(recusa(() => lerPergunta(texto, 'x')).aceito, texto).toMatch(/--medidas/);
