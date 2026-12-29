@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 942,
+  "verificacoes": 948,
   "gates": 46,
-  "testes": 896,
-  "completas": 165,
+  "testes": 902,
+  "completas": 171,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -407,6 +407,23 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "43c72472b 2026-11-13"
+   }
+  },
+  {
+   "id": "modulos/movimento/tests/anatomia.test",
+   "caminho": "modulos/movimento/tests/anatomia.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "tabela com osso, teto ou tipo que não existe aceita em silêncio, teto passado sem acusação, corpo vivo que só avisa, teto fraco que recusa, nome de osso dentro da conta",
+    "escopo": [
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano de movimento de pessoa viva, fatia 1, 2026-12-29",
+    "prova": "modulos/movimento/tests/anatomia.test.js, caso \"recusa em corpo vivo, avisa fora dele, e o teto fraco só avisa\""
    }
   },
   {
@@ -1691,6 +1708,23 @@
     "teto": "30",
     "origem": "a mão era um bloco fechado e a pessoa pediu os dedos, 2026-12-27",
     "prova": "procedural/familias/corpo/mao.test.mjs, casos \"acusa cada defeito plantado\" e \"recusa o fim de tubo que perde um ramo\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/medidas-do-osso.test",
+   "caminho": "procedural/familias/corpo/medidas-do-osso.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peso solto, anel estrangulado ou diferente do par, pele dobrada sobre si ou membro achatado no meio do osso que a conferência da ficha deixa passar",
+    "escopo": [
+     "procedural/familias/corpo/"
+    ],
+    "camada": "lento",
+    "teto": "120",
+    "origem": "a pele do meio do braço formava um degrau no correr e no golpe, e nenhuma medida de junta a olhava, 2026-12-29",
+    "prova": "procedural/familias/corpo/medidas-do-osso.test.mjs, casos \"acusa: ...\""
    }
   },
   {
@@ -4960,6 +4994,24 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "1d24b17a8 2026-10-11"
+   }
+  },
+  {
+   "id": "src/autoria/familias-de-pergunta-antiga.test",
+   "caminho": "src/autoria/familias-de-pergunta-antiga.test.js",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "família nova ou a de corpo com pergunta de sim ou não ao crítico, e lista de dispensadas que cresce ou guarda família já corrigida",
+    "escopo": [
+     "src/autoria/",
+     "procedural/familias/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "124 das 172 perguntas das famílias se respondiam com sim ou não e a leitura não as recusava, 2026-12-29",
+    "prova": "src/autoria/familias-de-pergunta-antiga.test.js, caso \"a leitura recusa cada uma das cinco perguntas antigas do corpo, com o campo, e aceita as atuais\""
    }
   },
   {
@@ -12536,6 +12588,25 @@
    }
   },
   {
+   "id": "tools/movimento/anatomia.test",
+   "caminho": "tools/movimento/anatomia.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "junta além da anatomia que passa calada ou acusa o lado errado, pose comum acusada, pico entre duas chaves sem medida, esqueleto ou clipe aprovado mudado pela conferência",
+    "escopo": [
+     "tools/movimento/",
+     "procedural/movimentos/",
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano de movimento de pessoa viva, fatia 1, 2026-12-29",
+    "prova": "tools/movimento/anatomia.test.mjs, caso \"um defeito plantado em cada junta é acusado na junta e no lado certos\""
+   }
+  },
+  {
    "id": "tools/movimento/aprovacao.test",
    "caminho": "tools/movimento/aprovacao.test.mjs",
    "tipo": "teste",
@@ -12590,6 +12661,25 @@
     "teto": "40",
     "origem": "plano de corpo com ossos e movimento, fatia 2, 2026-12-26",
     "prova": "tools/movimento/movimento.test.mjs, caso \"nenhum clipe passa dos limites que recusam\""
+   }
+  },
+  {
+   "id": "tools/movimento/vivos.test",
+   "caminho": "tools/movimento/vivos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pessoa viva fora dos limites ou da anatomia, braço que vai junto com a perna do mesmo lado, tronco que gira com a bacia, corrida sem voo, andar sem apoio duplo, movimento novo dado como aprovado, pé que salta ao tocar ou sair do chão, passagem do andar à corrida com o pé escorregando, clipe recusado adotado por aprovar ou trocar",
+    "escopo": [
+     "tools/movimento/",
+     "procedural/movimentos/",
+     "modulos/movimento/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "plano de movimento de pessoa viva, fatia 3, 2026-12-29",
+    "prova": "tools/movimento/vivos.test.mjs, caso \"a mesma conta acusa o braço que vai junto com a perna\""
    }
   },
   {
@@ -12651,6 +12741,25 @@
     "camada": "lento",
     "segundos": 11.3,
     "origem": "23e14e45e 2026-07-21"
+   }
+  },
+  {
+   "id": "tools/pacote/guia.test",
+   "caminho": "tools/pacote/guia.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "o guia escuta um evento que nenhum clipe marca ou procura um clipe que a biblioteca não tem, e o jogo que copia o exemplo não funciona",
+    "escopo": [
+     "modulos/pacote-gltf/README.md",
+     "modulos/pacote-gltf/unity/Editor/Montador.cs",
+     "procedural/movimentos/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o exemplo do guia escutava \"evento:acerto\", quando o golpe marca \"contato\", e procurava o clipe \"andando\", que não existe, 2026-12-29",
+    "prova": "tools/pacote/guia.test.mjs, caso \"acusa o nome que nenhum clipe marca\""
    }
   },
   {

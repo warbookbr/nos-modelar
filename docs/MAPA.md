@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3432 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3447 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -420,6 +420,12 @@
 - `medir.mjs` — medir.mjs — a medida da fatia 1 do plano da chapa plana: o furgão com a chapa uniforme contra o furgão com a chapa juntada.
 - `resumir.mjs` — resumir.mjs — as tabelas do README a partir dos `resultados-*.json` que `medir.mjs --tudo` grava. `node .../resumir.mjs`
 - `valencia-2.mjs` — valencia-2.mjs — por que a abertura recusa a chapa juntada. `node .../valencia-2.mjs [--ate=91] [--lados=normal,juncao,transicao,todas,tirando]`
+
+## docs/modelar/banco-de-provas/clientes-simulados-2026-12-29/
+
+- `CORRECAO.md` — Como se corrige a entrega a um cliente simulado
+- `PEDIDOS.md` — Os seis pedidos abertos
+- `README.md` — Clientes simulados, 2026-12-29
 
 ## docs/modelar/banco-de-provas/comparar-com-a-referencia-2026-11-16/
 
@@ -1174,6 +1180,7 @@
 - `modelar-pecas-low-poly.md` — Modelar peças low poly de paleta fixa
 - `modelar-veiculo-em-chassi-e-lataria.md` — Modelar um veículo em chassi e lataria
 - `modelar-veiculos.md` — Modelar veículos a partir de uma fonte de referência
+- `qualidade-de-corpo-com-ossos.md` — O que se pergunta de um corpo com ossos antes de ele ser aceito
 
 ## docs/modelar/pesquisas/
 
@@ -1454,7 +1461,8 @@
 
 ## modulos/movimento/src/
 
-- `ajuste.js` — ajuste.js — a mudança pequena sobre um clipe já resolvido, sem reescrever o movimento: afastar um braço e encurtar o fim. O clipe de origem não é alterado.
+- `ajuste.js` — ajuste.js — a mudança pequena ao lado de um movimento, sem reescrevê-lo: trocar giros em poses-chave, antes de resolver; afastar um braço e encurtar o fim, s…
+- `anatomia.js` — anatomia.js — os ângulos anatômicos de um movimento contra os tetos de uma tabela, `modelar.anatomia@1`.
 - `cinematica.js` — cinematica.js — onde cada osso está (cinemática direta) e que giros levam a ponta ao alvo (cinemática inversa).
 - `hash.js` — hash.js — o sha256 do clipe em JSON com as chaves em ordem, que a aprovação guarda. Fica à parte porque usa `node:crypto`.
 - `index.js` — index.js — a porta pública do módulo de movimento: validar, resolver e medir.
@@ -1468,6 +1476,7 @@
 
 ## modulos/movimento/tests/
 
+- `anatomia.test.js` — anatomia.test.js — a conferência de anatomia num corpo que não é de gente: a conta vem da tabela, e não do nome do osso. --- defeito: tabela com osso, teto o…
 - `cinematica.test.js` — cinematica.test.js — a ponta chega ao alvo, a dobra vai para o lado pedido e os ângulos voltam iguais. --- defeito: ponta da cadeia que não chega ao alvo, jo…
 - `corpo-de-prova.js` — Duas pernas e uma bacia, sem nenhum corpo do produto: o bastante para a marcha, as poses e as medidas.
 - `medidas.test.js` — medidas.test.js — cada medida num clipe certo e num com o defeito plantado. --- defeito: medida que não vê o pé que escorrega, entra no chão ou flutua, o cic…
@@ -1822,6 +1831,8 @@
 - `mapa-da-imagem.js` — mapa-da-imagem.js — o lugar de cada canto do corpo na imagem do personagem. O corpo de base é aberto uma vez em ilhas (`molde-da-imagem.js`), postas em `luga…
 - `medidas-da-imagem.js` — medidas-da-imagem.js — o que se confere no lugar de cada face na imagem: dobra, face virada ou sem área, uma ilha em cima da outra, a folga entre elas, e qua…
 - `medidas-da-mao.js` — medidas-da-mao.js — o que se cobra da mão de dedos do corpo de perto: os dedos todos, com comprimento e grossura de dedo, separados, sem uma face atravessar …
+- `medidas-do-osso.js` — medidas-do-osso.js — a pele ao longo do comprimento de cada osso, onde as medidas de junta não olham: o peso solto, o aperto e a diferença entre os lados no …
+- `medidas-do-osso.test.mjs` — medidas-do-osso.test.mjs — a pele ao longo do osso: a ficha de membro fino e junta grossa passa, cada defeito plantado é recusado pela medida dele, com o oss…
 - `medidas-do-rosto.js` — medidas-do-rosto.js — recusa o rosto com as partes fora do lugar, medindo a malha pronta pelos pontos nomeados, e não as medidas de entrada. Não diz que o ro…
 - `medidas.js` — medidas.js — o que a pele faz quando os ossos giram: volume e seção de cada junta contra o repouso, triângulo que vira ou some, malha que se atravessa longe …
 - `molde-da-imagem.js` — molde-da-imagem.js — a pele do corpo de base aberta em ilhas planas, em milímetro. Cada canto de face tem um nome, `ilha|anel|lado` nos tubos e `ilha|ponto` …
@@ -2090,11 +2101,13 @@
 
 ## procedural/movimentos/
 
+- `anatomia.js` — anatomia.js — até onde vai cada junta de uma pessoa, e como medir isso no `palito-humanoide`. A conta é a de `modulos/movimento/`.
 - `esqueletos.js` — esqueletos.js — os dois corpos de palitos em que os movimentos são julgados antes de existir corpo de verdade.
 - `excecoes.js` — excecoes.js — o que um clipe aprovado pela pessoa passa do limite de uma medida, por clipe e osso, até o número escrito.
 - `index.js` — index.js — a biblioteca de movimentos em palitos: cada grupo é um movimento que a pessoa julga, com as variantes dele.
 - `marchas.js` — marchas.js — andar arrastado (1,0 m/s), andar rápido (2,5 m/s), correr atrás (3,8 m/s), perseguir (5,5 m/s) e o andar de quatro apoios.
 - `poses.js` — poses.js — parado, golpe e queda, escritos como poses-chave. O golpe e a queda saem da primeira pose de `parado`.
+- `vivos.js` — vivos.js — parado, andar e correr de um adulto vivo e saudável de 1,80 m, pelo mesmo cálculo de apoios e poses das marchas do zumbi.
 
 ## procedural/nucleo/
 
@@ -3900,8 +3913,10 @@
 - `executar-receita.test.mjs` — executar-receita.test.mjs — a execução lê cada envelope da receita uma vez por chamada, e o registro da receita traz as operações das famílias.
 - `familia-esboco.js` — familia-esboco.js — a conferência entre a família e o componente do esboço de mesmo nome (núcleo, sem disco).
 - `familia-esboco.test.js` — familia-esboco.test.js — a parte pura da conferência da família com o esboço: a dispensa, os três pontos, o esboço mínimo, o mapa de parâmetros e os achados …
-- `familia.js` — familia.js — o contrato `mecanifica.familia@1` e o validador, puros e sem nenhum import.
+- `familia.js` — familia.js — o contrato `mecanifica.familia@1` e o validador, puros. Os dois imports são do validador das perguntas do crítico (`perguntas-do-critico.js`) e …
 - `familia.test.js` — familia.test.js — o contrato `mecanifica.familia@1`: a fixture válida passa, cada defeito é recusado com o campo, o valor e o que é aceito, e a leitura norma…
+- `familias-de-pergunta-antiga.js` — familias-de-pergunta-antiga.js — as famílias anteriores à conferência das perguntas do crítico, que a leitura do `familia.json` dispensa do validador de `per…
+- `familias-de-pergunta-antiga.test.js` — familias-de-pergunta-antiga.test.js — a leitura da família passa as perguntas pelo validador do crítico, e a lista das dispensadas só diminui. --- defeito: f…
 - `forma-da-parte.js` — forma-da-parte — a peça saiu com a forma que a receita prometeu?
 - `forma-da-parte.test.mjs` — forma-da-parte.test.mjs — a promessa de forma só vale se ela reprovar.
 - `forma-do-esboco.js` — forma-do-esboco.js — a forma de cada parte da receita contra a forma do esboço que ela refina, pela sobreposição de volume.
@@ -5908,6 +5923,7 @@
 ## tools/movimento/
 
 - `ajuste.test.mjs` — ajuste.test.mjs — o ajuste de um clipe afasta o braço para o lado certo e encurta o fim sem mexer no começo e sem tranco. --- defeito: braço que vai para den…
+- `anatomia.test.mjs` — anatomia.test.mjs — a tabela do humano acusa o defeito plantado em cada junta, cala nas poses comuns e não mexe no que foi aprovado. --- defeito: junta além …
 - `aprovacao.mjs` — aprovacao.mjs — confere, regrava e compara os clipes que a pessoa aprovou (`procedural/movimentos/aprovacao.json`).
 - `aprovacao.test.mjs` — aprovacao.test.mjs — os clipes de hoje são os que a pessoa aprovou, e a conferência acusa o que mudou, sobrou ou sumiu. --- defeito: clipe ou esqueleto mudad…
 - `biblioteca.mjs` — biblioteca.mjs — resolve e mede os movimentos de `procedural/movimentos/`, para a linha de comando, a tira e a página.
@@ -5918,6 +5934,7 @@
 - `pagina.mjs` — pagina.mjs — monta a página única que toca os clipes: o programa de `pagina/`, com o three dentro, e os clipes em texto.
 - `tira.mjs` — tira.mjs — a tira de quadros de um clipe em SVG: de lado, de frente e o rastro, com o chão que anda e os contatos.
 - `trocar.mjs` — trocar.mjs — a versão candidata de um clipe passa a ser a que vale: sai de `candidatos` para `adotados` em `procedural/movimentos/ajustes.json`, e a aprovaçã…
+- `vivos.test.mjs` — vivos.test.mjs — os movimentos de pessoa viva passam nas medidas e na anatomia, andam como gente e seguem sem aprovação. --- defeito: pessoa viva fora dos li…
 
 ## tools/movimento/pagina/
 
@@ -5935,6 +5952,7 @@
 
 ## tools/pacote/
 
+- `guia.test.mjs` — guia.test.mjs — os eventos e os clipes que o guia do pacote manda o jogo usar, contra os que a biblioteca entrega. --- defeito: o guia escuta um evento que n…
 - `pacote.mjs` — pacote.mjs — monta, confere e compara o pacote para o jogo a partir de .glb já exportados. A conta é de `modulos/pacote-gltf/`; aqui só se lê e se escreve o …
 - `pacote.test.mjs` — pacote.test.mjs — a linha de comando no disco: montar, conferir e comparar, a troca arquivo por arquivo e o que ela se recusa a gravar por cima. ---
 
