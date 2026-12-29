@@ -56,6 +56,8 @@ export const TESTES_LENTOS = [
   'procedural/familias/corpo/mao-sorteio.test.mjs',
   /* 2026-12-27: um sorteio fixo de fichas e os cantos de ombro e peito, nas poses e nos 13 movimentos, com a boca e sem ela; perto de 1 minuto (revisão do ombro novo) */
   'procedural/familias/corpo/ombro-sorteio.test.mjs',
+  /* 2026-12-29: as doze fichas do sorteio no corpo sem a boca; à parte do outro, que estourou 120 s no CI num caso só */
+  'procedural/familias/corpo/ombro-sem-a-boca.test.mjs',
   /* 2026-12-29: três fichas de membro fino nos 13 movimentos e cada defeito ao longo do osso plantado, nas 17 poses e em três movimentos; passa do teto dos rápidos */
   'procedural/familias/corpo/medidas-do-osso.test.mjs',
   /* 2026-12-26: um repositório de prova com dois commits, cada lado num processo, e a bancada aberta duas vezes; de 20 a 30 s sozinho (plano do aceite por perfil, fatia 2) */

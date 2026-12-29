@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3447 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3449 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -1836,6 +1836,8 @@
 - `medidas-do-rosto.js` — medidas-do-rosto.js — recusa o rosto com as partes fora do lugar, medindo a malha pronta pelos pontos nomeados, e não as medidas de entrada. Não diz que o ro…
 - `medidas.js` — medidas.js — o que a pele faz quando os ossos giram: volume e seção de cada junta contra o repouso, triângulo que vira ou some, malha que se atravessa longe …
 - `molde-da-imagem.js` — molde-da-imagem.js — a pele do corpo de base aberta em ilhas planas, em milímetro. Cada canto de face tem um nome, `ilha|anel|lado` nos tubos e `ilha|ponto` …
+- `ombro-sem-a-boca.test.mjs` — O corpo sem a boca do braço no mesmo sorteio do ombro: é a régua de ombro-sorteio.test.mjs.
+- `ombro-sorteio.mjs` — ombro-sorteio.mjs — as fichas sorteadas e os cantos do ombro, e a conta que diz se uma ficha é recusada, dos dois testes do sorteio.
 - `ombro-sorteio.test.mjs` — O ombro num sorteio fixo de fichas e nos cantos de ombro e peito, contra o corpo sem a boca.
 - `ombro.js` — ombro.js — a escolha da emenda do braço de cada ficha. O corpo de base traz a boca desenhada; a ficha em que ela atravessa a si mesma em repouso, ou derruba …
 - `ombro.test.mjs` — O ombro, o joelho e o pescoço em movimento, e a axila parada: cada caso com a malha de hoje e com o defeito plantado de volta. --- defeito: o ombro sem a boc…
