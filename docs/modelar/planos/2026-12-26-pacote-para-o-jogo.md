@@ -38,7 +38,7 @@ ENVOLVER o glTFast e o validador do glTF. USAR DIRETO a leitura e a geração de
 
 ## Excluído
 
-- colisores e boneco solto, do plano B, e encaixes, do plano G;
+- colisores, boneco solto e encaixe na mão, do plano I do motor de pessoas, e os demais encaixes, do plano G;
 - peça trocada no jogo, do plano G;
 - shader, inteligência, som e distâncias finais, que são do jogo.
 
@@ -60,6 +60,12 @@ ENVOLVER o glTFast e o validador do glTF. USAR DIRETO a leitura e a geração de
 3. Script da Unity.
 4. Perfis, custo de 40 cópias dos personagens que houver, guia, visita ao jogo e fechamento.
 
+O exemplo de `modulos/pacote-gltf/README.md` escutava `evento:acerto`, e o golpe entregue sai como `evento:contato`. O mesmo exemplo procurava o clipe `andando`, que nenhum pacote entrega, e passou a procurar `arrastado-a`. Os dois foram corrigidos em 2026-12-29, e `tools/pacote/guia.test.mjs` os confere contra os clipes reais.
+
+Antes de fechar a fatia 4, três coisas. Primeira: `pacote montar` aceita hoje o pacote sem `--commit`, e o de entrega passa a ser recusado sem ele; um ensaio refaz o Zumbi B a partir do commit gravado e compara os sha256. Segunda: registrar o que voltou da sessão do jogo, que instalou e mediu o Zumbi B 2.1.0 segundo a [lista do que espera a pessoa](../banco-de-provas/corpo-por-nivel-2026-12-26/PARA-VER.md), e perguntar o que faltar: quantos inimigos aparecem na tela, quanto tempo de cada quadro cabe a eles, a medida da porta e do corredor, se o jogo quer boneco solto na morte e quanto tempo o jogador precisa para reagir ao golpe. Terceira: a licença gravada no manifesto segue a decisão da pessoa.
+
+A classe de esqueleto recusa hoje dois esqueletos diferentes, e cada altura ou largura de ombro nova levaria outra cópia dos clipes, de 511 KB. Antes de a segunda altura ir ao jogo, um ensaio na Unity toca os mesmos clipes em 1,50, 1,80 e 1,95 m. Se o osso ficar a até 0,1 mm da nossa conta, a classe passa a aceitar esqueletos de mesmos nomes, pais e proporção de perna, com a bacia e a velocidade na escala de cada um.
+
 ## Riscos e parada
 
 - Se a fusão mudar a imagem no projeto do jogo, que usa outro renderizador, a cor por vértice dá lugar a uma imagem pequena de paleta.
@@ -71,7 +77,7 @@ Fatias 1 e 2, 2026-12-26: o Zumbi B passa de 712 para 194 KB, com 511 KB de clip
 
 Fatia 3, 2026-12-26: o script da Unity monta Zumbi B, pessoa 1 e uma caixa em 14 s, sem passo manual. A revisão achou o personagem invisível depois de atualização incompleta, sucesso anunciado sem gravar e ajustes do jogo desfeitos; corrigidos, com 19 de 19 casos na prova `modulos/pacote-gltf/prova-unity`, que o CI não roda. A volta não cobre a Unity fechada no meio da instalação.
 
-Fatia 4, 2026-12-26, sem a visita ao jogo: perfis de computador, web e celular; o corpo pintado de perto com 247 KB. Quarenta cópias do Zumbi B de perto custam 1,4 ms de placa numa RTX 5070, em 1280 por 720, com 204 chamadas. A medida achou o personagem instalado sem a pintura, por falta do módulo de imagem da Unity; o pacote passou a declará-lo e o instalador recusa a falta. Falta a visita ao jogo, depois de a pessoa escolher os movimentos.
+Fatia 4, 2026-12-26, sem a visita ao jogo: perfis de computador, web e celular; o corpo pintado de perto com 247 KB. Quarenta cópias do Zumbi B de perto custam 1,4 ms de placa numa RTX 5070, em 1280 por 720, com 204 chamadas. A medida achou o personagem instalado sem a pintura, por falta do módulo de imagem da Unity; o pacote passou a declará-lo e o instalador recusa a falta. A visita ao jogo ficou para depois de a pessoa escolher os movimentos.
 
 Entrega, 2026-12-27: a pessoa ficou com o avatar genérico e 13 clipes. O avatar Humanoid não toca clipe de curva de osso, e a montagem e o instalador passaram a recusar a combinação. A troca para o nível de longe passou a ser fração do perfil, procurada pela imagem: a 16 m no computador, para um objeto de 1,8 m em 1920 por 1080 e 60 graus.
 

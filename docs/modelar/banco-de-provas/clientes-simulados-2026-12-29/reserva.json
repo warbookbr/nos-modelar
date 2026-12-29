@@ -51,7 +51,7 @@
       ],
       "comOsPlanos": [
         "Uniforme com saia ou jaleco: rascunhos/2026-12-26-gerador-de-roupa.md, fatia 3, com o pano seguindo a perna. O plano exclui dobra pintada, sujeira e tecido molhado, que ficam com o filho F do motor de pessoas, só citado na tabela.",
-        "Mãos com cada dedo articulado, 30 ossos a mais, com aberta, apontar e segurar: corpo-por-nivel, fatia 7. O protótipo atual tem só a mão simples.",
+        "Mãos com cada dedo articulado, 30 ossos a mais, com aberta, apontar e segurar: espera o plano de núcleo citado na fatia 7 do corpo-por-nivel. O protótipo atual tem só a mão simples.",
         "Corpo mais detalhado: nível médio de 7.000 a 14.000 triângulos na fatia 6 e nível alto de 25.000 a 50.000 no filho H do motor de pessoas, que só começa se a pessoa preferir o nível médio."
       ],
       "semPlano": [
@@ -123,7 +123,7 @@
         "O braço mecânico pode ser modelado como peça rígida; há famílias de atuador e de elo (procedural/familias/atuador-de-junta, procedural/familias/elo-entre-juntas). Não há ligação dele com a pele do ombro."
       ],
       "comOsPlanos": [
-        "Alturas e compleição forte ou pesada: corpo-por-nivel, fatia 6. As medidas de 1,58 e 2,05 m e o movimento delas ficam com o filho B do motor de pessoas; a decisão escrita ali começa por adultos de 1,50 a 1,95 m, e o gigante passa disso.",
+        "Alturas: corpo-por-nivel, fatia 11; compleição forte ou pesada: fatia 6. O movimento em 1,58 m é da fatia 4 do plano de movimento de pessoa viva. A decisão escrita no motor de pessoas começa por adultos de 1,50 a 1,95 m, e o gigante de 2,05 m passa disso e não tem fatia.",
         "Tronco nu bem formado e juntas melhores: corpo-por-nivel, fatias 4 e 10. Mão que fecha: fatia 7, com o punho ainda por refazer.",
         "Torso com músculo e mais triângulos: filho H do motor de pessoas, de 25.000 a 50.000, abaixo dos 90.000 pedidos e sem data.",
         "Roupa justa e calça: gerador-de-roupa, fatias 2 e 4.",
@@ -348,7 +348,7 @@
       "comOsPlanos": [
         "Nenhuma etapa escrita entrega o mascote. O que chega perto é a regra de que cada corpo com lista de ossos própria vira uma família: docs/modelar/planos/rascunhos/2026-12-29-outros-corpos-com-ossos.md, seção Como entra uma criatura. Ela não cita corpo sem pescoço.",
         "Mão com dedos, que poderia ser aproveitada nas luvas: docs/modelar/planos/2026-12-26-corpo-por-nivel.md, fatia 7.",
-        "O estilo cartoon existe como nome na ficha nova (procedural/humanoide/ficha.js), e o adaptador atual só aceita o estilo natural (tools/humanoide/ficha-de-hoje.mjs). A fatia 6 do corpo por nível o cita, sem descrever um corpo que não seja humano."
+        "O estilo cartoon existe como nome na ficha nova (procedural/humanoide/ficha.js), e o adaptador atual só aceita esse estilo (tools/humanoide/ficha-de-hoje.mjs). A fatia 12 do corpo por nível trata dos estilos, sem descrever um corpo que não seja humano."
       ],
       "semPlano": [
         "Esticar e amassar com volume guardado: escala nos ossos do clipe, no exportador e na conferência, com limite de 10%.",
@@ -422,10 +422,10 @@
         "Um esqueleto e uma marcha de quatro apoios em palitos, sem malha (procedural/movimentos/esqueletos.js)."
       ],
       "comOsPlanos": [
-        "Alturas, magro, médio, pesado e forte, estilos e lote de 24 pessoas: docs/modelar/planos/2026-12-26-corpo-por-nivel.md, fatia 6. A fatia 5 libera menor de idade só com roupa, e o motor de pessoas põe adultos primeiro e criança depois.",
-        "Passo na proporção da perna para outras alturas: plano B do motor de pessoas. O protótipo em palitos passou com crianças nos 13 clipes, menos nas quedas, mas a parte de outras alturas ainda não tem plano próprio escrito.",
+        "Alturas, estilos, e magro, médio, pesado e forte com o lote de 24 pessoas: docs/modelar/planos/2026-12-26-corpo-por-nivel.md, fatias 11, 12 e 6, nesta ordem. A fatia 5 libera menor de idade só com roupa, e o motor de pessoas põe adultos primeiro e criança depois.",
+        "Movimento em outras alturas: docs/modelar/planos/2026-12-29-movimento-de-pessoa-viva.md, fatia 4, só para adultos de 1,50 a 1,95 m. O protótipo em palitos passou com crianças nos 13 clipes, menos nas quedas, e a proporção de criança ainda não tem fatia.",
         "Andar, correr e ficar parado sem jeito de zumbi: docs/modelar/planos/2026-12-29-movimento-de-pessoa-viva.md, fatia 3.",
-        "Mão que segura objeto: fatia 7 do corpo por nível, posição segurar, só na mão completa.",
+        "Mão que segura objeto: fatia 7 do corpo por nível, posição segurar, já na mão simples.",
         "Uma peça de roupa que serve em vários corpos, com medida de pele aparecendo: docs/modelar/planos/rascunhos/2026-12-26-gerador-de-roupa.md, fatias 1 a 4. Ele prova em três larguras do adulto, e não em crianças de alturas diferentes.",
         "Quadrúpede: docs/modelar/planos/rascunhos/2026-12-29-outros-corpos-com-ossos.md, etapa 6, lobo e cavalo. O cão de três patas não é citado."
       ],
@@ -442,7 +442,7 @@
         "A aprovação da menina na cadeira por uma pessoa que usa cadeira de rodas e o teste de silhueta com crianças: são etapas do cliente, e nenhuma medida nossa as substitui.",
         "A atuação dos episódios. O gerador pode entregar personagens, roupas e movimentos de base, e a cena continua com a equipe do estúdio.",
         "Prometer agora personagem novo em 5 dias e roupa nova em 1 dia. Os planos só medem até 3 rodadas por personagem ou peça, e nenhum desses ensaios foi feito.",
-        "Uma prova honesta seria duas crianças de alturas diferentes, vestidas, com o mesmo andar, depois da fatia 6 do corpo por nível."
+        "Uma prova honesta seria duas crianças de alturas diferentes, vestidas, com o mesmo andar, depois da fatia 11 do corpo por nível e de um plano para a proporção de criança."
       ]
     }
   },
@@ -503,7 +503,7 @@
         "Outros corpos com ossos, etapa 2 (rascunho): ossada em peças presas a ossos, low poly e médio, com vão e entrada entre peças medidos no clipe inteiro. É a base do membro humano deste pedido, em qualidade de personagem de jogo.",
         "Outros corpos com ossos, etapa 6: lobo e depois cavalo, com escápula, casco e marchas. O plano descreve animal com pele, então o osso do cavalo seria trabalho somado.",
         "Outros corpos com ossos, etapa 7: asa com membrana, depois de ensaio próprio, em criatura de fantasia. Serve de método para a pele da asa do morcego, e não de anatomia de morcego.",
-        "Corpo por nível, fatia 7: dedos articulados, que dão a posição e os giros dos dedos humanos.",
+        "Mão completa, com dedos articulados, que dão a posição e os giros dos dedos humanos: espera o plano de núcleo citado na fatia 7 do corpo por nível.",
         "Movimento de pessoa viva, fatia 1: tabela de limites medidos para cotovelo e punho. A tabela atual registra que o esqueleto não tem a torção do antebraço."
       ],
       "semPlano": [
@@ -658,7 +658,7 @@
       ],
       "comOsPlanos": [
         "Corpo por nível, fatias 4 e 10: corpo adulto sem roupa, com medidas de adulto e quatro compleições, base para vestir.",
-        "Corpo por nível, fatia 6: outras alturas, magro, médio, pesado e forte. O motor de pessoas começa em 1,50 m e vai a 1,95 m, então de 1,45 a 1,50 m fica fora.",
+        "Corpo por nível, fatia 11: outras alturas; fatia 6: magro, médio, pesado e forte. O motor de pessoas começa em 1,50 m e vai a 1,95 m, então de 1,45 a 1,50 m fica fora.",
         "Corpo por nível, fatia 9: proporções conferidas contra medidas publicadas de 6.068 pessoas, se a licença permitir. São militares, e o plano avisa que não representam a população geral.",
         "Gerador de roupa, fatias 1 a 4 (rascunho): peça em ficha, vestida em qualquer corpo publicado, com pele escondida e recusa com motivo. Inclui calça na fatia 4, vestido na fatia 4 e camiseta na 2. A camisa de botão não está na lista de oito peças.",
         "Contrato da pessoa, fatias 1 e 2 (feitas): lugares nomeados sobre a pele e superfície publicada em procedural/humanoide/, onde a altura da cintura e do busto pode ser declarada.",

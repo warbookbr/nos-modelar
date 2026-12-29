@@ -2,6 +2,8 @@
 
 O que o plano de [corpo com ossos e movimento](../decisoes/PLANOS-ENCERRADOS.md) provou, para quem faz um corpo ou um clipe. As tentativas, com antes e depois, estão no [banco de provas](../banco-de-provas/corpo-e-movimento-2026-12-26/TENTATIVAS.md), e o formato em `modulos/movimento/FORMATO.md`.
 
+O que se confere antes de aceitar um corpo, quem responde e o que ainda ninguém confere está em [qualidade-de-corpo-com-ossos.md](qualidade-de-corpo-com-ossos.md).
+
 ## Movimento
 
 1. Descreva contatos e poses-chave, e deixe a ferramenta calcular os ângulos: `npm run movimento -- medir`, `tira` e `pagina`.

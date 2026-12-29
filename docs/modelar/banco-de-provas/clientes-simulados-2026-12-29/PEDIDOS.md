@@ -31,7 +31,7 @@ O que o cliente confere:
 - Joelhos no chão não deslizam mais de 1 cm durante o ciclo de 30
 - A cena com 4 personagens mantém 72 quadros por segundo por 5 minutos no próprio aparelho
 
-Etapa: Agora, no humano de referência: fatia 10 de docs/modelar/planos/2026-12-26-corpo-por-nivel.md. O colega e a vítima completos ficam para depois da fatia 7 (mãos), da fatia 6 (alturas) e do plano de contato. Destino: Unity, óculos de realidade virtual.
+Etapa: Agora, no humano de referência: fatia 10 de docs/modelar/planos/2026-12-26-corpo-por-nivel.md. O colega e a vítima completos ficam para depois da fatia 7 (mãos), da fatia 11 (alturas) e do plano de contato. Destino: Unity, óculos de realidade virtual.
 
 O que a prova mostra: Mostra se ombro, cotovelo, quadril e joelho do humano de referência aguentam uma postura que ninguém ajustou: ajoelhado, tronco inclinado, braços esticados e peso para baixo. No arquivo exportado se mede: cotovelo acima de 170 graus nas compressões certas e abaixo de 155 na versão errada; ritmo de 100 a 120 por minuto; joelho apoiado deslizando no máximo 5 mm, limite que o módulo de movimento já usa; palma a até 3 mm do ponto marcado; volume e quina das juntas dentro dos limites atuais. O apoio de joelho e o alvo da mão já existem no formato de movimento.
 
@@ -67,7 +67,7 @@ O que o cliente confere:
 - Com a internet desligada, as 40 frases e a senha funcionam
 - No totem antigo, nenhuma frase cai abaixo de 30 quadros por segundo
 
-Etapa: Fatia 7 de docs/modelar/planos/2026-12-26-corpo-por-nivel.md, na mão completa. O rosto fica para depois da decisão sobre rosto que se move. Destino: página da internet, em .glb.
+Etapa: A mão completa, que a fatia 7 de docs/modelar/planos/2026-12-26-corpo-por-nivel.md deixa à espera de um plano de núcleo, por passar do teto de ossos. Até lá só existe a mão simples, que não serve a este pedido. O rosto fica para depois da decisão sobre rosto que se move. Destino: página da internet, em .glb.
 
 O que a prova mostra: Mostra se cada dedo se move sozinho e se a posição da mão se lê a distância. Um crítico que não sabe o que foi pedido olha cada mão e diz quais dedos estão esticados, quais estão dobrados e para onde aponta a palma; precisa acertar 6 de 6. Nenhum dedo atravessa a palma, o vizinho ou o rosto. No toque, a ponta do dedo fica a até 2 mm da pele. As mesmas posições rodam em outro tamanho de mão da faixa do sorteio, sem ajuste à mão.
 
@@ -135,7 +135,7 @@ O que o cliente confere:
 - Reduzido a 80 pixels de altura e pintado de preto, cada herói é identificado corretamente por cinco pessoas que não conhecem o jogo
 - Uma cena com 20 personagens animados mantém 30 quadros por segundo por dez minutos no aparelho de entrada combinado
 
-Etapa: Fatia 6 (alturas, compleições e estilos) de docs/modelar/planos/2026-12-26-corpo-por-nivel.md e etapa 1 de rascunhos/2026-12-29-outros-corpos-com-ossos.md, para a proporção; fatias 2 a 4 de rascunhos/2026-12-26-gerador-de-roupa.md, para as peças; capacete e ombreira esperam o plano G do motor de pessoas. Destino: Unity para Android e iPhone.
+Etapa: Etapa 1 de rascunhos/2026-12-29-outros-corpos-com-ossos.md, para a proporção cabeçuda e a perna curta, depois das fatias 11 (alturas) e 12 (estilos) de docs/modelar/planos/2026-12-26-corpo-por-nivel.md. O caricato da fatia 12, de 5,9 a 6,6 cabeças de altura, não atende o pedido; fatias 2 a 4 de rascunhos/2026-12-26-gerador-de-roupa.md, para as peças; capacete e ombreira esperam o plano G do motor de pessoas. Destino: Unity para Android e iPhone.
 
 O que a prova mostra: Mostra se estilo é mesmo uma escolha de medidas e se a peça de roupa não depende do corpo em que nasceu. A mesma ficha de roupa veste dois corpos muito diferentes, com 0 cruzamento em repouso e os limites do plano de roupa em movimento. O andar e a corrida dos dois saem da mesma descrição, com o pé deslizando até 5 mm. Em contorno preto com 80 pontos de altura, o crítico separa os dois. Nenhuma condição no código cita herói, cartoon ou nome do pedido.
 

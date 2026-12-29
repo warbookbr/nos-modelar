@@ -4,7 +4,7 @@
 
 **Núcleo:** não
 
-**Território:** `procedural/familias/corpo/`, `tools/corpo/`, `tools/testes-lentos.mjs`, `.claude/skills/criar-humanoide/`, `docs/modelar/guias/modelar-corpo-com-ossos.md`, `docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26/`
+**Território:** `procedural/familias/corpo/`, `tools/corpo/`, `tools/testes-lentos.mjs`, `.claude/skills/criar-humanoide/`, `docs/modelar/guias/modelar-corpo-com-ossos.md`, `docs/modelar/guias/qualidade-de-corpo-com-ossos.md`, `docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26/`, `docs/modelar/banco-de-provas/clientes-simulados-2026-12-29/`
 
 **Responsável:** a IA da sessão conduz, com um agente por tarefa. Em 2026-12-29 a pessoa autorizou seguir sem revisão item a item ("pode fazer tudo que no fim eu analiso quando eu quiser, mas pode ir trabalhando"), inclusive criar e gerir os planos. A forma que ela não viu fica registrada à espera da análise dela, e nunca como aprovada; o que está no jogo só muda com o sim dela.
 
@@ -40,7 +40,7 @@ REFATORAR o peso do anel do ombro, do joelho e da faixa do pescoço. ENVOLVER o 
 - janela da medida de volume presa à forma de base;
 - corpo sem roupa, superfície `pele` e vão da axila;
 - comparação da `cobre` declarada com a malha antes de atender menor de idade;
-- depois: seis alturas, magro, médio, pesado e forte, 24 pessoas sorteadas, níveis mínimo e médio, estilos, lote, skill e guia.
+- depois: o humano de referência, alturas de 1,50 a 1,95 m, estilos, magro, médio, pesado e forte, 24 pessoas sorteadas, níveis mínimo e médio, lote, skill e guia.
 
 ## Excluído
 
@@ -93,15 +93,19 @@ Em 2026-12-28 a pessoa pediu que as juntas não distorçam nas animações. O co
 
 `conferirFicha` passa a contar, em cada versão e nível, faces com zona `pele` cujo osso dominante é do tronco, quadril ou pernas quando a ficha declara `cobre`. Gate: 0 face nas fichas certas e 32 recusadas com a camisa encurtada até a cintura (medido no protótipo, perto e longe). Antes disso o gerador novo não atende menor.
 
-### 6. Alturas, compleições, níveis e estilos
+### 6. Compleições, níveis e lote
 
-Escritas depois da fatia 4, com o plano B ao lado. Recebem os itens que vieram do plano de humanoides: 200 fichas sorteadas com 95%, medida de semelhança em 20 pares, o lote julgado pela pessoa, skill, guia e ensaio com sessão nova, ossos proporcionais ao detalhe e a ferida que rasga a roupa. O nível médio parte da gaiola subdividida. Com o conserto do ombro o golpe-a dela sobe de 0,610 para 0,735 na `pessoa-1`, mas fica em 0,683 no Zumbi B e 0,657 no ombro a 0,85; falta correção própria antes de ela entrar.
+Vem depois das fatias 10, 11 e 12, nesta ordem. As alturas estão na fatia 11 e os estilos na 12. Recebe os itens que vieram do plano de humanoides: 200 fichas sorteadas com 95%, medida de semelhança em 20 pares, o lote julgado pela pessoa, skill, guia e ensaio com sessão nova, ossos proporcionais ao detalhe e a ferida que rasga a roupa. O nível médio parte da gaiola subdividida. Com o conserto do ombro o golpe-a dela sobe de 0,610 para 0,735 na `pessoa-1`, mas fica em 0,683 no Zumbi B e 0,657 no ombro a 0,85; falta correção própria antes de ela entrar.
+
+O nível médio só abre com duas coisas resolvidas. A primeira é o teto: ele promete de 7.000 a 14.000 triângulos, e o maior teto do pacote é 5.000, em `modulos/pacote-gltf/src/perfis.js`. A recomendação é um perfil novo, computador de perto, para poucos personagens, criado quando houver um corpo médio aprovado e medido na Unity. A segunda é o nome: `medio` já é, na mesma tabela, a versão usada a meia distância. Nos textos, nível gráfico é o da ficha, e versão por distância é a do pacote. O gate do nível médio inclui um controle: a malha low poly apenas subdividida, apresentada como se fosse o médio, é apontada em 8 de 10 pares, e o médio verdadeiro em no máximo 2 de 10.
 
 ### 7. Dedos das mãos que se mexem
 
 Pedida pela pessoa em 2026-12-28 ("Pode pôr no plano"), começa depois das juntas da fatia 4 e não espera as fatias 5 e 6. Hoje os dedos são malha numa posição fixa, viva ou garra, e andam com o osso da mão. O gerador passa a oferecer três mãos, escolhidas por personagem: a fixa de hoje, que continua sendo o padrão; a simples, com o polegar separado e os outros quatro dedos juntos, para os zumbis, com cerca de 8 ossos a mais nas duas mãos; e a completa, com cada dedo articulado, para personagem visto de perto, com 30. Os ossos entram como extensão declarada do esqueleto, e o personagem sem ela mantém o mesmo esqueleto e o mesmo sha256.
 
-As posições (aberta, relaxada, garra, punho e, só na completa, apontar e segurar) são uma camada sobre o clipe do corpo, para os clipes aprovados não serem reescritos. Gate: fichas salvas idênticas sem a extensão; nenhum dedo atravessa a palma nem o vizinho em cada posição, na faixa de tamanhos do sorteio da mão; defeito plantado recusado; o pacote instala na Unity com a extensão e sem ela; o custo com 40 zumbis no jogo medido antes de a mão simples ser adotada neles; a pessoa aprova cada posição.
+As posições (aberta, relaxada, garra, punho, segurar e, só na completa, apontar) são uma camada sobre o clipe do corpo, para os clipes aprovados não serem reescritos. Gate: fichas salvas idênticas sem a extensão; nenhum dedo atravessa a palma nem o vizinho em cada posição, na faixa de tamanhos do sorteio da mão; defeito plantado recusado; o pacote instala na Unity com a extensão e sem ela; o custo com 40 zumbis no jogo medido antes de a mão simples ser adotada neles; a pessoa aprova cada posição.
+
+A conta de ossos decide onde cada mão serve. O corpo tem 21. Com a mão simples vai a 29, que cabe no núcleo (32) e na web (30) e não cabe no celular (24). Com a completa vai a 51, acima do núcleo, e por isso ela não começa neste plano: espera um plano de núcleo, com medida na placa, aberto depois de a simples ser aceita. Até lá, o pedido que trouxer a mão completa recebe a simples, com aviso. A posição de segurar existe também na mão simples, porque o inimigo armado mais comum é low poly.
 
 ### 8. Dedos dos pés
 
@@ -117,7 +121,7 @@ Na pessoa viva a medida recusa. No zumbi ela avisa e não barra, porque ele foge
 
 O protótipo de 2026-12-29 rodou nos 19 clipes humanoides e acusou quatro. A `queda-a` é clara: a clavícula fica parada com o braço a 155 graus do tórax, 19 além da folga. `golpe-a` (clavícula, 3 graus) e `correr-a` e `perseguir-a` (punho direito, 2 graus) são duvidosos. Ele também achou um defeito no esqueleto: na mão, o eixo `flexao` leva ao polegar ou ao mindinho e o `lado` é que dobra a palma, e por isso os limites aceitam 80 graus para o polegar, onde a pessoa chega a 37, e só 35 para a palma, onde ela chega a 98. Como o sha256 aprovado dos clipes inclui os limites, eles não mudam: a tabela de anatomia, com os limites certos, fica ao lado do esqueleto. A parte do movimento é do plano [Movimento de pessoa viva](2026-12-29-movimento-de-pessoa-viva.md). O tornozelo com o pé apoiado e o tronco ainda pedem fonte melhor antes de a recusa valer neles.
 
-A parte da forma entra com as alturas da fatia 6. A proporção entre altura, ombros, quadril, braço e perna se confere contra as 93 medidas de 6.068 pessoas do [ANSUR II](https://www.openlab.psu.edu/ansur2/), homens e mulheres separados. São militares, não representam a população geral, e a página não declara licença: a licença se confere antes de qualquer número entrar. Gate: as fichas aprovadas passam ou têm exceção nomeada, e um corpo de proporção impossível é recusado.
+A parte da forma começa pelo medidor de proporção da fatia 10. A proporção entre altura, ombros, quadril, braço e perna se confere contra as 93 medidas de 6.068 pessoas do [ANSUR II](https://www.openlab.psu.edu/ansur2/), homens e mulheres separados. São militares, não representam a população geral, e a página não declara licença: a licença se confere antes de qualquer número entrar. Gate: as fichas aprovadas passam ou têm exceção nomeada, e um corpo de proporção impossível é recusado.
 
 Para a torção da pele não há fonte escolhida; valem as medidas próprias de volume, largura e quina até uma pesquisa achar outra.
 
@@ -125,13 +129,89 @@ Para a torção da pele não há fonte escolhida; valem as medidas próprias de 
 
 Pedido da pessoa em 2026-12-29: usar o humano como base, com a anatomia funcional e bem modelada, e ajustar de maneira fluida, para os módulos de criar humanos, de animação e de roupa ficarem completos e refinados. O corpo sem roupa da fatia 4 passa a ser essa base: o zumbi, a roupa e as outras pessoas se derivam dele, e um conserto feito nele chega a todos pelo gerador, e não por ficha.
 
-A ordem é juntar num corpo só as juntas, a mão, os pés e os limites da anatomia; dar esse corpo a críticos visuais que não o construíram, um para a forma parada e outro para o movimento, e a um revisor adversarial; corrigir; repetir até uma rodada sem achado que uma pessoa leiga notaria; e só então levar à pessoa. Cada achado vira medida, opção do gerador ou instrução do módulo antes de a correção ser dada por pronta. O rosto da pessoa viva e a compleição do pesado entram na análise, porque hoje os quatro corpos têm a mesma cabeça. A revisão de 2026-12-29 reprovou o primeiro corpo junto por um degrau no meio do braço, que nenhuma medida acusava.
+A ordem é ferramentas, remodelagem, exame do crítico, crítica e página da pessoa. A remodelagem junta num corpo só as juntas, a mão, os pés e os limites da anatomia. A crítica vem de quem não o construiu, uma vez para a forma parada e outra para o movimento, e de um revisor adversarial. O laço corrige e repete até uma rodada sem achado que uma pessoa leiga notaria, em no máximo três; se nem assim, as duas melhores versões vão à pessoa. Cada achado vira medida, opção do gerador ou instrução do módulo antes de a correção ser dada por pronta. O rosto da pessoa viva e a compleição do pesado entram na análise, porque hoje os quatro corpos têm a mesma cabeça. A revisão de 2026-12-29 reprovou o primeiro corpo junto por um degrau no meio do braço, que nenhuma medida acusava.
+
+Antes da remodelagem entram cinco ferramentas, nesta ordem. As quatro primeiras são opções de `npm run corpo`, e a quinta é um teste.
+
+1. Comparação entre duas versões do corpo, em `medir`: mostra quanto a forma parada se deslocou e, por junta e por osso, o que melhorou e o que piorou em movimento. Aceita ficha salva, perfil e corpo em ensaio. Vem antes das outras porque a remodelagem mexe em tudo. Está pronta quando, entre o antes e o depois do conserto do ombro, aponta a piora no meio do braço, quando acusa na forma parada um ponto deslocado 1 mm, e quando duas versões iguais dão zero nas duas contas.
+2. Conferência completa, usada por `medir`, `guardar` e `conferir`: passa a incluir as quedas e o perseguir, que a lista `DO_ZUMBI` de `tools/corpo/biblioteca.mjs` deixa de fora, os triângulos de cada versão e os ossos por ponto, e diz o que não mediu e por quê. Está pronta quando acusa, no corpo reprovado em 2026-12-29, o degrau, as quedas, os 2.136 triângulos de longe e os três ossos por ponto, e quando um movimento novo na biblioteca entra sem editar lista. As quatro fichas salvas mantêm o resultado de hoje, com as quedas listadas à parte.
+3. Folha de imagens padrão, em `imagens`, que hoje só aceita o neutro e o zumbi: desenha qualquer ficha ou corpo em ensaio com as mesmas vistas, os piores instantes que a medida achou e uma vista sorteada. No modo do crítico, tira nome de clipe e de versão, embaralha e escreve o pedido com as perguntas. Está pronta quando mostra o degrau do braço sem ninguém indicar o instante, e um teste reprova a pasta em que se plantou um nome.
+4. Medidor de proporção, em `medir`, a partir de `tmp/alvo-do-humano/mede.mjs`: compara alturas, larguras, voltas, perfil de lado e cabeças de altura do corpo parado com uma tabela em dados, em que cada número traz a faixa e a fonte. Só o número lido no original recusa, e os outros avisam. Está pronto quando repete as medidas do estudo a até 1 mm e recusa um corpo de cabeça dobrada e um de braço longo.
+5. Defeitos plantados: os dez da revisão de 2026-12-29 (`tmp/revisao-corpo/planta.mjs`) viram dados aplicáveis a qualquer corpo, e o teste diz qual medida acusa cada um. Está pronto com dez de dez acusados e nenhuma ficha salva acusada. A roupa e a ossada acrescentam os seus.
+
+Junto delas, a opção do gerador com nome errado, número inválido ou soma de peso diferente de 1 passa a ser recusada com o campo. Antes da primeira ferramenta, os roteiros mínimos, os números e uma imagem pequena do ombro, das juntas, do alvo do humano e da revisão do corpo vão de `tmp/`, que o git ignora, para `docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26/`, e as citações deste plano passam a apontar para lá. Da revisão do corpo vão `planta.mjs`, a tabela dos quatro defeitos que passavam sem acusação, que está em `tmp/revisao-corpo/REVISAO.md`, e o corpo reprovado que serve de controle às ferramentas 1, 2, 3 e 5, em `tmp/axila/corpo-final/`, com o que for preciso para montá-lo de novo. A mudança está pronta quando o corpo reprovado sai, só com os arquivos gravados, com os mesmos 2.136 triângulos de longe. Nenhuma imagem de terceiro entra.
+
+As perguntas ao crítico em `familia.json` foram trocadas em 2026-12-29 por perguntas abertas, e o validador foi corrigido na mesma data para recusar, nesta família e nas novas, a maioria das que se respondem com sim ou não. Ele lê só o texto, e quem escreve a pergunta ainda a confere. O que se cobra do corpo inteiro, com quem responde e o que ainda não tem medida, está em [qualidade de corpo com ossos](../guias/qualidade-de-corpo-com-ossos.md). O crítico só opina depois do exame descrito no [motor de pessoas](rascunhos/2026-12-26-motor-de-pessoas.md), feito sobre a folha de imagens, com os casos no banco de provas.
 
 Depois da aceitação, o [gerador de roupa](rascunhos/2026-12-26-gerador-de-roupa.md) veste esse corpo, e os clipes aprovados rodam nele com e sem roupa. Gate: os quatro corpos aceitos pela pessoa parados e em movimento, e uma ficha nova sorteada que sai no mesmo padrão sem ajuste à mão.
 
-Na mão da fatia 7, as posições relaxada e garra foram aceitas para os zumbis em 2026-12-29; o punho fica para refazer junto com a mão completa.
+Na mão da fatia 7, as posições relaxada e garra foram aceitas para os zumbis em 2026-12-29; o punho da mão simples ficou oco e ainda precisa ser refeito, na fatia 7.
 
-A ordem das quatro fatias que ela junta é: remodelar o tronco, os membros e as quatro compleições pelas medidas de adulto; pôr nela o rosto vivo, a mão e o pé; refazer as medidas das juntas; e só então criticar. O corpo novo entra como segunda base, com versão, e as quatro fichas salvas ficam na antiga. Gate próprio: no máximo dois ossos por ponto, versão de longe em até 2.000 triângulos, nenhum nome de osso ou de tubo dentro de `tubos.js`, as três quedas na conferência e o degrau do braço reprovado pela medida nova.
+A remodelagem começa pelo tronco, pelos membros e pelas quatro compleições, com as medidas de adulto; depois põe o rosto vivo, a mão e o pé; e por fim refaz as medidas das juntas. O corpo novo entra como segunda base, com versão, e as quatro fichas salvas ficam na antiga. As duas convivem até a pessoa decidir sobre o Zumbi B no corpo novo; depois disso a antiga só reproduz as fichas salvas e não recebe opção nova. Gate próprio: no máximo dois ossos por ponto, versão de longe em até 2.000 triângulos, nenhum nome de osso ou de tubo dentro de `tubos.js`, as três quedas na conferência e o degrau do braço reprovado pela medida nova.
+
+### 11. Proporção variável
+
+Vem depois da fatia 10, da fatia 4 do [contrato da pessoa](2026-12-26-contrato-da-pessoa.md), que entrega o sorteio usado no gate, e da fatia 4 do [movimento de pessoa viva](2026-12-29-movimento-de-pessoa-viva.md), que ajusta os clipes à altura.
+
+Hoje o gerador só faz o esqueleto de 1,80 m. A fatia deixa variar a altura, de 1,50 a 1,95 m, que é a faixa de adultos decidida pela pessoa no [motor de pessoas](rascunhos/2026-12-26-motor-de-pessoas.md), e, dentro dela, o tronco, o pescoço, o braço, o antebraço, a distância entre os ombros e o tamanho da cabeça. A perna, a bacia e o pé mantêm a proporção do adulto, que é o que define a classe de movimento.
+
+O [estudo do esqueleto](../banco-de-provas/motor-de-pessoas-2026-12-26/2-esqueleto.md) mediu, em palitos, os 13 clipes aprovados em outros corpos, só com a bacia e a velocidade na escala do corpo: 0 recusados com a mesma proporção a 0,50 e a 0,95, e 0 com tronco 1,15, braço 0,9, ombro 1,2 e cabeça 1,3. Os 6 recusados a 95% da altura são do clipe sem essa escala. Falta provar com a pele, com os clipes vivos e com as mudanças juntas. O primeiro ensaio é a malha do ombro, cujos números foram procurados no corpo de 1,80 m.
+
+A cabeça quase não acompanha a altura, e a pessoa de 1,50 m não é a de 1,80 encolhida: a escala da cabeça se corrige à parte. A conta que ajusta a bacia e a velocidade mora em `modulos/movimento/` e já chega pronta e provada em palitos; esta fatia põe a pele. A classe de perna curta é da etapa 1 de [outros corpos com ossos](rascunhos/2026-12-29-outros-corpos-com-ossos.md).
+
+Gate: o esqueleto, os clipes e as fichas de 1,80 m mantêm o sha256; uma pessoa de 1,50 m e outra de 1,95 m saem só por ficha, com 0 recusas nas poses, nos 13 clipes, nos três vivos e nas quedas, com a `queda-a` candidata no lugar da aprovada, que já é recusada em 1,80 m, ou com a exceção escrita se a pessoa ficar com a aprovada; ao menos 90% de 48 fichas sorteadas entre essas duas alturas passam; perna 3% mais comprida e bacia mais larga são recusadas, dizendo que mudam de classe; a pessoa vê as três alturas andando lado a lado.
+
+### 12. Estilos no humano
+
+Vem depois das fatias 10 e 11 e antes de qualquer criatura. O estilo é uma lista de fatores sobre medidas que o corpo já tem, com faixas próprias. Ele fica como dado em `procedural/familias/corpo/estilos.js`, e o gerador não ganha condição com nome de estilo. `npm run corpo -- guardar --de=<ficha natural> --estilo=<nome> <id novo>` lê uma ficha natural e grava outra, com as medidas finais escritas e o nome do estilo. Mudar a lista depois não altera a ficha já salva. Estilo sobre ficha que não é natural é recusado, para o fator não entrar duas vezes.
+
+As quatro fichas no formato novo, em `tools/fixtures/humanoide/fichas/`, dizem `cartoon` para a forma de hoje, e esse nome passa a identificar só a base antiga. O exagerado se chama `caricato`, nome que esta fatia acrescenta à lista de `procedural/humanoide/ficha.js`, cujo comentário deixa de dizer que o estilo muda cores. A ficha que `npm run corpo` grava hoje não tem campo de estilo, e `tools/humanoide/ficha-de-hoje.mjs` recusa qualquer um que não seja `cartoon`. A fatia começa por esse campo e por esse nome. Os dois arquivos são do território do [contrato da pessoa](2026-12-26-contrato-da-pessoa.md), e quem conduz combina a gravação enquanto ele estiver ativo.
+
+Os fatores abaixo são ponto de partida, por suposição. O que os sustenta é que as larguras de 0,85 a 1,20 passaram em 92 de 96 fichas com os consertos das fatias 1 e 2, que ombro de 1,2 e cabeça de 1,3 passaram nos 13 clipes em palitos, e que o protótipo do rosto escala a cabeça de 0,8 a 1,25.
+
+| Medida | natural | caricato | heroico |
+|---|---|---|---|
+| cabeça inteira | 1 | 1,25 | 0,95 |
+| cabeças de altura, medidas na malha | 7,3 a 7,9 | 5,9 a 6,6 | 7,7 a 8,3 |
+| altura de quem tem 1,80 m | 1,80 | cerca de 1,86 | cerca de 1,79 |
+| distância entre os ombros | 1 | 1 | 1,12 |
+| largura do peito; da barriga | 1; 1 | 1; 1,1 | 1,12; 0,95 |
+| pescoço | 1 | 0,85 | 1,15 |
+| braço e coxa | 1 | 0,9 | 1,12 |
+| antebraço e panturrilha | 1 | 1,1 | 1,12 |
+| mão, em largura e grossura | 1 | 1,25 | 1,05 |
+| largura do pé | 1 | 1,2 | 1,05 |
+| olho, além da escala da cabeça | 1 | 1,1 | 1 |
+
+O natural é o humano de referência sem fator, e serve de controle. O caricato vem primeiro porque não muda osso nenhum: usa o esqueleto, os clipes e a classe de pacote do adulto. A cabeça dele cresce a partir do queixo; se crescesse em volta dos olhos, como no protótipo, o queixo desceria cerca de 30 mm e encurtaria o pescoço. O heroico depende da fatia 11, porque alarga os ombros no osso. O cabeçudo de 3 a 4 cabeças de altura, que o RPG dos [clientes simulados](../banco-de-provas/clientes-simulados-2026-12-29/README.md) pede, não sai do caricato: ele encurta a perna, o que muda a classe de movimento, e é da etapa 1 de [outros corpos com ossos](rascunhos/2026-12-29-outros-corpos-com-ossos.md).
+
+O estilo não muda coxa, canela, altura e comprimento do pé, largura da bacia, nomes e pais dos ossos, número e ordem dos triângulos, limite de dois ossos por ponto, clipes, pisos de deformação, nível, estado nem pintura. Perna e bacia ficam fora porque são o que obriga a recalcular os clipes: pé 5% maior já faz 6 dos 13 serem recusados. O pé caricato, por isso, só alarga. O fator que passa da faixa do estilo é recusado com o número, sem aproximar.
+
+A pintura entra só com o que existe, cor lisa ou imagem pintada, e a sujeira continua em `camadas.pintura.detalhes`. Paleta nova, contorno e material com brilho pedem plano próprio.
+
+A ordem é: fatores do caricato numa pessoa de compleição média; o mesmo estilo num segundo corpo; o heroico nos dois; exame do crítico; página para a pessoa. O segundo corpo é o pesado, com outro rosto, por ser o mais distante do primeiro. Quem o faz é uma sessão nova, que só escolhe a ficha e o estilo. No carro low poly um fator geral não serviu aos 19 perfis; aqui cada estilo aceita até dois ajustes declarados por compleição, com o motivo. Se o segundo corpo pedir o terceiro ajuste ou mudança em `.js`, o estilo ainda não foi aprendido, os fatores gerais são refeitos e os dois corpos são conferidos de novo. Ao fechar, o caricato é aplicado ao zumbi derivado do corpo novo e à pessoa de 1,50 m da fatia 11, sem número novo.
+
+O crítico recebe folhas em cinza, na mesma luz e com nomes neutros, e as quatro perguntas abaixo, que já passam em `lerPergunta`. Esta fatia as grava em `tools/corpo/`, numa lista própria da folha de comparação de estilos, e acrescenta à ferramenta de imagens da fatia 10 o modo de comparação, o único que as lê. Elas não entram no `familia.json`, porque o componente `corpo` já tem as quatro perguntas do teto e o pedido junta as de todos os componentes, o que as levaria ao exame de um corpo só, sem figuras para comparar.
+
+- Qual figura parece vir de outro jogo, e que traço de forma a separa das demais?
+- Que traços de forma as figuras repetem, e em qual delas algum deles falha?
+- Quais figuras são a mesma pessoa em desenhos de estilos diferentes, e por qual traço você a reconheceu?
+- Em que vista o pescoço, a mão ou o ombro parece colado, encolhido ou inchado junto da parte vizinha?
+
+Gate:
+
+1. Os três estilos nos dois corpos, de perto e de longe: 0 recusas nas poses extremas, nos 13 clipes do zumbi e nos três vivos. As quedas são medidas e listadas; a que falhar no caricato vai ao plano de combate do [motor de pessoas](rascunhos/2026-12-26-motor-de-pessoas.md), porque cabeça maior muda o que toca o chão.
+2. Mesmo número e ordem de triângulos do natural, até 3.500 de perto e 2.000 de longe, e 0 mm de diferença nos ossos da perna e da bacia.
+3. As quatro fichas salvas e o natural mantêm o sha256. Aplicar o estilo duas vezes é recusado, e duas gerações dão os mesmos bytes.
+4. As cabeças de altura ficam nas faixas da tabela. A do caricato não encosta na do natural, e trocar a cabeça caricata pela natural é acusado. A do heroico encosta, e nele o que se confere é a distância entre os ombros.
+5. Com cor lisa e com imagem pintada, o sha256 da malha é o mesmo nos seis corpos.
+6. Folhas com as quatro compleições, uma delas em outro estilo: a intrusa é apontada em ao menos 8 de 10. Em 10 folhas sem intrusa, alguma é acusada em no máximo 2. Registra-se se a acusada é sempre a pesada, sinal de que o crítico confunde corpo com estilo.
+7. A mesma pessoa é reconhecida entre estilos em ao menos 8 de 10 folhas.
+8. No tamanho real a 25 m, que são cerca de 67 pontos de altura numa tela de 1080 linhas e 60 graus, e na versão de longe: natural e caricato separados em 8 de 10, e o lado para onde a figura olha certo em 9 de 10.
+9. O segundo corpo sai em até 3 rodadas, sem `.js` alterado.
+10. A pessoa vê os três estilos lado a lado, parados e andando. Até o sim dela, a forma fica à espera, e o estilo não vai ao jogo.
+
+Se um estilo for recusado por ela ou pelo gate em três rodadas, os outros seguem e a tentativa fica registrada. A tabela cita regiões do corpo humano e não passa ao lobo nem à ossada: cada família escreve a própria sob o mesmo nome, na etapa dela, e a folha da intrusa compara as famílias.
 
 ## Gate de saída
 
@@ -140,6 +220,8 @@ A ordem das quatro fatias que ela junta é: remodelar o tronco, os membros e as 
 3. Três corpos sem roupa publicados, com vão de ao menos 12 mm.
 4. Um lote de 24 pessoas, com ao menos 20 aprovadas por ela.
 5. Uma sessão nova, com a skill, faz uma pessoa em até 3 rodadas.
+6. Uma pessoa de 1,50 m e outra de 1,95 m saem só por ficha, em até 3 rodadas cada.
+7. Dois estilos além do natural, cada um provado num segundo corpo sem mudar `.js`.
 
 ## O que a pessoa vê em cada fatia
 
@@ -151,10 +233,12 @@ A ordem das quatro fatias que ela junta é: remodelar o tronco, os membros e as 
 | 4 | o manequim sem roupa em três larguras, andando |
 | 5 | nada muda na tela |
 | 6 | o lote de 24 pessoas |
-| 7 | as mãos simples e completa em cada posição, e um zumbi agarrando |
+| 7 | a mão simples em cada posição, e um zumbi agarrando |
 | 8 | o pé descalço parado e andando |
 | 9 | a lista dos movimentos acusados, com a imagem de cada um |
 | 10 | o humano completo, parado e em movimento, nos quatro corpos |
+| 11 | 1,50, 1,80 e 1,95 m lado a lado, andando |
+| 12 | a mesma pessoa em natural, caricato e heroico, e outra pessoa nos três |
 
 ## Riscos e parada
 
@@ -165,7 +249,7 @@ A ordem das quatro fatias que ela junta é: remodelar o tronco, os membros e as 
 
 ## Ensaios já feitos
 
-Todos em `tmp/ombro/`, sem versionar; a tabela vai para o banco de provas quando o plano for ativado. O controle da medida de volume é a `pessoa-1` no golpe (0,757, certa) contra ela sem o osso auxiliar (0,643, errada).
+Todos em `tmp/ombro/`, ainda sem versão; levá-los para o banco de provas é tarefa da fatia 10. O controle da medida de volume é a `pessoa-1` no golpe (0,757, certa) contra ela sem o osso auxiliar (0,643, errada).
 
 | Hipótese | Ensaio | Resultado medido | Destino |
 | --- | --- | --- | --- |

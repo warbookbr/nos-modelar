@@ -11,3 +11,5 @@ Em 2026-12-29 ela pediu para o trabalho seguir sem revisão item a item. Nada da
 | Pé descalço com dedos, versão de 304 triângulos | protótipo | a forma, junto com o humano |
 | Humano de referência, quatro compleições | em construção | a forma e o movimento, no fim da fatia 10 |
 | Zumbi B no corpo novo | ainda não feito | se troca, vendo os dois lado a lado |
+| Licença dos personagens | o repositório é MIT e o pacote grava "uso próprio, todos os direitos reservados"; os dois textos se contradizem | se os personagens são livres para todos ou reservados. Recomendamos reservar os personagens entregues, com licença própria na pasta deles, e deixar o código como está |
+| Público do jogo e sangue | nenhum plano diz a idade pretendida | a idade pretendida. Recomendamos sangue leve, que já se regula na ficha, e nenhum membro arrancado. Sem resposta, seguimos assim |
