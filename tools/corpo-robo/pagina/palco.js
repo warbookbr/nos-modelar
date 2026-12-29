@@ -1,5 +1,6 @@
 /* palco.js — a cena da página do robô: cada peça presa ao seu osso, a postura lida do clipe, o que se pega ou mede e o chão que anda para trás na velocidade declarada. */
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { cinematicaDireta, lerClipe, prepararEsqueleto } from '../../../modulos/movimento/src/cinematica.js';
 
 const dados = JSON.parse(document.getElementById('dados').textContent);
@@ -16,9 +17,13 @@ const sol = new THREE.DirectionalLight('#fff6ea', 2.0); sol.position.set(-3, 5, 
 const contra = new THREE.DirectionalLight('#dce8ff', 0.8); contra.position.set(3, 3, -4); cena.add(contra);
 
 const AFASTAMENTO = 1.0;
+/* a sala que o metal do realista reflete */
+const sala = dados.robos.some((r) => r.materiais) ? new THREE.PMREMGenerator(render).fromScene(new RoomEnvironment(), 0.03).texture : null;
 const robos = dados.robos.map((r, k) => {
   const prep = prepararEsqueleto(r.esqueleto), grupo = new THREE.Group(), blocos = new THREE.Group(), palitos = new THREE.Group();
   const materiais = Object.fromEntries(Object.entries(r.cores).map(([n, c]) => [n, new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0.08 })]));
+  for (const [n, m] of Object.entries(r.materiais ?? {})) materiais[n] = new THREE.MeshStandardMaterial({ color: m.cor, metalness: m.metal, roughness: m.aspereza, emissive: m.luz ? m.cor : '#000000', emissiveIntensity: m.luz, envMap: sala, envMapIntensity: 0.6 });
+  /* o que se pega ou mede continua nas cores da ficha */
   const porOsso = r.esqueleto.ossos.map(() => { const g = new THREE.Group(); blocos.add(g); return g; });
   for (const p of r.pecas) {
     const i = prep.indice.get(p.osso), pivo = r.esqueleto.ossos[i].pivo, g = new THREE.BufferGeometry();
@@ -54,7 +59,10 @@ const chaos = robos.map((robo) => {
   return g;
 });
 
-const estado = { movimento: 'andar', vista: 'três quartos', forma: 'blocos', ritmo: 1, t: 0, tocando: true, rumo: -0.6, cima: 0.12, distancia: 4.8 };
+/* com o realista na página, escolhe-se quem aparece */
+const QUEM = { todos: () => true, realista: (r) => Boolean(r.r.materiais), blocos: (r) => !r.r.materiais };
+const visiveis = () => robos.filter(QUEM[estado.quem]);
+const estado = { quem: 'todos', movimento: 'andar', vista: 'três quartos', forma: 'blocos', ritmo: 1, t: 0, tocando: true, rumo: -0.6, cima: 0.12, distancia: 4.8 };
 const VISTAS = { frente: [0, 0.04], lado: [-Math.PI / 2, 0.04], 'três quartos': [-0.6, 0.12] };
 const nomes = { parado: 'Parado', andar: 'Andar 0,8 m/s', 'andar-lento': 'Andar 0,6 m/s', virar: 'Virar 45°', agachar: 'Agachar', pegar: 'Pegar a caixa', medir: 'Medir', desligar: 'Desligar' };
 /* quanto o que não se repete fica parado no fim antes de recomeçar, em segundo */
@@ -85,6 +93,7 @@ function marcar() {
 botoes('movimentos', Object.entries(nomes), 'movimento', () => { estado.t = 0; });
 botoes('vistas', Object.keys(VISTAS).map((v) => [v, v]), 'vista', (v) => { [estado.rumo, estado.cima] = VISTAS[v]; });
 botoes('formas', [['blocos', 'blocos'], ['palitos', 'palitos'], ['ambos', 'ambos']], 'forma');
+if (sala) botoes('quem', [['todos', 'todos'], ['realista', 'só o realista'], ['blocos', 'só os blocos']], 'quem');
 botoes('ritmos', [[1, '1x'], [0.25, '0,25x']], 'ritmo', (v) => { estado.ritmo = Number(v); });
 marcar();
 
@@ -155,17 +164,18 @@ function quadro(agora) {
   barra.value = String(Math.round((agoraNoClipe / d) * 1000));
   relogio.textContent = `${n(agoraNoClipe, 2)} de ${n(d, 2)} s`;
   /* a distância cresce quando o palco é estreito, para os dois caberem */
-  const longe = estado.distancia * Math.max(1, 0.4 / (palco.clientWidth / robos.length / palco.clientHeight)), alvo = new THREE.Vector3(0, 0.83, 0);
+  const longe = estado.distancia * Math.max(1, 0.4 / (palco.clientWidth / visiveis().length / palco.clientHeight)), alvo = new THREE.Vector3(0, 0.83, 0);
   camera.position.set(Math.sin(estado.rumo) * Math.cos(estado.cima), Math.sin(estado.cima), Math.cos(estado.rumo) * Math.cos(estado.cima)).multiplyScalar(longe).add(alvo);
   camera.lookAt(alvo);
   /* de lado, o da frente tampa o de trás: cada um é desenhado na sua metade, com a mesma câmera */
   const w = palco.clientWidth, h = palco.clientHeight;
-  camera.aspect = w / robos.length / h; camera.updateProjectionMatrix();
+  const mostrados = visiveis(), raia = w / mostrados.length;
+  camera.aspect = raia / h; camera.updateProjectionMatrix();
   render.setScissorTest(true);
-  robos.forEach((robo, k) => {
-    robos.forEach((r, j) => { r.grupo.visible = j === k; chaos[j].visible = j === k; });
+  mostrados.forEach((robo, k) => {
+    robos.forEach((r, j) => { r.grupo.visible = r === robo; chaos[j].visible = r === robo; });
     const meio = new THREE.Vector3(robo.grupo.position.x, 0, 0);
-    camera.position.add(meio); render.setViewport((w * k) / robos.length, 0, w / robos.length, h); render.setScissor((w * k) / robos.length, 0, w / robos.length, h);
+    camera.position.add(meio); render.setViewport(raia * k, 0, raia, h); render.setScissor(raia * k, 0, raia, h);
     render.render(cena, camera);
     camera.position.sub(meio);
   });

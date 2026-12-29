@@ -152,7 +152,7 @@ A pessoa entregou cinco imagens de referência para uma variante mais realista. 
 
 O robô passa a nascer deste nível, e os de computador e celular derivam dele, como o corpo humano. O que muda:
 
-- até 60.000 triângulos e 4 materiais de cor lisa, com metal, aspereza e luz própria constantes, sem textura: prata fosco, preto fosco, borracha e luz;
+- até 100.000 triângulos e 4 materiais de cor lisa, com metal, aspereza e luz própria constantes, sem textura: prata fosco, preto fosco, borracha e luz;
 - conchas com borda arredondada, linha de painel rebaixada, parafuso, tampa, cabo e face de motor modelados;
 - mão com polegar e quatro dedos articulados e cabeça que gira e inclina, até 60 ossos, com os 24 comuns no mesmo lugar e na mesma ordem. Os sete movimentos valem sem mudança, e os ossos a mais ficam no repouso quando o clipe não os cita;
 - ficha própria, com ombro entre 78% e 82% da altura e cabeça menor. A altura do apoio da caixa sai da ficha, para o braço alcançar.
@@ -177,7 +177,7 @@ O ciclo de 0,8 s vem de código público de treino de caminhada e de artigos com
 
 A caixa de 240 mm da primeira versão foi trocada: com as palmas paralelas, ela pede o ombro mais de 13 graus para dentro, e o limite é 10. A 0,28 m à frente, a caixa bateria no joelho. Com a palma a 18 mm do eixo, o antebraço entraria na caixa.
 
-O giro final de `virar` vai no nome do evento, como `girou:45`, porque o evento do formato só aceita nome e tempo. O jogo lê o número, gira o personagem no mesmo quadro e começa o clipe seguinte sem mistura. A fatia 4 prova isso na Unity; se houver salto, `virar` sai da entrega e espera um campo de giro no plano de movimento. A palma contra a caixa é medida pela família, porque o contato do formato só conhece o chão.
+O giro final de `virar` vai no nome do evento, como `girou:45`, porque o evento do formato só aceita nome e tempo. O jogo lê o número, gira o personagem no mesmo quadro e volta ao parado sem mistura; na Unity, o salto medido foi de 0,0003 mm. Do parado para o andar há 186 mm de diferença, com ou sem virada, porque o andar começa no meio da passada: a entrega diz que essa troca pede mistura curta no jogo, e a fatia 10 mede quanto o pé desliza nela. A palma contra a caixa é medida pela família, porque o contato do formato só conhece o chão.
 
 ## Medidas e defeitos plantados
 
@@ -256,7 +256,7 @@ A entrega mínima é um robô com o medidor fixo na mão direita e um cabo à vi
 1. Palitos parados e andando. Entrega: o ensaio gravado como teste; a ficha, o esqueleto que sai dela e a repartição em motores; uma página com o robô parado e andando em duas velocidades, e os palitos do robô pesado, feitos só por outra ficha. Gate: repartição dentro de 0,1 grau e 0,5 mm; pé e limites sem recusa; os dois defeitos do ensaio recusados; nenhum `.js` mudado para o segundo robô.
 2. Os outros cinco movimentos em palitos com blocos do tamanho da ficha: virar, agachar, pegar, medir e desligar, um agente por movimento. Gate: medidas de movimento, reserva de 3 graus, peso sobre os pés, palma a até 2 mm da caixa enquanto a segura e caixa sem entrar no corpo.
 3. Três silhuetas em blocos, de frente, de lado e em três quartos, sobre os mesmos ossos. Gate: calibração do júri e júri cego. As três vão à pessoa com a recomendação do júri. O trabalho segue com a recomendada, registrada como provisória até ela responder.
-4. Blocos no jogo. Entrega: o `.glb` de blocos andando e virando na Unity, e andando no Blender. Vem cedo porque três ossos dividem o mesmo ponto, e isso não foi provado em programa de jogo. Gate: osso a até 0,5 mm; arquivo com o eixo do cotovelo trocado recusado; `virar` seguido de andar sem salto; vértices, triângulos e 1 malha por nível medidos, com a lista das carcaças que levam chanfro.
+4. Blocos no jogo. Entrega: o `.glb` de blocos andando e virando na Unity, e andando no Blender. Vem cedo porque três ossos dividem o mesmo ponto, e isso não foi provado em programa de jogo. Gate: osso a até 0,5 mm; arquivo com o eixo do cotovelo trocado recusado; `virar` seguido do parado sem salto; vértices, triângulos e 1 malha por nível medidos, com a lista das carcaças que levam chanfro.
 5. Medida de peça contra peça. Entrega: folha com o pior instante de cada par nos sete movimentos e a faixa livre de cada junta. Gate: os defeitos achados, 0 acusações no caso bom e tempo de máquina anotado.
 6. Motores e juntas. Entrega: o robô sem carcaça, com os 23 motores presos entre si, andando e agachando. Gate: eixo, motor por osso, as duas folgas e curso; o crítico aponta onde cada junta gira. O cabo que atravessa o cotovelo é ensaio desta fatia, para a carcaça nascer com lugar para ele, e só entra se o comprimento variar menos de 2%.
 7. Carcaça do nível de perto, no desenho escolhido. Entrega: vistas de estúdio e o andar. Gate: medidas de forma, tabela de níveis e júri contra a fatia 6 e o manequim plantado.
@@ -269,6 +269,8 @@ A entrega mínima é um robô com o medidor fixo na mão direita e um cabo à vi
 O registro da família muda o número de famílias em `docs/COMECE-AQUI.md`, que fica fora do território: o commit leva a linha `Fora-do-territorio` com esse arquivo e o motivo.
 
 **Andamento em 2026-12-29.** As fatias 1 e 2 estão feitas e medidas nos dois robôs; os movimentos esperam a pessoa. Na 3, os três desenhos passaram pelo júri cego: conchas e facetas com 6,2 e estrutura à vista com 5,3. Os três críticos apontaram, em todos, os mesmos defeitos de lugar dos motores: ombro solto do tronco, discos para fora atrás do quadril, roda atrás do calcanhar e cintura fina. Por isso o arranjo dos motores é refeito antes da carcaça da fatia 7, junto com o nível realista descrito abaixo. O registro está em [TENTATIVAS.md](../banco-de-provas/corpo-robo-2026-12-29/TENTATIVAS.md).
+
+Ainda em 2026-12-29 o nível realista ficou montado, com 59.554 triângulos, os motores no lugar novo e os sete movimentos sem recusa e sem peça atravessando outra. No júri cego teve 7 e 7,5, contra 4,5 e 5,5 do desenho A, e a rodada seguinte corrige bacia, cintura, canela, tornozelo, mãos, pescoço e costas. O teto passou de 60.000 para 100.000 triângulos, porque o primeiro obrigava os motores a 16 lados, com faceta à vista de perto; os níveis de computador e celular têm tetos próprios e não mudam. A fatia 4 está feita com o desenho A e se repete com o desenho final.
 
 ## Riscos e parada
 

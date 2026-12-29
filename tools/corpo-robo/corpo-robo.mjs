@@ -1,6 +1,6 @@
 /* corpo-robo.mjs — o comando da família do robô.
  *   node tools/corpo-robo/corpo-robo.mjs medir [ficha...]        ficha é "primeiro", "pesado" ou um arquivo .json
- *   node tools/corpo-robo/corpo-robo.mjs pagina [saida.html]     padrão: tmp/movimento/robo.html
+ *   node tools/corpo-robo/corpo-robo.mjs pagina [saida.html]     padrão: tmp/movimento/robo.html; leva os blocos e o realista
  *   node tools/corpo-robo/corpo-robo.mjs desenhos [saida.html]   os desenhos de carcaça lado a lado, no primeiro robô; padrão: tmp/movimento/robo-desenhos.html
  *   node tools/corpo-robo/corpo-robo.mjs tira [pasta]            padrão: tmp/movimento/robo
  *   node tools/corpo-robo/corpo-robo.mjs ombro [pasta] [a b]     o primeiro robô parado com o ombro a `a` e a `b` mm (padrão: 980 e 1060) */
@@ -9,6 +9,7 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { DESENHOS } from '../../procedural/familias/corpo-robo/carcaca-desenhos.js';
 import { medirMovimento } from '../../procedural/familias/corpo-robo/medidas.js';
+import { montarRealista } from '../../procedural/familias/corpo-robo/realista.js';
 import { montarRobo } from '../../procedural/familias/corpo-robo/robo.js';
 import { tiraDoMovimento, vistasParadas } from './imagens.mjs';
 import { vestir } from './carcaca-imagens.mjs';
@@ -32,7 +33,11 @@ export async function rodar(argumentos) {
   const [comando, ...resto] = argumentos;
   if (comando === 'medir') { for (const nome of resto.length ? resto : ['primeiro', 'pesado']) console.log(linhas(montarRobo(carregarFicha(nome))).join('\n')); return 0; }
   const dois = () => ['primeiro', 'pesado'].map((nome) => montarRobo(carregarFicha(nome)));
-  if (comando === 'pagina') { gravar(resto[0] ?? 'tmp/movimento/robo.html', Buffer.from(await montarPagina(dois()))); return 0; }
+  if (comando === 'pagina') {
+    const frase = 'Da esquerda para a direita: o primeiro robô em blocos, o pesado em blocos e o realista.';
+    gravar(resto[0] ?? 'tmp/movimento/robo.html', Buffer.from(await montarPagina([...dois(), montarRealista(carregarFicha('realista'))], frase)));
+    return 0;
+  }
   if (comando === 'desenhos') {
     const base = montarRobo(carregarFicha('primeiro'));
     const vestidos = Object.keys(DESENHOS).map((d) => { const robo = vestir(base, d); return { ...robo, ficha: { ...robo.ficha, nome: `desenho ${d}` } }; });

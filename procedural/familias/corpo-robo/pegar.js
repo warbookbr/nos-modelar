@@ -10,6 +10,8 @@ export const CAIXA = { fundo: 200, alta: 120, sobra: 7, massa: 1.2, acima: 10 };
 /* o cotovelo ao tirar a caixa do suporte (o braço se estica e a leva à frente dos joelhos) e ao carregá-la */
 const TIRA = -20, CARREGA = -30;
 const PEGOU = 1.55;
+/* a parte da extensão do braço que o pegar usa no máximo: com o ombro mais alto, o suporte sobe até o braço alcançar */
+export const ALCANCE_DO_PEGAR = 0.92;
 
 export const larguraDaCaixa = (f) => 2 * (f.meiaLarguraEntreOmbros - f.palmaAoEixo + CAIXA.sobra);
 
@@ -20,7 +22,9 @@ export function pegar(ficha) {
   /* o fundo da caixa passa por cima do disco do joelho: onde o punho do plano não dá isso, ele sobe */
   const piso = altoDoJoelho(ficha, [0, y * 1000, z * 1000]) + alta / 2 - CAIXA.acima * k;
   const punho = { y: Math.max(PUNHO.alto * ficha.altura, piso), z: PUNHO.frente * ficha.altura }, meia = larguraDaCaixa(ficha) / 2;
-  const no = bracoAte(ficha, { bacia: [0, y * 1000, z * 1000], frente: f }, punho, meia);
+  const ate = () => bracoAte(ficha, { bacia: [0, y * 1000, z * 1000], frente: f }, punho, meia);
+  let no = ate();
+  while (no.extensao > ALCANCE_DO_PEGAR) { punho.y += 1; no = ate(); }
   /* a soma do tronco, do ombro e do cotovelo no instante de pegar: a mão e a caixa ficam com essa inclinação */
   const soma = f + no.inclinar + no.dobrar;
   const movimento = movimentoDeLinhas('pegar', {

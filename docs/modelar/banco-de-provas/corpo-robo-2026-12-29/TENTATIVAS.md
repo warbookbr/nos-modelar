@@ -34,3 +34,21 @@ Defeitos que os três apontaram em todos os desenhos, e que vêm do lugar dos mo
 - mão em pá, sem polegar legível.
 
 Na virada, dois motores do quadril entram 2,0 mm um no outro no primeiro robô e 4,6 mm no pesado. O teto de vértices é o que aperta: A e B passam de 5.300 dos 5.400.
+
+## Fatia 4: os blocos no jogo, 2026-12-29
+
+Com o desenho A, na Unity 6000.6.11f1 e no Blender 5.3.1. Em 37.056 posições de osso dos 8 clipes, o pior erro foi de 0,0009 mm e 0,0002 grau, e os três ossos no mesmo ponto não deram problema. O arquivo com o eixo do cotovelo trocado foi recusado pela comparação de ossos de `exportar.mjs`; o pacote sozinho o aceita. O desenho A tem 4.392 triângulos e 5.315 vértices e não serve ao celular.
+
+## Nível realista, primeira montagem, 2026-12-29
+
+Os motores mudaram de lugar antes da carcaça: o de abrir o quadril ficou centrado na junta, o de inclinar foi para dentro da bacia, nada sai mais de 45 mm para trás e não há disco atrás do calcanhar. O robô tem 56 ossos e 59.554 triângulos, com 0 pares se atravessando em 60 instantes de cada movimento.
+
+| Desenho | Crítico 1 | Crítico 2 | Média |
+|---|---|---|---|
+| realista | 7 | 7,5 | 7,3 |
+| A, conchas lisas | 4,5 | 5,5 | 5,0 |
+| C, placas facetadas | 4 | 4,5 | 4,3 |
+
+O realista tem 15 vezes mais triângulos que os outros dois, e parte da diferença vem disso. Nenhum crítico o leu como cópia, e os dois o puseram na família dos humanoides atuais. Um terceiro crítico, que o comparou com as referências da pessoa, deu 5,5 de proximidade e achou as costas parecidas demais com as da referência: caixa central com grelha embaixo e cabo duplo descendo até a cintura.
+
+Defeitos que mais se repetiram: bacia estreita, com vazio entre ela e as coxas; cintura fina; canela que afina em lâmina e cilindros aos lados do tornozelo; dedos finos num cacho preto; pescoço fino; ombro em bloco com tampa redonda.
