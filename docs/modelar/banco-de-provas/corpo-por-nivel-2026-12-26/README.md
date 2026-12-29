@@ -25,7 +25,7 @@ Sobre a condição de uso, o que se leu:
 
 - o [memorando das bases](https://tools.openlab.psu.edu/publicData/ANSURII-MFR.pdf), de 2017, diz "reviewed and cleared for UNLIMITED PUBLIC RELEASE" e cita aplicações comerciais possíveis;
 - o [relatório NATICK/TR-15/007](https://archive.org/stream/DTIC_ADA611869/DTIC_ADA611869_djvu.txt) traz "Approved for public release; distribution is unlimited";
-- nenhum dos dois declara licença nem restrição de uso, e a [página do laboratório que distribui os arquivos](https://www.openlab.psu.edu/ansur2/) também não. O rótulo CC0 que aparece em espelhos é de quem republicou;
+- nenhum dos dois declara licença, e a [página do laboratório com os arquivos](https://www.openlab.psu.edu/ansur2/) também não. A licença escrita em cópias de terceiros é de quem fez a cópia, e não vale como prova;
 - a página oficial do exército não respondeu, e o DTIC recusou o acesso.
 
 No repositório entram só números, com a fonte. Que obra do governo dos Estados Unidos não tem direito autoral lá é conhecimento geral, não conferido aqui.
