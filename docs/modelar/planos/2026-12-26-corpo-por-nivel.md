@@ -157,6 +157,8 @@ No mesmo dia, remendar a gaiola leve parou em 5,5, e o que funcionou foi inverte
 
 A segunda forma detalhada resolveu quase todas as recusas de dobra e perdeu para a primeira na aparência, porque foi alisada até apagar a anatomia. A ordem de cada rodada passa a ser: forma parada, júri, dobras, versões média e leve, júri de novo. O que fica abaixo do anterior no `veredito` não segue.
 
+Com essa ordem, a terceira forma passou: o detalhado foi de 6,1 para 6,8 e o leve de 5,0 para 5,7, no mesmo júri. O construtor dela, que só existe em pasta sem versão, entra agora no gerador como segunda base, e a forma continua melhorando por cima dele.
+
 ### 11. Proporção variável
 
 Vem depois da fatia 10, da fatia 4 do [contrato da pessoa](2026-12-26-contrato-da-pessoa.md), que entrega o sorteio usado no gate, e da fatia 4 do [movimento de pessoa viva](2026-12-29-movimento-de-pessoa-viva.md), que ajusta os clipes à altura.
