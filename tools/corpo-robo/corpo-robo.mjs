@@ -1,0 +1,60 @@
+/* corpo-robo.mjs — o comando da família do robô.
+ *   node tools/corpo-robo/corpo-robo.mjs medir [ficha...]        ficha é "primeiro", "pesado" ou um arquivo .json
+ *   node tools/corpo-robo/corpo-robo.mjs pagina [saida.html]     padrão: tmp/movimento/robo.html
+ *   node tools/corpo-robo/corpo-robo.mjs desenhos [saida.html]   os desenhos de carcaça lado a lado, no primeiro robô; padrão: tmp/movimento/robo-desenhos.html
+ *   node tools/corpo-robo/corpo-robo.mjs tira [pasta]            padrão: tmp/movimento/robo
+ *   node tools/corpo-robo/corpo-robo.mjs ombro [pasta] [a b]     o primeiro robô parado com o ombro a `a` e a `b` mm (padrão: 980 e 1060) */
+import { mkdirSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { DESENHOS } from '../../procedural/familias/corpo-robo/carcaca-desenhos.js';
+import { medirMovimento } from '../../procedural/familias/corpo-robo/medidas.js';
+import { montarRobo } from '../../procedural/familias/corpo-robo/robo.js';
+import { tiraDoMovimento, vistasParadas } from './imagens.mjs';
+import { vestir } from './carcaca-imagens.mjs';
+import { montarPagina } from './pagina.mjs';
+import { carregarFicha } from './postura.mjs';
+
+const gravar = (arquivo, bytes) => { mkdirSync(dirname(arquivo), { recursive: true }); writeFileSync(arquivo, bytes); console.log(`${arquivo}: ${bytes.length} bytes`); };
+const n = (x, casas = 1) => x.toFixed(casas).replace('.', ',');
+
+function linhas(robo) {
+  return robo.movimentos.map((m) => {
+    const j = m.reparticao.motores['canela.E/dobrar'], v = Math.max(...Object.values(m.reparticao.motores).map((x) => x.velocidade));
+    const q = medirMovimento(robo, m), recusas = [...new Set([...m.medidas.recusas, ...m.medidasDosMotores.recusas, ...m.reparticao.recusas, ...q.recusas])];
+    const mais = [`reserva de curso ${n(q.reserva.valor)} graus em ${q.reserva.junta}`, q.peso && `peso ${n(q.peso.valor, 0)} mm dentro dos pés`,
+      q.palma && `palma a ${n(q.palma.valor, 2)} mm da caixa`, q.objeto && `entrada de objeto ${n(q.objeto.valor, 2)} mm`, q.medidor && `medidor no alto por ${n(q.medidor.valor, 2)} s`].filter(Boolean).join(', ');
+    return `${robo.ficha.nome} ${m.id}: fora do eixo ${n(m.reparticao.foraDoEixo.valor, 4)} grau, lugar ${n(m.reparticao.lugar.valor, 4)} mm, joelho ${n(j.min)} a ${n(j.max)} graus, motor mais rápido ${n(v, 0)} graus/s, ${mais}, ${recusas.length ? `RECUSA ${recusas.join(', ')}` : 'sem recusa'}`;
+  });
+}
+
+export async function rodar(argumentos) {
+  const [comando, ...resto] = argumentos;
+  if (comando === 'medir') { for (const nome of resto.length ? resto : ['primeiro', 'pesado']) console.log(linhas(montarRobo(carregarFicha(nome))).join('\n')); return 0; }
+  const dois = () => ['primeiro', 'pesado'].map((nome) => montarRobo(carregarFicha(nome)));
+  if (comando === 'pagina') { gravar(resto[0] ?? 'tmp/movimento/robo.html', Buffer.from(await montarPagina(dois()))); return 0; }
+  if (comando === 'desenhos') {
+    const base = montarRobo(carregarFicha('primeiro'));
+    const vestidos = Object.keys(DESENHOS).map((d) => { const robo = vestir(base, d); return { ...robo, ficha: { ...robo.ficha, nome: `desenho ${d}` } }; });
+    gravar(resto[0] ?? 'tmp/movimento/robo-desenhos.html', Buffer.from(await montarPagina(vestidos, 'Da esquerda para a direita, os desenhos A, B e C, sobre o mesmo esqueleto e os mesmos motores.')));
+    return 0;
+  }
+  if (comando === 'tira') {
+    const pasta = resto[0] ?? 'tmp/movimento/robo';
+    for (const robo of dois()) {
+      for (const { id } of robo.movimentos.filter((m) => m.id !== 'parado')) gravar(join(pasta, `${robo.ficha.nome}-${id}.png`), tiraDoMovimento(robo, id, { quadros: id.startsWith('andar') ? 8 : 10 }));
+      gravar(join(pasta, `${robo.ficha.nome}-parado.png`), vistasParadas([robo]));
+    }
+    return 0;
+  }
+  if (comando === 'ombro') {
+    const [pasta = 'tmp/movimento/robo', ...alturas] = resto, base = carregarFicha('primeiro');
+    const robos = (alturas.length ? alturas.map(Number) : [980, 1060]).map((alturaDoOmbro) => montarRobo({ ...base, alturaDoOmbro }));
+    gravar(join(pasta, 'ombro.png'), vistasParadas(robos));
+    return 0;
+  }
+  console.error(`comando desconhecido "${comando ?? ''}"; aceitos: medir, pagina, desenhos, tira, ombro`);
+  return 1;
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) process.exitCode = await rodar(process.argv.slice(2));

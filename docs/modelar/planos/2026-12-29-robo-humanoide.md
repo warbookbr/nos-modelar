@@ -79,7 +79,7 @@ O limite é o que o motor alcança, por projeto. A faixa livre é até onde a ju
 
 A contagem e a ordem dos eixos vêm do levantamento de 2026-12-29 em páginas e manuais públicos de robôs de 1,18 a 1,82 m, e os limites ficam na zona comum a eles. Os endereços trazem nome de fabricante e ficam fora do repositório. A distância entre os quadris (0,236 da perna) e o comprimento do pé (0,152 da altura) são proporções humanas de Winter, 2005, lidas na dissertação de M. H. P. Dekker, "Mechanical design of a humanoid robot's lower body", Universidade de Tecnologia de Eindhoven, 2010. A cópia lida não traz licença, e dela só entram esses dois números.
 
-São suposição a altura da cintura, a do tornozelo, a divisão do braço, a largura e a altura do ombro. O ombro a 980 mm está em 75% da altura, contra 82% numa pessoa, e deixa 320 mm para pescoço e cabeça. A fatia 1 desenha também o ombro a 1.060 mm e fixa um dos dois, com o motivo.
+São suposição a altura da cintura, a do tornozelo, a divisão do braço, a largura e a altura do ombro. O ombro a 980 mm está em 75% da altura, contra 82% numa pessoa, e deixa 320 mm para pescoço e cabeça. A fatia 1 comparou com 1.060 mm e fixou 980: ao pegar a caixa, o braço vai a 91,9% da extensão com 980 e precisaria de 101,6% com 1.060.
 
 ## A forma nasce da ficha
 
@@ -186,7 +186,7 @@ Cada medida nova entra com um defeito que ela tem de achar e um caso bom que nã
 | sola no chão | canto a mais de 2 mm do chão no apoio | pé girado 3 graus de lado |
 | joelho no apoio e altura da bacia, ao andar | menos de 15 graus, ou bacia que varia mais de 15 mm | perna de apoio a 2 graus |
 | velocidade do motor | avisa acima de 500 graus por segundo | o andar com a bacia a 35 mm, que leva o joelho a 940 |
-| peso sobre os pés, com massa por peça suposta | centro de massa fora dos pés, parado, agachado ou pegando | tronco 15 graus à frente |
+| peso sobre os pés, com massa por peça suposta | centro de massa fora dos pés, parado, agachado ou pegando | a virada sem passar o peso para o pé de apoio; o tronco 15 graus à frente não sai dos pés |
 | contorno entre níveis, na distância da troca | mais de 1,5 ponto da tela | motor do ombro ausente no celular |
 | nome fora do código | a ficha renomeada muda o sha256 da malha | condição com o nome do primeiro robô |
 | vértices, triângulos, materiais e malhas do nível | passa do que a tabela de níveis dá | as 14 carcaças com chanfro no celular; o visor em malha própria |
@@ -254,6 +254,8 @@ A entrega mínima é um robô com o medidor fixo na mão direita e um cabo à vi
 12. Fechamento: lições no `familia.json`, que `npm run lugar` imprime, e o estado do tipo na etapa 3 da raiz. A raiz não admite guia por espécie.
 
 O registro da família muda o número de famílias em `docs/COMECE-AQUI.md`, que fica fora do território: o commit leva a linha `Fora-do-territorio` com esse arquivo e o motivo.
+
+**Andamento em 2026-12-29.** As fatias 1 e 2 estão feitas e medidas nos dois robôs; os movimentos esperam a pessoa. Na 3, os três desenhos passaram pelo júri cego: conchas e facetas com 6,2 e estrutura à vista com 5,3. Os três críticos apontaram, em todos, os mesmos defeitos de lugar dos motores: ombro solto do tronco, discos para fora atrás do quadril, roda atrás do calcanhar e cintura fina. Por isso uma rodada de arranjo dos motores, com júri, entra antes da carcaça da fatia 7. O registro está em [TENTATIVAS.md](../banco-de-provas/corpo-robo-2026-12-29/TENTATIVAS.md).
 
 ## Riscos e parada
 
