@@ -8,7 +8,7 @@ export const PASSO = 5, LIMITE = 0.3;
 const RAIO = [0.5773, 0.5779, 0.5769];
 
 /* a árvore de caixas sobre os triângulos */
-function arvore(tris) {
+export function arvore(tris) {
   const caixa = [[Infinity, Infinity, Infinity], [-Infinity, -Infinity, -Infinity]];
   for (const t of tris) for (const v of t) for (let e = 0; e < 3; e += 1) { caixa[0][e] = Math.min(caixa[0][e], v[e]); caixa[1][e] = Math.max(caixa[1][e], v[e]); }
   if (tris.length <= 6) return { caixa, tris };
@@ -18,7 +18,7 @@ function arvore(tris) {
 }
 
 /* a soma dos sentidos em que o raio de `p` corta a superfície: diferente de zero, está dentro, mesmo com cascas sobrepostas na mesma peça */
-function voltas(no, p) {
+export function voltas(no, p) {
   const [lo, hi] = no.caixa;
   let t0 = 0, t1 = Infinity;
   for (let e = 0; e < 3; e += 1) { t0 = Math.max(t0, (lo[e] - p[e]) / RAIO[e]); t1 = Math.min(t1, (hi[e] - p[e]) / RAIO[e]); }
@@ -55,17 +55,17 @@ function ao(p, [a, b, c]) {
 }
 const daCaixa = (p, [lo, hi]) => { let s = 0; for (let e = 0; e < 3; e += 1) { const d = Math.max(lo[e] - p[e], 0, p[e] - hi[e]); s += d * d; } return s; };
 /* o menor quadrado de distância até a superfície, começando de `melhor` */
-function perto(no, p, melhor) {
+export function perto(no, p, melhor) {
   if (daCaixa(p, no.caixa) >= melhor) return melhor;
   if (no.tris) { for (const t of no.tris) melhor = Math.min(melhor, ao(p, t)); return melhor; }
   const [a, b] = no.filhos, ordem = daCaixa(p, a.caixa) <= daCaixa(p, b.caixa) ? [a, b] : [b, a];
   return perto(ordem[1], p, perto(ordem[0], p, melhor));
 }
 
-function amostras({ vertices: V, faces }) {
+export function amostras({ vertices: V, faces }, passo = PASSO) {
   const l = [...V], vistos = new Set();
   for (const f of faces) {
-    const [a, b, c] = f.map((i) => V[i]), lado = Math.max(Math.hypot(...menos(a, b)), Math.hypot(...menos(b, c)), Math.hypot(...menos(c, a))), n = Math.min(24, Math.ceil(lado / PASSO));
+    const [a, b, c] = f.map((i) => V[i]), lado = Math.max(Math.hypot(...menos(a, b)), Math.hypot(...menos(b, c)), Math.hypot(...menos(c, a))), n = Math.min(24, Math.ceil(lado / passo));
     for (let i = 0; i <= n; i += 1) for (let j = 0; i + j <= n; j += 1) {
       if ((i === 0 && (j === 0 || j === n)) || (i === n && j === 0)) continue;
       const q = [0, 1, 2].map((e) => a[e] + ((b[e] - a[e]) * i + (c[e] - a[e]) * j) / n), k = q.map((x) => Math.round(x * 2)).join();
@@ -80,7 +80,9 @@ export function prepararContato(ossos, pecas) {
   const indice = new Map(ossos.map((o, i) => [o.nome, i]));
   return pecas.map((q) => {
     const tris = q.faces.map((f) => f.map((i) => q.vertices[i])), no = arvore(tris);
-    return { nome: q.nome, i: indice.get(q.osso), pivo: vezes(ossos[indice.get(q.osso)].pivo, 1000), no, pontos: amostras(q), lembrado: new Map() };
+    /* a bola em volta da caixa: duas bolas que não se tocam separam o par sem conta nenhuma */
+    const meio = [0, 1, 2].map((e) => (no.caixa[0][e] + no.caixa[1][e]) / 2), raio = Math.hypot(...menos(no.caixa[1], meio));
+    return { nome: q.nome, i: indice.get(q.osso), pivo: vezes(ossos[indice.get(q.osso)].pivo, 1000), no, meio, raio, pontos: amostras(q), lembrado: new Map() };
   });
 }
 
@@ -99,7 +101,10 @@ function funda(a, b, levar, limite) {
   return maior;
 }
 
-function par(a, b, corpo, limite) {
+export const posto = (q, corpo) => (corpo ? soma(vezes(corpo.posicoes[q.i], 1000), girar(corpo.orientacoes[q.i], menos(q.meio, q.pivo))) : q.meio);
+
+/** A entrada de duas peças preparadas na postura `corpo`, em mm; zero quando não passa de `limite`. */
+export function par(a, b, corpo, limite = LIMITE) {
   const q = corpo ? [corpo.orientacoes[a.i], corpo.orientacoes[b.i]] : null;
   const volta = q && inverso(q[1]);
   const levar = (de, para, qd, vp) => (v) => soma(para.pivo, girar(vp, menos(soma(vezes(corpo.posicoes[de.i], 1000), girar(qd, menos(v, de.pivo))), vezes(corpo.posicoes[para.i], 1000))));
@@ -120,9 +125,10 @@ function par(a, b, corpo, limite) {
 /** Os pares `{ a, b, mm }` de peças de ossos diferentes em que uma entra mais de `limite` mm na outra. `corpo` é o de `cinematicaDireta`, ou nulo no repouso. */
 export function entradasNoCorpo(preparadas, corpo, limite = LIMITE) {
   const achados = [];
+  const meios = preparadas.map((q) => posto(q, corpo));
   for (let i = 0; i < preparadas.length; i += 1) for (let j = i + 1; j < preparadas.length; j += 1) {
     const a = preparadas[i], b = preparadas[j];
-    if (a.i === b.i) continue;
+    if (a.i === b.i || Math.hypot(meios[i][0] - meios[j][0], meios[i][1] - meios[j][1], meios[i][2] - meios[j][2]) > a.raio + b.raio) continue;
     const mm = par(a, b, corpo, limite);
     if (mm > limite) achados.push({ a: a.nome, b: b.nome, mm });
   }

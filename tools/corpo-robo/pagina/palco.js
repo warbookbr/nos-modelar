@@ -1,7 +1,7 @@
 /* palco.js — a cena da página do robô: cada peça presa ao seu osso, a postura lida do clipe, o que se pega ou mede e o chão que anda para trás na velocidade declarada. */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { cinematicaDireta, lerClipe, prepararEsqueleto } from '../../../modulos/movimento/src/cinematica.js';
+import { estudio } from '../estudio/sala.js';
 
 const dados = JSON.parse(document.getElementById('dados').textContent);
 document.getElementById('frase').textContent = dados.frase;
@@ -18,11 +18,11 @@ const contra = new THREE.DirectionalLight('#dce8ff', 0.8); contra.position.set(3
 
 const AFASTAMENTO = 1.0;
 /* a sala que o metal do realista reflete */
-const sala = dados.robos.some((r) => r.materiais) ? new THREE.PMREMGenerator(render).fromScene(new RoomEnvironment(), 0.03).texture : null;
+const sala = dados.robos.some((r) => r.materiais) ? new THREE.PMREMGenerator(render).fromScene(estudio(), 0.02).texture : null;
 const robos = dados.robos.map((r, k) => {
   const prep = prepararEsqueleto(r.esqueleto), grupo = new THREE.Group(), blocos = new THREE.Group(), palitos = new THREE.Group();
   const materiais = Object.fromEntries(Object.entries(r.cores).map(([n, c]) => [n, new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0.08 })]));
-  for (const [n, m] of Object.entries(r.materiais ?? {})) materiais[n] = new THREE.MeshStandardMaterial({ color: m.cor, metalness: m.metal, roughness: m.aspereza, emissive: m.luz ? m.cor : '#000000', emissiveIntensity: m.luz, envMap: sala, envMapIntensity: 0.6 });
+  for (const [n, m] of Object.entries(r.materiais ?? {})) materiais[n] = new THREE.MeshStandardMaterial({ color: m.cor, metalness: m.metal, roughness: m.aspereza, emissive: m.luz ? m.cor : '#000000', emissiveIntensity: m.luz, envMap: sala, envMapIntensity: 0.9 });
   /* o que se pega ou mede continua nas cores da ficha */
   const porOsso = r.esqueleto.ossos.map(() => { const g = new THREE.Group(); blocos.add(g); return g; });
   for (const p of r.pecas) {

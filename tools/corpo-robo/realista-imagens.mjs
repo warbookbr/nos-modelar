@@ -35,8 +35,8 @@ export function posicionar(robo, clipe, t = 0) {
 }
 
 /** As peças do robô na postura de um movimento, com o que se pega ou mede. */
-export function postas(robo, id = 'parado', parte = 0) {
-  const mov = robo.movimentos.find((m) => m.id === id), clipe = clipeComDedos(mov, robo.motores), t = parte * clipe.duracao;
+export function postas(robo, id = 'parado', parte = 0, comDedos = clipeComDedos) {
+  const mov = robo.movimentos.find((m) => m.id === id), clipe = comDedos(mov, robo.motores), t = parte * clipe.duracao;
   const pecas = posicionar(robo, clipe, t);
   for (const o of mov.objetos?.length ? cena({ ...robo, blocos: [] }, mov).em(t).objetos : []) {
     const { vertices, faces } = malhaDoObjeto(o);

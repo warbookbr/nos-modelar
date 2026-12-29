@@ -7,7 +7,7 @@ import { contorno as casco, solido } from './carcaca-solidos.js';
 export { casco };
 const VINCO = 40;
 /* a mesma linha de painel e o mesmo raio de borda nas três partes, em mm */
-export const LINHA = Object.freeze({ largura: 4, fundo: 2.4 });
+export const LINHA = Object.freeze({ largura: 3, fundo: 1.8 });
 export const BORDA = Object.freeze({ casca: 5, placa: 3.5 });
 
 /** As linhas `[h, ...valores]` em ordem de `h` viram uma função de `h` suave. */

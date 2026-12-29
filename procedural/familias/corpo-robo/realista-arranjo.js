@@ -5,14 +5,14 @@ import { posicoesDaFicha } from './esqueleto.js';
 import { cilindro, juntar, revolucao } from './realista-solidos.js';
 
 export const MATERIAIS = Object.freeze({
-  prata: { cor: '#aaaeb4', metal: 0.88, aspereza: 0.46, luz: 0 },
+  prata: { cor: '#a9adb4', metal: 0.92, aspereza: 0.43, luz: 0 },
   preto: { cor: '#1b1d21', metal: 0.3, aspereza: 0.48, luz: 0 },
   borracha: { cor: '#131416', metal: 0, aspereza: 0.85, luz: 0 },
   luz: { cor: '#ffb45a', metal: 0, aspereza: 0.4, luz: 2.2 },
 });
 
 /* a cota de cada parte; a soma é o teto do robô inteiro */
-export const ORCAMENTO = Object.freeze({ motores: 9500, pernas: 19300, bracos: 18100, tronco: 13100 });
+export const ORCAMENTO = Object.freeze({ motores: 16000, pernas: 32000, bracos: 32000, tronco: 20000 });
 
 /** A folga entre o motor e o que gira em volta dele é a `folgaDeGiro` da ficha. */
 export function arranjoDoRealista(f) {
@@ -25,18 +25,20 @@ export function arranjoDoRealista(f) {
   const abrir = m(2, [x, p.quadril, 0], 0.8 * G.diametro, 1.4 * G.espessura);
   const inclinar = m(0, [(x - abrir.diametro / 2 - 2 * g) / 2 + 1, p.quadril, 0], 0.88 * G.diametro, x - abrir.diametro / 2 - 2 * g - 2);
   const girar = m(1, [x, p.quadril - abrir.diametro / 2 - g - 0.36 * G.espessura, 0], 0.8 * G.diametro, 0.72 * G.espessura);
-  /* joelho: o disco aparece por dentro e a tampa da canela cobre por fora */
-  const joelho = m(0, [x - 4, p.joelho, 0], 0.86 * G.diametro, 0.92 * G.espessura);
-  /* tornozelo: o de lado centrado no ponto, dentro do sapato; o de inclinar ao lado dele, por fora. Nada atrás do calcanhar */
-  const lado = m(2, [x, p.tornozelo, 0], 0.56 * M.diametro, 0.9 * M.espessura);
-  const tornozelo = m(0, [x + lado.diametro / 2 + g + 0.32 * M.espessura, p.tornozelo, 0], 0.64 * M.diametro, 0.64 * M.espessura);
-  /* ombro: o de inclinar é o flange que sai do tronco */
-  const ombroAbrir = m(2, [xo, p.ombro, 0], 0.9 * M.diametro, 1.55 * M.espessura);
-  const ombroInclinar = m(0, [xo - ombroAbrir.diametro / 2 - g - 0.42 * M.espessura, p.ombro, 0], 0.96 * M.diametro, 0.84 * M.espessura);
+  /* joelho: o motor no meio do garfo da canela, que o abraça pelos dois lados; a coxa o envolve pela borda, entre as duas faces */
+  const joelho = m(0, [x, p.joelho, 0], 0.86 * G.diametro, 0.96 * G.espessura);
+  /* tornozelo: tudo dentro da largura do pé e entre as duas chapas do garfo. O de lado fica centrado no ponto, e o de inclinar, chato, encosta na chapa de fora */
+  const lado = m(2, [x, p.tornozelo, 0], 0.41 * M.diametro, 0.82 * M.espessura);
+  const tornozelo = m(0, [x + lado.diametro / 2 + g + 0.21 * M.espessura, p.tornozelo, 0], 0.52 * M.diametro, 0.42 * M.espessura);
+  /* ombro: o de inclinar fica recolhido no colar do tronco, e o flange vence o vão até o de abrir */
+  const ombroAbrir = m(2, [xo, p.ombro, 0], 0.9 * M.diametro, 1.36 * M.espessura);
+  const ombroInclinar = m(0, [xo - ombroAbrir.diametro / 2 - 9 - 0.42 * M.espessura, p.ombro, 0], 0.96 * M.diametro, 0.84 * M.espessura);
   const braco = m(1, [xo, p.ombro - ombroAbrir.diametro / 2 - g - 0.38 * M.espessura, 0], 0.86 * M.diametro, 0.76 * M.espessura);
   const cotovelo = m(0, [xo, p.cotovelo, 0], 0.84 * M.diametro, M.espessura);
   const punho = m(1, [xo, p.punho + 0.45 * P.espessura, 0], 0.96 * P.diametro, 0.9 * P.espessura);
-  const cintura = m(1, [0, p.cintura - g - 0.44 * M.espessura, 0], 1.28 * M.diametro, 0.88 * M.espessura);
+  /* cintura: o motor largo, assentado acima do ponto da junta para a bacia subir por cima dos quadris; no eixo de girar a altura é livre */
+  const cintura = m(1, [0, p.cintura + 12, 0], 1.5 * M.diametro, 0.88 * M.espessura);
+  const pisoDaCintura = cintura.centro[1] - cintura.espessura / 2, tetoDaCintura = cintura.centro[1] + cintura.espessura / 2;
 
   const esquerdos = { 'quadril-inclinar': inclinar, 'quadril-abrir': abrir, coxa: girar, canela: joelho, tornozelo, pe: lado, 'ombro-inclinar': ombroInclinar, 'ombro-abrir': ombroAbrir, braco, antebraco: cotovelo, mao: punho };
   const motores = { tronco: cintura };
@@ -72,11 +74,11 @@ export function arranjoDoRealista(f) {
   const livreDoInclinar = inclinar.centro[0] + inclinar.espessura / 2 + g, plano = (q) => q.centro[0] + q.espessura / 2;
   const volumes = {
     pernas: {
-      bacia: caixa([-72, p.quadril - 62, -70], [72, cintura.centro[1] - cintura.espessura / 2 + 6, 70]),
+      bacia: caixa([-108, p.quadril - 62, -70], [108, pisoDaCintura + 0.5, 70]),
       'quadril-inclinar': caixa([livreDoInclinar - 1, p.quadril - 45, -45], [x + 55, p.quadril + 56, 45]),
       'quadril-abrir': caixa([livreDoInclinar, girar.centro[1] - 25, -50], [x + 55, p.quadril + 45, 50]),
-      coxa: caixa([livreDoInclinar, p.joelho - 20, -68], [xo - f.palmaAoEixo - 4, p.quadril + 40, 68]),
-      canela: caixa([x - 40, p.tornozelo - 30, -68], [plano(tornozelo) + 6, p.joelho + 46, 62]),
+      coxa: caixa([livreDoInclinar, p.joelho - 48, -68], [xo - f.palmaAoEixo - 4, p.quadril + 40, 68]),
+      canela: caixa([x - 44, p.tornozelo - 20, -68], [x + 45, p.joelho + 40, 62]),
       tornozelo: caixa([x - 25, p.tornozelo - 24, -24], [tornozelo.centro[0] - tornozelo.espessura / 2, p.tornozelo + 24, 24]),
       pe: caixa([x - f.pe.largura / 2 - 4, 0, p.calcanhar - 6], [x + f.pe.largura / 2 + 4, p.tornozelo + 20, p.ponta + 4]),
     },
@@ -89,15 +91,15 @@ export function arranjoDoRealista(f) {
       dedos: caixa([mao.face - 1, mao.raiz - 82, -34], [mao.face + 26, mao.raiz + 46, mao.meioFundo + 48]),
     },
     tronco: {
-      tronco: caixa([-(xo - f.palmaAoEixo - 8), p.cintura - 3, -f.espessuraDoTronco / 2 - 40], [xo - f.palmaAoEixo - 8, pescoco - 3, f.espessuraDoTronco / 2 + 6]),
-      pescoco: caixa([-34, pescoco, -38], [34, cabeca + 12, 30]),
+      tronco: caixa([-(xo - f.palmaAoEixo - 8), tetoDaCintura - 5.5, -f.espessuraDoTronco / 2 - 40], [xo - f.palmaAoEixo - 8, pescoco - 3, f.espessuraDoTronco / 2 + 6]),
+      pescoco: caixa([-55, pescoco - 5, -60], [55, cabeca + 12, 50]),
       cabeca: caixa([-78, cabeca - 26, -82], [78, f.altura, 82]),
     },
   };
 
   /* as emendas: o que separa uma parte da vizinha, e quem desenha o quê */
   const emendas = {
-    'pernas|tronco': `plano y = ${p.cintura - 3} a ${p.cintura}: as pernas levam a bacia e o que está abaixo do motor da cintura; o tronco começa em y = ${p.cintura - 3}`,
+    'pernas|tronco': `plano y = ${Math.round(tetoDaCintura + g)}: as pernas levam a bacia, que assenta o motor da cintura; o tronco começa ${g} mm acima dele, com a saia por fora`,
     'bracos|tronco': `plano x = ${Math.round(plano(ombroInclinar) * 10) / 10}: o tronco fica antes dele (o flange do motor de ombro pode aparecer); o braço começa ${g} mm depois, no osso ombro-inclinar`,
     'bracos|pernas': `parado, a face da palma em x = ${mao.face} é o limite da coxa`,
   };
@@ -105,16 +107,19 @@ export function arranjoDoRealista(f) {
   return { p, folga: g, motores, extras, mao, volumes, emendas, pescoco, cabeca, topoDoTronco };
 }
 
+/* o mínimo de lados de um motor; os de raio a partir de 38 mm levam 40 */
+export const LADOS_DO_MOTOR = 32;
+
 /* o motor desenhado: o corpo redondo de borda chanfrada com o rego perto de cada face, o aro que separa as duas metades e o miolo de cada face */
 function desenharMotor({ eixo, centro, diametro, espessura }) {
   const e = [0, 0, 0]; e[eixo] = 1;
   const r = diametro / 2, h = espessura / 2, b = Math.min(3, h * 0.25);
   const perfil = [
-    [r * 0.42, -h + 1.6], [r * 0.5, -h], [r - b, -h], [r, -h + b],
+    [r * 0.5, -h], [r - b, -h], [r, -h + b],
     [r, -1.6], [r - 1.6, 0], [r, 1.6],
-    [r, h - b], [r - b, h], [r * 0.5, h], [r * 0.42, h - 1.6],
+    [r, h - b], [r - b, h], [r * 0.5, h],
   ];
-  return revolucao(perfil, { centro, eixo: e, n: Math.max(16, Math.min(24, Math.round(r * 0.5))), vinco: 40 });
+  return revolucao(perfil, { centro, eixo: e, n: r >= 38 ? 40 : LADOS_DO_MOTOR, vinco: 40 });
 }
 
 /** As peças dos 23 motores, cada uma no osso pai do motor que gira; `ossos` é o esqueleto de motores. */

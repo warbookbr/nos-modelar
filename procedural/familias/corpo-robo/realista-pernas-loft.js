@@ -5,12 +5,27 @@ import { perfil } from './realista-solidos.js';
 
 export { perfil };
 
-/** `n` pontos da volta em torno de (u, v), com meias medidas diferentes para menos e para mais (`um`, `ua`, `vm`, `va`); `e` 2 é elipse e acima disso os cantos enchem. */
-export function oval({ u, v, um, ua, vm, va, e = 2.5, ev = e }, n) {
-  return Array.from({ length: n }, (_, i) => {
-    const t = (2 * Math.PI * i) / n, c = Math.cos(t), s = Math.sin(t);
+const suave = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
+/** 0 fora de [de, ate], 1 no miolo, com a passagem suave em `rampa` mm. */
+export const janela = (h, de, ate, rampa = 2) => suave((h - de) / rampa) * suave((ate - h) / rampa);
+
+/**
+ * `n` pontos da volta em torno de (u, v), com meias medidas diferentes para menos e para mais (`um`, `ua`, `vm`, `va`); `e` 2 é elipse e acima disso os cantos enchem.
+ * `mordidas` são `{ t, meia, fundo }`: no ângulo `t` (graus) a volta entra `fundo` mm, numa boca de `meia` graus para cada lado. Costura e abertura saem daqui,
+ * e os ângulos são sempre os mesmos, com fundo 0 onde a mordida não vale, para os anéis terem o mesmo número de pontos.
+ */
+export function oval({ u, v, um, ua, vm, va, e = 2.5, ev = e, mordidas = [] }, n) {
+  const angulos = Array.from({ length: n }, (_, i) => (360 * i) / n);
+  for (const m of mordidas) angulos.push(...[-1, -0.6, 0, 0.6, 1].map((k) => (m.t + k * m.meia + 360) % 360));
+  const lista = [...angulos].sort((a, b) => a - b).filter((a, i, l) => !i || a - l[i - 1] > 0.2);
+  return lista.map((g) => {
+    const t = (g * Math.PI) / 180, c = Math.cos(t), s = Math.sin(t);
     const q = (k, x) => Math.sign(k) * Math.abs(k) ** (2 / x);
-    return [u + q(c, e) * Math.max(0.3, c < 0 ? um : ua), v + q(s, ev) * Math.max(0.3, s < 0 ? vm : va)];
+    const a = q(c, e) * Math.max(0.3, c < 0 ? um : ua), b = q(s, ev) * Math.max(0.3, s < 0 ? vm : va);
+    let entra = 0;
+    for (const m of mordidas) { const d = Math.abs(((g - m.t + 540) % 360) - 180); entra += m.fundo * suave((m.meia - d) / (m.meia * 0.4)); }
+    const r = Math.hypot(a, b) || 1;
+    return [u + a * (1 - entra / r), v + b * (1 - entra / r)];
   });
 }
 
@@ -26,7 +41,7 @@ function orientar(V, F, vinco) {
 }
 
 /* as alturas dos anéis: os regulares, as bordas redondas das pontas e os sulcos, cada uma com quanto entra */
-function alturas(de, ate, { passo, borda, redondo = borda, sulcos = [] }) {
+function alturas(de, ate, { passo, borda, redondo = borda, sulcos = [], extras = [] }) {
   const l = new Map(), por = (h, entra = 0) => { const k = Math.round(h * 100) / 100; l.set(k, Math.max(entra, l.get(k) ?? 0)); };
   const n = Math.max(1, Math.round((ate - de - 2 * redondo) / (passo ?? Infinity)));
   for (let i = 1; i < n; i += 1) por(de + redondo + ((ate - de - 2 * redondo) * i) / n);
@@ -34,13 +49,14 @@ function alturas(de, ate, { passo, borda, redondo = borda, sulcos = [] }) {
     const t = (Math.PI / 2) * (i / 2), entra = borda * (1 - Math.sin(t)), anda = redondo * (1 - Math.cos(t));
     por(de + anda, entra); por(ate - anda, entra);
   }
+  for (const h of extras) if (h > de + redondo && h < ate - redondo) por(h);
   for (const s of sulcos) for (const [d, e] of [[-0.5, 0], [-0.3, 1], [0.3, 1], [0.5, 0]]) por(s.h + d * s.w, e * s.d);
   return [...l].sort((a, b) => a[0] - b[0]);
 }
 
 /** O loft das voltas `secao(h, entra)` de `de` a `ate` no `eixo`. `borda` é quanto a ponta entra e `redondo` o comprimento em que ela entra. */
-export function malha({ de, ate, eixo = 1, passo, borda = 4, redondo, sulcos, secao, vinco = 40 }) {
-  const aneis = alturas(de, ate, { passo, borda, redondo, sulcos }).map(([h, entra]) => secao(h, entra).map((q) => no3(eixo, h, q)));
+export function malha({ de, ate, eixo = 1, passo, borda = 4, redondo, sulcos, extras, secao, vinco = 40 }) {
+  const aneis = alturas(de, ate, { passo, borda, redondo, sulcos, extras }).map(([h, entra]) => secao(h, entra).map((q) => no3(eixo, h, q)));
   const n = aneis[0].length, V = aneis.flat(), F = [];
   for (let a = 0; a + 1 < aneis.length; a += 1) for (let i = 0; i < n; i += 1) {
     const j = (i + 1) % n, p = a * n, q = p + n;

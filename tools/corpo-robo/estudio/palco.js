@@ -1,19 +1,47 @@
-/* palco.js — a luz de estúdio do robô realista no navegador sem tela: o metal reflete uma sala clara, uma luz principal faz sombra, o chão recebe a sombra e a oclusão de tela
-   escurece os contatos. Cada célula da folha é uma câmera sobre um grupo de malhas; a folha inteira sai num só canvas. */
+/* palco.js — a luz de estúdio do robô realista no navegador sem tela: o metal reflete um estúdio escuro com painéis de luz, uma luz principal faz sombra nas peças, o chão leva a sombra
+   de contato calculada da própria malha e a oclusão de tela escurece as frestas. Cada célula da folha é uma câmera sobre um grupo de malhas; a folha inteira sai num só canvas. */
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
+import { estudio } from './sala.js';
+
 const dados = JSON.parse(document.getElementById('dados').textContent);
+
+/* a sombra de contato: cada amostra da superfície escurece o chão embaixo dela, tanto mais quanto mais baixa, num borrão que cresce com a altura */
+function contato(malhas) {
+  const N = 512, lado = 3, tela = () => { const c = document.createElement('canvas'); c.width = c.height = N; return c; };
+  const camadas = [{ ate: 0.05, borrao: 4, peso: 1 }, { ate: 0.3, borrao: 14, peso: 0.65 }, { ate: 2, borrao: 34, peso: 0.4 }];
+  const saida = tela(), tinta = saida.getContext('2d');
+  camadas.forEach(({ ate, borrao, peso }, k) => {
+    const c = tela(), t = c.getContext('2d');
+    t.fillStyle = '#000000'; t.beginPath();
+    let soltos = 0;
+    for (const { v } of malhas) for (let i = 0; i < v.length; i += 9) {
+      const y = (v[i + 1] + v[i + 4] + v[i + 7]) / 3;
+      if (y > ate || y <= (camadas[k - 1]?.ate ?? -1)) continue;
+      const px = (j) => [(v[i + j] / lado + 0.5) * N, (v[i + j + 2] / lado + 0.5) * N];
+      const [a, b, d] = [px(0), px(3), px(6)], volta = (b[0] - a[0]) * (d[1] - a[1]) - (b[1] - a[1]) * (d[0] - a[0]);
+      t.moveTo(...a); t.lineTo(...(volta > 0 ? b : d)); t.lineTo(...(volta > 0 ? d : b)); t.closePath();
+      /* um caminho só com cem mil triângulos demora demais: vai em lotes */
+      if (++soltos % 200 === 0) { t.fill(); t.beginPath(); }
+    }
+    t.fill();
+    tinta.globalAlpha = peso; tinta.filter = `blur(${borrao}px)`; tinta.drawImage(c, 0, 0);
+  });
+  const mapa = new THREE.CanvasTexture(saida);
+  const chao = new THREE.Mesh(new THREE.PlaneGeometry(lado, lado), new THREE.MeshBasicMaterial({ map: mapa, transparent: true, depthWrite: false }));
+  chao.rotation.x = -Math.PI / 2; chao.position.y = -0.0005;
+  return chao;
+}
 
 window.desenhar = () => {
   const render = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  render.toneMapping = THREE.ACESFilmicToneMapping;
-  render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFSoftShadowMap;
-  const sala = new THREE.PMREMGenerator(render).fromScene(new RoomEnvironment(), 0.03).texture;
+  render.toneMapping = THREE.ACESFilmicToneMapping; render.toneMappingExposure = 1.05;
+  render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFShadowMap;
+  const sala = new THREE.PMREMGenerator(render).fromScene(estudio(), 0.02).texture;
   const materiais = Object.fromEntries(Object.entries(dados.materiais).map(([n, m]) => [n, new THREE.MeshStandardMaterial({
     color: m.cor, metalness: m.metal, roughness: m.aspereza, emissive: m.luz ? m.cor : '#000000', emissiveIntensity: m.luz })]));
   const folha = document.createElement('canvas');
@@ -25,7 +53,7 @@ window.desenhar = () => {
     const cena = new THREE.Scene();
     /* a silhueta é o mesmo grupo em preto chapado sobre branco */
     const preta = dados.silhuetas?.includes(nome) ? new THREE.MeshBasicMaterial({ color: '#000000' }) : null;
-    cena.background = new THREE.Color(preta ? '#ffffff' : '#8f8d87'); cena.environment = sala; cena.environmentIntensity = 0.75;
+    cena.background = new THREE.Color(preta ? '#ffffff' : '#8a8882'); cena.environment = sala; cena.environmentIntensity = 1.05;
     const caixa = new THREE.Box3();
     for (const { material, v, n } of dados.grupos[nome]) {
       const g = new THREE.BufferGeometry();
@@ -33,14 +61,13 @@ window.desenhar = () => {
       const malha = new THREE.Mesh(g, preta ?? materiais[material]); malha.castShadow = true; malha.receiveShadow = true;
       cena.add(malha); caixa.expandByObject(malha);
     }
-    const sol = new THREE.DirectionalLight('#fff4e6', 1.35);
+    const sol = new THREE.DirectionalLight('#fff4e6', 0.95);
     const meio = caixa.getCenter(new THREE.Vector3()), raio = caixa.getSize(new THREE.Vector3()).length() / 2;
-    sol.position.copy(meio).add(new THREE.Vector3(-0.6, 1.1, 0.8).normalize().multiplyScalar(raio * 3)); sol.target.position.copy(meio);
-    sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0002; sol.shadow.normalBias = raio * 0.004; sol.shadow.radius = 4;
+    sol.position.copy(meio).add(new THREE.Vector3(-0.5, 1.2, 0.9).normalize().multiplyScalar(raio * 3)); sol.target.position.copy(meio);
+    sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0002; sol.shadow.normalBias = raio * 0.004; sol.shadow.radius = 6;
     Object.assign(sol.shadow.camera, { left: -raio, right: raio, top: raio, bottom: -raio, near: raio, far: raio * 6 });
     cena.add(sol, sol.target);
-    const chao = new THREE.Mesh(new THREE.PlaneGeometry(8, 8), new THREE.ShadowMaterial({ opacity: 0.28 }));
-    chao.rotation.x = -Math.PI / 2; chao.position.y = -0.0005; chao.receiveShadow = true; if (!preta) cena.add(chao);
+    if (!preta) cena.add(contato(dados.grupos[nome]));
     grupos.set(nome, cena);
     return cena;
   };
@@ -51,20 +78,23 @@ window.desenhar = () => {
       tinta.fillStyle = '#000000'; tinta.font = 'bold 56px sans-serif'; tinta.fillText(c.letra, c.x + 15, c.y + c.h / 2 + 20);
       continue;
     }
-    const cena = grupoDe(c.grupo), camera = new THREE.PerspectiveCamera(1, c.w / c.h, 0.2, 40);
+    const cena = grupoDe(c.grupo), camera = new THREE.PerspectiveCamera(1, c.w / c.h, 4, 11);
     const distancia = 7, alvo = new THREE.Vector3(...c.alvo);
     camera.fov = (2 * Math.atan(c.meiaAltura / distancia) * 180) / Math.PI; camera.updateProjectionMatrix();
     camera.position.set(Math.sin(c.rumo) * Math.cos(c.cima), Math.sin(c.cima), Math.cos(c.rumo) * Math.cos(c.cima)).multiplyScalar(distancia).add(alvo);
     camera.lookAt(alvo);
-    render.setSize(c.w, c.h);
-    const passos = new EffectComposer(render, new THREE.WebGLRenderTarget(c.w, c.h, { samples: 4, type: THREE.HalfFloatType }));
+    /* desenhada no dobro e reduzida: a fresta fina e a borda chanfrada saem sem serrilhado nem chuvisco da oclusão */
+    const [W, H] = [c.w * 2, c.h * 2];
+    render.setSize(W, H);
+    const passos = new EffectComposer(render, new THREE.WebGLRenderTarget(W, H, { samples: 4, type: THREE.HalfFloatType }));
     passos.addPass(new RenderPass(cena, camera));
-    const oclusao = new GTAOPass(cena, camera, c.w, c.h);
-    oclusao.updateGtaoMaterial({ radius: 0.035, distanceExponent: 1.5, thickness: 0.05, scale: 1.2, samples: 16 });
+    const oclusao = new GTAOPass(cena, camera, W, H);
+    oclusao.updateGtaoMaterial({ radius: 0.045, distanceExponent: 1.4, thickness: 0.05, scale: 1.7, samples: 24 });
     if (!dados.silhuetas?.includes(c.grupo)) passos.addPass(oclusao);
     passos.addPass(new OutputPass());
     passos.render();
-    tinta.drawImage(render.domElement, c.x, c.y);
+    tinta.imageSmoothingQuality = 'high';
+    tinta.drawImage(render.domElement, c.x, c.y, c.w, c.h);
     if (c.titulo) { tinta.fillStyle = '#1b1d21'; tinta.font = '18px sans-serif'; tinta.fillText(c.titulo, c.x + 8, c.y + 22); }
     oclusao.dispose(); passos.dispose();
   }

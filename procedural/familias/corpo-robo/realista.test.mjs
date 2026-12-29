@@ -1,7 +1,7 @@
 /* O nível realista do robô: os 24 ossos comuns com os do pescoço e dos dedos depois, um motor por eixo, peças fechadas dentro do teto, nada atravessando em repouso, com a mão
  * solta e em instantes do andar e do agachar, cada parte na cota dela, o mesmo resultado a cada geração, e a medida de entrada para peça côncava com um defeito plantado.
  * ---
- * defeito: osso comum mudado, motor fora do eixo, peça aberta ou do avesso, peça de um osso que entra noutra, robô acima de 60.000 triângulos ou parte acima da cota, geração que muda de uma vez para outra
+ * defeito: osso comum mudado, motor fora do eixo, peça aberta ou do avesso, peça de um osso que entra noutra, robô acima de 100.000 triângulos, motor com menos de 32 lados ou parte acima da cota, geração que muda de uma vez para outra
  * escopo: [procedural/familias/corpo-robo/]
  * camada: rapido
  * teto: 12
@@ -10,7 +10,7 @@
  * --- */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { ORCAMENTO } from './realista-arranjo.js';
+import { LADOS_DO_MOTOR, ORCAMENTO } from './realista-arranjo.js';
 import { entradas, prepararContato } from './realista-contato.js';
 import { chapa, cilindro } from './realista-solidos.js';
 import { PARTES, contatoDoRealista, foraDoVolume, montarRealista } from './realista.js';
@@ -38,16 +38,23 @@ describe('o robô realista', () => {
     }
   });
 
-  it('as peças são fechadas, num osso, e o total cabe em 60.000 triângulos', () => {
+  it('cada motor tem 32 lados ou mais', () => {
+    for (const q of robo.blocos.filter((x) => x.motor)) {
+      const [a, b] = [0, 1, 2].filter((e) => e !== q.motor.eixo), r = (v) => Math.hypot(v[a] - q.motor.centro[a], v[b] - q.motor.centro[b]);
+      expect(new Set(q.vertices.filter((v) => r(v) > q.motor.diametro / 2 - 1e-6).map((v) => `${v[a].toFixed(3)} ${v[b].toFixed(3)}`)).size, q.nome).toBeGreaterThanOrEqual(LADOS_DO_MOTOR);
+    }
+  });
+
+  it('as peças são fechadas, num osso, e o total cabe em 100.000 triângulos', () => {
     const ossos = new Set(robo.motores.ossos.map((o) => o.nome));
     expect(new Set(robo.blocos.map((q) => q.nome)).size).toBe(robo.blocos.length);
     for (const q of robo.blocos) { expect(ossos.has(q.osso), q.nome).toBe(true); expect(abertas(q), q.nome).toBe(0); }
-    expect(robo.blocos.reduce((s, q) => s + q.faces.length, 0)).toBeLessThanOrEqual(60000);
+    expect(robo.blocos.reduce((s, q) => s + q.faces.length, 0)).toBeLessThanOrEqual(100000);
   });
 
-  it('cada parte cabe na cota dela, as cotas somam 60.000 e duas gerações saem iguais', () => {
+  it('cada parte cabe na cota dela, as cotas somam 100.000 e duas gerações saem iguais', () => {
     const faces = (l) => l.reduce((s, q) => s + q.faces.length, 0);
-    expect(Object.values(ORCAMENTO).reduce((s, v) => s + v, 0)).toBe(60000);
+    expect(Object.values(ORCAMENTO).reduce((s, v) => s + v, 0)).toBe(100000);
     expect(faces(robo.blocos.filter((q) => q.motor))).toBeLessThanOrEqual(ORCAMENTO.motores);
     for (const [nome, parte] of Object.entries(PARTES)) expect(faces(parte(ficha, robo.arranjo)), nome).toBeLessThanOrEqual(ORCAMENTO[nome]);
     expect(JSON.stringify(montarRealista(ficha).blocos)).toBe(JSON.stringify(robo.blocos));

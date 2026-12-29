@@ -2,10 +2,12 @@
  *   node tools/corpo-robo/realista.mjs medir [quadros]        triângulos por parte, peça fora do volume, medidas dos oito movimentos, peça que entra em peça e folga curta no repouso
  *   node tools/corpo-robo/realista.mjs ver [pasta]            vistas inteiras, de perto por parte e dos movimentos; padrão: tmp/robo/realista
  *   node tools/corpo-robo/realista.mjs ferramentas [pasta]    um exemplo de cada ferramenta de superfície
+ *   node tools/corpo-robo/realista.mjs conferir                 cada junta 3 graus para cada lado nas poses-chave, casca solta por osso e vão nas emendas
  * As figuras do júri cego saem de `realista-juri.mjs`.
  * A página de movimento com o realista é `corpo-robo.mjs pagina`. */
 import { pathToFileURL } from 'node:url';
 import { ORCAMENTO } from '../../procedural/familias/corpo-robo/realista-arranjo.js';
+import { contatoComFolga, pecasSoltas, vaosNasEmendas } from '../../procedural/familias/corpo-robo/realista-conferencia.js';
 import { folgasCurtas, prepararContato } from '../../procedural/familias/corpo-robo/realista-contato.js';
 import { PARTES, contatoDoRealista, foraDoVolume, medirRealista, montarRealista, verticesDoExportado } from '../../procedural/familias/corpo-robo/realista.js';
 import { ferramentas, ver } from './realista-imagens.mjs';
@@ -16,7 +18,8 @@ const n = (x, casas = 1) => x.toFixed(casas).replace('.', ',');
 export async function rodar([comando, ...resto]) {
   if (comando === 'ver') { await ver(resto[0] ?? 'tmp/robo/realista'); return 0; }
   if (comando === 'ferramentas') { await ferramentas(resto[0] ?? 'tmp/robo/realista'); return 0; }
-  if (comando !== 'medir') { console.error(`comando desconhecido "${comando ?? ''}"; aceitos: medir, ver, ferramentas`); return 1; }
+  if (comando === 'conferir') return conferir();
+  if (comando !== 'medir') { console.error(`comando desconhecido "${comando ?? ''}"; aceitos: medir, conferir, ver, ferramentas`); return 1; }
   const ficha = carregarFicha('realista'), robo = montarRealista(ficha), faces = (l) => l.reduce((s, q) => s + q.faces.length, 0);
   console.log(`${robo.motores.ossos.length} ossos, ${robo.blocos.length} peças, ${faces(robo.blocos)} triângulos, ${verticesDoExportado(robo.blocos)} vértices`);
   console.log(`   motores: ${faces(robo.blocos.filter((q) => q.motor))} de ${ORCAMENTO.motores}`);
@@ -34,6 +37,19 @@ export async function rodar([comando, ...resto]) {
   const folgas = folgasCurtas(prepararContato(robo.motores.ossos, robo.blocos));
   console.log(`${folgas.length} pares com menos de 1,5 mm no repouso${folgas.map((x) => `\n   ${x.a} e ${x.b}: ${n(x.mm, 2)} mm`).join('')}`);
   return pares.length ? 1 : 0;
+}
+
+function conferir() {
+  const robo = montarRealista(carregarFicha('realista'));
+  const vaos = vaosNasEmendas(robo);
+  for (const v of vaos) console.log(`emenda ${v.nome}: ${v.vazados} de ${v.raios} raios atravessam`);
+  const soltas = pecasSoltas(robo.blocos);
+  console.log(`${soltas.length} peças com casca solta no próprio osso`);
+  for (const x of soltas) console.log(`   ${x.peca} (${x.osso}): ${x.cascas} casca(s), a ${n(x.mm)} mm`);
+  const pares = contatoComFolga(robo);
+  console.log(`${pares.length} pares que se atravessam com uma junta 3 graus fora da pose`);
+  for (const x of pares) console.log(`   ${x.a} em ${x.b}: ${n(x.mm)} mm (${x.onde})`);
+  return 0;
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) process.exitCode = await rodar(process.argv.slice(2));

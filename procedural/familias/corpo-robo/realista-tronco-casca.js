@@ -1,5 +1,5 @@
 /* realista-tronco-casca.js — a superfície em que o tronco e a cabeça do nível realista são desenhados: um loft de seções de cantos redondos, e placas fechadas recortadas dele, com
-   espessura e borda arredondada, para a emenda entre duas placas ser um vão de verdade. Milímetro; `u` é a fração da volta (0 na frente, 0,25 em +x, 0,5 atrás) e `h` a altura. */
+   espessura e borda arredondada, a calota que fecha no alto e a moldura em degrau, para a emenda entre duas placas ser um vão de verdade. Milímetro; `u` é a fração da volta (0 na frente, 0,25 em +x, 0,5 atrás) e `h` a altura. */
 import { cruz, menos, soma, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
 import { solido } from './carcaca-solidos.js';
 import { curva, noRetangulo } from './realista-solidos.js';
@@ -45,21 +45,24 @@ function passos(largura, borda, n) {
   const meio = Array.from({ length: n - 1 }, (_, i) => [b + ((1 - 2 * b) * (i + 1)) / n, 0]);
   return [...ponta, ...meio, ...ponta.map(([s, q]) => [1 - s, q]).reverse()];
 }
+/* junta aos passos as paradas pedidas, para um degrau cair numa linha da malha */
+const com = (lista, extras) => [...lista, ...extras.filter((x) => !lista.some(([s]) => Math.abs(s - x) < 0.012)).map((x) => [x, 0])].sort((a, b) => a[0] - b[0]);
 const comprimento = (f) => Array.from({ length: 9 }, (_, i) => f(i / 8)).reduce((s, p, i, l) => (i ? s + Math.hypot(...menos(p, l[i - 1])) : 0), 0);
 
 /**
  * Uma placa sobre o loft `L`. `u0` e `u1` são as beiradas laterais (número ou função de `h`), `h0` e `h1` as de baixo e de cima (número ou função de `s`, de 0 a 1 entre u0 e u1).
  * Fora do anel, as costas da placa são um leque até o meio do contorno de dentro, escondido no corpo, para não gastar triângulo no que não se vê.
+ * `onde` troca as beiradas por uma função `(s, t) => [u, h]`, e `se` e `te` são paradas a mais da malha.
  * A face de fora fica a `fora` mm da superfície (número ou função de `s, t`) e a placa tem `grossura` mm. `volta` fecha a placa em anel. `n` e `m` são as divisões.
  */
-export function placa(L, { u0 = 0, u1 = 1, h0, h1, fora = 0, grossura = 6, borda = 3, n = 10, m = 8, volta = false }) {
-  const emST = (s, t) => {
+export function placa(L, { u0 = 0, u1 = 1, h0, h1, fora = 0, grossura = 6, borda = 3, n = 10, m = 8, volta = false, onde = null, se = [], te = [] }) {
+  const emST = onde ?? ((s, t) => {
     const base = valor(h0, s), topo = valor(h1, s), h = misto(base, topo, t);
     return [volta ? s : misto(valor(u0, h), valor(u1, h), s), h];
-  };
+  });
   const em = (s, t, d) => { const [u, h] = emST(s, t); return L.afastado(u, h, d); };
-  const S = volta ? Array.from({ length: n }, (_, i) => [i / n, 0]) : passos(comprimento((s) => em(s, 0.5, 0)), borda, n);
-  const T = passos(comprimento((t) => em(0.5, t, 0)), borda, m);
+  const S = volta ? Array.from({ length: n }, (_, i) => [i / n, 0]) : com(passos(comprimento((s) => em(s, 0.5, 0)), borda, n), se);
+  const T = com(passos(comprimento((t) => em(0.5, t, 0)), borda, m), te);
   const I = S.length, J = T.length, V = [], F = [];
   for (const dentro of [false, true]) for (const [s, qs] of S) for (const [t, qt] of T) {
     const q = Math.max(qs, qt), d = typeof fora === 'function' ? fora(s, t) : fora;
@@ -105,4 +108,44 @@ export function miolo(L, { fora = 0, borda = 8, n = 40, m = 14, de = L.h0, ate =
     for (let i = 0; i < n; i += 1) { const j = (i + 1) % n; F.push(vira ? [c, k * n + j, k * n + i] : [c, k * n + i, k * n + j]); }
   }
   return solido(V, F, 46);
+}
+
+/**
+ * A calota: de uma beirada `h0(u)` até o alto do loft, fechada num ponto, para o contorno do alto não ter quina. `grossura` mm de parede e a beirada de raio `borda`.
+ */
+export function calota(L, { h0, fora = 4, grossura = 6, borda = 3, n = 48, m = 14 }) {
+  const V = [], F = [], niveis = [[0, 1], [0.012, 0.3], [0.04, 0], ...Array.from({ length: m }, (_, i) => [0.04 + 0.96 * Math.sin((Math.PI / 2) * ((i + 1) / (m + 0.35))) ** 0.9, 0])];
+  const J = niveis.length;
+  for (const dentro of [false, true]) for (let i = 0; i < n; i += 1) {
+    const u = i / n, base = h0(u);
+    for (const [t, q] of niveis) V.push(L.afastado(u, misto(base, L.h1, t), dentro ? fora - grossura : fora - q * borda));
+  }
+  const id = (d, i, j) => d * n * J + (i % n) * J + j;
+  const quadra = (a, b, c, d) => F.push([a, b, c], [a, c, d]);
+  const topo = [false, true].map((dentro) => { const p = L.ponto(0, L.h1), q = L.ponto(0.5, L.h1); return V.push([0, L.h1 + (dentro ? fora - grossura : fora), (p[2] + q[2]) / 2]) - 1; });
+  for (let i = 0; i < n; i += 1) {
+    for (let j = 0; j + 1 < J; j += 1) {
+      quadra(id(0, i, j), id(0, i + 1, j), id(0, i + 1, j + 1), id(0, i, j + 1));
+      quadra(id(1, i + 1, j), id(1, i, j), id(1, i, j + 1), id(1, i + 1, j + 1));
+    }
+    quadra(id(1, i, 0), id(1, i + 1, 0), id(0, i + 1, 0), id(0, i, 0));
+    F.push([id(0, i, J - 1), id(0, i + 1, J - 1), topo[0]], [id(1, i + 1, J - 1), id(1, i, J - 1), topo[1]]);
+  }
+  return solido(V, F, 50);
+}
+
+/**
+ * A moldura em degrau: um anel entre dois contornos fechados `fora(k)` e `dentro(k)` em `[u, h]`, com o corte `[[w, mm]]` (w de 0, o contorno de fora, a 1, o de dentro) fechado sobre si.
+ */
+export function moldura(L, { de, ate, corte, n = 44, vinco = 30 }) {
+  const V = [], F = [], J = corte.length;
+  for (let i = 0; i < n; i += 1) {
+    const a = de(i / n), b = ate(i / n);
+    for (const [w, d] of corte) V.push(L.afastado(misto(a[0], b[0], w), misto(a[1], b[1], w), d));
+  }
+  for (let i = 0; i < n; i += 1) for (let j = 0; j < J; j += 1) {
+    const p = i * J + j, q = i * J + ((j + 1) % J), r = ((i + 1) % n) * J + j, s = ((i + 1) % n) * J + ((j + 1) % J);
+    F.push([p, r, s], [p, s, q]);
+  }
+  return solido(V, F, vinco);
 }
