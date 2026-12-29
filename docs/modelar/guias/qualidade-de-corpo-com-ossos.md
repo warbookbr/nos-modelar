@@ -2,43 +2,43 @@
 
 Este guia vale para todo corpo com ossos do gerador, do humano ao quadrúpede. Quem modela usa as tabelas para saber o que será cobrado. O crítico recebe só as perguntas da seção "As perguntas para o olho". O revisor procura o que as medidas deixam passar. Quem conduz confere que toda pergunta teve resposta. O jeito de fazer o corpo está em [modelar-corpo-com-ossos.md](modelar-corpo-com-ossos.md). Nas tabelas, `corpo guardar` quer dizer `npm run corpo -- guardar <ficha>`, e o mesmo vale para `movimento` e `pacote`. Toda pergunta está escrita de modo que "sim" é a resposta boa.
 
-A situação "barra" quer dizer que um comando ou teste recusa o objeto novo, dentro do que a linha diz que ele mede. "Avisa" é a medida ou prova que só informa, só olha alguns personagens ou depende de alguém rodá-la à mão. "Protótipo" foi feito em ensaio e ainda não confere o que o gerador entrega. "Olho" é o que só alguém olhando ou lendo responde hoje. "Não existe" é o que ninguém responde ainda, e a linha diz o que falta. São 100 perguntas: 21 barram, 15 avisam, 14 estão em protótipo, 13 dependem do olho e 37 ainda não têm resposta.
+A situação "barra" quer dizer que um comando ou teste recusa o objeto novo, dentro do que a linha diz que ele mede. "Avisa" é a medida ou prova que só informa, só olha alguns personagens ou depende de alguém rodá-la à mão. "Protótipo" foi feito em ensaio e ainda não confere o que o gerador entrega. "Olho" é o que só alguém olhando ou lendo responde hoje. "Não existe" é o que ninguém responde ainda, e a linha diz o que falta. São 100 perguntas: 22 barram, 23 avisam, 9 estão em protótipo, 13 dependem do olho e 33 ainda não têm resposta.
 
 ## Parado
 
 | Nº | Área | Pergunta | Quem | Com que comando ou imagem | Situação |
 | --- | --- | --- | --- | --- | --- |
-| P1 | visual | Cabeça, ombros, tórax, coxas, mãos, pés e braços têm a proporção de um adulto medido? | medida | faixas de homem e de mulher à parte; o repositório só confere a altura, e o braço vem do esqueleto preso aos movimentos aprovados | protótipo |
-| P2 | visual | De lado, a lombar entra e a nádega chega ao plano das costas? | medida | corte de perfil na altura da cintura e do quadril | protótipo |
-| P3 | visual | O braço, o antebraço e a perna voltam a engrossar onde ficam os músculos? | medida | circunferência ao longo do osso | protótipo |
-| P4 | visual | Magro, médio, forte e pesado têm a massa que o nome promete? | medida | volume da malha e medida de cada região contra o médio | protótipo |
+| P1 | visual | Cabeça, ombros, tórax, coxas, mãos, pés e braços têm a proporção de um adulto medido? | medida | `corpo medir` compara o corpo parado com a tabela por compleição de `alvos-de-proporcao.json`; só os limites lidos no original recusam, e `corpo guardar` não a roda | avisa |
+| P2 | visual | De lado, a lombar entra e a nádega chega ao plano das costas? | medida | `corpo medir`, no perfil de lado da mesma tabela; só avisa | avisa |
+| P3 | visual | O braço, o antebraço e a perna voltam a engrossar onde ficam os músculos? | medida | `corpo medir`, nas voltas de braço, antebraço, coxa e panturrilha; só avisa | avisa |
+| P4 | visual | Magro, médio, forte e pesado têm a massa que o nome promete? | medida | `corpo medir --compleicao=<c>`, com o IMC pelo volume e as regiões contra o alvo dela; só avisa | avisa |
 | P5 | visual | Olhos, nariz, boca, orelhas e queixo estão no lugar? | medida | `corpo guardar`; faixas em `medidas-do-rosto.js` | barra |
 | P6 | visual | O rosto da pessoa viva parece vivo? | crítico | rosto de frente e em três quartos, sem legenda | olho |
-| P7 | visual | O cabelo tem mechas e contorno próprio, visto de costas e de lado? | crítico | cabeça de costas, de lado e só em contorno preto; a folha de rosto não tem a vista de costas | olho |
+| P7 | visual | O cabelo tem mechas e contorno próprio, visto de costas e de lado? | crítico | `corpo imagens`, cabeça com a nuca, e a folha em silhueta | olho |
 | P8 | visual | O pé descalço lê como pé, com calcanhar, peito do pé e dedos? | crítico | pé de lado, de cima e em três quartos; hoje o gerador só faz a forma de sapato | protótipo |
 | P9 | visual | O contorno do tronco, do pescoço à coxa, corre sem degrau nas emendas? | medida | mudança de inclinação ao longo do contorno; o pescoço ainda está fora | protótipo |
 | P10 | visual | Com luz de lado, a pele está lisa onde deveria ser lisa? | medida | falta medir o ângulo entre faces vizinhas; até lá, crítico com cor neutra | não existe |
-| P11 | visual | Todas as partes parecem do mesmo modelo? | crítico | corpo inteiro em cor neutra, quatro vistas | olho |
+| P11 | visual | Todas as partes parecem do mesmo modelo? | crítico | `corpo imagens`, repouso em cor neutra com luz de lado | olho |
 | P12 | visual | Dois personagens lado a lado parecem pessoas diferentes? | crítico | `npm run humanoide:lote -- pagina`; a medida de semelhança não foi feita | olho |
 | P13 | visual | Cada detalhe que o nível gráfico promete aparece na malha? | crítico | falta escrever a lista de cada nível; depois, os dois níveis na mesma luz | não existe |
 | P14 | visual | Toda mancha tem causa que se reconhece, e a ferida parece um rasgo com fundo? | crítico | corpo pintado de perto, de frente e de costas, e cada ferida com luz de lado | olho |
 | P15 | visual | A cor passa pelas emendas da imagem sem salto à vista? | medida | `pintor.test.mjs`; só mede dois personagens | avisa |
 | P16 | visual | O desenho cai na pele sem espelhar, sem esticar e com pontos suficientes no rosto? | medida | `medidas-da-imagem.js`; só roda no teste das quatro fichas salvas | avisa |
 | P17 | mecânica | A malha é fechada, com as faces para fora, sem face atravessar outra? | medida | `corpo guardar`; na versão em partes, uma peça pode entrar na outra | barra |
-| P18 | mecânica | Todo ponto da pele tem peso com a soma certa, em osso que existe e que está perto dele? | medida | `corpo guardar` | barra |
-| P19 | mecânica | Em volta de cada junta, o peso muda aos poucos entre pontos vizinhos? | medida | diferença de peso por aresta; só o ombro foi feito | protótipo |
-| P20 | mecânica | Cada braço e cada perna têm a mesma grossura dos dois lados, sem anel estrangulado? | medida | `corpo guardar`; anel leve e igual dos dois lados passa, e tronco, mão e pé ficam fora | barra |
+| P18 | mecânica | Todo ponto da pele tem peso com a soma certa, em osso que existe e que está perto dele? | medida | `corpo guardar`; na versão de longe, um ponto da coxa com 40% na canela passa em parte dos corpos | barra |
+| P19 | mecânica | Em volta de cada junta, o peso muda aos poucos entre pontos vizinhos? | medida | `corpo guardar` recusa a junta sem nenhum ponto de peso dividido; a diferença por aresta só foi feita no ombro | protótipo |
+| P20 | mecânica | Cada braço e cada perna têm a mesma grossura dos dois lados, sem anel estrangulado? | medida | `corpo guardar`; anel leve e igual dos dois lados passa, na versão de longe também o do antebraço 35% mais fino, e tronco, mão e pé ficam fora | barra |
 | P21 | mecânica | Cada ponto de um lado tem o par do outro, na posição e no peso? | medida | conta de pontos sem par; assimetria de propósito se declara | protótipo |
-| P22 | mecânica | Nenhum ponto isolado salta para fora ou afunda? | medida | falta medir a distância de cada ponto à superfície dos vizinhos | não existe |
+| P22 | mecânica | Nenhum ponto isolado salta para fora ou afunda? | medida | `corpo guardar` recusa o ponto que salta para fora dos vizinhos; a cabeça, a mão, o pé e o ponto afundado ficam fora | barra |
 | P23 | mecânica | O pivô de cada junta fica dentro do membro, na altura em que a pele dobra? | medida | falta medir o pivô contra o centro do corte da malha | não existe |
 | P24 | mecânica | De perto, os dedos existem, separados, com tamanho de dedo e punho sem quebra? | medida | `corpo guardar`; limites em `medidas-da-mao.js` | barra |
 | P25 | mecânica | De frente, a axila não deixa ver o fundo? | medida | `ombro.test.mjs`; só mede o Zumbi B | avisa |
 | P26 | física | O centro de massa cai dentro da área dos pés apoiados? | medida | falta somar a massa por osso; vale também no início e no fim do golpe | não existe |
 | P27 | otimização | Sobram, no teto da plataforma, triângulos e ossos para roupa, cabelo e acessórios? | medida | falta a reserva escrita por plataforma | não existe |
 | P28 | processo | A ficha salva, reaberta em outra máquina, dá a mesma malha, cor e imagem? | medida | `corpo conferir`, repetido no CI | barra |
-| P29 | processo | O corpo mostrado ao crítico ou à pessoa sai inteiro de uma ficha salva? | revisor | falta a imagem trazer o nome e o sha256 da ficha | não existe |
+| P29 | processo | O corpo mostrado ao crítico ou à pessoa sai inteiro de uma ficha salva? | revisor | `corpo imagens` escreve o nome e o sha256 da ficha em cada figura, menos no modo do crítico | avisa |
 | P30 | processo | Um dado errado é recusado dizendo o campo a consertar? | medida | `corpo guardar`; opção nova pede um caso errado por campo no teste | barra |
-| P31 | processo | Com um defeito de cada tipo plantado, as medidas acusam todos, e nenhum no corpo certo? | medida | lista única de defeitos, rodada em cada corpo novo | protótipo |
+| P31 | processo | Com um defeito de cada tipo plantado, as medidas acusam todos, e nenhum no corpo certo? | medida | `defeitos.test.mjs`, com os defeitos de `defeitos-plantados.json` num corpo salvo e no reprovado; o corpo novo não entra sozinho | avisa |
 | P32 | processo | De um sorteio grande de personagens que ninguém ajustou, a parte combinada passa em tudo? | medida | falta o sorteio com taxa mínima; os de hoje são pequenos, do ombro e da mão | não existe |
 | P33 | processo | O menor de idade tem tronco, quadril e pernas cobertos na malha pronta? | medida | falta contar as faces de pele; hoje se confere só o que a ficha declara | não existe |
 | P34 | processo | Todo limite que recusa diz de onde veio, para quem vale e o que é suposição? | revisor | leitura dos arquivos da seção "Onde está cada limite" | olho |
@@ -48,15 +48,15 @@ A situação "barra" quer dizer que um comando ou teste recusa o objeto novo, de
 
 | Nº | Área | Pergunta | Quem | Com que comando ou imagem | Situação |
 | --- | --- | --- | --- | --- | --- |
-| M1 | visual | De corpo inteiro, no pior instante de cada movimento, o corpo ainda parece um corpo? | crítico | vistas que quem construiu não escolheu; `corpo imagens` só dá o pior instante ampliado, e só do neutro e do zumbi | olho |
+| M1 | visual | De corpo inteiro, no pior instante de cada movimento, o corpo ainda parece um corpo? | crítico | `corpo imagens --critico`, de qualquer ficha ou corpo em ensaio, com os piores instantes da medida e uma vista sorteada | olho |
 | M2 | visual | Sem rótulo, o andar da pessoa viva se separa do andar do zumbi? | crítico | `movimento tira`, de lado e de frente; ainda não há movimento de pessoa viva | olho |
-| M3 | mecânica | Dobrada, cada junta guarda volume, seção e cintura, e a pele do pescoço não estica demais? | medida | `corpo guardar`, nas poses e nos clipes do zumbi | barra |
+| M3 | mecânica | Dobrada, cada junta guarda volume, seção e cintura, e a pele do pescoço não estica demais? | medida | `corpo guardar`, nas poses e em todos os movimentos do corpo | barra |
 | M4 | mecânica | No meio de cada osso e na manga, a pele não dobra sobre si nem afina? | medida | `corpo guardar`, com exceções nomeadas na manga; tronco, pescoço, mão e pé ficam fora | barra |
 | M5 | mecânica | No resto do corpo, a pele não estica demais? | medida | falta a mesma conta para axila, virilha e joelho | não existe |
 | M6 | mecânica | Joelho, cotovelo, ombro, virilha, nádega e calcanhar dobram sem bico? | medida | ângulo da quina em cada junta; no repositório só há o do ombro, em poucos personagens, e falta a barriga contra a coxa | protótipo |
 | M7 | mecânica | Nenhuma face vira do avesso nem some? | medida | `corpo medir` conta, sem limite | avisa |
 | M8 | mecânica | Nenhuma parte do corpo entra em outra? | medida | `corpo medir` lista as partes e o instante; só `candidatos.test.mjs` barra, para a mão, em dois corpos | avisa |
-| M9 | mecânica | Todas as juntas foram medidas em todos os movimentos que o personagem usa? | medida | falta a conta; as três quedas ficam fora, e o perseguir só se mede em dois corpos | não existe |
+| M9 | mecânica | Todas as juntas foram medidas em todos os movimentos que o personagem usa? | medida | `corpo guardar` e `medir`, em todos os movimentos do corpo da biblioteca, dizendo o que não mediu e por quê; as quedas saem à parte e não recusam | avisa |
 | M10 | mecânica | Na passagem de um movimento a outro, a pele guarda os mesmos limites? | medida | mistura de dois clipes com o osso auxiliar à parte; ensaiado, sem teste | protótipo |
 | M11 | mecânica | Em cada posição da mão e no caminho entre elas, os dedos dobram sem se atravessar? | medida | medida da mão com ossos de dedo, que o gerador ainda não tem | protótipo |
 | M12 | mecânica | A roupa de malha própria ou a peça presa ao osso fica no lugar, sem a pele furar? | medida | falta medir o vão e a entrada entre camadas | não existe |
@@ -77,7 +77,7 @@ A situação "barra" quer dizer que um comando ou teste recusa o objeto novo, de
 | M27 | física | A volta do golpe parece natural, sem aceleração estranha? | pessoa | `movimento pagina`, em velocidade normal | olho |
 | M28 | física | No instante do contato, a mão está no alcance e na altura declarados? | medida | falta declarar o alcance e medir | não existe |
 | M29 | física | O movimento passa nas medidas com o esqueleto de outra altura? | medida | ensaio de adaptação do passo pela perna | protótipo |
-| M30 | processo | Depois de um conserto, nenhuma medida do corpo inteiro piorou? | revisor | falta o comando de antes e depois; as vistas são do revisor | não existe |
+| M30 | processo | Depois de um conserto, nenhuma medida do corpo inteiro piorou? | medida | `corpo medir <depois> --contra=<antes>`, na forma parada e, por junta e osso, em movimento; `--gravar` guarda o antes | avisa |
 
 ## Exportação
 
@@ -87,7 +87,7 @@ A situação "barra" quer dizer que um comando ou teste recusa o objeto novo, de
 | E2 | processo | O movimento da biblioteca é o que a pessoa aprovou? | medida | `movimento conferir` | barra |
 | E3 | processo | O pacote sem aprovação é recusado ou sai marcado como rascunho? | medida | falta; o pacote não lê a aprovação | não existe |
 | E4 | processo | Qualquer personagem salvo vira pacote por comando, sem passo manual? | medida | falta; `corpo exportar` só aceita os corpos do catálogo | não existe |
-| E5 | mecânica | Cada ponto da pele usa no máximo os ossos que a plataforma aceita? | medida | exportador e `pacote montar`; `corpo guardar` não conta | barra |
+| E5 | mecânica | Cada ponto da pele usa no máximo os ossos que a plataforma aceita? | medida | `corpo guardar` conta contra o pacote da web; exportador e `pacote montar` | barra |
 | E6 | mecânica | A malha do arquivo final, com os números arredondados, passa nas mesmas medidas? | medida | falta ler o `.glb` do pacote e medir de novo | não existe |
 | E7 | mecânica | A Unity põe cada osso onde a nossa conta põe? | jogo | ensaio feito à parte; a prova do pacote não compara posição de osso | protótipo |
 | E8 | mecânica | Os nomes de osso, malha, material, clipe, nível e evento seguem iguais, ou a troca foi declarada? | medida | `pacote montar` e `pacote comparar`; sem a versão anterior na pasta, nada se compara | barra |
@@ -104,9 +104,9 @@ A situação "barra" quer dizer que um comando ou teste recusa o objeto novo, de
 
 | Nº | Área | Pergunta | Quem | Com que comando ou imagem | Situação |
 | --- | --- | --- | --- | --- | --- |
-| J1 | visual | De perto e de longe, dá para dizer se é vivo ou zumbi, para que lado está virado e o que faz? | crítico | três respostas à parte; `corpo pagina`, botões "a 4 m" e "a 15 m", só com os corpos do catálogo, e depois a tela do jogo | olho |
+| J1 | visual | De perto e de longe, dá para dizer se é vivo ou zumbi, para que lado está virado e o que faz? | crítico | `corpo imagens`, o tamanho da tela a 4, 15 e 25 m, e depois a tela do jogo | olho |
 | J2 | visual | O corpo de perto e o de longe têm a mesma silhueta e as mesmas cores? | medida | falta sobrepor os dois contornos na distância da troca | não existe |
-| J3 | visual | Em movimento, a troca de perto para longe passa despercebida? | crítico | quadros seguidos na distância da troca, no tamanho da tela | olho |
+| J3 | visual | Em movimento, a troca de perto para longe passa despercebida? | crítico | `corpo imagens`, quadros seguidos; a troca de malha na distância ainda não entra | olho |
 | J4 | visual | A pessoa viu o personagem no jogo, com a luz e a câmera de lá, e gostou? | pessoa | jogo aberto; a lista está em [PARA-VER.md](../banco-de-provas/corpo-por-nivel-2026-12-26/PARA-VER.md) | olho |
 | J5 | mecânica | Nada faltou na instalação, nem arquivo nem imagem? | medida | o instalador do pacote recusa | barra |
 | J6 | mecânica | O que foi montado é igual ao que geramos, e atualizar mantém o que o jogo pôs? | revisor | `prova-unity/rodar.mjs`, à mão, porque o CI não tem Unity | avisa |
@@ -166,4 +166,4 @@ Nenhuma medida aprova forma. Passar em todas só autoriza mostrar o corpo ao cr�
 
 ## Onde está cada limite
 
-Os números ficam só nestes arquivos. Dobra, volume, manga, pescoço, peso solto e grossura estão em [limites.js](../../../procedural/familias/corpo/limites.js). O rosto, a mão e a imagem têm cada um o seu: [medidas-do-rosto.js](../../../procedural/familias/corpo/medidas-do-rosto.js), [medidas-da-mao.js](../../../procedural/familias/corpo/medidas-da-mao.js) e [medidas-da-imagem.js](../../../procedural/familias/corpo/medidas-da-imagem.js). Apoio, chão, ciclo, velocidade e folga das juntas estão no [medidas.js do movimento](../../../modulos/movimento/src/medidas.js), e o limite de cada junta e as exceções aceitas em [esqueletos.js](../../../procedural/movimentos/esqueletos.js) e [excecoes.js](../../../procedural/movimentos/excecoes.js). Os tetos por plataforma e as distâncias de troca estão no [perfis.js do pacote](../../../modulos/pacote-gltf/src/perfis.js). As provas da Unity são [rodar.mjs](../../../modulos/pacote-gltf/prova-unity/rodar.mjs) e [medir.mjs](../../../modulos/pacote-gltf/prova-unity/medir.mjs).
+Os números ficam só nestes arquivos. Dobra, volume, manga, pescoço, peso solto, grossura e ponto que salta estão em [limites.js](../../../procedural/familias/corpo/limites.js). Os alvos de proporção estão em [alvos-de-proporcao.json](../../../procedural/familias/corpo/alvos-de-proporcao.json). O rosto, a mão e a imagem têm cada um o seu: [medidas-do-rosto.js](../../../procedural/familias/corpo/medidas-do-rosto.js), [medidas-da-mao.js](../../../procedural/familias/corpo/medidas-da-mao.js) e [medidas-da-imagem.js](../../../procedural/familias/corpo/medidas-da-imagem.js). Apoio, chão, ciclo, velocidade e folga das juntas estão no [medidas.js do movimento](../../../modulos/movimento/src/medidas.js), e o limite de cada junta e as exceções aceitas em [esqueletos.js](../../../procedural/movimentos/esqueletos.js) e [excecoes.js](../../../procedural/movimentos/excecoes.js). Os tetos por plataforma e as distâncias de troca estão no [perfis.js do pacote](../../../modulos/pacote-gltf/src/perfis.js). As provas da Unity são [rodar.mjs](../../../modulos/pacote-gltf/prova-unity/rodar.mjs) e [medir.mjs](../../../modulos/pacote-gltf/prova-unity/medir.mjs).

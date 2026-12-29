@@ -2,13 +2,16 @@
 import { ESQUELETO_DO_CORPO } from './esqueleto.js';
 import { PERFIS } from './perfis.js';
 import { SO_DE_PERTO, corpoDoPerfil, corpoRigidoDoPerfil } from './cabeca-no-corpo.js';
+import { defeitoDasOpcoes } from './tubos.js';
 
 export { ESQUELETO_DO_CORPO };
 const guardados = new Map(); let feitas = 0;
 /** Quantas malhas este processo já gerou. A importação da família não gera nenhuma. */
 export const malhasFeitas = () => feitas;
 /** A malha pelos parâmetros completos da família. A última de cada pedido fica guardada, porque a receita e a semente pedem a mesma, e sai uma cópia dela. */
-export function corpo({ corpo: qual, nivel, transicao, ossosPorVertice, detalhe = 'perto', imagem = 'sem' }) {
+export function corpo({ corpo: qual, nivel, transicao, ossosPorVertice, detalhe = 'perto', imagem = 'sem', ...resto }) {
+  const defeito = Object.keys(resto).length ? `a opção '${Object.keys(resto)[0]}' não existe; existem: corpo, nivel, transicao, ossosPorVertice, detalhe, imagem` : defeitoDasOpcoes({ transicao, ossosPorVertice }, ['transicao', 'ossosPorVertice']);
+  if (defeito) throw new Error(`corpo: ${defeito}`);
   if (!Object.hasOwn(PERFIS, qual)) throw new Error(`corpo: o corpo '${qual}' não existe; existem: ${Object.keys(PERFIS).join(', ')}`);
   if (nivel !== 0 && nivel !== 1) throw new Error(`corpo: o nível ${nivel} não existe; use 0 (em partes) ou 1 (contínuo)`);
   if (!['perto', 'longe'].includes(detalhe)) throw new Error(`corpo: o detalhe '${detalhe}' não existe; use perto ou longe`);

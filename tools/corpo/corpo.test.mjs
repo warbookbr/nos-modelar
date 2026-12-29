@@ -4,7 +4,7 @@
  * escopo: [tools/corpo/, procedural/familias/corpo/]
  * camada: lento
  * teto: 90
- * origem: plano de corpo com ossos e movimento, fatia 3, 2026-12-26; desde a fatia 5 dos humanoides `conferir` roda os treze movimentos
+ * origem: plano de corpo com ossos e movimento, fatia 3, 2026-12-26; desde a fatia 5 dos humanoides `conferir` roda os treze movimentos, e desde a fatia 10 do corpo por nível todos os do corpo
  * prova: tools/corpo/corpo.test.mjs, caso "recusa corpo e comando que não existem"
  * --- */
 import { spawnSync } from 'node:child_process';
@@ -47,6 +47,8 @@ describe('a ferramenta do corpo', () => {
     /* medir aceita uma ficha, pelo nome ou pelo caminho; guardar com --de, um nome novo */
     expect(lerArgumentos(['medir', 'pessoa-1']).quais).toEqual(['pessoa-1']); expect(lerArgumentos(['medir', 'tmp/a.json']).quais).toEqual(['tmp/a.json']);
     expect(lerArgumentos(['guardar', 'novo', '--de=a.json'])).toMatchObject({ quais: ['novo'], de: 'a.json', substituir: false }); expect(() => lerArgumentos(['guardar', 'novo'])).toThrow(/não existe/); expect(() => lerArgumentos(['guardar', '--de=a.json'])).toThrow(/--de pede/);
+    /* imagens aceita ficha, perfil e arquivo, e recusa o que não é dela */
+    expect(lerArgumentos(['imagens', 'pessoa-1', '--critico', '--semente=3'])).toMatchObject({ quais: ['pessoa-1'], critico: true, semente: 3 }); expect(lerArgumentos(['imagens']).quais).toEqual(['neutro', 'zumbi']); expect(lerArgumentos(['imagens', 'tmp/a.json.gz#forte']).quais).toEqual(['tmp/a.json.gz#forte']); expect(() => lerArgumentos(['imagens', '--semente=x'])).toThrow(/--semente é x/); expect(() => lerArgumentos(['medir', '--critico'])).toThrow(/medir não usa --critico/);
     const c = rodar('conferir'); expect(c.status).toBe(0); expect(c.stdout).toMatch(/zumbi-b: a mesma malha/);
   });
 });

@@ -44,6 +44,7 @@ export const LIMITES_DO_OSSO = Object.freeze({
   solto: 0.01, // peso em osso a três passos ou mais no esqueleto: os corpos certos não têm nenhum
   aperto: 0.2, // repouso estrangulado entre dois lados mais largos: em partes da largura que a ficha pede: 384 malhas sorteadas em toda a faixa de compleição até 0,18; o anel 35% mais fino dá 0,29
   desigual: 0.08, // raio contra o do osso par, no repouso: salvas e sorteadas até 0,045; o anel engrossado em 12% dá 0,11
+  saliente: 15.5, // milímetros que um ponto passa do vizinho que mais sai: salvas até 14,5 (entre as pernas), 156 sorteadas até 14,7, o corpo sem roupa até 7,6; o caroço de 25 mm na nádega dá de 16,7 para cima
 });
 const duas = (x) => x.toFixed(2), porcento = (x) => `${Math.round(100 * x)}%`, altura = (l) => `${l.osso} a ${porcento(l.t)} do comprimento`;
 /** As recusas do peso solto, de `pesoSolto`. */
@@ -55,6 +56,12 @@ export function recusasDoPeso({ ilhas, soltos }, L = LIMITES_DO_OSSO) {
 export function recusasDoRepouso(medidas, L = LIMITES_DO_OSSO) {
   return medidas.flatMap((m) => [...(m.aperto > L.aperto ? [`repouso, ${altura({ osso: m.osso, t: m.ondeAperto })}: estrangulado ${porcento(m.aperto)}`] : []), ...(m.desigual > L.desigual ? [`repouso, ${altura({ osso: m.osso, t: m.ondeDesigual })}: ${porcento(m.desigual)} mais fino que o par`] : [])]);
 }
+/** As recusas da junta sem peso dividido, de `juntasSemDivisao`: o osso sem peso e a junta dura num lado só recusam sempre. A dura dos dois lados só com `doisLados`, que é
+ *  da ficha salva, como a manga: 6 de 156 fichas sorteadas, que de perto passam nas poses e nos 13 clipes, saem com o ombro ou o joelho assim. */
+export const recusasDaDivisao = (juntas, { doisLados = false } = {}) => juntas.filter((j) => doisLados || j.semPeso || j.soDeUmLado)
+  .map((j) => `repouso, ${j.osso}: ${j.semPeso ? 'nenhum ponto pesa neste osso' : `nenhum ponto divide o peso com ${j.pai} nem com um osso acima dele`}, e a junta dobra como peça dura`);
+/** A recusa do ponto que salta, de `pontoSaliente`. */
+export const recusasDoSaliente = (p, L = LIMITES_DO_OSSO) => (p && p.salto > L.saliente ? [`repouso, ${p.osso}: o ponto ${p.vertice} salta ${p.salto.toFixed(1)} mm dos vizinhos, a ${Math.round(p.ponto[1])} mm do chão, acima de ${L.saliente.toFixed(1)}`] : []);
 /** As recusas de uma pose ou clipe: `piores` são os de `pioresDoOsso`, e o instante, que a pose não tem, vai no fim. */
 export function recusasDoOsso(onde, piores, { limites = LIMITES_DO_OSSO, excecoes = EXCECOES } = {}) {
   const em = (t) => (t === undefined ? '' : `, em ${duas(t)} s`);

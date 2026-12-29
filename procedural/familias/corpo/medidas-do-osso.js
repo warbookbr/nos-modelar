@@ -6,7 +6,7 @@
    fica de fora da dobra, da largura e do repouso. */
 import { cinematicaDireta } from '../../../modulos/movimento/src/cinematica.js';
 import { cruz, distancia, escalar, girar, menos, soma, tamanho, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
-import { fechoConvexo, menorLargura, normalDe } from './medidas.js';
+import { donoDosOssos, fechoConvexo, menorLargura, normalDe } from './medidas.js';
 
 /* o que fica a menos disto do pivô, em raios do membro, é da junta: a pele dobra ali por natureza, e `medirPostura` já a mede */
 const DA_JUNTA = 1.3;
@@ -18,7 +18,6 @@ const PASSOS = 2;
 const JUNTOU = 0.5;
 const CORTES = 24, PONTOS_DO_PERFIL = 60;
 
-const donosDe = (esqueleto) => new Map(esqueleto.ossos.map((o) => [o.nome, o.auxiliar?.de ?? o.nome]));
 const mediana = (l) => [...l].sort((a, b) => a - b)[Math.floor(l.length / 2)];
 /* onde o ponto cai no trecho de a até b, em fração dele, sem sair das pontas */
 const noTrecho = (p, a, b) => { const d = menos(b, a); return Math.min(1, Math.max(0, escalar(menos(p, a), d) / (escalar(d, d) || 1))); };
@@ -33,7 +32,7 @@ function pontaDe(esqueleto, osso) {
  *  raios do osso; `soltos`, os pontos presos a ossos que não se ligam entre si no esqueleto. O peso bem pintado tem um pedaço só por osso e desce sempre a partir
  *  dele, qualquer que seja a largura da troca. Cada item traz em `lugar` o osso mais perto do ponto e a altura nele. */
 export function pesoSolto({ vertices, faces, pesos }, esqueleto) {
-  const dono = donosDe(esqueleto), pai = new Map(esqueleto.ossos.map((o) => [o.nome, dono.get(o.pai)])); const vizinhos = vertices.map(() => new Set());
+  const dono = donoDosOssos(esqueleto), pai = new Map(esqueleto.ossos.map((o) => [o.nome, dono.get(o.pai)])); const vizinhos = vertices.map(() => new Set());
   for (const f of faces) f.forEach((a, i) => { const b = f[(i + 1) % f.length]; vizinhos[a].add(b); vizinhos[b].add(a); });
   /* dente e cabelo são peças soltas da malha, cada uma com o seu pedaço */
   const peca = new Int32Array(vertices.length).fill(-1); vertices.forEach((_, v) => { if (peca[v] >= 0) return; const fila = [v]; peca[v] = v; while (fila.length) for (const n of vizinhos[fila.pop()]) if (peca[n] < 0) { peca[n] = v; fila.push(n); } });
@@ -64,6 +63,39 @@ export function pesoSolto({ vertices, faces, pesos }, esqueleto) {
   const lugarDe = (v) => { const p = vertices[v]; let melhor = null, perto = Infinity; for (const o of comPonta) { const { a, b } = doOsso(o.nome), d = ateTrecho(p, a, b); if (d < perto) [melhor, perto] = [{ osso: o.nome, t: noTrecho(p, a, b) }, d]; } return melhor; };
   for (const i of ilhas) { const t = doOsso(dono.get(i.osso)); i.longe = ateTrecho(vertices[i.vertice], t.a, t.b) / t.raio; }
   return { ilhas: ilhas.map((i) => ({ ...i, lugar: lugarDe(i.vertice) })), soltos: soltos.map((s) => ({ ...s, lugar: lugarDe(s.vertice) })) };
+}
+
+/** Os ossos sem nenhum ponto de peso dividido com um osso acima deles: a pele dobra ali como peça dura, ou o osso ficou sem peso. Vale o pai ou um mais acima, porque com
+ *  poucos ossos por ponto a mistura salta um elo curto (o braço divide com o peito, por cima da clavícula). O osso auxiliar conta no dono, e a raiz fica de fora. */
+export function juntasSemDivisao({ pesos }, esqueleto, { parte = 0.001 } = {}) {
+  const dono = donoDosOssos(esqueleto), pai = new Map(esqueleto.ossos.map((o) => [o.nome, dono.get(o.pai)])); const por = pesos.map((p) => { const r = new Map(); for (const [n, w] of p) r.set(dono.get(n), (r.get(dono.get(n)) ?? 0) + w); return r; });
+  const semDivisao = esqueleto.ossos.filter((o) => !o.auxiliar && o.pai).flatMap(({ nome }) => {
+    const acima = []; for (let x = pai.get(nome); x; x = pai.get(x)) acima.push(x);
+    return por.some((p) => p.get(nome) > parte && acima.some((x) => p.get(x) > parte)) ? [] : [{ osso: nome, pai: acima[0], semPeso: !por.some((p) => p.get(nome) > parte) }];
+  });
+  const duras = new Set(semDivisao.map((j) => j.osso)); return semDivisao.map((j) => { const { par } = esqueleto.ossos.find((o) => o.nome === j.osso); return { ...j, soDeUmLado: Boolean(par) && !duras.has(par) }; });
+}
+/** O ponto que mais salta: quanto ele passa, para fora, do vizinho que mais sai, cada um medido do meio dos seus vizinhos, em milímetro. A curva larga da pele sobe junto
+ *  com as vizinhas e dá pouco; o caroço de um ponto só dá a altura dele. A ponta de um osso sem filho (cabeça, mão, pé) fica de fora: ali o nariz e os dedos saltam de propósito. */
+export function pontoSaliente({ vertices, faces, pesos }, esqueleto) {
+  const dono = donoDosOssos(esqueleto); const comFilho = new Set(esqueleto.ossos.filter((o) => !o.auxiliar && o.pai).map((o) => dono.get(o.pai)));
+  /* os cantos repetidos de um mesmo lugar são um ponto só */
+  const lugares = new Map(), pos = [], osso = []; const id = vertices.map((p, v) => {
+    const k = p.map((x) => x.toFixed(2)).join(); if (!lugares.has(k)) { lugares.set(k, pos.length); pos.push(p); osso.push(dono.get([...pesos[v]].sort((a, b) => b[1] - a[1])[0][0])); } return lugares.get(k);
+  });
+  const vizinhos = pos.map(() => new Set()), normais = pos.map(() => [0, 0, 0]);
+  for (const f of faces) {
+    const [a, b, c] = f.map((v) => pos[id[v]]), n = cruz(menos(b, a), menos(c, a));
+    f.forEach((v, i) => { const x = id[v], y = id[f[(i + 1) % f.length]]; normais[x] = soma(normais[x], n); if (x !== y) { vizinhos[x].add(y); vizinhos[y].add(x); } });
+  }
+  const alto = pos.map((p, i) => { const l = [...vizinhos[i]]; if (l.length < 3) return 0; const meio = vezes(l.reduce((s, j) => soma(s, pos[j]), [0, 0, 0]), 1 / l.length), n = normais[i]; return escalar(menos(p, meio), n) / (Math.hypot(...n) || 1); });
+  let pior = null;
+  pos.forEach((p, i) => {
+    const l = [...vizinhos[i]]; if (l.length < 3 || [i, ...l].some((j) => !comFilho.has(osso[j]))) return;
+    /* onde todo vizinho já sai do meio dos seus, é a curva larga da pele, e a parte dela que o ponto divide não conta */
+    const viz = l.map((j) => alto[j]), salto = alto[i] - Math.max(...viz) - Math.max(0, Math.min(...viz)); if (!pior || salto > pior.salto) pior = { salto, osso: osso[i], vertice: id.indexOf(i), ponto: p };
+  });
+  return pior;
 }
 
 /* ---------- o comprimento ---------- */
@@ -114,7 +146,7 @@ const guardados = new WeakMap();
 /** Por osso que tem meio: o eixo, o raio do membro, o meio em fração do comprimento, as faces dele que dois ossos ou mais pesam e os cortes do repouso. `faces` são as que o corte em movimento percorre. */
 export function comprimentosDaMalha(malha, esqueleto) {
   const { vertices: V, faces, pesos } = malha; const g = guardados.get(faces); if (g && g.V === V && g.pesos === pesos && g.esqueleto === esqueleto) return g.ossos;
-  const dono = donosDe(esqueleto), porOsso = faces.map((f) => { const w = new Map(); for (const v of f) for (const [n, x] of pesos[v]) w.set(dono.get(n), (w.get(dono.get(n)) ?? 0) + x / 3); return w; });
+  const dono = donoDosOssos(esqueleto), porOsso = faces.map((f) => { const w = new Map(); for (const v of f) for (const [n, x] of pesos[v]) w.set(dono.get(n), (w.get(dono.get(n)) ?? 0) + x / 3); return w; });
   const maior = porOsso.map((w) => [...w].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0]);
   const ossos = esqueleto.ossos.filter((o) => !o.auxiliar).flatMap((o) => {
     const ponta = pontaDe(esqueleto, o); if (!ponta) return []; const a = vezes(o.pivo, 1000), b = vezes(ponta.pivo, 1000), L = distancia(a, b), eixo = unitario(menos(b, a));

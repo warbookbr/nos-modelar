@@ -1,5 +1,6 @@
 /* biblioteca.mjs — o corpo exportado com os movimentos do zumbi, para a página, as imagens e a linha de comando. */
 import contrato from '../../procedural/familias/corpo/familia.json' with { type: 'json' };
+import { ESQUELETO_DO_CORPO } from '../../procedural/familias/corpo/corpo.js';
 import { exportarGltf } from '../../modulos/exportador-gltf/src/index.js';
 import { receitaDoCorpo } from '../../procedural/familias/corpo/receita.js';
 import { executarReceita } from '../../src/autoria/executar-receita.js';
@@ -13,6 +14,10 @@ export const CORPOS = [
 /** Os movimentos do primeiro zumbi, com as variantes: os que saem no `.glb`. */
 export const DO_ZUMBI = ['parado', 'arrastado', 'trote', 'correr', 'golpe'];
 export const clipesDoZumbi = (opcoes) => resolver(escolher(DO_ZUMBI), opcoes);
+/** Todos os movimentos da biblioteca que são do esqueleto do corpo, que é o que a conferência mede: o que entra lá entra aqui. */
+export const clipesDoCorpo = (opcoes) => resolver(escolher([]), opcoes).filter((r) => r.grupo.esqueleto === ESQUELETO_DO_CORPO.id);
+/** Os que ficam fora, com o motivo. */
+export const foraDoCorpo = () => escolher([]).filter((v) => v.grupo.esqueleto !== ESQUELETO_DO_CORPO.id).map((v) => [v.movimento.id, `é do esqueleto '${v.grupo.esqueleto}', e não do corpo`]);
 
 /** Os corpos que levam imagem: os contínuos de perto. */
 export const COM_IMAGEM = CORPOS.map((c) => c.id).filter((id) => !/-(longe|rigido)$/.test(id));

@@ -9,18 +9,25 @@ O que se confere antes de aceitar um corpo, quem responde e o que ainda ninguém
 1. Descreva contatos e poses-chave, e deixe a ferramenta calcular os ângulos: `npm run movimento -- medir`, `tira` e `pagina`.
 2. Prove o movimento em palitos antes de existir corpo. A pessoa julga na página que toca o clipe, porque a tira de 8 quadros esconde o que cai entre dois quadros: o crítico por imagem achou 16 de 30 defeitos plantados.
 3. O clipe aprovado fica preso pelo sha256, dele e do esqueleto. `npm run movimento -- conferir` acusa a mudança, e só a pessoa a aceita.
-4. Palito não mostra a mão entrar na coxa. Meça os treze clipes também com a malha, por `npm run corpo -- medir`.
+4. Palito não mostra a mão entrar na coxa. Meça os clipes também com a malha, por `npm run corpo -- medir`.
 5. Um clipe não serve a um corpo menor sem ajuste: a 95% da altura, 6 dos 13 foram recusados.
 6. Clipe aprovado não se reescreve para corrigir a mão que entra no corpo ou o fim comprido demais. Ponha o candidato em `procedural/movimentos/ajustes.json` (formato em `FORMATO.md`), meça com a malha do corpo magro e do largo, mostre o antes e depois por `npm run corpo -- primeiro`, e só depois do sim rode `npm run movimento -- trocar`. O afastamento constante muda menos o caráter; quando o contato é curto num ciclo e o ângulo é grande, use chaves, para o braço só sair na hora.
 
 ## Corpo
 
 1. Ponha dois anéis em volta de cada junta, a cerca de um terço do raio. Com um só, a seção cai a 0,42 com a junta a 130 graus.
-2. Meça a deformação em todos os clipes, e não só em poses extremas escolhidas. As dez poses davam 0,64 de volume no ombro, e o golpe chegava a 0,30. `guardar` e `conferir` rodam os treze clipes do zumbi, cerca de 5 s por ficha, e a recusa diz o clipe, a junta, o valor e o instante.
+2. Meça a deformação em todos os clipes, e não só em poses extremas escolhidas. As dez poses davam 0,64 de volume no ombro, e o golpe chegava a 0,30. `guardar` e `conferir` rodam todos os movimentos do corpo que estão na biblioteca, e a recusa diz o clipe, a junta, o valor e o instante.
 3. Meça a cintura, que é o meio do trecho entre dois anéis. O anel de um osso só mantém a seção em 1,00 mesmo quando o trecho afina.
 4. O braço que dobra e torce cerca de 100 graus pede um osso auxiliar com metade do giro, e nenhuma distribuição de peso o substitui. A trilha dele nasce na exportação, e o clipe aprovado não muda.
 5. Dois ossos por vértice bastam. Com quatro, o ombro ficou igual ou pior.
 6. Olhe o ombro de frente, de lado e de costas, no pior instante de cada clipe.
+
+## Medir e olhar um corpo
+
+1. Antes de mexer no gerador, guarde o antes com `npm run corpo -- medir <corpo> --gravar=<arquivo.json.gz>`; depois, `npm run corpo -- medir <depois> --contra=<arquivo.json.gz>` mostra o que se deslocou parado e o que melhorou e piorou em movimento.
+2. `npm run corpo -- medir <corpo>` faz a conferência completa (todas as versões, movimentos, triângulos, ossos por ponto, quedas à parte e o que ficou sem medir) e compara a proporção com os alvos; `--compleicao` escolhe o alvo.
+3. `npm run corpo -- imagens <corpo>` grava a folha de imagens, e com `--critico` a pasta e o pedido do crítico. O corpo pode ser ficha salva, perfil ou corpo em ensaio.
+4. O defeito que escapou entra como dado em `procedural/familias/corpo/defeitos-plantados.json`, com a recusa que o acusa, e `defeitos.test.mjs` o cobra.
 
 ## Imagem no corpo
 

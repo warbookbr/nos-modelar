@@ -9,6 +9,7 @@ import { AFASTA_DO_POLEGAR, DEGRAU_DA_COMPLEICAO, MAOS, PONTOS, REGIOES, VIZINHA
 import { FERIDA, FERIDA_DO_CORPO } from './ferida.js';
 import { ateOsRamos, baseComDedos } from './mao.js';
 import { ficaComABoca } from './ombro.js';
+import { defeitoDasOpcoes } from './tubos.js';
 
 export { FORMATO };
 /** `MIGRACOES[v]` leva a ficha da versão v à v + 1; a 1 é a primeira, e por isso não há nenhuma. */
@@ -368,6 +369,11 @@ function baseDoOmbro(ficha) {
   const com = (detalhe) => { const { perfil, esqueleto } = montar(ficha); return { malha: corpoDoPerfil(semDedos(perfil), esqueleto, { transicao: 1, ossosPorVertice: 2, detalhe }), esqueleto }; };
   return ficaComABoca(JSON.stringify(ficha.camadas), com) ? corpoDeBase() : semABoca();
 }
+/* a opção errada é de quem chama, e não da ficha: sai como `ErroDaFicha`, para `malhaDaFicha` não procurar o campo culpado */
+function conferirOpcoesDaMalha({ nivel = 1, base: _, dedos: __, ...resto }) {
+  if (nivel !== 0 && nivel !== 1) nao(`o nível ${nivel} não existe; use 0 (em partes) ou 1 (contínuo)`);
+  const defeito = defeitoDasOpcoes(resto, ['detalhe', 'transicao', 'ossosPorVertice', 'suaviza', 'feridasPintadas', 'imagem', 'troca']); if (defeito) nao(defeito);
+}
 const gerar = (ficha, { nivel = 1, detalhe = 'perto', base, dedos = true, ...resto } = {}) => {
   const { perfil: inteiro, esqueleto } = montar(ficha, { base: base ?? (nivel === 0 ? corpoDeBase() : baseDoOmbro(ficha)) });
   const perfil = dedos ? inteiro : semDedos(inteiro);
@@ -426,7 +432,7 @@ function culpado(camadas, desvios, serve) {
  * Achar o campo culpado gera até umas vinte malhas; `explica: false` devolve a recusa como o gerador a deu, para quem sorteia ou mexe em muitas fichas.
  */
 export function malhaDaFicha(ficha, { explica = true, ...opcoes } = {}) {
-  const r = resolver(ficha);
+  conferirOpcoesDaMalha(opcoes); const r = resolver(ficha);
   try { return gerar(r, opcoes); } catch (erro) {
     if (erro instanceof ErroDaFicha || !explica) throw erro;
     const serve = (camadas) => { try { gerar({ ...r, camadas }, opcoes); return true; } catch { return false; } };

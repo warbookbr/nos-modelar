@@ -112,8 +112,13 @@ function volumeDoPedaco(V, faces, beiras) {
   const c0 = centroDe(V, faces[0]); return [...faces.map((f) => f.map((v) => V[v])), ...tampasDe(V, faces, beiras)].reduce((s, f) => s + triplo(...f.map((p) => menos(p, c0))), 0);
 }
 
-/* o osso de que cada um é parte: o próprio, ou o do auxiliar */
-const donoDosOssos = (esqueleto) => new Map(esqueleto.ossos.map((o) => [o.nome, o.auxiliar?.de ?? o.nome]));
+/** O osso de que cada um é parte: o próprio, ou o do auxiliar. */
+export const donoDosOssos = (esqueleto) => new Map(esqueleto.ossos.map((o) => [o.nome, o.auxiliar?.de ?? o.nome]));
+/** O osso que mais pesa em cada ponto, com o peso do auxiliar somado ao do osso de que é parte; no empate, o primeiro nome em ordem alfabética. */
+export function donosDosPontos({ pesos }, esqueleto) {
+  const dono = donoDosOssos(esqueleto);
+  return pesos.map((w) => { const s = new Map(); for (const [n, x] of w) s.set(dono.get(n), (s.get(dono.get(n)) ?? 0) + x); return [...s].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0]; });
+}
 /* A cintura do trecho entre dois anéis vizinhos: a área da volta no meio dele, com os pontos nas retas de um anel ao outro. O anel de um osso só nunca muda de seção, e a
    torção estrangula entre os anéis. A dobra de β graus também fecha o meio, por cos(β/2), em qualquer trecho reto, e o volume já a mostra: ela sai da conta. */
 const normalDaVolta = (V, vs) => { const c = centroDe(V, vs); return unitario(vs.map((v, i) => cruz(menos(V[v], c), menos(V[vs[(i + 1) % vs.length]], c))).reduce(soma, [0, 0, 0])); };
@@ -203,7 +208,7 @@ export function medirPostura(malha, prep, postura, juntas = juntasDaMalha(malha,
 }
 
 /* a distância de um ponto a um triângulo */
-function atePlaca(p, [a, b, c]) {
+export function atePlaca(p, [a, b, c]) {
   const n = cruz(menos(b, a), menos(c, a)); const t = tamanho(n); if (t > 1e-9 && [[a, b], [b, c], [c, a]].every(([x, y]) => escalar(cruz(menos(y, x), menos(p, x)), n) >= 0)) return Math.abs(escalar(menos(p, a), n)) / t;
   return Math.min(...[[a, b], [b, c], [c, a]].map(([x, y]) => { const d = menos(y, x); const u = Math.min(1, Math.max(0, escalar(menos(p, x), d) / (escalar(d, d) || 1))); return distancia(p, soma(x, vezes(d, u))); }));
 }

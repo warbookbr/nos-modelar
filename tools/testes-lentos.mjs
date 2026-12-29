@@ -44,6 +44,12 @@ export const TESTES_LENTOS = [
   /* 2026-12-26: o corpo nas poses e nos 13 clipes, dois corpos, de perto e de longe, e o estado zumbi sobre as duas pessoas; 25 s e 15 s sozinhos (plano dos humanoides com variações, fatias 1 e 2) */
   'tools/corpo/deformacao.test.mjs',
   'tools/corpo/deformacao-do-estado.test.mjs',
+  /* 2026-12-29: a comparação entre duas versões do corpo nas poses e em toda a biblioteca de movimentos (plano de corpo por nível, fatia 10) */
+  'tools/corpo/comparacao.test.mjs',
+  /* 2026-12-29: a conferência completa no corpo reprovado e nas quatro fichas salvas (plano de corpo por nível, fatia 10, ferramenta 2) */
+  'tools/corpo/conferencia.test.mjs',
+  /* 2026-12-29: a folha de imagens do corpo, com a medida de todos os movimentos e a pasta do crítico gerada duas vezes (plano de corpo por nível, fatia 10, ferramenta 3) */
+  'tools/corpo/imagens.test.mjs',
   /* 2026-12-26: as 12 pessoas do lote nas poses e nos 13 clipes, 22 s sozinho (plano do contrato da pessoa, fatia 2) */
   'tools/humanoide/lote-medidas.test.mjs',
   /* 2026-12-26: cada campo da ficha do humanoide mexido e gerado, para achar o que ninguém lê; 19 s sozinho (revisão da fatia 2 dos humanoides com variações) */
@@ -60,6 +66,10 @@ export const TESTES_LENTOS = [
   'procedural/familias/corpo/ombro-sem-a-boca.test.mjs',
   /* 2026-12-29: três fichas de membro fino nos 13 movimentos e cada defeito ao longo do osso plantado, nas 17 poses e em três movimentos; passa do teto dos rápidos */
   'procedural/familias/corpo/medidas-do-osso.test.mjs',
+  /* 2026-12-29: cada defeito plantado num corpo salvo e no reprovado, com a conferência parada e das poses (plano de corpo por nível, fatia 10, ferramenta 5) */
+  'procedural/familias/corpo/defeitos.test.mjs',
+  /* 2026-12-29: os mesmos defeitos na versão de longe de três corpos (plano de corpo por nível, fatia 10, ferramenta 5) */
+  'procedural/familias/corpo/defeitos-de-longe.test.mjs',
   /* 2026-12-26: um repositório de prova com dois commits, cada lado num processo, e a bancada aberta duas vezes; de 20 a 30 s sozinho (plano do aceite por perfil, fatia 2) */
   'tools/modelar/antes-e-depois.test.mjs',
   /* 2026-12-25: cada opção de teto do carro low poly nos treze perfis; uns 6 s sozinho e de 14 a 17 s no CI, contra sete perfis antes das picapes e dos SUVs (plano das famílias do jogo, fatia 2) */

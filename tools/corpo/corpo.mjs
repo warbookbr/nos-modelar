@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* corpo.mjs — mede, exporta, fotografa e mostra os corpos da família `corpo` com os movimentos do zumbi. O que ele gera sai em `tmp/movimento/`, que não é versionado;
+/* corpo.mjs — mede, exporta, desenha e mostra os corpos da família `corpo` com os movimentos do zumbi. O que ele gera sai em `tmp/movimento/`, que não é versionado;
  * só `guardar` escreve no repositório, nas fichas de `personagens/`.
  * As medidas são de `procedural/familias/corpo/medidas.js`; a malha que não serve e a junta abaixo do piso de `limites.js` saem com código 1. O que se atravessa
  * nos clipes só informa: a correção seria no movimento, e o movimento a pessoa aprovou. */
@@ -14,7 +14,11 @@ import { atravessamentos, conferirPele, diferencaDePeso, juntasDaMalha, medirPos
 import { QUADROS_POR_SEGUNDO, medirNoClipe } from '../../procedural/familias/corpo/conferencia.js';
 import { comprimentosDaMalha, medirComprimentos, pioresDoOsso } from '../../procedural/familias/corpo/medidas-do-osso.js';
 import { POSES_EXTREMAS } from '../../procedural/familias/corpo/poses-extremas.js';
-import { COM_IMAGEM, CORPOS, DO_ZUMBI, clipesDoZumbi, exportarCorpo } from './biblioteca.mjs';
+import { SELETOR, compararVersoes, ehEnsaio, gravarVersao, lerVersao, relatorio } from './comparacao.mjs';
+import { proporcaoDe, resumoDaProporcao } from './proporcao.mjs';
+import { COMPLEICOES_COM_ALVO } from '../../procedural/familias/corpo/proporcao.js';
+import { cobertura, conferirCorpoEmEnsaio, conferirCorpoInteiro, quedasAParte, resumoDaConferencia } from './conferencia.mjs';
+import { COM_IMAGEM, CORPOS, clipesDoCorpo, clipesDoZumbi, exportarCorpo } from './biblioteca.mjs';
 import { conferirSalvas, guardar, lerFicha, mostrar, nomesSalvos } from './fichas.mjs';
 import { malhaDaFicha } from '../../procedural/familias/corpo/ficha.js';
 import { ROSTO_DO_CORPO } from '../../procedural/familias/corpo/perfis.js';
@@ -24,21 +28,34 @@ const SAIDA = join(REPO, 'tmp/movimento');
 const FAIXA = contrato.parametros.transicao;
 export const AJUDA = `npm run corpo -- <medir|exportar|imagens|pagina|primeiro|ficha|guardar|conferir> [corpo ou ficha] [opções]
 
-  medir      um corpo, uma ficha salva ou o arquivo .json de uma ficha, nas poses extremas e nos 13 movimentos: volume, seção e cintura de cada junta contra o repouso, faces que viram ou somem, partes que se
-             atravessam, e 2 contra 4 ossos por vértice. Sai com código 1 quando uma junta fica abaixo do piso
+  medir      um corpo, uma ficha salva, o arquivo .json de uma ficha ou um corpo em ensaio, nas poses extremas e em todos os movimentos da biblioteca que são do corpo: volume, seção e cintura de cada junta
+             contra o repouso, faces que viram ou somem, partes que se atravessam e 2 contra 4 ossos por vértice (o corpo em ensaio só tem a conferência). Depois, a conferência completa de todas as
+             versões: triângulos, ossos por ponto, as recusas, as quedas à parte e o que ficou sem medir. Por fim, a proporção do corpo parado de perto (alturas,
+             larguras, voltas, perfil de lado e cabeças de altura) contra procedural/familias/corpo/alvos-de-proporcao.json; alvo e faixa só avisam, e só o limite
+             lido no original recusa. Sai com código 1 quando há recusa; a das quedas não conta
   exportar   grava corpo-<corpo>.glb e o arquivo de movimentos ao lado
-  imagens    grava as poses extremas, as tiras de andar, perseguir e golpear e os piores instantes em tmp/movimento/corpo/
+  imagens    grava a folha de imagens padrão de um perfil, de uma ficha salva, do arquivo .json de uma ficha ou de um corpo em ensaio em tmp/movimento/corpo/<nome>/:
+             repouso com luz de lado, silhueta, cabeça e nuca, mãos e pés, o tamanho da tela a 4, 15 e 25 m, poses extremas, os piores instantes que a medida achou e
+             os quadros seguidos dos movimentos deles. No alto de cada figura vão o nome e o sha256 da ficha
+  --critico         em imagens: figuras sem texto, com versões e instantes embaralhados, e o pedido.md com as perguntas, em critico-<conteúdo>/; o índice fica ao lado
+  --semente=<n>     em imagens: a semente das vistas sorteadas e do embaralhamento (padrão 1)
+  --pasta=<pasta>   em imagens: onde gravar, no lugar de tmp/movimento/corpo
   pagina     grava a página que toca os corpos exportados em tmp/movimento/corpo.html
   primeiro   grava tmp/movimento/primeiro-zumbi.html: o Zumbi B pintado nos 13 movimentos, com os candidatos de movimento ao lado dos aprovados
   ficha      mostra a ficha salva de um personagem, resolvida, com as medidas
-  guardar    confere a ficha inteira, nas poses e nos 13 movimentos, e a grava com o sha256 das malhas, das cores e da imagem pintada; sem nome, todas. A que muda volta a sem-aprovacao
-  conferir   sai com código 1 quando um personagem salvo mudou de malha, cores ou imagem, ou fica abaixo do piso nas poses ou nos 13 movimentos
+  guardar    faz a conferência completa da ficha, com as quedas à parte, e a grava com o sha256 das malhas, das cores e da imagem pintada; sem nome, todas. A que muda volta a sem-aprovacao
+  conferir   sai com código 1 quando um personagem salvo mudou de malha, cores ou imagem, ou é recusado na conferência completa; as quedas saem à parte
   --de=<arquivo>    em guardar: cria o personagem de nome dado a partir desse arquivo
   --substituir      em guardar: sobrescreve ficha escolhida ou aprovada
   --aceite=<texto>  em guardar, com o nome: a pessoa aceitou o que mudou no movimento, dito com a data; mantém a aprovação só se o repouso, as faces, as
                     cores e a imagem são os da aprovada
 
   corpo      neutro ou zumbi (em exportar, também os que terminam em -longe e -rigido); sem ele, todos. A página leva sempre os seis
+  --contra=<antes>  em medir: compara o corpo dado, o depois, com <antes>. Diz quanto a forma parada se deslocou e, por junta e por osso, o que piorou e o que
+                    melhorou nas poses e em todos os movimentos da biblioteca. Os dois lados são ficha salva, arquivo de ficha, perfil ou corpo em ensaio (arquivo
+                    .json ou .json.gz com as malhas e os pesos; formato no começo de tools/corpo/comparacao.mjs). Sai com código 0 quando compara
+  --gravar=<arquivo> em medir: grava o corpo dado como corpo em ensaio, para servir de antes depois que o gerador mudar
+  --compleicao=<c>  em medir: a compleição cujos alvos a proporção usa, ${COMPLEICOES_COM_ALVO.join(', ')}; sem ela, a do nome da malha do corpo em ensaio, ou medio
   --transicao=<n>   em medir: a meia largura da troca de peso, em raios da junta, de ${FAIXA.minimo} a ${FAIXA.maximo} (padrão ${FAIXA.padrao})
   --detalhe=<d>     em medir: ${contrato.parametros.detalhe.opcoes.join(' ou ')} (padrão ${contrato.parametros.detalhe.padrao})
   --xadrez          em exportar: põe no corpo a imagem de quadrados numerados, que mostra onde cada parte cai na imagem, e grava
@@ -69,12 +86,12 @@ export function medirCorpo(qual, opcoes = {}) {
 }
 
 /** O pior instante de cada junta nos clipes, a 30 quadros por segundo, e o mais fundo que uma parte entra na outra, a 15. Sem `atravessa`, mede só as juntas. */
-export function medirClipes(qual, resolvidas, { atravessa = true, ...opcoes } = {}) {
+export function medirClipes(qual, resolvidas, { atravessa = true, manga = false, ...opcoes } = {}) {
   const prep = preparar(), m = malhaDe(qual, opcoes), juntas = juntasDaMalha(m, ESQUELETO_DO_CORPO), donos = ossosDasFaces(m, ESQUELETO_DO_CORPO);
   return resolvidas.map(({ clipe, grupo, letra }) => {
     const fundo = new Map();
     const visitar = (r, t) => { if (r.longe.length) for (const a of atravessamentos(r.vertices, m.faces, donos, r.longe)) { const k = a.ossos.join(' x '), q = fundo.get(k); if (!q || a.profundidade > q.profundidade || (a.profundidade === q.profundidade && a.pares > q.pares)) fundo.set(k, { ...a, instante: t }); } };
-    const r = medirNoClipe(m, prep, clipe, juntas, { cruzaACada: atravessa ? ATRAVESSA_A_CADA : 0, visitar });
+    const r = medirNoClipe(m, prep, clipe, juntas, { cruzaACada: atravessa ? ATRAVESSA_A_CADA : 0, visitar, manga });
     return { clipe: clipe.id, grupo: grupo.id, letra, titulo: grupo.titulo, duracao: clipe.duracao, ...r, atravessa: [...fundo.values()].sort((a, b) => b.profundidade - a.profundidade) };
   });
 }
@@ -111,23 +128,6 @@ export function pioresInstantes(clipes) {
   return [...perde('braco', 4), ...perde('canela', 1), ...entra].map((x, i) => ({ id: `pior-${i + 1}`, ...x }));
 }
 
-const FRENTE = 0, LADO = -Math.PI / 2, TRES = -Math.PI / 4, COSTAS = Math.PI * 0.8;
-/** As folhas de fotos de um corpo: o repouso, as poses extremas, cada uma de dois lados, as tiras dos três clipes e os piores instantes, de perto e de quatro lados. */
-export function folhasDoCorpo(qual, piores) {
-  const rumo = { frente: [FRENTE, COSTAS], tres: [TRES, FRENTE], lado: [LADO, TRES] };
-  return [
-    { nome: `${qual}-repouso`, colunas: 4, largura: 420, altura: 620, fotos: [[FRENTE, 'frente'], [TRES, 'três quartos'], [LADO, 'lado'], [Math.PI, 'costas']].map(([r, t]) => ({ corpo: qual, item: null, rumo: r, texto: `repouso, ${t}` })) },
-    { nome: `${qual}-poses`, colunas: 5, largura: 400, altura: 440, fotos: [0, 1].flatMap((k) => [0, 5, 10].map((de) => [k, de])).sort((a, b) => a[1] - b[1]).flatMap(([k, de]) => POSES_EXTREMAS.slice(de, de + 5).map((p) => ({ corpo: qual, item: p.id, rumo: rumo[p.vista][k], altura: 0.12, texto: p.id }))) },
-    { nome: `${qual}-perto`, colunas: 5, largura: 400, altura: 400, fotos: [
-      ['ombro-90', [0.2, 1.42, 0], FRENTE], ['ombro-150', [0.2, 1.48, 0], FRENTE], ['ombro-150', [0.2, 1.45, 0], COSTAS], ['braco-a-frente', [0.18, 1.4, 0.12], TRES], ['braco-a-frente', [0.2, 1.4, 0.1], -LADO],
-      ['cotovelo-90', [0.27, 1.22, 0.05], FRENTE], ['cotovelo-130', [0.27, 1.22, 0.05], TRES * -1.6], ['joelho-130', [0.1, 0.62, 0.22], -LADO], ['quadril-90', [0.09, 0.92, 0.08], TRES * -1.2], ['quadril-90', [0.05, 0.9, 0], COSTAS],
-    ].map(([item, foco, r]) => ({ corpo: qual, item, foco, rumo: r, altura: 0.1, zoom: 3.2, texto: item })) },
-    { nome: `${qual}-piores`, colunas: 4, largura: 400, altura: 400, fotos: piores.flatMap((p) => [[FRENTE, 'frente'], [LADO, 'direita dele'], [-LADO, 'esquerda dele'], [Math.PI, 'costas']].map(([r, t]) => ({ corpo: qual, item: p.item, letra: p.letra, t: p.posicao, osso: p.ossos[0], rumo: r, altura: 0.12, zoom: 2.6, texto: `${p.clipe} ${p.instante.toFixed(2)} s, ${t}` }))) },
-    { nome: `${qual}-rosto`, colunas: 5, largura: 400, altura: 400, fotos: [...DO_ZUMBI.map((item) => [item, 'A', 0.35, TRES]), ...DO_ZUMBI.map((item) => [item, 'A', 0.6, LADO])].map(([item, letra, t, r]) => ({ corpo: qual, item, letra, t, rumo: r, altura: 0.05, olhar: 'rosto', texto: item })) },
-    ...[['arrastado', 'a'], ['correr', 'a'], ['golpe', 'c']].map(([item, l]) => ({ nome: `${qual}-${item}-${l}`, colunas: 8, largura: 260, altura: 380, fotos: [LADO, TRES].flatMap((r) => Array.from({ length: 8 }, (_, i) => ({ corpo: qual, item, letra: l.toUpperCase(), t: i / (item === 'golpe' ? 7 : 8), rumo: r, texto: String(i + 1) }))) })),
-  ];
-}
-
 async function montar(quais, resolvidas, imagem = null) {
   const { montarPagina } = await import('./pagina.mjs'), prep = prepararEsqueleto(ESQUELETO_DO_CORPO);
   const corpos = CORPOS.filter((c) => quais.includes(c.id)).map((c) => { const { bytes, movimentos } = exportarCorpo(c.id, resolvidas, { imagem: COM_IMAGEM.includes(c.id) ? imagem?.(c.id) : null }); return { ...c, bytes, movimentos, versao: createHash('sha256').update(bytes).digest('hex').slice(0, 8) }; });
@@ -135,7 +135,13 @@ async function montar(quais, resolvidas, imagem = null) {
   return { corpos, html: (piores) => montarPagina(REPO, { corpos, poses, resolvidas, piores }) };
 }
 
-const USA = { medir: ['transicao', 'detalhe', 'json'], exportar: ['xadrez', 'pintado'], imagens: [], pagina: [], primeiro: [], ficha: [], guardar: ['de', 'substituir', 'aceite'], conferir: [] };
+/* a cobertura é quase sempre a mesma entre fichas: uma vez, com os nomes de quem a tem */
+function coberturas(feitas) {
+  const g = new Map(); for (const { nome, conferencia } of feitas) { const t = cobertura(conferencia); g.set(t, [...(g.get(t) ?? []), nome]); }
+  return [...g].map(([t, nomes]) => `cobertura de ${nomes.join(', ')}:\n${t}`).join('\n');
+}
+
+const USA = { medir: ['transicao', 'detalhe', 'json', 'contra', 'gravar', 'compleicao'], exportar: ['xadrez', 'pintado'], imagens: ['critico', 'semente', 'pasta'], pagina: [], primeiro: [], ficha: [], guardar: ['de', 'substituir', 'aceite'], conferir: [] };
 const DE_FICHA = ['ficha', 'guardar'];
 /** A linha de comando conferida: `{ comando, quais, opcoes }`, ou a recusa com o que serve. */
 export function lerArgumentos(argumentos) {
@@ -147,7 +153,7 @@ export function lerArgumentos(argumentos) {
   for (const k of Object.keys(opcoes)) if (!USA[comando].includes(k)) nao(Object.values(USA).flat().includes(k) ? `${comando} não usa --${k}` : `opção --${k} não existe`);
   const aceitos = comando === 'exportar' ? CORPOS.map((c) => c.id) : ['pagina', 'primeiro', 'conferir'].includes(comando) ? [] : DE_FICHA.includes(comando) ? nomesSalvos() : ['neutro', 'zumbi'];
   /* medir também recebe uma ficha; guardar com --de, o nome novo */
-  const livre = (comando === 'medir' && (qual?.endsWith('.json') || nomesSalvos().includes(qual))) || (comando === 'guardar' && opcoes.de !== undefined);
+  const livre = ((comando === 'medir' || comando === 'imagens') && (SELETOR.test(qual ?? '') || nomesSalvos().includes(qual))) || (comando === 'guardar' && opcoes.de !== undefined);
   if (opcoes.de === true || (opcoes.de !== undefined && qual === undefined)) nao('--de pede o arquivo e o nome do personagem novo');
   if (opcoes.substituir !== undefined && opcoes.substituir !== true) nao('--substituir não recebe valor');
   if (qual !== undefined && !livre && !aceitos.includes(qual)) nao(aceitos.length ? `${DE_FICHA.includes(comando) ? 'ficha' : 'corpo'} "${qual}" não existe em ${comando}; existem: ${aceitos.join(', ')}` : `${comando} não recebe corpo, e veio "${qual}"`);
@@ -155,6 +161,18 @@ export function lerArgumentos(argumentos) {
   if (mais.length) nao(`nome a mais: "${mais.join(' ')}"; ${comando} recebe no máximo um corpo`);
   if (opcoes.aceite !== undefined && (opcoes.aceite === true || opcoes.aceite.trim() === '' || qual === undefined)) nao('--aceite pede o texto com a data e o nome de um personagem');
   if (opcoes.json !== undefined && opcoes.json !== true) nao('--json não recebe valor');
+  for (const k of ['contra', 'gravar']) {
+    if (opcoes[k] === undefined) continue; if (opcoes[k] === true || opcoes[k] === '') nao(`--${k} pede ${k === 'contra' ? 'a versão de antes' : 'o arquivo'}`);
+    if (qual === undefined) nao(`--${k} pede o corpo: npm run corpo -- medir <corpo> --${k}=...`); if (opcoes.detalhe !== undefined) nao(`--${k} leva as versões de perto e de longe; tire --detalhe`);
+  }
+  if (opcoes.compleicao !== undefined) {
+    if (!COMPLEICOES_COM_ALVO.includes(opcoes.compleicao)) nao(`--compleicao é ${opcoes.compleicao === true ? 'vazia' : opcoes.compleicao}; use ${COMPLEICOES_COM_ALVO.join(', ')}`);
+    if (opcoes.contra !== undefined || opcoes.gravar !== undefined) nao('--compleicao é da proporção; tire --contra ou --gravar');
+  }
+  if (opcoes.contra !== undefined && opcoes.gravar !== undefined) nao('use --contra ou --gravar, um de cada vez');
+  if (opcoes.critico !== undefined && opcoes.critico !== true) nao('--critico não recebe valor');
+  if (opcoes.semente !== undefined && !/^\d+$/.test(String(opcoes.semente))) nao(`--semente é ${opcoes.semente === true ? 'vazia' : opcoes.semente}; use um número inteiro`);
+  if (opcoes.pasta === true || opcoes.pasta === '') nao('--pasta pede a pasta');
   if (opcoes.xadrez !== undefined && opcoes.xadrez !== true) nao('--xadrez não recebe valor');
   if (opcoes.pintado !== undefined && opcoes.pintado !== true) nao('--pintado não recebe valor'); if (opcoes.xadrez && opcoes.pintado) nao('use --xadrez ou --pintado, um de cada vez');
   const comImagem = opcoes.xadrez ? 'xadrez' : opcoes.pintado ? 'pintado' : null;
@@ -162,44 +180,53 @@ export function lerArgumentos(argumentos) {
   let transicao = FAIXA.padrao;
   if (opcoes.transicao !== undefined) { transicao = opcoes.transicao === true || opcoes.transicao.trim() === '' ? NaN : Number(opcoes.transicao); if (!(transicao >= FAIXA.minimo && transicao <= FAIXA.maximo)) nao(`--transicao é ${opcoes.transicao === true ? 'vazia' : opcoes.transicao}; use um número de ${FAIXA.minimo} a ${FAIXA.maximo}`); }
   const { detalhe = contrato.parametros.detalhe.padrao } = opcoes; if (!contrato.parametros.detalhe.opcoes.includes(detalhe)) nao(`--detalhe é ${detalhe === true ? 'vazio' : detalhe}; use ${contrato.parametros.detalhe.opcoes.join(' ou ')}`);
-  return { comando, quais: qual ? [qual] : comImagem ? COM_IMAGEM : aceitos, transicao, detalhe, json: Boolean(opcoes.json), ...(opcoes.xadrez ? { xadrez: true } : {}), ...(opcoes.pintado ? { pintado: true } : {}), ...(comando === 'guardar' ? { de: opcoes.de, substituir: Boolean(opcoes.substituir), ...(opcoes.aceite !== undefined ? { aceite: opcoes.aceite } : {}) } : {}) };
+  return { comando, quais: qual ? [qual] : comImagem ? COM_IMAGEM : aceitos, transicao, detalhe, json: Boolean(opcoes.json), ...(opcoes.compleicao ? { compleicao: opcoes.compleicao } : {}), ...(opcoes.contra ? { contra: opcoes.contra } : {}), ...(opcoes.gravar ? { gravar: opcoes.gravar } : {}), ...(opcoes.xadrez ? { xadrez: true } : {}), ...(comando === 'imagens' ? { critico: Boolean(opcoes.critico), semente: Number(opcoes.semente ?? 1), ...(opcoes.pasta ? { pasta: opcoes.pasta } : {}) } : {}), ...(opcoes.pintado ? { pintado: true } : {}), ...(comando === 'guardar' ? { de: opcoes.de, substituir: Boolean(opcoes.substituir), ...(opcoes.aceite !== undefined ? { aceite: opcoes.aceite } : {}) } : {}) };
 }
 
 async function principal(argumentos) {
-  const { comando, quais, transicao, detalhe, json, de, substituir, aceite, xadrez = false, pintado = false } = lerArgumentos(argumentos); if (comando === 'ajuda') { console.log(AJUDA); return 0; }
+  const { comando, quais, transicao, detalhe, json, de, substituir, aceite, contra, gravar, xadrez = false, pintado = false, critico, semente, compleicao, pasta = join(SAIDA, 'corpo') } = lerArgumentos(argumentos); if (comando === 'ajuda') { console.log(AJUDA); return 0; }
+  if (gravar) { console.log(gravarVersao(lerVersao(quais[0], { transicao }), gravar)); return 0; }
+  if (contra) { const r = await compararVersoes(lerVersao(contra, { transicao }), lerVersao(quais[0], { transicao }), { emParalelo: true }); console.log(json ? JSON.stringify(r, null, 1) : relatorio(r)); return 0; }
   if (comando === 'ficha') { console.log(mostrar(quais[0])); return 0; }
   if (comando === 'guardar') {
-    for (const nome of quais) { const { arquivo, mudou, aviso } = guardar(nome, { de, substituir, aceite }); console.log(`${arquivo}${mudou.length ? `: sha256 novo em ${mudou.join(', ')}` : ': malha, cores e imagem iguais'}`); if (aviso) console.error(`aviso: ${aviso}`); } return 0;
+    const feitas = [];
+    for (const nome of quais) { const { arquivo, mudou, aviso, aParte, conferencia } = guardar(nome, { de, substituir, aceite }); console.log(`${arquivo}${mudou.length ? `: sha256 novo em ${mudou.join(', ')}` : ': malha, cores e imagem iguais'}\n${resumoDaConferencia(conferencia)}\n${quedasAParte(aParte)}`); if (aviso) console.error(`aviso: ${aviso}`); feitas.push({ nome, conferencia }); }
+    console.log(coberturas(feitas)); return 0;
   }
   if (comando === 'conferir') {
-    const l = conferirSalvas(); for (const x of l) (x.recusa ? console.error : console.log)(`${x.nome}: ${x.recusa ?? 'a mesma malha'}`); return l.some((x) => x.recusa) ? 1 : 0;
+    const l = conferirSalvas(); for (const x of l) (x.recusa ? console.error : console.log)(`${x.nome}: ${x.recusa ?? 'a mesma malha'}${x.conferencia ? `\n${resumoDaConferencia(x.conferencia)}\n${quedasAParte(x.aParte)}` : ''}`);
+    console.log(coberturas(l.filter((x) => x.conferencia))); return l.some((x) => x.recusa) ? 1 : 0;
   }
   if (comando === 'primeiro') {
     const { montarPrimeiroZumbi } = await import('./primeiro-zumbi.mjs'), texto = await montarPrimeiroZumbi(REPO), arquivo = join(SAIDA, 'primeiro-zumbi.html'); mkdirSync(SAIDA, { recursive: true }); writeFileSync(arquivo, texto); console.log(`${arquivo} (${(texto.length / 1e6).toFixed(2)} MB)`); return 0;
   }
-  const resolvidas = clipesDoZumbi();
   if (comando === 'medir') {
-    const l = quais.map((q) => (['neutro', 'zumbi'].includes(q) ? q : lerFicha(q))).map((c) => ({ ...medirCorpo(c, { transicao, detalhe }), clipes: medirClipes(c, resolvidas, { transicao, detalhe }) })); const recusas = l.flatMap((m) => [...m.poses, ...m.clipes].flatMap((x) => x.recusas.map((q) => `${m.corpo}, ${q}`)));
-    console.log(json ? JSON.stringify(l, (k, v) => (v instanceof Map ? [...v] : v), 1) : l.map((m) => `${tabela(m)}\n${tabelaDosClipes(m.corpo, m.clipes)}`).join('\n'));
-    if (recusas.length) console.error(`abaixo do piso (${recusas.length}):\n  ${recusas.join('\n  ')}`); return recusas.length ? 1 : 0;
+    const doCorpo = clipesDoCorpo();
+    const l = quais.map((q) => {
+      /* o corpo em ensaio é só a malha: não há gerador que dê as tabelas de 2 contra 4 ossos */
+      const proporcao = proporcaoDe(q, { compleicao, transicao });
+      if (ehEnsaio(q)) return { corpo: q, conferencia: conferirCorpoEmEnsaio(q), proporcao };
+      const c = ['neutro', 'zumbi'].includes(q) ? q : lerFicha(q); const m = { ...medirCorpo(c, { transicao, detalhe }), clipes: medirClipes(c, doCorpo, { transicao, detalhe, manga: true }) };
+      return { ...m, conferencia: conferirCorpoInteiro(c, { transicao, medidos: { [detalhe]: m.clipes } }), proporcao };
+    });
+    const recusas = l.flatMap((m) => [...m.conferencia.versoes.flatMap((v) => v.recusas.map((q) => `${m.corpo}, ${v.nome}: ${q}`)), ...m.proporcao.flatMap((p) => p.recusas.map((q) => `${m.corpo}, proporção de ${p.malha}: ${q}`))]);
+    const escrito = (m) => [...(m.poses ? [tabela(m), tabelaDosClipes(m.corpo, m.clipes)] : [`${m.corpo}: corpo em ensaio`]), 'conferência completa:', resumoDaConferencia(m.conferencia), quedasAParte(m.conferencia.versoes.flatMap((v) => v.aParte.map((q) => `${v.nome}: ${q}`))), cobertura(m.conferencia), resumoDaProporcao(m.proporcao)].join('\n');
+    console.log(json ? JSON.stringify(l, (k, v) => (v instanceof Map ? [...v] : v), 1) : l.map(escrito).join('\n'));
+    if (recusas.length) console.error(`recusas (${recusas.length}):\n  ${recusas.join('\n  ')}`); return recusas.length ? 1 : 0;
   }
+  if (comando === 'imagens') {
+    const { gravarFolha } = await import('./imagens.mjs');
+    for (const qual of quais) { const r = await gravarFolha(qual, { pasta, critico, semente, transicao }); console.log([...r.arquivos, ...(r.indice ? [`índice, que não vai ao crítico: ${r.indice}`] : [])].join('\n')); }
+    return 0;
+  }
+  const resolvidas = clipesDoZumbi();
   const { corpos, html } = await montar(comando === 'exportar' ? quais : CORPOS.map((c) => c.id), resolvidas, xadrez ? () => ({ gerador: 'xadrez' }) : pintado ? (id) => ({ gerador: 'personagem', ficha: lerFicha(ROSTO_DO_CORPO[id]) }) : null); mkdirSync(join(SAIDA, 'corpo'), { recursive: true });
   if (comando === 'exportar') {
     for (const c of corpos) { const base = join(SAIDA, `corpo-${c.id}${xadrez ? '-xadrez' : ''}${pintado ? '-pintado' : ''}`); writeFileSync(`${base}.glb`, c.bytes); writeFileSync(`${base}.movimentos.json`, `${JSON.stringify(c.movimentos, null, 1)}\n`); console.log(`${base}.glb (${(c.bytes.length / 1024).toFixed(0)} KB, versão ${c.versao})`); }
     return 0;
   }
   const texto = await html(pioresInstantes(medirClipes('zumbi', resolvidas)));
-  if (comando === 'pagina') { const arquivo = join(SAIDA, 'corpo.html'); writeFileSync(arquivo, texto); console.log(`${arquivo} (${(texto.length / 1e6).toFixed(2)} MB)`); return 0; }
-  const { ARGS_DO_NAVEGADOR, abrirNavegador, carregarPlaywright } = await import('../bancadas/ambiente-das-guardas.mjs');
-  const playwright = await carregarPlaywright(REPO); if (!playwright) throw new Error('o Playwright não está instalado; rode npm ci e npx playwright install chromium');
-  const navegador = await abrirNavegador(playwright, { args: ARGS_DO_NAVEGADOR });
-  try {
-    const pagina = await navegador.newPage(); pagina.on('pageerror', (e) => console.error(`página: ${e.message}`));
-    const arquivo = join(SAIDA, 'corpo', 'para-fotografar.html'); writeFileSync(arquivo, texto); await pagina.goto(pathToFileURL(arquivo).href); await pagina.waitForSelector('body[data-pronto=sim]', { timeout: 60000 });
-    for (const qual of quais) for (const { nome, fotos, ...folha } of folhasDoCorpo(qual, pioresInstantes(medirClipes(qual, resolvidas)))) {
-      const url = await pagina.evaluate(([f, o]) => window.fotografar(f, o), [fotos, folha]); const png = join(SAIDA, 'corpo', `${nome}.png`); writeFileSync(png, Buffer.from(url.split(',')[1], 'base64')); console.log(png);
-    }
-  } finally { await navegador.close(); }
+  const arquivo = join(SAIDA, 'corpo.html'); writeFileSync(arquivo, texto); console.log(`${arquivo} (${(texto.length / 1e6).toFixed(2)} MB)`);
   return 0;
 }
 

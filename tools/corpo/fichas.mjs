@@ -6,12 +6,14 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FICHAS } from '../../procedural/familias/corpo/camadas.js';
 import { defeitoDosAceites, lerAceite } from '../../procedural/nucleo/aceite.js';
-import { conferirFicha } from '../../procedural/familias/corpo/conferencia.js';
+import { conferirVersoes, versoesDaFicha } from '../../procedural/familias/corpo/conferencia.js';
+import { ESQUELETO_DO_CORPO } from '../../procedural/familias/corpo/corpo.js';
+import { prepararEsqueleto } from '../../procedural/familias/corpo/medidas.js';
 import { VERSOES, malhaDaFicha, montar, resolver, serializar, serveDeId } from '../../procedural/familias/corpo/ficha.js';
 import { medirRosto } from '../../procedural/familias/corpo/medidas-do-rosto.js';
 import { pintarPersonagem } from '../../procedural/familias/corpo/pintor.js';
 import { pngInteiro } from '../../modulos/textura/src/png.js';
-import { clipesDoZumbi } from './biblioteca.mjs';
+import { clipesDoCorpo } from './biblioteca.mjs';
 
 export const PASTA = join(resolve(dirname(fileURLToPath(import.meta.url)), '../..'), 'procedural/familias/corpo/personagens');
 export const nomesSalvos = (pasta = PASTA) => readdirSync(pasta).filter((n) => n.endsWith('.json')).map((n) => n.slice(0, -5)).sort();
@@ -60,9 +62,21 @@ export function comAceite(aceites, dito, de, para) {
   return lista;
 }
 const semAprovacao = ({ aprovacao: _, aceites: __, ...ficha }) => ({ ...ficha, forma: 'sem-aprovacao' });
-/* os treze movimentos que valem, resolvidos uma vez */
+/* os movimentos do corpo, resolvidos uma vez */
 let movimentos = null;
-const conferirInteira = (ficha) => conferirFicha(ficha, { clipes: (movimentos ??= clipesDoZumbi().map((r) => r.clipe)), manga: true });
+/* a mesma pessoa nos mesmos movimentos dá a mesma conferência, e `guardar` seguido de `conferir` não a mede duas vezes */
+const conferidas = new Map();
+function conferida(ficha) {
+  movimentos ??= clipesDoCorpo().map((r) => r.clipe); const chave = JSON.stringify([ficha.id, ficha.camadas, movimentos.map((c) => c.id)]);
+  if (!conferidas.has(chave)) conferidas.set(chave, conferirVersoes(versoesDaFicha(ficha), prepararEsqueleto(ESQUELETO_DO_CORPO), { clipes: movimentos }));
+  return conferidas.get(chave);
+}
+/* a conferência completa e as recusas dela, cada uma com a versão na frente */
+function conferirInteira(ficha) {
+  const feita = conferida(ficha);
+  const de = (campo) => feita.versoes.flatMap((v) => v[campo].map((q) => `${v.nome}: ${q}`));
+  return { recusas: de('recusas'), aParte: de('aParte'), conferencia: feita };
+}
 const lista = (recusas) => `${recusas.slice(0, 12).join('\n  ')}${recusas.length > 12 ? `\n  e mais ${recusas.length - 12}` : ''}`;
 
 /**
@@ -85,7 +99,7 @@ export function guardar(nome, { pasta = PASTA, de, substituir = false, aceite } 
   let aviso = null;
   if (invalida) { aviso = `'${nome}' voltou a sem-aprovacao: ${invalida}`; origem = semAprovacao(origem); }
   const { malha: _, cores: __, imagem: ___, repouso: ____, aceites, ...semSha } = origem; let ficha = resolver(semSha);
-  const recusas = conferirInteira(ficha); if (recusas.length) throw new Error(`corpo: '${nome}' não passa na conferência (${recusas.length}):\n  ${lista(recusas)}`);
+  const { recusas, aParte, conferencia } = conferirInteira(ficha); if (recusas.length) throw new Error(`corpo: '${nome}' não passa na conferência (${recusas.length}):\n  ${lista(recusas)}`);
   const agora = shasDeTudo(ficha);
   /* o que vale contra é o gravado: no arquivo que vai ser escrito, e não no de origem */
   const mudou = salva ? diferencas(salva, agora).filter((c) => c !== 'imagem' || salva.imagem) : [...Object.keys(VERSOES), 'cores', 'imagem'];
@@ -102,10 +116,10 @@ export function guardar(nome, { pasta = PASTA, de, substituir = false, aceite } 
   }
   /* os aceites vão com a aprovação: caindo ela, caem juntos */
   writeFileSync(arquivo, serializar({ ...ficha, ...agora, ...(ficha.forma !== 'sem-aprovacao' && ditos?.length ? { aceites: ditos } : {}) }));
-  return { arquivo, mudou, aviso };
+  return { arquivo, mudou, aviso, aParte, conferencia };
 }
 
-/** Uma linha por personagem salvo: `{ nome, recusa }`, com a recusa nula quando a malha, as cores e a imagem são as gravadas e a ficha passa nas poses e nos movimentos. */
+/** Uma linha por personagem salvo: `{ nome, recusa }`, com a recusa nula quando a malha, as cores e a imagem são as gravadas e a ficha passa na conferência completa; `aParte` são as recusas das quedas, que não contam. */
 export function conferirSalvas(pasta = PASTA) {
   return nomesSalvos(pasta).map((nome) => {
     try {
@@ -115,8 +129,8 @@ export function conferirSalvas(pasta = PASTA) {
       const de = (x, v) => (v === 'cores' || v === 'imagem' ? x[v] : x.malha[v])?.slice(7, 19);
       if (difere.length) return { nome, recusa: `mudou em ${difere.join(', ')} (${difere.map((v) => `${de(salva, v)} virou ${de(agora, v)}`).join(', ')})` };
       const parada = salva.repouso ? Object.keys(VERSOES).filter((v) => salva.repouso[v] !== agora.repouso[v]) : []; if (parada.length) return { nome, recusa: `o repouso gravado não é o que o gerador faz em ${parada.join(', ')}` };
-      const { malha: _, cores: __, imagem: ___, repouso: ____, aceites: _____, ...semSha } = salva; const recusas = conferirInteira(resolver(semSha));
-      return { nome, recusa: recusas.length ? `não passa na conferência (${recusas.length}):\n  ${lista(recusas)}` : null };
+      const { malha: _, cores: __, imagem: ___, repouso: ____, aceites: _____, ...semSha } = salva; const { recusas, aParte, conferencia } = conferirInteira(resolver(semSha));
+      return { nome, recusa: recusas.length ? `não passa na conferência (${recusas.length}):\n  ${lista(recusas)}` : null, aParte, conferencia };
     } catch (e) { return { nome, recusa: e.message }; }
   });
 }

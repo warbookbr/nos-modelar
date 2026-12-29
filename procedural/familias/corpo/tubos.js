@@ -85,6 +85,41 @@ function conferirFim({ anel, meios = [], ramos, ...resto }, onde, lados) {
   for (const [l, id] of dono) if (!daVolta.has(l) && !dono.has(l.split('>').reverse().join('>'))) nao(`${q} fica aberto: o corte ${l.replace('>', ' a ')} do ramo '${id}' não tem ramo do outro lado`);
 }
 
+/* ---- as opções do gerador e os campos do perfil, recusados com o nome ---- */
+const inteiro = (v, de, ate = Infinity) => Number.isInteger(v) && v >= de && v <= ate;
+const OPCOES = {
+  transicao: [(v) => Number.isFinite(v) && v > 0, 'um número maior que zero, em raios da junta'], ossosPorVertice: [(v) => inteiro(v, 1, 4), 'um inteiro de 1 a 4'], suaviza: [(v) => inteiro(v, 0), 'um inteiro de 0 para cima'],
+  feridasPintadas: [(v) => typeof v === 'boolean', 'true ou false'], imagem: [(v) => typeof v === 'boolean', 'true ou false'], detalhe: [(v) => v === 'perto' || v === 'longe', 'perto ou longe'], mapa: [() => true, ''],
+  ladosRigidos: [(v) => inteiro(v, 3), 'um inteiro de 3 para cima'], aneisRigidos: [(v) => inteiro(v, 2), 'um inteiro de 2 para cima'],
+};
+/** O que há de errado nas opções, contra os nomes que quem chama aceita, ou `null`. A opção `undefined` vale o padrão. */
+export function defeitoDasOpcoes(opcoes, aceitas) {
+  for (const [k, v] of Object.entries(opcoes)) {
+    if (!aceitas.includes(k)) return `a opção '${k}' não existe; existem: ${aceitas.join(', ')}`;
+    if (v !== undefined && OPCOES[k] && !OPCOES[k][0](v)) return `${k} é ${typeof v === 'number' ? v : JSON.stringify(v)}; use ${OPCOES[k][1]}`;
+  }
+  return null;
+}
+/* os campos que o gerador lê em cada parte do perfil: o de nome errado seria ignorado calado */
+const CAMPOS = {
+  perfil: ['esqueleto', 'suaviza', 'tubos', 'relevos', 'rosto'],
+  tubo: ['id', 'ossos', 'ponta', 'de', 'lados', 'frente', 'lado', 'espelha', 'raiz', 'inicio', 'secoes', 'incha', 'rigidoInteiro', 'suaviza', 'transicoes', 'soPerto', 'dePerto', 'fim', 'feridas', 'pintas'],
+  secao: ['ponto', 'osso', 'em', 'largura', 'frente', 'tras', 'desloca', 'sobe', 'tomba', 'empina', 'quina', 'eixo', 'zona', 'marca', 'soPerto', 'vinco', 'pesos', 'pesoDoLado', 'fator'],
+  inicio: ['janela', 'metade', 'divide'], janela: ['tubo', 'aneis', 'lados', 'boca'], metade: ['tubo'], divide: ['meio', 'desce'],
+};
+function conferirCampos(o, parte, onde) {
+  const estranho = Object.keys(o ?? {}).find((c) => !CAMPOS[parte].includes(c)); if (estranho) nao(`${onde} tem '${estranho}', que não existe; existem: ${CAMPOS[parte].join(', ')}`);
+}
+const vetor = (v, n) => Array.isArray(v) && v.length === n && v.every(Number.isFinite);
+/* o número opcional que entra na conta dos anéis: o que não serve viraria um vértice sem lugar, sem dizer de onde */
+function conferirNumeros(o, onde, regras) {
+  for (const [c, serve, quer] of regras) if (o[c] !== undefined && !serve(o[c])) nao(`${onde} tem ${c} ${typeof o[c] === 'number' ? o[c] : JSON.stringify(o[c])}; use ${quer}`);
+}
+const NUMEROS_DA_SECAO = [['desloca', (v) => vetor(v, 2), 'dois números, em milímetro'], ['eixo', (v) => vetor(v, 3), 'três números'], ['quina', (v) => Number.isFinite(v) && v > 0, 'um número maior que zero'], ['fator', (v) => Number.isFinite(v) && v > 0, 'um número maior que zero'],
+  ...['sobe', 'tomba', 'empina'].map((c) => [c, Number.isFinite, 'um número, em milímetro'])];
+const NUMEROS_DO_TUBO = [['suaviza', (v) => inteiro(v, 0), 'um inteiro de 0 para cima'], ['incha', Number.isFinite, 'um número, em milímetro'], ...['ponta', 'de', 'frente', 'lado'].map((c) => [c, (v) => vetor(v, 3), 'três números']),
+  ['transicoes', (v) => Object.values(v).every((x) => Number.isFinite(x) && x > 0), 'um número maior que zero para cada osso']];
+
 /* o que se recusa antes de fazer qualquer vértice, com o que consertar */
 function conferirPerfil(perfil, esqueleto) {
   const dado = new Map((esqueleto?.ossos ?? []).map((o) => [o.nome, o])); const quer = perfil?.esqueleto;
@@ -93,6 +128,7 @@ function conferirPerfil(perfil, esqueleto) {
   const difere = quer.ossos.find((o) => !dado.has(o.nome) || dado.get(o.nome).pivo.some((x, e) => Math.abs(x - o.pivo[e]) > 1e-6));
   if (difere) nao(`o osso '${difere.nome}' não está no lugar em que o perfil foi medido (${difere.pivo.join(' ')}); use o esqueleto do perfil, ou meça outro perfil`);
   if (!Array.isArray(perfil.tubos) || !perfil.tubos.length) nao('o perfil não tem tubos');
+  conferirCampos(perfil, 'perfil', 'o perfil'); conferirNumeros(perfil, 'o perfil', [NUMEROS_DO_TUBO[0]]);
   const vistos = new Map();
   for (const t of perfil.tubos) {
     const onde = `o tubo '${t.id}'`; if (vistos.has(t.id)) nao(`${onde} aparece duas vezes`);
@@ -102,6 +138,8 @@ function conferirPerfil(perfil, esqueleto) {
     if (liga && !vistos.has(liga.tubo)) nao(`${onde} sai do tubo '${liga.tubo}', que ${perfil.tubos.some((q) => q.id === liga.tubo) ? 'vem depois dele; troque a ordem' : 'não existe'}`);
     if (t.inicio?.janela) { const [a, b] = t.inicio.janela.lados; if (!(Number.isInteger(a) && Number.isInteger(b) && a < b && b - a < vistos.get(liga.tubo).lados)) nao(`${onde}: a janela vai do lado ${a} ao ${b}; use dois inteiros, o menor antes`); }
     if (t.inicio?.janela?.boca !== undefined) conferirBoca(t.inicio.janela.boca, onde, dado);
+    conferirCampos(t, 'tubo', onde); conferirNumeros(t, onde, NUMEROS_DO_TUBO); conferirCampos(t.inicio, 'inicio', `${onde}: o início`);
+    for (const c of ['janela', 'metade', 'divide']) if (t.inicio?.[c]) conferirCampos(t.inicio[c], c, `${onde}: o início, em ${c},`);
     if (!t.secoes?.length) nao(`${onde} não tem seções`);
     if (t.fim !== undefined) conferirFim(t.fim, onde, t.lados);
     t.secoes.forEach((s, k) => {
@@ -115,6 +153,8 @@ function conferirPerfil(perfil, esqueleto) {
         if (t.espelha || Object.keys(resto).length || ![osso, de, tira].every((n) => dado.has(n)) || !dado.get(osso).par || ![frente, tras].every((x) => x >= 0 && x <= 1)) nao(`${q} tem pesoDoLado ${JSON.stringify(s.pesoDoLado)}; use { osso, de, tira, frente, tras }, com osso que tem par, as frações de 0 a 1, em tubo que não se espelha`);
       }
       for (const [n, w] of Object.entries(s.pesos ?? {})) if (!dado.has(n) || !(Number.isFinite(w) && w > 0)) nao(`${q} dá peso ${w} ao osso '${n}'; use ossos do esqueleto e pesos maiores que zero`);
+      if (s.pesos) { const soma1 = Object.values(s.pesos).reduce((a, b) => a + b, 0); if (Math.abs(soma1 - 1) > 1e-6) nao(`${q} tem pesos que somam ${+soma1.toFixed(6)}; os pesos de um ponto somam 1`); }
+      conferirCampos(s, 'secao', q); conferirNumeros(s, q, NUMEROS_DA_SECAO);
     });
     (t.feridas ?? []).forEach((f, k) => {
       const q = `a ferida ${k} do tubo '${t.id}'`; const { aneis, lados, so, meio, ...medidas } = f; const estranho = Object.keys(medidas).find((c) => !Object.hasOwn(FERIDA_DO_CORPO, c)); if (estranho) nao(`${q} tem '${estranho}', que não existe; existem: aneis, lados, so, meio, ${Object.keys(FERIDA_DO_CORPO).join(', ')}`);
@@ -320,9 +360,9 @@ function empurrar(M, relevos) {
  * que uma ferida se abre sai da lista: quem procura um anel o acha pelo osso ou pelo fim, e nunca pela conta desde o começo. `vincos`, quando há, é o ângulo que a seção ou o ramo pediu. `transicao` é a meia largura da troca de peso em cada junta, em raios do tubo ali;
  * `ossosPorVertice` é o teto, e `suaviza` quantas passadas misturam os pesos em volta de cada costura. `feridasPintadas` deixa só a mancha de cada ferida, sem relevo.
  */
-export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertice = 2, suaviza = perfil.suaviza ?? 3, feridasPintadas = false, mapa = null } = {}) {
-  conferirPerfil(perfil, esqueleto); if (!Number.isInteger(ossosPorVertice) || ossosPorVertice < 1 || ossosPorVertice > 4) nao(`ossosPorVertice é ${ossosPorVertice}; use um inteiro de 1 a 4`);
-  if (!(Number.isFinite(transicao) && transicao > 0)) nao(`transicao é ${transicao}; use um número maior que zero, em raios da junta`);
+export function corpoContinuo(perfil, esqueleto, opcoes = {}) {
+  const defeito = defeitoDasOpcoes(opcoes, ['transicao', 'ossosPorVertice', 'suaviza', 'feridasPintadas', 'mapa']); if (defeito) nao(defeito);
+  conferirPerfil(perfil, esqueleto); const { transicao = 1, ossosPorVertice = 2, suaviza = perfil.suaviza ?? 3, feridasPintadas = false, mapa = null } = opcoes;
   const ossos = new Map(esqueleto.ossos.map((o) => [o.nome, o])); const ordem = new Map(esqueleto.ossos.map((o, i) => [o.nome, i]));
   const M = new Malha(); const prontos = new Map(); const abertas = []; const costuras = []; const aneis = []; const deLado = []; const bocas = [];
   const tubos = comOsPares(perfil.tubos).map((t) => prepararTubo(t, ossos));
@@ -456,8 +496,9 @@ function compactar(M, aneis, acabar) {
  * O corpo de partes rígidas: cada osso leva o trecho do tubo que é dele, fechado nas duas pontas e com peso 1. O começo entra na peça anterior, para a junta
  * dobrada não abrir vão. Sem costura: as peças só se encostam. `ladosRigidos` e `aneisRigidos` são o teto de lados e de anéis de cada uma.
  */
-export function corpoRigido(perfil, esqueleto, { ladosRigidos = 8, aneisRigidos = 4 } = {}) {
-  conferirPerfil(perfil, esqueleto);
+export function corpoRigido(perfil, esqueleto, opcoes = {}) {
+  const defeito = defeitoDasOpcoes(opcoes, ['ladosRigidos', 'aneisRigidos']); if (defeito) nao(defeito);
+  conferirPerfil(perfil, esqueleto); const { ladosRigidos = 8, aneisRigidos = 4 } = opcoes;
   const comRamos = perfil.tubos.find((t) => t.fim); if (comRamos) nao(`o tubo '${comRamos.id}' acaba em ramos, e o corpo de partes rígidas não os faz; dê a ele o tubo sem \`fim\``);
   const ossos = new Map(esqueleto.ossos.map((o) => [o.nome, o])); const M = new Malha(); const par = (n) => ossos.get(n)?.par ?? n;
   for (const T of comOsPares(perfil.tubos).map((t) => prepararTubo(t, ossos))) {
