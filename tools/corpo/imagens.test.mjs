@@ -5,7 +5,7 @@
  * defeito: folha que deixa o pior instante de fora, ou pasta do crítico que diz o nome do movimento ou da versão
  * escopo: [tools/corpo/, procedural/familias/corpo/]
  * camada: lento
- * teto: 240
+ * teto: 400
  * origem: a revisão de 2026-12-29, em que o degrau no braço só apareceu a quem escolheu o instante; fatia 10 do plano de corpo por nível, ferramenta 3
  * prova: tools/corpo/imagens.test.mjs, casos "o degrau do braço entra sem ninguém indicar o instante" e "recusa a pasta em que se plantou um nome"
  * --- */
@@ -36,7 +36,7 @@ describe('os piores instantes', () => {
     };
     const achado = await degrau('malhas.json.gz'); expect(achado.length).toBeGreaterThan(0); expect(achado[0].onde).toBeGreaterThan(0.4); expect(achado[0].onde).toBeLessThan(0.55);
     expect(await degrau('antes-do-conserto.json.gz')).toEqual([]);
-  }, 240000);
+  }, 400000);
 
   it('o pior de cada medida entra, mesmo atrás de uma medida de número grande', () => {
     const lugares = Object.fromEntries(Array.from({ length: 20 }, (_, i) => [`osso o${i}`, { cruzadas: [100 + i, i, null] }]));
@@ -75,11 +75,12 @@ describe('a pasta do crítico', () => {
     expect(proibidos).toEqual(expect.arrayContaining(['corpo', 'corpo.json', 'a', 'b'])); expect(conferirPastaDoCritico(r.destino, proibidos)).toEqual([]);
     const errada = join(pasta, 'errada'); mkdirSync(errada); writeFileSync(join(errada, 'pedido.md'), `${readFileSync(join(r.destino, 'pedido.md'), 'utf8')}\nA versão b é a nova.\n`);
     expect(() => recusarPasta(errada, proibidos)).toThrow(/pedido\.md: tem o nome 'b'/); expect(existsSync(errada)).toBe(false);
-  }, 240000);
+  }, 400000);
 
   it('sai igual duas vezes, sem nome, e recusa a pasta em que se plantou um nome', async () => {
     const a = await gravarFolha('zumbi-b', { pasta: join(pasta, 'a'), ...opcoes() }), b = await gravarFolha('zumbi-b', { pasta: join(pasta, 'b'), ...opcoes() });
     expect(arquivos(a.destino)).toEqual(arquivos(b.destino)); expect(a.destino).toMatch(/critico-[0-9a-f]{8}$/);
+    expect(a.instantes.length).toBeGreaterThan(0); expect(a.instantes.filter((x) => x.movimento.startsWith('pose:'))).toEqual([]);
     const proibidos = nomesProibidos('zumbi-b', versoesDaFolha('zumbi-b').versoes); expect(conferirPastaDoCritico(a.destino, proibidos)).toEqual([]);
     expect(JSON.parse(readFileSync(a.indice, 'utf8')).sha256).toMatch(/^[0-9a-f]{64}$/);
     const planta = (faz, diz) => {
@@ -91,5 +92,5 @@ describe('a pasta do crítico', () => {
     for (const colado of ['zumbib', 'golpeA', 'zumbis']) planta((g) => writeFileSync(join(g, 'pedido.md'), `${readFileSync(join(g, 'pedido.md'), 'utf8')}\nVeja o ${colado}.\n`), /pedido\.md: tem o nome '(zumbi|golpe)/);
     planta((g) => { const p = readFileSync(join(g, '01.png')), texto = Buffer.from('\0\0\0\u0004tEXtnome\0\0\0\0', 'latin1'); writeFileSync(join(g, '01.png'), Buffer.concat([p.subarray(0, -12), texto, p.subarray(-12)])); }, /bloco tEXt/);
     planta((g) => copyFileSync(a.indice, join(g, 'indice.json')), /indice\.json: não é figura/);
-  }, 240000);
+  }, 400000);
 });

@@ -7,6 +7,8 @@ import { LIMITES_DO_OSSO } from './limites.js';
 import { atePlaca, deformar, donosDosPontos, facesCruzadas, juntasDaMalha, larguraDaManga, mangaDaMalha, medirPostura, ossosDasFaces } from './medidas.js';
 import { comprimentosDaMalha, juntasSemDivisao, medirComprimentos, medirRepouso, pesoSolto, pontoSaliente } from './medidas-do-osso.js';
 
+/* a parte dos cantos de `normais` que pode olhar contra a face: a maior medida num corpo julgado foi 1,4%; escolha, sem fonte */
+const CONTRA_A_FACE = 0.1;
 /* `sentido` 1 quer dizer que subir é pior; `neutro` é o valor de quem não tem o defeito, e o que passa dele para o lado bom conta como ele */
 export const MEDIDAS = Object.freeze({
   volume: { sentido: -1, neutro: 1, tolera: 0.005, escala: 0.03, unidade: 'do repouso' },
@@ -47,6 +49,17 @@ export function conferirEnsaio(m, esqueleto, nome) {
     let soma = 0; for (const [o, x] of w) { if (!ossos.has(o)) nao(`pesos[${v}] tem o osso '${o}', que o esqueleto não tem`); if (!Number.isFinite(x) || x <= 0) nao(`pesos[${v}] tem ${x} no osso '${o}', e o peso é um número maior que zero`); soma += x; }
     if (Math.abs(soma - 1) > 1e-6) nao(`pesos[${v}] soma ${soma}, e precisa somar 1`);
   });
+  if (m.normais !== undefined) {
+    if (!Array.isArray(m.normais)) nao("'normais' não é uma lista"); if (m.normais.length !== m.faces.length) nao(`'normais' tem ${m.normais.length} itens para ${m.faces.length} faces`);
+    const unidade = (n) => Array.isArray(n) && n.length === 3 && n.every(Number.isFinite) && Math.abs(Math.hypot(...n) - 1) < 1e-3; let contra = 0;
+    m.normais.forEach((c, i) => {
+      if (!Array.isArray(c) || c.length !== 3 || !c.every(unidade)) nao(`normais[${i}] é ${JSON.stringify(c)}, e são três vetores de comprimento 1, um por canto da face`);
+      const [a, b, d] = m.faces[i].map((v) => m.vertices[v]), u = b.map((x, e) => x - a[e]), w = d.map((x, e) => x - a[e]), f = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      contra += c.filter((n) => n[0] * f[0] + n[1] * f[1] + n[2] * f[2] < 0).length;
+    });
+    /* na dobra funda alguns cantos olham contra a face; acima disto a lista está virada ou é de outra malha */
+    if (contra > CONTRA_A_FACE * 3 * m.faces.length) nao(`'normais' tem ${contra} de ${3 * m.faces.length} cantos apontando contra a face, e o limite é ${100 * CONTRA_A_FACE}%`);
+  }
   m.aneis.forEach((a, i) => { if (!Array.isArray(a?.vs) || !a.vs.every(indice)) nao(`aneis[${i}].vs não é uma lista de índices de vértice`); });
 }
 

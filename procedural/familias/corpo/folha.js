@@ -1,16 +1,16 @@
 /* folha.js — o que entra na folha de imagens padrão de um corpo: em repouso e em silhueta, a cabeça com a nuca, as pontas (mãos, pés), o tamanho da tela a 4, 15 e
-   25 m, as poses extremas, os piores instantes que a medida achou e os quadros seguidos dos movimentos deles. Aqui só se escolhe e se posa; o desenho é de `desenho.js`
+   25 m, as posturas do exame (`poses-do-exame.js`), os piores instantes que a medida achou e os quadros seguidos dos movimentos deles. Aqui só se escolhe e se posa; o desenho é de `desenho.js`
    e a medida é de `comparacao.js`. Cada célula é `{ V, faces, N, rumo, cima, alvo, meiaAltura, distancia?, silhueta?, legenda }`. As vistas sorteadas saem de uma
    semente, e a mesma entrada dá a mesma folha. Nada aqui nomeia osso, corpo ou clipe: a cabeça e as pontas saem da árvore do esqueleto. */
 import { cinematicaDireta } from '../../../modulos/movimento/src/cinematica.js';
 import { MEDIDAS } from './comparacao.js';
 import { enquadrar, normaisDoRepouso, normaisPostas } from './desenho.js';
 import { deformar, donosDosPontos, lerClipeDoCorpo, posturaDosGiros } from './medidas.js';
+import { POSES_DO_EXAME, posturaDaPose } from './poses-do-exame.js';
 import { POSES_EXTREMAS } from './poses-extremas.js';
 
 const FRENTE = 0, TRES = -Math.PI / 4, LADO = -Math.PI / 2, COSTAS = Math.PI, TRES_DE_COSTAS = (-3 * Math.PI) / 4;
 const QUATRO = [['frente', FRENTE], ['tres quartos', TRES], ['lado', LADO], ['costas', COSTAS]];
-const VISTA_DA_POSE = { frente: FRENTE, tres: TRES, lado: LADO };
 export const QUANTOS = 12;
 /* o teto de instantes por medida, por osso e de queda, para um defeito só não tomar a folha */
 const POR_MEDIDA = 2, POR_OSSO = 2, DE_QUEDA = 2;
@@ -101,7 +101,7 @@ export function folhasDoCorpo({ versoes, esqueleto, prep, instantes, clipes, sem
   const raio = Math.max(...versoes.flatMap((v) => v.perto.vertices.map((p) => Math.hypot(p[0], p[2])))), largo = (h, meia, w) => Math.max(w, Math.ceil((h * raio * 1.05) / meia));
   const inteiro = (posta, rumo, extra) => ({ ...posta, rumo, cima: 0, alvo: [0, altura / 2, 0], meiaAltura: altura * 0.54, ...extra });
   const rumoSorteado = sorteada();
-  folhas.push({ id: 'repouso', grupo: 'corpo', titulo: 'em repouso, luz de lado', w: largo(640, altura * 0.54, 380), h: 640, linhas: versoes.map((v) => { const p = em(v.perto); return [...QUATRO, ['sorteada', rumoSorteado]].map(([t, rumo]) => inteiro(p, rumo, { legenda: [v.nome, t] })); }) });
+  folhas.push({ id: 'repouso', grupo: 'corpo', titulo: 'em repouso', w: largo(640, altura * 0.54, 380), h: 640, linhas: versoes.map((v) => { const p = em(v.perto); return [...QUATRO, ['sorteada', rumoSorteado]].map(([t, rumo]) => inteiro(p, rumo, { legenda: [v.nome, t] })); }) });
   folhas.push({ id: 'silhueta', grupo: 'corpo', titulo: 'silhueta em repouso', w: largo(500, altura * 0.54, 300), h: 500, linhas: versoes.map((v) => { const p = em(v.perto); return QUATRO.map(([t, rumo]) => inteiro(p, rumo, { silhueta: true, legenda: [v.nome, t] })); }) });
   if (versoes.length > 1) folhas.push({ id: 'lado-a-lado', grupo: 'dois', titulo: 'as versoes lado a lado', w: largo(640, altura * 0.54, 380), h: 640, linhas: [FRENTE, LADO].map((rumo) => versoes.map((v) => inteiro(em(v.perto), rumo, { legenda: [v.nome] }))) });
 
@@ -118,8 +118,8 @@ export function folhasDoCorpo({ versoes, esqueleto, prep, instantes, clipes, sem
   const malhaA = (v, m) => (m > LONGE_DESDE ? v.longe ?? v.perto : v.perto);
   folhas.push({ id: 'distancias', grupo: 'tela', titulo: `na tela de ${TELA.linhas} linhas a ${DISTANCIAS.join(', ')} m`, w: largo(480, naTela(DISTANCIAS[0], 480), 300), h: 480, linhas: DISTANCIAS.map((m) => { const p = em(malhaA(primeira, m)); return QUATRO.map(([t, rumo]) => ({ ...p, rumo, cima: 0, alvo: [0, altura / 2, 0], meiaAltura: naTela(m, 480), distancia: m * 1000, legenda: [`${m} m`, t] })); }) });
 
-  const poses = POSES_EXTREMAS.map((x) => { const p = postar(P, prep, posturaDosGiros(prep, x.giros)), rumo = VISTA_DA_POSE[x.vista] ?? TRES; return { ...p, rumo, cima: 0.12, ...enquadrar(p.V, rumo, 0.12, 320, 420), legenda: [x.id] }; });
-  folhas.push({ id: 'poses', grupo: 'posicoes', titulo: 'poses extremas', w: 320, h: 420, linhas: Array.from({ length: Math.ceil(poses.length / 6) }, (_, i) => poses.slice(6 * i, 6 * i + 6)) });
+  const poses = Object.entries(POSES_DO_EXAME).map(([id, x]) => { const postura = posturaDaPose(prep, x), p = postar(P, prep, postura), rumo = (x.rumo * Math.PI) / 180; return { ...p, rumo, cima: 0.12, ...enquadrar(p.V, rumo, 0.12, 320, 420), legenda: [id, ...(postura.falta ?? []).map((f) => `o punho ${f.lado} nao alcanca, faltam ${f.mm.toFixed(0)} mm`)] }; });
+  folhas.push({ id: 'poses', grupo: 'posicoes', titulo: 'posturas do exame', w: 320, h: 420, linhas: Array.from({ length: Math.ceil(poses.length / 6) }, (_, i) => poses.slice(6 * i, 6 * i + 6)) });
 
   const piores = instantes.map((x) => {
     const v = versoes.find((y) => y.nome === x.versao), p = pronta(v.perto), postura = posturaNoInstante(prep, clipes, x.movimento, x.t), posta = postar(p, prep, postura), rumo = sorteada(), cima = r() * 0.5 - 0.1;

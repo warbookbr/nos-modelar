@@ -6,7 +6,8 @@
  *   perfil (`neutro`, `zumbi`)        `perto` e `longe`, geradas agora
  *   corpo em ensaio                   arquivo `.json` ou `.json.gz` com `{ "esqueleto": opcional, "malhas": { "<nome>": malha } }`. A malha é
  *                                     `{ "vertices": [[x, y, z]] em milímetro, "faces": [[a, b, c]], "pesos": [...], "aneis": [{ "vs": [...], ... }] }`, e o peso
- *                                     de cada ponto é `{ "<osso>": peso }` ou `{ "mapa": [["<osso>", peso]] }`. Sem `esqueleto`, é o do corpo.
+ *                                     de cada ponto é `{ "<osso>": peso }` ou `{ "mapa": [["<osso>", peso]] }`. Sem `esqueleto`, é o do corpo. O campo opcional
+ *                                     `normais` traz, por face, três vetores de comprimento 1, um por canto, no repouso: o desenho usa esses no lugar dos das faces.
  * `arquivo#medio` fica só com as malhas `medio-*` e tira o prefixo, para casar com `perto` e `longe` de uma ficha. `--gravar=<arquivo>` grava qualquer versão nesse
  * formato, e é assim que se guarda o antes de mexer no gerador. */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -59,7 +60,7 @@ export function lerVersao(qual, { transicao = 1 } = {}) {
 /** Grava a versão no formato do corpo em ensaio. */
 export function gravarVersao(versao, arquivo) {
   if (!/\.json(\.gz)?$/.test(arquivo)) throw new Error(`corpo: --gravar pede um arquivo .json ou .json.gz, e veio '${arquivo}'`);
-  const malhas = Object.fromEntries(Object.entries(versao.malhas).map(([k, { vertices, faces, pesos, zonas, vincos, aneis }]) => [k, { vertices, faces, pesos, zonas, vincos, aneis }]));
+  const malhas = Object.fromEntries(Object.entries(versao.malhas).map(([k, { vertices, faces, pesos, zonas, vincos, aneis, normais }]) => [k, { vertices, faces, pesos, zonas, vincos, aneis, normais }]));
   const t = texto({ esqueleto: versao.esqueleto, malhas }); mkdirSync(dirname(arquivo), { recursive: true }); writeFileSync(arquivo, arquivo.endsWith('.gz') ? gzipSync(t, { level: 9 }) : t); return arquivo;
 }
 

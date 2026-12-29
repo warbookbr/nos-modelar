@@ -4,7 +4,7 @@
  * As medidas são de `procedural/familias/corpo/medidas.js`; a malha que não serve e a junta abaixo do piso de `limites.js` saem com código 1. O que se atravessa
  * nos clipes só informa: a correção seria no movimento, e o movimento a pessoa aprovou. */
 import { createHash } from 'node:crypto';
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ESQUELETO_DO_CORPO, corpo } from '../../procedural/familias/corpo/corpo.js';
@@ -26,7 +26,7 @@ import { ROSTO_DO_CORPO } from '../../procedural/familias/corpo/perfis.js';
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const SAIDA = join(REPO, 'tmp/movimento');
 const FAIXA = contrato.parametros.transicao;
-export const AJUDA = `npm run corpo -- <medir|exportar|imagens|pagina|primeiro|ficha|guardar|conferir> [corpo ou ficha] [opções]
+export const AJUDA = `npm run corpo -- <medir|exportar|imagens|juri|veredito|pagina|primeiro|ficha|guardar|conferir> [corpo ou ficha] [opções]
 
   medir      um corpo, uma ficha salva, o arquivo .json de uma ficha ou um corpo em ensaio, nas poses extremas e em todos os movimentos da biblioteca que são do corpo: volume, seção e cintura de cada junta
              contra o repouso, faces que viram ou somem, partes que se atravessam e 2 contra 4 ossos por vértice (o corpo em ensaio só tem a conferência). Depois, a conferência completa de todas as
@@ -35,11 +35,17 @@ export const AJUDA = `npm run corpo -- <medir|exportar|imagens|pagina|primeiro|f
              lido no original recusa. Sai com código 1 quando há recusa; a das quedas não conta
   exportar   grava corpo-<corpo>.glb e o arquivo de movimentos ao lado
   imagens    grava a folha de imagens padrão de um perfil, de uma ficha salva, do arquivo .json de uma ficha ou de um corpo em ensaio em tmp/movimento/corpo/<nome>/:
-             repouso com luz de lado, silhueta, cabeça e nuca, mãos e pés, o tamanho da tela a 4, 15 e 25 m, poses extremas, os piores instantes que a medida achou e
+             repouso na luz de estúdio, silhueta, cabeça e nuca, mãos e pés, o tamanho da tela a 4, 15 e 25 m, as posturas do exame, os piores instantes que a medida achou e
              os quadros seguidos dos movimentos deles. No alto de cada figura vão o nome e o sha256 da ficha
   --critico         em imagens: figuras sem texto, com versões e instantes embaralhados, e o pedido.md com as perguntas, em critico-<conteúdo>/; o índice fica ao lado
-  --semente=<n>     em imagens: a semente das vistas sorteadas e do embaralhamento (padrão 1)
-  --pasta=<pasta>   em imagens: onde gravar, no lugar de tmp/movimento/corpo
+  --semente=<n>     em imagens e juri: a semente das vistas sorteadas e do embaralhamento (padrão 1)
+  --pasta=<pasta>   em imagens e juri: onde gravar, no lugar de tmp/movimento/corpo ou tmp/movimento/juri
+  juri       julgamento cego de 2 a 8 corpos (os mesmos de imagens): figuras lado a lado em tmp/movimento/juri/juri-<conteúdo>/, uma linha por corpo com só uma letra, em
+             ordem1 e ordem2; a chave fica ao lado, fora das pastas. Entre os corpos entra um já julgado (procedural/familias/corpo/corpos-julgados.json), de âncora
+  veredito   veredito <pasta do júri> <notas.json> --anterior=<corpo>: notas.json é {"ordem1":{"A":6.5,...},"ordem2":{...}}. Compara cada corpo com o anterior crítico a crítico e diz
+             quem fica acima, igual (dentro de meio ponto ou do quanto os críticos divergem) ou abaixo, ou sem veredito; sai com código 1 no abaixo e no sem veredito. Nenhuma nota aprova forma
+  --anterior=<corpo>  em veredito: um corpo do júri, ou o nome de um já julgado
+  --registrar         em veredito: grava em corpos-julgados.json o sha256, as notas e a data dos corpos que ainda não estão lá; pede --data=AAAA-MM-DD
   pagina     grava a página que toca os corpos exportados em tmp/movimento/corpo.html
   primeiro   grava tmp/movimento/primeiro-zumbi.html: o Zumbi B pintado nos 13 movimentos, com os candidatos de movimento ao lado dos aprovados
   ficha      mostra a ficha salva de um personagem, resolvida, com as medidas
@@ -141,7 +147,7 @@ function coberturas(feitas) {
   return [...g].map(([t, nomes]) => `cobertura de ${nomes.join(', ')}:\n${t}`).join('\n');
 }
 
-const USA = { medir: ['transicao', 'detalhe', 'json', 'contra', 'gravar', 'compleicao'], exportar: ['xadrez', 'pintado'], imagens: ['critico', 'semente', 'pasta'], pagina: [], primeiro: [], ficha: [], guardar: ['de', 'substituir', 'aceite'], conferir: [] };
+const USA = { medir: ['transicao', 'detalhe', 'json', 'contra', 'gravar', 'compleicao'], exportar: ['xadrez', 'pintado'], imagens: ['critico', 'semente', 'pasta'], juri: ['semente', 'pasta'], veredito: ['anterior', 'registrar', 'data'], pagina: [], primeiro: [], ficha: [], guardar: ['de', 'substituir', 'aceite'], conferir: [] };
 const DE_FICHA = ['ficha', 'guardar'];
 /** A linha de comando conferida: `{ comando, quais, opcoes }`, ou a recusa com o que serve. */
 export function lerArgumentos(argumentos) {
@@ -151,6 +157,19 @@ export function lerArgumentos(argumentos) {
   const [comando, qual, ...mais] = soltos;
   if (!Object.hasOwn(USA, comando ?? '')) nao(`comando "${comando ?? ''}" não existe; use ${Object.keys(USA).join(', ')}`);
   for (const k of Object.keys(opcoes)) if (!USA[comando].includes(k)) nao(Object.values(USA).flat().includes(k) ? `${comando} não usa --${k}` : `opção --${k} não existe`);
+  if (comando === 'veredito') {
+    if (qual === undefined || mais.length !== 1) nao('veredito pede a pasta do júri e o arquivo de notas');
+    if (typeof opcoes.anterior !== 'string' || !opcoes.anterior) nao('veredito pede --anterior=<corpo>');
+    if (opcoes.registrar !== undefined && opcoes.registrar !== true) nao('--registrar não recebe valor');
+    if (opcoes.registrar ? !/^\d{4}-\d{2}-\d{2}$/.test(String(opcoes.data)) : opcoes.data !== undefined) nao('--registrar e --data=AAAA-MM-DD vão juntos');
+    return { comando, juri: qual, notas: mais[0], anterior: opcoes.anterior, registrar: Boolean(opcoes.registrar), ...(opcoes.data ? { data: opcoes.data } : {}) };
+  }
+  if (comando === 'juri') {
+    const quais = qual === undefined ? [] : [qual, ...mais]; if (quais.length < 2 || quais.length > 8) nao(`juri pede de 2 a 8 corpos, e vieram ${quais.length}`);
+    for (const q of quais) if (!SELETOR.test(q) && !['neutro', 'zumbi', ...nomesSalvos()].includes(q)) nao(`corpo "${q}" não existe em juri`);
+    if (opcoes.semente !== undefined && !/^\d+$/.test(String(opcoes.semente))) nao('--semente pede um número inteiro'); if (opcoes.pasta === true || opcoes.pasta === '') nao('--pasta pede a pasta');
+    return { comando, quais, semente: Number(opcoes.semente ?? 1), pasta: opcoes.pasta ?? join(SAIDA, 'juri') };
+  }
   const aceitos = comando === 'exportar' ? CORPOS.map((c) => c.id) : ['pagina', 'primeiro', 'conferir'].includes(comando) ? [] : DE_FICHA.includes(comando) ? nomesSalvos() : ['neutro', 'zumbi'];
   /* medir também recebe uma ficha; guardar com --de, o nome novo */
   const livre = ((comando === 'medir' || comando === 'imagens') && (SELETOR.test(qual ?? '') || nomesSalvos().includes(qual))) || (comando === 'guardar' && opcoes.de !== undefined);
@@ -184,7 +203,12 @@ export function lerArgumentos(argumentos) {
 }
 
 async function principal(argumentos) {
-  const { comando, quais, transicao, detalhe, json, de, substituir, aceite, contra, gravar, xadrez = false, pintado = false, critico, semente, compleicao, pasta = join(SAIDA, 'corpo') } = lerArgumentos(argumentos); if (comando === 'ajuda') { console.log(AJUDA); return 0; }
+  const lidos = lerArgumentos(argumentos);
+  if (lidos.comando === 'veredito') {
+    const { veredito } = await import('./veredito.mjs'), r = veredito(lidos.juri, JSON.parse(readFileSync(lidos.notas, 'utf8')), lidos);
+    console.log(r.texto); return r.codigo;
+  }
+  const { comando, quais, transicao, detalhe, json, de, substituir, aceite, contra, gravar, xadrez = false, pintado = false, critico, semente, compleicao, pasta = join(SAIDA, 'corpo') } = lidos; if (comando === 'ajuda') { console.log(AJUDA); return 0; }
   if (gravar) { console.log(gravarVersao(lerVersao(quais[0], { transicao }), gravar)); return 0; }
   if (contra) { const r = await compararVersoes(lerVersao(contra, { transicao }), lerVersao(quais[0], { transicao }), { emParalelo: true }); console.log(json ? JSON.stringify(r, null, 1) : relatorio(r)); return 0; }
   if (comando === 'ficha') { console.log(mostrar(quais[0])); return 0; }
@@ -213,6 +237,10 @@ async function principal(argumentos) {
     const escrito = (m) => [...(m.poses ? [tabela(m), tabelaDosClipes(m.corpo, m.clipes)] : [`${m.corpo}: corpo em ensaio`]), 'conferência completa:', resumoDaConferencia(m.conferencia), quedasAParte(m.conferencia.versoes.flatMap((v) => v.aParte.map((q) => `${v.nome}: ${q}`))), cobertura(m.conferencia), resumoDaProporcao(m.proporcao)].join('\n');
     console.log(json ? JSON.stringify(l, (k, v) => (v instanceof Map ? [...v] : v), 1) : l.map(escrito).join('\n'));
     if (recusas.length) console.error(`recusas (${recusas.length}):\n  ${recusas.join('\n  ')}`); return recusas.length ? 1 : 0;
+  }
+  if (comando === 'juri') {
+    const { gravarJuri } = await import('./juri.mjs'), r = gravarJuri(quais, { pasta, semente });
+    console.log(`${r.destino}\nchave, que não vai a quem julga: ${r.chave}`); for (const a of r.avisos) console.error(`aviso: ${a}`); return 0;
   }
   if (comando === 'imagens') {
     const { gravarFolha } = await import('./imagens.mjs');

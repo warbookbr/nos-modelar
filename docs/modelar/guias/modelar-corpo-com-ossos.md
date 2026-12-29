@@ -28,6 +28,9 @@ O que se confere antes de aceitar um corpo, quem responde e o que ainda ninguém
 2. `npm run corpo -- medir <corpo>` faz a conferência completa (todas as versões, movimentos, triângulos, ossos por ponto, quedas à parte e o que ficou sem medir) e compara a proporção com os alvos; `--compleicao` escolhe o alvo.
 3. `npm run corpo -- imagens <corpo>` grava a folha de imagens, e com `--critico` a pasta e o pedido do crítico. O corpo pode ser ficha salva, perfil ou corpo em ensaio.
 4. O defeito que escapou entra como dado em `procedural/familias/corpo/defeitos-plantados.json`, com a recusa que o acusa, e `defeitos.test.mjs` o cobra.
+5. As imagens saem na luz de estúdio (`luz-de-estudio.js`) e nas posturas do exame (`poses-do-exame.js`), dentro dos limites de junta. Na luz de lado de antes a metade da sombra fica quase preta, e o crítico lê a linha da sombra como sulco. As poses extremas seguem na medida, e a pasta do `--critico` não as leva.
+6. Para comparar corpos às cegas, `npm run corpo -- juri <corpo> <corpo> ...` grava uma linha por corpo, só com uma letra, em duas ordens, e a chave fora das pastas. Ponha pelo menos um corpo já julgado de âncora; `corpos-julgados.json` diz em `arquivo` onde estão as duas guardadas no banco de provas. Depois, `npm run corpo -- veredito <pasta do júri> <notas.json> --anterior=<corpo>` junta as notas e, com `--registrar --data=AAAA-MM-DD`, grava o julgamento. A forma parada passa pelo júri antes de seguir para dobras, redução e exportação, e o que fica abaixo do anterior não segue. A conta de ondulação do contorno só avisa. Nenhuma nota aprova forma, e quem aprova é a pessoa.
+7. O corpo em ensaio pode trazer `normais`, três vetores por face no repouso, que o desenho usa posados com a pele. O gerador do produto e a exportação ainda não os levam.
 
 ## Imagem no corpo
 

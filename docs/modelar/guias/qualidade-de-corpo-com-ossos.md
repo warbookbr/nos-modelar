@@ -18,7 +18,7 @@ A situação "barra" quer dizer que um comando ou teste recusa o objeto novo, de
 | P8 | visual | O pé descalço lê como pé, com calcanhar, peito do pé e dedos? | crítico | pé de lado, de cima e em três quartos; hoje o gerador só faz a forma de sapato | protótipo |
 | P9 | visual | O contorno do tronco, do pescoço à coxa, corre sem degrau nas emendas? | medida | mudança de inclinação ao longo do contorno; o pescoço ainda está fora | protótipo |
 | P10 | visual | Com luz de lado, a pele está lisa onde deveria ser lisa? | medida | falta medir o ângulo entre faces vizinhas; até lá, crítico com cor neutra | não existe |
-| P11 | visual | Todas as partes parecem do mesmo modelo? | crítico | `corpo imagens`, repouso em cor neutra com luz de lado | olho |
+| P11 | visual | Todas as partes parecem do mesmo modelo? | crítico | `corpo imagens`, repouso em cor neutra na luz de estúdio | olho |
 | P12 | visual | Dois personagens lado a lado parecem pessoas diferentes? | crítico | `npm run humanoide:lote -- pagina`; a medida de semelhança não foi feita | olho |
 | P13 | visual | Cada detalhe que o nível gráfico promete aparece na malha? | crítico | falta escrever a lista de cada nível; depois, os dois níveis na mesma luz | não existe |
 | P14 | visual | Toda mancha tem causa que se reconhece, e a ferida parece um rasgo com fundo? | crítico | corpo pintado de perto, de frente e de costas, e cada ferida com luz de lado | olho |
@@ -137,7 +137,7 @@ Quem conduz copia só o grupo das imagens que mandou. Não conta o que é o pers
 ```text
 Responda olhando só as imagens. Diga a vista ou o quadro em cada resposta. O que não dá para ver recebe "não aparece nas vistas".
 
-[Corpo parado, cor neutra, luz de lado, quatro vistas]
+[Corpo parado, cor neutra, luz de estúdio, quatro vistas]
 1. O que é isto, e que idade e estado de saúde você daria?
 2. Em que lugares o contorno muda de direção de repente?
 3. Que marcas há na superfície, onde ficam e o que cada uma parece ser?

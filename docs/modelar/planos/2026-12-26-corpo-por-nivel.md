@@ -155,6 +155,8 @@ Ainda em 2026-12-29 a construção do corpo mudou, porque o ajuste dos tubos par
 
 No mesmo dia, remendar a gaiola leve parou em 5,5, e o que funcionou foi inverter a ordem: uma forma detalhada, com a anatomia de superfície, e as versões leve e média tiradas dela, com a normal copiada em cada ponto. A forma detalhada é também o nível alto pedido para depois do low poly. Cada júri leva os mesmos corpos já julgados como âncora, para as notas de rodadas diferentes se compararem. Os pisos de seção em dobra funda foram calibrados nos tubos e recusam o corpo novo; só mudam com prova de que os defeitos plantados continuam recusados.
 
+A segunda forma detalhada resolveu quase todas as recusas de dobra e perdeu para a primeira na aparência, porque foi alisada até apagar a anatomia. A ordem de cada rodada passa a ser: forma parada, júri, dobras, versões média e leve, júri de novo. O que fica abaixo do anterior no `veredito` não segue.
+
 ### 11. Proporção variável
 
 Vem depois da fatia 10, da fatia 4 do [contrato da pessoa](2026-12-26-contrato-da-pessoa.md), que entrega o sorteio usado no gate, e da fatia 4 do [movimento de pessoa viva](2026-12-29-movimento-de-pessoa-viva.md), que ajusta os clipes à altura.

@@ -1,7 +1,7 @@
 /* imagens.mjs — `npm run corpo -- imagens <ficha ou ensaio>`: grava a folha de imagens padrão de qualquer ficha, perfil ou corpo em ensaio. As folhas são de
  * `procedural/familias/corpo/folha.js`. Na versão comum, cada folha traz no alto o nome e o sha256 da ficha, e cada célula diz o que é. Com `--critico`, a imagem não
  * tem texto, as versões e os instantes entram embaralhados, a pasta leva o nome do conteúdo e recebe o `pedido.md` com as perguntas do `familia.json` e do guia de
- * qualidade; o índice, que diz o que é cada célula, fica fora dela. `conferirPastaDoCritico` recusa a pasta com nome de movimento, de ficha ou de versão, sem contar o
+ * qualidade; o índice, que diz o que é cada célula, fica fora dela. A luz é a de `luz-de-estudio.js`; ao crítico não vai o instante de pose extrema, que ninguém faz. `conferirPastaDoCritico` recusa a pasta com nome de movimento, de ficha ou de versão, sem contar o
  * texto fixo do pedido, e a pasta recusada é apagada. */
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,8 +9,8 @@ import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import contrato from '../../procedural/familias/corpo/familia.json' with { type: 'json' };
 import { acabaNoChao } from '../../procedural/familias/corpo/conferencia.js';
-import { desenhar } from '../../procedural/familias/corpo/desenho.js';
 import { embaralhar, folhasDoCorpo, pioresInstantesDaMedida, sorteio } from '../../procedural/familias/corpo/folha.js';
+import { desenharNoEstudio } from '../../procedural/familias/corpo/luz-de-estudio.js';
 import { prepararEsqueleto } from '../../procedural/familias/corpo/medidas.js';
 import { PERFIS } from '../../procedural/familias/corpo/perfis.js';
 import { pngInteiro } from '../../modulos/textura/src/png.js';
@@ -125,7 +125,7 @@ export function figura(folha, cabecalho = null) {
   const largura = Math.max(w * colunas, ...(cabecalho ?? []).map((t) => t.length * 6 + 16)), q = new Quadro(largura, alto + (h + pe) * linhas.length, [255, 255, 255]), img = { largura, altura: q.H, rgba: q.d };
   cabecalho?.forEach((t, i) => q.texto(8, 6 + i * LINHA, semAcento(t), { escala: 1 }));
   linhas.forEach((l, i) => l.forEach((c, j) => {
-    const x = j * w, y = alto + i * (h + pe); desenhar(img, x, y, w, h, c);
+    const x = j * w, y = alto + i * (h + pe); desenharNoEstudio(img, x, y, w, h, c);
     if (cabecalho) c.legenda.forEach((t, k) => q.texto(x + 4, y + h + 1 + k * LINHA, semAcento(t).slice(0, Math.floor((w - 8) / 6)), { escala: 1 }));
   }));
   return pngInteiro(img);
@@ -139,7 +139,8 @@ export async function gravarFolha(qual, { pasta, critico = false, semente = 1, t
   const lidas = versoesDaFolha(qual, { transicao }), { esqueleto } = lidas, prep = prepararEsqueleto(esqueleto);
   const resolvidos = clipes ?? clipesDoCorpo().map((r) => r.clipe), quedas = new Set(resolvidos.filter((c) => acabaNoChao(prep, c)).map((c) => c.id));
   const tabelas = await medirMalhas(esqueleto, Object.fromEntries(lidas.versoes.map((v) => [v.nome, v.perto])), { clipes });
-  let instantes = pioresInstantesDaMedida(tabelas, { quedas }), { versoes } = lidas;
+  const julgadas = critico ? Object.fromEntries(Object.entries(tabelas).map(([v, t]) => [v, Object.fromEntries(Object.entries(t).filter(([m]) => !m.startsWith('pose:')))])) : tabelas;
+  let instantes = pioresInstantesDaMedida(julgadas, { quedas }), { versoes } = lidas;
   if (critico) { const r = sorteio(semente + 1); versoes = embaralhar(versoes, r); instantes = embaralhar(instantes, r); }
   let folhas = folhasDoCorpo({ versoes, esqueleto, prep, instantes, clipes: resolvidos, semente });
   if (so) folhas = folhas.filter((f) => so.includes(f.id));

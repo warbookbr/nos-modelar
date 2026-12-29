@@ -50,6 +50,8 @@ export const TESTES_LENTOS = [
   'tools/corpo/conferencia.test.mjs',
   /* 2026-12-29: a folha de imagens do corpo, com a medida de todos os movimentos e a pasta do crítico gerada duas vezes (plano de corpo por nível, fatia 10, ferramenta 3) */
   'tools/corpo/imagens.test.mjs',
+  /* 2026-12-29: o exame do corpo, com a luz, o júri e as âncoras do banco de provas; 13 s sozinho */
+  'tools/corpo/exame.test.mjs',
   /* 2026-12-26: as 12 pessoas do lote nas poses e nos 13 clipes, 22 s sozinho (plano do contrato da pessoa, fatia 2) */
   'tools/humanoide/lote-medidas.test.mjs',
   /* 2026-12-26: cada campo da ficha do humanoide mexido e gerado, para achar o que ninguém lê; 19 s sozinho (revisão da fatia 2 dos humanoides com variações) */

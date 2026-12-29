@@ -7,8 +7,9 @@ const COR = [0xb6, 0xb3, 0xae], FUNDO = [237, 239, 242], PRETO = [24, 24, 24];
 /* a suavização: cada ponto da imagem é a média de 2 por 2 */
 const S = 2;
 
-/** As normais de cada canto de face no repouso: suaviza só com a face vizinha até o vinco da face. */
-export function normaisDoRepouso({ vertices: V, faces, vincos }) {
+/** As normais de cada canto de face no repouso: as do campo `normais` da malha, ou, sem ele, as das faces, suavizadas só com a vizinha até o vinco da face. */
+export function normaisDoRepouso({ vertices: V, faces, vincos, normais }) {
+  if (normais) return normais;
   const F = faces.map((f) => cruz(menos(V[f[1]], V[f[0]]), menos(V[f[2]], V[f[0]]))), U = F.map(unitario), de = V.map(() => []);
   faces.forEach((f, i) => f.forEach((v) => de[v].push(i)));
   return faces.map((f, i) => f.map((v) => { const lim = Math.cos(((vincos?.[i] ?? 180) * Math.PI) / 180) - 1e-9; return unitario(de[v].filter((j) => escalar(U[i], U[j]) >= lim).reduce((s, j) => soma(s, F[j]), [0, 0, 0])); }));
