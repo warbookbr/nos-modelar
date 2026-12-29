@@ -316,7 +316,7 @@ function empurrar(M, relevos) {
 
 /**
  * O corpo contínuo: `{ vertices, faces, pesos, zonas, aneis }`. `faces` são triângulos virados para fora, `zonas[i]` é a zona da face i, `pesos[v]` um Map de osso a peso
- * e `aneis` as voltas da malha, com a posição no eixo do tubo, para as medidas; o ramo do fim de um tubo é `<tubo>/<ramo>`, e a última volta dele diz a `ponta`. O anel em
+ * e `aneis` as voltas da malha, com a posição no eixo do tubo e, nas seções, o `fator` de largura pedido pela ficha, para as medidas; o ramo do fim de um tubo é `<tubo>/<ramo>`, e a última volta dele diz a `ponta`. O anel em
  * que uma ferida se abre sai da lista: quem procura um anel o acha pelo osso ou pelo fim, e nunca pela conta desde o começo. `vincos`, quando há, é o ângulo que a seção ou o ramo pediu. `transicao` é a meia largura da troca de peso em cada junta, em raios do tubo ali;
  * `ossosPorVertice` é o teto, e `suaviza` quantas passadas misturam os pesos em volta de cada costura. `feridasPintadas` deixa só a mancha de cada ferida, sem relevo.
  */
@@ -332,7 +332,7 @@ export function corpoContinuo(perfil, esqueleto, { transicao = 1, ossosPorVertic
     const novo = (s) => {
       const { pontos, avanco } = anelDe(T, s, n);
       const vs = pontos.map((p, k) => { const w = s.pesos ? new Map(Object.entries(s.pesos)) : pesosEm(T, s.s + avanco[k], transicao); return M.ponto(lugar(p), new Map([...w].map(([o, x]) => [nome(o), x]))); });
-      aneis.push({ tubo: T.id, s: s.s, osso: nome(s.osso), vs }); if (s.pesoDoLado) deLado.push({ vs, regra: s.pesoDoLado }); return vs;
+      aneis.push({ tubo: T.id, s: s.s, fator: s.fator ?? 1, osso: nome(s.osso), vs }); if (s.pesoDoLado) deLado.push({ vs, regra: s.pesoDoLado }); return vs;
     };
     if (T.inicio?.janela || T.inicio?.metade) {
       const { janela, metade } = T.inicio; const pai = prontos.get((janela ?? metade).tubo) ?? nao(`o tubo '${T.id}' sai de '${(janela ?? metade).tubo}', que não veio antes dele`);

@@ -293,7 +293,7 @@ function tubosDa({ compleicao, roupa, estado }, base) {
         const [m, o] = [dele[x].mais, dele[y].mais];
         meu = { fator: entre(dele[x].fator, dele[y].fator), mais: { largura: entre(m.largura ?? 0, o.largura ?? 0), frente: entre(m.frente ?? 0, o.frente ?? 0), tras: entre(m.tras ?? 0, o.tras ?? 0), ...(m.desloca || o.desloca ? { desloca: par(m.desloca, o.desloca) } : {}), ...(m.empina || o.empina ? { empina: entre(m.empina ?? 0, o.empina ?? 0) } : {}) } };
       }
-      const { fator, mais } = meu; const r = { ...s, zona: zonas.get(t.id)[k] };
+      const { fator, mais } = meu; const r = { ...s, zona: zonas.get(t.id)[k], fator };
       for (const c of ['largura', 'frente', 'tras']) r[c] = s[c] * fator + (mais[c] ?? 0);
       if (mais.desloca) r.desloca = [0, 1].map((e) => (s.desloca?.[e] ?? 0) + mais.desloca[e]);
       if (mais.empina) r.empina = (s.empina ?? 0) + mais.empina;

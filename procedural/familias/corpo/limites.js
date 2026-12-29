@@ -15,7 +15,8 @@ export function abaixoDaManga(onde, larguras, { piso = PISO_DA_MANGA, excecoes =
   return larguras.flatMap((j) => { const p = excecoes.find((e) => e.onde === onde && e.ossos.includes(j.osso))?.piso ?? piso; return j.largura >= p ? [] : [`${onde}, ${j.osso}: manga ${j.largura.toFixed(2)}, abaixo de ${p.toFixed(2)}, em ${j.em.toFixed(2)} s`]; });
 }
 export const EXCECOES = Object.freeze([
-  { onde: 'braco-190', ossos: ['braco.E', 'braco.D'], pisos: { volume: 0.6, secao: 0.6, cintura: 0.55 }, motivo: 'o braço passa da vertical para trás, no fim do limite do osso, e nenhum clipe chega lá' },
+  /* `tetos.dobra`: na ficha sorteada de braço fino a dobra do ombro nesta pose cai logo depois do limite da junta e dá 0,28 seção; a ficha aprovada tem a mesma dobra */
+  { onde: 'braco-190', ossos: ['braco.E', 'braco.D'], pisos: { volume: 0.6, secao: 0.6, cintura: 0.55 }, tetos: { dobra: 0.35 }, motivo: 'o braço passa da vertical para trás, no fim do limite do osso; o clipe que mais se aproxima é a queda-a, com 155 graus do tórax' },
 ]);
 /* o teto do esticão da pele do pescoço, em vezes o repouso: acima dele o queixo parece deformar, mesmo rígido */
 export const TETO_DO_ESTICAO = 1.8;
@@ -28,5 +29,38 @@ export function abaixoDoPiso(onde, juntas, { pisos = PISOS, excecoes = EXCECOES 
   return juntas.flatMap((j) => {
     const p = excecoes.find((e) => e.onde === onde && e.ossos.includes(j.osso))?.pisos ?? pisos;
     return Object.keys(NOMES).filter((k) => j[k] !== null && !(j[k] >= p[k])).map((k) => `${onde}, ${j.osso}: ${NOMES[k]} ${Number(j[k]).toFixed(2)}, abaixo de ${p[k].toFixed(2)}${j.em?.[k] === undefined ? '' : `, em ${j.em[k].toFixed(2)} s`}`);
+  });
+}
+
+/* O que se aceita ao longo do osso, das medidas de `medidas-do-osso.js`. Cada número diz o que o sustenta: o pior das fichas salvas, de perto e de longe, nos clipes e
+   nas poses, o de 48 fichas sorteadas e o do defeito. Fica sem limite a dobra do osso curto demais para ter meio: nenhum corpo
+   reprovado a sustenta, e a família não tem canal de aviso. */
+export const LIMITES_DO_OSSO = Object.freeze({
+  dobra: 0.25, // pele do meio do osso virada sobre si, em seções do membro: salvas até 0,14, sorteadas até 0,17; o degrau no meio do braço dá de 0,62 a 1,02
+  largura: 0.65, // menor largura no meio do osso em movimento sobre a do repouso: salvas de 0,81 para cima, a perna fina de zumbi no canto da faixa dá de 0,67 para cima; o mesmo degrau dá de 0,55 a 0,57
+  ilha: 0.15, // quanto o peso de um osso sobe de novo longe dele: nenhum corpo certo tem ilha longe, a folga é só de pintura, e a plantada mais leve sobe 0,25
+  longe: 1.8, // o que é longe, em raios do osso: as ilhas dos corpos certos (o peito dividido pelos ombros) ficam mais perto que isto, e as plantadas, de 3 raios para cima
+  forte: 0.65, // ilha recusada a qualquer distância: os corpos certos vão até 0,47 (o peito dividido pelos ombros), e o ponto preso inteiro no osso errado dá de 0,94 a 1,00
+  solto: 0.01, // peso em osso a três passos ou mais no esqueleto: os corpos certos não têm nenhum
+  aperto: 0.2, // repouso estrangulado entre dois lados mais largos: em partes da largura que a ficha pede: 384 malhas sorteadas em toda a faixa de compleição até 0,18; o anel 35% mais fino dá 0,29
+  desigual: 0.08, // raio contra o do osso par, no repouso: salvas e sorteadas até 0,045; o anel engrossado em 12% dá 0,11
+});
+const duas = (x) => x.toFixed(2), porcento = (x) => `${Math.round(100 * x)}%`, altura = (l) => `${l.osso} a ${porcento(l.t)} do comprimento`;
+/** As recusas do peso solto, de `pesoSolto`. */
+export function recusasDoPeso({ ilhas, soltos }, L = LIMITES_DO_OSSO) {
+  return [...ilhas.filter((i) => i.alto > L.forte || (i.longe > L.longe && i.alto > L.ilha)).map((i) => `repouso, ${altura(i.lugar)}: no ponto ${i.vertice}, ${i.pontos} ${i.pontos > 1 ? 'pontos pesam' : 'ponto pesa'} ${duas(i.alto)} em ${i.osso}, separados do resto dele, a ${duas(i.longe)} raios do osso`),
+    ...soltos.filter((s) => s.peso > L.solto).map((s) => `repouso, ${altura(s.lugar)}: o ponto ${s.vertice} pesa ${duas(s.peso)} em ${s.osso}, a ${s.passos} ossos de ${s.de}`)];
+}
+/** As recusas do repouso, de `medirRepouso`. */
+export function recusasDoRepouso(medidas, L = LIMITES_DO_OSSO) {
+  return medidas.flatMap((m) => [...(m.aperto > L.aperto ? [`repouso, ${altura({ osso: m.osso, t: m.ondeAperto })}: estrangulado ${porcento(m.aperto)}`] : []), ...(m.desigual > L.desigual ? [`repouso, ${altura({ osso: m.osso, t: m.ondeDesigual })}: ${porcento(m.desigual)} mais fino que o par`] : [])]);
+}
+/** As recusas de uma pose ou clipe: `piores` são os de `pioresDoOsso`, e o instante, que a pose não tem, vai no fim. */
+export function recusasDoOsso(onde, piores, { limites = LIMITES_DO_OSSO, excecoes = EXCECOES } = {}) {
+  const em = (t) => (t === undefined ? '' : `, em ${duas(t)} s`);
+  return [...piores].flatMap((m) => {
+    const teto = excecoes.find((e) => e.onde === onde && e.ossos.includes(m.osso))?.tetos?.dobra ?? limites.dobra;
+    return [...(m.dobra > teto ? [`${onde}, ${altura({ osso: m.osso, t: m.ondeDobra })}: pele dobrada sobre si, ${duas(m.dobra)} seções (${Math.round(m.area)} mm²), acima de ${duas(teto)}${em(m.emDobra)}`] : []),
+      ...(m.largura !== null && m.largura < limites.largura ? [`${onde}, ${altura({ osso: m.osso, t: m.ondeLargura })}: largura ${duas(m.largura)} da do repouso, abaixo de ${duas(limites.largura)}${em(m.emLargura)}`] : [])];
   });
 }

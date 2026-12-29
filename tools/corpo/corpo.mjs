@@ -9,9 +9,10 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ESQUELETO_DO_CORPO, corpo } from '../../procedural/familias/corpo/corpo.js';
 import contrato from '../../procedural/familias/corpo/familia.json' with { type: 'json' };
-import { abaixoDoPiso, acimaDoEsticao } from '../../procedural/familias/corpo/limites.js';
+import { abaixoDoPiso, acimaDoEsticao, recusasDoOsso } from '../../procedural/familias/corpo/limites.js';
 import { atravessamentos, conferirPele, diferencaDePeso, juntasDaMalha, medirPostura, ossosDasFaces, posturaDosGiros, prepararEsqueleto } from '../../procedural/familias/corpo/medidas.js';
 import { QUADROS_POR_SEGUNDO, medirNoClipe } from '../../procedural/familias/corpo/conferencia.js';
+import { comprimentosDaMalha, medirComprimentos, pioresDoOsso } from '../../procedural/familias/corpo/medidas-do-osso.js';
 import { POSES_EXTREMAS } from '../../procedural/familias/corpo/poses-extremas.js';
 import { COM_IMAGEM, CORPOS, DO_ZUMBI, clipesDoZumbi, exportarCorpo } from './biblioteca.mjs';
 import { conferirSalvas, guardar, lerFicha, mostrar, nomesSalvos } from './fichas.mjs';
@@ -56,13 +57,13 @@ export { QUADROS_POR_SEGUNDO };
 /** As medidas das poses extremas de um corpo, com 2 e com 4 ossos por vértice. */
 export function medirCorpo(qual, opcoes = {}) {
   const prep = preparar(), [dois, quatro] = [2, 4].map((n) => malhaDe(qual, opcoes, n));
-  conferirPele(dois, ESQUELETO_DO_CORPO); conferirPele(quatro, ESQUELETO_DO_CORPO); const juntas = juntasDaMalha(dois, ESQUELETO_DO_CORPO);
+  conferirPele(dois, ESQUELETO_DO_CORPO); conferirPele(quatro, ESQUELETO_DO_CORPO); const juntas = juntasDaMalha(dois, ESQUELETO_DO_CORPO), comprimentos = comprimentosDaMalha(dois, ESQUELETO_DO_CORPO);
   return {
     corpo: qual.id ?? qual, triangulos: dois.faces.length, vertices: dois.vertices.length,
     poses: POSES_EXTREMAS.map((p) => {
-      const postura = posturaDosGiros(prep, p.giros); const { vertices: _, ...m } = medirPostura(dois, prep, postura, juntas); const m4 = medirPostura(quatro, prep, postura, juntas, { cruzamento: false });
+      const postura = posturaDosGiros(prep, p.giros); const { vertices: D, ...m } = medirPostura(dois, prep, postura, juntas); const m4 = medirPostura(quatro, prep, postura, juntas, { cruzamento: false });
       const com4 = (o) => { const { volume, secao, cintura } = m4.juntas.find((x) => x.osso === o); return { volume, secao, cintura }; };
-      return { pose: p.id, ...m, juntas: m.juntas.map((j) => ({ ...j, com4: com4(j.osso) })), diferenca2e4: diferencaDePeso(dois, quatro, prep, postura), recusas: [...abaixoDoPiso(p.id, m.juntas), ...acimaDoEsticao(p.id, m.esticao)] };
+      return { pose: p.id, ...m, juntas: m.juntas.map((j) => ({ ...j, com4: com4(j.osso) })), diferenca2e4: diferencaDePeso(dois, quatro, prep, postura), recusas: [...abaixoDoPiso(p.id, m.juntas), ...acimaDoEsticao(p.id, m.esticao), ...recusasDoOsso(p.id, pioresDoOsso(new Map(), medirComprimentos(comprimentos, prep, postura, D)).values())] };
     }),
   };
 }

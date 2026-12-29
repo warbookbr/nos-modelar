@@ -9,7 +9,7 @@ import { cinematicaDireta, giroDosEixos, lerClipe, posturaDeRepouso, prepararEsq
 import { cruz, distancia, escalar, girar, menos, soma, tamanho, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
 
 const centroDe = (V, vs) => vezes(vs.map((v) => V[v]).reduce(soma, [0, 0, 0]), 1 / vs.length);
-const normalDe = (V, [a, b, c]) => cruz(menos(V[b], V[a]), menos(V[c], V[a]));
+export const normalDe = (V, [a, b, c]) => cruz(menos(V[b], V[a]), menos(V[c], V[a]));
 /* a área da volta, pela soma dos produtos: vale para a volta que não é plana */
 const areaDaVolta = (V, vs) => { const c = centroDe(V, vs); return tamanho(vs.map((v, i) => cruz(menos(V[v], c), menos(V[vs[(i + 1) % vs.length]], c))).reduce(soma, [0, 0, 0])) / 2; };
 const triplo = (a, b, c) => escalar(a, cruz(b, c)) / 6;
@@ -43,12 +43,12 @@ const PESO_DA_MANGA = 0.15, RAIO_DO_CORTE = 110;
 function eixoDoBraco(prep, postura, lado) {
   const { posicoes } = cinematicaDireta(prep, postura); const a = vezes(posicoes[prep.indice.get(`braco.${lado}`)], 1000); return [a, unitario(menos(vezes(posicoes[prep.indice.get(`antebraco.${lado}`)], 1000), a))];
 }
-function fechoConvexo(P) {
+export function fechoConvexo(P) {
   P.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
   const meia = (l) => { const h = []; for (const p of l) { while (h.length > 1) { const o = h.at(-2), a = h.at(-1); if ((a[0] - o[0]) * (p[1] - o[1]) - (a[1] - o[1]) * (p[0] - o[0]) > 0) break; h.pop(); } h.push(p); } h.pop(); return h; };
   return [...meia(P), ...meia([...P].reverse())];
 }
-const menorLargura = (H) => Math.min(...H.map((a, i) => { const b = H[(i + 1) % H.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.max(...H.map((p) => Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / L)); }));
+export const menorLargura = (H) => Math.min(...H.map((a, i) => { const b = H[(i + 1) % H.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.max(...H.map((p) => Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / L)); }));
 function corteDoBraco(V, faces, [origem, eixo], d) {
   const c = soma(origem, vezes(eixo, d)); const u = unitario(cruz(eixo, Math.abs(eixo[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), v = cruz(eixo, u); const P = [];
   for (const f of faces) for (let i = 0; i < 3; i += 1) {
