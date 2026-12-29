@@ -2,10 +2,16 @@
    `node carro-do-gerador.mjs medir <perfil> [construcao] [farol] [medida=valor ...]` escreve os triângulos, o tempo e o que as conferências da construção
    acharam. `node carro-do-gerador.mjs vistas <perfil> <arquivo.png> [construcao] [farol] [vista ...] [medida=valor ...]` grava as vistas pedidas, para quem confere;
    `lado`, `frente` e `tras` põem o carro simples ao lado. `node carro-do-gerador.mjs desenhar <perfil>` grava `<perfil>-realista.png`, a
-   imagem da pessoa: de frente e de trás com as portas fechadas, com as portas abertas e por dentro.
+   imagem da pessoa: de frente e de trás com as portas fechadas, com as portas abertas e por dentro. `node carro-do-gerador.mjs tamanhos <arquivo.png> <perfil> <perfil> ...` grava
+   nesta pasta uma imagem com uma coluna por perfil, todos na mesma escala.
    `node carro-do-gerador.mjs vizinhos <perfil> <de> <até> [construcao]` mede os carros de número `de` a `até - 1` em volta do perfil: as oito medidas de
-   `VARIAM` andam juntas, cada uma até 7% para cada lado, sorteadas pelo número do carro até o contrato da família aceitar, e o farol é o da vez. Cada carro sai num processo. */
-import { execFileSync } from 'node:child_process';
+   `VARIAM` andam juntas, cada uma até 7% para cada lado, sorteadas pelo número do carro até o contrato da família aceitar, e o farol é o da vez. Cada carro sai num processo.
+   `node carro-do-gerador.mjs assinar [perfil ...]` faz os carros dos perfis pedidos, ou de todos os já assinados, em cada construção e farol, dois por vez, e
+   compara o hash de cada um com o de `assinaturas-do-realista.json`: o que mudou sai na tela e com código 1, e o que falta no arquivo é gravado. Rode-o numa cópia
+   parada do repositório (`git worktree add`, ou uma pasta à parte), porque cada carro lê o código na hora. Para trocar de propósito uma assinatura, tire a linha dela do arquivo. */
+import { execFile, execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { conferirInterior } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-interior.js';
@@ -21,12 +27,13 @@ const [fazer, perfil = 'hatch', ...resto] = process.argv.slice(2);
 const lidasDe = (medidas) => Object.fromEntries(medidas.map((m) => { const [nome, v] = m.split('='); return [nome, Number(v)]; }));
 const triangulos = ({ corpos }) => corpos.reduce((s, c) => s + c.triangulos.length, 0);
 /* as vistas de perto e com porta aberta, pelas medidas do carro: a porta aberta nunca fica entre a câmera e o que se olha */
-function camerasDe(carro) {
+/* a escala das vistas é a do carro, ou a que se pede, para vários carros saírem na mesma */
+const escalaDe = ({ esqueleto: { A } }) => Math.max((A.zFrente - A.zTras) / 4120, A.altura / 1420);
+function camerasDe(carro, f = escalaDe(carro)) {
   const { esqueleto: E, contornos } = carro;
   const { A } = E;
   const [l, a] = [1700, 900];
   const X = A.meiaLargura;
-  const f = Math.max((A.zFrente - A.zTras) / 4120, A.altura / 1420);
   const zM = (A.zFrente + A.zTras) / 2;
   const emZ = (nome) => { const zs = (contornos.portas[nome] ?? contornos.portas.dianteira).map((p) => p[0]); return [Math.min(...zs), Math.max(...zs)]; };
   const [d, t] = [emZ('dianteira'), emZ('traseira')];
@@ -40,6 +47,7 @@ function camerasDe(carro) {
     bancoDaFrente: { olho: [1.5 * X, yJ + 480, d[0] + 70], alvo: [-20, yJ - 210, d[0] + 320], campo: 57, l, a },
     bancoDeTras: { olho: [1.9 * X, yJ + 350, t[0] + 130], alvo: [40, yJ - 300, t[0] + 90], campo: 43, l, a },
     vao: { olho: [5.2 * X, yJ + 540, d[0] - 1150], alvo: [0.68 * X, yJ - 110, d[0] + 230], campo: 30, l, a },
+    ladoNaEscala: { olho: [9000, 0.5 * A.altura, zM], alvo: [0, 0.5 * A.altura, zM], meia: 520 * f, sem: true, l, a },
     colunaDaFrente: { olho: [2 * X, yJ + 360, d[1] - 860], alvo: [0.78 * X, yJ + 220, d[1] - 300], campo: 36, l, a },
     colunaDeTras: { olho: [2.4 * X, yJ + 350, t[0] + 900], alvo: [0.8 * X, yJ + 60, t[0] + 60], campo: 36, l, a },
     linhasDasPortas: { olho: [4 * X, yJ + 200, d[0] + 300], alvo: [X, yJ - 150, d[0]], campo: 34, l, a },
@@ -103,6 +111,24 @@ if (fazer === 'desenhar') {
   await pagina.montar(path.join(path.dirname(fileURLToPath(import.meta.url)), `${perfil}-realista.png`), `O ${perfil} de lataria curva`, 2, imagens, 72);
   await pagina.fechar();
 }
+if (fazer === 'tamanhos') {
+  /* uma coluna por perfil, todos na escala do maior deles */
+  const perfis = resto;
+  const carros = perfis.map((p) => carroRealistaDe({ perfil: p, construcao: 'interior' }));
+  const f = Math.max(...carros.map(escalaDe));
+  const pagina = await abrir(CORES);
+  const imagens = [];
+  for (const [vista, legenda] of [['ladoNaEscala', 'de lado'], ['fechadoDeFrente', 'de frente'], ['fechadoDeTras', 'de trás'], ['aberto', 'portas abertas']]) {
+    for (const [i, carro] of carros.entries()) {
+      const nome = `${perfis[i]} ${vista === 'aberto' ? 'aberto' : 'fechado'}`;
+      if (vista === 'ladoNaEscala') await pagina.carregar(nome, carro.corpos.map(paraAFolha));
+      if (vista === 'aberto') await pagina.carregar(nome, carroRealistaDe({ perfil: perfis[i], construcao: 'interior' }, abertas(carro, DE_PORTA_ABERTA.aberto)).corpos.map(paraAFolha));
+      imagens.push({ url: await pagina.desenhar(nome, camerasDe(carro, f)[vista]), legenda: `${perfis[i]}, ${legenda}` });
+    }
+  }
+  await pagina.montar(path.join(path.dirname(fileURLToPath(import.meta.url)), perfil), 'Os carros de lataria curva, na mesma escala', perfis.length, imagens, 72);
+  await pagina.fechar();
+}
 if (fazer === 'vizinhos') {
   const VARIAM = ['comprimento', 'largura', 'altura', 'entreEixos', 'comprimentoDoTeto', 'inclinacaoDoParaBrisa', 'alturaDaCintura', 'diametroPneu'];
   const [de, ate, construcao = 'interior'] = resto;
@@ -119,4 +145,31 @@ if (fazer === 'vizinhos') {
     catch (e) { linha = JSON.stringify({ recusado: /Error: (.*)/.exec(e.stderr)?.[1] ?? 'quebrou', medidas }); }
     console.log(n, linha);
   }
+}
+if (fazer === 'assinatura') {
+  /* um carro só: o hash dos vértices, dos triângulos e das etiquetas de cada corpo, na ordem em que saem */
+  const [construcao, farol] = resto;
+  const { corpos } = carroRealistaDe({ perfil, construcao, farol });
+  console.log(createHash('sha256').update(JSON.stringify(corpos.map(({ parte, nome, porta, vertices, triangulos, etiquetas }) => [parte, nome, porta, vertices, triangulos, etiquetas.map(({ material, liso, recuo }) => [material, liso, recuo])]))).digest('hex'));
+}
+if (fazer === 'assinar') {
+  const arquivo = path.join(path.dirname(fileURLToPath(import.meta.url)), 'assinaturas-do-realista.json');
+  const gravadas = existsSync(arquivo) ? JSON.parse(readFileSync(arquivo, 'utf8')) : {};
+  const pedidos = process.argv.slice(3);
+  const perfis = pedidos.length ? pedidos : [...new Set(Object.keys(gravadas).map((c) => c.split(' ')[0]))];
+  const fila = perfis.flatMap((p) => ['inteiro', 'portas', 'interior'].flatMap((c) => ['projetores', 'regua', 'refletor'].map((f) => [p, c, f])));
+  const mudaram = [];
+  const novas = {};
+  const trabalhar = async () => {
+    for (let da = fila.shift(); da; da = fila.shift()) {
+      const chave = da.join(' ');
+      const hash = await new Promise((pronto) => { execFile(process.execPath, [fileURLToPath(import.meta.url), 'assinatura', ...da], (erro, saida, erros) => pronto(erro ? `quebrou: ${/Error: (.*)/.exec(erros)?.[1]}` : saida.trim())); });
+      if (!gravadas[chave] && !hash.startsWith('quebrou')) novas[chave] = hash; else if (gravadas[chave] !== hash) mudaram.push(chave);
+      console.log(chave, gravadas[chave] === hash ? 'igual' : gravadas[chave] ? `MUDOU: ${hash}` : `sem assinatura: ${hash}`);
+    }
+  };
+  await Promise.all([trabalhar(), trabalhar()]);
+  if (Object.keys(novas).length) writeFileSync(arquivo, `${JSON.stringify(Object.fromEntries(Object.entries({ ...gravadas, ...novas }).sort(([a], [b]) => (a < b ? -1 : 1))), null, 1)}\n`);
+  console.log(`${mudaram.length} de ${Object.keys({ ...gravadas, ...novas }).length} mudaram, ${Object.keys(novas).length} novas gravadas`);
+  if (mudaram.length) process.exitCode = 1;
 }

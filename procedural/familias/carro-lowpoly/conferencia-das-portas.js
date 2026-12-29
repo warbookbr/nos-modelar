@@ -7,7 +7,7 @@
    Medidas em mm e graus. */
 import { LIMITES } from './conferencia-do-realista.js';
 import { normal } from './realista-campo.js';
-import { CURSO_DA_PORTA, LARGURA_DA_FRESTA, PORTAS_DO_REALISTA, eixoDaPorta, girarCorpo } from './realista-portas.js';
+import { CURSO_DA_PORTA, LARGURA_DA_FRESTA, eixoDaPorta, girarCorpo, portasDoCarro } from './realista-portas.js';
 import { caixa, naOficina, solido, unir } from './realista-solidos.js';
 
 /** Os ângulos da conferência: a cada meio grau até 3, e dali em passos que crescem até o fim do curso. */
@@ -44,7 +44,7 @@ export function largurasDaFresta(corpos, nome, linha, f) {
 }
 
 /** Confere o curso e devolve `{ medidas, defeitos }`. `eixos` troca as dobradiças, para provar que a errada reprova; `portas`, as que se conferem. */
-export const conferirPortas = (carro, { eixos = carro.eixos, portas = PORTAS_DO_REALISTA } = {}) => naOficina(() => {
+export const conferirPortas = (carro, { eixos = carro.eixos, portas = portasDoCarro(eixos) } = {}) => naOficina(() => {
   const corpos = carro.fechados ?? carro.corpos;
   const defeitos = [];
   /* cada porta é uma peça só, com um vão, o da janela: outro furo vara a chapa, e outro pedaço ficou solto ou preso por dentro */

@@ -48,8 +48,8 @@ const FORMAS = Object.freeze({
   colunas: 'solido', vidros: 'solido', lentes: 'solido', barras: 'solido', macanetas: 'solido', placas: 'solido', retrovisores: 'solido', pesDosRetrovisores: 'solido', espelhos: 'solido', limpadores: 'solido', escapamento: 'solido',
   molduras: { furos: 2, corpos: 2 }, rodas: { furos: 4, corpos: 4 },
 });
-/* a porta tem o vão da janela, e o olhal de cada dobradiça, o furo do pino */
-const FORMAS_DAS_PORTAS = Object.freeze({ portas: { furos: 4, corpos: 4 }, dobradicas: { furos: 8, corpos: 16 } });
+/* por porta: ela tem o vão da janela, e o olhal de cada uma das duas dobradiças, o furo do pino */
+const formasDasPortas = (n) => ({ portas: { furos: n, corpos: n }, dobradicas: { furos: 2 * n, corpos: 4 * n } });
 const FORMAS_DO_INTERIOR = Object.freeze({ mostradores: { furos: 0, corpos: 3 }, tapetes: 'solido' });
 const CRITERIOS = [
   'onda, amassado ou dobra que ninguém pediu na lataria, vista pelo reflexo',
@@ -65,15 +65,16 @@ const CRITERIOS_DO_INTERIOR = ['cor da lataria à vista de quem está sentado, f
 /* o que cada construção acrescenta à de antes */
 const DA_CONSTRUCAO = Object.freeze({
   inteiro: { contatos: CONTATOS, formas: FORMAS, criterios: CRITERIOS },
-  portas: { contatos: CONTATOS_DAS_PORTAS, formas: { ...FORMAS, ...FORMAS_DAS_PORTAS }, criterios: [...CRITERIOS, ...CRITERIOS_DAS_PORTAS] },
-  interior: { contatos: CONTATOS_DO_INTERIOR, formas: { ...FORMAS, ...FORMAS_DAS_PORTAS, ...FORMAS_DO_INTERIOR }, criterios: [...CRITERIOS, ...CRITERIOS_DAS_PORTAS, ...CRITERIOS_DO_INTERIOR] },
+  portas: { contatos: CONTATOS_DAS_PORTAS, formas: FORMAS, criterios: [...CRITERIOS, ...CRITERIOS_DAS_PORTAS] },
+  interior: { contatos: CONTATOS_DO_INTERIOR, formas: { ...FORMAS, ...FORMAS_DO_INTERIOR }, criterios: [...CRITERIOS, ...CRITERIOS_DAS_PORTAS, ...CRITERIOS_DO_INTERIOR] },
 });
 
-export const montagemDoRealista = ({ construcao }, ilhas) => ({
+/** O que a receita declara: `portas` é quantas o carro tem, dos dois lados. */
+export const montagemDoRealista = ({ construcao }, ilhas, portas) => ({
   partes: [...PARTES_DA_CONSTRUCAO[construcao]],
   partesDoPlano: PARTES_DA_CONSTRUCAO[construcao].map((nome) => ({ nome, forma: `${nome}, como a família faz no carro realista`, tecnica: 'família carro-lowpoly, operação carroLowpoly, detalhe realista', tecnicas: ['familia'] })),
   criterios: [...DA_CONSTRUCAO[construcao].criterios],
   contatos: DA_CONSTRUCAO[construcao].contatos.map((c) => ({ ...c, par: [...c.par] })),
   ilhas,
-  formas: { ...DA_CONSTRUCAO[construcao].formas },
+  formas: { ...DA_CONSTRUCAO[construcao].formas, ...(construcao === 'inteiro' ? {} : formasDasPortas(portas)) },
 });

@@ -13,7 +13,7 @@
    veem as peças da cabine como as outras. Medidas em mm e graus. */
 import { ANGULOS_DO_CURSO } from './conferencia-das-portas.js';
 import { PARTES_DO_INTERIOR_REALISTA } from './realista-interior.js';
-import { ATE_ONDE_PINTA, eixoDaPorta, girarCorpo } from './realista-portas.js';
+import { ATE_ONDE_PINTA, eixoDaPorta, girarCorpo, portasDoCarro } from './realista-portas.js';
 import { naOficina, solido, unir } from './realista-solidos.js';
 
 /** As faixas de uso, de conhecimento geral de projeto de sedã (nenhuma norma foi consultada), com o que cada uma guarda. */
@@ -124,8 +124,8 @@ export function divisaDaCor({ vertices, triangulos, etiquetas }, naChapa) {
   return [em(0.01), em(0.99)];
 }
 
-/* o que a prateleira tem do encosto para trás, e o quanto a parede do lado entra da chapa, em mm */
-const [DA_PRATELEIRA, DO_LADO_A_PAREDE] = [300, 110];
+/* até onde a prateleira se procura atrás do encosto, que passa do carro mais comprido, e o quanto a parede do lado e a de trás entram da chapa, em mm */
+const [DA_PRATELEIRA, DO_LADO_A_PAREDE] = [2500, 110];
 /** Onde a prateleira tem buraco: de cima, a cada 25 mm, o primeiro ponto da carroceria abaixo da altura dela. */
 export function buracosDaPrateleira({ vertices, triangulos }, { y, z }, naChapa) {
   const buracos = [];
@@ -192,7 +192,7 @@ export const conferirInterior = (carro) => naOficina(() => {
   const solidos = deDentro.map((c) => solido(c, { material: c.parte }));
   deDentro.forEach((c, i) => { const n = solidos[i].pedacos().length; if (n !== 1) defeitos.push(`inteira: ${c.nome} tem ${n} pedaços`); });
   const tudo = unir(solidos);
-  for (const porta of ['dianteiraEsq', 'traseiraEsq', 'dianteiraDir', 'traseiraDir']) {
+  for (const porta of portasDoCarro(carro.eixos)) {
     let livre = { folga: Infinity };
     const daPorta = corpos.filter((c) => c.porta === porta && c.parte === 'portas');
     for (const g of ANGULOS_DO_CURSO) { const folga = unir(daPorta.map((c) => solido(girarCorpo(c, eixoDaPorta(carro.eixos, porta), g), { material: c.parte }))).m.minGap(tudo.m, 60); if (folga < livre.folga) livre = { folga, graus: g }; }

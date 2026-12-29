@@ -23,7 +23,9 @@ export function contornosDoLado(E, e) {
     const janela = janelas[nome];
     /* a porta sem janela, como a de carga, é a do esqueleto com os cantos redondos */
     if (!janela) return [nome, arredondar(limparContorno(pts), 40)];
-    return [nome, linhaDaPorta(nome, pts, janela, Math.max(...janela.map((p) => p[1])) + d, d, A)];
+    /* entre duas janelas a linha corre no meio da coluna, com a mesma chapa de cada lado */
+    const aColuna = nome === 'traseira' && janelas.fixa ? (Math.min(...janela.map((p) => p[0])) - Math.max(...janelas.fixa.map((p) => p[0]))) / 2 : d;
+    return [nome, linhaDaPorta(nome, pts, janela, Math.max(...janela.map((p) => p[1])) + d, aColuna, A)];
   }));
   return { janelas, faixas, triangulo: trianguloDoRetrovisor(janelas.dianteira, e), portas };
 }
@@ -45,8 +47,10 @@ export function trianguloDoRetrovisor(janela, e) {
   const ate = ([z, y]) => Math.min(z - zDivisa, ...lados.map(([a, b]) => { const [u, w] = [b[0] - a[0], b[1] - a[1]]; const t = limitado(((z - a[0]) * u + (y - a[1]) * w) / (u * u + w * w)); return Math.hypot(z - a[0] - u * t, y - a[1] - w * t); }));
   let [raio, pe] = [0, null];
   for (let y = yBase + 10; y <= yBase + h; y += 1) { const borda = Math.max(...cortesNaAltura(janela, y)); for (let z = zDivisa + 1; z < borda; z += 1) { const r = ate([z, y]); if (r > raio + 0.01) [raio, pe] = [r, [z, y]]; } }
-  /* na raiz o pé fica a 14 mm da moldura, 5 além da folga do vidro */
-  return { zDivisa, zPonta, yBase, pe, raizDoPe: Math.min(PE_MAIS_GROSSO, raio - 14 * Math.max(1, e)) };
+  /* na raiz o pé fica a 14 mm da moldura, 5 além da folga do vidro; na faixa estreita o canto dele chega à borda da frente e à de baixo ao mesmo tempo, e
+     pede 3 a mais */
+  const daMoldura = pelaAltura < 90 * e ? 17 : 14;
+  return { zDivisa, zPonta, yBase, pe, raizDoPe: Math.min(PE_MAIS_GROSSO, raio - daMoldura * Math.max(1, e)) };
 }
 
 /** O contorno de uma porta por retas e arcos tangentes: em cima e na coluna, à distância `d` da janela; na porta de trás, uma volta só sai da janela e

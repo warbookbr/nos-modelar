@@ -13,8 +13,9 @@ import { caixa, osDois, porSecoes, prisma, semLascas, unir } from './realista-so
 
 /** Até onde a porta abre, em graus. */
 export const CURSO_DA_PORTA = 68;
-/** As portas, na ordem em que o ângulo de cada uma se diz. */
-export const PORTAS_DO_REALISTA = Object.freeze(['dianteiraEsq', 'dianteiraDir', 'traseiraEsq', 'traseiraDir']);
+/** As portas de um carro pelos `eixos` delas (ou por outro objeto com uma chave por porta da esquerda), na ordem em que o ângulo de cada uma se diz: quatro, ou duas no
+    carro que só tem as da frente. */
+export const portasDoCarro = (eixos) => ['dianteira', 'traseira'].filter((nome) => Object.hasOwn(eixos, nome)).flatMap((nome) => [`${nome}Esq`, `${nome}Dir`]);
 const BORDA = 11;
 /** A largura da fresta entre as peças da lataria. */
 export const LARGURA_DA_FRESTA = 4.5;
@@ -120,6 +121,11 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
   };
   /* perto do fundo a chapa recuada anda para o meio do carro, e a porta e o vão param antes */
   const soleira = (folga) => caixa([0, X - 130 + folga], [0, yBaixo + 80 + folga], [-6000, 6000], cor('lataria'));
+  /* na soleira rente ao pé da porta, a chapa recuada da grossura da porta já é a do fundo do carro: ela ia até a caixa acima, e a quina de dentro raspava
+     nela ao abrir. Ali a porta acaba na grossura dela, contada do lado */
+  const rasa = yBaixo - A.ySoleira < GROSSURA;
+  const pePorDentro = rasa ? Math.min(...linhas.flatMap(([, l]) => l.map((p) => doLado(yBaixo + 80, p[0])[0]))) - GROSSURA - NA_CINTURA : 0;
+  const noPeDaPorta = () => (rasa ? caixa([0, pePorDentro], [0, yBaixo + 86], [-6000, 6000], cor(interior ? 'plastico' : 'lataria')) : soleira(6));
   const [naBorda, naGrossura, noBatente, naCabine] = [chapaA(BORDA, 'lataria'), chapaA(GROSSURA, interior ? 'plastico' : 'lataria'), chapaA(batente, 'lataria', 1.5).mais(doLadoPara(batente)), chapaA(daCabine, 'mascara')];
   const naVirada = chapaA(VIRADA, 'lataria', 1.5).menos(chapaA(BORDA + 1, 'borracha'));
   /* a chapa sobre a dobradiça tem 4,5 mm, siga ela a curva que seguir */
@@ -140,9 +146,10 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
     const beirada = naBorda.menos(doFundo(miolo));
     /* a virada da chapa tem 3 mm e a cor dela, e a borracha corre atrás, 5 mm para dentro */
     const aBorracha = naVirada.menos(doContorno(recuar(noFundoDaFresta(pousada(linha), normalEm).map(([, y, z]) => [z, y]), MEIA_FRESTA + DA_BORRACHA), 'borracha'));
-    const { contorno } = faixas.find(({ vaos }) => vaos.includes(nome));
+    const { contorno, vaos: daFaixa } = faixas.find(({ vaos }) => vaos.includes(nome));
     const zs = janelas[nome].map((p) => p[0]);
-    const vidro = [Math.min(...zs) + (nome === 'dianteira' ? 16 : junta + 10), (nome === 'dianteira' ? triangulo.zDivisa : Math.max(...zs)) - 16];
+    /* do lado da outra porta o vão acaba na coluna preta; a janela sozinha na faixa tem a junta dos dois lados */
+    const vidro = [Math.min(...zs) + (nome === 'dianteira' && daFaixa.length > 1 ? 16 : junta + 10), (nome === 'dianteira' ? triangulo.zDivisa : Math.max(...zs)) - 16];
     const janela = prisma('lado', recuar(contorno, junta + 10), deLado, cor('borracha')).comum(caixa([0, X + 60], [0, A.altura], vidro, cor('borracha')));
     /* no canto do retrovisor a borda da porta corre rente ao vão da janela: atrás dele fica uma tira da chapa, senão o vão varava até a fresta */
     /* no hatch o pé da janela de trás chega à borda de trás da porta, e o mesmo rasgo se abria ali. A caixa nasce dentro da conta: a ordem em que os
@@ -154,7 +161,7 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
     const ate = (d) => chapaA(d, 'lataria');
     const demais = () => ate(DA_TIRA_NO_ALTO).comum(tira(A.yCintura + 220, A.altura));
     const doCanto = doContorno(encolher(contorno, -8), 'lataria').comum(doContorno(recuar(linha, 3), 'lataria')).comum(rente()).menos(aoPe ? ate(interior ? ATE_ONDE_PINTA : 30).mais(demais()) : ate(interior ? ATE_ONDE_PINTA : 30));
-    let porta = daPorta[nome].comum(fora).menos(soleira(6)).menos(naGrossura).menos(beirada.menos(doCanto)).menos(aBorracha.menos(doCanto)).menos(janela);
+    let porta = daPorta[nome].comum(fora).menos(noPeDaPorta()).menos(naGrossura).menos(beirada.menos(doCanto)).menos(aBorracha.menos(doCanto)).menos(janela);
     /* o forro, do pé da porta ao pé da janela, atrás das dobradiças */
     const painel = prisma('lado', recuar(linha, 46), deLado, cor(doForro)).comum(caixa([X - 330, X + 60], [piso + 16, A.yCintura - 14], [-6000, eixo.centro[2] - 34], cor(doForro, 0)));
     const liso = chapaA(FORRO, doForro).menos(chapaA(SAI_DO_FORRO, doForro)).comum(painel);
@@ -228,8 +235,9 @@ export function eixoDaPorta(eixos, porta) {
 }
 /** Os corpos com cada porta no ângulo dela, em graus, de 0, fechada, a `CURSO_DA_PORTA`. O corpo de porta traz o nome dela em `porta`; os outros ficam. */
 export function abrirPortas(corpos, eixos, angulos = {}) {
+  const portas = portasDoCarro(eixos);
   for (const [porta, g] of Object.entries(angulos)) {
-    if (!PORTAS_DO_REALISTA.includes(porta)) throw new Error(`carro realista: não há porta '${porta}'; há ${PORTAS_DO_REALISTA.join(', ')}`);
+    if (!portas.includes(porta)) throw new Error(`carro realista: não há porta '${porta}'; há ${portas.join(', ')}`);
     if (!(g >= 0 && g <= CURSO_DA_PORTA)) throw new Error(`carro realista: a porta ${porta} abre de 0 a ${CURSO_DA_PORTA} graus, e o pedido foi ${g}`);
   }
   return corpos.map((c) => (angulos[c.porta] ? girarCorpo(c, eixoDaPorta(eixos, c.porta), angulos[c.porta]) : c));

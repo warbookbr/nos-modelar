@@ -90,11 +90,14 @@ export function medidasDoInterior(E, C) {
   const volante = { x, y: yPB - 38, z: zPB - 452 };
   /* a prateleira atrás do banco, na altura do pé do vidro, e a parede que a segura */
   /* sem tampa, o pé do vidro é o do perfil, e a prateleira encosta por baixo no recorte dele: mais baixa, sobrava uma cunha em cada canto do vidro */
-  const prateleira = C.semTampa ? A.yBaseTampa - NO_PE_DO_VIDRO : E.baseTampa[1] - 45;
+  /* com janela atrás das portas a prateleira é a capa do porta-malas, no pé dessa janela, e dali ao pé do vidro sobe o forro da porta de trás */
+  const doVidroDeTras = A.yBaseTampa - NO_PE_DO_VIDRO;
+  const daJanelaFixa = E.janelas.fixa ? A.yCintura + 8 : Infinity;
+  const prateleira = C.semTampa ? Math.min(doVidroDeTras, daJanelaFixa) : E.baseTampa[1] - 45;
   const parede = costas(tras, Math.max(0, prateleira - yTras)) - GROSSO_DO_ENCOSTO / Math.cos(tras.deita * GRAU) - 8;
   const naAlturaDoPeito = costas(frente, volante.y - y);
   return {
-    semTampa: C.semTampa, piso, pe, x, meia, xDaRoda, roda: { y: A.R, z: A.zT, raio: A.raioDoArco + 20 }, xDosPedais, altura, frente, tras, volante, pedais, fogo: pedais + 105, parede, prateleira, painel: { z: zPB, y: yPB }, zEspelho: E.topoD[0] - 30, bordaDoPainel: Math.min(fora, doLado(yPB - 120, zPB - 335) - 92) - 98, teto, doLado, fora,
+    semTampa: C.semTampa, prateleiraNoVidro: C.semTampa && prateleira === doVidroDeTras, piso, pe, x, meia, xDaRoda, roda: { y: A.R, z: A.zT, raio: A.raioDoArco + 20 }, xDosPedais, altura, frente, tras, volante, pedais, fogo: pedais + 105, parede, prateleira, painel: { z: zPB, y: yPB }, zEspelho: E.topoD[0] - 30, bordaDoPainel: Math.min(fora, doLado(yPB - 120, zPB - 335) - 92) - 98, teto, doLado, fora,
     uso: {
       /* os olhos ficam 110 mm abaixo do alto da cabeça, à frente do apoio dela */
       olhos: Object.fromEntries([['motorista', x, frente], ['passageiro', -x, frente], ['trás à esquerda', x, tras], ['trás à direita', -x, tras]].map(([lugar, lado, h]) => [lugar, [lado, h.y + (DO_QUADRIL_A_CABECA - 110) * Math.cos(h.deita * GRAU), h.z - 400 * Math.sin(h.deita * GRAU)]])),
@@ -123,7 +126,7 @@ export function cabineDoInterior(M, { A, contornos, chapaA, daCabine, funda, sol
   const piso = chapaA(DO_PISO - 2 + (xDoVidro && recuo ? 1.5 : 0), 'plastico', 2).comum(caixa([-xPiso, xPiso], [M.piso, soleira + 40], [noFundo, M.fogo], cor('plastico', 0)));
   const rodas = [A.zD, A.zT].flatMap((zc) => osDois(prisma('lado', circulo(A.raioDoArco + 20 + recuo, 48).map(([a, b]) => [zc + a, A.R + b]), [M.xDaRoda - recuo, X + 90], cor('plastico'))));
   const cabine = lados.mais(teto).comum(embaixo.mais(emCima)).mais(piso).menos(unir(rodas));
-  if (!xDoVidro) return cabine;
+  if (!M.prateleiraNoVidro) return cabine;
   /* sem tampa, a prateleira vai até a borracha do vidro de trás: a parede da cabine se arredonda nos cantos antes dele e deixava ali uma cunha */
   return cabine.mais(chapaA(ATRAS_DA_BORRACHA + recuo, 'plastico', 2).comum(prisma('frente', [[-1, -1], [1, -1], [1, 60], [-1, 60]].map(([q, h]) => [q * (xDoVidro - recuo - 12 - 0.25 * h), M.prateleira + h]), [-6000, A.zT - A.raioDoArco + 60], cor('plastico'))));
 }

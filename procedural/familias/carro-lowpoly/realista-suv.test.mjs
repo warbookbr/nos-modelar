@@ -1,0 +1,32 @@
+/* O SUV realista inteiro: os três faróis passam na conferência da superfície, e a receita feita só com a tabela diz a verdade.
+   As portas em peças e o interior dele têm os arquivos deles.
+ * ---
+ * defeito: maçaneta em cima da linha da porta, vidro de trás dobrado no pé, linha da porta que ondula por cima da roda, chapa ondulada, peça solta ou
+ *   cruzada, carro fora da medida, ou contato e forma declarados que a malha desmente
+ * escopo: [procedural/familias/carro-lowpoly/realista.js, procedural/familias/carro-lowpoly/realista-contornos.js, procedural/familias/carro-lowpoly/conferencia-do-realista.js, procedural/familias/carro-lowpoly/provas-do-realista.mjs]
+ * camada: lento
+ * teto: 600
+ * origem: em 2026-12-29 o SUV passou a sair realista, depois do hatch
+ * prova: procedural/familias/carro-lowpoly/realista-suv.test.mjs
+ * --- */
+import { describe, expect, it } from 'vitest';
+import { conferirRealista } from './conferencia-do-realista.js';
+import { carroRealistaDe } from './index.js';
+import { comPecas, mexer, receitaDesmentida } from './provas-do-realista.mjs';
+
+const TEMPO = 300_000;
+const pedido = (farol) => ({ perfil: 'suv', farol });
+
+describe('o SUV realista', () => {
+  it.each(['projetores', 'refletor', 'regua'])('o farol %s passa na conferência, e a receita diz a verdade', (farol) => {
+    expect(conferirRealista(carroRealistaDe(pedido(farol))).defeitos).toEqual([]);
+    if (farol === 'regua') expect(receitaDesmentida(pedido(farol))).toEqual([]);
+  }, TEMPO);
+
+  it('defeito plantado: o vidro de trás dobrado no pé, no ângulo com que o SUV saiu pela primeira vez, reprova', () => {
+    const carro = carroRealistaDe(pedido('regua'));
+    const pe = Math.min(...carro.corpos.find((c) => c.nome === 'vidroTraseiro').vertices.map((p) => p[1]));
+    const plantado = comPecas(carro, { vidroTraseiro: mexer(([x, y, z]) => [x, y, y < pe + 60 ? z + 0.3 * (pe + 60 - y) : z]) });
+    expect(conferirRealista(plantado).defeitos.join('\n')).toMatch(/^vidro: vidroTraseiro vira/m);
+  }, TEMPO);
+});

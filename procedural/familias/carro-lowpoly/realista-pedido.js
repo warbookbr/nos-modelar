@@ -6,6 +6,7 @@
    voltas são lisas. Função pura e determinística. */
 import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
 import { PEDE, conferirDetalhado } from './detalhado.js';
+import { esqueletoDaFamilia } from './contornos.js';
 import { CURSO_DA_PORTA } from './realista-portas.js';
 
 export const ehRealista = ({ detalhe }) => detalhe === 'realista';
@@ -53,7 +54,8 @@ export const MATERIAIS_NOVOS = Object.freeze({
 });
 
 /* as carrocerias que já saem, pelo `perfilDaTraseira`, com o nome que se diz a quem pede */
-const CARROCERIAS_QUE_SAEM = Object.freeze({ 'tres-volumes': 'sedã', hatch: 'hatch' });
+const CARROCERIAS_QUE_SAEM = Object.freeze({ 'tres-volumes': 'sedã', hatch: 'hatch', suv: 'SUV' });
+const emFrase = (nomes, liga) => `${nomes.slice(0, -1).join(', ')} ${liga} ${nomes.at(-1)}`;
 
 /** Confere o pedido em qualquer nível de detalhe e devolve os parâmetros como vieram, ou recusa dizendo o que serve. */
 export function conferirPedido(parametros, estilo = 'atual') {
@@ -67,9 +69,11 @@ export function conferirPedido(parametros, estilo = 'atual') {
     return parametros;
   }
   if (estilo !== 'atual') recusar('detalhe', 'realista-so-no-atual', `o estilo '${estilo}' não tem o carro realista, só o estilo 'atual'; tire o estilo ou o detalhe do pedido`);
-  if (!Object.hasOwn(CARROCERIAS_QUE_SAEM, parametros.perfilDaTraseira)) { const nomes = Object.values(CARROCERIAS_QUE_SAEM).join(' e '); recusar('perfilDaTraseira', 'realista-so-nestas-carrocerias', `o carro realista por ora só sai como ${nomes} (perfilDaTraseira '${Object.keys(CARROCERIAS_QUE_SAEM).join("' ou '")}'); peça um perfil de ${nomes.replace(' e ', ' ou ')}, ou detalhe 'detalhado' neste`); }
+  if (!Object.hasOwn(CARROCERIAS_QUE_SAEM, parametros.perfilDaTraseira)) { const nomes = Object.values(CARROCERIAS_QUE_SAEM); recusar('perfilDaTraseira', 'realista-so-nestas-carrocerias', `o carro realista por ora só sai como ${emFrase(nomes, 'e')} (perfilDaTraseira ${emFrase(Object.keys(CARROCERIAS_QUE_SAEM).map((n) => `'${n}'`), 'ou')}); peça um perfil de ${emFrase(nomes, 'ou')}, ou detalhe 'detalhado' neste`); }
   if (parametros.raioDosCantos !== 0) recusar('raioDosCantos', 'realista-pede-as-pecas', 'os cantos do carro realista saem da curva da chapa; tire o raioDosCantos do pedido, ou peça outro detalhe');
   const fora = Object.entries(PEDE).find(([nome, opcao]) => parametros[nome] !== opcao);
   if (fora) recusar(fora[0], 'realista-pede-as-pecas', `o carro realista só tem desenho com ${fora[0]} em '${fora[1]}'; tire o ${fora[0]} do pedido, ou peça detalhe 'simples'`);
+  const deTras = [ABERTURA_DA_PORTA.traseiraEsq, ABERTURA_DA_PORTA.traseiraDir].find((nome) => parametros[nome] !== 'fechada');
+  if (deTras && !esqueletoDaFamilia(parametros).portas.traseira) recusar(deTras, 'so-com-porta-de-tras', `a ${deTras} '${parametros[deTras]}' pede uma porta de trás, e este carro só tem as duas da frente; tire a ${deTras} do pedido, ou peça um perfil de quatro portas`);
   return parametros;
 }
