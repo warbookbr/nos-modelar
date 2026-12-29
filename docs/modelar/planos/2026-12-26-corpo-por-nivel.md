@@ -157,7 +157,9 @@ No mesmo dia, remendar a gaiola leve parou em 5,5, e o que funcionou foi inverte
 
 A segunda forma detalhada resolveu quase todas as recusas de dobra e perdeu para a primeira na aparência, porque foi alisada até apagar a anatomia. A ordem de cada rodada passa a ser: forma parada, júri, dobras, versões média e leve, júri de novo. O que fica abaixo do anterior no `veredito` não segue.
 
-Com essa ordem, a terceira forma passou: o detalhado foi de 6,1 para 6,8 e o leve de 5,0 para 5,7, no mesmo júri. O construtor dela, que só existe em pasta sem versão, entra agora no gerador como segunda base, e a forma continua melhorando por cima dele.
+Com essa ordem, a terceira forma passou: o detalhado foi de 6,1 para 6,8 e o leve de 5,0 para 5,7, no mesmo júri. O construtor dela, que só existe em pasta sem versão, entra agora no gerador como segunda base, e a forma continua melhorando por cima dele. A base 2 está em `procedural/familias/corpo/base-2/`, com a forma em dado comprimido, porque ela vem de ajuste acumulado e não de regra curta; levar para lá a redução que tira a média e a leve da detalhada é trabalho que falta.
+
+O peso chegou ao limite: o júri deu empate depois dele, e pôs o ombro erguido, a axila e as juntas dobradas como o que mais separa o corpo do nível 8. O passo seguinte ensaia ossos auxiliares de músculo, com lugar próprio e movimento calculado do ângulo da junta e gravado no clipe, que funcionam em qualquer programa sem peça nova no jogo.
 
 ### 11. Proporção variável
 

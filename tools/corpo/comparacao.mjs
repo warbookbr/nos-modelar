@@ -4,6 +4,7 @@
  * Uma versão é um conjunto de malhas com nome, e sai de:
  *   ficha salva ou arquivo de ficha   `perto` e `longe`, geradas agora
  *   perfil (`neutro`, `zumbi`)        `perto` e `longe`, geradas agora
+ *   base 2 (`base2-alto`, `-medio`, `-leve`)  só `perto`, com o esqueleto da versão (`base-2.mjs`)
  *   corpo em ensaio                   arquivo `.json` ou `.json.gz` com `{ "esqueleto": opcional, "malhas": { "<nome>": malha } }`. A malha é
  *                                     `{ "vertices": [[x, y, z]] em milímetro, "faces": [[a, b, c]], "pesos": [...], "aneis": [{ "vs": [...], ... }] }`, e o peso
  *                                     de cada ponto é `{ "<osso>": peso }` ou `{ "mapa": [["<osso>", peso]] }`. Sem `esqueleto`, é o do corpo. O campo opcional
@@ -22,6 +23,7 @@ import { QUADROS_POR_SEGUNDO } from '../../procedural/familias/corpo/conferencia
 import { lerClipeDoCorpo, posturaDosGiros, prepararEsqueleto } from '../../procedural/familias/corpo/medidas.js';
 import { POSES_EXTREMAS } from '../../procedural/familias/corpo/poses-extremas.js';
 import { clipesDoCorpo } from './biblioteca.mjs';
+import { NOMES_DA_BASE_2, ehBase2, lerBase2 } from './base-2.mjs';
 import { lerFicha, nomesSalvos } from './fichas.mjs';
 
 const DETALHES = ['perto', 'longe'];
@@ -41,10 +43,11 @@ function doEnsaio(arquivo, dado, recorte) {
 }
 
 /** Se `qual` é um arquivo de corpo em ensaio, e não ficha nem perfil. */
-export const ehEnsaio = (qual) => { const [, arquivo] = SELETOR.exec(qual) ?? []; return Boolean(arquivo) && existsSync(arquivo) && Boolean(lerJson(arquivo).malhas); };
+export const ehEnsaio = (qual) => { if (ehBase2(qual)) return true; const [, arquivo] = SELETOR.exec(qual) ?? []; return Boolean(arquivo) && existsSync(arquivo) && Boolean(lerJson(arquivo).malhas); };
 /** A versão que `qual` nomeia: `{ nome, esqueleto, malhas }`. */
 export function lerVersao(qual, { transicao = 1 } = {}) {
   const gerada = (de) => ({ nome: qual, esqueleto: ESQUELETO_DO_CORPO, malhas: Object.fromEntries(DETALHES.map((d) => [d, de(d)])) });
+  if (ehBase2(qual)) { const { esqueleto, malha } = lerBase2(qual); conferirEnsaio(malha, esqueleto, qual); return { nome: qual, esqueleto, malhas: { perto: malha } }; }
   if (Object.hasOwn(PERFIS, qual)) return gerada((detalhe) => corpo({ corpo: qual, nivel: 1, transicao, ossosPorVertice: 2, detalhe }));
   const [, arquivo, recorte] = SELETOR.exec(qual) ?? [];
   if (arquivo) {
@@ -53,7 +56,7 @@ export function lerVersao(qual, { transicao = 1 } = {}) {
     if (recorte) throw new Error(`corpo: '#${recorte}' escolhe malhas de um corpo em ensaio, e '${arquivo}' é uma ficha`);
     return gerada((detalhe) => malhaDaFicha(dado, { detalhe, transicao }));
   }
-  if (!nomesSalvos().includes(qual)) throw new Error(`corpo: '${qual}' não é ficha salva (${nomesSalvos().join(', ')}), perfil (${Object.keys(PERFIS).join(', ')}) nem arquivo .json ou .json.gz`);
+  if (!nomesSalvos().includes(qual)) throw new Error(`corpo: '${qual}' não é ficha salva (${nomesSalvos().join(', ')}), perfil (${Object.keys(PERFIS).join(', ')}), base 2 (${NOMES_DA_BASE_2.join(', ')}) nem arquivo .json ou .json.gz`);
   const ficha = lerFicha(qual); return gerada((detalhe) => malhaDaFicha(ficha, { detalhe, transicao }));
 }
 

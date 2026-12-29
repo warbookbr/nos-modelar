@@ -18,6 +18,7 @@ import { GRUPOS } from '../../procedural/movimentos/index.js';
 import { Quadro } from '../modelar/imagem-de-medida.mjs';
 import { clipesDoCorpo } from './biblioteca.mjs';
 import { SELETOR, lerVersao, medirMalhas } from './comparacao.mjs';
+import { arquivoDaBase2, ehBase2 } from './base-2.mjs';
 import { PASTA, nomesSalvos } from './fichas.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -27,6 +28,7 @@ const sha = (x) => createHash('sha256').update(x).digest('hex');
 /* o sha256 do arquivo da ficha, com o fim de linha em LF para dar o mesmo em qualquer máquina */
 function shaDe(qual) {
   if (Object.hasOwn(PERFIS, qual)) return sha(JSON.stringify(PERFIS[qual]));
+  if (ehBase2(qual)) return sha(readFileSync(arquivoDaBase2(qual)));
   const arquivo = SELETOR.exec(qual)?.[1] ?? join(PASTA, `${qual}.json`), bytes = readFileSync(arquivo);
   return sha(arquivo.endsWith('.gz') ? bytes : bytes.toString().replace(/\r\n/g, '\n'));
 }

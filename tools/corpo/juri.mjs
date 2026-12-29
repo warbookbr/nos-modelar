@@ -36,6 +36,7 @@ export const FIGURAS_DO_JURI = {
   '10': [500, [...v(400, 'curvado', 'lombar', [0, -380, 240], 690, [90, 40, 180]), ...v(400, 'tronco-torcido', null, [0, 1270, 0], 560, [0, 180])]],
   '11': [500, [0.1, 0.34].flatMap((t) => v(460, `correr-vivo@${t}`, 'lombar', [0, -90, 0], 1000, [50, -145]))],
   '12': [440, [0.42, 0.5, 0.7].flatMap((t) => v(400, `golpe-a@${t}`, 'lombar', [0, 20, 0], 1160, [-40, -145]))],
+  '13': [560, v(540, 'em-pe', null, [0, 1665, 10], 175, [0, 45, 90])],
 };
 
 /** O corpo de um julgamento: a malha de perto que `qual` nomeia, o sha256 dela e o que as figuras pedem. */
