@@ -28,6 +28,8 @@ export function contornosDoLado(E, e) {
   return { janelas, faixas, triangulo: trianguloDoRetrovisor(janelas.dianteira, e), portas };
 }
 
+/* na janela alta o círculo cresce, e a raiz do pé, mais grossa, descia pela chapa embaixo do vidro */
+const PE_MAIS_GROSSO = 39;
 /** O triângulo do retrovisor, pela janela da frente: ele vai da ponta dela até onde a borda inclinada chega a 0,38 da altura, e nunca passa de 0,3
     do comprimento. Numa janela de frente quase em pé essa conta daria uma lasca, e a peça vira uma faixa de 90 mm com a mesma divisa. O pé
     nasce no centro do maior círculo que cabe nela, e `raizDoPe` é o raio dele ali. */
@@ -44,7 +46,7 @@ export function trianguloDoRetrovisor(janela, e) {
   let [raio, pe] = [0, null];
   for (let y = yBase + 10; y <= yBase + h; y += 1) { const borda = Math.max(...cortesNaAltura(janela, y)); for (let z = zDivisa + 1; z < borda; z += 1) { const r = ate([z, y]); if (r > raio + 0.01) [raio, pe] = [r, [z, y]]; } }
   /* na raiz o pé fica a 14 mm da moldura, 5 além da folga do vidro */
-  return { zDivisa, zPonta, yBase, pe, raizDoPe: raio - 14 * Math.max(1, e) };
+  return { zDivisa, zPonta, yBase, pe, raizDoPe: Math.min(PE_MAIS_GROSSO, raio - 14 * Math.max(1, e)) };
 }
 
 /** O contorno de uma porta por retas e arcos tangentes: em cima e na coluna, à distância `d` da janela; na porta de trás, uma volta só sai da janela e
@@ -125,6 +127,19 @@ export const recuar = (pts, d) => maiorPedaco(guardada(secaoDe(pts).offset(-d, '
 export function repartirEm(pts, u, folga) {
   const lado = (a, b) => maiorPedaco(guardada(secaoDe(pts).intersect(secaoDe([[a, -9000], [b, -9000], [b, 9000], [a, 9000]]))));
   return [lado(-9000, u - folga), lado(u + folga, 9000)];
+}
+/* a maçaneta vista de lado, a barra e a cava dela, em mm a partir da ponta de trás da barra */
+const DA_MACANETA = Object.freeze([[0, 0], [30, -22], [82, -29], [135, -22], [165, 0], [82, 25]]);
+/* o que a maçaneta deixa até a linha da porta: abaixo do mínimo ela anda para a frente, até ter a folga */
+const [MINIMO_DA_MACANETA, FOLGA_DA_MACANETA] = [20, 30];
+const ateOContorno = ([z, y], pts) => Math.min(...pts.map((a, i) => { const b = pts[(i + 1) % pts.length]; const [u, w] = [b[0] - a[0], b[1] - a[1]]; const t = limitado(((z - a[0]) * u + (y - a[1]) * w) / (u * u + w * w || 1)); return Math.hypot(z - a[0] - u * t, y - a[1] - w * t); }));
+/** A ponta de trás da maçaneta de altura `y` numa porta de contorno `linha`: `z0`, ou mais à frente quando a linha, que sobe por cima do arco da roda,
+    passaria por ela. */
+export function longeDaLinha(linha, y, z0) {
+  const livre = (z) => Math.min(...DA_MACANETA.map(([a, b]) => ateOContorno([z + a, y + b], linha)));
+  if (livre(z0) >= MINIMO_DA_MACANETA) return z0;
+  for (let d = 1; d <= 360; d += 1) if (livre(z0 + d) >= FOLGA_DA_MACANETA) return z0 + d;
+  throw new Error('carro realista: a maçaneta não cabe entre a linha da porta e a coluna');
 }
 /** Onde um contorno cruza uma altura, e onde ele cruza uma reta em pé. */
 export const cortesNaAltura = (pts, y) => pts.flatMap((a, i) => { const b = pts[(i + 1) % pts.length]; return (a[1] <= y) !== (b[1] <= y) ? [a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1])] : []; });

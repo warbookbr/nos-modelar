@@ -1,0 +1,122 @@
+/* carro-do-gerador.mjs — um carro realista de qualquer perfil que o gerador aceita. Um carro por processo: a memória da Manifold não volta.
+   `node carro-do-gerador.mjs medir <perfil> [construcao] [farol] [medida=valor ...]` escreve os triângulos, o tempo e o que as conferências da construção
+   acharam. `node carro-do-gerador.mjs vistas <perfil> <arquivo.png> [construcao] [farol] [vista ...] [medida=valor ...]` grava as vistas pedidas, para quem confere;
+   `lado`, `frente` e `tras` põem o carro simples ao lado. `node carro-do-gerador.mjs desenhar <perfil>` grava `<perfil>-realista.png`, a
+   imagem da pessoa: de frente e de trás com as portas fechadas, com as portas abertas e por dentro.
+   `node carro-do-gerador.mjs vizinhos <perfil> <de> <até> [construcao]` mede os carros de número `de` a `até - 1` em volta do perfil: as oito medidas de
+   `VARIAM` andam juntas, cada uma até 7% para cada lado, sorteadas pelo número do carro até o contrato da família aceitar, e o farol é o da vez. Cada carro sai num processo. */
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { conferirInterior } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-interior.js';
+import { conferirPortas } from '../../../../procedural/familias/carro-lowpoly/conferencia-das-portas.js';
+import { conferirRealista } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-realista.js';
+import { conferirVao } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-vao.js';
+import { carroRealistaDe, parametrosDoCarro } from '../../../../procedural/familias/carro-lowpoly/index.js';
+import { abrir } from './folha.mjs';
+import { paraAFolha } from './gerador.mjs';
+import { CORES, vistas } from './vistas.mjs';
+
+const [fazer, perfil = 'hatch', ...resto] = process.argv.slice(2);
+const lidasDe = (medidas) => Object.fromEntries(medidas.map((m) => { const [nome, v] = m.split('='); return [nome, Number(v)]; }));
+const triangulos = ({ corpos }) => corpos.reduce((s, c) => s + c.triangulos.length, 0);
+/* as vistas de perto e com porta aberta, pelas medidas do carro: a porta aberta nunca fica entre a câmera e o que se olha */
+function camerasDe(carro) {
+  const { esqueleto: E, contornos } = carro;
+  const { A } = E;
+  const [l, a] = [1700, 900];
+  const X = A.meiaLargura;
+  const f = Math.max((A.zFrente - A.zTras) / 4120, A.altura / 1420);
+  const zM = (A.zFrente + A.zTras) / 2;
+  const emZ = (nome) => { const zs = (contornos.portas[nome] ?? contornos.portas.dianteira).map((p) => p[0]); return [Math.min(...zs), Math.max(...zs)]; };
+  const [d, t] = [emZ('dianteira'), emZ('traseira')];
+  const yJ = A.yCintura;
+  const base = Object.fromEntries(Object.entries(vistas(E)).map(([nome, v]) => [nome, { ...v, l, a: nome === 'lado' ? 760 : a }]));
+  return {
+    ...base,
+    fechadoDeFrente: { olho: [4700 * f, 1.5 * A.altura, 4300 * f + zM], alvo: [100, 0.45 * A.altura, zM + 20], campo: 24, l, a },
+    fechadoDeTras: { olho: [4700 * f, 1.6 * A.altura, -4500 * f + zM], alvo: [100, 0.45 * A.altura, zM - 20], campo: 24, l, a },
+    aberto: { olho: [6000 * f, 1.35 * A.altura, -2600 * f + zM], alvo: [430, 0.45 * A.altura, zM + 40], campo: 25, l, a },
+    bancoDaFrente: { olho: [1.5 * X, yJ + 480, d[0] + 70], alvo: [-20, yJ - 210, d[0] + 320], campo: 57, l, a },
+    bancoDeTras: { olho: [1.9 * X, yJ + 350, t[0] + 130], alvo: [40, yJ - 300, t[0] + 90], campo: 43, l, a },
+    vao: { olho: [5.2 * X, yJ + 540, d[0] - 1150], alvo: [0.68 * X, yJ - 110, d[0] + 230], campo: 30, l, a },
+    colunaDaFrente: { olho: [2 * X, yJ + 360, d[1] - 860], alvo: [0.78 * X, yJ + 220, d[1] - 300], campo: 36, l, a },
+    colunaDeTras: { olho: [2.4 * X, yJ + 350, t[0] + 900], alvo: [0.8 * X, yJ + 60, t[0] + 60], campo: 36, l, a },
+    linhasDasPortas: { olho: [4 * X, yJ + 200, d[0] + 300], alvo: [X, yJ - 150, d[0]], campo: 34, l, a },
+    portaDeTras: { olho: [X + 1300, yJ + 300, t[0] - 900], alvo: [X - 80, yJ - 60, t[0] + 150], campo: 32, l, a },
+    trasDePerto: { olho: [900, A.altura + 250, A.zTras - 2600], alvo: [60, 0.55 * A.altura, A.zTras + 200], campo: 32, l, a },
+    trasDeFrente: { olho: [0, 0.6 * A.altura, -9000], alvo: [0, 0.5 * A.altura, zM], meia: 560 * f, sem: true, l, a: 900 },
+    frenteDeFrente: { olho: [0, 0.6 * A.altura, 9000], alvo: [0, 0.5 * A.altura, zM], meia: 560 * f, sem: true, l, a: 900 },
+    deCima: { olho: [1, 9000, zM], alvo: [0, 0, zM], meia: 900 * f, sem: true, l, a: 900 },
+    reflexo: { olho: [4700 * f, 1.6 * A.altura, -4500 * f + zM], alvo: [100, 0.45 * A.altura, zM - 20], campo: 24, l, a, zebra: true },
+    reflexoDeLado: { olho: [9000, 0.5 * A.altura, zM], alvo: [0, 0.5 * A.altura, zM], meia: 500 * f, sem: true, l, a: 760, zebra: true },
+    atrasDoBanco: { olho: [1.5 * X, yJ + 260, t[0] + 420], alvo: [0.55 * X, yJ - 200, t[0] - 60], campo: 40, l, a },
+    cantoDeTras: { olho: [-0.25 * X, yJ + 420, A.zTras - 250], alvo: [-0.75 * X, yJ + 60, A.zTras + 420], campo: 42, l, a },
+    portaMalas: { olho: [500, A.altura - 60, A.zTras - 700], alvo: [0, yJ - 200, A.zTras + 900], campo: 50, l, a },
+  };
+}
+const DE_PORTA_ABERTA = { aberto: ['dianteiraEsq', 'traseiraEsq'], vao: ['dianteiraEsq', 'traseiraEsq'], colunaDaFrente: ['dianteiraEsq'], colunaDeTras: ['traseiraEsq'], bancoDaFrente: ['dianteiraEsq'], bancoDeTras: ['traseiraEsq'], atrasDoBanco: ['traseiraEsq'] };
+const abertas = (carro, portas) => Object.fromEntries(portas.filter((p) => carro.eixos?.[p.slice(0, -3)]).map((p) => [p, 68]));
+
+if (fazer === 'medir') {
+  const [construcao = 'inteiro', farol = 'projetores', ...medidas] = resto;
+  const antes = performance.now();
+  const carro = carroRealistaDe({ perfil, construcao, farol, ...lidasDe(medidas) });
+  const levou = ((performance.now() - antes) / 1000).toFixed(1);
+  const lidas = { ...conferirRealista(carro) };
+  const defeitos = [...lidas.defeitos];
+  const resumo = { ...lidas.medidas };
+  if (carro.eixos) for (const conferir of [conferirPortas, conferirVao, ...(carro.usoDoInterior ? [conferirInterior] : [])]) { const c = conferir(carro); defeitos.push(...c.defeitos); Object.assign(resumo, c.medidas); }
+  console.log(JSON.stringify({ perfil, construcao, farol, medidas, triangulos: triangulos(carro), segundos: levou, defeitos }));
+  if (!medidas.length) console.log(JSON.stringify(resumo, (_, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)));
+}
+if (fazer === 'vistas') {
+  const [arquivo, construcao = 'inteiro', farol = 'projetores', ...doPedido] = resto;
+  const pedidas = doPedido.filter((v) => !v.includes('='));
+  const pedido = { perfil, construcao, farol, ...lidasDe(doPedido.filter((v) => v.includes('='))) };
+  const carro = carroRealistaDe(pedido);
+  const cameras = camerasDe(carro);
+  const pagina = await abrir(CORES);
+  const imagens = [];
+  const doSimples = pedidas.some((v) => ['lado', 'frente', 'tras'].includes(v)) && (await import('./versoes.mjs')).versao('hoje', { perfil });
+  if (doSimples) await pagina.carregar('simples', doSimples.pecas.map((p) => p.malha));
+  await pagina.carregar('fechado', carro.corpos.map(paraAFolha));
+  for (const nome of pedidas) {
+    const portas = abertas(carro, DE_PORTA_ABERTA[nome] ?? []);
+    let qual = 'fechado';
+    if (Object.keys(portas).length) { qual = Object.keys(portas).join(); await pagina.carregar(qual, carroRealistaDe(pedido, portas).corpos.map(paraAFolha)); }
+    if (doSimples && ['lado', 'frente', 'tras'].includes(nome)) imagens.push({ url: await pagina.desenhar('simples', cameras[nome]), legenda: `${nome}, detalhado` });
+    imagens.push({ url: await pagina.desenhar(qual, cameras[nome]), legenda: nome });
+  }
+  await pagina.montar(path.resolve(arquivo), `${perfil}, ${construcao}, ${farol}`, imagens.length > 1 ? 2 : 1, imagens);
+  await pagina.fechar();
+}
+if (fazer === 'desenhar') {
+  const pedido = { perfil, construcao: 'interior' };
+  const fechado = carroRealistaDe(pedido);
+  const cameras = camerasDe(fechado);
+  const pagina = await abrir(CORES);
+  await pagina.carregar('fechado', fechado.corpos.map(paraAFolha));
+  for (const nome of ['aberto', 'bancoDaFrente']) await pagina.carregar(nome, carroRealistaDe(pedido, abertas(fechado, DE_PORTA_ABERTA[nome])).corpos.map(paraAFolha));
+  const imagens = [];
+  for (const [nome, vista, legenda] of [['fechado', 'fechadoDeFrente', 'Portas fechadas, de frente'], ['fechado', 'fechadoDeTras', 'Portas fechadas, de trás'], ['aberto', 'aberto', 'Portas abertas'], ['bancoDaFrente', 'bancoDaFrente', 'Por dentro']]) imagens.push({ url: await pagina.desenhar(nome, cameras[vista]), legenda });
+  await pagina.montar(path.join(path.dirname(fileURLToPath(import.meta.url)), `${perfil}-realista.png`), `O ${perfil} de lataria curva`, 2, imagens, 72);
+  await pagina.fechar();
+}
+if (fazer === 'vizinhos') {
+  const VARIAM = ['comprimento', 'largura', 'altura', 'entreEixos', 'comprimentoDoTeto', 'inclinacaoDoParaBrisa', 'alturaDaCintura', 'diametroPneu'];
+  const [de, ate, construcao = 'interior'] = resto;
+  const base = parametrosDoCarro({ perfil });
+  /* o mesmo número dá sempre o mesmo carro */
+  const sorteio = (n) => { let x = (n * 2654435761) >>> 0; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 2 ** 32; }; };
+  for (let n = Number(de); n < Number(ate); n += 1) {
+    const dado = sorteio(n + 1);
+    const farol = ['projetores', 'regua', 'refletor'][n % 3];
+    const aceito = () => { for (;;) { const m = Object.fromEntries(VARIAM.map((nome) => [nome, Number((base[nome] * (0.93 + 0.14 * dado())).toPrecision(5))])); try { parametrosDoCarro({ perfil, detalhe: 'realista', construcao, farol, ...m }); return m; } catch { /* o contrato recusou: outro sorteio */ } } };
+    const medidas = Object.entries(aceito()).map(([nome, v]) => `${nome}=${v}`);
+    let linha;
+    try { linha = execFileSync(process.execPath, [fileURLToPath(import.meta.url), 'medir', perfil, construcao, farol, ...medidas], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); }
+    catch (e) { linha = JSON.stringify({ recusado: /Error: (.*)/.exec(e.stderr)?.[1] ?? 'quebrou', medidas }); }
+    console.log(n, linha);
+  }
+}

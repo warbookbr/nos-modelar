@@ -52,7 +52,8 @@ export const MATERIAIS_NOVOS = Object.freeze({
   vidroClaro: { tipo: 'liso', cor: '#5d6b70', aspereza: 0.05, mistura: 'transparente', opacidade: 0.16 },
 });
 
-const PERFIL_QUE_SAI = 'tres-volumes';
+/* as carrocerias que já saem, pelo `perfilDaTraseira`, com o nome que se diz a quem pede */
+const CARROCERIAS_QUE_SAEM = Object.freeze({ 'tres-volumes': 'sedã', hatch: 'hatch' });
 
 /** Confere o pedido em qualquer nível de detalhe e devolve os parâmetros como vieram, ou recusa dizendo o que serve. */
 export function conferirPedido(parametros, estilo = 'atual') {
@@ -66,7 +67,7 @@ export function conferirPedido(parametros, estilo = 'atual') {
     return parametros;
   }
   if (estilo !== 'atual') recusar('detalhe', 'realista-so-no-atual', `o estilo '${estilo}' não tem o carro realista, só o estilo 'atual'; tire o estilo ou o detalhe do pedido`);
-  if (parametros.perfilDaTraseira !== PERFIL_QUE_SAI) recusar('perfilDaTraseira', 'realista-so-no-seda', `o carro realista por ora só sai como sedã (perfilDaTraseira '${PERFIL_QUE_SAI}'); peça um perfil de sedã, ou detalhe 'detalhado' neste`);
+  if (!Object.hasOwn(CARROCERIAS_QUE_SAEM, parametros.perfilDaTraseira)) { const nomes = Object.values(CARROCERIAS_QUE_SAEM).join(' e '); recusar('perfilDaTraseira', 'realista-so-nestas-carrocerias', `o carro realista por ora só sai como ${nomes} (perfilDaTraseira '${Object.keys(CARROCERIAS_QUE_SAEM).join("' ou '")}'); peça um perfil de ${nomes.replace(' e ', ' ou ')}, ou detalhe 'detalhado' neste`); }
   if (parametros.raioDosCantos !== 0) recusar('raioDosCantos', 'realista-pede-as-pecas', 'os cantos do carro realista saem da curva da chapa; tire o raioDosCantos do pedido, ou peça outro detalhe');
   const fora = Object.entries(PEDE).find(([nome, opcao]) => parametros[nome] !== opcao);
   if (fora) recusar(fora[0], 'realista-pede-as-pecas', `o carro realista só tem desenho com ${fora[0]} em '${fora[1]}'; tire o ${fora[0]} do pedido, ou peça detalhe 'simples'`);

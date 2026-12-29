@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 955,
+  "verificacoes": 958,
   "gates": 46,
-  "testes": 909,
-  "completas": 178,
+  "testes": 912,
+  "completas": 181,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1268,6 +1268,26 @@
    }
   },
   {
+   "id": "procedural/familias/carro-lowpoly/realista-hatch.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-hatch.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "maçaneta em cima da linha da porta, vidro de trás dobrado no pé, linha da porta que ondula por cima da roda, chapa ondulada, peça solta ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-contornos.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o hatch saiu com a maçaneta de trás a 1,3 mm da linha da porta e o vidro dobrado 30 graus no pé, e só a imagem os mostrou",
+    "prova": "procedural/familias/carro-lowpoly/realista-hatch.test.mjs"
+   }
+  },
+  {
    "id": "procedural/familias/carro-lowpoly/realista-interior-alto.test",
    "caminho": "procedural/familias/carro-lowpoly/realista-interior-alto.test.mjs",
    "tipo": "teste",
@@ -1375,6 +1395,28 @@
     "teto": "600",
     "origem": "em 2026-12-28 cada perfil ganhou o arquivo dele, para o CI repartir o teste que levava 612 s",
     "prova": "procedural/familias/carro-lowpoly/realista-interior-grande.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-hatch.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-hatch.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, peça solta, costura torta, lataria à vista de quem está sentado, forro que bate ao abrir",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o hatch passou a sair realista, depois do sedã",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-hatch.test.mjs"
    }
   },
   {
@@ -1518,6 +1560,27 @@
     "teto": "600",
     "origem": "em 2026-12-28 cada perfil ganhou o arquivo dele, para o CI repartir o teste que levava 549 s",
     "prova": "procedural/familias/carro-lowpoly/realista-portas-grande.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-hatch.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-hatch.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, ou contato e forma",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o hatch passou a sair realista, depois do sedã",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-hatch.test.mjs"
    }
   },
   {

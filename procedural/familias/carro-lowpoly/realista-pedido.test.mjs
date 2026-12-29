@@ -25,13 +25,13 @@ import { abrirPortas, eixoDaPorta, eixosDasPortas, girarCorpo } from './realista
 const pedir = (t) => () => parametrosDoCarro({ detalhe: 'realista', ...t });
 
 describe('o pedido do carro realista', () => {
-  it('aceita os perfis de sedã com os três faróis', () => {
-    for (const perfil of ['base', 'compacto', 'alto', 'baixo', 'grande']) for (const farol of ['projetores', 'regua', 'refletor']) expect(pedir({ perfil, farol })().farol).toBe(farol);
+  it('aceita os perfis de sedã e o hatch com os três faróis', () => {
+    for (const perfil of ['base', 'compacto', 'alto', 'baixo', 'grande', 'hatch']) for (const farol of ['projetores', 'regua', 'refletor']) expect(pedir({ perfil, farol })().farol).toBe(farol);
   });
   it('recusa o que ainda não sai, dizendo o que serve', () => {
     expect(pedir({ aberturaDianteiraEsq: 'aberta' })).toThrow(/peça detalhe 'realista' com construcao 'portas' ou 'interior'/);
     expect(() => parametrosDoCarro({ aberturaTraseiraDir: 'meia' })).toThrow(/pede as portas em peças/);
-    expect(pedir({ perfil: 'suv' })).toThrow(/só sai como sedã/);
+    for (const perfil of ['suv', 'picape', 'perua', 'van']) expect(pedir({ perfil }), perfil).toThrow(/só sai como sedã e hatch/);
     expect(pedir({ fresta: 'nenhuma' })).toThrow(/tire o fresta do pedido/);
     expect(pedir({ estilo: 'brinquedo' })).toThrow();
     expect(() => parametrosDoCarro({ farol: 'regua' })).toThrow(/peça detalhe 'realista'/);
@@ -57,10 +57,10 @@ describe('o pedido do carro realista', () => {
       for (const { par } of m.contatos) for (const nome of par) expect(m.partes).toContain(nome);
     }
   });
-  it('o interior tem as medidas de quem senta e dirige nos cinco perfis, e a cabine curta demais acusa', () => {
+  it('o interior tem as medidas de quem senta e dirige nos perfis que saem, e a cabine curta demais acusa', () => {
     const medir = (perfil, mudar = (E) => E) => { const E = mudar(esqueletoDaFamilia(pedir({ perfil })())); return medidasDoInterior(E, campoDoCarro(E)).uso; };
     const fora = (uso) => Object.entries(USO).filter(([nome, [de, ate]]) => !(uso[nome] >= de && uso[nome] <= ate)).map(([nome]) => nome);
-    for (const perfil of ['base', 'compacto', 'alto', 'baixo', 'grande']) expect(fora(medir(perfil)), perfil).toEqual([]);
+    for (const perfil of ['base', 'compacto', 'alto', 'baixo', 'grande', 'hatch']) expect(fora(medir(perfil)), perfil).toEqual([]);
     /* o teto 200 mm mais baixo sobre as mesmas janelas */
     const baixar = (E) => ({ ...E, A: { ...E.A, altura: E.A.altura - 200 }, estufa: E.estufa.map(([x, y], i) => [x, i ? y - 200 : y]), topoD: [E.topoD[0], E.topoD[1] - 200], topoT: [E.topoT[0], E.topoT[1] - 200] });
     expect(fora(medir('baixo', baixar)).length).toBeGreaterThan(0);
