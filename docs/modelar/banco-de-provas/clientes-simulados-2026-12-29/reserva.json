@@ -1,0 +1,684 @@
+[
+  {
+    "nome": "Criatura de hospital abandonado em terror de primeira pessoa",
+    "cliente": "Dupla de desenvolvedores que já lançou um jogo de terror curto e agora quer uma criatura feita sob medida para PC.",
+    "pedido": "É uma enfermeira que deixou de ser gente. De longe, no escuro, você jura que é uma pessoa normal. Quando percebe você, os braços dobram para o lado errado e ela sobe pela parede e anda no teto. Entra em buraco apertado também. Não quero sangue, por causa da classificação. O jogador quase nunca vê ela direito, então não precisa caprichar tanto. Mas vai ter uma foto dela de perto, bem iluminada, na página da loja. E preciso das mãos do jogador segurando a lanterna, tremendo quando ela chega.",
+    "personagens": [
+      "Criatura que passa por uma mulher adulta de 1,70 m, com uniforme gasto, cabelo comprido e solto, e que se move de quatro",
+      "Braços e mãos do jogador vistos em primeira pessoa, com manga de casaco",
+      "Lanterna, chave e maçaneta que as mãos usam"
+    ],
+    "estilo": "Realista e contido, com pele pálida, tecido velho e molhado e deformação do corpo como fonte do medo, sem ferida aberta nem sangue.",
+    "nivel": "Alto, para PC, com rosto e mãos que aguentam a câmera a 40 cm.",
+    "movimentos": [
+      "Ficar de pé, de costas, balançando quase nada",
+      "Virar a cabeça além do limite humano, seguida do corpo com atraso",
+      "Passar da postura de pé para a de quatro com cotovelos e joelhos invertendo a dobra",
+      "Andar e correr de quatro no chão, na parede e no teto",
+      "Passar do chão para a parede e da parede para o teto sem corte",
+      "Espremer o corpo por uma abertura de 45 x 45 cm",
+      "Ficar imóvel quando a luz bate nela e retomar quando a luz sai",
+      "Mãos do jogador: erguer a lanterna, trocar a pilha, girar a chave, tremer em três intensidades"
+    ],
+    "destino": "Unity 6 com HDRP, para PC com placa de vídeo dedicada. FBX com esqueleto próprio, deformações de correção e versão das mãos separada, com câmera junto.",
+    "limites": "Metas do projeto: criatura com até 60.000 triângulos, cabelo incluído; até 130 ossos; até 8 ossos por vértice nas articulações que invertem; até 25 formas de correção e expressão; duas imagens de 4096 x 4096 para corpo e roupa e uma de 2048 x 2048 para o cabelo; mãos do jogador com até 20.000 triângulos; uma criatura por vez em tela; 60 quadros por segundo em 1920 x 1080 (16,7 ms). Documentação: a Unity importa de 1 a 32 ossos por vértice, mas passar de 4 exige a qualidade em Auto no componente e Skin Weights em Unlimited no projeto. Os limites do volume de visibilidade são calculados na importação e não acompanham sozinhos uma pose muito maior.",
+    "aceite": [
+      "Vista a 12 metros com pouca luz, parada e de costas, é descrita como uma pessoa comum por pelo menos quatro de cinco avaliadores",
+      "Na inversão de cotovelos e joelhos, nenhum quadro mostra a articulação fina como papel, dobrada em ponta ou com o tecido virado do avesso",
+      "No percurso chão, parede e teto, a palma ou o pé que apoia fica a no máximo 1 cm da superfície e não escorrega",
+      "Todo o corpo passa pela abertura de 45 x 45 cm sem atravessar as bordas",
+      "No teto, cabelo e uniforme caem em direção ao chão da sala, e não em direção aos pés dela",
+      "A criatura não desaparece da tela em nenhuma pose, mesmo com o corpo esticado na borda da imagem",
+      "A foto da loja, a 40 cm do rosto e com luz clara, não mostra faceta, emenda de textura nem olho sem brilho",
+      "Não há sangue nem ferida exposta em nenhuma textura"
+    ],
+    "oQueNaoDisse": [
+      "A foto da loja usa o mesmo modelo do jogo ou pode usar uma versão mais detalhada?",
+      "Os cantos entre parede e teto são sempre retos, ou há canos, vigas e portas no caminho?",
+      "Ela encosta no jogador em algum momento, e o que as mãos dele fazem nessa hora?",
+      "O jogador pode ser homem ou mulher, com tons de pele diferentes?",
+      "Qual é a classificação indicativa pretendida e em quais países?",
+      "Além da lanterna, há espelho, câmera de segurança ou sombra na parede em que ela também apareça?"
+    ],
+    "analise": {
+      "nome": "Criatura de hospital abandonado em terror de primeira pessoa",
+      "hoje": [
+        "A criatura não sai. O mais próximo é uma pessoa ou zumbi low poly de 1,80 m, de camiseta e calça, com cerca de 3.300 triângulos, imagem de 512 e olhos sem brilho próprio (procedural/familias/corpo).",
+        "O rosto é uma malha simples com faixas de adulto comum (procedural/familias/corpo/cabeca.js), e a última crítica deu nota 5 de 10 ao corpo parado (TENTATIVAS.md em docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26). Ele não aguenta câmera a 40 cm.",
+        "De longe e no escuro, a silhueta de pessoa parada pode servir como marcador de lugar no protótipo do jogo, sem saia de uniforme e sem cabelo comprido.",
+        "Existe andar de quatro apoios em palitos, sem pele e em corpo de animal (`QUATRO_APOIOS` em procedural/movimentos/esqueletos.js).",
+        "Lanterna, chave e maçaneta podem ser modeladas por receita e saem em .glb com material, metal e relevo (modulos/exportador-gltf, modulos/textura). A pilha e a chave não têm movimento pronto."
+      ],
+      "comOsPlanos": [
+        "Uniforme com saia ou jaleco: rascunhos/2026-12-26-gerador-de-roupa.md, fatia 3, com o pano seguindo a perna. O plano exclui dobra pintada, sujeira e tecido molhado, que ficam com o filho F do motor de pessoas, só citado na tabela.",
+        "Mãos com cada dedo articulado, 30 ossos a mais, com aberta, apontar e segurar: corpo-por-nivel, fatia 7. O protótipo atual tem só a mão simples.",
+        "Corpo mais detalhado: nível médio de 7.000 a 14.000 triângulos na fatia 6 e nível alto de 25.000 a 50.000 no filho H do motor de pessoas, que só começa se a pessoa preferir o nível médio."
+      ],
+      "semPlano": [
+        "Cotovelo e joelho que dobram para o lado contrário, e a passagem da postura de pé para a de quatro. A junta vai até 3 graus além do reto (`canela` em esqueletos.js), e a conferência de anatomia recusa em pessoa viva.",
+        "Apoio na parede e no teto. O formato de movimento só aceita a superfície 'chao' (modulos/movimento/src/validar.js, linha 276), e as medidas supõem o chão em altura zero.",
+        "Escalada e passagem entre superfícies; o plano de outros corpos exclui até escada.",
+        "Corpo que se espreme numa abertura, com medida contra as bordas.",
+        "Cabelo comprido e roupa que caem para o lado certo quando ela está no teto.",
+        "Formas de correção e de expressão. O exportador não as escreve, e o pacote as recusa ('O pacote ainda não leva alvo de morfo', modulos/pacote-gltf/src/documento.js, linha 26).",
+        "Mais de 4 ossos por vértice: o exportador para em 4 (modulos/exportador-gltf/src/pele.js).",
+        "Braços em primeira pessoa como corpo separado, com câmera junto, e movimento de mão segurando e girando objeto.",
+        "Tetos de pacote para PC de alto detalhe. O perfil atual de computador para em 5.000 triângulos, 60 ossos e imagem de 1.024. FBX também está adiado."
+      ],
+      "foraDeAlcance": [
+        "Rosto realista a 40 cm com luz clara, sem faceta e com olho vivo. O motor de pessoas não promete nada acima de 80.000 triângulos e diz que pessoa que passe por foto de perto não sai só de código. A foto da loja pede escultura e pintura de artista.",
+        "Cabelo em fios e expressão facial, excluídos por escrito do motor de pessoas.",
+        "A imobilidade quando a luz bate e o tremor em três intensidades conforme a distância são programação do jogo; daqui sairiam só os clipes."
+      ]
+    }
+  },
+  {
+    "nome": "Jogo de luta com agarrões entre corpos de tamanhos opostos",
+    "cliente": "Estúdio pequeno de jogos de luta, formado por ex-competidores, que prepara uma demonstração para levar a um torneio.",
+    "pedido": "São dois lutadores: um gigante de 2,05 metros e uma acrobata de 1,58. Qualquer um pode agarrar o outro, e ela também pode agarrar alguém do próprio tamanho. A mão tem que fechar no corpo do adversário, nada de braço no vazio. O golpe rápido precisa ser rápido mesmo, sem enrolação, mas quero sentir o peso todo do corpo. O músculo tem que inchar. Ela tem um braço mecânico só do lado direito e, quando os dois trocam de lado, ninguém pode perder a leitura do golpe. A câmera encosta neles na hora do especial.",
+    "personagens": [
+      "Lutador gigante de 2,05 m e cerca de 150 kg, tronco nu, calça larga e faixas nos pulsos",
+      "Acrobata de 1,58 m e cerca de 55 kg, com braço direito mecânico, trança longa e roupa justa",
+      "Uma segunda roupa para cada um, usada quando os dois jogadores escolhem o mesmo lutador"
+    ],
+    "estilo": "Semirrealista e exagerado, com músculos desenhados com clareza, mãos e pés um pouco maiores que o natural e poses extremas nos golpes.",
+    "nivel": "Alto, com corpo inteiro visível o tempo todo e aproximação até o rosto no especial.",
+    "movimentos": [
+      "Guarda, andar para a frente e para trás, agachar e pular",
+      "Golpe rápido, golpe médio e golpe pesado, em pé, agachado e no ar",
+      "Defesa alta e baixa",
+      "Reações a golpe no rosto, no estômago e nas pernas",
+      "Agarrão em par nas quatro combinações de agressor e vítima",
+      "Escapar do agarrão",
+      "Cair, rolar e levantar",
+      "Um especial por lutador, com câmera próxima",
+      "Vitória e derrota com expressão de rosto"
+    ],
+    "destino": "Unreal Engine 5, para PC, com controle e tela de até 120 Hz. FBX com esqueleto de mesma lista de ossos nos dois lutadores, animações em par com um ponto de encontro comum e formas de correção.",
+    "limites": "Metas do projeto: até 90.000 triângulos por lutador na luta, sem redução de detalhe; até 180 ossos, rosto incluído; até 8 ossos por vértice; até 40 formas de músculo e expressão; três imagens de 4096 x 4096 por lutador; dois lutadores em tela; 60 quadros por segundo sem oscilação (16,7 ms), com toda a pele e o tecido dos dois em até 3 ms de placa de vídeo. Tempo dos golpes em quadros de 1/60 de segundo: o rápido acerta no 5º quadro, o médio no 9º e o pesado no 16º. Documentação do Unreal 5.9: o modo comum limita a 4 ou 8 ossos por vértice conforme a plataforma, o modo ilimitado chega na prática a 12, e o Nanite não aceita formas de deformação, de modo que músculo por forma e Nanite não podem ser usados na mesma malha.",
+    "aceite": [
+      "Nas quatro combinações de agarrão, palma e dedos ficam a no máximo 1 cm do corpo do adversário do início da pegada até a soltura, sem entrar mais de 1 cm nele",
+      "O golpe rápido atinge a extensão máxima exatamente no 5º quadro, o médio no 9º e o pesado no 16º",
+      "O quadro de extensão máxima de cada golpe, pintado de preto, é distinguido dos demais por cinco jogadores",
+      "Depois da troca de lado, o braço mecânico continua sendo o direito e a duração e o alcance de cada golpe não mudam",
+      "Bíceps, peito e coxa mudam de volume visivelmente entre o relaxado e o esforço máximo, sem salto entre dois quadros",
+      "Agachamento completo e perna erguida acima da cabeça não mostram virilha rasgada, joelho achatado nem roupa atravessada",
+      "A trança não atravessa o tronco em nenhum golpe da lista",
+      "Durante o agarrão, o conjunto dos dois corpos mantém apoio plausível: o centro do peso fica sobre os pés do agressor enquanto ele está parado"
+    ],
+    "oQueNaoDisse": [
+      "A área que acerta e a área que pode ser atingida serão desenhadas por vocês ou entram na entrega?",
+      "Quando os lutadores trocam de lado, o corpo inteiro é espelhado ou vira de frente para o outro lado, o que muda a posição do braço mecânico?",
+      "Haverá um terceiro lutador, e os agarrões precisam aceitar um corpo novo sem refazer todos os pares?",
+      "A demonstração usa partida pela internet, em que a mesma pose pode ser recalculada várias vezes por quadro?",
+      "O tecido e a trança podem ser simulados na hora ou precisam ser sempre iguais para o mesmo golpe?",
+      "A roupa alternativa muda o contorno do corpo ou só a cor?"
+    ],
+    "analise": {
+      "nome": "Jogo de luta com agarrões entre corpos de tamanhos opostos",
+      "hoje": [
+        "Nenhum dos dois lutadores sai. O porte é só o de 1,80 m, a largura por região vai de 0,75 a 1,30 da base (procedural/familias/corpo/ficha.js), e o motor de pessoas estima que isso chega a um índice de massa de 25. O gigante de 2,05 m e 150 kg tem cerca de 36.",
+        "Serve de ensaio de golpe em palitos: o formato de poses aceita tempo exato, contato do pé e evento nomeado, como 'acerto' no 5º quadro (modulos/movimento/FORMATO.md, procedural/movimentos/poses.js). Os três golpes prontos são de zumbi.",
+        "As medidas de deslizamento do pé, limite de junta e volume da junta servem aos golpes novos (modulos/movimento/src/medidas.js, procedural/familias/corpo/medidas.js).",
+        "O braço mecânico pode ser modelado como peça rígida; há famílias de atuador e de elo (procedural/familias/atuador-de-junta, procedural/familias/elo-entre-juntas). Não há ligação dele com a pele do ombro."
+      ],
+      "comOsPlanos": [
+        "Alturas e compleição forte ou pesada: corpo-por-nivel, fatia 6. As medidas de 1,58 e 2,05 m e o movimento delas ficam com o filho B do motor de pessoas; a decisão escrita ali começa por adultos de 1,50 a 1,95 m, e o gigante passa disso.",
+        "Tronco nu bem formado e juntas melhores: corpo-por-nivel, fatias 4 e 10. Mão que fecha: fatia 7, com o punho ainda por refazer.",
+        "Torso com músculo e mais triângulos: filho H do motor de pessoas, de 25.000 a 50.000, abaixo dos 90.000 pedidos e sem data.",
+        "Roupa justa e calça: gerador-de-roupa, fatias 2 e 4.",
+        "Placas presas a ossos, úteis ao braço mecânico: etapa 3 (robô) de outros-corpos-com-ossos."
+      ],
+      "semPlano": [
+        "Dois corpos no mesmo movimento. O formato tem um esqueleto por clipe, e nenhum plano prevê par, ponto de encontro nem medida de distância entre mão e adversário. É a maior lacuna deste pedido.",
+        "Músculo que incha e expressão por forma de transformação: o exportador não as grava e o pacote as recusa (modulos/pacote-gltf/src/documento.js).",
+        "Trança longa com ossos próprios e conferência contra o tronco. As mechas de hoje têm até 50 mm.",
+        "Personagem assimétrico com um braço de máquina ligado à pele, e regra de troca de lado sem espelhar o corpo.",
+        "Biblioteca de luta: guarda, agachado, pulo, defesa, reação, rolar e levantar.",
+        "Leitor para Unreal, adiado em pacote-para-o-jogo, FBX e até 8 ossos por vértice (o exportador para em 4).",
+        "Medida de equilíbrio com dois corpos, e de peso percebido no golpe.",
+        "Perfil de pacote acima de 5.000 triângulos, 60 ossos e imagem de 1.024."
+      ],
+      "foraDeAlcance": [
+        "Rosto com expressão e câmera próxima no nível pedido. O motor de pessoas exclui expressão facial e não promete o nível realista.",
+        "Lista completa de golpes com qualidade de torneio só por código. A sensação de peso e rapidez precisa de animador e de jogador testando.",
+        "As áreas que acertam e que são atingidas, a troca de lado e a partida pela internet são do jogo."
+      ]
+    }
+  },
+  {
+    "nome": "Bicho de estimação de seis patas para tocar em realidade virtual",
+    "cliente": "Clínica infantil que quer distrair crianças de 7 a 12 anos durante procedimentos, em parceria com uma desenvolvedora autônoma.",
+    "pedido": "É um bichinho inventado, do tamanho de um gato, com seis patas e muito pelo. A criança faz carinho com a própria mão, sem controle, e ele responde onde ela tocou. Ele sobe no braço, senta na palma e olha nos olhos dela. Precisa ser cheio de vida, mas nunca dar susto. Tem que ser muito fofo, com pelo mesmo, e os óculos não podem esquentar nem travar, senão a criança enjoa. Ela vai estar deitada na maca, e às vezes só pode mexer uma das mãos.",
+    "personagens": [
+      "Animal inventado de seis patas, com 45 cm de comprimento sem a cauda e 25 cm de altura, orelhas grandes, cauda grossa e olhos expressivos",
+      "Filhote da mesma espécie, com 12 cm de comprimento, que cabe na palma de uma criança",
+      "Bola, escova e biscoito"
+    ],
+    "estilo": "Fofo e crível, entre desenho e animal de verdade, com pelo de aparência macia, olhos úmidos e nenhuma ponta agressiva.",
+    "nivel": "Médio, otimizado para óculos sem computador, com detalhe concentrado nos olhos, no focinho e no pelo visto de perto.",
+    "movimentos": [
+      "Respirar, piscar e mexer as orelhas sem repetição perceptível",
+      "Andar, trotar e parar com seis patas",
+      "Subir pelo antebraço e se equilibrar quando o braço se mexe",
+      "Sentar na palma e acomodar o peso",
+      "Inclinar a cabeça, encostar e fechar os olhos conforme o ponto do carinho",
+      "Seguir com os olhos e depois com a cabeça o rosto ou a mão da criança",
+      "Afastar-se devagar quando a mão vem rápida demais",
+      "Cheirar, mastigar o biscoito, buscar a bola e dormir"
+    ],
+    "destino": "Unity 6 com URP e OpenXR, para Meta Quest 3 e 3S sem computador. FBX em escala real, em metros, com regiões de toque nomeadas e pontos de apoio das seis patas.",
+    "limites": "Metas do projeto: animal adulto com até 70.000 triângulos, camadas ou tiras de pelo incluídas; filhote com até 20.000; até 80 ossos; no máximo 4 ossos por vértice; até 12 formas para rosto e respiração; duas imagens de 2048 x 2048; até 12 chamadas de desenho para o animal; de 72 quadros por segundo, com 13,9 ms por quadro para tudo e no máximo 3 ms de placa de vídeo para o animal; resposta ao toque em até 100 ms. Documentação da Meta para Quest 3 e 3S: mínimo de 72 quadros por segundo em aplicativo interativo, cerca de 1,3 a 1,8 milhão de triângulos por quadro na cena toda e de 200 a 300 chamadas de desenho em cena movimentada. O rastreamento de mãos do OpenXR fornece 26 pontos por mão.",
+    "aceite": [
+      "Medido dentro dos óculos com um objeto virtual de referência, o animal adulto tem 45 cm de comprimento, com erro de até 1 cm",
+      "O toque em oito regiões (testa, bochechas, queixo, orelhas, costas, barriga, cauda e patas) gera respostas diferentes que começam em até 100 ms",
+      "Ao subir no antebraço de uma criança e no de um adulto, nenhuma pata flutua mais de 1 cm nem entra mais de 0,5 cm no braço",
+      "Com seis patas em movimento, pelo menos três apoiam no chão em todo quadro do andar",
+      "Os dois olhos convergem no rosto da criança a 25 cm sem ficarem vesgos nem atravessarem a pálpebra",
+      "Visto a 20 cm, com um olho de cada vez, o pelo não mostra camadas soltas, falhas nem cintilação",
+      "Uma sessão de 20 minutos mantém 72 quadros por segundo no Quest 3S, sem aviso de temperatura",
+      "Todas as interações podem ser feitas com uma só mão, com a pessoa deitada",
+      "Nenhum movimento em direção ao rosto passa de 0,5 m/s nem termina a menos de 20 cm dos olhos"
+    ],
+    "oQueNaoDisse": [
+      "Com a criança deitada, onde fica o chão do animal: na maca, no peito dela ou em uma mesa virtual?",
+      "A mão com acesso venoso precisa ser ignorada pelo animal para que a criança não a mova?",
+      "A criança vê a própria mão real, uma mão desenhada ou nenhuma?",
+      "O que o animal faz quando o rastreamento perde a mão no meio do carinho?",
+      "Há criança com fobia de animal peludo ou de muitas patas, e deve existir uma versão com quatro?",
+      "O animal fica triste ou reclama quando a sessão acaba?"
+    ],
+    "analise": {
+      "nome": "Bicho de estimação de seis patas para tocar em realidade virtual",
+      "hoje": [
+        "O animal não sai. A única família com pele e ossos é a humana (procedural/familias/corpo); o corpo de quatro apoios existe só em palitos, com um andar de 1 m/s (procedural/movimentos/esqueletos.js e marchas.js).",
+        "O cálculo de marcha aceita qualquer lista de apoios declarada no esqueleto (modulos/movimento/README.md), então um ensaio de seis patas em palitos, com três sempre no chão, é possível sem mudar a ferramenta. Ele não foi feito.",
+        "Bola, escova e biscoito podem ser modelados por receita e saem em escala real, em metros, no .glb (modulos/exportador-gltf).",
+        "Regiões de toque podem ir no manifesto como colisores presos a ossos, se forem declaradas à mão (opção `--declaracoes`, modulos/pacote-gltf/README.md)."
+      ],
+      "comOsPlanos": [
+        "Cauda na etapa 5, quatro patas com pele na etapa 6 e corpo com mais patas na etapa 7 de rascunhos/2026-12-29-outros-corpos-com-ossos.md. É a última etapa da ordem, e o plano pede uma dificuldade nova por vez.",
+        "Mais de 32 ossos só depois de um corpo aprovado passar disso, pela regra do mesmo plano. O cliente permite 80."
+      ],
+      "semPlano": [
+        "Pelo em camadas ou em tiras. O plano de outros corpos exclui pelo em fios e nada diz sobre camadas, que são o caminho comum em óculos sem computador.",
+        "Animação de olhos, pálpebra e focinho. O plano exclui rosto animado, e no corpo atual o olho não tem osso.",
+        "Apoio das patas numa superfície que se mexe, como o antebraço, e assento na palma. O formato só aceita o chão.",
+        "Movimentos que se somam por região de toque: inclinar para a mão, afastar, fechar os olhos. O formato permite dizer quais ossos o clipe comanda, mas não há biblioteca de reações.",
+        "Respiração por forma de transformação, que o pacote recusa.",
+        "Família de criatura fofa com filhote de outra proporção.",
+        "Perfil de pacote para óculos: triângulos, chamadas de desenho e conferência a 20 cm com um olho de cada vez. FBX também está adiado.",
+        "Regra de velocidade e distância máximas em direção ao rosto, que pode virar medida de clipe."
+      ],
+      "foraDeAlcance": [
+        "Resposta ao toque em 100 ms, seguir o olhar, rastrear a mão e reagir à perda dela são programação do aplicativo. Daqui sairiam corpo, clipes e pontos nomeados.",
+        "Temperatura e 72 quadros por segundo por 20 minutos só se provam no aparelho, que não faz parte da nossa conferência.",
+        "Segurança emocional e clínica de crianças em procedimento: exige a clínica e testes com responsáveis. Não podemos declarar que o animal não assusta."
+      ]
+    }
+  },
+  {
+    "nome": "Plataforma infantil no navegador com personagem de gelatina",
+    "cliente": "Editora de livros escolares que quer um jogo cooperativo para crianças de 5 a 8 anos, aberto direto no navegador da escola.",
+    "pedido": "O herói é uma gelatina. Estica, achata, vira bola, vira mola, vira pano para planar, e engole objetos, que ficam aparecendo dentro da barriga. Mesmo assim a criança tem que saber que é sempre o mesmo personagem. Jogam quatro crianças na mesma tela, cada uma com a sua gelatina, e elas não podem se confundir. Quero bem colorido, mas simples. Tem que abrir rápido, porque a internet da escola é ruim. Ele leva pancada, mas não pode parecer que dói. Ah, e queremos imprimir um bonequinho em 3D para dar de brinde.",
+    "personagens": [
+      "Gelatina protagonista, com olhos, boca e nenhum braço ou perna fixos",
+      "Três gelatinas companheiras, diferentes na forma e na cor",
+      "Rolha rabugenta que empurra as gelatinas",
+      "Chave, maçã, ímã e peso, que podem ser engolidos",
+      "Boneco parado da protagonista para impressão 3D"
+    ],
+    "estilo": "Cartoon muito simples, corpo translúcido de cor viva, contorno arredondado, rosto que flutua na superfície do corpo e nenhum detalhe miúdo.",
+    "nivel": "Muito leve, com qualidade medida pela elasticidade do movimento e não pela quantidade de detalhe.",
+    "movimentos": [
+      "Parado tremendo de leve",
+      "Deslizar como uma lesma, sem pés",
+      "Encolher, saltar, esticar no ar e achatar na queda",
+      "Virar bola e rolar",
+      "Virar mola e lançar uma companheira",
+      "Abrir-se como pano e planar",
+      "Escorrer por uma grade e se juntar do outro lado",
+      "Engolir um objeto, carregá-lo e cuspi-lo",
+      "Ser esmagada, ficar como panqueca e voltar rindo",
+      "Juntar as quatro em uma torre que balança"
+    ],
+    "destino": "Godot 4 exportado para navegador, em computadores escolares simples com teclado e controle. GLB com esqueleto que aceita escala desigual e formas de transformação. Um arquivo 3MF ou STL fechado para impressão.",
+    "limites": "Metas do projeto: até 2.500 triângulos por gelatina; até 24 ossos; no máximo 4 ossos por vértice; até 8 formas de transformação e rosto; uma imagem de 512 x 512 para todos os personagens; quatro gelatinas, dez inimigos e dez objetos em tela; 60 quadros por segundo em 1366 x 768 (16,7 ms), com queda aceitável até 30 no computador mais fraco; personagens e movimentos em até 3 MB baixados e o jogo todo em até 25 MB comprimidos. Brinde com 60 mm de altura, parede mínima de 2 mm e base plana. Documentação: o Godot 4 na web só usa o renderizador Compatibility e exige WebGL 2.0, e o glTF mede em metros, com +Y para cima e a frente voltada para +Z.",
+    "aceite": [
+      "Em bola, mola, panqueca e pano, o volume calculado do corpo fica entre 85% e 115% do volume parado, exceto quando há objeto engolido",
+      "Dez crianças da faixa de idade reconhecem a protagonista em todas as formas, em imagens paradas",
+      "As quatro gelatinas são distinguidas em tons de cinza, só pelo contorno e pelo rosto",
+      "Olhos e boca permanecem visíveis, inteiros e sem esticar mais de 30% em todas as formas",
+      "O objeto engolido é reconhecido através do corpo e não atravessa a superfície durante corrida, salto e queda",
+      "Na passagem de uma forma para outra, nenhum quadro mostra buraco, face virada nem superfície cruzando a si mesma",
+      "Em conexão limitada a 5 Mbit/s, o jogo começa em até 45 segundos",
+      "O boneco impresso sai de uma malha fechada, fica em pé sozinho e não tem parte com menos de 2 mm",
+      "Mostrada a crianças e professores, a cena de esmagamento é descrita como engraçada, e não como dolorosa"
+    ],
+    "oQueNaoDisse": [
+      "Qual é o computador e o navegador mais antigos em uso nas escolas atendidas?",
+      "Com quatro crianças em um teclado só, quem usa quais teclas, e haverá controles?",
+      "O brinde será dado a crianças de 5 anos, e quem verifica o risco de peça pequena e a segurança do material?",
+      "O boneco impresso é de uma cor só ou os olhos precisam ser peças separadas?",
+      "O que aparece quando duas gelatinas ocupam o mesmo lugar: elas se empurram, se misturam ou se atravessam?",
+      "Se uma gelatina com objeto na barriga virar pano, para onde vai o objeto?",
+      "O jogo precisa funcionar sem internet depois de aberto?"
+    ],
+    "analise": {
+      "nome": "Plataforma infantil no navegador com personagem de gelatina",
+      "hoje": [
+        "O corpo parado da gelatina pode ser modelado por receita, como superfície lisa fechada, com as operações de procedural/nucleo (por exemplo subdivisao.js), dentro de 2.500 triângulos. Não há família nem peça pronta.",
+        "O material translúcido sai no .glb, com transmissão, volume e transparência (modulos/exportador-gltf/README.md), e o pacote o guarda sem fundir. O efeito no Godot para navegador não foi testado.",
+        "A malha pode levar ossos e pesos escritos na receita, com clipes de giro e deslocamento (modulos/exportador-gltf/src/pele.js). Isso dá tremor e balanço, sem esticar nem achatar.",
+        "Rolha, chave, maçã, ímã e peso são peças simples de receita.",
+        "Para o brinde sai .obj em milímetros, com opção de exigir malha fechada (`exigirFechado` em modulos/exportador-obj/src/validar-malha.js). O cliente ou o fatiador converte para 3MF ou STL.",
+        "O peso dos arquivos é compatível: um corpo de 3.264 triângulos sem clipes ficou em 194 KB (pacote-para-o-jogo)."
+      ],
+      "comOsPlanos": [
+        "Quase nada. Os planos de corpo, roupa e movimento tratam de pessoas, e outros-corpos-com-ossos vai da ossada ao dragão, exclui tentáculo e não cita corpo mole.",
+        "O perfil 'web' do pacote (3.500 triângulos, 30 ossos, 2 ossos por vértice, 1 material, imagem de 512) já existe e comporta a gelatina. Os números ainda não têm medida em navegador."
+      ],
+      "semPlano": [
+        "Esticar e achatar por escala de osso. O clipe só tem rotação e translação (modulos/movimento/FORMATO.md), e o exportador só grava essas duas. É a lacuna que decide este pedido e pode ser pequena.",
+        "Passagem entre bola, mola, panqueca e pano por formas de transformação: o exportador não as escreve e o pacote as recusa (modulos/pacote-gltf/src/documento.js).",
+        "Medida de volume do corpo inteiro por quadro, de 85% a 115%, e de superfície que cruza a si mesma na troca de forma.",
+        "Família de corpo mole, sem membros, com rosto que acompanha a superfície sem esticar mais de 30%.",
+        "Rolar em ciclo: o osso que dá uma volta inteira não cabe num clipe que repete (FORMATO.md). A volta pode ser do jogo ou dividida entre dois ossos.",
+        "Objeto dentro do corpo com conferência de que não atravessa a superfície.",
+        "Saída em STL ou 3MF, conferência de parede mínima de 2 mm e de apoio em pé.",
+        "Leitor para Godot, adiado em pacote-para-o-jogo."
+      ],
+      "foraDeAlcance": [
+        "Escorrer por uma grade e se juntar do outro lado com uma malha só, porque o corpo se divide. É possível imitar com vários pedaços ou com efeito do jogo, e isso deve ser dito ao cliente.",
+        "Reconhecimento por dez crianças, leitura da cena como engraçada e segurança do brinde para crianças de 5 anos dependem de testes com pessoas e de norma de brinquedo.",
+        "Tempo de abertura de 45 segundos e quadros por segundo dependem do jogo inteiro e do computador da escola."
+      ]
+    }
+  },
+  {
+    "nome": "O pão de queijo que fala com a atriz",
+    "cliente": "Agência de publicidade que atende uma fábrica de pão de queijo congelado. Fala pelo diretor de criação, com aprovação do dono da fábrica.",
+    "pedido": "A gente vai filmar uma atriz de verdade na cozinha e o mascote entra depois, em cima da mesa, conversando com ela. Ele é um pão de queijo com bracinhos e perninhas, bem maluco, que estica, amassa e quica. Mas tem que dar vontade de comer, então a casquinha precisa parecer de verdade. Ela pega ele na mão e aperta a bochecha. O dono quer que ele seja fofo, porém com cara de adulto esperto. São trinta segundos, mais uma versão em pé para celular. A filmagem é semana que vem.",
+    "personagens": [
+      "Mascote pão de queijo com 9 cm de altura, sem pescoço, com rosto direto no corpo, braços e pernas finos e luvas",
+      "Fornada de 12 pães de queijo comuns, sem rosto, para ficarem ao lado dele",
+      "Copo de café comum, que ele usa como apoio e empurra"
+    ],
+    "estilo": "Comida realista com atuação exagerada: casca dourada com rachaduras, miolo elástico e vapor leve. Boca, olhos e membros de desenho simples. A luz e o grão da imagem são iguais aos da filmagem.",
+    "nivel": "Publicidade, com mascote ocupando metade da tela em 4K ao lado de imagem filmada",
+    "movimentos": [
+      "Sair da assadeira num pulo, amassar na queda e voltar à forma",
+      "Falar olhando para a atriz, com a boca acompanhando a voz",
+      "Ser erguido pela mão real e balançar as pernas no ar",
+      "Ter a bochecha apertada por dois dedos reais, com a massa cedendo no lugar do toque",
+      "Esticar o corpo até uma vez e meia a altura para espiar dentro da caneca",
+      "Escorar no copo e cruzar os bracinhos",
+      "Partir um pão comum ao meio, com o queijo puxando fios",
+      "Piscar para a câmera e fazer pose final ao lado da embalagem"
+    ],
+    "destino": "Blender para animar e renderizar, com o rastreamento da câmera da filmagem. Entrega em EXR com fundo transparente, sombra e reflexo em camadas separadas, para o editor juntar ao vídeo. Quadro 3840x2160 e versão 1080x1920.",
+    "limites": "Mascote: até 80 mil polígonos na base, 50 a 80 ossos e 35 a 50 formas de rosto; casca com imagens 4K e relevo real no render. Filme de 30 segundos a 24 quadros por segundo, 720 quadros, mais cerca de 360 da versão vertical de 15 segundos. Até 6 minutos por quadro, 108 horas de máquina no total. Primeira prévia animada em 10 dias e entrega final em 5 semanas.",
+    "aceite": [
+      "Ao esticar 150% e amassar a 60% da altura, o volume do corpo varia menos de 10% e a casca não vira borrão nem mostra emenda",
+      "Nas cenas de contato, os dedos da atriz não entram na massa nem flutuam: a distância visível é zero em todos os quadros do aperto",
+      "Com um pão de queijo real na mesma mesa, o tom e o brilho da casca passam como da mesma fornada para o dono da fábrica",
+      "A sombra do mascote na mesa tem a mesma direção e maciez da sombra da caneca real",
+      "A boca fecha em todo som de P, B e M, com atraso de no máximo 2 quadros em relação à voz",
+      "No formato vertical, rosto, mãos e embalagem aparecem inteiros, com o mascote reposicionado e não apenas cortado",
+      "Os olhos do mascote apontam para os olhos da atriz nos planos em que os dois aparecem"
+    ],
+    "oQueNaoDisse": [
+      "Quem vai medir a câmera e fotografar a luz do estúdio no dia? Sem isso, encaixar o mascote custa muito mais tempo.",
+      "O que a atriz vai segurar na filmagem: um boneco do mesmo tamanho, para a mão ficar na abertura certa?",
+      "A voz já está gravada e aprovada? Vai existir versão em outro idioma?",
+      "Alguém morde o mascote ou ele vê outro pão ser comido? O dono aceita essa piada?",
+      "O mascote já existe na embalagem como desenho, e o 3D precisa respeitar esse desenho?",
+      "Ele será usado depois em ponto de venda, figurinha ou boneco impresso?",
+      "As luvas podem ser trocadas por mãos da mesma massa?"
+    ],
+    "analise": {
+      "nome": "O pão de queijo que fala com a atriz",
+      "hoje": [
+        "Medida: 0 dos 7 critérios de aceite.",
+        "A forma parada de um bolo arredondado, por subdivisão ou torno do núcleo, a fornada com cópias e o copo. Há um copo em procedural/pecas/copo-de-vidro. Não há peça de comida pronta no repositório.",
+        "O gerador de corpo recebe tubos e seções como dados (procedural/familias/corpo/tubos.js), mas a cabeça, a mão e a conferência estão presas ao esqueleto humano de 1,80 m. Um boneco sem pescoço, com rosto no corpo, não sai pela ficha.",
+        "Clipe por ossos com giro e translação (modulos/movimento/FORMATO.md). O formato não tem escala, e por isso o esticar e o amassar não se escrevem hoje.",
+        "Texturas só de madeira, metal, tecido e liso, mais relevos de prisma, pneu e letras (modulos/textura/README.md). Nenhuma parece casca assada."
+      ],
+      "comOsPlanos": [
+        "Nenhuma etapa escrita entrega o mascote. O que chega perto é a regra de que cada corpo com lista de ossos própria vira uma família: docs/modelar/planos/rascunhos/2026-12-29-outros-corpos-com-ossos.md, seção Como entra uma criatura. Ela não cita corpo sem pescoço.",
+        "Mão com dedos, que poderia ser aproveitada nas luvas: docs/modelar/planos/2026-12-26-corpo-por-nivel.md, fatia 7.",
+        "O estilo cartoon existe como nome na ficha nova (procedural/humanoide/ficha.js), e o adaptador atual só aceita o estilo natural (tools/humanoide/ficha-de-hoje.mjs). A fatia 6 do corpo por nível o cita, sem descrever um corpo que não seja humano."
+      ],
+      "semPlano": [
+        "Esticar e amassar com volume guardado: escala nos ossos do clipe, no exportador e na conferência, com limite de 10%.",
+        "Bocas, olhos e pálpebras por forma, e a boca acompanhando a voz.",
+        "Material de comida com casca rachada, miolo e relevo real no render.",
+        "Massa que cede no toque dos dois dedos e queijo que puxa fios.",
+        "Entrada de câmera rastreada e da luz do estúdio, e saída de sombra e reflexo em camadas separadas no Blender.",
+        "Controles de animação dentro do Blender para o animador corrigir depois."
+      ],
+      "foraDeAlcance": [
+        "O encaixe exato com a filmagem, com a mão real tocando o mascote. Depende da câmera medida no dia, de um boneco do tamanho certo na mão da atriz e de um especialista em composição de imagem.",
+        "A atuação cômica e a fala em 30 segundos de publicidade, que pedem animador.",
+        "O prazo. A filmagem é na semana seguinte, e nada do que o mascote precisa está pronto ou em plano ativo. O honesto é recusar o filme e aceitar só um boneco parado para a prova de proporção em cena."
+      ]
+    }
+  },
+  {
+    "nome": "A oficina da rua de baixo",
+    "cliente": "Estúdio de TV educativa que vai produzir 26 episódios de 7 minutos para crianças de 3 a 6 anos. Fala pela produtora executiva.",
+    "pedido": "São cinco crianças que consertam coisas na rua delas. Uma usa cadeira de rodas e participa de tudo igual, sem ser assunto. Quero cada uma bem diferente, alta, baixinha, gordinha, mas a equipe precisa usar os mesmos movimentos para todas, porque é muito episódio e pouco dinheiro. Todo episódio tem roupa nova: capa de chuva, fantasia, pijama. As mãos precisam segurar chave de fenda, cola, caixa. Tem que ser simples e barato, mas bonito como cinema. E a gente vai querer pôr personagem novo no meio da temporada.",
+    "personagens": [
+      "Menina alta e magra de 6 anos, de óculos e tranças",
+      "Menino baixo e gordo de 5 anos, com cabelo crespo curto",
+      "Menina de 6 anos que usa cadeira de rodas manual e luvas de empurrar",
+      "Irmãos gêmeos de 4 anos, um menino e uma menina, com a mesma base de corpo",
+      "Vizinha idosa que aparece em alguns episódios, com bengala",
+      "Cachorro sem raça definida, de três patas"
+    ],
+    "estilo": "Desenho 3D de formas arredondadas, cabeça grande com cerca de um quarto da altura do corpo, cores lisas com leve textura de tecido e feltro. Luz clara e constante, contorno legível de longe.",
+    "nivel": "Médio, feito para produção em série e render rápido",
+    "movimentos": [
+      "Andar, correr, parar e sentar no chão, com variação de passo por tamanho de corpo",
+      "Empurrar a cadeira, frear, girar no lugar e subir uma rampa",
+      "Passar da cadeira para o banco com apoio dos braços",
+      "Entregar um objeto da mão de uma criança para a de outra de altura diferente",
+      "Apertar parafuso, passar cola e carregar uma caixa em dupla",
+      "Falar com conjunto fixo de bocas e olhos, repetível em todo personagem",
+      "Rir, estranhar, ter ideia e ficar frustrado sem drama",
+      "Cachorro andar e correr em três patas, com equilíbrio próprio"
+    ],
+    "destino": "Unreal Engine 5, com render em 1920x1080 a 25 quadros por segundo. Biblioteca de personagens, roupas e movimentos em FBX com nomes padronizados, mais uma cópia de cada personagem em Blender.",
+    "limites": "Cada criança: 25 a 40 mil triângulos com roupa, o mesmo esqueleto de 75 ossos e 30 formas de rosto com nomes iguais. Imagens 2K, no máximo 2 materiais por personagem e 1 por roupa. Pelo menos 60 movimentos compartilhados. Episódio tem 10.500 quadros; a 3 segundos por quadro, são cerca de 9 horas, uma noite numa única máquina. Roupa nova pronta em até 1 dia e personagem novo em até 5 dias. Arquivo por personagem abaixo de 150 MB.",
+    "aceite": [
+      "O mesmo arquivo de andar toca nas cinco crianças que andam, sem pé afundado ou deslizando mais que 1 cm, e sem braço entrando na barriga do menino gordo",
+      "Uma capa de chuva feita para uma criança serve nas outras em menos de 2 horas de ajuste, sem pele aparecendo através do tecido",
+      "Na silhueta preta, uma criança de 5 anos aponta quem é quem nas cinco",
+      "As rodas da cadeira giram conforme a distância percorrida e as mãos soltam o aro antes de voltar para trás",
+      "As mãos seguram chave de fenda, tubo de cola e caixa com os dedos fechados em volta, sem atravessar",
+      "Um personagem novo criado do zero aceita 55 dos 60 movimentos sem correção à mão",
+      "Um episódio de teste de 7 minutos renderiza inteiro em até 10 horas na máquina informada",
+      "Uma pessoa que usa cadeira de rodas revisa os movimentos da menina e aprova"
+    ],
+    "oQueNaoDisse": [
+      "Algum movimento da menina na cadeira precisa ser visto por especialista antes, e quem paga essa consulta?",
+      "Quantas roupas aparecem por episódio e quantas voltam em outros?",
+      "A série será dublada? Se sim, as bocas precisam servir a vários idiomas.",
+      "O personagem novo será criança, adulto ou bicho? Um animal não aproveita os mesmos movimentos.",
+      "O cabelo e a capa de chuva precisam balançar ou podem ser rígidos para baratear?",
+      "Quem anima depois da entrega: a própria equipe do estúdio, e que programa ela conhece?",
+      "O cachorro tem prótese em algum episódio?"
+    ],
+    "analise": {
+      "nome": "A oficina da rua de baixo",
+      "hoje": [
+        "Medida: 0 dos 8 critérios de aceite. É o pedido que mais combina com o rumo dos planos, porque pede baixo custo, muitos corpos e movimentos repartidos.",
+        "Movimentos comuns a uma classe de esqueleto já funcionam: dois personagens usam o mesmo arquivo de clipes, com erro de osso de 0,0015 mm na Unity (docs/modelar/planos/2026-12-26-pacote-para-o-jogo.md, Andamento; modulos/pacote-gltf/README.md).",
+        "Só adulto de 1,80 m. A 95% da altura, 6 dos 13 clipes já são recusados (docs/modelar/planos/rascunhos/2026-12-26-motor-de-pessoas.md, Problema observado). O gerador recusa outra altura (tools/humanoide/ficha-de-hoje.mjs).",
+        "A ficha nova aceita criança vestida e recusa ferida e sangue nela, mas a cabeça para em 22% da altura (PROPORCOES em procedural/humanoide/ficha.js), e o pedido é cerca de 25%. O estilo cartoon ainda não é feito.",
+        "Materiais lisos e tecido com trama, dentro do estilo pedido. A cadeira de rodas é modelável por receita com a família roda-pneu e estrutura de barras; ela não existe como peça pronta.",
+        "Medida de pé deslizando e afundando, com limite de 5 mm, mais apertado que o 1 cm pedido (modulos/movimento/README.md, As medidas).",
+        "Um esqueleto e uma marcha de quatro apoios em palitos, sem malha (procedural/movimentos/esqueletos.js)."
+      ],
+      "comOsPlanos": [
+        "Alturas, magro, médio, pesado e forte, estilos e lote de 24 pessoas: docs/modelar/planos/2026-12-26-corpo-por-nivel.md, fatia 6. A fatia 5 libera menor de idade só com roupa, e o motor de pessoas põe adultos primeiro e criança depois.",
+        "Passo na proporção da perna para outras alturas: plano B do motor de pessoas. O protótipo em palitos passou com crianças nos 13 clipes, menos nas quedas, mas a parte de outras alturas ainda não tem plano próprio escrito.",
+        "Andar, correr e ficar parado sem jeito de zumbi: docs/modelar/planos/2026-12-29-movimento-de-pessoa-viva.md, fatia 3.",
+        "Mão que segura objeto: fatia 7 do corpo por nível, posição segurar, só na mão completa.",
+        "Uma peça de roupa que serve em vários corpos, com medida de pele aparecendo: docs/modelar/planos/rascunhos/2026-12-26-gerador-de-roupa.md, fatias 1 a 4. Ele prova em três larguras do adulto, e não em crianças de alturas diferentes.",
+        "Quadrúpede: docs/modelar/planos/rascunhos/2026-12-29-outros-corpos-com-ossos.md, etapa 6, lobo e cavalo. O cão de três patas não é citado."
+      ],
+      "semPlano": [
+        "Corpo infantil de desenho com cabeça de um quarto da altura, e a faixa da ficha por estilo.",
+        "Cadeira de rodas em movimento: empurrar o aro, soltar, girar, subir rampa e passar para o banco. O módulo só resolve chão plano.",
+        "Interação entre dois corpos de alturas diferentes, com objeto passado de mão em mão ou carregado em dupla.",
+        "Biblioteca de 60 movimentos; há 19 humanoides, todos de zumbi, e três vivos em plano.",
+        "Conjunto fixo de bocas e olhos com nomes iguais em todos.",
+        "Marcha de três patas com equilíbrio. A medida atual confere contato do pé, e não o centro do peso.",
+        "FBX e biblioteca para Unreal, óculos, tranças e bengala que balança. Capa de chuva e capuz ficam perto do plano de roupa, sem estar na lista de peças dele."
+      ],
+      "foraDeAlcance": [
+        "A aprovação da menina na cadeira por uma pessoa que usa cadeira de rodas e o teste de silhueta com crianças: são etapas do cliente, e nenhuma medida nossa as substitui.",
+        "A atuação dos episódios. O gerador pode entregar personagens, roupas e movimentos de base, e a cena continua com a equipe do estúdio.",
+        "Prometer agora personagem novo em 5 dias e roupa nova em 1 dia. Os planos só medem até 3 rodadas por personagem ou peça, e nenhum desses ensaios foi feito.",
+        "Uma prova honesta seria duas crianças de alturas diferentes, vestidas, com o mesmo andar, depois da fatia 6 do corpo por nível."
+      ]
+    }
+  },
+  {
+    "nome": "Mesa de museu que compara o braço humano com a pata, a asa e a nadadeira",
+    "cliente": "Curadora de um museu de ciências com público de escolas e uma bióloga que assina o conteúdo",
+    "pedido": "Queremos uma mesa grande de toque com quatro esqueletos de braço: gente, cavalo, morcego e golfinho. A criança toca num osso do nosso braço e o mesmo osso acende nos outros três. Depois arrasta o dedo e um vira o outro. Tudo do mesmo tamanho para comparar, mas também no tamanho real, porque a graça é ver a diferença. Nossa bióloga não aceita osso inventado. Só que não pode ficar com cara de livro velho, nem de caveira de terror. E queria ver mexendo.",
+    "personagens": [
+      "Membro anterior humano, da clavícula e escápula às pontas dos dedos, direito",
+      "Membro anterior de cavalo adulto, da escápula ao casco",
+      "Asa de morcego, da clavícula e escápula às pontas dos dedos, com a pele da asa em camada que liga e desliga",
+      "Nadadeira de golfinho, da escápula às falanges, com contorno do corpo em camada transparente",
+      "Silhueta do animal inteiro para mostrar onde o membro fica"
+    ],
+    "estilo": "Osso natural limpo, claro e com relevo suave, com cor de destaque por grupo de osso que possa ser desligada",
+    "nivel": "Alto, com cada osso como peça separada, nomeada e reconhecível de perto",
+    "movimentos": [
+      "Humano dobra e estica o cotovelo, gira a palma para cima e para baixo com o rádio cruzando a ulna e fecha a mão",
+      "Cavalo dá uma passada completa, com a escápula deslizando e o casco apoiando",
+      "Morcego abre a asa, bate e recolhe, com os dedos dobrando em leque",
+      "Golfinho inclina a nadadeira pelo ombro, com cotovelo e dedos praticamente rígidos",
+      "Transformação contínua de um membro em outro, com ossos que se fundem, somem ou se multiplicam",
+      "Separação dos ossos no espaço e volta à posição montada"
+    ],
+    "destino": "Unreal em computador ligado a mesa de toque 4K; também cópia em GLB para o site do museu",
+    "limites": "Até 1,5 milhão de triângulos na cena da mesa e até 60 mil por osso grande; versão do site com até 150 mil triângulos no total e 15 MB; 60 quadros por segundo em 3840 por 2160 com até 6 toques ao mesmo tempo; texturas de 4096 na mesa e 1024 no site",
+    "aceite": [
+      "A lista de ossos de cada espécie bate com o atlas indicado pela bióloga, em nome, quantidade e lado do corpo",
+      "O membro humano tem 30 ossos do úmero aos dedos: 3 longos, 8 do carpo, 5 da palma e 14 falanges",
+      "O cavalo aparece sem clavícula, com rádio e ulna fundidos, um osso grande da palma, dois pequenos ao lado e três falanges",
+      "O comprimento de cada osso longo difere no máximo 3% da medida do exemplar de referência",
+      "Tocar em qualquer osso humano acende o correspondente nas outras espécies, e quando ele não existe aparece aviso escrito",
+      "Nenhum par de ossos se atravessa mais de 0,5 mm na escala humana durante os movimentos, e na mão nenhuma articulação abre um vão visível",
+      "No giro da palma, o rádio gira em torno da ulna e o úmero fica parado",
+      "No modo tamanho real, uma régua na tela mostra a medida e ela confere com a da ficha",
+      "A transformação pode parar em qualquer ponto sem osso virado do avesso ou rasgado"
+    ],
+    "oQueNaoDisse": [
+      "Qual atlas ou exemplar da coleção é a referência oficial, e o museu tem escaneamento ou só fotos com medidas?",
+      "Quais são as espécies exatas de morcego e de golfinho? O número de falanges muda de uma para outra.",
+      "O osso do cavalo em tamanho real cabe na mesa? Se não couber, prefere rolar a imagem ou usar uma régua reduzida?",
+      "Durante a transformação, a posição intermediária não corresponde a nenhum animal real. A bióloga quer um aviso na tela?",
+      "Cartilagens e ossos pequenos soltos, como os sesamoides do cavalo, entram na contagem?",
+      "Haverá texto em outros idiomas e recurso para criança cega ou que não distingue cores?",
+      "Qual é a placa de vídeo do computador da mesa?"
+    ],
+    "analise": {
+      "nome": "Mesa de museu que compara o braço humano com a pata, a asa e a nadadeira",
+      "hoje": [
+        "Nenhum dos quatro membros de osso sai hoje. A família corpo gera pele, e não osso (procedural/familias/corpo/corpo-de-base.js). A peça procedural/pecas/esqueleto-humanoide é de bolas e bastões, e serve de andaime de proporção, não de anatomia.",
+        "O núcleo tem operações para esculpir osso como peça separada e nomeada: loft suave, subdivisão, corpo de seção variável, união e corte (procedural/nucleo/, corpo-de-secao-variavel.js, subdivisao.js, operacoes/booleanas.js). É trabalho à mão, osso por osso, sem ferramenta que o encurte.",
+        "O formato de esqueleto aceita outro corpo como dado, com eixos e limites próprios, e o clipe aceita giro e deslocamento por osso (modulos/movimento/FORMATO.md). Rádio e ulna podem ser ossos separados, e a separação dos ossos no espaço pode ser um clipe. Nada disso está escrito.",
+        "Existe um corpo de quatro apoios em palitos com andar aprovado (QUATRO_APOIOS em procedural/movimentos/esqueletos.js). Ele não tem escápula nem casco e não é cavalo.",
+        "Cada peça sai em GLB com nome por parte e em metros, com material por parte, o que permite acender um osso por nome (modulos/exportador-gltf/README.md). O tamanho real é guardado.",
+        "A auditoria de interseções de montagem confere se peças rígidas se atravessam (skill auditar-montagem). Ela não foi usada em osso ao longo de um clipe."
+      ],
+      "comOsPlanos": [
+        "Outros corpos com ossos, etapa 2 (rascunho): ossada em peças presas a ossos, low poly e médio, com vão e entrada entre peças medidos no clipe inteiro. É a base do membro humano deste pedido, em qualidade de personagem de jogo.",
+        "Outros corpos com ossos, etapa 6: lobo e depois cavalo, com escápula, casco e marchas. O plano descreve animal com pele, então o osso do cavalo seria trabalho somado.",
+        "Outros corpos com ossos, etapa 7: asa com membrana, depois de ensaio próprio, em criatura de fantasia. Serve de método para a pele da asa do morcego, e não de anatomia de morcego.",
+        "Corpo por nível, fatia 7: dedos articulados, que dão a posição e os giros dos dedos humanos.",
+        "Movimento de pessoa viva, fatia 1: tabela de limites medidos para cotovelo e punho. A tabela atual registra que o esqueleto não tem a torção do antebraço."
+      ],
+      "semPlano": [
+        "Osso anatômico verdadeiro: 30 ossos do braço humano com os oito do carpo, e os equivalentes em cavalo, morcego e golfinho, com medida de exemplar e tolerância de 3%.",
+        "Tabela de correspondência entre ossos de espécies diferentes, com nome, lado e aviso quando o osso não existe.",
+        "Transformação contínua de um membro em outro, com ossos que se fundem, somem ou se multiplicam. O pacote recusa alvo de morfo, e nenhum plano prevê malha com pontos correspondentes entre espécies.",
+        "Golfinho e nadadeira. O plano dos outros corpos exclui nado e voo, e não cita golfinho nem morcego.",
+        "Rádio que cruza a ulna ao girar a palma. Falta o esqueleto com os dois ossos e a medida que confere isso.",
+        "Mais de 32 ossos numa peça. O teto do núcleo é 32 (TETO_OSSOS em procedural/nucleo/nucleo.js), e a clavícula, a escápula e os 30 ossos do membro humano o encostam. Uma montagem de peças separadas contorna o teto, sem prova nesse uso.",
+        "Malha muito densa, até 60 mil triângulos por osso, com relevo de osso natural. O módulo de textura cobre madeira, metal, tecido e liso, e não osso.",
+        "Leitor do pacote para Unreal, que o plano do pacote adia. O GLB abre lá, mas nada foi provado."
+      ],
+      "foraDeAlcance": [
+        "Confirmar que a anatomia está certa. Isso é da bióloga, com atlas ou exemplar indicado por ela. O gerador só confere contagem, medida e nome contra a lista que ela entregar.",
+        "A programação da mesa: toque de seis dedos, realce, régua na tela, textos, idiomas e acessibilidade.",
+        "Copiar malha escaneada pronta para o produto. A regra do projeto deixa entrar só coordenadas e medidas derivadas, com licença conferida (CLAUDE.md e plano dos outros corpos).",
+        "Garantir 60 quadros por segundo em 4K sem conhecer a placa de vídeo da mesa."
+      ]
+    }
+  },
+  {
+    "nome": "Miniaturas de resina com cabeças e armas trocáveis",
+    "cliente": "Dono de uma pequena loja que vende arquivos de miniatura para jogo de mesa, com assinantes que imprimem em casa",
+    "pedido": "Preciso do pacote do mês: uma patrulha de salamandras ferreiras, quatro guerreiras, uma chefe e o bicho de carga delas. A pessoa troca cabeça, braço e arma entre todas, e tem que encaixar sem lixar. Quero lança fininha, escama, corrente, tudo bem detalhado, mas que não quebre no correio nem na mão de menino. Tem que imprimir em impressora comum sem dar problema. Mês passado recebi reclamação de peça que saiu oca e cheia de resina dentro. Pose bem dinâmica, por favor, mas que fique em pé.",
+    "personagens": [
+      "Quatro guerreiras salamandra bípedes com cauda, avental de couro e placas de metal, com 6 cabeças e 8 pares de braços trocáveis",
+      "Chefe mais alta, com martelo de forja e capa de couro",
+      "Animal de carga quadrúpede, um lagarto largo com fornalha nas costas e correntes",
+      "Bases redondas com pedra e brasa em relevo"
+    ],
+    "estilo": "Fantasia com proporção robusta, cabeça e mãos um pouco aumentadas, detalhe em relevo exagerado para receber tinta à mão",
+    "nivel": "Muito alto em forma, sem textura nem cor; todo detalhe existe como volume",
+    "movimentos": [
+      "Pose de guarda com lança apontada, peso na perna de trás",
+      "Pose de avanço com um pé fora do chão e a cauda ajudando no apoio",
+      "Pose de golpe alto com martelo",
+      "Pose parada com escudo apoiado",
+      "Animal de carga caminhando, em pose congelada, com a carga inclinada pelo passo",
+      "Nenhuma animação na entrega; os ossos servem para gerar as poses e a cauda dobra sem achatar as escamas"
+    ],
+    "destino": "Arquivos STL e 3MF em milímetros para impressora de resina doméstica, com conferência no Blender",
+    "limites": "Figura de 32 mm do pé aos olhos e chefe de 40 mm; tudo cabe em 130 por 80 por 160 mm por peça; até 1 milhão de triângulos por peça e cerca de 50 MB em STL; parede mínima de 0,8 mm e haste de lança com 1,2 mm de diâmetro; detalhe em relevo com pelo menos 0,2 mm; folga de encaixe entre 0,10 e 0,15 mm por lado",
+    "aceite": [
+      "Cada arquivo é uma malha fechada, sem furo, sem face virada, sem casca solta por dentro e sem partes que se atravessam sem união",
+      "Nenhuma região tem menos de 0,8 mm de espessura, exceto pontas e bordas marcadas na ficha",
+      "As 6 cabeças encaixam em todos os 5 corpos e os 8 pares de braços nas 4 guerreiras, com folga medida entre 0,10 e 0,15 mm",
+      "Nenhuma combinação de cabeça, braço e arma atravessa o corpo ou a cauda",
+      "O centro de massa de cada figura montada cai dentro da área da base, com margem de 3 mm",
+      "Peças com mais de 15 mm de espessura têm versão oca com parede de 2 mm e dois furos de pelo menos 2,5 mm para escoar a resina",
+      "O programa de fatiamento abre cada peça sem pedir reparo e mostra o tamanho certo em milímetros",
+      "Uma guerreira e o animal impressos em duas impressoras diferentes montam sem lixar",
+      "Escamas da cauda continuam separadas e legíveis na impressão a 0,05 mm por camada"
+    ],
+    "oQueNaoDisse": [
+      "Os 32 mm são contados até os olhos ou até o topo da cabeça?",
+      "Qual é o menor tamanho de impressora entre os assinantes, e qual resina a maioria usa?",
+      "As peças devem sair com suportes de impressão já colocados, sem suportes, ou nas duas versões?",
+      "O encaixe é para colar ou para ímã? Se for ímã, qual medida?",
+      "A lança fininha e a lança que não quebra pedem espessuras diferentes. Aceita uma versão reforçada além da fina?",
+      "O assinante pode aumentar ou reduzir a peça? A folga e a espessura mínima deixam de valer fora do tamanho original.",
+      "O arquivo pode ser vendido já impresso por terceiros?"
+    ],
+    "analise": {
+      "nome": "Miniaturas de resina com cabeças e armas trocáveis",
+      "hoje": [
+        "Nenhum personagem do pacote sai: não há cauda, pele de escama nem cabeça de animal. A cabeça é humana e com faixas humanas (CABECA em procedural/familias/corpo/ficha.js).",
+        "Peças de apoio podem ser feitas à mão com o núcleo: lança, martelo, escudo, fornalha e base redonda, com revolução, extrusão, união, corte e casca de espessura constante (procedural/nucleo/casca.js, espessura.js, operacoes/booleanas.js). A corrente que existe é a de rolos de transmissão (procedural/familias/corrente/index.js), e não a de elos.",
+        "Existe exportação em OBJ e STEP em milímetros (modulos/exportador-obj, modulos/exportador-cad). O exportador CAD recusa borda aberta, aresta com mais de duas faces e face virada (validar-malha.js), que são três das conferências pedidas.",
+        "Há conta de massa e centro de massa para sólido fechado (modulos/ficha-do-objeto/src/massa.js). Ela avisa que cascas sobrepostas são contadas duas vezes, e não está ligada a personagem em pose.",
+        "A medida de faces que se atravessam existe para o corpo em pose (facesCruzadas em procedural/familias/corpo/medidas.js), e serve para acusar pose ruim.",
+        "A família gabinete faz encaixe entre base e tampa de caixa (docs/modelar/ferramentas-por-objeto.json). Não faz encaixe de cabeça, braço e arma."
+      ],
+      "comOsPlanos": [
+        "Outros corpos com ossos, etapa 1 (rascunho): goblin ou ogro, com proporção e cabeça diferentes nos mesmos ossos. É o começo da proporção robusta com cabeça e mãos maiores.",
+        "Outros corpos com ossos, etapa 5: réptil em pé com cauda, com a cauda fora da perna e do chão. É a etapa mais próxima da salamandra guerreira.",
+        "Outros corpos com ossos, etapa 6: quadrúpedes, base para o animal de carga. O lagarto largo, com pernas para os lados, não está escrito.",
+        "Motor de pessoas, plano G (só citado, ainda sem arquivo): acessórios presos ao corpo e armadura, úteis para as placas de metal. Gerador de roupa, fatia 3: painel que cai, útil para a capa e o avental.",
+        "Entrega por guia, fatia 1 (rascunho): contrato entre variantes que precisam coincidir em origem e âncoras. É a ideia certa para conferir 6 cabeças em 5 corpos, mas foi escrita para peças de cenário do jogo.",
+        "Corpo por nível, fatia 7: dedos que fecham, para segurar lança e martelo."
+      ],
+      "semPlano": [
+        "Saída em STL e 3MF. Não há exportador, e nenhum plano prevê um. O motor de pessoas só adia FBX, e os importadores de STL saíram em 2026-10-25 (docs/modelar/decisoes/registros).",
+        "Conferência de impressão: parede de 0,8 mm, haste de 1,2 mm, casca solta por dentro, versão oca com furos de escoamento, relevo mínimo de 0,2 mm e tamanho da impressora.",
+        "Transformar um corpo em pose, com roupa e acessórios sobrepostos, num único sólido unido. A união existe no núcleo, mas não foi provada sobre malha de personagem deformada.",
+        "Encaixe com folga de 0,10 a 0,15 mm por lado em pescoço, ombro e mão, e a varredura de todas as combinações.",
+        "Escama, couro e pedra como volume real. A subdivisão alisa e não acrescenta detalhe, como registra o motor de pessoas. O orçamento de até 1 milhão de triângulos por peça nunca foi exercido em corpo.",
+        "Pose de guarda, avanço e golpe feita para figura parada, e conferência de que a figura fica em pé sobre a base.",
+        "Escala de miniatura, com 32 mm do pé aos olhos. As faixas da ficha são em milímetros de corpo real; a redução precisa refazer espessura e detalhe, e não só diminuir."
+      ],
+      "foraDeAlcance": [
+        "Garantir que não quebre no correio ou na mão de uma criança. Dá para conferir espessura, e não o uso que vão dar à peça.",
+        "Impressão sem lixar em qualquer impressora. A folga depende da resina, da exposição e da calibração, e exige imprimir de verdade em duas máquinas, o que é da loja.",
+        "Escultura orgânica muito alta no nível de quem esculpe à mão. O motor de pessoas trata o nível alto como possível só estilizado, com muitas rodadas de olhar.",
+        "Suportes de impressão automáticos. Isso é trabalho do programa de fatiamento.",
+        "Regras de venda dos arquivos e das cópias impressas por terceiros."
+      ]
+    }
+  },
+  {
+    "nome": "Provador de roupa por medidas para loja de tamanhos 36 a 60",
+    "cliente": "Sócia de uma loja de roupa pela internet que perde dinheiro com troca de tamanho",
+    "pedido": "A cliente digita altura, busto, cintura e quadril e vê um corpo parecido com o dela usando a nossa calça, a camisa e o vestido. Quero que mostre se vai apertar, sem enganar, porque um terço das vendas volta. Mas também não quero que a pessoa se sinta mal com o que vê, então deixa bonito. Tem que abrir rápido no celular, inclusive celular velho. Muita cliente nossa trabalha sentada, e a calça sempre incomoda aí. Temos cliente cadeirante também. As medidas das peças estão numa planilha, mais ou menos certas.",
+    "personagens": [
+      "Corpo feminino adulto ajustado por medidas, do 36 ao 60, com altura de 1,45 a 1,90 m",
+      "Variações de distribuição do corpo com as mesmas medidas: barriga, costas, coxa, braço e seios",
+      "Corpo sentado em cadeira de rodas, com coxa e barriga acomodadas ao assento",
+      "Três roupas em 13 tamanhos: calça jeans de cintura média, camisa de botão e vestido de malha"
+    ],
+    "estilo": "Manequim humano neutro e respeitoso, rosto simplificado, cor de pele escolhida pela cliente e roupa com aparência fiel ao tecido",
+    "nivel": "Médio na malha e alto na medida; o contorno do corpo e a folga da roupa valem mais que pele e cabelo",
+    "movimentos": [
+      "Girar o corpo parado para ver frente, lado e costas",
+      "Ficar em pé com respiração leve",
+      "Sentar numa cadeira e levantar",
+      "Levantar os dois braços até a altura da cabeça",
+      "Dar quatro passos no lugar",
+      "Agachar até a metade para testar a calça",
+      "Na cadeira de rodas, inclinar o tronco à frente e alcançar algo com o braço"
+    ],
+    "destino": "Página da loja no celular, em GLB, com geração do corpo no próprio navegador; arquivos de trabalho em Blender",
+    "limites": "Corpo com até 15 mil triângulos e cada roupa com até 12 mil; até 60 ossos; primeira carga até 4 MB e cada troca de peça até 1 MB; corpo pronto em até 2 segundos depois de digitar; 30 quadros por segundo em celular com 3 GB de memória; texturas de 1024",
+    "aceite": [
+      "Medidas de busto, cintura, quadril e altura tiradas da malha final diferem no máximo 1 cm das digitadas, em 50 corpos sorteados do 36 ao 60",
+      "Cintura e busto são medidos na horizontal e na mesma altura em que a loja mede, com a linha visível em modo de conferência",
+      "A roupa mantém a medida da planilha: uma calça de 80 cm de cintura não passa de 80 cm mais a elasticidade declarada do tecido",
+      "Quando a peça é menor que o corpo, a tela mostra que ela não fecha e em qual parte, em vez de esticar a roupa",
+      "A folga em centímetros mostrada para cada parte é igual à diferença entre roupa e corpo, com erro máximo de 1 cm",
+      "Ao sentar, a cintura traseira da calça desce e a barriga se acomoda, sem corpo aparecendo através do tecido em nenhum quadro",
+      "Dois corpos com as mesmas quatro medidas e distribuição diferente têm contorno visivelmente diferente",
+      "A página abre em até 5 segundos em conexão 4G no celular de teste",
+      "As medidas digitadas não saem do aparelho, verificado pela lista de envios da página"
+    ],
+    "oQueNaoDisse": [
+      "A planilha traz a medida da peça pronta ou a medida do corpo para o qual ela foi feita? São números diferentes.",
+      "Qual é a elasticidade de cada tecido, e a loja pode medir uma amostra?",
+      "A planilha está mais ou menos certa em quanto? A precisão do provador não passa da precisão dela.",
+      "O que fazer quando a cliente digita medidas impossíveis ou esquece uma?",
+      "A cliente deve poder escolher a distribuição do corpo, ou o provador mostra uma média?",
+      "A pessoa cadeirante deve informar medidas tiradas sentada? As circunferências mudam.",
+      "Bonito e fiel podem brigar quando a roupa não serve. Quem aprova o texto e a imagem desse caso?",
+      "Haverá roupa masculina ou infantil depois?"
+    ],
+    "analise": {
+      "nome": "Provador de roupa por medidas para loja de tamanhos 36 a 60",
+      "hoje": [
+        "Sai um corpo neutro de 1,80 m com 16 regiões que engrossam e afinam por multiplicador, de 0,75 a 1,3 da base (procedural/familias/corpo/ficha.js, REGIOES em corpo-de-base.js). O multiplicador é de largura, e não de circunferência, e não existe entrada de busto, cintura e quadril em centímetros.",
+        "A ficha nova modelar.humanoide@2 já guarda altura e meias larguras em milímetros, de 800 a 2500 mm de altura (procedural/humanoide/ficha.js). O gerador de hoje recusa a altura que não seja a dele.",
+        "Não há corpo feminino como forma própria: faltam busto, barriga e glúteo como formas, e o índice de massa chega a cerca de 25, segundo docs/modelar/planos/rascunhos/2026-12-26-motor-de-pessoas.md. O tamanho 60 não sai.",
+        "A roupa é cor sobre o próprio corpo (ROUPAS em camadas.js), então não há folga a medir.",
+        "A família tecido solta pano sobre cama, mesa e banco (procedural/familias/tecido/vestir.js). Ela não veste corpo.",
+        "O limite de peso serve: o corpo pintado sai em 247 KB sem os clipes (docs/modelar/planos/2026-12-26-pacote-para-o-jogo.md), e 21 ossos ficam abaixo dos 60 pedidos."
+      ],
+      "comOsPlanos": [
+        "Corpo por nível, fatias 4 e 10: corpo adulto sem roupa, com medidas de adulto e quatro compleições, base para vestir.",
+        "Corpo por nível, fatia 6: outras alturas, magro, médio, pesado e forte. O motor de pessoas começa em 1,50 m e vai a 1,95 m, então de 1,45 a 1,50 m fica fora.",
+        "Corpo por nível, fatia 9: proporções conferidas contra medidas publicadas de 6.068 pessoas, se a licença permitir. São militares, e o plano avisa que não representam a população geral.",
+        "Gerador de roupa, fatias 1 a 4 (rascunho): peça em ficha, vestida em qualquer corpo publicado, com pele escondida e recusa com motivo. Inclui calça na fatia 4, vestido na fatia 4 e camiseta na 2. A camisa de botão não está na lista de oito peças.",
+        "Contrato da pessoa, fatias 1 e 2 (feitas): lugares nomeados sobre a pele e superfície publicada em procedural/humanoide/, onde a altura da cintura e do busto pode ser declarada.",
+        "Motor de pessoas, plano C, no fim: criador com controles, em que a pessoa mexe e vê na hora."
+      ],
+      "semPlano": [
+        "Circunferência de busto, cintura e quadril tirada da malha, com erro de até 1 cm, e a busca do corpo que atende quatro medidas ao mesmo tempo.",
+        "Formas de distribuição do corpo: seios, barriga, costas e coxa que mudam com as mesmas quatro medidas.",
+        "Peça cortada pela medida da planilha. O gerador de roupa previsto faz a peça nascer do corpo e se ajustar a ele, o que é o contrário deste pedido: aqui a calça de 80 cm tem de continuar com 80 cm num corpo de 95.",
+        "Mapa de folga em centímetros por parte e aviso de que a peça não fecha, com a elasticidade de cada tecido.",
+        "Corpo sentado com coxa e barriga acomodadas ao assento, e cadeira de rodas. A cadeira de rodas não existe como peça; o motor de movimento só conhece o chão plano.",
+        "Movimentos de sentar, levantar da cadeira, agachar até a metade, levantar os braços e alcançar com o braço em pessoa viva. O plano de movimento só entrega parado, andar e correr.",
+        "Gerar o corpo dentro do navegador e abrir em 2 segundos. O gerador é JavaScript, mas a gravação do personagem em GLB usa módulo do Node (modulos/exportador-gltf/src/pele.js), e nenhum tempo foi medido em celular."
+      ],
+      "foraDeAlcance": [
+        "Precisão melhor que a da planilha da loja. Se a medida da peça está mais ou menos certa, o aviso de folga também estará.",
+        "Prometer que a roupa vai servir. Quatro medidas não descrevem um corpo; o resultado é estimativa e precisa ser dito assim à cliente.",
+        "Simular tecido de verdade, com tensão e atrito. O gerador de roupa recusa pano simulado e molde costurado.",
+        "Página da loja, privacidade dos envios, textos e conexão, que são do site do cliente."
+      ]
+    }
+  }
+]

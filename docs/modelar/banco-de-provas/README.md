@@ -41,6 +41,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Cérebro por etapa e técnica — as reflexões dos nós](cerebro-por-etapa-2026-12-21/README.md) — `cerebro-por-etapa-2026-12-21`
 - [Revisão dos planos do Cérebro e do Roteador (2026-12-18)](cerebro-revisao-2026-12-18/README.md) — `cerebro-revisao-2026-12-18`
 - [Chapa plana sem subdivisão a mais: a medida da fatia 1](chapa-plana-2026-11-30/README.md) — `chapa-plana-2026-11-30`
+- [Clientes simulados, 2026-12-29](clientes-simulados-2026-12-29/README.md) — `clientes-simulados-2026-12-29`
 - [Comparar com a referência: a linha de base dos comandos repetidos e onde a prancha é montada](comparar-com-a-referencia-2026-11-16/README.md) — `comparar-com-a-referencia-2026-11-16`
 - [Componentes eletrônicos (2026-11-16): provas do gate de saída e limitações conhecidas](componentes-eletronicos-2026-11-16/README.md) — `componentes-eletronicos-2026-11-16`
 - [Conferências de cena: as medidas](conferencias-de-cena-2026-12-24/README.md) — `conferencias-de-cena-2026-12-24`
