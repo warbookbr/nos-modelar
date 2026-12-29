@@ -1,5 +1,12 @@
-/* familias-de-pergunta-antiga.test.js — a leitura da família passa as perguntas pelo validador do crítico, e a lista das famílias
-   dispensadas só diminui. */
+/* familias-de-pergunta-antiga.test.js — a leitura da família passa as perguntas pelo validador do crítico, e a lista das dispensadas só diminui.
+ * ---
+ * defeito: família nova ou a de corpo com pergunta de sim ou não ao crítico, e lista de dispensadas que cresce ou guarda família já corrigida
+ * escopo: [src/autoria/, procedural/familias/]
+ * camada: rapido
+ * teto: 12
+ * origem: 124 das 172 perguntas das famílias se respondiam com sim ou não e a leitura não as recusava, 2026-12-29
+ * prova: src/autoria/familias-de-pergunta-antiga.test.js, caso "a leitura recusa cada uma das cinco perguntas antigas do corpo, com o campo, e aceita as atuais"
+ * --- */
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FAMILIAS_DE_PERGUNTA_ANTIGA } from './familias-de-pergunta-antiga.js';
