@@ -146,6 +146,19 @@ Cada nível sai numa malha só, porque o exportador grava uma malha por parte, o
 
 A folga entre as faces planas do disco e do suporte e a posição do eixo são iguais nos dois níveis. A folga em volta do disco muda com o número de lados, e isso é aceito na conta da tabela de medidas. Linha de painel pode virar cor no celular.
 
+### Nível realista, pedido pela pessoa em 2026-12-29
+
+A pessoa entregou cinco imagens de referência para uma variante mais realista. Elas valem como caráter da forma e nível de detalhe, nunca como medida, e ficam fora do repositório. O desenho é próprio: cabeça, rosto de luz, peito e costas não repetem os da referência.
+
+O robô passa a nascer deste nível, e os de computador e celular derivam dele, como o corpo humano. O que muda:
+
+- até 60.000 triângulos e 4 materiais de cor lisa, com metal, aspereza e luz própria constantes, sem textura: prata fosco, preto fosco, borracha e luz;
+- conchas com borda arredondada, linha de painel rebaixada, parafuso, tampa, cabo e face de motor modelados;
+- mão com polegar e quatro dedos articulados e cabeça que gira e inclina, até 60 ossos, com os 24 comuns no mesmo lugar e na mesma ordem. Os sete movimentos valem sem mudança, e os ossos a mais ficam no repouso quando o clipe não os cita;
+- ficha própria, com ombro entre 78% e 82% da altura e cabeça menor. A altura do apoio da caixa sai da ficha, para o braço alcançar.
+
+Ele só passa se vencer o desenho A no júri cego por mais de 0,5 e se nenhum crítico o ler como cópia de um produto.
+
 ## Movimentos
 
 Os clipes são próprios, em `procedural/familias/corpo-robo/`. Da biblioteca da pessoa se reaproveitam a conta da marcha e das poses, o pé preso no chão e as medidas. Os clipes de pessoa e de zumbi não servem como estão, porque pousam o calcanhar, torcem o pé e balançam a bacia. O `andar-vivo` em escala entra só como comparação do crítico, sobre um palito com tornozelo de três eixos.
@@ -224,8 +237,8 @@ A entrega mínima é um robô com o medidor fixo na mão direita e um cabo à vi
 
 - copiar modelo, marca, nome de fabricante, foto ou arquivo de robô de terceiro;
 - mudar o núcleo, o módulo de movimento, o pacote, o corpo humano ou clipe aprovado;
-- cabeça móvel, dedos, hastes no tornozelo, corrida, escada, chão irregular, queda e golpe;
-- nível de cena próxima, versão própria para web, desgaste e material PBR;
+- cabeça móvel e dedos que dobram, fora do nível realista; hastes que movem o tornozelo; corrida, escada, chão irregular, queda e golpe;
+- versão própria para web, desgaste e textura de material;
 - fabricar o robô, simular motor real ou descongelar o robô de montagem mecânica.
 
 ## Gate de saída
@@ -255,7 +268,7 @@ A entrega mínima é um robô com o medidor fixo na mão direita e um cabo à vi
 
 O registro da família muda o número de famílias em `docs/COMECE-AQUI.md`, que fica fora do território: o commit leva a linha `Fora-do-territorio` com esse arquivo e o motivo.
 
-**Andamento em 2026-12-29.** As fatias 1 e 2 estão feitas e medidas nos dois robôs; os movimentos esperam a pessoa. Na 3, os três desenhos passaram pelo júri cego: conchas e facetas com 6,2 e estrutura à vista com 5,3. Os três críticos apontaram, em todos, os mesmos defeitos de lugar dos motores: ombro solto do tronco, discos para fora atrás do quadril, roda atrás do calcanhar e cintura fina. Por isso uma rodada de arranjo dos motores, com júri, entra antes da carcaça da fatia 7. O registro está em [TENTATIVAS.md](../banco-de-provas/corpo-robo-2026-12-29/TENTATIVAS.md).
+**Andamento em 2026-12-29.** As fatias 1 e 2 estão feitas e medidas nos dois robôs; os movimentos esperam a pessoa. Na 3, os três desenhos passaram pelo júri cego: conchas e facetas com 6,2 e estrutura à vista com 5,3. Os três críticos apontaram, em todos, os mesmos defeitos de lugar dos motores: ombro solto do tronco, discos para fora atrás do quadril, roda atrás do calcanhar e cintura fina. Por isso o arranjo dos motores é refeito antes da carcaça da fatia 7, junto com o nível realista descrito abaixo. O registro está em [TENTATIVAS.md](../banco-de-provas/corpo-robo-2026-12-29/TENTATIVAS.md).
 
 ## Riscos e parada
 
