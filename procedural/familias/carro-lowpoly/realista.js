@@ -104,9 +104,11 @@ function montar(E, farol, comPortas, comInterior) {
   /* ---------------------------------------------------------------- vidros do lado: a faixa inteira, com as colunas de porta em preto */
   const { janelas, faixas, triangulo } = contornos;
   const NOME_DA_JANELA = { dianteira: 'janelaDianteira', traseira: 'janelaTraseira', fixa: 'janelaFixa' };
+  /* com as portas em peças o vão da janela é da porta: na carroceria ele mordia, em preto, a chapa em volta do vão da porta */
+  const nasJanelas = [];
   for (const { vaos, contorno } of faixas) {
     const deLado = [0.35 * X, X + 40];
-    tiras.push(...osDois(prisma('lado', arredondar(contorno, CANTO_DA_JANELA, 8), deLado, cor('borracha')).menos(vidroFundo)));
+    (comPortas && !vaos.includes('fixa') ? nasJanelas : tiras).push(...osDois(prisma('lado', arredondar(contorno, CANTO_DA_JANELA, 8), deLado, cor('borracha')).menos(vidroFundo)));
     const dentro = prisma('lado', arredondar(encolher(contorno, JUNTA), CANTO_DA_JANELA - JUNTA, 8), deLado, cor(doVidro));
     const preto = (molde) => dentro.comum(molde).comum(vidroFora('borracha')).menos(vidroFundo);
     const alto = [A.yCintura - 40, A.altura];
@@ -228,7 +230,7 @@ function montar(E, farol, comPortas, comInterior) {
      que se lê como a linha da porta fechada */
   const [noVao, naPorta] = [comPortas ? [] : tiras, {}];
   for (const [nome, linha] of Object.entries(linhasDasPortas)) {
-    riscar(linha, { fechado: true, dosDois: true, em: noVao });
+    riscar(linha, { fechado: true, dosDois: true, em: noVao, ...(comPortas ? { material: 'lataria' } : {}) });
     if (!comPortas) continue;
     const [escura, virada] = [[], []];
     riscar(linha, { fechado: true, em: escura });
@@ -303,7 +305,7 @@ function montar(E, farol, comPortas, comInterior) {
     tiras.push(cava);
     por('placas', nome, chapaDela);
   }
-  const daPorta = Object.fromEntries(Object.entries(naPorta).map(([nome, dela]) => [nome, lataria.menos(unir([...tiras, ...dela]))]));
+  const daPorta = Object.fromEntries(Object.entries(naPorta).map(([nome, dela]) => [nome, lataria.menos(unir([...tiras, ...nasJanelas, ...dela]))]));
   lataria = semLascas(lataria.menos(unir(comPortas ? [...tiras, ...noVao] : tiras)));
   /* a borda do arco: a chapa virada para dentro, um cordão fino que corre rente a ela */
   for (const zc of [A.zD, A.zT]) {
@@ -316,6 +318,7 @@ function montar(E, farol, comPortas, comInterior) {
   /* ---------------------------------------------------------------- as portas em peças, e a carroceria oca */
   let eixos = null;
   let usoDoInterior = null;
+  let vao = null;
   const inteira = lataria;
   if (comPortas) {
     const zs = Object.values(contornos.portas).flatMap((l) => l.map((p) => p[0]));
@@ -326,13 +329,18 @@ function montar(E, farol, comPortas, comInterior) {
     const chapaA = (d, material, fino = 4) => pele('carro', d, material, fino, noTrecho);
     let [cabine, recuada] = [null, null];
     const interior = M && {
-      cabine: (medidas) => { [cabine, recuada] = [0, 5].map((recuo) => cabineDoInterior(M, { ...medidas, recuo, A, contornos, chapaA, daCabine: (d, material, fino) => pele('cabine', d, material, fino) })); return unir([cabine, ...aberturasDosVidros.map((f) => f())]); },
+      cabine: ({ caixaDasColunas, ...medidas }) => {
+        const [colunas, folgadas] = [0, 5].map(caixaDasColunas);
+        [cabine, recuada] = [colunas, folgadas].map((c, i) => cabineDoInterior(M, { ...medidas, recuo: 5 * i, A, contornos, chapaA, daCabine: (d, material, fino) => pele('cabine', d, material, fino) }).menos(c));
+        return unir([cabine, ...aberturasDosVidros.map((f) => f().menos(colunas))]);
+      },
       forro: (nome, base, livre) => forroDaPorta(M, { ...livre, base, quem: nome === 'dianteira' ? M.frente : M.tras, yCintura: A.yCintura }),
     };
-    const separada = separarPortas({ lataria, daPorta, chapaA, interior, doLado, normalEm: (q) => normal(C.carro, q, 1), contornos, junta: JUNTA, A });
-    ({ carroceria: lataria, eixos } = separada);
+    const separada = separarPortas({ lataria, daPorta, chapaA, interior, doLado, ladoDaCabine: C.ladoDaCabine, normalEm: (q) => normal(C.carro, q, 1), contornos, junta: JUNTA, A });
+    ({ carroceria: lataria, eixos, vao } = separada);
     if (M) { usoDoInterior = { ...M.uso, costuras: {} }; for (const { parte, nome, par, m, costuras } of pecasDoInterior(M, cabine, recuada)) { corpos.push({ parte, nome, m, par }); if (costuras) usoDoInterior.costuras[nome] = costuras; } }
     for (const [nome, m] of Object.entries(separada.portas)) nosDois('portas', `porta${nome[0].toUpperCase()}${nome.slice(1)}`, m, nome);
+    for (const [nome, m] of Object.entries(separada.fitas)) nosDois('colunas', `fita${nome[0].toUpperCase()}${nome.slice(1)}`, m, nome);
     separada.dobradicas.forEach(({ porta, fixa, movel }, i) => {
       const nome = `${porta[0].toUpperCase()}${porta.slice(1)}${i % 2 ? 'DeCima' : 'DeBaixo'}`;
       nosDois('dobradicas', `dobradicaFixa${nome}`, fixa);
@@ -355,7 +363,7 @@ function montar(E, farol, comPortas, comInterior) {
 
   corpos.unshift({ parte: 'carroceria', nome: 'carroceria', m: lataria });
   return {
-    campo: C, contornos, linhasDasPortas, voltasDasLentes, chapa, eixos, usoDoInterior,
+    campo: C, contornos, linhasDasPortas, voltasDasLentes, chapa, eixos, vao, usoDoInterior,
     corpos: corpos.flatMap(({ parte, nome, m, par, porta }) => {
       const malha = enxugarMalha(malhaDe(m.enxuto(LASCA)), { desvio: comInterior && parte === 'vidros' ? DESVIO_DO_VIDRO : DESVIO, normalEm: daChapa });
       const da = (lado) => (porta && comPortas ? { porta: `${porta}${lado}` } : {});

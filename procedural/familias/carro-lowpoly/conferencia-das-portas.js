@@ -29,7 +29,7 @@ const texto = ({ volume, grossura, em }) => `${Math.round(volume)} mm³ de ${gro
 /* a largura da fresta em volta de uma porta fechada, do meio dela à porta mais do meio ao que há do outro lado. Cada parede se mede onde ela é reta: a da porta
    a 2,2 mm da chapa, na virada, antes da borracha recuada, e a da carroceria e a da coluna a 10 */
 export function largurasDaFresta(corpos, nome, linha, f) {
-  const deLata = corpos.filter((c) => c.parte === 'carroceria' || (['portas', 'colunas'].includes(c.parte) && c.nome.endsWith('Esq'))).map((c) => ({ dela: c.porta === `${nome}Esq`, funda: c.parte === 'portas' ? 2.2 : 10, m: solido(c, { material: c.parte }).m }));
+  const deLata = corpos.filter((c) => c.parte === 'carroceria' || (['portas', 'colunas'].includes(c.parte) && c.nome.endsWith('Esq') && !c.nome.startsWith('fita'))).map((c) => ({ dela: c.porta === `${nome}Esq`, funda: c.parte === 'portas' ? 2.2 : 10, m: solido(c, { material: c.parte }).m }));
   /* onde as duas portas e a carroceria se encontram a fresta é um largo de três bocas */
   const [ys, zs] = [1, 2].map((k) => linha.map((p) => p[k]));
   const zMeio = nome === 'dianteira' ? Math.min(...zs) : Math.max(...zs);

@@ -4,7 +4,7 @@
      vidro. Onde se vê a cor da lataria, falta forro; onde se vê a rua sem vidro no meio, há um buraco;
    - uso: as medidas de quem senta e dirige, nas faixas de `USO`, e o volante do lado esquerdo;
    - costura: cada costura de banco corre reta, medida no fundo dela contra a linha que liga as pontas;
-   - divisa: na borda da porta e na do vão, a cor da chapa e a do forro se encontram numa linha só, sempre no mesmo fundo;
+   - divisa: na borda da porta, a cor da chapa e a do forro se encontram numa linha só, sempre no mesmo fundo;
    - inteira: cada peça da cabine é um pedaço só;
    - forro: a folga entre cada porta e o que há dentro do carro, em todo o curso.
 
@@ -104,7 +104,7 @@ export function desvioDaCostura({ vertices, triangulos }, { linha: [a, b], ao, f
   return pior;
 }
 
-/** Entre que fundos, contados da chapa, a cor dela encontra a do forro na borda de uma porta ou do vão: `[de, até]`, sem o 1% mais raso nem o mais
+/** Entre que fundos, contados da chapa, a cor dela encontra a do forro na borda de uma porta: `[de, até]`, sem o 1% mais raso nem o mais
     fundo da linha, que são os cantos. */
 export function divisaDaCor({ vertices, triangulos, etiquetas }, naChapa) {
   const materiais = new Map();
@@ -152,7 +152,7 @@ export const conferirInterior = (carro) => naOficina(() => {
     if (!(medidas.costuras[nome] <= COSTURA_RETA)) defeitos.push(`costura: a ${dela.indexOf(medidas.costuras[nome]) + 1}ª de ${nome} sai ${medidas.costuras[nome].toFixed(1)} mm da linha dela, e o limite é ${COSTURA_RETA}`);
   }
   medidas.divisa = {};
-  for (const c of corpos.filter((q) => q.nome === 'carroceria' || q.parte === 'portas')) {
+  for (const c of corpos.filter((q) => q.parte === 'portas')) {
     const [de, ate] = divisaDaCor(c, carro.campo.carro);
     medidas.divisa[c.nome] = [de, ate];
     if (!(ate - de <= DIVISA_RETA)) defeitos.push(`divisa: em ${c.nome} a cor da chapa acaba entre ${de.toFixed(1)} e ${ate.toFixed(1)} mm de fundo, e a linha pode andar ${DIVISA_RETA}`);

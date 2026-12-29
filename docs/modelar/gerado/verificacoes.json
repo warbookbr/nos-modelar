@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 954,
+  "verificacoes": 955,
   "gates": 46,
-  "testes": 908,
-  "completas": 177,
+  "testes": 909,
+  "completas": 178,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1280,7 +1280,8 @@
      "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
      "procedural/familias/carro-lowpoly/realista-portas.js",
      "procedural/familias/carro-lowpoly/realista-montagem.js",
-     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
     ],
     "camada": "lento",
     "teto": "600",
@@ -1301,7 +1302,8 @@
      "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
      "procedural/familias/carro-lowpoly/realista-portas.js",
      "procedural/familias/carro-lowpoly/realista-montagem.js",
-     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
     ],
     "camada": "lento",
     "teto": "600",
@@ -1322,7 +1324,8 @@
      "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
      "procedural/familias/carro-lowpoly/realista-portas.js",
      "procedural/familias/carro-lowpoly/realista-montagem.js",
-     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
     ],
     "camada": "lento",
     "teto": "600",
@@ -1343,7 +1346,8 @@
      "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
      "procedural/familias/carro-lowpoly/realista-portas.js",
      "procedural/familias/carro-lowpoly/realista-montagem.js",
-     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
     ],
     "camada": "lento",
     "teto": "600",
@@ -1364,7 +1368,8 @@
      "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
      "procedural/familias/carro-lowpoly/realista-portas.js",
      "procedural/familias/carro-lowpoly/realista-montagem.js",
-     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
     ],
     "camada": "lento",
     "teto": "600",
@@ -1425,7 +1430,8 @@
      "procedural/familias/carro-lowpoly/realista-portas.js",
      "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
      "procedural/familias/carro-lowpoly/realista-montagem.js",
-     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
     ],
     "camada": "lento",
     "teto": "600",
@@ -1463,7 +1469,8 @@
      "procedural/familias/carro-lowpoly/realista-portas.js",
      "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
      "procedural/familias/carro-lowpoly/realista-montagem.js",
-     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
     ],
     "camada": "lento",
     "teto": "600",
@@ -1483,7 +1490,8 @@
      "procedural/familias/carro-lowpoly/realista-portas.js",
      "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
      "procedural/familias/carro-lowpoly/realista-montagem.js",
-     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
     ],
     "camada": "lento",
     "teto": "600",
@@ -1503,7 +1511,8 @@
      "procedural/familias/carro-lowpoly/realista-portas.js",
      "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
      "procedural/familias/carro-lowpoly/realista-montagem.js",
-     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
     ],
     "camada": "lento",
     "teto": "600",
@@ -1524,7 +1533,8 @@
      "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
      "procedural/familias/carro-lowpoly/realista-articulacao.js",
      "procedural/familias/carro-lowpoly/realista-montagem.js",
-     "procedural/familias/carro-lowpoly/extensao.js"
+     "procedural/familias/carro-lowpoly/extensao.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
     ],
     "camada": "lento",
     "teto": "600",
@@ -1568,6 +1578,25 @@
     "teto": "600",
     "origem": "em 2026-12-28 os cinco perfis saíram do teste da superfície, que levava 233 s, para o CI repartir",
     "prova": "procedural/familias/carro-lowpoly/realista-receita.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-vao.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-vao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "coluna de porta vazada, por onde se vê o vidro ou a rua com a porta aberta, aba de batente solta como uma folha, ou faixa de outra cor em",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 a pessoa viu, com as portas abertas, algo que parecia ainda estar no lugar delas fechadas",
+    "prova": "procedural/familias/carro-lowpoly/realista-vao.test.mjs"
    }
   },
   {

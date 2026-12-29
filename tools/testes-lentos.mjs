@@ -42,6 +42,7 @@ export const TESTES_LENTOS = [
   'procedural/familias/carro-lowpoly/realista-portas-grande.test.mjs',
   'procedural/familias/carro-lowpoly/realista.test.mjs',
   'procedural/familias/carro-lowpoly/realista-receita.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-vao.test.mjs',
   'procedural/familias/carro-lowpoly/realista-receita-altos.test.mjs',
   /* 2026-12-26: a ficha do humanoide gerada, medida e conferida nos movimentos; 30 s sozinho (plano do contrato da pessoa, fatia 3) */
   'tools/humanoide/ficha.test.mjs',

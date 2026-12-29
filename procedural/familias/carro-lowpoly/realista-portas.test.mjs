@@ -4,7 +4,7 @@
  * defeito: porta que atravessa a lataria, a vizinha ou o retrovisor em algum ângulo, dobradiça em lugar errado que a conferência deixa passar, porta
  *   furada ou em pedaços, folga abaixo de 0,9 mm, fresta desigual, aresta aberta, porta aberta que a receita não põe no ângulo pedido, ou contato e forma declarados que a
  *   malha desmente
- * escopo: [procedural/familias/carro-lowpoly/realista-portas.js, procedural/familias/carro-lowpoly/conferencia-das-portas.js, procedural/familias/carro-lowpoly/realista-articulacao.js, procedural/familias/carro-lowpoly/realista-montagem.js, procedural/familias/carro-lowpoly/extensao.js]
+ * escopo: [procedural/familias/carro-lowpoly/realista-portas.js, procedural/familias/carro-lowpoly/conferencia-das-portas.js, procedural/familias/carro-lowpoly/realista-articulacao.js, procedural/familias/carro-lowpoly/realista-montagem.js, procedural/familias/carro-lowpoly/extensao.js, procedural/familias/carro-lowpoly/conferencia-do-vao.js]
  * camada: lento
  * teto: 600
  * origem: em 2026-12-28 a pessoa pediu as portas em peças, com o vidro nelas, para poderem abrir
@@ -60,7 +60,7 @@ describe('as portas em peças do carro realista', () => {
     const fechado = carroRealistaDe(BASE);
     const aberto = carroRealistaDe(BASE, { dianteiraEsq: 33.3 });
     const mudaram = aberto.corpos.filter((c, i) => c.vertices !== fechado.corpos[i].vertices).map((c) => c.nome).sort();
-    expect(mudaram).toEqual(['colunaDianteiraEsq', 'dobradicaMovelDianteiraDeBaixoEsq', 'dobradicaMovelDianteiraDeCimaEsq', 'espelhoEsq', 'janelaDianteiraEsq', 'macanetaDianteiraEsq', 'peDoRetrovisorEsq', 'portaDianteiraEsq', 'retrovisorEsq', 'trianguloEsq']);
+    expect(mudaram).toEqual(['colunaDianteiraEsq', 'dobradicaMovelDianteiraDeBaixoEsq', 'dobradicaMovelDianteiraDeCimaEsq', 'espelhoEsq', 'fitaDianteiraEsq', 'janelaDianteiraEsq', 'macanetaDianteiraEsq', 'peDoRetrovisorEsq', 'portaDianteiraEsq', 'retrovisorEsq', 'trianguloEsq']);
     /* a borda de trás da porta anda a corda do arco: 2 R sen(33,3/2), R do eixo a ela */
     const { centro } = fechado.eixos.dianteira;
     const [a, b] = [fechado, aberto].map((c) => c.corpos.find((q) => q.nome === 'portaDianteiraEsq').vertices);

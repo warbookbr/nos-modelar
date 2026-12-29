@@ -8,6 +8,7 @@ import { formasDaPeca } from '../../../src/autoria/forma-da-parte.js';
 import receita, { MATERIAIS } from '../../pecas/carro-lowpoly-base/receita.js';
 import { conferirInterior } from './conferencia-do-interior.js';
 import { conferirPortas } from './conferencia-das-portas.js';
+import { conferirVao } from './conferencia-do-vao.js';
 import { conferirRealista } from './conferencia-do-realista.js';
 import { carroRealistaDe } from './index.js';
 
@@ -50,7 +51,7 @@ export function carroDesmentido(pedido) {
   const nomes = new Set(carro.corpos.map(({ nome }) => nome));
   return [
     ...conferirRealista(carro).defeitos,
-    ...(carro.eixos ? conferirPortas(carro).defeitos : []),
+    ...(carro.eixos ? [...conferirPortas(carro).defeitos, ...conferirVao(carro).defeitos] : []),
     ...(carro.usoDoInterior ? [...conferirInterior(carro).defeitos, ...DE_DENTRO.filter((nome) => !nomes.has(nome)).map((nome) => `falta na cabine: ${nome}`)] : []),
   ];
 }

@@ -1,5 +1,5 @@
 {
- "medido": "2026-11-26, os tempos por arquivo da execução do CI de 956a7cb7 (dez partes), tirados do registro de cada parte; o abre-na-bancada dividido em quatro na proporção estimada (montagens 40%, cada fatia de peças 20%) até a próxima medida; os quinze do carro realista, de 2026-12-29, são os tempos na máquina local vezes 2,5, a razão estimada para o servidor",
+ "medido": "2026-11-26, os tempos por arquivo da execução do CI de 956a7cb7 (dez partes), tirados do registro de cada parte; o abre-na-bancada dividido em quatro na proporção estimada (montagens 40%, cada fatia de peças 20%) até a próxima medida; os dezesseis do carro realista, de 2026-12-29, são os tempos na máquina local vezes 2,5, a razão estimada para o servidor",
  "segundos": {
   "modulos/esboco-nucleo/tests/leitor.test.js": 5.7,
   "modulos/exportador-cad/tests/exportador-cad.test.js": 9.0,
@@ -19,6 +19,7 @@
   "procedural/familias/carro-lowpoly/realista-portas.test.mjs": 298,
   "procedural/familias/carro-lowpoly/realista-receita-altos.test.mjs": 160,
   "procedural/familias/carro-lowpoly/realista-receita.test.mjs": 265,
+  "procedural/familias/carro-lowpoly/realista-vao.test.mjs": 108,
   "procedural/familias/carro-lowpoly/realista.test.mjs": 280,
   "procedural/familias/cilindro-hidraulico/cilindro-hidraulico.test.js": 4.3,
   "procedural/familias/dobradica/dobradica.test.mjs": 5.9,
