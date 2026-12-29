@@ -14,7 +14,7 @@
 
 ## Este plano não se ativa
 
-O primeiro filho só começa com o humano de referência no gerador. A ossada pode andar ao lado do humano mais detalhado, porque não depende da pele.
+O primeiro filho a deformar pele só começa com o humano de referência no gerador. O [robô humanoide](../2026-12-29-robo-humanoide.md) é a exceção, por decisão da pessoa, e está ativo desde 2026-12-29. A ossada pode andar ao lado do humano mais detalhado, porque não depende da pele.
 
 ## Problema observado
 
@@ -27,6 +27,8 @@ Um corpo novo entra trazendo uma dificuldade só, em pelo menos dois níveis gr�
 ## Invariantes para todos os filhos
 
 - Duas construções: pele por tubos, para o que deforma, e peças presas a ossos, para ossada e robô.
+- O robô que a pessoa quer primeiro é o humanoide de laboratório e de fábrica que existe hoje: cerca de 1,30 m, peças duras, um motor por eixo de giro, o ombro e o quadril em motores em sequência, cabos e carcaça à vista, visor no lugar do rosto. O desenho é próprio, sem copiar modelo nem usar marca. O robô pesado de placa grossa vem depois dele. O robô que mede radiação, dos clientes simulados, anda sobre esteiras; para este corpo a primeira entrega de teste é uma versão dele que anda sobre duas pernas, a escrever ao abrir o filho. Dito em 2026-12-29.
+- O robô vem completo antes do inimigo cartoon, por decisão da pessoa em 2026-12-29: forma, juntas, movimento, níveis de detalhe e exportação. Ele começa sem esperar o corpo humano entrar no gerador, porque não depende da pele, e por isso passa à frente da ossada e do goblin. O ensaio de peças presas a ossos, da etapa 2, é feito nele. Os números das etapas na tabela ficam como nomes.
 - Nível gráfico, estilo de forma, pintura, distância de uso e construção são cinco escolhas separadas. Saber fazer o lobo e saber o estilo caricato não prova o lobo caricato: a combinação nunca testada aparece como não testada.
 - Cada corpo com lista de ossos própria é uma família própria, e só ela cita osso ou espécie pelo nome. O goblin tem os ossos da pessoa e entra como ficha dela.
 - Uma capacidade só vira ferramenta comum quando dois corpos reais a usam. O código comum só sai da pasta do humano na etapa da ave.
@@ -42,8 +44,8 @@ Cada tipo está em uma de três situações: não existe, primeiro feito ou apre
 | Etapa | Corpo | A novidade | Gate próprio |
 |---|---|---|---|
 | 1 | goblin, depois ogro, e por último a pessoa cabeçuda de 3 a 4 cabeças de altura | proporção e cabeça, com os mesmos ossos | nenhuma condição com nome de espécie no código; os dois heróis adultos do RPG de celular, um de 3 e outro de 4 cabeças medidas na malha, saem só por ficha e andam e correm com o pé deslizando até 5 mm; se a cabeça não couber nas faixas da ficha, passa para depois da 5 |
-| 2 | ossada, low poly e médio | peças presas a ossos | antes, três ossos, duas vértebras e um clipe saem em `.glb` sem mudar núcleo nem esqueleto; depois, a ossada inteira, com todos os ossos da lista e com vão e entrada entre peças medidos em todos os clipes |
-| 3 | robô humanoide, dois níveis | placas, folgas e acabamento por lista | a ossada mantém o sha256; folga igual nos dois níveis |
+| 2 | ossada, low poly e médio | peças presas a ossos | antes, três ossos, duas vértebras e um clipe saem em `.glb` sem mudar núcleo nem esqueleto; depois, a ossada inteira, com todos os ossos da lista e com vão e entrada entre peças medidos em todos os clipes; o robô mantém o sha256 |
+| 3 | robô humanoide, dois níveis | placas, folgas e acabamento por lista | os do [plano próprio](../2026-12-29-robo-humanoide.md), feito antes da ossada |
 | 4 | ave corredora, low poly e médio | perna de animal | antes, um ensaio descartável de quadrúpede lista o que ainda supõe humano; a separação do código comum vai num envio só dela, com sha256 igual |
 | 5 | réptil em pé | cauda | número de dedos e de ossos da cauda é só dado; a cauda não entra na perna nem no chão |
 | 6 | lobo, depois cavalo | quatro apoios, escápula e marchas | o cavalo sai mudando dados e casco; um terceiro quadrúpede sai só por ficha |
@@ -103,7 +105,7 @@ USAR DIRETO o gerador de tubos, o peso por osso do núcleo, o exportador e as me
 
 ## Excluído
 
-- código de criatura antes do humano de referência;
+- código de criatura antes do humano de referência, menos o robô;
 - pelo em fios, tentáculo, voo, nado, escada e rosto animado;
 - subir o teto de 32 ossos antes de um corpo aprovado passar dele; a mão completa da pessoa, que também passa, espera o plano de núcleo citado na fatia 7 do [corpo por nível](../2026-12-26-corpo-por-nivel.md);
 - descongelar o robô de montagem mecânica: o robô daqui é personagem de jogo.
