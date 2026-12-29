@@ -45,8 +45,9 @@ export function ateOTriangulo(p, a, b, c) {
 }
 
 /** `{ vertices, triangulos, etiquetas }` enxuta. `normalEm(ponto, etiqueta)` dá a normal da superfície de origem num vértice, ou `null` quando ela vem
-    das faces. */
-export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desvio = 0.1, reflexo = 1, giro = 9, normalEm = () => null, voltas = 30 } = {}) {
+    das faces. `peloMeio` é o quanto o meio
+    de uma aresta nova pode se afastar das faces que saem, em mm. */
+export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desvio = 0.1, reflexo = 1, giro = 9, normalEm = () => null, voltas = 30, peloMeio = Infinity } = {}) {
   const etiquetas = [...deFora];
   const V = vertices.map((p) => [...p]);
   const T = triangulos.map((t) => [...t]);
@@ -147,7 +148,15 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
       if (!m) return -1;
       if (!apertado && escalar(n, m) < noReflexo * tamanho(n)) return -1;
     }
-    return erro[v] + anda > desvio ? -1 : pior;
+    if (erro[v] + anda > desvio) return -1;
+    /* o meio de cada aresta nova, contra as faces que saem: numa tira de faces compridas o vértice da beira volta à face nova, e o meio dela não. Na chapa quem
+       cuida disso é a normal da origem */
+    if (peloMeio < Infinity && de[v].some((i) => !etiquetas[i].campo)) for (const u of doAnel) {
+      if (u === w || de[w].some((i) => T[i].includes(u))) continue;
+      const m = [0, 1, 2].map((k) => (V[u][k] + V[w][k]) / 2);
+      if (!de[v].some((i) => ateOTriangulo(m, ...T[i].map((x) => V[x]))[0] <= peloMeio)) return -1;
+    }
+    return pior;
   };
 
   const doisDe = (a, b) => de[a].filter((i) => T[i].includes(b));

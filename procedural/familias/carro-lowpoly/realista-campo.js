@@ -44,6 +44,8 @@ export function raiosDoTeto({ comprimento, xEt, altura, noParaBrisa, noVidroTras
 }
 
 /** O campo do carro: `{ carro, cabine, corpo, ... }`, com as funções das paredes e as linhas que as peças seguem. */
+/* o raio do canto entre o vidro e a face de trás quando os dois quase se confundem: sem ele ficava um vinco, e a malha se dobrava ali */
+const CANTO_DO_VIDRO = 18;
 export function campoDoCarro(E) {
   const { A } = E;
   const M = A.meiaLargura;
@@ -121,8 +123,10 @@ export function campoDoCarro(E) {
      vidro: com a face deitada de sempre ela subia até ele, e o vidro saía dobrado. O que há para repartir é o quanto o pé está à frente da face */
   const peNaFace = Math.abs(peT[0] - luzT.zFace) < 1 ? A.zBaseTampa - luzT.zFace : null;
   const deitaAtras = peNaFace === null ? v.pontaDeitada : Math.min(v.pontaDeitada, 0.25 * peNaFace);
-  const cantoDoVidro = peNaFace === null ? 60 * e : Math.min(60 * e, 0.6 * peNaFace);
+  const cantoDoVidro = peNaFace === null ? 60 * e : Math.min(60 * e, Math.max(CANTO_DO_VIDRO, 0.6 * peNaFace));
   const atrasDaFace = peNaFace === null ? 6 : Math.min(6, 0.1 * peNaFace);
+  /* abaixo da lanterna a face da cabine entra no corpo a 0,6 por mm. No SUV as duas faces são quase a mesma, e o começo em quina riscava a tampa de lado a lado */
+  const sai = (d) => (peNaFace === null ? 0.6 * pot(d, 1) : d <= 0 ? 0 : d < 160 ? (0.6 * d * d) / 320 : 0.6 * (d - 80));
   const ponta = (luz, pc, linha, deita = v.pontaDeitada) => {
     const avanca = Math.abs(pc.zAte - luz.zFace);
     const yMeio = mistura(pc.yDe, pc.yAte, 0.8);
@@ -192,7 +196,7 @@ export function campoDoCarro(E) {
     f = maior(f, vidroTraseiro(s, y, z), firme.faixaDeTras);
     f = maior(f, s - ladoDaCabine(y, z), mistura(v.coluna, firme.faixaDoLado, suave(yEb + 0.45 * (yEt - yEb), yEt, y)));
     /* sem tampa atrás, o vidro acaba na face de trás do corpo */
-    if (semTampa) f = maior(f, -z - atras(s, Math.min(y, luzT.yAte)) + atrasDaFace + 0.6 * pot(luzT.yAte - y, 1), cantoDoVidro);
+    if (semTampa) f = maior(f, -z - atras(s, Math.min(y, luzT.yAte)) + atrasDaFace + sai(luzT.yAte - y), cantoDoVidro);
     return Math.max(f, yDentro - y);
   }
   /* o encontro da cabine com o corpo: justo sob as janelas e aberto no pé da coluna de trás. No lado as duas chapas são a mesma parede, e

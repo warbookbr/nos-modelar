@@ -1,7 +1,7 @@
 /* O SUV realista inteiro: os três faróis passam na conferência da superfície, e a receita feita só com a tabela diz a verdade.
    As portas em peças e o interior dele têm os arquivos deles.
  * ---
- * defeito: maçaneta em cima da linha da porta, vidro de trás dobrado no pé, linha da porta que ondula por cima da roda, chapa ondulada, peça solta ou
+ * defeito: maçaneta em cima da linha da porta, vidro de trás dobrado no pé, vinco de lado a lado na tampa, linha da porta que ondula por cima da roda, chapa ondulada, peça solta ou
  *   cruzada, carro fora da medida, ou contato e forma declarados que a malha desmente
  * escopo: [procedural/familias/carro-lowpoly/realista.js, procedural/familias/carro-lowpoly/realista-contornos.js, procedural/familias/carro-lowpoly/conferencia-do-realista.js, procedural/familias/carro-lowpoly/provas-do-realista.mjs]
  * camada: lento
@@ -10,8 +10,9 @@
  * prova: procedural/familias/carro-lowpoly/realista-suv.test.mjs
  * --- */
 import { describe, expect, it } from 'vitest';
-import { conferirRealista } from './conferencia-do-realista.js';
-import { carroRealistaDe } from './index.js';
+import { conferirRealista, LIMITES, vincoAtras } from './conferencia-do-realista.js';
+import { esqueletoDaFamilia } from './contornos.js';
+import { carroRealistaDe, parametrosDoCarro } from './index.js';
 import { comPecas, mexer, receitaDesmentida } from './provas-do-realista.mjs';
 
 const TEMPO = 300_000;
@@ -28,5 +29,13 @@ describe('o SUV realista', () => {
     const pe = Math.min(...carro.corpos.find((c) => c.nome === 'vidroTraseiro').vertices.map((p) => p[1]));
     const plantado = comPecas(carro, { vidroTraseiro: mexer(([x, y, z]) => [x, y, y < pe + 60 ? z + 0.3 * (pe + 60 - y) : z]) });
     expect(conferirRealista(plantado).defeitos.join('\n')).toMatch(/^vidro: vidroTraseiro vira/m);
+  }, TEMPO);
+
+  it('defeito plantado: a chapa da tampa com o vinco de 10 graus com que o SUV curto saiu reprova', () => {
+    const { campo } = carroRealistaDe(pedido('regua'));
+    const E = esqueletoDaFamilia(parametrosDoCarro({ perfil: 'suv' }));
+    expect(vincoAtras(E, campo.carro)).toBeLessThan(LIMITES.vinco);
+    const y0 = E.A.yCauda - 40;
+    expect(vincoAtras(E, (x, y, z) => campo.carro(x, y, z - 0.18 * Math.max(0, y - y0)))).toBeGreaterThan(LIMITES.vinco);
   }, TEMPO);
 });

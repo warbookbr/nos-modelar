@@ -10,6 +10,7 @@
    - cruzada: o que duas peças ocupam juntas, pela grossura média do pedaço comum;
    - a maçaneta sobre a linha da porta: o quanto ela deixa até a fresta mais próxima;
    - o vidro dobrado: o quanto a face de fora de um vidro vira do pé ao alto dele, na linha do meio do carro;
+   - o vinco: o quanto a chapa embaixo do vidro de trás vira de um palmo a outro, no carro sem tampa;
    - o pé do retrovisor, que fica no triângulo da janela e longe da lataria;
    - a fresta da lente, medida em volta dela;
    - as medidas do carro contra as pedidas, sem os retrovisores.
@@ -20,7 +21,7 @@ import { caixa, naOficina, solido } from './realista-solidos.js';
 import { FRESTA_DA_LENTE } from './realista-luzes.js';
 
 /** Os limites. `encosto`, `cruzada` e `ruido` (mm³) têm a folga de duas peças que perdem triângulos cada uma por si; o resto é da forma. */
-export const LIMITES = Object.freeze({ onda: 0.8, dobra: 18, trocas: 0, longe: 1.5, foraDaChapa: 1, moldura: 3.5, placa: 2, encosto: 0.25, cruzada: 0.4, ruido: 20, pe: 8, lente: 0.15, fresta: 0.4, medida: 1, macaneta: 14, vidro: 12 });
+export const LIMITES = Object.freeze({ onda: 0.8, dobra: 18, trocas: 0, longe: 1.5, foraDaChapa: 1, moldura: 3.5, placa: 2, encosto: 0.25, cruzada: 0.4, ruido: 20, pe: 8, lente: 0.15, fresta: 0.4, medida: 1, macaneta: 14, vidro: 12, vinco: 8 });
 const DA_LATARIA = ['carroceria', 'portas'];
 const PASSAM_DA_CHAPA = [...DA_LATARIA, 'macanetas', 'retrovisores', 'pesDosRetrovisores', 'espelhos', 'limpadores', 'escapamento', 'rodas'];
 const GRAU = 180 / Math.PI;
@@ -203,6 +204,20 @@ export function viradaDoVidro({ vertices, triangulos }, q) {
 }
 
 /** Mede o carro de `carroRealistaDe` e devolve `{ medidas, defeitos }`; `defeitos` é a lista do que passa de `LIMITES`, em texto. */
+/** O quanto a chapa embaixo do vidro de trás vira em 4 mm de altura, no pior lugar, em graus: um vinco ali corre a tampa de lado a lado. */
+export function vincoAtras({ A, baseTampa }, f) {
+  let [pior, antes] = [0, null];
+  for (let y = A.yCauda - 110; y <= baseTampa[1] - 10; y += 4) {
+    const x = 0.2 * A.meiaLargura;
+    const p = noCaminho(f, [x, y, A.zTras - 300], [x, y, 0], 0, 400);
+    if (!p) continue;
+    const n = normal(f, p);
+    if (antes) pior = Math.max(pior, Math.acos(Math.min(1, antes[0] * n[0] + antes[1] * n[1] + antes[2] * n[2])) * GRAU);
+    antes = n;
+  }
+  return pior;
+}
+
 export const conferirRealista = (carro) => naOficina(() => conferir(carro));
 function conferir(carro) {
   /* as portas se medem fechadas; o curso delas é de `conferencia-das-portas.js` */
@@ -230,6 +245,8 @@ function conferir(carro) {
   for (const [nome, v] of Object.entries(medidas.macanetas)) if (v < LIMITES.macaneta) defeitos.push(`maçaneta: ${nome} fica a ${f2(v)} mm da linha da porta, e precisa de ${LIMITES.macaneta}`);
   medidas.vidros = Object.fromEntries([['paraBrisa', 1], ['vidroTraseiro', -1]].map(([nome, q]) => [nome, viradaDoVidro(corpos.find((c) => c.nome === nome), q)]));
   for (const [nome, v] of Object.entries(medidas.vidros)) if (v > LIMITES.vidro) defeitos.push(`vidro: ${nome} vira ${f2(v)} graus do pé ao alto`);
+
+  if (C.semTampa) { const v = vincoAtras(E, C.carro); exigir('vinco', v, v <= LIMITES.vinco, `vinco: a chapa embaixo do vidro de trás vira ${f2(v)} graus em 4 mm`); }
 
   medidas.foraDaChapa = 0;
   for (const c of corpos.filter((q) => !PASSAM_DA_CHAPA.includes(q.parte))) {

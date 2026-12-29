@@ -92,9 +92,10 @@ function dentroDaLinha(pontos, normalEm, [xDentro, xFora], material) {
 }
 
 /** Separa a lataria. Recebe a `lataria` já com os recortes; `daPorta`, a mesma por porta, com a parede da fresta na cor da chapa, de que a porta
-    sai; `chapaA(d, material, fino)`, o sólido da chapa `d` mm para dentro; `ladoDaCabine(y, z)`, a meia largura da cabine; os `contornos` do lado, a folga da `junta` do vidro, as medidas `A` do carro e o quanto a `borracha` do pé da porta fica atrás dela. Devolve `{ carroceria, portas: { nome: sólido }, fitas: { nome: sólido }, dobradicas: [{ porta, fixa, movel }], eixos }`; as
+    sai; `chapaA(d, material, fino)`, o sólido da chapa `d` mm para dentro; `ladoDaCabine(y, z)`, a meia largura da cabine; os `contornos` do lado, a folga da `junta` do vidro, as medidas `A` do carro, o quanto a `borracha` do pé da porta fica atrás dela e
+    a `malhaDoBatente`, o `fino` da chapa do batente. Devolve `{ carroceria, portas: { nome: sólido }, fitas: { nome: sólido }, dobradicas: [{ porta, fixa, movel }], eixos }`; as
     portas e as dobradiças são as da esquerda. Com `interior`, `{ cabine, forro, portaMalas }`, a cabine é o sólido que ele diz, a porta fica forrada por dentro e, onde o carro não tem tampa, `portaMalas` diz até que altura e de que z para trás o corpo é maciço. */
-export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, normalEm, contornos, junta, A, borracha = 2.5, interior = null }) {
+export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, normalEm, contornos, junta, A, borracha = 2.5, malhaDoBatente = 1.5, interior = null }) {
   const { portas, faixas, triangulo, janelas } = contornos;
   const X = A.meiaLargura;
   const doForro = interior ? 'forro' : 'paraChoque';
@@ -126,7 +127,7 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
   const rasa = yBaixo - A.ySoleira < GROSSURA;
   const pePorDentro = rasa ? Math.min(...linhas.flatMap(([, l]) => l.map((p) => doLado(yBaixo + 80, p[0])[0]))) - GROSSURA - NA_CINTURA : 0;
   const noPeDaPorta = () => (rasa ? caixa([0, pePorDentro], [0, yBaixo + 86], [-6000, 6000], cor(interior ? 'plastico' : 'lataria')) : soleira(6));
-  const [naBorda, naGrossura, noBatente, naCabine] = [chapaA(BORDA, 'lataria'), chapaA(GROSSURA, interior ? 'plastico' : 'lataria'), chapaA(batente, 'lataria', 1.5).mais(doLadoPara(batente)), chapaA(daCabine, 'mascara')];
+  const [naBorda, naGrossura, noBatente, naCabine] = [chapaA(BORDA, 'lataria'), chapaA(GROSSURA, interior ? 'plastico' : 'lataria'), chapaA(batente, 'lataria', malhaDoBatente).mais(doLadoPara(batente)), chapaA(daCabine, 'mascara')];
   const naVirada = chapaA(VIRADA, 'lataria', 1.5).menos(chapaA(BORDA + 1, 'borracha'));
   /* a chapa sobre a dobradiça tem 4,5 mm, siga ela a curva que seguir */
   const sobAChapa = chapaA(4.5, 'lataria');

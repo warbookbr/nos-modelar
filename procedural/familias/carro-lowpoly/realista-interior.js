@@ -32,6 +32,8 @@ const CONSOLE = 92;
 const FUNDO_DA_PAREDE = 88;
 /* o recorte do vidro de trás desce isto abaixo do pé pedido */
 const NO_PE_DO_VIDRO = 27;
+/* o peitoril da janela atrás das portas fica 29 mm acima da cintura: o pé da janela, a junta e a borda do vidro */
+const NO_PE_DA_JANELA = 27;
 /* a borracha do vidro acaba a 30 mm da chapa */
 const ATRAS_DA_BORRACHA = 34;
 /* do pé do para-brisa à ponta do painel, no capuz dos mostradores */
@@ -90,9 +92,10 @@ export function medidasDoInterior(E, C) {
   const volante = { x, y: yPB - 38, z: zPB - 452 };
   /* a prateleira atrás do banco, na altura do pé do vidro, e a parede que a segura */
   /* sem tampa, o pé do vidro é o do perfil, e a prateleira encosta por baixo no recorte dele: mais baixa, sobrava uma cunha em cada canto do vidro */
-  /* com janela atrás das portas a prateleira é a capa do porta-malas, no pé dessa janela, e dali ao pé do vidro sobe o forro da porta de trás */
+  /* com janela atrás das portas a prateleira é a capa do porta-malas, no pé dessa janela, e dali ao pé do vidro sobe o forro da porta de trás. Ela
+     fica 2 mm abaixo do peitoril: mais baixa, o degrau entre os dois acabava num dente no canto de trás */
   const doVidroDeTras = A.yBaseTampa - NO_PE_DO_VIDRO;
-  const daJanelaFixa = E.janelas.fixa ? A.yCintura + 8 : Infinity;
+  const daJanelaFixa = E.janelas.fixa ? A.yCintura + NO_PE_DA_JANELA : Infinity;
   const prateleira = C.semTampa ? Math.min(doVidroDeTras, daJanelaFixa) : E.baseTampa[1] - 45;
   const parede = costas(tras, Math.max(0, prateleira - yTras)) - GROSSO_DO_ENCOSTO / Math.cos(tras.deita * GRAU) - 8;
   const naAlturaDoPeito = costas(frente, volante.y - y);
@@ -117,12 +120,16 @@ export function cabineDoInterior(M, { A, contornos, chapaA, daCabine, funda, sol
   /* entre as portas o teto sobe mais; junto delas fica a longarina que segura o batente */
   const xTeto = noTopoDaPorta(M, yAlto) - 118;
   const lados = chapaA(funda + recuo, 'plastico', 2);
-  const teto = daCabine(NO_TETO + recuo, 'plastico', 1.5).comum(caixa([-xTeto, xTeto], [A.yCintura + 60, A.altura], [-6000, 6000], cor('plastico')));
-  const embaixo = caixa([-X, X], [soleira, M.prateleira], [M.parede + recuo, M.fogo], cor('plastico', 0));
+  /* com a janela atrás das portas a parede de trás sobe até o vidro, e o vão do teto só começa acima do pé dele: mais baixo, abria um degrau nela */
+  const peDoTeto = M.semTampa && !M.prateleiraNoVidro ? Math.max(A.yCintura + 60, A.yBaseTampa + 25) : A.yCintura + 60;
+  const teto = daCabine(NO_TETO + recuo, 'plastico', 1.5).comum(caixa([-xTeto, xTeto], [peDoTeto, A.altura], [-6000, 6000], cor('plastico')));
+  /* com a prateleira comprida a parede atrás do banco é plana, e o pé dele encosta nela: com a folga, o banco do SUV de duas portas não tocava em nada */
+  const doPeDeTras = M.semTampa && !M.prateleiraNoVidro ? 0 : recuo;
+  const embaixo = caixa([-X, X], [soleira, M.prateleira], [M.parede + doPeDeTras, M.fogo], cor('plastico', 0));
   const emCima = caixa([-X, X], [M.prateleira - 1, A.altura], [-6000, M.fogo], cor('plastico', 0));
   const xPiso = X - 130 - 30;
   /* no hatch o pé do banco de trás encosta na parede de trás do piso, e a folga vale ali também; no assoalho curvo ela é de um fio */
-  const noFundo = M.parede + (xDoVidro ? recuo : 0);
+  const noFundo = M.parede + (xDoVidro ? doPeDeTras : 0);
   const piso = chapaA(DO_PISO - 2 + (xDoVidro && recuo ? 1.5 : 0), 'plastico', 2).comum(caixa([-xPiso, xPiso], [M.piso, soleira + 40], [noFundo, M.fogo], cor('plastico', 0)));
   const rodas = [A.zD, A.zT].flatMap((zc) => osDois(prisma('lado', circulo(A.raioDoArco + 20 + recuo, 48).map(([a, b]) => [zc + a, A.R + b]), [M.xDaRoda - recuo, X + 90], cor('plastico'))));
   const cabine = lados.mais(teto).comum(embaixo.mais(emCima)).mais(piso).menos(unir(rodas));

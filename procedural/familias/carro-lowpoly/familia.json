@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.23.0",
+  "versao": "0.24.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {

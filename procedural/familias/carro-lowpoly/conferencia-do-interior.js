@@ -6,7 +6,8 @@
    - costura: cada costura de banco corre reta, medida no fundo dela contra a linha que liga as pontas;
    - divisa: na borda da porta, a cor da chapa e a do forro se encontram numa linha só, sempre no mesmo fundo;
    - inteira: cada peça da cabine é um pedaço só;
-   - prateleira: no carro sem porta-malas separado, o piso atrás do encosto, que se vê pelo vidro de trás, é uma chapa só, sem recorte;
+   - prateleira: no carro sem porta-malas separado, o piso atrás do encosto, que se vê pelo vidro de trás, é uma chapa só, sem recorte, e a parede entre ele e o
+     vidro não tem degrau;
    - forro: a folga entre cada porta e o que há dentro do carro, em todo o curso.
 
    O que se atravessa e o que ficou solto quem mede é `conferirRealista`, e o curso das portas contra tudo o que fica parado, `conferirPortas`: as duas
@@ -124,6 +125,22 @@ export function divisaDaCor({ vertices, triangulos, etiquetas }, naChapa) {
   return [em(0.01), em(0.99)];
 }
 
+/* a face deitada menor que isto, em mm², é a beira de um recorte */
+const DEGRAU = 400;
+/** A área das faces deitadas do forro entre a prateleira e o pé do vidro de trás, em mm²: um degrau na parede de trás da cabine, que se vê pelo vidro. */
+export function degrauAcimaDaPrateleira({ vertices, triangulos, etiquetas }, { y, z }, peDoVidro, meia) {
+  let area = 0;
+  for (const [i, t] of triangulos.entries()) {
+    const [p, q, r] = t.map((v) => vertices[v]);
+    if (etiquetas[i].material !== 'plastico' || ![p, q, r].every((a) => a[1] > y + 10 && a[1] < peDoVidro + 5 && a[2] < z)) continue;
+    if (Math.abs(p[0] + q[0] + r[0]) > 3 * 0.72 * meia) continue;
+    const [u, w] = [q, r].map((a) => a.map((v, k) => v - p[k]));
+    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    if (n[1] > 0.9 * Math.hypot(...n)) area += Math.hypot(...n) / 2;
+  }
+  return area;
+}
+
 /* até onde a prateleira se procura atrás do encosto, que passa do carro mais comprido, e o quanto a parede do lado e a de trás entram da chapa, em mm */
 const [DA_PRATELEIRA, DO_LADO_A_PAREDE] = [2500, 110];
 /** Onde a prateleira tem buraco: de cima, a cada 25 mm, o primeiro ponto da carroceria abaixo da altura dela. */
@@ -185,6 +202,9 @@ export const conferirInterior = (carro) => naOficina(() => {
   if (prateleira) {
     const buracos = buracosDaPrateleira(corpos.find((c) => c.nome === 'carroceria'), prateleira, carro.campo.carro);
     medidas.buracosDaPrateleira = buracos.length;
+    const vidro = corpos.find((c) => c.nome === 'vidroTraseiro').vertices;
+    medidas.degrau = degrauAcimaDaPrateleira(corpos.find((c) => c.nome === 'carroceria'), prateleira, Math.min(...vidro.map((p) => p[1])), Math.max(...corpos.find((c) => c.nome === 'carroceria').vertices.map((p) => p[0])));
+    if (medidas.degrau > DEGRAU) defeitos.push(`prateleira: ${Math.round(medidas.degrau)} mm² de degrau entre ela e o pé do vidro de trás`);
     if (buracos.length) defeitos.push(`prateleira: ${buracos.length} lugares dela estão abaixo de ${Math.round(prateleira.y)} mm, como ${Math.round(buracos[buracos.length >> 1][1])} perto de (${buracos[buracos.length >> 1].map(Math.round).join(', ')})`);
   }
 

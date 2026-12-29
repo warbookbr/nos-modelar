@@ -20,9 +20,11 @@ it('o interior do carro realista: o SUV serve a quem senta, e nada se atravessa 
   expect(receitaDesmentida(PEDIDO)).toEqual([]);
   expect(carroDesmentido(PEDIDO)).toEqual([]);
 }, 600_000);
-it('defeito plantado: a prateleira afundada longe do encosto reprova', () => {
+it('defeito plantado: a prateleira afundada longe do encosto reprova, e a que sobe num degrau também', () => {
   const carro = carroRealistaDe(PEDIDO);
   const { y, z } = carro.usoDoInterior.prateleira;
   const { defeitos } = conferirInterior(comPecas(carro, { carroceria: mexer(([a, b, c]) => (Math.abs(b - y) < 3 && c < z - 700 ? [a, b - 110, c] : [a, b, c])) }));
   expect(defeitos.join('\n')).toMatch(/^prateleira: \d+ lugares dela/m);
+  const comDegrau = conferirInterior(comPecas(carro, { carroceria: mexer(([a, b, c]) => (Math.abs(b - y) < 3 && c < z - 5 ? [a, b + 32, c] : [a, b, c])) }));
+  expect(comDegrau.defeitos.join('\n')).toMatch(/^prateleira: \d+ mm² de degrau/m);
 }, 600_000);

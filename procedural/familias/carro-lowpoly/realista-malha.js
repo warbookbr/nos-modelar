@@ -12,8 +12,8 @@ const aresta = (a, b) => (a < b ? a * LADO + b : b * LADO + a);
 
 /** `limites` é `{ x, y: [de, ate], z: [de, ate] }`; `nivel`, o valor do campo na superfície (negativo é para dentro); `celula`, o lado dos quadrados
     de partida; `corda` (mm), `giro` (graus entre as pontas de uma aresta) e `reflexo` (graus entre a normal do meio dela e a média das pontas), até
-    onde repartir. `folga(ponto)` multiplica os três onde a chapa não se vê: 1 é o pedido, e Infinity, não repartir. */
-export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro = 22, reflexo = 1.6, menorLado = 7, alisar = 12, rodadas = 7, folga = () => 1 } = {}) {
+    onde repartir. A aresta de até `menorLado` mm fica inteira, menos a de mais de `quina.lado` em que a normal gira mais de `quina.giro` graus. `folga(ponto)` multiplica os três onde a chapa não se vê: 1 é o pedido, e Infinity, não repartir. */
+export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro = 22, reflexo = 1.6, menorLado = 7, alisar = 12, rodadas = 7, folga = () => 1, quina = null } = {}) {
   const { x: X, y: [y0, y1], z: [z0, z1] } = limites;
   const n = [Math.max(3, Math.round(X / celula)), Math.max(3, Math.round((y1 - y0) / celula)), Math.max(4, Math.round((z1 - z0) / celula))];
   const zM = (z0 + z1) / 2;
@@ -69,7 +69,8 @@ export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro
     if (antes !== undefined) return antes;
     let sim = false;
     const [p, q, na, nb] = [vertices[a], vertices[b], normais[a], normais[b]];
-    if (dist(p, q) > menorLado) {
+    const comprida = dist(p, q);
+    if (comprida > menorLado || (quina && comprida > quina.lado && escalar(na, nb) < Math.cos((quina.giro * Math.PI) / 180))) {
       const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2, (p[2] + q[2]) / 2];
       const vezes = folga(m);
       if (vezes !== Infinity) {

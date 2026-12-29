@@ -7,6 +7,8 @@ const limitado = (t) => Math.min(1, Math.max(0, t));
 export const entre = (a, b, t) => a + (b - a) * t;
 /* a chapa que aparece no pé da janela, acima da cintura */
 const PE_DA_JANELA = 10;
+/* a menor distância da borda da frente da porta ao arco da roda, em mm */
+const DO_PARA_LAMA = 62;
 /** A distância da linha da porta à janela, em mm no sedã. */
 const DA_PORTA_AO_VIDRO = 21;
 
@@ -47,9 +49,9 @@ export function trianguloDoRetrovisor(janela, e) {
   const ate = ([z, y]) => Math.min(z - zDivisa, ...lados.map(([a, b]) => { const [u, w] = [b[0] - a[0], b[1] - a[1]]; const t = limitado(((z - a[0]) * u + (y - a[1]) * w) / (u * u + w * w)); return Math.hypot(z - a[0] - u * t, y - a[1] - w * t); }));
   let [raio, pe] = [0, null];
   for (let y = yBase + 10; y <= yBase + h; y += 1) { const borda = Math.max(...cortesNaAltura(janela, y)); for (let z = zDivisa + 1; z < borda; z += 1) { const r = ate([z, y]); if (r > raio + 0.01) [raio, pe] = [r, [z, y]]; } }
-  /* na raiz o pé fica a 14 mm da moldura, 5 além da folga do vidro; na faixa estreita o canto dele chega à borda da frente e à de baixo ao mesmo tempo, e
-     pede 3 a mais */
-  const daMoldura = pelaAltura < 90 * e ? 17 : 14;
+  /* na raiz o pé fica a 14 mm da moldura, 5 além da folga do vidro; na peça estreita o canto dele chega à borda da frente e à de baixo ao mesmo tempo, e
+     pede 5 a mais */
+  const daMoldura = pelaAltura < 105 * e ? 19 : 14;
   return { zDivisa, zPonta, yBase, pe, raizDoPe: Math.min(PE_MAIS_GROSSO, raio - daMoldura * Math.max(1, e)) };
 }
 
@@ -69,7 +71,9 @@ export function linhaDaPorta(nome, pts, janela, yAlto, d, A) {
   const p0 = [alto[0] + paraFora[0] * d, alto[1] + paraFora[1] * d];
   const na = (y) => [p0[0] + (u[0] * (y - p0[1])) / u[1], y];
   if (frente) {
-    const zF = Math.max(...pts.map((p) => p[0]));
+    /* a borda da frente fica longe do para-lama, que se abre em volta do arco: na volta dele a porta e o batente se tocavam fechados. Ela recua até onde a
+       janela deixa */
+    const zF = Math.min(Math.max(...pts.map((p) => p[0])), Math.max(A.zD - A.raioDoArco - DO_PARA_LAMA, Math.max(...janela.map((p) => p[0])) + d));
     const yQ = p0[1] + ((zF - p0[0]) * u[1]) / u[0];
     return arredondar([[zF, yBaixo], [zF, yQ], na(yAlto), [zMeio, yAlto], [zMeio, yBaixo]], [46, 260, 40, 40, 46], 14);
   }
