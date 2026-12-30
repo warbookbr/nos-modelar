@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 968,
+  "verificacoes": 969,
   "gates": 46,
-  "testes": 922,
-  "completas": 191,
+  "testes": 923,
+  "completas": 192,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1282,6 +1282,23 @@
     "teto": "40",
     "origem": "a quebra da tampa e a cunha da estufa sobre o porta-malas da rodada 4 do carro de base, como opções para a pessoa, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/porta-malas.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-campo.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-campo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "parede do campo mudada sem o limite que diz até onde ela chega, com a chapa errada onde a conta dela se pulou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-campo.js"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "em 2026-12-30 o campo passou a pular contas, no mesmo dia em que outro ramo mudava a traseira do SUV no mesmo arquivo",
+    "prova": "procedural/familias/carro-lowpoly/realista-campo.test.mjs"
    }
   },
   {

@@ -84,7 +84,7 @@ export function raiosDoTeto({ comprimento, xEt, altura, noParaBrisa, noVidroTras
 /** O campo do carro: `{ carro, cabine, corpo, ... }`, com as funções das paredes e as linhas que as peças seguem. */
 /* o raio do canto entre o vidro e a face de trás quando os dois quase se confundem: sem ele ficava um vinco, e a malha se dobrava ali */
 const CANTO_DO_VIDRO = 18;
-export function campoDoCarro(E) {
+export function campoDoCarro(E, { sobra = 1 } = {}) {
   const { A } = E;
   const M = A.meiaLargura;
   const e = M / 825;
@@ -127,8 +127,8 @@ export function campoDoCarro(E) {
   const parede = lembrarPar(paredeEm);
 
   /* A maior parte das contas custa uma potência, e a mistura de duas superfícies só olha a de baixo quando ela chega a uma faixa da outra. Por isso cada
-     parede tem um limite barato que ela nunca passa dentro desta caixa: quando nem ele chega à faixa, a conta dela não se faz, e o valor é o mesmo. Os limites têm um
-     milímetro de sobra */
+     parede tem um limite barato que ela nunca passa dentro desta caixa: quando nem ele chega à faixa, a conta dela não se faz, e o valor é o mesmo. Quem mexe
+     numa parede confere o limite dela: `realista-campo.test.mjs` compara com `sobra` infinita, em que nenhuma conta se pula */
   const [S_ATE, Y_DE, Y_ATE] = [M + 200, Math.min(A.ySoleira, E.linhaFrente[0][1]) - 200, A.altura + 200];
   /* ---------------------------------------------------------------- a parede de cima: a altura do capô e da tampa em cada (s, z) */
   const [nariz, quebra] = [E.linhaFrente.at(-2), E.linhaFrente.at(-1)];
@@ -158,7 +158,7 @@ export function campoDoCarro(E) {
     const c = coroa(z);
     const k = crista(z);
     const d = domo(z);
-    return { t: z, meio, coroa: c, crista: k, domo: d, nuncaAbaixoDe: meio - c * coroaAte - 1, nuncaAcimaDe: meio + k + d + 1 };
+    return { t: z, meio, coroa: c, crista: k, domo: d, nuncaAbaixoDe: meio - c * coroaAte - sobra, nuncaAcimaDe: meio + k + d + sobra };
   });
   /* a crista do para-lama sobe do capô entre o farol e a coluna; entre as duas fica o vale do capô. Dois vincos leves no capô: o meio dele fica um pouco
      acima dos lados */
@@ -188,8 +188,8 @@ export function campoDoCarro(E) {
     const sobe = Math.max(50, 0.32 * (luz.yAte - pc.yAte));
     const doMeio = lembrar((y) => deita * pot((y - yMeio) / (luz.yAte - yMeio), 1.8) + 44 * e * pot((pc.yDe - y) / (pc.yDe - fundoDaPonta), 1.6)
       - avanca * (1 - suave(pc.yAte - 20, pc.yAte + sobe, y)) * suave(fundoDaPonta - 40, pc.yDe + 6, y));
-    /* até onde a ponta pode recuar em qualquer lugar da caixa da forma, com um milímetro de sobra */
-    const recuaAte = 1 + v.pontaEmPlanta * (S_ATE / M) ** 2.6 + deita * pot((Y_ATE - yMeio) / (luz.yAte - yMeio), 1.8) + 44 * e * pot((pc.yDe - Y_DE) / (pc.yDe - fundoDaPonta), 1.6) + Math.max(0, -avanca);
+    /* até onde a ponta pode recuar em qualquer lugar da caixa da forma */
+    const recuaAte = sobra + v.pontaEmPlanta * (S_ATE / M) ** 2.6 + deita * pot((Y_ATE - yMeio) / (luz.yAte - yMeio), 1.8) + 44 * e * pot((pc.yDe - Y_DE) / (pc.yDe - fundoDaPonta), 1.6) + Math.max(0, -avanca);
     return { em: (s, y) => luz.sentido * luz.zFace - pontaEmPlanta(s) - doMeio(y), nuncaAntesDe: luz.sentido * luz.zFace - recuaAte };
   };
   const { em: frente, nuncaAntesDe: zDaFrente } = ponta(luzF, E.paraChoques.dianteiro, E.linhaFrente);
@@ -203,7 +203,7 @@ export function campoDoCarro(E) {
   const naQuina = lembrar((z) => mistura(daSoleira, v.fundo, suave((A.zD - A.zT) / 2 - 0.5 * A.raioDoArco, (A.zD - A.zT) / 2 + 0.5 * A.raioDoArco, Math.abs(z - zMeio))));
   const naFrente = lembrar((y) => mistura(v.cantoDaPonta, v.bordaDoCapo, suave(luzF.yDe, luzF.yAte, y)));
   const naTraseira = lembrar((y) => mistura(v.cantoDaPonta, v.bordaDoCapo * 0.7, suave(luzT.yDe, luzT.yAte + 40, y)));
-  const maiorFaixa = Math.max(v.cantoDaPonta, v.bordaDoCapo) + 1;
+  const maiorFaixa = Math.max(v.cantoDaPonta, v.bordaDoCapo) + sobra;
   const fundoAte = Math.max(A.ySoleira, yPeF, yPeT);
   function corpo(x, y, z) {
     const s = Math.abs(x);
@@ -212,7 +212,7 @@ export function campoDoCarro(E) {
     if (!naCaixa || y - topoEmZ(z).nuncaAbaixoDe > f - v.cantoDeCima) f = maior(f, y - topo(s, z), v.cantoDeCima);
     if (!naCaixa || z - zDaFrente > f - maiorFaixa) f = maior(f, z - frente(s, y), naFrente(y));
     if (!naCaixa || -z - zDeTras > f - maiorFaixa) f = maior(f, -z - atras(s, y), naTraseira(y));
-    return fundoAte - y > f - v.fundo - 1 ? maior(f, fundo(z) - y, naQuina(z)) : f;
+    return fundoAte - y > f - v.fundo - sobra ? maior(f, fundo(z) - y, naQuina(z)) : f;
   }
 
   /* ---------------------------------------------------------------- a cabine: o teto, os dois vidros e os lados que se fecham */
@@ -241,7 +241,7 @@ export function campoDoCarro(E) {
   };
   /* o plano de um vidro deitado, com a flecha dele no lado e a curva em planta: no meio ele avança um terço dela, e nas colunas recua o resto */
   const vidroEmPlanta = lembrar((s) => v.vidro * (0.3 - (s / xEb) ** 2.2));
-  const vidroAte = v.vidro * ((S_ATE / xEb) ** 2.2 - 0.3) + v.flechaDoVidro + 1;
+  const vidroAte = v.vidro * ((S_ATE / xEb) ** 2.2 - 0.3) + v.flechaDoVidro + sobra;
   const rampa = (baixo, alto, q, faixa, curva = 1) => {
     const L = Math.hypot(alto[0] - baixo[0], alto[1] - baixo[1]);
     const n = [(q * (alto[1] - baixo[1])) / L, (-q * (alto[0] - baixo[0])) / L];
@@ -267,7 +267,7 @@ export function campoDoCarro(E) {
     /* sem tampa atrás, o vidro acaba na face de trás do corpo */
     if (semTampa) {
       const dela = -z + atrasDaFace + sai(luzT.yAte - y);
-      if (!(s <= S_ATE && y >= Y_DE) || dela - zDeTras > f - cantoDoVidro - 1) f = maior(f, -z - atras(s, Math.min(y, luzT.yAte)) + atrasDaFace + sai(luzT.yAte - y), cantoDoVidro);
+      if (!(s <= S_ATE && y >= Y_DE) || dela - zDeTras > f - cantoDoVidro - sobra) f = maior(f, -z - atras(s, Math.min(y, luzT.yAte)) + atrasDaFace + sai(luzT.yAte - y), cantoDoVidro);
     }
     return Math.max(f, yDentro - y);
   }
