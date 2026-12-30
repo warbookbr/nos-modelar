@@ -384,15 +384,18 @@ function montar(E, farol, comPortas, comInterior) {
 
   /* ---------------------------------------------------------------- as peças que assentam na lataria pronta */
   const semLataria = (m) => m.menos(inteira);
+  /* no SUV a ponteira e o pé do retrovisor entram 0,2 mm em quem os segura: cada peça perde triângulos por si, e com as duas faces no mesmo lugar o contato
+     de alguns tamanhos acabava com 0,01 mm de vão */
+  const entra = C.umaFace ? 0.2 : 0;
   for (const c of corpos) if (c.parte === 'macanetas') c.m = semLataria(c.m);
   {
     const { casco, espelho, pe } = retrovisor(e, triangulo, (y, z) => noCaminho(C.cabine, [X + 80, y, z], [0, y, z], -RECUO_DO_VIDRO)[0]);
     nosDois('retrovisores', 'retrovisor', casco, 'dianteira');
-    nosDois('pesDosRetrovisores', 'peDoRetrovisor', pe.menos(corpos.find((c) => c.nome === 'trianguloEsq').m), 'dianteira');
+    nosDois('pesDosRetrovisores', 'peDoRetrovisor', pe.menos(corpos.find((c) => c.nome === 'trianguloEsq').m.andar([-entra, 0, 0])), 'dianteira');
     nosDois('espelhos', 'espelho', espelho, 'dianteira');
   }
   limpadores(C, RECUO_DO_VIDRO, pesDosVidros.paraBrisa).forEach((m, i) => por('limpadores', `limpador${i + 1}`, semLataria(m)));
-  nosDois('escapamento', 'escapamento', semLataria(ponteira(C, E, xDentro)));
+  nosDois('escapamento', 'escapamento', ponteira(C, E, xDentro).menos(inteira.andar([0, entra, 0])));
   for (const [nome, zc] of [['dianteira', A.zD], ['traseira', A.zT]]) nosDois('rodas', nome, roda([A.meiaBitola, A.R, zc], A.R, larguraDoPneu, 60));
 
   corpos.unshift({ parte: 'carroceria', nome: 'carroceria', m: lataria });
@@ -407,7 +410,9 @@ function montar(E, farol, comPortas, comInterior) {
       /* no SUV a caixa da roda corta um canto do assento de trás, de até 1,3 cm³, e a porta, um fio da saída de ar */
       const lasca = E.janelas.fixa ? { bancos: 3000, comandos: 1 }[parte] : 0;
       const enxuta = parte === 'portas' ? semLascas(deUma) : lasca ? semLascas(deUma, lasca) : dobrou ? m : deUma;
-      const malha = enxugarMalha(malhaDe(enxuta), { desvio: comInterior && parte === 'vidros' ? DESVIO_DO_VIDRO : DESVIO, reflexo, normalEm: daChapa, peloMeio: E.janelas.fixa && ['farois', 'lanternas', 'carroceria'].includes(parte) ? 2 * DESVIO : undefined });
+      /* no SUV a caixa da lanterna e a lente dela se atravessavam até 0,43 mm no canto de cima, com 0,4 de limite: a lente perde menos triângulos */
+      const lenteDeTras = C.umaFace && parte === 'lentes' && nome.includes('Lanterna');
+      const malha = enxugarMalha(malhaDe(enxuta), { desvio: comInterior && parte === 'vidros' ? DESVIO_DO_VIDRO : lenteDeTras ? DESVIO / 2 : DESVIO, reflexo, normalEm: daChapa, peloMeio: E.janelas.fixa && ['farois', 'lanternas', 'carroceria'].includes(parte) ? 2 * DESVIO : undefined });
       const da = (lado) => (porta && comPortas ? { porta: `${porta}${lado}` } : {});
       return [{ parte, nome, ...da('Esq'), ...malha }, ...(par ? [{ parte, nome: par, ...da('Dir'), vertices: malha.vertices.map(([x, y, z]) => [-x, y, z]), triangulos: malha.triangulos.map(([a, b, c]) => [a, c, b]), etiquetas: malha.etiquetas }] : [])];
     }),
