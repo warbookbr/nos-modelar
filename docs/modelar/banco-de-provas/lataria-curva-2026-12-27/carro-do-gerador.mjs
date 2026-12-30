@@ -61,7 +61,7 @@ function camerasDe(carro, f = escalaDe(carro)) {
     bancoDaFrente: { olho: [1.5 * X, yJ + 480, d[0] + 70], alvo: [-20, yJ - 210, d[0] + 320], campo: 57, l, a },
     bancoDeTras: { olho: [1.9 * X, yJ + 350, t[0] + 130], alvo: [40, yJ - 300, t[0] + 90], campo: 43, l, a },
     vao: { olho: [5.2 * X, yJ + 540, d[0] - 1150], alvo: [0.68 * X, yJ - 110, d[0] + 230], campo: 30, l, a },
-    ladoNaEscala: { olho: [9000, 0.5 * A.altura, zM], alvo: [0, 0.5 * A.altura, zM], meia: 620 * f, sem: true, l, a },
+    ladoNaEscala: { olho: [9000, 0.5 * A.altura, zM], alvo: [0, 0.5 * A.altura, zM], meia: (E.cacamba ? 670 : 620) * f, sem: true, l, a },
     colunaDaFrente: { olho: [2 * X, yJ + 360, d[1] - 860], alvo: [0.78 * X, yJ + 220, d[1] - 300], campo: 36, l, a },
     colunaDeTras: { olho: [2.4 * X, yJ + 350, t[0] + 900], alvo: [0.8 * X, yJ + 60, t[0] + 60], campo: 36, l, a },
     linhasDasPortas: { olho: [4 * X, yJ + 200, d[0] + 300], alvo: [X, yJ - 150, d[0]], campo: 34, l, a },
@@ -128,8 +128,8 @@ if (fazer === 'desenhar') {
   await pagina.carregar('fechado', fechado.corpos.map(paraAFolha));
   for (const nome of ['aberto', 'bancoDaFrente']) await pagina.carregar(nome, carroRealistaDe(pedido, abertas(fechado, DE_PORTA_ABERTA[nome])).corpos.map(paraAFolha));
   const imagens = [];
-  for (const [nome, vista, legenda] of [['fechado', 'fechadoDeFrente', 'Portas fechadas, de frente'], ['fechado', 'fechadoDeTras', 'Portas fechadas, de trás'], ['aberto', 'aberto', 'Portas abertas'], ['bancoDaFrente', 'bancoDaFrente', 'Por dentro']]) imagens.push({ url: await pagina.desenhar(nome, cameras[vista]), legenda });
-  await pagina.montar(path.join(path.dirname(fileURLToPath(import.meta.url)), `${perfil}-realista.png`), `O ${perfil.replace('suv', 'SUV')} de lataria curva`, 2, imagens, 72);
+  for (const [nome, vista, legenda] of [['fechado', 'fechadoDeFrente', 'Portas fechadas, de frente'], ['fechado', 'fechadoDeTras', 'Portas fechadas, de trás'], ['aberto', 'aberto', 'Portas abertas'], ['bancoDaFrente', 'bancoDaFrente', 'Por dentro'], ...(fechado.esqueleto.cacamba ? [['fechado', 'dentroDaCacamba', 'A caçamba'], ['fechado', 'cacambaDeCima', 'A caçamba, de cima']] : [])]) imagens.push({ url: await pagina.desenhar(nome, cameras[vista]), legenda });
+  await pagina.montar(path.join(path.dirname(fileURLToPath(import.meta.url)), `${perfil}-realista.png`), `${fechado.esqueleto.cacamba ? 'A' : 'O'} ${perfil.replace('suv', 'SUV')} de lataria curva`, 2, imagens, 72);
   await pagina.fechar();
 }
 if (fazer === 'tamanhos') {
