@@ -59,6 +59,12 @@ describe('a peneira das conferências do carro realista', () => {
     expect(d(grande, em(100 + MARGEM / 2))).toBeLessThan(MARGEM);
     expect(d(grande, em(100.5))).toBeCloseTo(0.5, 6);
     expect(d(grande, em(200))).toBe(TETO);
+    /* o corpo mexido leva a mesma lista de triângulos do original, já medido, e vale onde ele está agora */
+    const longe = em(200);
+    expect(d(grande, longe)).toBe(TETO);
+    const trazido = { ...longe, vertices: longe.vertices.map(([x, y, z]) => [x - 105, y, z]) };
+    expect(d(grande, trazido)).toBe(0);
+    expect(d(grande, { ...trazido, triangulos: trazido.triangulos.slice(0, 2) })).toBeLessThan(TETO);
   }));
 
   it('defeito plantado: a peneira que erra mais que a sobra dela muda o resultado, e a comparação acusa', () => naOficina(() => {

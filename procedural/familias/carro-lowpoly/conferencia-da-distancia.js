@@ -15,9 +15,10 @@ const NA_FOLHA = 4;
 const PARADO = Object.freeze({ R: [1, 0, 0, 0, 1, 0, 0, 0, 1], t: [0, 0, 0] });
 
 const arvores = new WeakMap();
-/* a árvore de um corpo: em cada nó a caixa dos triângulos dele, `[centro, meia medida]`, e os dois filhos, ou o trecho dos triângulos na folha */
+/* a árvore vale para os vértices e os triângulos de que se fez: o corpo mexido costuma levar os mesmos triângulos, e tem outra. Em cada nó a caixa dos triângulos dele, `[centro, meia medida]`, e os dois filhos, ou o trecho dos triângulos na folha */
 function arvoreDe(corpo) {
-  if (arvores.has(corpo.triangulos)) return arvores.get(corpo.triangulos);
+  const feita = arvores.get(corpo.vertices);
+  if (feita?.triangulos === corpo.triangulos) return feita;
   const { vertices, triangulos } = corpo;
   const n = triangulos.length;
   const [pontos, meios] = [new Float64Array(9 * n), new Float64Array(3 * n)];
@@ -43,8 +44,8 @@ function arvoreDe(corpo) {
   nascer(0, n);
   const emOrdem = new Float64Array(9 * n);
   ordem.forEach((i, q) => emOrdem.set(pontos.subarray(9 * i, 9 * i + 9), 9 * q));
-  const arvore = { caixas: Float64Array.from(caixas), filhos: Int32Array.from(filhos), pontos: emOrdem, pedacos: umDeCadaPedaco(corpo) };
-  arvores.set(corpo.triangulos, arvore);
+  const arvore = { triangulos, caixas: Float64Array.from(caixas), filhos: Int32Array.from(filhos), pontos: emOrdem, pedacos: umDeCadaPedaco(corpo) };
+  arvores.set(vertices, arvore);
   return arvore;
 }
 /* um vértice de cada pedaço ligado do corpo */
