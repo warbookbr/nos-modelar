@@ -66,22 +66,29 @@ function sombra(pecas, graus, passo, L, A) {
   }
   return m;
 }
-/* o quadrado da distância de cada quadro ao mais próximo marcado, por linhas e depois por colunas (Felzenszwalb) */
-function distancias(m, L, A) {
-  const d = Float64Array.from(m, (v) => (v ? 0 : 1e12)), n = Math.max(L, A), f = new Float64Array(n), v = new Int32Array(n), z = new Float64Array(n + 1);
-  const uma = (de, salto, quantos) => {
-    for (let i = 0; i < quantos; i += 1) f[i] = d[de + i * salto];
+/* o quadrado da distância de cada quadro ao mais próximo marcado em `m`: nas linhas pela conta corrida, porque ali só há marcado e não marcado, e nas colunas pelas parábolas (Felzenszwalb),
+   só nas que `colunas` pede */
+function distancias(m, L, A, colunas) {
+  const d = new Float64Array(L * A), f = new Float64Array(A), v = new Int32Array(A), z = new Float64Array(A + 1);
+  for (let y = 0; y < A; y += 1) {
+    const de = y * L;
+    let ate = Infinity;
+    for (let x = 0; x < L; x += 1) { ate = m[de + x] ? 0 : ate + 1; d[de + x] = ate; }
+    ate = Infinity;
+    for (let x = L - 1; x >= 0; x -= 1) { ate = m[de + x] ? 0 : ate + 1; const perto = Math.min(d[de + x], ate); d[de + x] = perto === Infinity ? 1e12 : perto * perto; }
+  }
+  for (let x = 0; x < L; x += 1) {
+    if (!colunas[x]) continue;
+    for (let y = 0; y < A; y += 1) f[y] = d[x + y * L];
     let k = 0; v[0] = 0; z[0] = -Infinity; z[1] = Infinity;
-    for (let q = 1; q < quantos; q += 1) {
+    for (let q = 1; q < A; q += 1) {
       let s;
       for (;;) { const p = v[k]; s = (f[q] + q * q - f[p] - p * p) / (2 * (q - p)); if (s > z[k]) break; k -= 1; }
       k += 1; v[k] = q; z[k] = s; z[k + 1] = Infinity;
     }
     k = 0;
-    for (let q = 0; q < quantos; q += 1) { while (z[k + 1] < q) k += 1; d[de + q * salto] = (q - v[k]) ** 2 + f[v[k]]; }
-  };
-  for (let y = 0; y < A; y += 1) uma(y * L, 1, L);
-  for (let x = 0; x < L; x += 1) uma(x, L, A);
+    for (let q = 0; q < A; q += 1) { while (z[k + 1] < q) k += 1; d[x + q * L] = (q - v[k]) ** 2 + f[v[k]]; }
+  }
   return d;
 }
 
@@ -92,7 +99,11 @@ export function contornoEntreNiveis(a, b, { poses = POSES_DO_CONTORNO, rumos = R
   for (const [id, parte] of poses) {
     const pa = naPostura(a, id, parte), pb = naPostura(b, id, parte, pecasDeB);
     for (const rumo of rumos) {
-      const { sa, sb, l, h, x0, y0 } = recortar(sombra(pa, rumo, passo, L, A), sombra(pb, rumo, passo, L, A), L, A), da = distancias(sa, l, h), db = distancias(sb, l, h);
+      const { sa, sb, l, h, x0, y0 } = recortar(sombra(pa, rumo, passo, L, A), sombra(pb, rumo, passo, L, A), L, A);
+      /* a distância só se lê onde uma sombra cobre e a outra não */
+      const soA = new Uint8Array(l), soB = new Uint8Array(l);
+      for (let i = 0; i < sa.length; i += 1) if (sa[i] !== sb[i]) (sa[i] ? soA : soB)[i % l] = 1;
+      const da = distancias(sa, l, h, soB), db = distancias(sb, l, h, soA);
       let maior = 0, em = 0;
       for (let i = 0; i < sa.length; i += 1) if (sa[i] !== sb[i] && (sa[i] ? db[i] : da[i]) > maior) { maior = sa[i] ? db[i] : da[i]; em = i; }
       const pontos = Math.sqrt(maior) / FINURA;

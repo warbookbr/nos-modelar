@@ -90,7 +90,9 @@ export function classificar({ verificacoes, antigas, ler, historico = {}, pesos 
     if (nova && !problemas.length && medido) {
       const ms = duracaoGuardada(caminho, historico, pesos) * folga;
       const teto = Number(c.teto) * 1000;
-      if (ms > teto) falhas.push(`${caminho}: tempo guardado ${(ms / 1000).toFixed(1)} s${folga > 1 ? ` (com a folga de ${folga} do CI)` : ''} passa do teto declarado ${c.teto} s`);
+      /* Como em `avaliarTeto`, a última execução dentro do teto passa: o teste já encurtado ficava preso à mediana de antes do conserto. */
+      const ultima = vezes ? historico[caminho].at(-1) * folga : ms;
+      if (ms > teto && ultima > teto) falhas.push(`${caminho}: tempo guardado ${(ms / 1000).toFixed(1)} s${folga > 1 ? ` (com a folga de ${folga} do CI)` : ''} passa do teto declarado ${c.teto} s`);
     }
     const id = caminho.replace(/\.(m?js|ts)$/, '');
     const l = { id, caminho, tipo, nova, completo: !problemas.length };

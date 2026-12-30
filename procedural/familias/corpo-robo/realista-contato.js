@@ -38,13 +38,15 @@ export function voltas(no, p) {
   return n;
 }
 
-/* distância ao quadrado do ponto ao triângulo */
+/* distância ao quadrado do ponto ao triângulo; por extenso, sem criar vetor, porque é a conta mais repetida da medida */
 function ao(p, [a, b, c]) {
-  const ab = menos(b, a), ac = menos(c, a), ap = menos(p, a), d = (x, y) => x[0] * y[0] + x[1] * y[1] + x[2] * y[2];
-  const d1 = d(ab, ap), d2 = d(ac, ap), bp = menos(p, b), d3 = d(ab, bp), d4 = d(ac, bp), cp = menos(p, c), d5 = d(ab, cp), d6 = d(ac, cp);
-  const em = (u, v) => { const q = [ap[0] - u * ab[0] - v * ac[0], ap[1] - u * ab[1] - v * ac[1], ap[2] - u * ab[2] - v * ac[2]]; return d(q, q); };
+  const abx = b[0] - a[0], aby = b[1] - a[1], abz = b[2] - a[2], acx = c[0] - a[0], acy = c[1] - a[1], acz = c[2] - a[2], apx = p[0] - a[0], apy = p[1] - a[1], apz = p[2] - a[2];
+  const em = (u, v) => { const x = apx - u * abx - v * acx, y = apy - u * aby - v * acy, z = apz - u * abz - v * acz; return x * x + y * y + z * z; };
+  const d1 = abx * apx + aby * apy + abz * apz, d2 = acx * apx + acy * apy + acz * apz;
   if (d1 <= 0 && d2 <= 0) return em(0, 0);
+  const bpx = p[0] - b[0], bpy = p[1] - b[1], bpz = p[2] - b[2], d3 = abx * bpx + aby * bpy + abz * bpz, d4 = acx * bpx + acy * bpy + acz * bpz;
   if (d3 >= 0 && d4 <= d3) return em(1, 0);
+  const cpx = p[0] - c[0], cpy = p[1] - c[1], cpz = p[2] - c[2], d5 = abx * cpx + aby * cpy + abz * cpz, d6 = acx * cpx + acy * cpy + acz * cpz;
   if (d6 >= 0 && d5 <= d6) return em(0, 1);
   const vc = d1 * d4 - d3 * d2, vb = d5 * d2 - d1 * d6, va = d3 * d6 - d5 * d4;
   if (vc <= 0 && d1 >= 0 && d3 <= 0) return em(d1 / (d1 - d3), 0);
@@ -86,13 +88,23 @@ export function prepararContato(ossos, pecas) {
   });
 }
 
-/* a maior fundura dos pontos de `a` (levados por `levar` ao repouso de `b`) dentro de `b` */
-function funda(a, b, levar, limite) {
+/* a mudança de referencial `levar`, que gira e desloca, em doze números: a origem levada e os três eixos levados */
+function quadro(levar) {
+  const o = levar([0, 0, 0]);
+  return { o, x: menos(levar([1, 0, 0]), o), y: menos(levar([0, 1, 0]), o), z: menos(levar([0, 0, 1]), o) };
+}
+/* a maior fundura dos pontos de `a` (levados pelo `quadro` ao repouso de `b`) dentro de `b` */
+function funda(a, b, { o, x, y, z }, limite) {
   const [lo, hi] = b.no.caixa;
   let maior = 0;
   for (const v of a.pontos) {
-    const p = levar(v);
-    if (p[0] <= lo[0] || p[0] >= hi[0] || p[1] <= lo[1] || p[1] >= hi[1] || p[2] <= lo[2] || p[2] >= hi[2]) continue;
+    const p0 = o[0] + x[0] * v[0] + y[0] * v[1] + z[0] * v[2];
+    if (p0 <= lo[0] || p0 >= hi[0]) continue;
+    const p1 = o[1] + x[1] * v[0] + y[1] * v[1] + z[1] * v[2];
+    if (p1 <= lo[1] || p1 >= hi[1]) continue;
+    const p2 = o[2] + x[2] * v[0] + y[2] * v[1] + z[2] * v[2];
+    if (p2 <= lo[2] || p2 >= hi[2]) continue;
+    const p = [p0, p1, p2];
     /* só interessa quem está mais fundo que o limite e que o já achado */
     const piso = Math.max(limite, maior) ** 2;
     if (perto(b.no, p, piso * 1.0001) <= piso || voltas(b.no, p) === 0) continue;
@@ -116,7 +128,7 @@ export function par(a, b, corpo, limite = LIMITE) {
     /* a caixa de `a` levada ao repouso de `b` separa quase todos os pares de uma vez */
     const [lo, hi] = a.no.caixa, cantos = Array.from({ length: 8 }, (_, n) => ida([n & 1 ? hi[0] : lo[0], n & 2 ? hi[1] : lo[1], n & 4 ? hi[2] : lo[2]]));
     const longe = [0, 1, 2].some((e) => Math.min(...cantos.map((c) => c[e])) >= b.no.caixa[1][e] - limite || Math.max(...cantos.map((c) => c[e])) <= b.no.caixa[0][e] + limite);
-    mm = longe ? 0 : Math.max(funda(a, b, ida, limite), funda(b, a, vinda, limite));
+    mm = longe ? 0 : Math.max(funda(a, b, quadro(ida), limite), funda(b, a, quadro(vinda), limite));
     a.lembrado.set(k, mm);
   }
   return mm;

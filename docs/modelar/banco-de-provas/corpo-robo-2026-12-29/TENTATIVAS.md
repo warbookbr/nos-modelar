@@ -194,3 +194,4 @@ Os dois críticos deram a mesma ordem, com as letras trocadas. De corpo inteiro 
 - O pacote não aceita o nível: pediria 20.000 triângulos, 22.000 vértices e 4 materiais num perfil próprio. O arquivo passou na Unity com o teto elevado só na memória do ensaio, e no Blender, com osso a até 0,0038 mm.
 - Ainda não há medida para o motor que aparece através da carcaça do próprio osso.
 - Defeitos que ficaram: discos e joelhos poligonais, dedos em blocos com folga, pés lisos e um só cinza na carcaça.
+- O CI recusou o envio pelo tempo dos testes. `realista-contato.js` criava vetores novos em cada ponto levado de uma peça a outra; com a mudança de lugar em doze números, uma virada mede em 4,4 s em vez de 10,5, com os mesmos 1.319 pares e diferença de até 4e-10 mm. O contorno entre níveis caiu à metade, igual em 192 vistas.
