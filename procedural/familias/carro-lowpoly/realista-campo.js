@@ -30,6 +30,17 @@ const lembrar = (f) => {
     return v;
   };
 };
+/* o mesmo para as contas que se leem juntas: `f(t)` devolve a ficha delas, com a medida em `t` */
+const lembrarFicha = (f) => {
+  let [a, b, c] = [{ t: NaN }, { t: NaN }, { t: NaN }];
+  return (t) => {
+    if (a.t === t) return a;
+    if (b.t === t) return b;
+    if (c.t === t) return c;
+    c = b; b = a; a = f(t);
+    return a;
+  };
+};
 /* o mesmo para duas medidas: a chapa e a cabine leem a mesma parede no mesmo ponto */
 const lembrarPar = (f) => {
   const m = new Float64Array(9).fill(NaN);
@@ -89,7 +100,7 @@ export function campoDoCarro(E) {
   const yCinturaT = Math.min(yLanterna[1] + 34, yOmbroAlto - 70);
   const yLinha = (z) => mistura(yCinturaT, yCinturaF, limitar((z - A.zT) / (A.zD - A.zT), -0.6, 1.6)) + 8 * e * (1 - ((2 * z - A.zT - A.zD) / (A.zD - A.zT)) ** 2);
   const [comecaF, comecaT] = [mistura(A.zD, A.zT, 0.28), mistura(A.zT, A.zD, 0.2)];
-  const planta = lembrar((z) => M - v.planta * pot((z - comecaF) / (luzF.zFace - comecaF), 2.4) - v.plantaAtras * pot((comecaT - z) / (comecaT - luzT.zFace), 2.4));
+  const planta = (z) => M - v.planta * pot((z - comecaF) / (luzF.zFace - comecaF), 2.4) - v.plantaAtras * pot((comecaT - z) / (comecaT - luzT.zFace), 2.4);
   const zMeio = (A.zD + A.zT) / 2;
   const rodas = [A.zD, A.zT];
   /* o volume do para-lama acaba antes da linha da porta, para ela correr só na parede */
@@ -103,17 +114,22 @@ export function campoDoCarro(E) {
   const caiAteOOmbro = (M - xAlto - v.arqueia) / (1 + (2 * hJanela) / hCai);
   const curvaDoLado = (y) => (y < yBarriga ? v.dobra * ((yBarriga - y) / (yBarriga - ySoleira)) ** 2 : caiAteOOmbro * ((y - yBarriga) / hCai) ** 2);
   /* o para-lama sai da chapa em volta de cada roda, da borda do arco para fora */
-  const bordaCheia = lembrar((z) => menor(planta(z) + v.arco * 1.1, M, 14 * e));
+  const noComprimento = lembrarFicha((z) => { const p = planta(z); return { t: z, planta: p, bordaCheia: menor(p + v.arco * 1.1, M, 14 * e) }; });
   const paredeEm = (y, z) => {
-    let X = planta(z) - curvaDoLado(y);
+    const emZ = noComprimento(z);
+    let X = emZ.planta - curvaDoLado(y);
     for (let i = 0; i < 2; i += 1) {
       const t = Math.max(Math.sqrt((z - rodas[i]) ** 2 + (y - A.R) ** 2) - A.raioDoArco, 0) / largoDoArco[i];
-      if (t < 6) X = maior(X, bordaCheia(z) - v.arco * (2.4 * t * t + 0.5 * t), 26 * e);
+      if (t < 6) X = maior(X, emZ.bordaCheia - v.arco * (2.4 * t * t + 0.5 * t), 26 * e);
     }
     return X;
   };
   const parede = lembrarPar(paredeEm);
 
+  /* A maior parte das contas custa uma potência, e a mistura de duas superfícies só olha a de baixo quando ela chega a uma faixa da outra. Por isso cada
+     parede tem um limite barato que ela nunca passa dentro desta caixa: quando nem ele chega à faixa, a conta dela não se faz, e o valor é o mesmo. Os limites têm um
+     milímetro de sobra */
+  const [S_ATE, Y_DE, Y_ATE] = [M + 200, Math.min(A.ySoleira, E.linhaFrente[0][1]) - 200, A.altura + 200];
   /* ---------------------------------------------------------------- a parede de cima: a altura do capô e da tampa em cada (s, z) */
   const [nariz, quebra] = [E.linhaFrente.at(-2), E.linhaFrente.at(-1)];
   const [pe, peT, cauda] = [E.basePB, E.baseTampa, E.linhaTraseira[0]];
@@ -127,24 +143,29 @@ export function campoDoCarro(E) {
     const t = limitar((peT[0] - z) / (peT[0] - cauda[0]), -0.3, 1.2);
     return peT[1] + coroaAtras + (cauda[1] - peT[1]) * t + 5 * e * 4 * t * (1 - t) + v.cauda * pot((t - 0.55) / 0.45, 3);
   };
-  const coroa = lembrar((z) => mistura(coroaAtras, v.coroaDoCapo, suave(zMeio - 400, zMeio + 400, z)));
+  const coroa = (z) => mistura(coroaAtras, v.coroaDoCapo, suave(zMeio - 400, zMeio + 400, z));
   /* debaixo da cabine o alto do corpo fica reto, na altura do ombro, e é ele que se vê ao pé das janelas */
-  const meioDoTopo = lembrar((z) => {
+  const meioDoTopo = (z) => {
     if (z >= pe[0]) return doCapo(z);
     const meio = mistura(pe[1] + inclinacaoNoPe * (z - pe[0]), yOmbroAlto + coroa(z), suave(pe[0], pe[0] - 420 * e, z));
     return semTampa ? meio : mistura(meio, daTampa(z), suave(peT[0] + 260 * e, peT[0] - 20, z));
+  };
+  const crista = (z) => v.crista * suave(pe[0] - 200, pe[0] + 200, z) * (1 - 0.4 * suave(A.zD, nariz[0], z));
+  const domo = (z) => v.domo * suave(pe[0] - 260, pe[0] + 60, z) * suave(nariz[0] + 10, nariz[0] - 420 * e, z);
+  const coroaAte = (S_ATE / (xOmbroAlto * 0.985)) ** 2.2;
+  const topoEmZ = lembrarFicha((z) => {
+    const [meio, c, k, d] = [meioDoTopo(z), coroa(z), crista(z), domo(z)];
+    return { t: z, meio, coroa: c, crista: k, domo: d, nuncaAbaixoDe: meio - c * coroaAte - 1, nuncaAcimaDe: meio + k + d + 1 };
   });
-  const crista = lembrar((z) => v.crista * suave(pe[0] - 200, pe[0] + 200, z) * (1 - 0.4 * suave(A.zD, nariz[0], z)));
-  const domo = lembrar((z) => v.domo * suave(pe[0] - 260, pe[0] + 60, z) * suave(nariz[0] + 10, nariz[0] - 420 * e, z));
-  const daCoroa = lembrar((r) => r ** 2.2);
-  const topo = lembrarPar((s, z) => {
-    const r = s / (xOmbroAlto * 0.985);
-    let y = meioDoTopo(z) - coroa(z) * daCoroa(r);
-    /* a crista do para-lama sobe do capô entre o farol e a coluna; entre as duas fica o vale do capô */
-    if (crista(z)) y += Math.exp(-(((r - 0.83) / 0.13) ** 2)) * crista(z);
-    /* dois vincos leves no capô: o meio dele fica um pouco acima dos lados */
-    return domo(z) ? y + suave(0.62, 0.5, r) * domo(z) : y;
-  });
+  /* a crista do para-lama sobe do capô entre o farol e a coluna; entre as duas fica o vale do capô. Dois vincos leves no capô: o meio dele fica um pouco
+     acima dos lados */
+  const topoDeTraves = lembrarFicha((s) => { const r = s / (xOmbroAlto * 0.985); return { t: s, coroa: r ** 2.2, crista: Math.exp(-(((r - 0.83) / 0.13) ** 2)), domo: suave(0.62, 0.5, r) }; });
+  const topo = (s, z) => {
+    const [emZ, emS] = [topoEmZ(z), topoDeTraves(s)];
+    let y = emZ.meio - emZ.coroa * emS.coroa;
+    if (emZ.crista) y += emS.crista * emZ.crista;
+    return emZ.domo ? y + emS.domo * emZ.domo : y;
+  };
 
   /* ---------------------------------------------------------------- as pontas: onde a frente e a traseira acabam em cada (s, y) */
   /* no SUV o vidro de trás nasce na face de trás, sem degrau. A face deita menos, e o canto entre os dois é mais justo, para a quina ficar abaixo do pé do
@@ -155,7 +176,7 @@ export function campoDoCarro(E) {
   const atrasDaFace = peNaFace === null ? 6 : Math.min(6, 0.1 * peNaFace);
   /* abaixo da lanterna a face da cabine entra no corpo a 0,6 por mm. No SUV as duas faces são quase a mesma, e o começo em quina riscava a tampa de lado a lado */
   const sai = (d) => (peNaFace === null ? 0.6 * pot(d, 1) : d <= 0 ? 0 : d < 160 ? (0.6 * d * d) / 320 : 0.6 * (d - 80));
-  const [S_ATE, Y_DE, Y_ATE] = [M + 200, Math.min(A.ySoleira, E.linhaFrente[0][1]) - 200, A.altura + 200];
+  const pontaEmPlanta = lembrar((s) => v.pontaEmPlanta * (s / M) ** 2.6);
   const ponta = (luz, pc, linha, deita = v.pontaDeitada) => {
     const avanca = Math.abs(pc.zAte - luz.zFace);
     const yMeio = mistura(pc.yDe, pc.yAte, 0.8);
@@ -163,10 +184,9 @@ export function campoDoCarro(E) {
     const sobe = Math.max(50, 0.32 * (luz.yAte - pc.yAte));
     const doMeio = lembrar((y) => deita * pot((y - yMeio) / (luz.yAte - yMeio), 1.8) + 44 * e * pot((pc.yDe - y) / (pc.yDe - fundoDaPonta), 1.6)
       - avanca * (1 - suave(pc.yAte - 20, pc.yAte + sobe, y)) * suave(fundoDaPonta - 40, pc.yDe + 6, y));
-    const emPlanta = lembrar((s) => v.pontaEmPlanta * (s / M) ** 2.6);
     /* até onde a ponta pode recuar em qualquer lugar da caixa da forma, com um milímetro de sobra */
     const recuaAte = 1 + v.pontaEmPlanta * (S_ATE / M) ** 2.6 + deita * pot((Y_ATE - yMeio) / (luz.yAte - yMeio), 1.8) + 44 * e * pot((pc.yDe - Y_DE) / (pc.yDe - fundoDaPonta), 1.6) + Math.max(0, -avanca);
-    return { em: (s, y) => luz.sentido * luz.zFace - emPlanta(s) - doMeio(y), nuncaAntesDe: luz.sentido * luz.zFace - recuaAte };
+    return { em: (s, y) => luz.sentido * luz.zFace - pontaEmPlanta(s) - doMeio(y), nuncaAntesDe: luz.sentido * luz.zFace - recuaAte };
   };
   const { em: frente, nuncaAntesDe: zDaFrente } = ponta(luzF, E.paraChoques.dianteiro, E.linhaFrente);
   const { em: atras, nuncaAntesDe: zDeTras } = ponta(luzT, E.paraChoques.traseiro, E.linhaTraseira, deitaAtras);
@@ -183,9 +203,9 @@ export function campoDoCarro(E) {
   const fundoAte = Math.max(A.ySoleira, yPeF, yPeT);
   function corpo(x, y, z) {
     const s = Math.abs(x);
-    let f = maior(s - parede(y, z), y - topo(s, z), v.cantoDeCima);
-    /* o que fica mais que a faixa da mistura abaixo do valor não o muda: longe da ponta e do fundo, a conta deles não se faz */
     const naCaixa = s <= S_ATE && y >= Y_DE && y <= Y_ATE;
+    let f = s - parede(y, z);
+    if (!naCaixa || y - topoEmZ(z).nuncaAbaixoDe > f - v.cantoDeCima) f = maior(f, y - topo(s, z), v.cantoDeCima);
     if (!naCaixa || z - zDaFrente > f - maiorFaixa) f = maior(f, z - frente(s, y), naFrente(y));
     if (!naCaixa || -z - zDeTras > f - maiorFaixa) f = maior(f, -z - atras(s, y), naTraseira(y));
     return fundoAte - y > f - v.fundo - 1 ? maior(f, fundo(z) - y, naQuina(z)) : f;
@@ -201,55 +221,66 @@ export function campoDoCarro(E) {
     return A.altura - firme.aoLongo * Math.min(d, 1.6) ** 2 - firme.deTraves * (s / xEt) ** 2;
   };
   /* a parede no ombro e a inclinação dela ali, em cada z */
-  const noOmbro = lembrar((z) => paredeEm(yOmbroAlto, z));
-  const desceDoOmbro = lembrar((z) => (noOmbro(z) - paredeEm(yOmbroAlto - 1, z)) * hJanela);
-  const fecha = lembrar((z) => v.plantaDaCabine * (z > zPico ? pot((z - zPico) / (pe[0] - zPico), 2.4) : 1.35 * pot((zPico - z) / (zPico - peT[0]), 2.4)));
+  const ladoEmZ = lembrarFicha((z) => {
+    const noOmbro = paredeEm(yOmbroAlto, z);
+    const desce = (noOmbro - paredeEm(yOmbroAlto - 1, z)) * hJanela;
+    const fecha = v.plantaDaCabine * (z > zPico ? pot((z - zPico) / (pe[0] - zPico), 2.4) : 1.35 * pot((zPico - z) / (zPico - peT[0]), 2.4));
+    return { t: z, noOmbro, desce, arqueia: xAlto - fecha - noOmbro - desce };
+  });
   const ladoDaCabine = (y, z) => {
     /* abaixo do ombro a cabine é a própria parede, e logo entra para dentro do corpo, onde o pé dela não aparece */
     if (y <= yOmbroAlto) return parede(y, z) - 90 * e * suave(yOmbroAlto - 70 * e, yOmbroAlto - 200 * e, y);
     /* a janela sai do ombro na inclinação da chapa e se arqueia até a borda do teto */
     const w = (y - yOmbroAlto) / hJanela;
-    return noOmbro(z) + desceDoOmbro(z) * w + (xAlto - fecha(z) - noOmbro(z) - desceDoOmbro(z)) * w * w;
+    const { noOmbro, desce, arqueia } = ladoEmZ(z);
+    return noOmbro + desce * w + arqueia * w * w;
   };
   /* o plano de um vidro deitado, com a flecha dele no lado e a curva em planta: no meio ele avança um terço dela, e nas colunas recua o resto */
-  const rampa = (baixo, alto, q, curva = 1) => {
+  const vidroEmPlanta = lembrar((s) => v.vidro * (0.3 - (s / xEb) ** 2.2));
+  const vidroAte = v.vidro * ((S_ATE / xEb) ** 2.2 - 0.3) + v.flechaDoVidro + 1;
+  const rampa = (baixo, alto, q, faixa, curva = 1) => {
     const L = Math.hypot(alto[0] - baixo[0], alto[1] - baixo[1]);
     const n = [(q * (alto[1] - baixo[1])) / L, (-q * (alto[0] - baixo[0])) / L];
     const u = [(alto[0] - baixo[0]) / L, (alto[1] - baixo[1]) / L];
     const fator = Math.min(curva, (0.35 * L) / 280);
-    const emPlanta = lembrar((s) => v.vidro * (0.3 - (s / xEb) ** 2.2));
-    return (s, y, z) => {
+    /* o valor `f` com o vidro misturado nele */
+    return (f, s, y, z) => {
+      const reta = (z - baixo[0]) * n[0] + (y - baixo[1]) * n[1];
+      if (s <= S_ATE && reta + fator * vidroAte + 1 <= f - faixa) return f;
       const t = limitar(((z - baixo[0]) * u[0] + (y - baixo[1]) * u[1]) / L, -0.2, 1.2);
-      return (z - baixo[0]) * n[0] + (y - baixo[1]) * n[1] - fator * (v.flechaDoVidro * 4 * t * (1 - t) + emPlanta(s));
+      return maior(f, reta - fator * (v.flechaDoVidro * 4 * t * (1 - t) + vidroEmPlanta(s)), faixa);
     };
   };
-  const paraBrisa = rampa(pe, E.topoD, 1);
+  const comParaBrisa = rampa(pe, E.topoD, 1, firme.faixaDaFrente);
   /* o vidro quase em pé passaria da face de trás no meio: a curva dele também cabe no que há para repartir */
-  const vidroTraseiro = rampa(peT, E.topoT, -1, peNaFace === null ? 1 : Math.min(1, peNaFace / (60 * e)));
+  const comVidroTraseiro = rampa(peT, E.topoT, -1, firme.faixaDeTras, peNaFace === null ? 1 : Math.min(1, peNaFace / (60 * e)));
   const yDentro = A.ySoleira + 0.55 * (yOmbroAlto - A.ySoleira);
   const noLado = lembrar((y) => mistura(v.coluna, firme.faixaDoLado, suave(yEb + 0.45 * (yEt - yEb), yEt, y)));
   function cabine(x, y, z) {
     const s = Math.abs(x);
-    let f = maior(paraBrisa(s, y, z), y - teto(s, z), firme.faixaDaFrente);
-    f = maior(f, vidroTraseiro(s, y, z), firme.faixaDeTras);
+    let f = comVidroTraseiro(comParaBrisa(y - teto(s, z), s, y, z), s, y, z);
     f = maior(f, s - ladoDaCabine(y, z), noLado(y));
     /* sem tampa atrás, o vidro acaba na face de trás do corpo */
-    if (semTampa) f = maior(f, -z - atras(s, Math.min(y, luzT.yAte)) + atrasDaFace + sai(luzT.yAte - y), cantoDoVidro);
+    if (semTampa) {
+      const dela = -z + atrasDaFace + sai(luzT.yAte - y);
+      if (!(s <= S_ATE && y >= Y_DE) || dela - zDeTras > f - cantoDoVidro - 1) f = maior(f, -z - atras(s, Math.min(y, luzT.yAte)) + atrasDaFace + sai(luzT.yAte - y), cantoDoVidro);
+    }
     return Math.max(f, yDentro - y);
   }
   /* o encontro da cabine com o corpo: justo sob as janelas e aberto no pé da coluna de trás. No lado as duas chapas são a mesma parede, e
      misturá-las ali faria um calombo: a mistura só vale dela para dentro */
   const zFimDasJanelas = Math.min(...Object.values(E.janelas).flat().map((p) => p[0]));
-  const uniao = lembrar((z) => mistura(v.uniao, v.uniaoAtras, suave(zFimDasJanelas + 30, Math.min(zFimDasJanelas - 80, peT[0]), z)));
+  const uniaoEm = lembrar((z) => mistura(v.uniao, v.uniaoAtras, suave(zFimDasJanelas + 30, Math.min(zFimDasJanelas - 80, peT[0]), z)));
   /* na quina de trás do SUV a mistura chega até a parede: ali a cabine e o corpo se arredondam com raios diferentes, e sem ela ficava um vinco sobre a lanterna */
   const naQuinaDeTras = lembrar((z) => (peNaFace === null ? 0 : suave(luzT.zFace + 400, luzT.zFace + 100, z)));
   const carro = (x, y, z) => {
     /* longe do encontro só uma das duas conta: nenhuma fica abaixo da parede dela mais fácil de ler */
+    const [s, uniao] = [Math.abs(x), uniaoEm(z)];
     let [a, b] = [NaN, NaN];
-    if (y < yOmbroAlto) { a = corpo(x, y, z); if (yDentro - y - a >= uniao(z)) return a; b = cabine(x, y, z); } else { b = cabine(x, y, z); if (y - topo(Math.abs(x), z) - b >= uniao(z)) return b; a = corpo(x, y, z); }
-    if (Math.abs(a - b) >= uniao(z)) return Math.min(a, b);
+    if (y < yOmbroAlto) { a = corpo(s, y, z); if (yDentro - y - a >= uniao) return a; b = cabine(s, y, z); } else { b = cabine(s, y, z); if (y - topoEmZ(z).nuncaAcimaDe - b >= uniao || y - topo(s, z) - b >= uniao) return b; a = corpo(s, y, z); }
+    if (Math.abs(a - b) >= uniao) return Math.min(a, b);
     const q = naQuinaDeTras(z);
-    const k = uniao(z) * suave(mistura(4, -8, q) * e, mistura(44, 6, q) * e, parede(y, z) - Math.abs(x));
+    const k = uniao * suave(mistura(4, -8, q) * e, mistura(44, 6, q) * e, parede(y, z) - s);
     return k < 1e-3 ? Math.min(a, b) : menor(a, b, k);
   };
 
