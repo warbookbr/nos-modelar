@@ -32,11 +32,13 @@ export function naOficina(fazer) {
   try { return fazer(); } finally { for (const m of vivos) m.delete(); vivos = null; etiquetas = new Map(); }
 }
 
+/* os ternos de uma lista, um atrás do outro */
+const emFila = (ternos, Vetor) => { const v = new Vetor(3 * ternos.length); for (let i = 0; i < ternos.length; i += 1) { const t = ternos[i]; v[3 * i] = t[0]; v[3 * i + 1] = t[1]; v[3 * i + 2] = t[2]; } return v; };
 const montar = ({ vertices, triangulos }, etiqueta) => {
   const wasm = biblioteca();
   const id = wasm.Manifold.reserveIDs(1);
   etiquetas.set(id, etiqueta);
-  return new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: Float32Array.from(vertices.flat()), triVerts: Uint32Array.from(triangulos.flat()), runOriginalID: Uint32Array.from([id]), runIndex: Uint32Array.from([0, triangulos.length * 3]) }));
+  return new wasm.Manifold(new wasm.Mesh({ numProp: 3, vertProperties: emFila(vertices, Float32Array), triVerts: emFila(triangulos, Uint32Array), runOriginalID: Uint32Array.from([id]), runIndex: Uint32Array.from([0, triangulos.length * 3]) }));
 };
 /** O sólido de uma malha. `etiqueta` é `{ material, liso?, campo? }`. A malha que veio do avesso é desvirada. */
 export function solido(malha, etiqueta) {

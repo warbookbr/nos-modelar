@@ -5,14 +5,17 @@
    imagem da pessoa: de frente e de trás com as portas fechadas, com as portas abertas e por dentro. `node carro-do-gerador.mjs tamanhos <arquivo.png> <perfil> <perfil> ...` grava
    nesta pasta uma imagem com uma coluna por perfil, todos na mesma escala. `node carro-do-gerador.mjs traseira <arquivo.png> <cópia do código anterior> <perfil> ...` grava nesta
    pasta só a traseira de perto, de lado e em três quartos, do antes e do depois; a cópia sai de `git worktree add` ou de `git archive`.
-   `node carro-do-gerador.mjs vizinhos <perfil> <de> <até> [construcao]` mede os carros de número `de` a `até - 1` em volta do perfil: as oito medidas de
-   `VARIAM` andam juntas, cada uma até 7% para cada lado, sorteadas pelo número do carro até o contrato da família aceitar, e o farol é o da vez. Cada carro sai num processo.
+   `node carro-do-gerador.mjs vizinhos <perfil> <de> <até> [construcao] [juntos=n]` mede os carros de número `de` a `até - 1` em volta do perfil: as oito medidas de
+   `VARIAM` andam juntas, cada uma até 7% para cada lado, sorteadas pelo número do carro até o contrato da família aceitar, e o farol é o da vez. Cada carro sai num processo, dois por vez, ou
+   quantos `juntos` pedir. O maior deles chega a 3 GB, e por isso os que rodam ao mesmo tempo nunca passam de um para cada 3,5 GB livres no começo, nem do número de núcleos. As linhas
+   saem na ordem dos números.
    `node carro-do-gerador.mjs assinar [perfil ...]` faz os carros dos perfis pedidos, ou de todos os já assinados, em cada construção e farol, dois por vez, e
    compara o hash de cada um com o de `assinaturas-do-realista.json`: o que mudou sai na tela e com código 1, e o que falta no arquivo é gravado. Rode-o numa cópia
    parada do repositório (`git worktree add`, ou uma pasta à parte), porque cada carro lê o código na hora. Para trocar de propósito uma assinatura, tire a linha dela do arquivo. */
-import { execFile, execFileSync } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { availableParallelism, freemem } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { conferirInterior } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-interior.js';
@@ -26,6 +29,8 @@ import { CORES, vistas } from './vistas.mjs';
 
 const [fazer, perfil = 'hatch', ...resto] = process.argv.slice(2);
 const lidasDe = (medidas) => Object.fromEntries(medidas.map((m) => { const [nome, v] = m.split('='); return [nome, Number(v)]; }));
+/* este mesmo comando num processo à parte: `{ saida }`, ou `{ erro }` com a mensagem de quem quebrou */
+const noutroProcesso = (argumentos) => new Promise((pronto) => { execFile(process.execPath, [fileURLToPath(import.meta.url), ...argumentos], { encoding: 'utf8', maxBuffer: 2 ** 26 }, (erro, saida, erros) => pronto(erro ? { erro: /Error: (.*)/.exec(erros)?.[1] ?? 'quebrou' } : { saida: saida.trim() })); });
 const triangulos = ({ corpos }) => corpos.reduce((s, c) => s + c.triangulos.length, 0);
 /* as vistas de perto e com porta aberta, pelas medidas do carro: a porta aberta nunca fica entre a câmera e o que se olha */
 /* a escala das vistas é a do carro, ou a que se pede, para vários carros saírem na mesma */
@@ -158,20 +163,32 @@ if (fazer === 'traseira') {
 }
 if (fazer === 'vizinhos') {
   const VARIAM = ['comprimento', 'largura', 'altura', 'entreEixos', 'comprimentoDoTeto', 'inclinacaoDoParaBrisa', 'alturaDaCintura', 'diametroPneu'];
-  const [de, ate, construcao = 'interior'] = resto;
+  const { juntos: pedidos = 2 } = lidasDe(resto.filter((v) => v.startsWith('juntos=')));
+  const [de, ate, construcao = 'interior'] = resto.filter((v) => !v.startsWith('juntos='));
+  const juntos = Math.max(1, Math.min(pedidos, availableParallelism(), Math.floor(freemem() / 3.5e9)));
+  if (juntos < pedidos) console.error(`${juntos} por vez, e não ${pedidos}: é o que cabe na memória livre e nos núcleos`);
   const base = parametrosDoCarro({ perfil });
   /* o mesmo número dá sempre o mesmo carro */
   const sorteio = (n) => { let x = (n * 2654435761) >>> 0; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 2 ** 32; }; };
-  for (let n = Number(de); n < Number(ate); n += 1) {
+  const medir = async (n) => {
     const dado = sorteio(n + 1);
     const farol = ['projetores', 'regua', 'refletor'][n % 3];
     const aceito = () => { for (;;) { const m = Object.fromEntries(VARIAM.map((nome) => [nome, Number((base[nome] * (0.93 + 0.14 * dado())).toPrecision(5))])); try { parametrosDoCarro({ perfil, detalhe: 'realista', construcao, farol, ...m }); return m; } catch { /* o contrato recusou: outro sorteio */ } } };
     const medidas = Object.entries(aceito()).map(([nome, v]) => `${nome}=${v}`);
-    let linha;
-    try { linha = execFileSync(process.execPath, [fileURLToPath(import.meta.url), 'medir', perfil, construcao, farol, ...medidas], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] }).trim(); }
-    catch (e) { linha = JSON.stringify({ recusado: /Error: (.*)/.exec(e.stderr)?.[1] ?? 'quebrou', medidas }); }
-    console.log(n, linha);
-  }
+    const { saida, erro } = await noutroProcesso(['medir', perfil, construcao, farol, ...medidas]);
+    return saida ?? JSON.stringify({ recusado: erro, medidas });
+  };
+  const prontos = new Map();
+  let [proximo, aEscrever] = [Number(de), Number(de)];
+  const trabalhar = async () => {
+    while (proximo < Number(ate)) {
+      const n = proximo;
+      proximo += 1;
+      prontos.set(n, await medir(n));
+      for (; prontos.has(aEscrever); aEscrever += 1) { console.log(aEscrever, prontos.get(aEscrever)); prontos.delete(aEscrever); }
+    }
+  };
+  await Promise.all(Array.from({ length: juntos }, trabalhar));
 }
 if (fazer === 'assinatura') {
   /* um carro só: o hash dos vértices, dos triângulos e das etiquetas de cada corpo, na ordem em que saem */
@@ -190,7 +207,8 @@ if (fazer === 'assinar') {
   const trabalhar = async () => {
     for (let da = fila.shift(); da; da = fila.shift()) {
       const chave = da.join(' ');
-      const hash = await new Promise((pronto) => { execFile(process.execPath, [fileURLToPath(import.meta.url), 'assinatura', ...da], (erro, saida, erros) => pronto(erro ? `quebrou: ${/Error: (.*)/.exec(erros)?.[1]}` : saida.trim())); });
+      const { saida, erro } = await noutroProcesso(['assinatura', ...da]);
+      const hash = saida ?? `quebrou: ${erro}`;
       if (!gravadas[chave] && !hash.startsWith('quebrou')) novas[chave] = hash; else if (gravadas[chave] !== hash) mudaram.push(chave);
       console.log(chave, gravadas[chave] === hash ? 'igual' : gravadas[chave] ? `MUDOU: ${hash}` : `sem assinatura: ${hash}`);
     }

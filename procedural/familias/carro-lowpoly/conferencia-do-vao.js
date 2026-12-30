@@ -45,7 +45,10 @@ export function conferirVao(carro, { passo = 40 } = {}) {
   const f = carro.campo.carro;
   const { batente } = carro.vao;
   const { vertices, triangulos, etiquetas } = corpos.find((c) => c.nome === 'carroceria');
-  const todos = triangulos.map((t, i) => { const [a, b, c] = t.map((v) => vertices[v]); return [a, b.map((v, k) => v - a[k]), c.map((v, k) => v - a[k]), etiquetas[i].material, [0, 1, 2].map((k) => Math.min(a[k], b[k], c[k])), [0, 1, 2].map((k) => Math.max(a[k], b[k], c[k]))]; });
+  const todos = triangulos.map((t, i) => { const [a, b, c] = t.map((v) => vertices[v]); return [a, b.map((v, k) => v - a[k]), c.map((v, k) => v - a[k]), etiquetas[i].material]; });
+  /* a caixa de cada face, `[de, até]` por eixo */
+  const caixas = new Float64Array(6 * triangulos.length);
+  triangulos.forEach((t, i) => { const [a, b, c] = t.map((v) => vertices[v]); for (let k = 0; k < 3; k += 1) { caixas[6 * i + k] = Math.min(a[k], b[k], c[k]); caixas[6 * i + 3 + k] = Math.max(a[k], b[k], c[k]); } });
   const linhas = Object.entries(carro.linhasDasPortas);
   const [defeitos, medidas] = [[], { rasgos: 0, raios: 0, vaos: {} }];
   const alturas = Object.fromEntries(linhas.map(([nome]) => [nome, carro.eixos[nome].alturas]));
@@ -66,7 +69,8 @@ export function conferirVao(carro, { passo = 40 } = {}) {
       /* para fora do vão, no plano do lado */
       const L = Math.hypot(q[1] - antes[1], q[2] - antes[2]);
       const s = [0, (giro * -(q[2] - antes[2])) / L, (giro * (q[1] - antes[1])) / L];
-      const perto = todos.filter(([, , , , de, ate]) => p.every((v, k) => (k === 0 ? (lado > 0 ? ate[0] > 0 : de[0] < 0) : ate[k] > v - 45 && de[k] < v + 45)));
+      const perto = [];
+      for (let c = 0; c < caixas.length; c += 6) if (caixas[c + 4] > p[1] - 45 && caixas[c + 1] < p[1] + 45 && caixas[c + 5] > p[2] - 45 && caixas[c + 2] < p[2] + 45 && (lado > 0 ? caixas[c + 3] > 0 : caixas[c] < 0)) perto.push(todos[c / 6]);
       const raio = (O, D) => cruzamentos([O[0] * lado, O[1], O[2]], [D[0] * lado, D[1], D[2]], perto);
       const n = normal(f, p);
       /* o ponto da linha a cada fundura: pela normal até o fundo da fresta, e dali reto para o meio do carro */

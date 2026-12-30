@@ -67,13 +67,13 @@ function montar(E, farol, comPortas, comInterior) {
   const nosDois = (parte, nome, m, porta) => corpos.push({ parte, nome: `${nome}Esq`, m, par: `${nome}Dir`, porta });
 
   /* ---------------------------------------------------------------- as chapas: a de fora e as recuadas */
-  const malhas = new Map();
+  const [malhas, partidas] = [new Map(), { carro: new Map(), cabine: new Map() }];
   /* o carro com janela atrás das portas tem um terço a mais de chapa, e só cabe nos 250 mil triângulos com a normal podendo fugir um pouco mais da média */
   const reflexo = MALHA.reflexo * (E.janelas.fixa ? REFLEXO_DA_CHAPA_GRANDE : 1);
   /* `fino` afrouxa a malha da chapa que ninguém vê */
   const pele = (qual, recuo, material, fino = 1, folga = folgaEscondida) => {
     const chave = `${qual} ${recuo} ${fino}`;
-    if (!malhas.has(chave)) malhas.set(chave, embrulhar(C[qual], qual === 'cabine' ? C.limitesDaCabine : C.limites, { ...MALHA, corda: MALHA.corda * fino * (C.semTampa && !recuo ? 0.8 : 1), giro: Math.min(30, MALHA.giro * (fino > 1 ? 1.5 : 1)), reflexo: reflexo * fino, nivel: -recuo, ...(E.janelas.fixa && !recuo ? { quina: QUINA_DO_PE, alisar: 30 } : {}), folga: qual === 'cabine' ? undefined : folga }));
+    if (!malhas.has(chave)) malhas.set(chave, embrulhar(C[qual], qual === 'cabine' ? C.limitesDaCabine : C.limites, { ...MALHA, corda: MALHA.corda * fino * (C.semTampa && !recuo ? 0.8 : 1), giro: Math.min(30, MALHA.giro * (fino > 1 ? 1.5 : 1)), reflexo: reflexo * fino, nivel: -recuo, ...(E.janelas.fixa && !recuo ? { quina: QUINA_DO_PE, alisar: 30 } : {}), folga: qual === 'cabine' ? undefined : folga, partidas: partidas[qual] }));
     return solido(malhas.get(chave), { material, liso: 30, campo: C[qual], recuo });
   };
   /* o fundo do carro e a chapa que o arco da roda corta não se veem */

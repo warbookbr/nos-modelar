@@ -438,3 +438,37 @@ A medida acusa também o hatch, que tem a tampa em duas faces e que a pessoa ace
 A medida não vê a onda pequena onde a chapa já vira muito para o mesmo lado: um calombo de 5 mm bem na curva da cintura do `suv` dá 1,3 grau. Nos três SUVs de antes ela acusou de sobra em outras linhas.
 
 O que ainda se vê: nas listras, o para-choque de trás, que é quase plano, mostra blocos, como no hatch; na pintura quase não aparece.
+
+### O tempo de gerar e de conferir, sem mudar a forma
+
+Em 2026-12-30 a geração e as conferências do carro realista ficaram mais rápidas sem mudar um triângulo. A versão da família não subiu com isso, porque a forma, os parâmetros e as medidas não mudaram e nenhuma regra do repositório pede versão nova nesse caso. A tabela traz os segundos de `medir`, com um carro só na máquina de 4 núcleos, no código de partida e no final.
+
+| Carro | Geração | Contatos e chapa | Portas | Vão | Interior | Total | Memória de pico |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `base`, `interior` | 28,3 → 21,2 | 5,2 → 3,1 | 19,2 → 4,9 | 0,9 → 0,4 | 2,8 → 1,6 | 56,4 → 31,2 | 1,8 → 1,9 GB |
+| `hatch`, `interior` | 37,3 → 26,1 | 5,4 → 3,3 | 20,7 → 4,8 | 1,1 → 0,4 | 3,6 → 1,7 | 68,0 → 36,3 | 2,0 → 2,1 GB |
+| `suv`, `interior` | 48,5 → 34,4 | 6,1 → 3,7 | 22,2 → 5,5 | 1,3 → 0,5 | 4,4 → 2,1 | 82,5 → 46,1 | 2,6 → 2,7 GB |
+| `suv-longo`, `interior` | 53,4 → 36,7 | 6,1 → 3,6 | 21,3 → 5,6 | 1,4 → 0,4 | 5,6 → 1,8 | 87,8 → 48,1 | 2,8 → 3,0 GB |
+| `suv`, `portas` | 29,3 → 24,8 | 5,1 → 3,5 | 20,5 → 4,6 | 1,3 → 0,5 | | 56,2 → 33,4 | 1,6 → 1,6 GB |
+| `suv`, `inteiro` | 15,5 → 10,1 | 3,8 → 2,8 | | | | 19,3 → 12,9 | 0,8 → 0,9 GB |
+
+O `medir` do `interior` caiu de 44% a 47%, um pouco menos que a metade que se procurava. A corrida de `vizinhos` fazia um carro por vez, e faz dois, ou quantos se pedir com `juntos=n`. No `suv-longo`, o maior carro, ela leva 27,5 s por carro com dois, 21,9 com três e 17,7 com quatro, contra perto de 88 s antes. Com quatro sobraram 2,7 GB livres dos 16, e por isso o comando não passa de um carro para cada 3,5 GB livres.
+
+Em tempo de processador, somado o do sistema, com as duas versões intercaladas duas vezes, o hatch foi de 76,6 e 78,1 s para 44,4 e 47,2, e o `suv`, de 94,3 e 94,6 para 54,3 e 54,6: 41% e 42% a menos. A queda é menor que a do relógio porque a compilação e o coletor correm em paralelo e pesam nas duas versões.
+
+Os 81 carros de `assinaturas-do-realista.json` saíram iguais. As quatro conferências devolveram as mesmas medidas, sem arredondar, em 22 carros, dez deles vizinhos com defeito. Em cada um de dois carros plantaram-se dobradiças fora do lugar e peças deslocadas: a lista de defeitos é a mesma, e em três das centenas de linhas o último algarismo do texto muda. É a grossura ou o lugar da lasca em que a porta atravessa a carroceria. A conferência antiga recortava a carroceria em volta da porta antes de cruzar as duas, a nova cruza a carroceria inteira, e os cantos do corte se arredondam de outro jeito: a diferença medida é de até 0,002 mm³ no volume, 0,002 mm na grossura e 0,06 mm no lugar.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| A Manifold só precisa medir onde alguém pode se tocar. | Uma árvore de caixas por corpo dá a distância em todos os ângulos, e a conta cara corre onde ela não descarta, com 0,05 mm de sobra. | A conferência das portas do hatch cai de 20,7 para 4,8 s. | Fica em `conferencia-da-distancia.js`, com teste próprio. |
+| A árvore se guarda pela lista de triângulos do corpo. | As peças deslocadas de propósito, contra o código de partida. | A peça mexida leva a mesma lista e era medida no lugar antigo: 3 defeitos onde havia 21. | Ela se guarda pelos vértices e pelos triângulos, e o caso entrou no teste. |
+| O campo refaz contas que não chegam ao resultado. | Os últimos valores de cada curva guardados, e a parede que não alcança a faixa de mistura pulada por um limite que ela nunca passa. | A malha de uma chapa cai perto da metade. | Fica. |
+| O limite de uma parede pode ficar para trás quando alguém muda a parede. | O campo com a sobra infinita, em que nenhuma conta se pula, contra o normal, em 24.000 pontos de cada perfil. | Iguais nos nove perfis; com os limites 30 mm aquém, o corpo difere. | `realista-campo.test.mjs` reprova a parede mudada sem o limite dela. |
+| Contas curtas não deviam criar listas. | A memória pedida pela geração do hatch. | De 33 para 21 GB ao todo, e 3 s a menos. | Fica na malha e no enxugo. |
+| A mesma chapa com outra finura refaz a malha de partida. | Uma malha de partida por nível. | Menos de 1 s por carro. | Fica. |
+| Mais memória para o coletor do Node ajuda. | `--max-semi-space-size` em 64 e 128. | Menos de 0,5 s em 30. | Não entrou. |
+| O enxugo pode recusar cedo pela forma da face. | Três corridas de cada lado. | Dentro do ruído. | Não entrou. |
+| A chapa cortada da mesma malha pode ser um sólido só. | Guardar o sólido entre os cortes. | O hatch cai 1,5 s, e a assinatura muda. | Não entrou. |
+| A porta pode sair só da chapa em volta dela. | Recortar a lataria antes de cortar a porta. | Menos de 1 s, e a assinatura muda. | Não entrou. |
+
+O que resta da geração do hatch, 26 s, se divide entre cerca de 10 s de malhas da chapa, 3 s de enxugo, perto de 10 s de cortes da Manifold, sem um corte que pese sozinho, e 2 s de coletor. O vizinho 7 do perfil `alto` para o gerador com erro no código de partida e no final: a linha da porta não acha a chapa num ponto, em `realista.js`. O contrato aceita as medidas dele, e a falha continua aberta.

@@ -12,6 +12,7 @@
 
    O que se atravessa e o que ficou solto quem mede é `conferirRealista`, e o curso das portas contra tudo o que fica parado, `conferirPortas`: as duas
    veem as peças da cabine como as outras. Medidas em mm e graus. */
+import { distanciaEntre, menorFolga, poseDa } from './conferencia-da-distancia.js';
 import { ANGULOS_DO_CURSO } from './conferencia-das-portas.js';
 import { PARTES_DO_INTERIOR_REALISTA } from './realista-interior.js';
 import { ATE_ONDE_PINTA, eixoDaPorta, girarCorpo, portasDoCarro } from './realista-portas.js';
@@ -47,8 +48,13 @@ export function vistaDe(olho, corpos) {
     const id = donos.push([c, i]) - 1;
     for (const f of faces) {
       /* a parte do triângulo à frente do olho, a 2 mm ou mais */
-      let pts = p.map((q) => [q[f.eixo] * f.sentido, q[f.a], q[f.b]]);
-      if (pts.every((q) => q[0] < 2)) continue;
+      const { eixo, sentido, a, b } = f;
+      const [d0, d1, d2] = [p[0][eixo] * sentido, p[1][eixo] * sentido, p[2][eixo] * sentido];
+      if (d0 < 2 && d1 < 2 && d2 < 2) continue;
+      /* inteiro fora de um dos quatro lados da face */
+      const fora = (k) => (p[0][k] > d0 && p[1][k] > d1 && p[2][k] > d2) || (-p[0][k] > d0 && -p[1][k] > d1 && -p[2][k] > d2);
+      if (fora(a) || fora(b)) continue;
+      let pts = p.map((q) => [q[eixo] * sentido, q[a], q[b]]);
       if (pts.some((q) => q[0] < 2)) pts = pts.flatMap((q, k) => { const r = pts[(k + 1) % 3]; const u = (2 - q[0]) / (r[0] - q[0]); return [...(q[0] >= 2 ? [q] : []), ...((q[0] >= 2) !== (r[0] >= 2) ? [q.map((v, s) => v + (r[s] - v) * u)] : [])]; });
       const tela = pts.map(([d, x, y]) => [((x / d + 1) / 2) * LADO, ((y / d + 1) / 2) * LADO, 1 / d]);
       for (let k = 1; k + 1 < tela.length; k += 1) {
@@ -147,19 +153,23 @@ const [DA_PRATELEIRA, DO_LADO_A_PAREDE] = [2500, 110];
 export function buracosDaPrateleira({ vertices, triangulos }, { y, z }, naChapa) {
   const buracos = [];
   const perto = triangulos.map((t) => t.map((v) => vertices[v])).filter((t) => Math.min(...t.map((p) => p[2])) < z && Math.max(...t.map((p) => p[2])) > z - DA_PRATELEIRA);
-  for (let c = z - 12.3; c > z - DA_PRATELEIRA; c -= 25) for (let a = -900.7; a < 900; a += 25) {
-    if (naChapa(a, y, c) > -DO_LADO_A_PAREDE) continue;
-    let alto = -Infinity;
-    for (const [p, q, r] of perto) {
-      const area = (q[0] - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (q[2] - p[2]);
-      if (Math.abs(area) < 1e-9) continue;
-      const u = ((a - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (c - p[2])) / area;
-      const w = ((q[0] - p[0]) * (c - p[2]) - (a - p[0]) * (q[2] - p[2])) / area;
-      if (u < 0 || w < 0 || u + w > 1) continue;
-      const h = p[1] + (q[1] - p[1]) * u + (r[1] - p[1]) * w;
-      if (h < y + 5 && h > alto) alto = h;
+  for (let c = z - 12.3; c > z - DA_PRATELEIRA; c -= 25) {
+    /* só a face que passa por esta linha, com sobra, pode estar debaixo de um ponto dela */
+    const naLinha = perto.filter(([p, q, r]) => Math.min(p[2], q[2], r[2]) < c + 10 && Math.max(p[2], q[2], r[2]) > c - 10);
+    for (let a = -900.7; a < 900; a += 25) {
+      if (naChapa(a, y, c) > -DO_LADO_A_PAREDE) continue;
+      let alto = -Infinity;
+      for (const [p, q, r] of naLinha) {
+        const area = (q[0] - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (q[2] - p[2]);
+        if (Math.abs(area) < 1e-9) continue;
+        const u = ((a - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (c - p[2])) / area;
+        const w = ((q[0] - p[0]) * (c - p[2]) - (a - p[0]) * (q[2] - p[2])) / area;
+        if (u < 0 || w < 0 || u + w > 1) continue;
+        const h = p[1] + (q[1] - p[1]) * u + (r[1] - p[1]) * w;
+        if (h < y + 5 && h > alto) alto = h;
+      }
+      if (alto < y - 2) buracos.push([a, alto, c]);
     }
-    if (alto < y - 2) buracos.push([a, alto, c]);
   }
   return buracos;
 }
@@ -213,9 +223,11 @@ export const conferirInterior = (carro) => naOficina(() => {
   deDentro.forEach((c, i) => { const n = solidos[i].pedacos().length; if (n !== 1) defeitos.push(`inteira: ${c.nome} tem ${n} pedaços`); });
   const tudo = unir(solidos);
   for (const porta of portasDoCarro(carro.eixos)) {
-    let livre = { folga: Infinity };
-    const daPorta = corpos.filter((c) => c.porta === porta && c.parte === 'portas');
-    for (const g of ANGULOS_DO_CURSO) { const folga = unir(daPorta.map((c) => solido(girarCorpo(c, eixoDaPorta(carro.eixos, porta), g), { material: c.parte }))).m.minGap(tudo.m, 60); if (folga < livre.folga) livre = { folga, graus: g }; }
+    const [daPorta, eixo] = [corpos.filter((c) => c.porta === porta && c.parte === 'portas'), eixoDaPorta(carro.eixos, porta)];
+    const { folga, i } = menorFolga(ANGULOS_DO_CURSO.length,
+      (k, ate) => distanciaEntre({ corpos: daPorta, pose: poseDa(eixo, ANGULOS_DO_CURSO[k]) }, { corpos: deDentro }, ate),
+      (k, ate) => unir(daPorta.map((c) => solido(girarCorpo(c, eixo, ANGULOS_DO_CURSO[k]), { material: c.parte }))).m.minGap(tudo.m, ate), 60);
+    const livre = { folga, graus: ANGULOS_DO_CURSO[i] };
     medidas.folgaDaPorta[porta] = livre;
     if (livre.folga < FOLGA_DA_PORTA) defeitos.push(`forro: a porta ${porta} chega a ${livre.folga.toFixed(2)} mm do que há na cabine, a ${livre.graus} graus`);
   }
