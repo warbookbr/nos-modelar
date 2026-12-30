@@ -5,6 +5,7 @@
    Mede também a largura da fresta de cada porta fechada, o ponto mais apertado do curso, que não desce de `FOLGA_NO_CURSO`, com as dobradiças de fora,
    porque o pino fica no furo do olhal, e se cada porta é uma peça só, com um vão, o da janela.
    Medidas em mm e graus. */
+import { MARGEM, distanciaEntre, menorFolga, poseDa } from './conferencia-da-distancia.js';
 import { LIMITES } from './conferencia-do-realista.js';
 import { normal } from './realista-campo.js';
 import { CURSO_DA_PORTA, LARGURA_DA_FRESTA, eixoDaPorta, girarCorpo, portasDoCarro } from './realista-portas.js';
@@ -61,46 +62,41 @@ export const conferirPortas = (carro, { eixos = carro.eixos, portas = portasDoCa
   const semDobradica = (c) => c.parte !== 'dobradicas';
   const aCasca = juntar(parado.filter(semDobradica));
   const asFixas = juntar(parado.filter((c) => !semDobradica(c)));
+  /* onde procurar o ponto mais apertado e quem encosta: a peneira de `conferencia-da-distancia.js` olha todos os ângulos, e a Manifold faz a conta nos que ela não
+     descarta. Quem não se toca nem está dentro do outro não divide volume */
+  const pose = (porta, g) => poseDa(eixoDaPorta(eixos, porta), g);
+  const daquela = (porta, servem = () => true) => corpos.filter((c) => c.porta === porta && servem(c));
+  const [quemFica, quemSegura] = [parado.filter(semDobradica), parado.filter((c) => !semDobradica(c))];
   const guardadas = new Map();
   const noAngulo = (porta, g) => { const chave = `${porta} ${g}`; if (!guardadas.has(chave)) guardadas.set(chave, daPorta(porta, g)); return guardadas.get(chave); };
-  /* a caixa por onde a porta passa, com a distância que se procura: a carroceria fora dela não muda medida nenhuma */
-  const emVolta = (solidos) => {
-    const caixas = solidos.map((q) => q.caixa());
-    const de = [0, 1, 2].map((k) => Math.min(...caixas.map((c) => c.min[k])) - PERTO - 1);
-    const ate = [0, 1, 2].map((k) => Math.max(...caixas.map((c) => c.max[k])) + PERTO + 1);
-    return caixa(...[0, 1, 2].map((k) => [de[k], ate[k]]), { material: 'carroceria' });
-  };
-  /* duas peças que não encostam só dividem volume quando uma está inteira dentro da outra: basta um ponto de cada uma */
-  const pontos = (lista) => unir(lista.map((c) => caixa(...[0, 1, 2].map((k) => [c.vertices[0][k] - 0.05, c.vertices[0][k] + 0.05]), { material: c.parte })));
-  const dela = (porta, g) => corpos.filter((c) => c.porta === porta && semDobradica(c)).map((c) => girarCorpo({ ...c, vertices: [c.vertices[0]] }, eixoDaPorta(eixos, porta), g));
-  const daCasca = pontos(parado.filter(semDobradica));
-  const dentro = (a, osDeA, b, osDeB) => osDeA.comum(b).volume() > 0 || osDeB.comum(a).volume() > 0;
   const apertada = (quem, { folga, graus }) => { if (folga < FOLGA_NO_CURSO) defeitos.push(`folga: ${quem} chega a ${folga.toFixed(2)} mm, a ${[graus].flat().join(' e ')} graus, e o mínimo é ${FOLGA_NO_CURSO}`); };
   for (const porta of portas) {
-    let livre = { folga: Infinity };
-    const [asSuas, moveis] = [semDobradica, (c) => !semDobradica(c)].map((servem) => (corpos.some((c) => c.porta === porta && servem(c)) ? ANGULOS_DO_CURSO.map((g) => daPorta(porta, g, servem)) : null));
-    const casca = aCasca.comum(emVolta([...asSuas, ...(moveis ?? [])]));
-    ANGULOS_DO_CURSO.forEach((g, i) => {
-      const folga = asSuas[i].m.minGap(casca.m, PERTO);
-      /* o que não encosta não se atravessa, e a conta do volume, que é a cara, fica para as dobradiças e para quem encosta */
-      const pares = [...(folga > 0 && !dentro(asSuas[i], pontos(dela(porta, g)), casca, daCasca) ? [] : [[asSuas[i], casca]]), ...(asFixas ? [[asSuas[i], asFixas]] : []), ...(moveis ? [[moveis[i], casca], ...(asFixas ? [[moveis[i], asFixas]] : [])] : [])];
+    const [asSuas, moveis] = [semDobradica, (c) => !semDobradica(c)].map((servem) => { const feitas = new Map(); return { corpos: daquela(porta, servem), em: (g) => { if (!feitas.has(g)) feitas.set(g, daPorta(porta, g, servem)); return feitas.get(g); } }; });
+    const encostam = (a, b, g, m) => a.corpos.length && b.length && distanciaEntre({ corpos: a.corpos, pose: pose(porta, g) }, { corpos: b }, MARGEM) < MARGEM ? [[a.em(g), m]] : [];
+    const { folga, i, tocam } = menorFolga(ANGULOS_DO_CURSO.length,
+      (k, ate) => distanciaEntre({ corpos: asSuas.corpos, pose: pose(porta, ANGULOS_DO_CURSO[k]) }, { corpos: quemFica }, ate),
+      (k, ate) => asSuas.em(ANGULOS_DO_CURSO[k]).m.minGap(aCasca.m, ate), PERTO);
+    for (const [k, g] of ANGULOS_DO_CURSO.entries()) {
+      const pares = [...(tocam.includes(k) ? [[asSuas.em(g), aCasca]] : []), ...encostam(asSuas, quemSegura, g, asFixas), ...encostam(moveis, quemFica, g, aCasca), ...encostam(moveis, quemSegura, g, asFixas)];
       const [mal] = pares.map(([a, b]) => cruzam(a, b)).filter(Boolean).sort((p, q) => q.volume - p.volume);
       if (mal) defeitos.push(`curso: a porta ${porta} a ${g} graus atravessa a carroceria, ${texto(mal)}`);
-      if (folga < livre.folga) livre = { folga, graus: g };
-    });
+    }
+    const livre = { folga, graus: ANGULOS_DO_CURSO[i] };
     medidas.livre[porta] = livre;
     apertada(`a porta ${porta}`, livre);
   }
   for (const lado of ['Esq', 'Dir']) {
     const [frente, tras] = [`dianteira${lado}`, `traseira${lado}`];
     if (!portas.includes(frente) || !portas.includes(tras)) continue;
-    let perto = { folga: Infinity };
-    for (const a of DAS_DUAS) for (const b of DAS_DUAS) {
-      const folga = noAngulo(frente, a).m.minGap(noAngulo(tras, b).m, PERTO);
-      const mal = folga > 0 && !dentro(noAngulo(frente, a), pontos(dela(frente, a)), noAngulo(tras, b), pontos(dela(tras, b))) ? null : cruzam(noAngulo(frente, a), noAngulo(tras, b));
+    const pares = DAS_DUAS.flatMap((a) => DAS_DUAS.map((b) => [a, b]));
+    const { folga, i, tocam } = menorFolga(pares.length,
+      (k, ate) => distanciaEntre({ corpos: daquela(frente), pose: pose(frente, pares[k][0]) }, { corpos: daquela(tras), pose: pose(tras, pares[k][1]) }, ate),
+      (k, ate) => noAngulo(frente, pares[k][0]).m.minGap(noAngulo(tras, pares[k][1]).m, ate), PERTO);
+    for (const [a, b] of tocam.map((k) => pares[k])) {
+      const mal = cruzam(noAngulo(frente, a), noAngulo(tras, b));
       if (mal) defeitos.push(`curso: as portas ${frente} a ${a} graus e ${tras} a ${b} graus se atravessam, ${texto(mal)}`);
-      if (folga < perto.folga) perto = { folga, graus: [a, b] };
     }
+    const perto = { folga, graus: pares[i] };
     medidas.livre[`entre as portas ${lado}`] = perto;
     apertada(`entre as portas ${frente} e ${tras}, a folga`, perto);
   }

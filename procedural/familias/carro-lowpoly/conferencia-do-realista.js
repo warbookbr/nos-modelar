@@ -16,6 +16,7 @@
    - as medidas do carro contra as pedidas, sem os retrovisores.
 
    Não mede se a forma agrada nem se a peça está no lugar certo: isso é a imagem e a pessoa. */
+import { MARGEM, distanciaEntre } from './conferencia-da-distancia.js';
 import { noCaminho, normal } from './realista-campo.js';
 import { caixa, naOficina, solido } from './realista-solidos.js';
 import { FRESTA_DA_LENTE } from './realista-luzes.js';
@@ -160,9 +161,12 @@ function contatos(pecas) {
   const cruzadas = [];
   pecas.forEach((a, i) => pecas.slice(i + 1).forEach((b) => {
     if (!tocam(a.s, b.s, LIMITES.encosto)) return;
-    const comum = a.s.comum(b.s);
-    if (comum.volume() > LIMITES.ruido) for (const q of comum.pedacos()) { const grossura = (2 * q.volume()) / q.m.surfaceArea(); if (q.volume() > LIMITES.ruido && grossura > LIMITES.cruzada) cruzadas.push(`${a.nome} e ${b.nome}, ${Math.round(q.volume())} mm³ de ${grossura.toFixed(2)} mm`); }
-    if (a.s.m.minGap(b.s.m, LIMITES.encosto * 2) <= LIMITES.encosto) { vizinhas.get(a).push(b); vizinhas.get(b).push(a); }
+    /* a peneira acha quem fica longe, e a Manifold faz a conta de quem se toca e de quem está na beira do limite */
+    const d = distanciaEntre(a, b, LIMITES.encosto + MARGEM);
+    if (d >= LIMITES.encosto + MARGEM) return;
+    const comum = d < MARGEM && a.s.comum(b.s);
+    if (comum && comum.volume() > LIMITES.ruido) for (const q of comum.pedacos()) { const grossura = (2 * q.volume()) / q.m.surfaceArea(); if (q.volume() > LIMITES.ruido && grossura > LIMITES.cruzada) cruzadas.push(`${a.nome} e ${b.nome}, ${Math.round(q.volume())} mm³ de ${grossura.toFixed(2)} mm`); }
+    if (d < LIMITES.encosto - MARGEM || a.s.m.minGap(b.s.m, LIMITES.encosto * 2) <= LIMITES.encosto) { vizinhas.get(a).push(b); vizinhas.get(b).push(a); }
   }));
   const presas = new Set([pecas.find((p) => p.parte === 'carroceria')]);
   for (const p of presas) for (const q of vizinhas.get(p)) presas.add(q);
@@ -280,7 +284,7 @@ function conferir(carro) {
   }
 
   if (soma.length) return { medidas, defeitos };
-  const pecas = corpos.map((c) => ({ parte: c.parte, nome: c.nome, s: solido(c, { material: c.parte }) }));
+  const pecas = corpos.map((c) => ({ parte: c.parte, nome: c.nome, s: solido(c, { material: c.parte }), corpos: [c] }));
   const { soltas, cruzadas } = contatos(pecas);
   for (const c of pecas.filter((p) => ['farois', 'lanternas', 'lentes'].includes(p.parte) && p.nome.endsWith('Esq') && !p.nome.startsWith('caixa'))) {
     const dona = pecas.find((p) => p.nome === `caixaDo${/(Farol|Lanterna)Esq$/.exec(c.nome)[0]}`);
