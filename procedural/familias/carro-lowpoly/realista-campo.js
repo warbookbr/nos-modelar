@@ -110,7 +110,11 @@ export function campoDoCarro(E, { sobra = 1 } = {}) {
   const rodas = [A.zD, A.zT];
   /* o volume do para-lama acaba antes da linha da porta, para ela correr só na parede */
   const atePorta = rodas.map((zc) => Math.min(Infinity, ...Object.values(E.portas).flat().filter(([z, y]) => y < A.R + 0.6 * A.raioDoArco && (zc > zMeio ? z > zMeio : z < zMeio)).map(([z, y]) => Math.hypot(z - zc, y - A.R) - A.raioDoArco)));
-  const largoDoArco = atePorta.map((d) => Math.max(40 * e, Math.min(v.largoDoArco, 0.95 * d)));
+  /* no carro baixo ele alcançava a linha do ombro e a afundava até 4 mm entre as rodas: entre o arco e ela sobra pouca chapa, e ele encolhe com ela. Onde não sobra quase
+     nada o ombro nasce dele, e o vale entre as rodas é a forma */
+  const ateOOmbro = yOmbroAlto - 50 - A.R - A.raioDoArco;
+  const noOmbro = ateOOmbro > 60 ? 1.1 * ateOOmbro : Infinity;
+  const largoDoArco = atePorta.map((d) => Math.max(40 * e, Math.min(v.largoDoArco, 0.95 * d, noOmbro)));
   /* a barriga fica a 0,62 da altura da chapa. Dela para baixo a parede fecha até a soleira; para cima, cai o bastante para chegar ao pé da
      janela já na inclinação dela, e a janela segue dali. A curvatura nunca troca de lado */
   const [xAlto, yAltoDaEstufa] = E.estufa[1];
