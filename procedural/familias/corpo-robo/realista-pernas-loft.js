@@ -2,6 +2,7 @@
    e a faixa de casca, um arco com espessura que serve de placa sobreposta ou de aba em volta de um motor. Devolvem `{ vertices, faces, normais }`, fechadas e viradas para fora. */
 import { solido } from './carcaca-solidos.js';
 import { perfil } from './realista-solidos.js';
+import { coluna, detalhe, grade, manter } from './realista-detalhe.js';
 
 export { perfil };
 
@@ -56,7 +57,8 @@ function alturas(de, ate, { passo, borda, redondo = borda, sulcos = [], extras =
 
 /** O loft das voltas `secao(h, entra)` de `de` a `ate` no `eixo`. `borda` é quanto a ponta entra e `redondo` o comprimento em que ela entra. */
 export function malha({ de, ate, eixo = 1, passo, borda = 4, redondo, sulcos, extras, secao, vinco = 40 }) {
-  const aneis = alturas(de, ate, { passo, borda, redondo, sulcos, extras }).map(([h, entra]) => secao(h, entra).map((q) => no3(eixo, h, q)));
+  const lista = alturas(de, ate, { passo, borda, redondo, sulcos, extras }).map(([h, entra]) => secao(h, entra).map((q) => no3(eixo, h, q)));
+  const aneis = detalhe() ? grade(lista).aneis : lista;
   const n = aneis[0].length, V = aneis.flat(), F = [];
   for (let a = 0; a + 1 < aneis.length; a += 1) for (let i = 0; i < n; i += 1) {
     const j = (i + 1) % n, p = a * n, q = p + n;
@@ -67,6 +69,14 @@ export function malha({ de, ate, eixo = 1, passo, borda = 4, redondo, sulcos, ex
     for (let i = 0; i < n; i += 1) { const j = (i + 1) % n; F.push(ultimo ? [c, base + i, base + j] : [c, base + j, base + i]); }
   }
   return orientar(V, F, vinco);
+}
+
+/* o anel do arco é a folha de fora seguida da de dentro ao contrário: os pontos saem aos pares, um de cada folha, e as pontas do arco ficam */
+function arcoMagro(aneis) {
+  const n = aneis[0].length, m = n / 2, meias = aneis.flatMap((a) => [a.slice(0, m), a.slice(m).reverse()]);
+  const ficam = manter(meias), colunas = [...ficam, ...ficam.map((i) => n - 1 - i).reverse()];
+  const linhas = manter(colunas.map((j) => coluna(aneis, j)));
+  return linhas.map((i) => colunas.map((j) => aneis[i][j]));
 }
 
 /**
@@ -87,7 +97,8 @@ export function faixa({ eixo = 2, de, ate, passo, borda = 2, centro, dentro, for
     for (let i = ts.length - 1; i >= 0; i -= 1) arco.push(volta(h, ts[i], d + e + some(i) * ((f - d) / 2 - e - 0.2) * 0.8));
     return arco;
   };
-  const aneis = alturas(de, ate, { passo, borda }).map(([h, entra]) => secao(h, entra).map((q) => no3(eixo, h, q)));
+  const lista = alturas(de, ate, { passo, borda }).map(([h, entra]) => secao(h, entra).map((q) => no3(eixo, h, q)));
+  const aneis = detalhe() ? arcoMagro(lista) : lista;
   const n2 = aneis[0].length, m = n2 / 2, V = aneis.flat(), F = [];
   for (let a = 0; a + 1 < aneis.length; a += 1) for (let i = 0; i < n2; i += 1) {
     const j = (i + 1) % n2, p = a * n2, q = p + n2;

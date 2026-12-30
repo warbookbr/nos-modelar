@@ -3,6 +3,7 @@
 import { cruz, menos, soma, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
 import { solido } from './carcaca-solidos.js';
 import { curva, noRetangulo } from './realista-solidos.js';
+import { coluna, detalhe, grade, manter } from './realista-detalhe.js';
 
 const misto = (a, b, t) => a + (b - a) * t;
 const valor = (x, t) => (typeof x === 'function' ? x(t) : x);
@@ -62,8 +63,14 @@ export function placa(L, { u0 = 0, u1 = 1, h0, h1, fora = 0, grossura = 6, borda
     return [volta ? s : misto(valor(u0, h), valor(u1, h), s), h];
   });
   const em = (s, t, d) => { const [u, h] = emST(s, t); return L.afastado(u, h, d); };
-  const S = volta ? Array.from({ length: n }, (_, i) => [i / n, 0]) : com(passos(comprimento((s) => em(s, 0.5, 0)), borda, n, degraus), se);
-  const T = com(passos(comprimento((t) => em(0.5, t, 0)), borda, m, degraus), te);
+  let S = volta ? Array.from({ length: n }, (_, i) => [i / n, 0]) : com(passos(comprimento((s) => em(s, 0.5, 0)), borda, n, degraus), se);
+  let T = com(passos(comprimento((t) => em(0.5, t, 0)), borda, m, degraus), te);
+  if (detalhe()) {
+    /* a grade é escolhida pela face de fora, com a beirada redonda */
+    const frente = S.map(([s, qs]) => T.map(([t, qt]) => em(s, t, (typeof fora === 'function' ? fora(s, t) : fora) - Math.max(qs, qt) * Math.min(borda, grossura * 0.8))));
+    const deS = manter(T.map((_, j) => coluna(frente, j)), { fechada: volta, minimo: volta ? 8 : 2 }), deT = manter(deS.map((i) => frente[i]));
+    [S, T] = [deS.map((i) => S[i]), deT.map((j) => T[j])];
+  }
   const I = S.length, J = T.length, V = [], F = [];
   for (const dentro of [false, true]) for (const [s, qs] of S) for (const [t, qt] of T) {
     const q = Math.max(qs, qt), d = typeof fora === 'function' ? fora(s, t) : fora;
@@ -99,7 +106,10 @@ export function placa(L, { u0 = 0, u1 = 1, h0, h1, fora = 0, grossura = 6, borda
 export function miolo(L, { fora = 0, borda = 8, n = 40, m = 14, de = L.h0, ate = L.h1 }) {
   const b = Math.min(borda, (ate - de) * 0.3), q = [[0, 1], [0.29, 0.29], [1, 0]];
   const niveis = [...q.map(([a, e]) => [de + a * b, e]), ...Array.from({ length: m - 1 }, (_, i) => [de + b + ((ate - de - 2 * b) * (i + 1)) / m, 0]), ...q.slice().reverse().map(([a, e]) => [ate - a * b, e])];
-  const V = niveis.flatMap(([h, e]) => Array.from({ length: n }, (_, i) => L.afastado(i / n, h, fora - e * b))), F = [], K = niveis.length;
+  let lista = niveis.map(([h, e]) => Array.from({ length: n }, (_, i) => L.afastado(i / n, h, fora - e * b)));
+  if (detalhe()) lista = grade(lista, { minimo: 8 }).aneis;
+  const V = lista.flat(), F = [], K = lista.length;
+  n = lista[0].length;
   for (let k = 0; k + 1 < K; k += 1) for (let i = 0; i < n; i += 1) {
     const j = (i + 1) % n, p = k * n, s = p + n;
     F.push([p + i, p + j, s + j], [p + i, s + j, s + i]);
@@ -115,10 +125,18 @@ export function miolo(L, { fora = 0, borda = 8, n = 40, m = 14, de = L.h0, ate =
  * A calota: de uma beirada `h0(u)` até o alto do loft, fechada num ponto, para o contorno do alto não ter quina. `grossura` mm de parede e a beirada de raio `borda`.
  */
 export function calota(L, { h0, fora = 4, grossura = 6, borda = 3, n = 48, m = 14 }) {
-  const V = [], F = [], niveis = [[0, 1], [0.012, 0.3], [0.04, 0], ...Array.from({ length: m }, (_, i) => [0.04 + 0.96 * Math.sin((Math.PI / 2) * ((i + 1) / (m + 0.35))) ** 0.9, 0])];
+  let niveis = [[0, 1], [0.012, 0.3], [0.04, 0], ...Array.from({ length: m }, (_, i) => [0.04 + 0.96 * Math.sin((Math.PI / 2) * ((i + 1) / (m + 0.35))) ** 0.9, 0])];
+  let us = Array.from({ length: n }, (_, i) => i / n);
+  const V = [], F = [];
+  if (detalhe()) {
+    const frente = us.map((u) => niveis.map(([t, q]) => L.afastado(u, misto(h0(u), L.h1, t), fora - q * borda)));
+    const deU = manter(niveis.map((_, j) => coluna(frente, j)), { fechada: true, minimo: 8 }), deT = manter(deU.map((i) => frente[i]));
+    [us, niveis] = [deU.map((i) => us[i]), deT.map((j) => niveis[j])];
+    n = us.length;
+  }
   const J = niveis.length;
   for (const dentro of [false, true]) for (let i = 0; i < n; i += 1) {
-    const u = i / n, base = h0(u);
+    const u = us[i], base = h0(u);
     for (const [t, q] of niveis) V.push(L.afastado(u, misto(base, L.h1, t), dentro ? fora - grossura : fora - q * borda));
   }
   const id = (d, i, j) => d * n * J + (i % n) * J + j;
@@ -139,11 +157,17 @@ export function calota(L, { h0, fora = 4, grossura = 6, borda = 3, n = 48, m = 1
  * A moldura em degrau: um anel entre dois contornos fechados `fora(k)` e `dentro(k)` em `[u, h]`, com o corte `[[w, mm]]` (w de 0, o contorno de fora, a 1, o de dentro) fechado sobre si.
  */
 export function moldura(L, { de, ate, corte, n = 44, vinco = 30 }) {
-  const V = [], F = [], J = corte.length;
-  for (let i = 0; i < n; i += 1) {
+  const F = [];
+  let lista = Array.from({ length: n }, (_, i) => {
     const a = de(i / n), b = ate(i / n);
-    for (const [w, d] of corte) V.push(L.afastado(misto(a[0], b[0], w), misto(a[1], b[1], w), d));
+    return corte.map(([w, d]) => L.afastado(misto(a[0], b[0], w), misto(a[1], b[1], w), d));
+  });
+  if (detalhe()) {
+    const volta = manter(corte.map((_, j) => coluna(lista, j)), { fechada: true, minimo: 8 }), secao = manter(volta.map((i) => lista[i]), { fechada: true, minimo: 3 });
+    lista = volta.map((i) => secao.map((j) => lista[i][j]));
   }
+  const V = lista.flat(), J = lista[0].length;
+  n = lista.length;
   for (let i = 0; i < n; i += 1) for (let j = 0; j < J; j += 1) {
     const p = i * J + j, q = i * J + ((j + 1) % J), r = ((i + 1) % n) * J + j, s = ((i + 1) % n) * J + ((j + 1) % J);
     F.push([p, r, s], [p, s, q]);

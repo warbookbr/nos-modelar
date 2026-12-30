@@ -138,7 +138,7 @@ function noEixo(p, e, s, [a, b, c]) {
 export function folgasDasFaces(robo, pecas = robo.blocos, graus = () => 0) {
   const saida = {};
   for (const m of pecas.filter((q) => q.motor)) {
-    const { osso, eixo: e, centro, diametro, espessura } = m.motor, meio = m.vertices.reduce((s, v) => s + v[e] / m.vertices.length, 0);
+    const { osso, eixo: e, centro, diametro, espessura } = m.motor, noEixoDele = m.vertices.map((v) => v[e]), meio = (Math.min(...noEixoDele) + Math.max(...noEixoDele)) / 2;
     const tris = pecas.filter((q) => q.osso === osso && !q.motor).flatMap((q) => q.faces.map((f) => f.map((i) => q.vertices[i])));
     /* o suporte que gira `g` graus em volta do motor é o mesmo que o ponto de medida girar `-g` em volta do eixo do osso */
     const junta = robo.motores.ossos.find((o) => o.nome === osso), pivo = vezes(junta.pivo, 1000), giro = giroNoEixo(Object.values(junta.eixos)[0], -graus(junta) * GRAU);
@@ -146,7 +146,7 @@ export function folgasDasFaces(robo, pecas = robo.blocos, graus = () => 0) {
       let menor = null;
       for (const r of [0, 0.3, 0.55]) for (let k = 0; k < (r ? 16 : 1); k += 1) {
         const p = [...centro], t = (2 * Math.PI * (k + 0.37)) / 16;
-        /* a face é a do disco gerado, e não a do arranjo: um disco deslocado muda a folga */
+        /* a face é a do disco gerado, e não a do arranjo: um disco deslocado muda a folga. O meio é o dos extremos, porque a média dos vértices anda para o lado que tem chanfro */
         p[e] = meio + (s * espessura) / 2;
         p[(e + 1) % 3] += r * (diametro / 2) * Math.cos(t); p[(e + 2) % 3] += r * (diametro / 2) * Math.sin(t);
         const no = soma(pivo, girar(giro, menos(p, pivo)));

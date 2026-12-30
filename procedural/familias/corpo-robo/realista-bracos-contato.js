@@ -24,6 +24,9 @@ export function contatoDasMaos(robo, mov, { clipe = clipeComDedos(mov, robo.moto
   const c = cena({ ...robo, blocos: [] }, { ...mov, clipe }), de = mov.palmas ? mov.palmas.de + 0.35 : 0;
   const maos = lados.map((L) => ({ L, pecas: robo.blocos.filter((q) => q.osso === `mao.${L}` && q.nome === `mao.${L}`).map((q) => ({ parte: 'palma', q })).concat(
     robo.blocos.filter((q) => new RegExp(`^(${DEDOS.join('|')})-\\d\\.${L}$`).test(q.osso) || (q.osso === `mao.${L}` && !q.motor)).map((q) => ({ parte: q.nome.match(/^(\w+)-\d-ponta/)?.[1] ?? null, q }))) }));
+  /* sem peça com o nome esperado a distância ficaria em 0, que se lê como contato perfeito */
+  const faltam = maos.flatMap((m) => ['palma', ...DEDOS].filter((d) => !m.pecas.some((x) => x.parte === d)).map((d) => `${d}.${m.L}`));
+  if (faltam.length) throw new Error(`contatoDasMaos: nenhuma peça de ${faltam.join(', ')}; a palma se chama mao.E e a ponta, indicador-3-ponta.E`);
   for (const m of maos) for (const x of m.pecas) x.pontos = amostras(x.q, PASSO);
   const saida = Object.fromEntries(lados.map((L) => [L, { palma: 0, pontas: Object.fromEntries(DEDOS.map((d) => [d, 0])), entrada: 0 }]));
   for (let k = 0; k < instantes; k += 1) {

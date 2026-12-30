@@ -127,7 +127,7 @@ function acerta(no, p, d) {
     const u = menos(b, a), v = menos(c, a), h = cruz(d, v), det = escalar(u, h);
     if (Math.abs(det) < 1e-9) return false;
     const s = menos(p, a), x = escalar(s, h) / det, q = cruz(s, u), y = escalar(d, q) / det;
-    return x >= -1e-6 && y >= -1e-6 && x + y <= 1 + 1e-6;
+    return x >= -1e-6 && y >= -1e-6 && x + y <= 1 + 1e-6 && escalar(v, q) / det >= 0;
   });
 }
 
@@ -165,5 +165,35 @@ export function vaosNasEmendas(robo, { pecas = robo.blocos, passo = 1.5 } = {}) 
       }
     }
     return { nome, raios, vazados };
+  });
+}
+
+export const ALCANCE_DO_FURO = 3, FRENTE = 0.6;
+
+/** Cada `contorno-da-X` que aparece por cima de `X`, a peça que ele emoldura: quantos pontos à vista do contorno têm a face de `X` logo atrás, e a maior altura em mm. Os dois são do mesmo osso,
+ * e por isso nenhuma medida de contato os compara. Só contam as faces viradas para fora do osso, e não as beiradas. */
+export function contornosQueFuram(pecas, { passo = 2 } = {}) {
+  const meio = (V) => vezes(V.reduce((s, v) => soma(s, v), [0, 0, 0]), 1 / V.length), triangulos = (q) => q.faces.map((f) => f.map((i) => q.vertices[i]));
+  return pecas.filter((q) => q.nome.startsWith('contorno-da-')).flatMap((q) => {
+    const dona = pecas.find((x) => x.nome === q.nome.slice('contorno-da-'.length));
+    if (!dona) return [{ peca: q.nome, pontos: 0, mm: null }];
+    const doOsso = pecas.filter((x) => x.osso === q.osso), todas = arvore(doOsso.flatMap(triangulos));
+    const [dx, , dz] = menos(meio(dona.vertices), meio(doOsso.flatMap((x) => x.vertices))), fora = unitario([dx, 0, dz]);
+    const deFrente = (x) => triangulos(x).map((t) => ({ t, n: cruz(menos(t[1], t[0]), menos(t[2], t[0])) })).filter(({ n }) => Math.hypot(...n) > 1e-9).map(({ t, n }) => ({ t, n: unitario(n) })).filter(({ n }) => escalar(n, fora) > FRENTE);
+    const faces = deFrente(dona);
+    let pontos = 0, mm = 0;
+    for (const { t: [a, b, d], n } of deFrente(q)) {
+      const u = menos(b, a), v = menos(d, a), k = Math.max(2, Math.ceil(Math.max(Math.hypot(...u), Math.hypot(...v)) / passo));
+      for (let i = 0; i <= k; i += 1) for (let j = 0; i + j <= k; j += 1) {
+        const p = soma(a, soma(vezes(u, i / k), vezes(v, j / k)));
+        /* a altura de p sobre a face de X, pelo raio que volta contra a normal do contorno */
+        const alturas = faces.flatMap((f) => {
+          const longe = escalar(menos(p, f.t[0]), f.n) / escalar(f.n, n), no = menos(p, vezes(n, longe));
+          return longe > 0.05 && longe < ALCANCE_DO_FURO && [0, 1, 2].every((e) => escalar(cruz(menos(f.t[(e + 1) % 3], f.t[e]), menos(no, f.t[e])), f.n) >= -1e-6) ? [longe] : [];
+        });
+        if (alturas.length && !acerta(todas, soma(p, vezes(n, 0.02)), n)) { pontos += 1; mm = Math.max(mm, ...alturas); }
+      }
+    }
+    return pontos ? [{ peca: q.nome, pontos, mm }] : [];
   });
 }

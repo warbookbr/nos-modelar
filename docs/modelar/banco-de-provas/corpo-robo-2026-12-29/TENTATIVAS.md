@@ -173,3 +173,24 @@ O nível novo ficou em primeiro entre os dois nas duas ordens, por diferença pe
 - No celular, pé claro, dedos pretos e disco preto no quadril perderam por 5,8 a 6 para a versão anterior. Pé, dedos e tampa voltaram às cores do nível de perto, e ficaram a gola e a panturrilha novas. O júri não viu essa última troca de cores.
 - A tampa do quadril menor que o motor mudava o contorno para 1,67 e soltava a peça; os testes recusaram.
 - De perto, o que falta a 4.498 triângulos é orçamento: facetas, saídas de ar e falanges não cabem.
+
+## Nível principal, 2026-12-30
+
+A pessoa aprovou a criação de um nível de 15 a 20 mil triângulos, para personagem principal visto de perto em computador.
+
+| Nível, na mesma folha | Crítico 1 | Crítico 2 | Triângulos |
+|---|---|---|---|
+| realista | 7,3 | 7,4 | 95.172 |
+| principal | 6,8 | 6,8 | 19.846 |
+| computador | 5 | 5,3 | 4.498 |
+
+Os dois críticos deram a mesma ordem, com as letras trocadas. De corpo inteiro o principal e o realista quase se confundem; a diferença aparece de perto, nos discos poligonais e nos parafusos que saíram.
+
+- Reduzir as peças do realista pelo desvio permitido não chegou ao teto: 49.700 triângulos com 0,8 mm. As três regiões foram refeitas com poucas seções sobre as mesmas medidas.
+- O contorno preto furava a tampa da coxa em 0,33 mm, e só o desenho mostrou, depois do júri. As duas peças são do mesmo osso, que nenhuma medida compara. `contornosQueFuram` agora acha o caso, e a tampa ganhou as colunas do contorno, com 16 triângulos a mais.
+- `contatoDasMaos` devolvia 0 quando nenhuma peça tinha o nome de ponta de dedo, que se lia como contato perfeito, com a ponta 0,32 mm dentro da caixa. Agora recusa.
+- `folgasDasFaces` media do meio dos vértices, que anda para o lado com chanfro, e acusou 5,4 mm a mais no quadril. Agora mede do meio dos extremos, e as 29 folgas são iguais às do realista.
+- Com cada junta 3 graus fora havia 6 pares de peças entrando, enquanto os testes das regiões davam tudo vazio. `realista-nivel-principal-inteiro.test.mjs` cobre as juntas onde houve entrada; a varredura de todas é só manual.
+- O pacote não aceita o nível: pediria 20.000 triângulos, 22.000 vértices e 4 materiais num perfil próprio. O arquivo passou na Unity com o teto elevado só na memória do ensaio, e no Blender, com osso a até 0,0038 mm.
+- Ainda não há medida para o motor que aparece através da carcaça do próprio osso.
+- Defeitos que ficaram: discos e joelhos poligonais, dedos em blocos com folga, pés lisos e um só cinza na carcaça.

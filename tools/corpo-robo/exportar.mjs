@@ -1,6 +1,8 @@
 /* exportar.mjs — o robô até o programa de jogo: a malha de um nível com um osso por ponto, o .glb com os ossos e os clipes, o pacote com os dois níveis, a conferência do arquivo e as provas.
  *   node tools/corpo-robo/exportar.mjs gravar [pasta] [ficha]    os dois níveis: um .glb por nível, movimentos.json e o pacote; padrão: tmp/movimento/robo-jogo e a ficha "realista"
  *   node tools/corpo-robo/exportar.mjs realista [pasta]          o realista à parte, só .glb e movimentos.json: ele passa dos tetos de todo perfil de pacote
+ *   node tools/corpo-robo/exportar.mjs principal [pasta]         o nível principal à parte, só .glb e movimentos.json: o pacote ainda o recusa; padrão da pasta: o dos níveis
+ *   node tools/corpo-robo/exportar.mjs blender principal [pasta] a prova do Blender sobre o nível principal
  *   node tools/corpo-robo/exportar.mjs unity [pasta]             projeto Unity vazio na pasta: instala o pacote, mede altura e ossos, gera o executável e nele vira e anda
  *   node tools/corpo-robo/exportar.mjs blender [pasta]           abre o .glb de cada nível no Blender (MODELAR_BLENDER) e mede a altura e os ossos em cada clipe
  * Com --desenho=A (ou B ou C), gravar, unity e blender levam o robô em blocos daquele desenho, num nível só.
@@ -16,6 +18,7 @@ import { cinematicaDireta, lerClipe, prepararEsqueleto } from '../../modulos/mov
 import { girar, soma } from '../../modulos/movimento/src/vetor.js';
 import { montarPacote } from '../../modulos/pacote-gltf/src/index.js';
 import { projeto, rodar as rodarNaUnity } from '../../modulos/pacote-gltf/prova-unity/unity.mjs';
+import { montarNivelPrincipal } from '../../procedural/familias/corpo-robo/realista-nivel-principal.js';
 import { blocosDaCarcaca, contar } from '../../procedural/familias/corpo-robo/carcaca.js';
 import { DESENHOS } from '../../procedural/familias/corpo-robo/carcaca-desenhos.js';
 import { MATERIAIS } from '../../procedural/familias/corpo-robo/realista-arranjo.js';
@@ -227,6 +230,19 @@ export function gravarRealista(pasta, ficha = 'realista') {
   escrever(arquivo, saida.bytes);
   escreverMovimentos(join(pasta, `robo-${robo.ficha.nome}-realista.movimentos.json`), saida.movimentos);
   return { robo, saida, arquivo };
+}
+
+export function gravarPrincipal(pasta, ficha = 'realista') {
+  const robo = montarNivelPrincipal(carregarFicha(ficha)), saida = exportarRobo(robo), arquivo = join(pasta, `robo-${robo.ficha.nome}-principal.glb`);
+  escrever(arquivo, saida.bytes);
+  escreverMovimentos(join(pasta, `robo-${robo.ficha.nome}-principal.movimentos.json`), saida.movimentos);
+  return { robo, saida, arquivo };
+}
+
+/** O nível principal como a prova o leva, num nível só. */
+export function principalAProva(ficha = 'realista') {
+  const robo = montarNivelPrincipal(carregarFicha(ficha));
+  return [{ nome: 'principal', robo, saida: exportarRobo(robo) }];
 }
 
 /* o que as provas levam: os dois níveis, ou um desenho em blocos num nível só */
@@ -449,8 +465,8 @@ public sealed class Virada : MonoBehaviour
 
 export const textoDoEsperado = (robo) => esperado(robo).map((e) => [e.clipe, e.t.toFixed(6), e.osso, ...e.p.map((x) => x.toFixed(7)), ...e.q.map((x) => x.toFixed(7))].join(' ')).join('\n');
 
-export function provarNaUnity(pasta, desenho) {
-  const inicio = Date.now(), prova = paraAProva(desenho), { robo, id } = prova, raiz = resolve(pasta), jogo = join(raiz, 'projeto'), bons = join(raiz, 'pacotes'), ruins = join(raiz, 'pacotes-ruins');
+export function provarNaUnity(pasta, desenho, levar) {
+  const inicio = Date.now(), prova = levar ?? paraAProva(desenho), { robo, id } = prova, raiz = resolve(pasta), jogo = join(raiz, 'projeto'), bons = join(raiz, 'pacotes'), ruins = join(raiz, 'pacotes-ruins');
   for (const d of [bons, ruins]) rmSync(d, { recursive: true, force: true });
   gravarPacote(bons, prova.pacote(prova.niveis));
   const trocados = prova.niveis.map((n) => ({ ...n, saida: { bytes: trocarEixoDoCotovelo(n.saida.bytes, 'z'), movimentos: n.saida.movimentos } }));
@@ -548,12 +564,12 @@ for clipe, tempos in pedido.items():
 json.dump({'versao': bpy.app.version_string, 'ossos': len(arm.pose.bones), 'malhas': len(malhas), 'altura': (max(alturas) - min(alturas)) * 1000, 'clipes': clipes}, open(saida, 'w'))
 `;
 
-export function provarNoBlender(pasta, desenho) {
+export function provarNoBlender(pasta, desenho, niveis) {
   const blender = process.env.MODELAR_BLENDER;
   if (!blender) throw new Error('aponte o Blender em MODELAR_BLENDER');
   const raiz = resolve(pasta, 'blender'), py = join(raiz, 'medir.py');
   escrever(py, BLENDER_PY);
-  return paraAProva(desenho).niveis.map(({ nome, robo, saida }) => {
+  return (niveis ?? paraAProva(desenho).niveis).map(({ nome, robo, saida }) => {
     const arquivo = join(raiz, `${nome}.glb`), pedido = join(raiz, `${nome}.pedido.json`), medido = join(raiz, `${nome}.medido.json`);
     escrever(arquivo, saida.bytes);
     const esperadas = esperado(robo, 30), tempos = {};
@@ -613,6 +629,12 @@ export async function rodar([comando, ...argumentos]) {
     console.log(`${arquivo}: ${JSON.stringify(contagens(saida.bytes))}`);
     return conferidoNoArquivo(saida.bytes, robo) ? 0 : 1;
   }
+  if (comando === 'principal') {
+    const { robo, saida, arquivo } = gravarPrincipal(pasta);
+    console.log(`${arquivo}: ${JSON.stringify(contagens(saida.bytes))}`);
+    try { empacotarRobo(saida); console.log('o pacote aceita no perfil computador'); } catch (e) { console.log(`o pacote recusa: ${e.message}`); }
+    return conferidoNoArquivo(saida.bytes, robo) ? 0 : 1;
+  }
   if (comando === 'unity') {
     const r = provarNaUnity(resto[0] ?? join(tmpdir(), 'modelar-prova-robo'), desenho);
     console.log(r.linhas.join('\n'));
@@ -620,11 +642,12 @@ export async function rodar([comando, ...argumentos]) {
     return r.veredito.length ? 1 : 0;
   }
   if (comando === 'blender') {
-    const r = provarNoBlender(pasta, desenho);
+    const principal = resto[0] === 'principal';
+    const r = principal ? provarNoBlender(resto[1] ?? 'tmp/movimento/robo-jogo', undefined, principalAProva()) : provarNoBlender(pasta, desenho);
     for (const n of r) console.log(JSON.stringify(n));
     return r.every((n) => n.lugar <= TOLERANCIA.lugar && n.giro <= TOLERANCIA.giro && n.erroDaAltura <= TOLERANCIA.altura) ? 0 : 1;
   }
-  console.error(`comando desconhecido "${comando ?? ''}"; aceitos: gravar, realista, unity, blender`);
+  console.error(`comando desconhecido "${comando ?? ''}"; aceitos: gravar, realista, principal, unity, blender`);
   return 1;
 }
 
