@@ -1,54 +1,48 @@
-/* realista-tronco-costas.js — as costas do tronco realista: duas omoplatas de cada lado de uma calha com travessas, as saídas de ar no alto de cada uma, a porta de manutenção com
-   dobradiças num lado, a tomada de carga tampada no outro, a gaveta da bateria atravessada embaixo, com trava nas duas pontas, e um cabo só, que sai de um lado dela para a cintura. */
-import { moldura } from './realista-tronco-casca.js';
-import { LADOS, aro, chapa, cilindro, embutido, fio, friso, juntar, parafuso, placa, porAltura, retangulo, tira } from './realista-tronco-pecas.js';
+/* realista-tronco-costas.js — as costas do tronco realista, em três degraus: a placa de fundo, o dorso em trapézio largo nos ombros, com a grelha de ventilação no alto, e o módulo da
+   bateria, que é o degrau de baixo dele, com as aletas de calor e a barra do fecho. Um cabo só, com conector, sai por baixo do módulo e entra num prensa-cabo da carenagem da cintura. */
+import { facetada, naGrade } from './realista-tronco-facetas.js';
+import { secoesDoTronco } from './realista-tronco-peito.js';
+import { LINHA } from './realista-solidos.js';
+import { cilindro, fio, juntar, parafusos } from './realista-tronco-pecas.js';
 
-/** A meia largura das duas omoplatas juntas, que é também a emenda com os flancos. */
-export const traseira = (p) => porAltura([[p.cintura + 80, 40], [p.cintura + 150, 62], [p.ombro - 30, 82], [p.ombro + 46, 62]]);
+const ATRAS = [0, 0, -1];
 
-export function costas(um, p, L) {
-  const c = p.cintura, o = p.ombro, larga = traseira(p);
-  const fora = 4.4, baixo = c + 147, alto = o + 47;
-  for (const s of LADOS) {
-    const lado = s > 0 ? 'E' : 'D';
-    um(`omoplata.${lado}`, 'tronco', 'prata', tira(L, { atras: true, x0: (h) => s * 11, x1: (h) => s * larga(h), h0: (k) => baixo + 12 * k, h1: (k) => alto - 6 * k, fora, grossura: 6.6, borda: 2.4, n: 6, m: 6 }));
-    /* a saída de ar quente sobe na diagonal, no alto */
-    um(`saida-de-ar.${lado}`, 'tronco', 'preto', juntar([0, 1, 2].map((i) => friso(L, [20, 35, 50].map((x) => [L.uDeX(s * x, o + 22 - 11 * i, true), o + 18 - 11 * i + (x - 20) * 0.35]), fora, 2.3))));
-    um(`parafusos-da-omoplata.${lado}`, 'tronco', 'preto', juntar([[18, o + 36], [58, o + 31]].map(([x, h]) => embutido(L, L.uDeX(s * x, h, true), h, fora))));
-  }
-  um('calha-das-costas', 'tronco', 'preto', tira(L, { atras: true, x0: () => -8, x1: () => 8, h0: baixo, h1: alto - 3, fora: 1.4, grossura: 3.4, borda: 1.5, n: 1, m: 7 }));
-  um('travessas-da-calha', 'tronco', 'prata', juntar([0, 1].map((i) => tira(L, { atras: true, x0: () => -9, x1: () => 9, h0: c + 184 + i * 40, h1: c + 192 + i * 40, fora: 3.4, grossura: 3, borda: 1.6, n: 1, m: 1 }))));
+export function costas(um, p) {
+  const c = p.cintura, o = p.ombro, S = secoesDoTronco(p);
+  const fundo = (h, k) => { const q = S(h), s = Math.sign(k), a = Math.abs(k); return [s * (a <= 1 ? q.xb * a : q.xb + (q.xs - q.xb) * (a - 1) * 0.94), h, -(a <= 1 ? q.zb : q.zb - (q.zb - q.zc) * (a - 1) * 0.94)]; };
+  const base = [-2, -1, 1, 2].map((k) => [c + 86, c + 140, o - 18, o + 26, o + (Math.abs(k) > 1 ? 40 : 50)].map((h) => fundo(h, k)));
+  um('placa-das-costas', 'tronco', 'prata', facetada(base, { fora: ATRAS, grossura: 8, raio: 2.6 }));
+  parafusos(um, 'das-costas', 'tronco', [[0.3, 3.5], [2.7, 3.5], [0.3, 0.4], [2.7, 0.4]].map(([i, j]) => naGrade(base, i, j, ATRAS)), 3);
 
-  /* a porta de manutenção, de um lado, e a tomada de carga, do outro */
-  const porta = (x, h) => [L.uDeX(x, h, true), h];
-  const centro = c + 186;
-  const volta = (mx, mh) => { const q = retangulo(40, centro, mx, mh, 7, 2, 2); return (k) => porta(...q[Math.round(k * q.length) % q.length]); };
-  um('aro-da-porta', 'tronco', 'preto', moldura(L, { de: volta(20, 23), ate: volta(17.8, 20.8), n: 20, corte: [[0, 3], [0.25, 5.4], [0.75, 5.4], [1, 3]] }));
-  um('porta-de-manutencao', 'tronco', 'prata', tira(L, { atras: true, x0: () => 24.5, x1: () => 55.5, h0: centro - 18.5, h1: centro + 18.5, fora: 6, grossura: 3, borda: 1.6, n: 3, m: 3 }));
-  um('dobradicas-da-porta', 'tronco', 'preto', juntar([-11, 11].map((d) => cilindro({ centro: L.afastado(L.uDeX(59, centro + d, true), centro + d, 6), eixo: [0, 1, 0], raio: 3.4, de: -7, ate: 7, borda: 1, n: 12 }))));
-  um('fecho-da-porta', 'tronco', 'preto', juntar(embutido(L, L.uDeX(31, centro, true), centro, 6, 4.4)));
-  const u = L.uDeX(-40, centro, true), n = L.normal(u, centro), no = (mm) => L.afastado(u, centro, mm);
-  um('tomada-de-carga', 'tronco', 'preto', aro({ centro: no(6), eixo: n, raio: 17, dentro: 11, largura: 7, borda: 2, n: 24 }));
-  um('tampa-da-tomada', 'tronco', 'borracha', cilindro({ centro: no(4), eixo: n, raio: 11.5, de: -1, ate: 6.5, borda: 2.5, n: 20 }));
-  um('parafusos-da-tomada', 'tronco', 'preto', juntar([-1, 1].flatMap((a) => [1].map((b) => embutido(L, L.uDeX(-40 + a * 16, centro + b * 17, true), centro + b * 17, fora, 2.4)))));
+  /* o dorso: o primeiro degrau, com as duas abas inclinadas */
+  const no = (h, x, sai) => [x, h, -(S(h).zb + sai)];
+  const linhas = [[c + 128, 34], [o - 18, 52], [o + 26, 64], [o + 41, 52]];
+  const dorso = [-1, -0.68, 0.68, 1].map((k) => linhas.map(([h, w]) => no(h, k * w, Math.abs(k) === 1 ? 6 : 18)));
+  /* a emenda escura em volta do degrau */
+  um('junta-do-dorso', 'tronco', 'preto', facetada([-1, 1].map((k) => linhas.map(([h, w], j) => no(h + (j === 0 ? -LINHA.largura : j === 3 ? LINHA.largura : 0), k * (w + LINHA.largura), 2))), { fora: ATRAS, grossura: 5, raio: 1.4 }));
+  um('dorso', 'tronco', 'prata', facetada(dorso, { fora: ATRAS, grossura: 19, raio: 2.8 }));
+  parafusos(um, 'do-dorso', 'tronco', [[1.12, 2.55], [1.88, 2.55]].map(([i, j]) => naGrade(dorso, i, j, ATRAS)), 3);
 
-  gaveta(um, p);
-}
+  /* a grelha: a boca escura e as lâminas atravessadas */
+  const boca = (h0, h1, w, sai) => [-w, w].map((x) => [h0, h1].map((h) => no(h, x, sai)));
+  um('boca-da-grelha', 'tronco', 'preto', facetada(boca(o - 20, o + 24, 40, 20), { fora: ATRAS, grossura: 4, raio: 1.6 }));
+  um('laminas-da-grelha', 'tronco', 'prata', juntar([0, 1, 2].map((i) => facetada(boca(o - 14 + i * 12.5, o - 9.5 + i * 12.5, 35, 22.5), { fora: ATRAS, grossura: 3.5, raio: 1 }))));
 
-/* a gaveta da bateria entra pela traseira, atravessada: é o degrau baixo das costas, com a face, o puxador embutido, uma trava em cada ponta e os trilhos à vista */
-function gaveta(um, p) {
-  const c = p.cintura, y0 = c + 92, y1 = c + 143, meio = (y0 + y1) / 2;
-  /* o corte visto de cima, em (z, x) */
-  const corte = (dx, dz) => [[-40, -62 - dx], [-84 - dz, -68 - dx], [-97 - dz, -54 - dx], [-100 - dz, -24], [-100 - dz, 24], [-97 - dz, 54 + dx], [-84 - dz, 68 + dx], [-40, 62 + dx]];
-  um('gaveta-da-bateria', 'tronco', 'prata', chapa(corte(0, 0), { eixo: 1, de: y0, ate: y1, borda: 6 }));
-  um('batente-da-gaveta', 'tronco', 'preto', chapa(corte(3.5, -13), { eixo: 1, de: y0 - 4, ate: y1 + 4, borda: 2 }));
-  um('tampa-da-gaveta', 'tronco', 'prata', chapa(retangulo(0, meio, 44, 18, 9, 2), { eixo: 2, de: -103.5, ate: -96, borda: 2.5 }));
-  um('puxador-da-gaveta', 'tronco', 'preto', chapa(retangulo(0, meio + 2, 21, 6, 5.8, 3), { eixo: 2, de: -105, ate: -101, borda: 1.5 }));
-  um('parafusos-da-gaveta', 'tronco', 'preto', juntar(LADOS.flatMap((s) => [0].map((d) => parafuso([s * 36, meio + d, -103.5], [0, 0, -1], 3)))));
-  um('travas-da-gaveta', 'tronco', 'preto', juntar(LADOS.map((s) => [
-    chapa(retangulo(s * 57, meio, 5.5, 16, 5, 1), { eixo: 2, de: -103, ate: -90, borda: 2 }),
-    cilindro({ centro: [s * 57, meio + 9, -100], eixo: [0, 0, 1], raio: 3.2, de: -5.5, ate: 0, borda: 1, n: 10 })])));
-  um('tomada-da-gaveta', 'tronco', 'preto', cilindro({ centro: [66, meio - 6, -66], eixo: [1, 0, 0], raio: 9, de: -4, ate: 13, borda: 2, n: 20 }));
-  um('cabo-da-bateria', 'tronco', 'borracha', fio([[76, meio - 6, -66], [84, meio - 10, -62], [83, c + 84, -48], [76, c + 70, -34], [66, c + 64, -22]], 4.5, { lados: 8 }));
-  um('prensa-do-cabo', 'tronco', 'preto', cilindro({ centro: [66, c + 64, -22], eixo: [0.94, 0, -0.34], raio: 8, de: -4, ate: 5, borda: 1.5, n: 20 }));
+  /* o módulo da bateria, o segundo degrau: desliza para baixo e sai */
+  const perfilDoModulo = [[c + 99, 21, 38], [c + 112, 32, 45], [c + 172, 32, 47], [c + 188, 22, 43]];
+  const mod = [-1, -0.76, 0.76, 1].map((k) => perfilDoModulo.map(([h, sai, w]) => no(h, k * w, Math.abs(k) === 1 ? sai - 10 : sai)));
+  um('junta-do-modulo', 'tronco', 'preto', facetada([-1, 1].map((k) => perfilDoModulo.map(([h, , w], j) => no(h + (j === 0 ? -LINHA.largura : j === 3 ? LINHA.largura : 0), k * (w + LINHA.largura), 14))), { fora: ATRAS, grossura: 14, raio: 1.6 }));
+  um('modulo-da-bateria', 'tronco', 'prata', facetada(mod, { fora: ATRAS, grossura: 16, raio: 2.8 }));
+  /* as aletas que tiram o calor da bateria e, embaixo delas, a barra do fecho, que se puxa para soltar o módulo */
+  const aleta = (h0, h1, w, sai) => [-w, w].map((x) => [h0, h1].map((h) => no(h, x, sai)));
+  um('aletas-da-bateria', 'tronco', 'preto', juntar([0, 1, 2].map((i) => facetada(aleta(c + 141 + i * 11, c + 146 + i * 11, 28, 35.5), { fora: ATRAS, grossura: 5, raio: 1.2 }))));
+  um('fecho-da-bateria', 'tronco', 'borracha', facetada(aleta(c + 113, c + 125, 17, 37), { fora: ATRAS, grossura: 6, raio: 2 }));
+  parafusos(um, 'do-modulo', 'tronco', [-1, 1].map((s) => naGrade(mod, s > 0 ? 1.93 : 1.07, 1.1, ATRAS)), 2.6);
+
+  /* o cabo de força: conector no fundo do módulo, o cabo e o prensa-cabo na carenagem da cintura */
+  const z = -(S(c + 101).zb + 13), x = 22;
+  um('conector-do-cabo', 'tronco', 'preto', cilindro({ centro: [x, c + 98, z], eixo: [0, 1, 0], raio: 8, de: -9, ate: 6, borda: 1.6, n: 16 }));
+  um('porca-do-conector', 'tronco', 'prata', cilindro({ centro: [x, c + 88, z], eixo: [0, 1, 0], raio: 6.6, de: -3.5, ate: 3, borda: 1, n: 10 }));
+  um('cabo-da-bateria', 'tronco', 'borracha', fio([[x, c + 87, z], [x + 2, c + 75, z - 5], [x + 5, c + 63, z + 2], [30, c + 60, -66]], 5.2, { lados: 8, passos: 4 }));
+  um('prensa-do-cabo', 'tronco', 'preto', cilindro({ centro: [30, c + 60, -63], eixo: [0.42, 0, -0.91], raio: 8, de: -4, ate: 8, borda: 1.5, n: 16 }));
 }

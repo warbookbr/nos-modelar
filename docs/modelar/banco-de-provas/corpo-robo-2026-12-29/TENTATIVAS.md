@@ -68,3 +68,27 @@ O ganho é de 0,3, dentro do que dois críticos divergem, com 65% mais triângul
 Defeitos que mais se repetiram: bacia em forma de taça, que não abraça os quadris; mão que não fecha na caixa, com o polegar afastado da palma; coxa e canela lisas; pés como solas baixas sob um tornozelo fino; pescoço de pinos miúdos.
 
 Na primeira chamada, os dois críticos receberam nomes no lugar dos caminhos das figuras e não julgaram nada; a mesma falha já tinha acontecido no corpo. O caminho das figuras passa a ser escrito por quem conduz, e o júri sem nota para o trabalho.
+
+## Nível realista, terceira montagem, 2026-12-29
+
+Pernas, braços e tronco foram redesenhados sobre a lista do júri anterior, com os mesmos 98.342 triângulos, 579 peças e 0 pares se atravessando. A conferência passou a olhar o vão sob os motores de girar, por onde o fundo aparecia através do membro, e o curso inteiro do pescoço.
+
+| Desenho | Crítico 1 | Crítico 2 | Média |
+|---|---|---|---|
+| terceira montagem | 7 | 6 | 6,5 |
+| segunda montagem | 6,6 | 6,7 | 6,7 |
+| primeira montagem | 6,3 | 6,3 | 6,3 |
+
+Empate com a segunda, e a proximidade das referências caiu de 6 para 5. Por região os críticos concordam mais do que na nota:
+
+| Região | Melhor | Por quê |
+|---|---|---|
+| cabeça e pescoço | terceira | visor largo com moldura, discos laterais, nenhum rosto |
+| mão e pega | terceira | falange cheia; ainda falta a palma encostar e o polegar se opor |
+| joelho, coxa e pé | terceira | motor escuro no joelho, placas na coxa, peito do pé |
+| peito | segunda | casca curva, na linguagem dos membros; as facetas planas da terceira leem como caixa dobrada |
+| costas | segunda e terceira | a segunda pela riqueza, a terceira pelo módulo integrado |
+| canela de frente | nenhuma | tábua reta com vão no garfo |
+| bacia | nenhuma | na primeira, pendurada; na segunda, taça; na terceira, bandeja |
+
+A bacia falhou três vezes pela mesma razão: era um volume pousado por cima de motores que giram. O eixo de inclinar a coxa é o primeiro da perna e corre de lado a lado, então o que gira em volta dele pode ser um barril de revolução, e a bacia, um arco concêntrico que o cobre com folga constante.

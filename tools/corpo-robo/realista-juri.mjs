@@ -1,32 +1,33 @@
-/* realista-juri.mjs — as figuras do júri cego do nível realista (ele, a primeira montagem dele e o desenho A, no mesmo estúdio e com os mesmos materiais) e a folha para comparar com as referências.
- * A primeira montagem é gerada pelo código do commit `PRIMEIRA`, extraído para `tmp/robo/primeira` sem mexer na árvore.
- *   node tools/corpo-robo/realista-juri.mjs [pasta]     padrão: tmp/robo/juri3; a chave fica em <pasta>.chave.json, fora dela */
+/* realista-juri.mjs — as figuras do júri cego do nível realista (ele, a segunda e a primeira montagem dele, no mesmo estúdio e com os mesmos materiais) e a folha para comparar com as referências.
+ * As montagens anteriores são geradas pelo código dos commits de `ANTERIORES`, extraídos para `tmp/robo` sem mexer na árvore. A ferramenta recusa, com erro, figura que falte, saia vazia ou seja de uma rodada antiga.
+ *   node tools/corpo-robo/realista-juri.mjs [pasta]     padrão: tmp/robo/juri4; a chave fica em <pasta>.chave.json, fora dela */
 import { execFileSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { pathToFileURL, fileURLToPath } from 'node:url';
 import { cinematicaDireta, lerClipe, prepararEsqueleto } from '../../modulos/movimento/src/cinematica.js';
 import { GRAU, giroNoEixo } from '../../modulos/movimento/src/vetor.js';
 import { clipeComDedos, comMaoRelaxada, montarRealista } from '../../procedural/familias/corpo-robo/realista.js';
-import { montarRobo } from '../../procedural/familias/corpo-robo/robo.js';
-import { vestir } from './carcaca-imagens.mjs';
 import { carregarFicha } from './postura.mjs';
 import { desenharFolhas, posicionar, postas } from './realista-imagens.mjs';
 
-const MATERIAL = { carcaca: 'prata', motor: 'preto', sola: 'borracha' };
 const LETRAS = ['P', 'Q', 'R'];
+/* quem fica em cada linha, de cima para baixo */
+export const ORDENS = [['segunda', 'novo', 'primeira'], ['novo', 'primeira', 'segunda']];
 const POSES = { parado: ['parado', 0], andar: ['andar', 0.05], agachar: ['agachar', 0.5], pegar: ['pegar', 0.62] };
-const PRIMEIRA = '25d1852f4';
+const ANTERIORES = { segunda: '3d81972ff', primeira: '25d1852f4' };
+/* uma folha toda de um tom só comprime para poucos milhares de bytes */
+const MENOR_FIGURA = 20000;
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 
-/* a primeira montagem, pelo código e pela ficha daquele commit */
-async function montagemInicial() {
-  const pasta = 'tmp/robo/primeira';
+/* uma montagem anterior, pelo código e pela ficha daquele commit */
+async function montagem(nome, commit) {
+  const pasta = `tmp/robo/${nome}-${commit}`;
   mkdirSync(`${RAIZ}${pasta}`, { recursive: true });
-  execFileSync('git', ['archive', '--output', `${pasta}/codigo.tar`, PRIMEIRA, 'procedural', 'modulos'], { cwd: RAIZ });
+  execFileSync('git', ['archive', '--output', `${pasta}/codigo.tar`, commit, 'procedural', 'modulos'], { cwd: RAIZ });
   execFileSync('tar', ['-xf', 'codigo.tar'], { cwd: `${RAIZ}${pasta}` });
   const familia = `${RAIZ}${pasta}/procedural/familias/corpo-robo`, modulo = await import(pathToFileURL(`${familia}/realista.js`));
-  return { robo: modulo.montarRealista(JSON.parse(readFileSync(`${familia}/fichas/realista.json`, 'utf8'))), comDedos: modulo.clipeComDedos };
+  return [nome, modulo.montarRealista(JSON.parse(readFileSync(`${familia}/fichas/realista.json`, 'utf8'))), modulo.clipeComDedos];
 }
 
 /* onde o punho esquerdo está no pegar, em mm */
@@ -51,31 +52,41 @@ const FIGURAS = {
   'fig-08': (g, ombro) => [...[180, 145, -145].map((r) => vista(g('parado'), 340, 700, [0, 650, 0], 690, r)), vista(g('parado'), 640, 700, [0, ombro - 90, 0], 270, 180, 8)],
 };
 
-export async function juri(pasta, { semente = 'robo-realista-2' } = {}) {
-  const base = montarRobo(carregarFicha('primeiro'));
-  const vestido = (d) => { const robo = vestir(base, d); return { ...robo, blocos: robo.blocos.map((q) => ({ ...q, material: MATERIAL[q.cor] })) }; };
-  const antes = await montagemInicial();
-  const corpos = [['novo', montarRealista(carregarFicha('realista')), clipeComDedos], ['primeiro', antes.robo, antes.comDedos], ['A', vestido('A'), clipeComDedos]];
-  const marca = ([nome]) => createHash('sha256').update(`${semente} ${nome}`).digest('hex');
-  const primeira = [...corpos].sort((a, b) => marca(a).localeCompare(marca(b)));
-  /* a segunda ordem é a roda da primeira: ninguém repete a letra */
-  const ordens = [primeira, [...primeira.slice(1), primeira[0]]];
+/** As figuras que o júri tem de receber, relativas à pasta. */
+export const figurasDoJuri = () => [...ORDENS.flatMap((_, o) => Object.keys(FIGURAS).map((f) => `ordem${o + 1}/${f}.png`)), 'contra-referencia.png'];
+
+/** Recusa a rodada em que alguma figura falta, sai vazia ou ficou de antes de `desde` (milissegundos). */
+export function conferirFiguras(pasta, { desde = 0 } = {}) {
+  const ruins = figurasDoJuri().flatMap((nome) => {
+    let s; try { s = statSync(join(pasta, nome)); } catch { return [`${nome}: falta`]; }
+    if (s.size < MENOR_FIGURA) return [`${nome}: vazia (${s.size} bytes)`];
+    return s.mtimeMs < desde ? [`${nome}: é de uma rodada anterior`] : [];
+  });
+  if (ruins.length) throw new Error(`júri sem figura: ${ruins.join('; ')}`);
+}
+
+export async function juri(pasta) {
+  /* a folga cobre o relógio grosso do sistema de arquivos */
+  const desde = Date.now() - 2000;
+  const todos = [['novo', montarRealista(carregarFicha('realista')), clipeComDedos], ...await Promise.all(Object.entries(ANTERIORES).map((a) => montagem(...a)))];
+  const corpo = Object.fromEntries(todos.map((c) => [c[0], c]));
   const grupos = {};
-  for (const [nome, robo, comDedos] of corpos) {
+  for (const [nome, robo, comDedos] of todos) {
     for (const [q, [id, t]] of Object.entries(POSES)) grupos[`${nome}-${q}`] = postas(robo, id, t, comDedos);
     grupos[`${nome}-silhueta`] = grupos[`${nome}-parado`].slice();
   }
-  const silhuetas = corpos.map(([nome]) => `${nome}-silhueta`);
-  for (const [o, ordem] of ordens.entries()) {
-    const folhas = Object.fromEntries(Object.entries(FIGURAS).map(([figura, celulas]) => [figura, ordem.map(([nome, robo, comDedos], i) => {
-      const linha = celulas((q) => `${nome}-${q}`, robo.ficha.alturaDoOmbro, naMao(robo, comDedos));
+  const silhuetas = todos.map(([nome]) => `${nome}-silhueta`);
+  for (const [o, ordem] of ORDENS.entries()) {
+    const folhas = Object.fromEntries(Object.entries(FIGURAS).map(([figura, celulas]) => [figura, ordem.map((quem, i) => {
+      const [nome, robo, comDedos] = corpo[quem], linha = celulas((q) => `${nome}-${q}`, robo.ficha.alturaDoOmbro, naMao(robo, comDedos));
       return [{ letra: LETRAS[i], w: 70, h: linha[0].h }, ...linha];
     })]));
     await desenharFolhas(folhas, grupos, `${pasta}/ordem${o + 1}`, { silhuetas });
   }
-  const chave = Object.fromEntries(ordens.map((ordem, o) => [`ordem${o + 1}`, Object.fromEntries(ordem.map(([nome], i) => [LETRAS[i], nome]))]));
-  writeFileSync(`${pasta}.chave.json`, `${JSON.stringify({ semente, ...chave }, null, 2)}\n`);
-  await contraReferencia(pasta, corpos[0][1]);
+  const chave = Object.fromEntries(ORDENS.map((ordem, o) => [`ordem${o + 1}`, Object.fromEntries(ordem.map((nome, i) => [LETRAS[i], nome]))]));
+  writeFileSync(`${pasta}.chave.json`, `${JSON.stringify({ commits: ANTERIORES, ...chave }, null, 2)}\n`);
+  await contraReferencia(pasta, corpo.novo[1]);
+  conferirFiguras(pasta, { desde });
 }
 
 /* as vistas do realista nas poses das referências: braços abertos de frente e de costas, para a frente de lado, e o braço e a perna de perto */
@@ -91,7 +102,8 @@ async function contraReferencia(pasta, robo) {
   await desenharFolhas({ 'contra-referencia': [
     [vista('abertos', 900, 800, [0, 680, 0], 700, 0), vista('frente', 620, 800, [0, 680, 150], 700, -90), vista('abertos', 900, 800, [0, 680, 0], 700, 180)],
     [[-50, 'parado'], [130, 'parado']].map(([r, g]) => vista(g, 500, 800, [195, 760, 0], 345, r, 8)).concat([[-35, 'parado'], [145, 'parado']].map(([r, g]) => vista(g, 708, 800, [0, 370, 0], 390, r, 8))),
+    [vista('parado', 800, 800, [0, 1190, 0], 135, -30, 5)],
   ] }, grupos, pasta);
 }
 
-await juri(process.argv[2] ?? 'tmp/robo/juri3');
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await juri(process.argv[2] ?? 'tmp/robo/juri4');

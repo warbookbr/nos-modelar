@@ -1,5 +1,5 @@
 /* palco.js — a luz de estúdio do robô realista no navegador sem tela: o metal reflete um estúdio escuro com painéis de luz, uma luz principal faz sombra nas peças, o chão leva a sombra
-   de contato calculada da própria malha e a oclusão de tela escurece as frestas. Cada célula da folha é uma câmera sobre um grupo de malhas; a folha inteira sai num só canvas. */
+   de contato calculada da própria malha uma luz de contorno separa a silhueta do fundo claro e a oclusão de tela escurece as frestas. Cada célula da folha é uma câmera sobre um grupo de malhas; a folha inteira sai num só canvas. */
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
@@ -7,6 +7,9 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 
 import { estudio } from './sala.js';
+
+/* um cinza claro e neutro, acima do tom da prata, para a silhueta e as camadas lerem */
+const FUNDO = '#e4e5e7';
 
 const dados = JSON.parse(document.getElementById('dados').textContent);
 
@@ -47,13 +50,17 @@ window.desenhar = () => {
   const folha = document.createElement('canvas');
   folha.width = dados.largura; folha.height = dados.altura;
   const tinta = folha.getContext('2d');
+  /* a folha nasce branca: linha mais curta que as outras não deixa área preta */
+  tinta.fillStyle = '#ffffff'; tinta.fillRect(0, 0, folha.width, folha.height);
+  tinta.fillStyle = '#000000';
+  for (const c of dados.celulas) tinta.fillRect(c.x - 3, c.y - 3, c.w + 6, c.h + 6);
   const grupos = new Map();
   const grupoDe = (nome) => {
     if (grupos.has(nome)) return grupos.get(nome);
     const cena = new THREE.Scene();
     /* a silhueta é o mesmo grupo em preto chapado sobre branco */
     const preta = dados.silhuetas?.includes(nome) ? new THREE.MeshBasicMaterial({ color: '#000000' }) : null;
-    cena.background = new THREE.Color(preta ? '#ffffff' : '#8a8882'); cena.environment = sala; cena.environmentIntensity = 1.05;
+    cena.background = new THREE.Color(preta ? '#ffffff' : FUNDO); cena.environment = sala; cena.environmentIntensity = 1.05;
     const caixa = new THREE.Box3();
     for (const { material, v, n } of dados.grupos[nome]) {
       const g = new THREE.BufferGeometry();
@@ -67,6 +74,10 @@ window.desenhar = () => {
     sol.castShadow = true; sol.shadow.mapSize.set(2048, 2048); sol.shadow.bias = -0.0002; sol.shadow.normalBias = raio * 0.004; sol.shadow.radius = 6;
     Object.assign(sol.shadow.camera, { left: -raio, right: raio, top: raio, bottom: -raio, near: raio, far: raio * 6 });
     cena.add(sol, sol.target);
+    /* o contorno: uma luz de trás, posta a cada célula do lado oposto ao sol em relação à câmera */
+    const contorno = new THREE.DirectionalLight('#eef4ff', 2.2);
+    contorno.target.position.copy(meio); cena.add(contorno, contorno.target);
+    cena.userData = { contorno, meio };
     if (!preta) cena.add(contato(dados.grupos[nome]));
     grupos.set(nome, cena);
     return cena;
@@ -83,6 +94,8 @@ window.desenhar = () => {
     camera.fov = (2 * Math.atan(c.meiaAltura / distancia) * 180) / Math.PI; camera.updateProjectionMatrix();
     camera.position.set(Math.sin(c.rumo) * Math.cos(c.cima), Math.sin(c.cima), Math.cos(c.rumo) * Math.cos(c.cima)).multiplyScalar(distancia).add(alvo);
     camera.lookAt(alvo);
+    const { contorno, meio } = cena.userData;
+    contorno.position.set(Math.sin(c.rumo + 2.5), 0.55, Math.cos(c.rumo + 2.5)).multiplyScalar(4).add(meio);
     /* desenhada no dobro e reduzida: a fresta fina e a borda chanfrada saem sem serrilhado nem chuvisco da oclusão */
     const [W, H] = [c.w * 2, c.h * 2];
     render.setSize(W, H);

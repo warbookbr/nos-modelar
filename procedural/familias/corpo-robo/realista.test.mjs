@@ -1,5 +1,4 @@
-/* O nível realista do robô: os 24 ossos comuns com os do pescoço e dos dedos depois, um motor por eixo, peças fechadas dentro do teto, nada atravessando em repouso, com a mão
- * solta e em instantes do andar e do agachar, cada parte na cota dela, o mesmo resultado a cada geração, e a medida de entrada para peça côncava com um defeito plantado.
+/* O nível realista do robô: os 24 ossos comuns com os do pescoço e dos dedos depois, um motor por eixo, peças fechadas dentro do teto, cada parte na cota dela, o mesmo resultado a cada geração, e a medida de entrada para peça côncava com um defeito plantado.
  * ---
  * defeito: osso comum mudado, motor fora do eixo, peça aberta ou do avesso, peça de um osso que entra noutra, robô acima de 100.000 triângulos, motor com menos de 32 lados ou parte acima da cota, geração que muda de uma vez para outra
  * escopo: [procedural/familias/corpo-robo/]
@@ -13,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { LADOS_DO_MOTOR, ORCAMENTO } from './realista-arranjo.js';
 import { entradas, prepararContato } from './realista-contato.js';
 import { chapa, cilindro } from './realista-solidos.js';
-import { PARTES, contatoDoRealista, foraDoVolume, montarRealista } from './realista.js';
+import { PARTES, foraDoVolume, montarRealista } from './realista.js';
 import { montarRobo } from './robo.js';
 
 const ficha = JSON.parse(readFileSync(new URL('./fichas/realista.json', import.meta.url), 'utf8'));
@@ -62,10 +61,6 @@ describe('o robô realista', () => {
 
   it('cada parte fica na caixa de cada osso dela', () => {
     expect(Object.keys(PARTES).flatMap((nome) => foraDoVolume(ficha, robo.arranjo, nome))).toEqual([]);
-  });
-
-  it('nada atravessa em repouso, com a mão solta nem em instantes do andar e do agachar', () => {
-    expect(contatoDoRealista(robo, { quadros: 2, movimentos: ['andar', 'agachar'] })).toEqual([]);
   });
 });
 

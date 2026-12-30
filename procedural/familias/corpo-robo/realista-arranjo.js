@@ -56,15 +56,16 @@ export function arranjoDoRealista(f) {
   ];
   /* a mão: a palma plana a `palmaAoEixo` do eixo, para dentro; os dedos saem dela para baixo e o positivo fecha a mão */
   const mao = {
-    topo: p.punho - g, raiz: p.punho - g - 62, face: xo - f.palmaAoEixo, grossura: 21, meioFundo: 33,
-    dedos: [['indicador', 24, [25, 20, 17]], ['medio', 8, [28, 22, 17]], ['anelar', -8, [26, 21, 17]], ['minimo', -24, [21, 17, 15]]].map(([nome, z, falanges]) => ({ nome, raiz: [xo - f.palmaAoEixo + 10, p.punho - g - 64, z], direcao: [0, -1, 0], falanges, secao: [11.5, 13] })),
+    topo: p.punho - g, raiz: p.punho - g - 68, face: xo - f.palmaAoEixo, grossura: 21, meioFundo: 33,
+    dedos: [['indicador', 23, [30, 21, 18]], ['medio', 6, [32, 23, 18]], ['anelar', -11, [30, 21, 18]], ['minimo', -28, [25, 18, 17]]].map(([nome, z, falanges]) => ({ nome, raiz: [xo - f.palmaAoEixo + 10, p.punho - g - 70, z], direcao: [0, -1, 0], falanges, secao: [13.5, 14.6] })),
   };
-  mao.dedos.push({ nome: 'polegar', raiz: [xo - f.palmaAoEixo + 11, p.punho - g - 22, mao.meioFundo + 9], direcao: unitario([0, -0.82, 0.57]), falanges: [24, 21, 18], secao: [13, 13] });
+  mao.dedos.push({ nome: 'polegar', raiz: [xo - f.palmaAoEixo + 11, p.punho - g - 44, mao.meioFundo + 7], direcao: unitario([0, -0.927, 0.375]), falanges: [27, 23, 20], secao: [14, 15.4], oposicao: 0.9 });
   for (const [L, s] of [['E', 1], ['D', -1]]) for (const d of mao.dedos) {
     let pai = `mao.${L}`, anda = 0;
     d.falanges.forEach((comprimento, i) => {
       const nome = `${d.nome}-${i + 1}.${L}`, pivo = d.raiz.map((v, e) => v + d.direcao[e] * anda), dir = [s * d.direcao[0], d.direcao[1], d.direcao[2]];
-      extras.push({ nome, pai, pivo: [s * pivo[0], pivo[1], pivo[2]], eixo: unitario(cruz(dir, [-s, 0, 0])), limite: [-5, 90] });
+      /* a primeira junta do polegar roda de viés: fecha para dentro e para trás, por cima da palma */
+      extras.push({ nome, pai, pivo: [s * pivo[0], pivo[1], pivo[2]], eixo: unitario(cruz(dir, [-s, 0, i ? 0 : -(d.oposicao ?? 0)])), limite: [-5, 90] });
       pai = nome; anda += comprimento;
     });
   }
@@ -74,21 +75,21 @@ export function arranjoDoRealista(f) {
   const livreDoInclinar = inclinar.centro[0] + inclinar.espessura / 2 + g, plano = (q) => q.centro[0] + q.espessura / 2;
   const volumes = {
     pernas: {
-      bacia: caixa([-108, p.quadril - 62, -70], [108, pisoDaCintura + 0.5, 70]),
+      bacia: caixa([-140, p.quadril - 62, -70], [140, pisoDaCintura + 0.5, 70]),
       'quadril-inclinar': caixa([livreDoInclinar - 1, p.quadril - 45, -45], [x + 55, p.quadril + 56, 45]),
       'quadril-abrir': caixa([livreDoInclinar, girar.centro[1] - 25, -50], [x + 55, p.quadril + 45, 50]),
       coxa: caixa([livreDoInclinar, p.joelho - 48, -68], [xo - f.palmaAoEixo - 4, p.quadril + 40, 68]),
-      canela: caixa([x - 44, p.tornozelo - 20, -68], [x + 45, p.joelho + 40, 62]),
+      canela: caixa([x - 44, p.tornozelo - 20, -68], [x + 54, p.joelho + 40, 62]),
       tornozelo: caixa([x - 25, p.tornozelo - 24, -24], [tornozelo.centro[0] - tornozelo.espessura / 2, p.tornozelo + 24, 24]),
       pe: caixa([x - f.pe.largura / 2 - 4, 0, p.calcanhar - 6], [x + f.pe.largura / 2 + 4, p.tornozelo + 20, p.ponta + 4]),
     },
     bracos: {
-      'ombro-inclinar': caixa([ombroInclinar.centro[0] + ombroInclinar.espessura / 2 + g, p.ombro - 45, -48], [xo + 52, p.ombro + 52, 48]),
+      'ombro-inclinar': caixa([ombroInclinar.centro[0] + ombroInclinar.espessura / 2 + 1.5, p.ombro - 45, -48], [xo + 52, p.ombro + 52, 48]),
       'ombro-abrir': caixa([xo - 42, braco.centro[1] - 25, -48], [xo + 48, p.ombro + 48, 48]),
-      braco: caixa([xo - f.palmaAoEixo - 2, p.cotovelo - 20, -48], [xo + 48, braco.centro[1] - braco.espessura / 2 - g + 2, 48]),
+      braco: caixa([xo - f.palmaAoEixo - 5, p.cotovelo - 20, -48], [xo + 48, braco.centro[1] - braco.espessura / 2 - g + 5, 48]),
       antebraco: caixa([xo - f.palmaAoEixo - 2, p.punho, -48], [xo + 48, p.cotovelo + 38, 48]),
-      mao: caixa([mao.face, mao.raiz - 4, -mao.meioFundo - 6], [mao.face + 52, punho.centro[1] - punho.espessura / 2 - g + 2, mao.meioFundo + 14]),
-      dedos: caixa([mao.face - 1, mao.raiz - 82, -34], [mao.face + 26, mao.raiz + 46, mao.meioFundo + 48]),
+      mao: caixa([mao.face, mao.raiz - 8, -mao.meioFundo - 6], [mao.face + 60, punho.centro[1] - punho.espessura / 2 - g + 5, mao.meioFundo + 14]),
+      dedos: caixa([mao.face - 1, mao.raiz - 82, -38], [mao.face + 26, mao.raiz + 46, mao.meioFundo + 48]),
     },
     tronco: {
       tronco: caixa([-(xo - f.palmaAoEixo - 8), tetoDaCintura - 5.5, -f.espessuraDoTronco / 2 - 40], [xo - f.palmaAoEixo - 8, pescoco - 3, f.espessuraDoTronco / 2 + 6]),
@@ -100,7 +101,7 @@ export function arranjoDoRealista(f) {
   /* as emendas: o que separa uma parte da vizinha, e quem desenha o quê */
   const emendas = {
     'pernas|tronco': `plano y = ${Math.round(tetoDaCintura + g)}: as pernas levam a bacia, que assenta o motor da cintura; o tronco começa ${g} mm acima dele, com a saia por fora`,
-    'bracos|tronco': `plano x = ${Math.round(plano(ombroInclinar) * 10) / 10}: o tronco fica antes dele (o flange do motor de ombro pode aparecer); o braço começa ${g} mm depois, no osso ombro-inclinar`,
+    'bracos|tronco': `plano x = ${Math.round(plano(ombroInclinar) * 10) / 10}: o tronco fica antes dele (o flange do motor de ombro pode aparecer); o braço começa 1,5 mm depois, no osso ombro-inclinar, com o espigão do flange dentro do aro do tronco`,
     'bracos|pernas': `parado, a face da palma em x = ${mao.face} é o limite da coxa`,
   };
 

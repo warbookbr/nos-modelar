@@ -1,4 +1,4 @@
-/* realista-conferencia.js — o que a medida dos movimentos não vê: cada junta 3 graus para cada lado nas poses-chave, casca solta dentro do próprio osso e vão que deixa ver através do
+/* realista-conferencia.js — o que a medida dos movimentos não vê: cada junta 3 graus para cada lado nas poses-chave, o curso inteiro das juntas do pescoço, que nenhum movimento usa, casca solta dentro do próprio osso e vão que deixa ver através do
    robô nas emendas do pescoço, da cintura, do ombro e do quadril. Milímetro e grau. */
 import { cinematicaDireta, lerClipe, prepararEsqueleto } from '../../../modulos/movimento/src/cinematica.js';
 import { GRAU, compor, giroNoEixo, menos, soma, unitario, cruz, vezes, escalar } from '../../../modulos/movimento/src/vetor.js';
@@ -9,30 +9,57 @@ export const DESVIO = 3, ENCOSTO = 0.6;
 /* o movimento e a fração da duração de cada pose-chave */
 export const POSES_CHAVE = Object.freeze([['parado', 0], ['andar', 0.05], ['andar', 0.3], ['andar', 0.55], ['andar', 0.8], ['virar', 0.3], ['virar', 0.7], ['agachar', 0.5], ['pegar', 0.62], ['medir', 0.5], ['desligar', 1]]);
 
-/** Cada junta `graus` para cada lado nas poses-chave: a pior entrada por par de peças, só entre o que a junta move e o resto. */
-export function contatoComFolga(robo, { graus = DESVIO, poses = POSES_CHAVE, juntas = null, pecas = robo.blocos } = {}) {
+/* a pior entrada por par entre o que a junta `i` move e o resto, na postura dada */
+function medidaDeContato(robo, pecas) {
   const ossos = robo.motores.ossos, prep = prepararEsqueleto(robo.motores), preparadas = prepararContato(ossos, pecas), pior = new Map();
   const desce = ossos.map((_, i) => { const l = [i]; for (let j = i; prep.pai[j] >= 0; j = prep.pai[j]) l.push(prep.pai[j]); return new Set(l); });
+  const contar = (i, postura, onde) => {
+    const corpo = cinematicaDireta(prep, postura), resto = preparadas.filter((q) => !desce[q.i].has(i)), meios = new Map(resto.map((q) => [q, posto(q, corpo)]));
+    for (const a of preparadas.filter((q) => desce[q.i].has(i))) {
+      const m = posto(a, corpo);
+      for (const b of resto) {
+        if (Math.hypot(...menos(m, meios.get(b))) > a.raio + b.raio) continue;
+        const mm = par(a, b, corpo, LIMITE);
+        if (mm <= LIMITE) continue;
+        const k = `${a.nome} | ${b.nome}`;
+        if (mm > (pior.get(k)?.mm ?? 0)) pior.set(k, { a: a.nome, b: b.nome, mm, onde });
+      }
+    }
+  };
+  return { prep, preparadas, pior, contar };
+}
+
+export const JUNTAS_DO_PESCOCO = Object.freeze(['pescoco', 'cabeca']);
+
+/** Cada junta do pescoço de um limite declarado ao outro, de `passo` em `passo` graus, com a outra nos dois limites e no zero, sobre o repouso. */
+export function contatoNoCursoDoPescoco(robo, { passo = 5, pecas = robo.blocos } = {}) {
+  const ossos = robo.motores.ossos, { prep, pior, contar } = medidaDeContato(robo, pecas);
+  const repouso = lerClipe(prep, { duracao: 1, repete: false, canais: [] }).postura(0);
+  const juntas = JUNTAS_DO_PESCOCO.map((nome) => { const i = ossos.findIndex((o) => o.nome === nome); return { i, nome, eixo: Object.values(ossos[i].eixos)[0], limite: Object.values(ossos[i].limites)[0] }; });
+  for (const [a, b] of [juntas, [...juntas].reverse()]) {
+    const [de, ate] = a.limite, n = Math.ceil((ate - de) / passo);
+    for (const fixo of [...b.limite, 0]) for (let k = 0; k <= n; k += 1) {
+      const graus = de + ((ate - de) * k) / n, giros = [...repouso.giros];
+      giros[a.i] = compor(giros[a.i], giroNoEixo(a.eixo, graus * GRAU));
+      giros[b.i] = compor(giros[b.i], giroNoEixo(b.eixo, fixo * GRAU));
+      contar(a.i, { giros, translacoes: repouso.translacoes }, `${a.nome} ${Math.round(graus)}, ${b.nome} ${fixo}`);
+    }
+  }
+  return [...pior.values()].sort((x, y) => y.mm - x.mm);
+}
+
+/** Cada junta `graus` para cada lado nas poses-chave: a pior entrada por par de peças, só entre o que a junta move e o resto. */
+export function contatoComFolga(robo, { graus = DESVIO, poses = POSES_CHAVE, juntas = null, pecas = robo.blocos } = {}) {
+  const ossos = robo.motores.ossos, { prep, preparadas, pior, contar } = medidaDeContato(robo, pecas);
   for (const [id, parte] of poses) {
     const mov = robo.movimentos.find((m) => m.id === id), clipe = clipeComDedos(mov, robo.motores), postura = lerClipe(prep, clipe).postura(parte * clipe.duracao);
     for (let i = 1; i < ossos.length; i += 1) {
       /* os dedos ficam na pose do movimento: no pegar e no medir eles já encostam */
       if (juntas ? !juntas.includes(ossos[i].nome) : /^(indicador|medio|anelar|minimo|polegar)-/.test(ossos[i].nome)) continue;
-      const movidas = preparadas.filter((q) => desce[q.i].has(i)), resto = preparadas.filter((q) => !desce[q.i].has(i));
       for (const lado of [-graus, graus]) {
         const giros = [...postura.giros];
         giros[i] = compor(giros[i], giroNoEixo(Object.values(ossos[i].eixos)[0], lado * GRAU));
-        const corpo = cinematicaDireta(prep, { giros, translacoes: postura.translacoes }), meios = new Map(resto.map((q) => [q, posto(q, corpo)]));
-        for (const a of movidas) {
-          const m = posto(a, corpo);
-          for (const b of resto) {
-            if (Math.hypot(...menos(m, meios.get(b))) > a.raio + b.raio) continue;
-            const mm = par(a, b, corpo, LIMITE);
-            if (mm <= LIMITE) continue;
-            const k = `${a.nome} | ${b.nome}`;
-            if (mm > (pior.get(k)?.mm ?? 0)) pior.set(k, { a: a.nome, b: b.nome, mm, onde: `${id}@${parte} ${ossos[i].nome} ${lado > 0 ? '+' : ''}${lado}` });
-          }
-        }
+        contar(i, { giros, translacoes: postura.translacoes }, `${id}@${parte} ${ossos[i].nome} ${lado > 0 ? '+' : ''}${lado}`);
       }
     }
   }
@@ -107,7 +134,16 @@ function acerta(no, p, d) {
 /** As emendas olhadas: a janela `x` e `y` em mm, no plano que passa pelo eixo, e os rumos em graus (0 é de frente). */
 export function janelasDasEmendas({ arranjo }) {
   const { p, motores, pescoco, cabeca } = arranjo, abrir = motores['quadril-abrir.E'], inclinar = motores['ombro-inclinar.E'];
+  /* as duas faces de cada motor de giro do lado esquerdo, por onde o membro gira: vistas de frente e de lado, numa janela que cabe dentro do motor */
+  const giros = ['coxa.E', 'braco.E', 'mao.E'].flatMap((osso) => {
+    const q = motores[osso], meia = q.diametro / 2 - 6;
+    return [['de cima', 1], ['de baixo', -1]].map(([face, s]) => {
+      const y = q.centro[1] + (s * q.espessura) / 2;
+      return { nome: `${osso} ${face}`, x: [q.centro[0] - meia, q.centro[0] + meia], y: [y - 4, y + 4], rumos: [0, 90] };
+    });
+  });
   return [
+    ...giros,
     { nome: 'pescoço', x: [-14, 14], y: [pescoco - 30, cabeca], rumos: [0, 35, 90] },
     { nome: 'cintura', x: [-25, 25], y: [motores.tronco.centro[1] - 25, p.cintura + 90], rumos: [0, 35, 90] },
     { nome: 'ombro', x: [inclinar.centro[0] - 15, p.ladoDoOmbro - 10], y: [p.ombro - 18, p.ombro + 18], rumos: [0, 180] },

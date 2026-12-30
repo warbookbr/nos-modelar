@@ -1,7 +1,8 @@
 /* realista-imagens.mjs — as folhas do robô realista: o corpo inteiro, cada parte de perto, um movimento e a caixa de ferramentas, desenhadas com three no navegador sem tela. */
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { cinematicaDireta, lerClipe, prepararEsqueleto } from '../../modulos/movimento/src/cinematica.js';
 import { girar, menos, soma, unitario, cruz, vezes } from '../../modulos/movimento/src/vetor.js';
 import { MATERIAIS } from '../../procedural/familias/corpo-robo/realista-arranjo.js';
@@ -50,7 +51,7 @@ export async function desenharFolhas(folhas, grupos, pasta, { silhuetas = [] } =
   const playwright = await carregarPlaywright(REPO);
   if (!playwright) throw new Error('falta o Playwright: rode npm ci');
   const navegador = await abrirNavegador(playwright, { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
-  const saidas = [];
+  const saidas = [], rascunho = mkdtempSync(join(tmpdir(), 'folha-'));
   try {
     for (const [nome, linhas] of Object.entries(folhas)) {
       const inicio = Date.now(), celulas = [];
@@ -65,7 +66,10 @@ export async function desenharFolhas(folhas, grupos, pasta, { silhuetas = [] } =
       const pagina = await navegador.newPage();
       const erros = [];
       pagina.on('pageerror', (e) => erros.push(e.message));
-      await pagina.setContent(await empacotar(REPO, 'tools/corpo-robo/estudio', dados), { waitUntil: 'load' });
+      /* por arquivo: a folha de três robôs passa do tamanho que o navegador aceita numa mensagem */
+      const html = join(rascunho, 'folha.html');
+      writeFileSync(html, await empacotar(REPO, 'tools/corpo-robo/estudio', dados));
+      await pagina.goto(pathToFileURL(html).href, { waitUntil: 'load', timeout: 180000 });
       const url = await pagina.evaluate(() => window.desenhar());
       await pagina.close();
       if (erros.length) throw new Error(erros.join('; '));
@@ -74,7 +78,7 @@ export async function desenharFolhas(folhas, grupos, pasta, { silhuetas = [] } =
       console.log(`${arquivo}: ${bytes.length} bytes em ${((Date.now() - inicio) / 1000).toFixed(1)} s`);
       saidas.push(arquivo);
     }
-  } finally { await navegador.close(); }
+  } finally { await navegador.close(); rmSync(rascunho, { recursive: true, force: true }); }
   return saidas;
 }
 

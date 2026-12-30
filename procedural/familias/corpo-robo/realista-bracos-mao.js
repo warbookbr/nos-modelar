@@ -1,96 +1,124 @@
-/* realista-bracos-mao.js — a mão do nível realista: a palma de borracha em almofadas sobre o chassi de metal, o dorso curvo parafusado, a base do polegar presa à palma e os dedos de
-   falanges de prata em forquilha, com pino em cada junta, almofada do lado da palma e ponta emborrachada. Lado esquerdo; a face da palma é o plano x = `mao.face`. */
+/* realista-bracos-mao.js — a mão do nível realista: a palma de borracha em almofadas sobre o chassi de metal, o volume da base do polegar, o dorso esculpido com a guarda dos nós e os
+   dedos de falanges cheias, em que cada uma recobre o pino da seguinte com a aba do dorso e as duas faces da forquilha. O lado da palma de cada junta é cortado em esquadria, para
+   dobrar 90 graus sem bater. Lado esquerdo; a face da palma é o plano x = `mao.face`. */
 import { cruz, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
 import { casca, secao } from './carcaca-solidos.js';
+import { gola } from './realista-partes.js';
 import { densas, naPele, parafuso, pele, placa } from './realista-bracos-pele.js';
-import { BORDA, aro, casco, chapa, circulo, concha, juntar, revolucao } from './realista-solidos.js';
+import { BORDA, casco, chapa, circulo, concha, juntar, revolucao } from './realista-solidos.js';
 
 /* o referencial de um dedo: `n` para o dorso, `d` ao longo, `w` o eixo da dobra */
 function doDedo(raiz, direcao) {
   const d = unitario(direcao), w = unitario(cruz(d, [-1, 0, 0])), n = cruz(d, w);
   return { n, d, w, em: (a, t, c) => [0, 1, 2].map((e) => raiz[e] + n[e] * a + d[e] * t + w[e] * c) };
 }
-const GOMO = secao(8, 3), ALMOFADA = secao(6, 3);
-/* a casca ao longo do dedo: estações `[t, meia altura, meia largura, desvio para o dorso]` */
-const gomo = (F, estacoes, lados = GOMO) => casca(estacoes.map(([t, hn, hw, a = 0]) => lados.map(([x, z]) => F.em(a + x * hn, t, z * hw))), 50);
+/* o raio das faces da forquilha e o começo do corpo, contados do eixo da junta: o corpo de uma falange nunca entra no círculo da outra */
+const EIXO = 4.3, COMECO = 6;
+/* o contorno da falange, de cantos redondos: `[dorso, largura]` em fração das meias medidas */
+const VOLTA = [[1, 0.45], [0.74, 0.88], [0, 1], [-0.74, 0.88], [-1, 0.45]];
+const SECAO = [...VOLTA, ...VOLTA.slice().reverse().map(([a, c]) => [a, -c])];
+
+/* o corpo de uma falange de `c` mm: começa depois da junta de baixo e, com `fim`, acaba antes da de cima, com o dorso em aba por cima do pino dela */
+function corpo(F, c, ht, hb, hw, ponta) {
+  const comeco = (a) => (a < 0 ? Math.max(COMECO, 1.2 - a) : COMECO);
+  const fim = (a) => (ponta ?? c - Math.max(COMECO, 1.2 - a));
+  const anel = (t, entra) => SECAO.map(([x, y]) => { const a = x * (x > 0 ? ht : hb) - Math.sign(x) * entra; return F.em(a, t(a), y * (hw - entra)); });
+  return casca([anel(comeco, 1.5), anel((a) => comeco(a) + 1.6, 0), anel((a) => fim(a) - 1.6, 0), anel(fim, 1.5)], 50);
+}
+/* a aba do dorso, que passa por cima do pino da junta em `c` */
+const aba = (F, c, ht, hw) => casca([c - 7.6, c + 2.2].map((t) => [[EIXO + 1.7, -hw * 0.94], [ht, -hw * 0.5], [ht, hw * 0.5], [EIXO + 1.7, hw * 0.94]].map(([a, w]) => F.em(a, t, w))), 45);
 /* a lingueta ou a face da forquilha: redonda no eixo (t = `no`), indo até `ate`, entre `w0` e `w1` */
 function orelha(F, no, ate, raio, w0, w1) {
   const s = Math.sign(ate - no), pontos = [[raio, ate], ...Array.from({ length: 4 }, (_, i) => { const g = (Math.PI * i) / 3; return [raio * Math.cos(g), no - s * raio * Math.sin(g)]; }), [-raio, ate]];
-  return casca([w0, w1].map((c) => pontos.map(([a, t]) => F.em(a, t, c))), 35);
+  return casca([w0, w1].map((c) => pontos.map(([a, t]) => F.em(a, t, c))), 40);
 }
-/* as duas faces da forquilha no eixo em `no`, vindas de `ate`, e o pino nos lados `fora`, que são os que se veem */
-function forquilha(F, no, ate, hw, fora, um, nome, osso, raio = 3.7) {
-  um(`${nome}-forquilha`, osso, 'prata', juntar([-1, 1].map((s) => orelha(F, no, ate, raio, s * 4.45, s * hw))));
-  if (fora.length) um(`${nome}-pinos`, osso, 'preto', juntar(fora.map((s) => parafuso(F.em(0, no, s * hw), vezes(F.w, s), 2.6, 8))));
+/* a saída para a junta em `c`: as duas faces por fora da lingueta, e o pino nos lados `fora`, que são os que se veem */
+function forquilha(F, c, hw, fora, um, nome, osso) {
+  um(`${nome}-forquilha`, osso, 'prata', juntar([-1, 1].map((s) => orelha(F, c, c - 8, EIXO, s * 5, s * hw))));
+  if (fora.length) um(`${nome}-pinos`, osso, 'preto', juntar(fora.map((s) => parafuso(F.em(0, c, s * hw), vezes(F.w, s), 2.8, 6))));
 }
+const lingueta = (F) => orelha(F, 0, 8.4, EIXO - 0.2, -3.4, 3.4);
 
-function dedo(d, um, mao) {
+function dedo(d, um) {
   const polegar = d.nome === 'polegar';
   let anda = 0;
-  const fora = { indicador: [-1], minimo: [1], polegar: [-1, 1] }[d.nome] ?? [];
+  const fora = { indicador: [-1], minimo: [1], medio: [], anelar: [], polegar: [-1, 1] }[d.nome];
   d.falanges.forEach((c, i) => {
     const nome = `${d.nome}-${i + 1}`, ultima = i === d.falanges.length - 1;
-    const hw = (polegar ? 7.4 : 6.9) - i * 0.2, hn = (polegar ? 7 : 6.8) - i * 0.25, sobe = 0.9;
+    const hw = (polegar ? 7.9 : d.nome === 'minimo' ? 6.9 : 7.4) - i * 0.3, ht = (polegar ? 7.8 : 7.4) - i * 0.4, hb = (polegar ? 7 : 6.6) - i * 0.3;
     const F = doDedo(d.raiz.map((v, e) => v + d.direcao[e] * anda), d.direcao);
-    /* onde começa a ponta de borracha e onde o corpo de metal acaba, antes da junta seguinte */
-    const bota = Math.max(8, c - 13), fim = ultima ? bota : c - 5.4;
-    um(nome, nome, 'prata', gomo(F, [[4.7, hn * 0.8, hw * 0.86, sobe], [5.9, hn, hw, sobe], [fim - 1.2, hn * 0.96, hw * 0.97, sobe], [fim, hn * 0.78, hw * 0.82, sobe]]));
-    /* a lingueta de metal que entra na forquilha do mesmo dedo: o dedo fica cheio, e a junta lê pelas duas fendas e pelo pino */
-    if (!ultima) um(`${nome}-lingueta`, nome, 'prata', orelha(F, c, c - 6.8, 3.1, -2.9, 2.9));
-    if (ultima) um(`${nome}-ponta`, nome, 'borracha', gomo(F, [[bota - 0.4, hn + 0.8, hw * 0.96, 0.3], [c - 3.6, hn * 0.96, hw * 0.9, -0.4], [c - 0.4, hn * 0.46, hw * 0.44, -0.9]]));
-    else um(`${nome}-almofada`, nome, 'borracha', gomo(F, [[7, 1.3, hw * 0.6, -hn + 1], [8.2, 2.1, hw * 0.8, -hn + 0.7], [fim - 1, 2.1, hw * 0.74, -hn + 0.7], [fim + 0.2, 1.3, hw * 0.55, -hn + 1]], ALMOFADA));
-    /* a forquilha da junta de baixo sai da raiz deste gomo, que roda nela */
-    if (polegar && !i) forquilha(F, 0, 9.5, 6.4, fora, um, `${nome}-junta`, nome, 3.2);
-    else forquilha(F, 0, 9.5, hw - 0.05, fora, um, `${nome}-junta`, nome);
+    /* onde começa a ponta de borracha */
+    const bota = Math.max(10.5, c - (polegar ? 12 : 10.5));
+    um(nome, nome, 'prata', corpo(F, c, ht, hb, hw, ultima ? bota : undefined));
+    /* a primeira junta do polegar é uma esfera, porque roda de viés */
+    if (!(polegar && !i)) um(`${nome}-lingueta`, nome, 'prata', lingueta(F));
+    else um(`${nome}-esfera`, nome, 'prata', revolucao([[3.4, -5], [5.2, -2.8], [5.2, 2.8], [4.2, 5], [3.8, 8.2]], { centro: F.em(0, 0, 0), eixo: F.d, n: 12, vinco: 60 }));
+    if (ultima) {
+      const roda = (t, ea, eb, desce) => SECAO.map(([x, y]) => F.em(x * ea - desce, t, y * eb));
+      um(`${nome}-ponta`, nome, 'borracha', casca([roda(bota - 0.8, ht + 0.4, hw + 0.4, 0), roda(c - 3.6, ht * 0.9, hw * 0.94, 0.5), roda(c - 1, ht * 0.66, hw * 0.74, 0.9), roda(c, ht * 0.3, hw * 0.36, 1.1)], 60));
+    } else {
+      forquilha(F, c, hw - 0.1, fora, um, nome, nome);
+      um(`${nome}-aba`, nome, 'prata', aba(F, c, ht, hw));
+      const almofada = secao(6, 3), meio = (t, alto, largo) => almofada.map(([x, z]) => F.em(x * alto - hb + 0.5, t, z * largo));
+      um(`${nome}-almofada`, nome, 'borracha', casca([meio(9.5, 0.8, hw * 0.45), meio(c / 2, 1.8, hw * 0.74), meio(c - 8, 0.8, hw * 0.4)], 45));
+    }
     anda += c;
   });
-  /* o eixo da raiz é da mão: a lingueta sai da palma */
-  um(`${d.nome}-raiz`, mao, 'preto', orelha(doDedo(d.raiz, d.direcao), 0, -10, 2, -2.9, 2.9));
 }
 
 /** As peças da mão esquerda; `um(nome, osso, material, malha)` recebe cada uma. */
 export function maoEsquerda(a, um) {
   const { p, folga: g, motores, mao } = a, xo = p.ladoDoOmbro, punho = motores['mao.E'], F = mao.face;
-  const base = punho.centro[1] - punho.espessura / 2 - g, pe = mao.dedos[0].raiz[1] + 7;
+  const base = punho.centro[1] - punho.espessura / 2 - g, raizes = mao.dedos[0].raiz[1], pe = raizes + 9, polegar = mao.dedos.at(-1);
 
-  um('pescoco-da-mao', 'mao', 'preto', revolucao([[18.5, -5], [18.5, -1], [17, 0]], { centro: [xo, base, 0], eixo: [0, 1, 0], n: 32 }));
-  um('transicao-do-punho', 'mao', 'prata', concha({ secoes: [{ h: base - 17, a: 10, b: 19, r: 9, ca: F + 21, cb: 0.5 }, { h: base - 4.5, a: 17, b: 17, r: 17, ca: xo - 1 }], borda: 1.5, lados: 24, passos: 1 }));
-  um('parafusos-do-punho', 'mao', 'prata', juntar(Array.from({ length: 8 }, (_, i) => {
-    const t = (2 * Math.PI * i) / 8 + 0.2;
-    return parafuso([xo + 18.5 * Math.cos(t), base - 3, 18.5 * Math.sin(t)], [Math.cos(t), 0, Math.sin(t)], 1.4, 6);
+  um('pescoco-da-mao', 'mao', 'preto', gola(xo, base, punho.diametro / 2, { sobe: 5 }));
+  um('transicao-do-punho', 'mao', 'prata', concha({ secoes: [{ h: base - 20, a: 12, b: 26, r: 11, ca: F + 20, cb: -1 }, { h: base - 11, a: 17, b: 23, r: 15, ca: F + 23, cb: -0.5 }, { h: base - 4, a: 19, b: 20, r: 19, ca: xo - 3 }], borda: 1.5, lados: 20, passos: 1 }));
+  um('parafusos-do-punho', 'mao', 'prata', juntar(Array.from({ length: 4 }, (_, i) => {
+    const t = (2 * Math.PI * i) / 4 + 0.6;
+    return parafuso([xo + 19.3 * Math.cos(t), base - 3, 19.3 * Math.sin(t)], [Math.cos(t), 0, Math.sin(t)], 1.5, 6);
   })));
 
   /* o chassi de metal, que aparece como borda em volta das almofadas */
   const redondo = (cantos) => casco(cantos.flatMap(([y, z, r]) => circulo([y, z], r, 6)));
-  um('chassi-da-mao', 'mao', 'prata', chapa(redondo([[base - 8, -19, 7], [base - 8, 20, 7], [base - 25, -27, 6], [base - 24, 26, 6], [pe + 5, -27, 5], [pe + 5, 28, 5]]), { eixo: 0, de: F + 4.5, ate: F + 17, borda: 3.5 }));
-  /* a palma: o coxim do punho, a base do polegar e três barras de pega, todos com a face no mesmo plano */
+  um('chassi-da-mao', 'mao', 'prata', chapa(redondo([[base - 9, -23, 8], [base - 9, 21, 8], [base - 30, -30, 6], [base - 26, 26, 6], [pe + 5, -30, 4], [pe + 5, 25, 4]]), { eixo: 0, de: F + 4.5, ate: F + 17, borda: 3.5 }));
+  /* a palma: o coxim do punho, o da base do polegar e duas barras de pega, todos com a face no mesmo plano */
   const almofada = (cantos) => {
     const c = redondo(cantos), m = [0, 1].map((e) => c.reduce((s, q) => s + q[e] / c.length, 0));
     const anel = (x, entra) => c.map((q) => { const l = Math.hypot(q[0] - m[0], q[1] - m[1]); return [x, q[0] - ((q[0] - m[0]) / l) * entra, q[1] - ((q[1] - m[1]) / l) * entra]; });
-    return casca([anel(F, 1.3), anel(F + 1.4, 0), anel(F + 6, 0)], 30);
+    return casca([anel(F, 1.8), anel(F + 1.8, 0), anel(F + 6, 0)], 35);
   };
-  const altoDasBarras = base - 30, passo = (altoDasBarras - pe) / 3;
   um('mao', 'mao', 'borracha', juntar(
-    almofada([[base - 9, -19, 5], [base - 9, 7, 5], [altoDasBarras + 5, -24, 4], [altoDasBarras + 5, 9, 4]]),
-    almofada([[base - 9, 15, 5], [base - 16, 24, 5], [base - 31, 24, 5], [altoDasBarras - 3, 16, 4]]),
-    ...[0, 1, 2].map((i) => almofada([-22.5, i ? 26 : 9].flatMap((z) => [[pe + passo * i + 3, z, 2.8], [pe + passo * (i + 1) - 1, z, 2.8]]))),
+    almofada([[base - 10, -25, 6], [base - 10, 2, 6], [pe + 26, -27, 5], [pe + 24, -6, 7]]),
+    /* o volume da base do polegar, cheio e redondo, do punho até a junta */
+    almofada([[base - 13, 16, 9], [base - 24, 23, 9], [polegar.raiz[1] + 6, 25, 6], [pe + 24, 11, 8]]),
+    ...[0, 1].map((i) => almofada([-28, 25].flatMap((z) => [[pe + 1.5 + 10 * i + 2.5, z, 2.5], [pe + 1.5 + 10 * i + 8.5 - 2.5, z, 2.5]]))),
   ));
-  um('parafusos-da-palma', 'mao', 'preto', juntar([[base - 21, -28], [pe + 9, -28.5]].map(([y, z]) => parafuso([F + 4.6, y, z], [-1, 0, 0], 1.8, 6))));
+  um('parafusos-da-palma', 'mao', 'preto', juntar([[base - 21, -31], [pe + 14, -31]].map(([y, z]) => parafuso([F + 4.6, y, z], [-1, 0, 0], 1.8, 6))));
 
-  /* o dorso curvo, com a tampa e os parafusos */
+  /* o dorso curvo, com a placa central elevada e os parafusos na borda dela */
   const doDorso = [
-    { h: pe - 0.5, a: 9, b: 31, r: 9, ca: F + 19, cb: 0.5 }, { h: pe + 14, a: 14.5, b: 33.5, r: 14, ca: F + 19, cb: 0.5 }, { h: base - 24, a: 15, b: 29, r: 14.5, ca: F + 19, cb: 0.5 }, { h: base - 5, a: 11, b: 21, r: 11, ca: F + 20, cb: 0.5 }];
-  um('dorso-da-mao', 'mao', 'prata', concha({ secoes: densas(doDorso), borda: BORDA.casca, lados: 18, passos: 1 }));
+    { h: pe - 0.5, a: 9, b: 32, r: 8, ca: F + 17, cb: -3 }, { h: pe + 15, a: 16, b: 33, r: 14, ca: F + 19, cb: -3 }, { h: base - 26, a: 17, b: 28.5, r: 15.5, ca: F + 19.5, cb: -1.5 }, { h: base - 7, a: 15, b: 22, r: 14, ca: F + 21, cb: 0 }];
+  um('dorso-da-mao', 'mao', 'prata', concha({ secoes: densas(doDorso), borda: BORDA.casca, lados: 16, passos: 1, sulcos: [{ h: pe + 12, largura: 3, fundo: 1.8 }] }));
   const sd = pele(doDorso);
-  um('junta-do-dorso', 'mao', 'preto', placa(sd, { u: 0.25, du: 0.232, h0: pe + 9, h1: base - 10, alto: 0.6 }));
-  um('tampa-do-dorso', 'mao', 'prata', placa(sd, { u: 0.25, du: 0.22, h0: pe + 10, h1: base - 11, alto: 1.8 }));
-  um('parafusos-do-dorso', 'mao', 'preto', juntar([[0.18, pe + 16], [0.32, pe + 16], [0.195, base - 18], [0.305, base - 18]].map(([u, h]) => naPele(sd, u, h, 1.8, 2))));
+  um('junta-do-dorso', 'mao', 'preto', placa(sd, { u: 0.25, du: 0.232, h0: pe + 16, h1: base - 12, alto: 0.6 }));
+  um('tampa-do-dorso', 'mao', 'prata', placa(sd, { u: 0.25, du: 0.22, h0: pe + 17, h1: base - 13, alto: 2.4 }));
+  um('parafusos-do-dorso', 'mao', 'preto', juntar([[0.18, pe + 23], [0.32, pe + 23], [0.195, base - 20], [0.305, base - 20]].map(([u, h]) => naPele(sd, u, h, 2.4, 2))));
 
-  /* a base do polegar: o corpo de metal que sai da palma, a gaxeta e o aro */
-  const d = mao.dedos.at(-1), T = doDedo(d.raiz, d.direcao), roda = secao(14, 2.2);
-  um('base-do-polegar', 'mao', 'prata', gomo(T, [[-24, 5, 5.5, 2], [-20, 8, 7.4, 1.4], [-12, 8, 7.6, 0.6], [-8.6, 5.6, 6.6]], roda));
-  um('gaxeta-do-polegar', 'mao', 'preto', gomo(T, [[-17.6, 8, 7.4, 1], [-17, 8.9, 8.3, 1], [-14.4, 8.8, 8.2, 0.9], [-13.8, 7.8, 7.4, 0.9]], roda));
-  um('aro-do-polegar', 'mao', 'preto', aro({ centro: T.em(0, -9, 0), eixo: T.d, raio: 6.8, dentro: 3, largura: 2.4, n: 20 }));
+  /* os nós: sobre cada dedo, a saída da palma com a forquilha e a guarda em cúpula que recobre o pino */
+  for (const d of mao.dedos.slice(0, 4)) {
+    const D = doDedo(d.raiz, d.direcao), z = d.raiz[2];
+    const fora = { indicador: [1], minimo: [-1] }[d.nome] ?? [];
+    forquilha(D, 0, 7.2, fora.map((s) => s * D.w[2]), um, `${d.nome}-no`, 'mao');
+    const arco = (t, x0, x1, hw) => [[x0, -hw], [x1 - 1.6, -hw], [x1, -hw * 0.55], [x1, hw * 0.55], [x1 - 1.6, hw], [x0, hw]].map(([x, w]) => [x, raizes - t, z + w]);
+    um(`${d.nome}-guarda`, 'mao', 'prata', casca([arco(-14, F + 12, F + 16, 5.5), arco(-6, F + 14, F + 19.4, 7.4), arco(1.5, F + 16.2, F + 18.8, 6.6)], 45));
+  }
 
-  for (const q of mao.dedos) dedo(q, um, 'mao');
+  /* a base do polegar: o corpo de metal que sai da palma até a esfera da junta, com a gaxeta */
+  const T = doDedo(polegar.raiz, polegar.direcao), roda = secao(14, 2.2);
+  const gomo = (estacoes) => casca(estacoes.map(([t, hn, hw, a = 0, c = 0]) => roda.map(([x, z]) => T.em(a + x * hn, t, c + z * hw))), 50);
+  um('base-do-polegar', 'mao', 'prata', gomo([[-27, 6, 6, 3, 0], [-20, 9.6, 9.6, 1.6], [-11, 8.6, 8.8, 0.4], [-7.4, 6.4, 7]]));
+  um('gaxeta-do-polegar', 'mao', 'preto', gomo([[-16.5, 9, 9.2, 0.9], [-15.8, 10, 10.2, 0.9], [-13.4, 9.8, 10, 0.8], [-12.7, 8.8, 9, 0.8]]));
+  um('soquete-do-polegar', 'mao', 'preto', revolucao([[6.8, -10.2], [6.8, -8.2], [5, -6.6]], { centro: polegar.raiz, eixo: T.d, n: 16 }));
+
+  for (const q of mao.dedos) dedo(q, um);
 }

@@ -25,14 +25,14 @@ export function esqueletoRealista(motores, arranjo) {
   });
 }
 
-/* quanto cada falange fecha com a mão solta, em graus: os dedos de trás fecham mais */
-const SOLTA = { indicador: [8, 14, 10], medio: [11, 17, 12], anelar: [14, 20, 13], minimo: [17, 23, 14], polegar: [6, 10, 8] };
+/* quanto cada falange fecha com a mão solta, em graus: os dedos de trás fecham mais e o polegar encosta na mão */
+const SOLTA = { indicador: [10, 18, 14], medio: [14, 22, 16], anelar: [17, 25, 17], minimo: [20, 28, 19], polegar: [8, 14, 14] };
 
-/* a mão que leva o medidor: cada falange encosta nele, e o polegar quase não fecha */
-export const SEGURA = { indicador: [41, 17, 2], medio: [42, 25, 0], anelar: [41, 18, 0], minimo: [42, 21, 0], polegar: [0, 4, 4] };
+/* a mão que leva o medidor: os dedos deitam sobre o topo dele e descem pela outra face, e o polegar encosta por cima */
+export const SEGURA = { indicador: [48, 42, 87], medio: [58, 9, 87], anelar: [48, 42, 87], minimo: [33, 63, 66], polegar: [33, 0, 48] };
 
-/* as mãos na caixa: depois de pegar, cada dedo dobra até encostar na aresta de baixo dela */
-export const ABRACA = { indicador: [4, 2, 64], medio: [8, 32, 80], anelar: [20, 84, 26], minimo: [84, 24, 12], polegar: [4, 0, 4] };
+/* as mãos na caixa: a palma fica no lado, os dedos descem e dobram sob a borda de baixo e a ponta do polegar dobra na face da frente */
+export const ABRACA = { indicador: [4, 16, 88], medio: [8, 88, 12], anelar: [60, 48, 4], minimo: [88, 40, 0], polegar: [0, 4, 88] };
 const FECHA_EM = 0.3;
 
 /* os dedos retos até o instante `de`, chegando à pose `FECHA_EM` segundos depois */

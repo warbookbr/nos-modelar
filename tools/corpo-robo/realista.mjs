@@ -2,12 +2,12 @@
  *   node tools/corpo-robo/realista.mjs medir [quadros]        triângulos por parte, peça fora do volume, medidas dos oito movimentos, peça que entra em peça e folga curta no repouso
  *   node tools/corpo-robo/realista.mjs ver [pasta]            vistas inteiras, de perto por parte e dos movimentos; padrão: tmp/robo/realista
  *   node tools/corpo-robo/realista.mjs ferramentas [pasta]    um exemplo de cada ferramenta de superfície
- *   node tools/corpo-robo/realista.mjs conferir                 cada junta 3 graus para cada lado nas poses-chave, casca solta por osso e vão nas emendas
+ *   node tools/corpo-robo/realista.mjs conferir                 cada junta 3 graus para cada lado nas poses-chave, o curso do pescoço, casca solta por osso e vão nas emendas
  * As figuras do júri cego saem de `realista-juri.mjs`.
  * A página de movimento com o realista é `corpo-robo.mjs pagina`. */
 import { pathToFileURL } from 'node:url';
 import { ORCAMENTO } from '../../procedural/familias/corpo-robo/realista-arranjo.js';
-import { contatoComFolga, pecasSoltas, vaosNasEmendas } from '../../procedural/familias/corpo-robo/realista-conferencia.js';
+import { contatoComFolga, contatoNoCursoDoPescoco, pecasSoltas, vaosNasEmendas } from '../../procedural/familias/corpo-robo/realista-conferencia.js';
 import { folgasCurtas, prepararContato } from '../../procedural/familias/corpo-robo/realista-contato.js';
 import { PARTES, contatoDoRealista, foraDoVolume, medirRealista, montarRealista, verticesDoExportado } from '../../procedural/familias/corpo-robo/realista.js';
 import { ferramentas, ver } from './realista-imagens.mjs';
@@ -49,6 +49,9 @@ function conferir() {
   const pares = contatoComFolga(robo);
   console.log(`${pares.length} pares que se atravessam com uma junta 3 graus fora da pose`);
   for (const x of pares) console.log(`   ${x.a} em ${x.b}: ${n(x.mm)} mm (${x.onde})`);
+  const curso = contatoNoCursoDoPescoco(robo);
+  console.log(`${curso.length} pares que se atravessam no curso inteiro do pescoço e da cabeça`);
+  for (const x of curso) console.log(`   ${x.a} em ${x.b}: ${n(x.mm)} mm (${x.onde})`);
   return 0;
 }
 
