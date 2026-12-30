@@ -86,8 +86,9 @@ export const traseiraDeUmaFace = ({ baseTampa, luzes }) => Math.abs(baseTampa[0]
 /** O campo do carro: `{ carro, cabine, corpo, ... }`, com as funções das paredes e as linhas que as peças seguem. */
 /* A traseira de uma face só, do carro em que o vidro de trás nasce na própria face (o SUV): o quanto a chapa abaixo da cintura deita, em parte da inclinação do
    vidro e no máximo; de quanto a passagem de uma inclinação à outra se afasta da cintura, em partes da altura até o pé do vidro; e o quanto a face se curva em
-   planta no alto, em mm no sedã de 1.650. Embaixo ela se curva o que `pontaEmPlanta` diz, e dali ao alto a curva muda por igual. */
-const FACE_UNICA = Object.freeze({ deita: 0.25, noMaximo: 0.06, passagem: 1.7, plantaNoAlto: 60 });
+   planta no alto, em mm no sedã de 1.650. Embaixo ela se curva o que `pontaEmPlanta` diz, e dali ao alto a curva muda por igual. O vidro que deita menos que
+   `emPe` encontra o teto num raio menor, até `raioEmPe` do de sempre: ele vira mais graus até o teto, e com o raio inteiro o alto dele saía dobrado. */
+const FACE_UNICA = Object.freeze({ deita: 0.25, noMaximo: 0.06, passagem: 1.7, plantaNoAlto: 60, emPe: 0.09, raioEmPe: 0.75 });
 export function campoDoCarro(E, { sobra = 1 } = {}) {
   const { A } = E;
   const M = A.meiaLargura;
@@ -184,9 +185,11 @@ export function campoDoCarro(E, { sobra = 1 } = {}) {
     const doVidro = Math.abs(alto[0] - peT[0]) / (alto[1] - peT[1]);
     const daChapa = Math.min(FACE_UNICA.deita * doVidro, FACE_UNICA.noMaximo);
     const faixa = FACE_UNICA.passagem * (A.yBaseTampa - peT[1]) * (doVidro - daChapa);
-    const recuo = lembrar((y) => { const t = (y - peT[1]) / (alto[1] - peT[1]); return maior(daChapa * (y - peT[1]), doVidro * (y - peT[1]) - v.flechaDoVidro * 4 * t * (1 - t), faixa); });
+    /* o vidro quase em pé, com a curva inteira, ia para trás no pé e levava a chapa de baixo junto: ali ele não deita menos que ela */
+    const flecha = Math.min(v.flechaDoVidro, Math.max(0, ((doVidro - daChapa) * (alto[1] - peT[1])) / 4));
+    const recuo = lembrar((y) => { const t = (y - peT[1]) / (alto[1] - peT[1]); return maior(daChapa * (y - peT[1]), doVidro * (y - peT[1]) - flecha * 4 * t * (1 - t), faixa); });
     const norma = lembrar((y) => 1 / Math.hypot(1, recuo(y + 0.5) - recuo(y - 0.5)));
-    return { recuo, norma, naPlanta: lembrar((y) => mistura(v.pontaEmPlanta, FACE_UNICA.plantaNoAlto * e, limitar((y - E.paraChoques.traseiro.yAte) / (alto[1] - E.paraChoques.traseiro.yAte)))) };
+    return { recuo, norma, doTeto: mistura(FACE_UNICA.raioEmPe, 1, limitar(doVidro / FACE_UNICA.emPe)), naPlanta: lembrar((y) => mistura(v.pontaEmPlanta, FACE_UNICA.plantaNoAlto * e, limitar((y - E.paraChoques.traseiro.yAte) / (alto[1] - E.paraChoques.traseiro.yAte)))) };
   }
   const pontaEmPlanta = lembrar((s) => v.pontaEmPlanta * (s / M) ** 2.6);
   const emPlantaDaUnica = lembrar((s) => (s / M) ** 2.6);
@@ -272,7 +275,8 @@ export function campoDoCarro(E, { sobra = 1 } = {}) {
     };
   };
   const comParaBrisa = rampa(pe, E.topoD, 1, firme.faixaDaFrente);
-  const naFace = (f, s, y, z) => (s <= S_ATE && y >= Y_DE && y <= Y_ATE && deTrasAte(z) <= f - firme.faixaDeTras - sobra ? f : maior(f, deTras(s, y, z), firme.faixaDeTras));
+  const faixaDaFace = firme.faixaDeTras * (umaFace?.doTeto ?? 1);
+  const naFace = (f, s, y, z) => (s <= S_ATE && y >= Y_DE && y <= Y_ATE && deTrasAte(z) <= f - faixaDaFace - sobra ? f : maior(f, deTras(s, y, z), faixaDaFace));
   const comVidroTraseiro = umaFace ? naFace : rampa(peT, E.topoT, -1, firme.faixaDeTras);
   const yDentro = A.ySoleira + 0.55 * (yOmbroAlto - A.ySoleira);
   const noLado = lembrar((y) => mistura(umaFace ? cantoDeTras(y) : v.coluna, firme.faixaDoLado, suave(yEb + 0.45 * (yEt - yEb), yEt, y)));

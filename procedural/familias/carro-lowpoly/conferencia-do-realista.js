@@ -250,8 +250,8 @@ export function ondulacaoAtras({ esqueleto: { A, luzes, paraChoques }, campo: C,
   const M = A.meiaLargura;
   const zFace = luzes.traseira.zFace;
   const { yAte } = paraChoques.traseiro;
-  /* acima da curva com que a tampa sai do para-choque, que muda de lado porque a forma pede */
-  const yDe = yAte + Math.max(50, 0.32 * (luzes.traseira.yAte - yAte)) + 10;
+  /* acima da curva com que a tampa sai do para-choque, que muda de lado porque a forma pede, e da última face dela, que chega a 30 mm */
+  const yDe = yAte + Math.max(50, 0.32 * (luzes.traseira.yAte - yAte)) + 30;
   const [chapa, de] = [[], new Map()];
   T.forEach((t, i) => {
     const p = t.map((v) => V[v]);

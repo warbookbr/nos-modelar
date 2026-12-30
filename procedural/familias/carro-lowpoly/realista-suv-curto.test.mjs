@@ -22,4 +22,10 @@ describe('o SUV curto realista', () => {
     expect(conferirRealista(carroRealistaDe(pedido(farol))).defeitos).toEqual([]);
     if (farol === 'regua') expect(receitaDesmentida(pedido(farol))).toEqual([]);
   }, TEMPO);
+
+  /* o vizinho 5: com a curva inteira no vidro o pé dele ia para trás, e o alto virava 16,2 graus até o teto */
+  it('o vidro de trás em pé, num tamanho vizinho, não dobra no alto nem leva a tampa para trás', () => {
+    const { defeitos } = conferirRealista(carroRealistaDe({ ...pedido('refletor'), comprimento: 4232.3, largura: 1789.4, altura: 1846.9, entreEixos: 0.63013, comprimentoDoTeto: 0.58266, inclinacaoDoParaBrisa: 22.771, alturaDaCintura: 0.60852, diametroPneu: 0.42574 }));
+    expect(defeitos).toEqual([]);
+  }, TEMPO);
 });
