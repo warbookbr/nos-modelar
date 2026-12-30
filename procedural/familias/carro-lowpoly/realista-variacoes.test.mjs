@@ -9,7 +9,7 @@
  * prova: procedural/familias/carro-lowpoly/realista-variacoes.test.mjs
  * --- */
 import { describe, expect, it } from 'vitest';
-import { afundamento } from './conferencia-do-realista.js';
+import { abertas, afundamento } from './conferencia-do-realista.js';
 import { esqueletoDaFamilia } from './contornos.js';
 import { parametrosDoCarro } from './index.js';
 import { campoDoCarro, noCaminho } from './realista-campo.js';
@@ -17,7 +17,7 @@ import { contornosDoLado, cortesNaAltura, folgaDaPonta, repartir } from './reali
 import { foraDaFaixa, forroDaPorta, medidasDoInterior } from './realista-interior.js';
 import { encostarNaChapa, piorFace } from './realista-malha.js';
 import { eixosDasPortas } from './realista-portas.js';
-import { semMigalhas } from './realista-enxugar.js';
+import { semFacesFinas, semMigalhas } from './realista-enxugar.js';
 import { PASSO_DA_MEDIDA, folgaDaEmenda } from './realista-luzes.js';
 import { placa } from './realista-pecas.js';
 import { quemNaoCabe } from './realista-pedido.js';
@@ -121,5 +121,17 @@ describe('as variações dos SUVs realistas', () => {
     const comMigalha = { vertices: [...Array.from({ length: 4 }, () => [5, 5, 5]), ...boa.vertices], triangulos: [...quatro, ...quatro.map((t) => t.map((v) => v + 4))], etiquetas: [...quatro.map(() => 'borracha'), ...boa.etiquetas] };
     expect(semMigalhas(comMigalha)).toEqual(boa);
     expect(semMigalhas(boa)).toBe(boa);
+  });
+
+  it('a face que a bancada recusa por falta de área some, e a malha segue fechada', () => {
+    /* um cubo de 10 mm com a face de cima repartida: um ponto a 0,0005 mm da aresta deixa uma face sem área que se veja */
+    const vertices = [[0, 0, 0], [10, 0, 0], [10, 0, 10], [0, 0, 10], [0, 10, 0], [10, 10, 0], [10, 10, 10], [0, 10, 10], [1, 10, 0.0005]];
+    const triangulos = [[0, 1, 2], [0, 2, 3], [0, 5, 1], [0, 4, 5], [1, 6, 2], [1, 5, 6], [2, 7, 3], [2, 6, 7], [3, 4, 0], [3, 7, 4], [4, 8, 5], [5, 8, 6], [6, 8, 7], [7, 8, 4]];
+    const cubo = { vertices, triangulos, etiquetas: triangulos.map(() => 'chapa') };
+    const limpo = semFacesFinas(cubo, 0.016);
+    expect(limpo.triangulos).toHaveLength(12);
+    expect(abertas(limpo)).toBe(0);
+    expect(new Set(limpo.triangulos.flat()).size).toBe(limpo.vertices.length);
+    expect(semFacesFinas(limpo, 0.016)).toBe(limpo);
   });
 });

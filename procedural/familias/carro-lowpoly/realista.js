@@ -16,10 +16,11 @@ import { FUNDO_DA_LANTERNA, linhasDaCacamba, puxadorDaTampa, recorteDaCacamba } 
 import { campoDoCarro, noCaminho, normal } from './realista-campo.js';
 import { CANTO_DA_JANELA, arredondar, arredondarAberto, circulo, contornosDoLado, cortesNaAltura, encolher, entre, limparContorno, longeDaLinha, recuar, repartir } from './realista-contornos.js';
 import { TOLERANCIA_DE_ENCOSTO_DA_PECA, atravessamentoDeSolidos, prepararSolido } from '../../../src/autoria/contato-de-solidos.js';
-import { enxugarMalha, semMigalhas } from './realista-enxugar.js';
+import { enxugarMalha, semFacesFinas, semMigalhas } from './realista-enxugar.js';
 import { CANTO_DO_BANCO, cabineDoInterior, forroDaPorta, medidasDoInterior, pecasDoInterior, pePorDentro } from './realista-interior.js';
 import { luzesDoRealista } from './realista-luzes.js';
 import { embrulhar, encostarNaChapa, piorFace } from './realista-malha.js';
+import { ondulacaoAtras } from './realista-ondulacao.js';
 import { TETO_DE_TRIANGULOS } from './realista-pedido.js';
 import { FALTA_AO_ABRIR, LARGURA_DA_FRESTA, MENOR, folgaAoAbrir, separarPortas } from './realista-portas.js';
 import { limpadores, macaneta, placa, ponteira, retrovisor, roda } from './realista-pecas.js';
@@ -73,8 +74,12 @@ const MOLDURA_ATE = 3.4;
 const BORDA_A_VISTA = 0.0012;
 /* o carro acima do teto de triângulos perde mais nestas partes, uma volta de cada vez: na caixa das luzes e nos bancos a normal pode fugir isto da de antes, em graus */
 const [ALIVIO, REFLEXO_DE_DENTRO] = [[['farois', 'lanternas'], ['bancos', 'painel', 'comandos'], ['colunas', 'dobradicas', 'rodas']], 3];
+/* a onda da chapa pronta de trás que pede menos giro no enxugo, e o giro dali, em graus: a conferência reprova acima de 2,5 */
+const ONDA_ATRAS = Object.freeze({ maxima: 2.3, giro: 2 });
 /* o quanto uma peça pronta pode entrar na vizinha em que assenta, em mm: a bancada recusa acima de 0,4 */
 const ENTRA_DEMAIS = 0.39;
+/* o dobro da área da menor face que a bancada aceita, em mm², numa parte de meia diagonal de 1 m */
+const FACE_SEM_AREA = 0.002;
 const espelhada = ({ vertices, triangulos, etiquetas }) => ({ vertices: vertices.map(([x, y, z]) => [-x, y, z]), triangulos: triangulos.map(([a, b, c]) => [a, c, b]), etiquetas });
 const naBancada = ({ vertices, triangulos }) => prepararSolido({ V: new Map(vertices.map((p, i) => [i, p.map((v) => v / 1000)])), F: new Map(triangulos.map((vs, id) => [id, { id, vs }])) });
 const quantoEntra = (a, b) => 1000 * (atravessamentoDeSolidos(naBancada(a), naBancada(b), TOLERANCIA_DE_ENCOSTO_DA_PECA)?.profundidade ?? 0);
@@ -478,6 +483,7 @@ function montar(E, farol, comPortas, comInterior) {
   corpos.unshift({ parte: 'carroceria', nome: 'carroceria', m: lataria });
   /* cada corpo perde triângulos por si. `cuidado` é o de quem, assim, atravessou a vizinha: a malha inteira, sem o enxugo da biblioteca, e o meio de cada aresta preso à
      forma que havia. Com `cuidado` em `'mais'` o que ela pode se afastar da forma cai a um quinto. `giro` é o quanto uma face pode girar no enxugo, em graus */
+  let naTampa = null;
   const maisLeve = ({ parte, nome, m }, cuidado = false, giro = undefined) => {
     /* o enxugo pode fechar uma bolha dentro da porta, entre a concha da maçaneta e o miolo: ela sai como as outras lascas. */
     const deUma = m.enxuto(LASCA);
@@ -489,7 +495,7 @@ function montar(E, farol, comPortas, comInterior) {
     const enxuta = parte === 'portas' ? semLascas(deUma) : lasca ? semLascas(deUma, lasca) : dobrou ? m : deUma;
     /* no SUV a caixa da lanterna e a lente dela se atravessavam até 0,43 mm no canto de cima, com 0,4 de limite: a lente perde menos triângulos */
     const lenteDeTras = (C.umaFace || E.cacamba) && parte === 'lentes' && nome.includes('Lanterna');
-    return semMigalhas(enxugarMalha(malhaDe(enxuta), { desvio: cuidado === 'mais' ? DESVIO / 5 : comInterior && parte === 'vidros' ? DESVIO_DO_VIDRO : lenteDeTras ? DESVIO / 2 : DESVIO, reflexo, giro, normalEm: daChapa, peloMeio: cuidado === 'mais' ? DESVIO / 2.5 : cuidado || (comCuidado(E) && ['farois', 'lanternas', 'carroceria'].includes(parte)) ? 2 * DESVIO : undefined }));
+    return semMigalhas(enxugarMalha(malhaDe(enxuta), { desvio: cuidado === 'mais' ? DESVIO / 5 : comInterior && parte === 'vidros' ? DESVIO_DO_VIDRO : lenteDeTras ? DESVIO / 2 : DESVIO, reflexo, giro, normalEm: daChapa, peloMeio: cuidado === 'mais' ? DESVIO / 2.5 : cuidado || (comCuidado(E) && ['farois', 'lanternas', 'carroceria'].includes(parte)) ? 2 * DESVIO : undefined, girarMenos: parte === 'carroceria' ? naTampa : null }));
   };
   const leves = corpos.map((c) => maisLeve(c));
   /* os corpos do carro, com o espelho de cada um que tem par */
@@ -509,6 +515,13 @@ function montar(E, farol, comPortas, comInterior) {
       corpos[i].m = corpos[i].m.menos(caixa([0.3 * X, X + 60], [A.yCintura - 40, A.altura], [zDaBorda - 6, zDaBorda + 0.5], cor('borracha')).comum(pele('carro', 12, 'borracha', 4)));
       leves[i] = maisLeve(corpos[i]);
     }
+  }
+  /* na tampa do SUV, que é quase plana, sobrava em alguns tamanhos uma face comprida que ia da curva do para-choque, ou da borda da lanterna, até o meio da chapa, e a sombra
+     voltava até 2,9 graus nela: ali a malha se enxuga de novo, com menos giro */
+  if (C.umaFace && Math.max(...Object.values(ondulacaoAtras({ esqueleto: E, campo: C, corpos: [{ ...corpos[0], ...leves[0] }] }))) > ONDA_ATRAS.maxima) {
+    const [z, y] = [A.zTras + 420, [E.paraChoques.traseiro.yAte - 20, A.yBaseTampa + 40]];
+    naTampa = { em: (p) => p[2] < z && p[1] > y[0] && p[1] < y[1], giro: ONDA_ATRAS.giro };
+    leves[0] = maisLeve(corpos[0]);
   }
   /* o corte e o enxugo mexem nas faces da chapa depois de ela pronta: onde uma acaba girada ou longe dela o enxugo gira menos, e a que continua longe se reparte */
   const daChapaDeFora = (etiqueta) => etiqueta?.campo === C.carro && !etiqueta.recuo && etiqueta.material === 'lataria';
@@ -545,6 +558,15 @@ function montar(E, farol, comPortas, comInterior) {
     corpos.forEach(({ parte }, i) => { if (partes.includes(parte)) leves[i] = enxugarMalha(leves[i], { desvio: DESVIO, reflexo: REFLEXO_DE_DENTRO, normalEm: daChapa, peloMeio: 2 * DESVIO }); });
     for (const parte of partes) { const par = daParte(parte); if ((parte === 'farois' || parte === 'lanternas') && seAtravessam(par)) for (const i of par) leves[i] = eram[i]; }
   }
+  /* a bancada recusa a parte que tem uma face de área menor que a do tamanho dela, contado na meia diagonal, em metro, com os dois lados do carro */
+  const semFinas = () => {
+    for (const parte of new Set(corpos.map((c) => c.parte))) {
+      const caixas = daParte(parte).map((i) => [0, 1, 2].map((k) => leves[i].vertices.reduce(([a, b], p) => [Math.min(a, p[k]), Math.max(b, p[k])], [Infinity, -Infinity])).map(([a, b], k) => (k === 0 && corpos[i].par ? [Math.min(a, -b), Math.max(b, -a)] : [a, b])));
+      const meia = Math.hypot(...[0, 1, 2].map((k) => Math.max(...caixas.map((q) => q[k][1])) - Math.min(...caixas.map((q) => q[k][0])))) / 2000;
+      for (const i of daParte(parte)) leves[i] = semFacesFinas(leves[i], FACE_SEM_AREA * meia * meia);
+    }
+  };
+  semFinas();
   /* cada peça perde triângulos por si, e a que assenta na vizinha acabava, em alguns tamanhos, mais funda nela do que a bancada aceita */
   const entraDemais = (i, j) => [1, -1].some((lado) => quantoEntra(lado > 0 ? leves[i] : espelhada(leves[i]), leves[j]) > ENTRA_DEMAIS);
   const carroceria = corpos.findIndex((c) => c.nome === 'carroceria');
@@ -555,5 +577,6 @@ function montar(E, farol, comPortas, comInterior) {
     const dela = corpos.findIndex((c) => c.parte === 'portas' && c.porta === porta);
     for (const [k, cuidado] of [[i, true], [dela, true], [i, 'mais']]) { if (quantoEntra(leves[i], leves[dela]) <= ENTRA_DEMAIS) break; leves[k] = maisLeve(corpos[k], cuidado); }
   });
+  semFinas();
   return { campo: C, contornos, linhasDasPortas, voltasDasLentes, chapa, eixos, vao, usoDoInterior, corpos: prontos() };
 }

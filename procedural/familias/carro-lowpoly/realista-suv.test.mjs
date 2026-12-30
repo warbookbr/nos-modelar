@@ -10,7 +10,8 @@
  * prova: procedural/familias/carro-lowpoly/realista-suv.test.mjs
  * --- */
 import { describe, expect, it } from 'vitest';
-import { conferirRealista, dobraDoLadoDoVidro, LIMITES, ondulacaoAtras, vincoAtras, vincoNaQuina } from './conferencia-do-realista.js';
+import { conferirRealista, dobraDoLadoDoVidro, LIMITES, vincoAtras, vincoNaQuina } from './conferencia-do-realista.js';
+import { ondulacaoAtras } from './realista-ondulacao.js';
 import { esqueletoDaFamilia } from './contornos.js';
 import { contornosDoLado } from './realista-contornos.js';
 import { carroRealistaDe, parametrosDoCarro } from './index.js';
