@@ -9,7 +9,7 @@
  *   - os motores não são delas: vêm de `realista-nivel-principal-motores.js`, nas medidas do arranjo, e o que gira em volta deles deixa a folga do realista;
  *   - o teto de cada uma está em `ORCAMENTO_DO_PRINCIPAL`, e o arquivo leva até 22.000 vértices: cada quina repete vértice, então a região fica em até 1,1 vértice por triângulo;
  *   - a região se prova sozinha com `contatoDoRealista(robo, { quadros: 60, extremos: true })`, `pecasSoltas` e `vaosNasEmendas`, os três vazios, sobre o nível inteiro;
- *   - `node tools/corpo-robo/principal.mjs` conta, `... pecas <região>` mostra o custo peça a peça e `... ver` desenha o nível ao lado do realista;
+ *   - `npm run robo -- principal` conta, `... pecas <região>` mostra o custo peça a peça e `... ver` desenha o nível ao lado do realista;
  *   - a redução acompanha a face de fora de cada placa: a folha de dentro, escondida, pode se afastar mais que a flecha. */
 import { arranjoDoRealista } from './realista-arranjo.js';
 import { bracos } from './realista-nivel-principal-bracos.js';

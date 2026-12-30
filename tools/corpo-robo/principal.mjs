@@ -1,7 +1,7 @@
 /* principal.mjs — o comando do nível principal do robô.
- *   node tools/corpo-robo/principal.mjs [contar]          triângulos por região contra o teto, e o arquivo exportado
- *   node tools/corpo-robo/principal.mjs pecas [região]    por peça, os triângulos do realista e os do nível, das que mais custam às que menos
- *   node tools/corpo-robo/principal.mjs ver [pasta]       o nível ao lado do realista; padrão: tmp/robo/principal */
+ *   npm run robo -- principal [contar]          triângulos por região contra o teto, e o arquivo exportado
+ *   npm run robo -- principal pecas [região]    por peça, os triângulos do realista e os do nível, das que mais custam às que menos
+ *   npm run robo -- principal ver [pasta]       o nível ao lado do realista; padrão: tmp/robo/principal */
 import { pathToFileURL } from 'node:url';
 import { pecasDosMotores } from '../../procedural/familias/corpo-robo/realista-arranjo.js';
 import { ORCAMENTO_DO_PRINCIPAL, PARTES_DO_PRINCIPAL, TETOS_DO_PRINCIPAL, montarNivelPrincipal } from '../../procedural/familias/corpo-robo/realista-nivel-principal.js';

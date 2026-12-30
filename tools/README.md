@@ -194,6 +194,7 @@ Outra ferramenta chama, ou é ferramenta de manutenção, que ninguém chama ao 
 - `corpo-robo/carcaca.mjs`
 - `corpo-robo/corpo-robo.mjs`
 - `corpo-robo/exportar.mjs`
+- `corpo-robo/principal.mjs`
 - `corpo-robo/realista-juri.mjs`
 - `corpo-robo/realista.mjs`
 - `corpo/base-2-compleicoes.mjs`

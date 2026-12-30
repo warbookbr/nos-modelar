@@ -21,6 +21,7 @@ export const AJUDA = `npm run robo -- <comando> [argumentos]
   carcaca <medir|ver|juri> ...                    os três desenhos de carcaça
   realista <medir|conferir|ver|ferramentas> ...   o nível realista
   realista juri [pasta]                           as figuras do júri cego do realista; padrão: tmp/robo/juri
+  principal <contar|pecas [região]|ver [pasta]>    o nível principal: triângulos por região e por peça, e o desenho ao lado do realista
   exportar <gravar|realista|principal|unity|blender> ...  os dois níveis (ou um desenho com --desenho=A), o realista e o principal até o programa de jogo
       exportar principal [pasta]                  o nível principal (até 20.000 triângulos): .glb e movimentos.json, fora do pacote
       exportar blender principal [pasta]          a prova do Blender sobre o nível principal
@@ -46,6 +47,7 @@ export async function rodar(argumentos) {
   if (comando === 'carcaca') return (await import('./carcaca.mjs')).rodar(resto);
   if (comando === 'realista' && resto[0] === 'juri') { await (await import('./realista-juri.mjs')).juri(resto[1] ?? 'tmp/robo/juri'); return 0; }
   if (comando === 'realista') return (await import('./realista.mjs')).rodar(resto);
+  if (comando === 'principal') return (await import('./principal.mjs')).rodar(resto);
   if (comando === 'exportar') return (await import('./exportar.mjs')).rodar(resto);
   if (comando === 'medir') { for (const nome of resto.length ? resto : ['primeiro', 'pesado']) console.log(linhas(montarRobo(carregarFicha(nome))).join('\n')); return 0; }
   const dois = () => ['primeiro', 'pesado'].map((nome) => montarRobo(carregarFicha(nome)));
@@ -74,7 +76,7 @@ export async function rodar(argumentos) {
     gravar(join(pasta, 'ombro.png'), vistasParadas(robos));
     return 0;
   }
-  console.error(`comando desconhecido "${comando ?? ''}"; aceitos: medir, pagina, desenhos, tira, ombro, carcaca, realista, exportar (npm run robo -- --ajuda)`);
+  console.error(`comando desconhecido "${comando ?? ''}"; aceitos: medir, pagina, desenhos, tira, ombro, carcaca, realista, principal, exportar (npm run robo -- --ajuda)`);
   return 1;
 }
 

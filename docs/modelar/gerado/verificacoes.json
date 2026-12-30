@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 981,
+  "verificacoes": 999,
   "gates": 46,
-  "testes": 935,
-  "completas": 204,
+  "testes": 953,
+  "completas": 222,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1669,6 +1669,25 @@
    }
   },
   {
+   "id": "procedural/familias/corpo-robo/realista-detalhe.test",
+   "caminho": "procedural/familias/corpo-robo/realista-detalhe.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "opção de detalhe que muda o realista ou um nível leve, forma reduzida aberta, do avesso ou longe da original, motor do nível fora do teto ou fora do lugar",
+    "escopo": [
+     "procedural/familias/corpo-robo/",
+     "tools/corpo-robo/exportar.mjs",
+     "modulos/exportador-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30",
+    "prova": "procedural/familias/corpo-robo/realista-detalhe.test.mjs, caso \"uma flecha de 8 mm afasta o disco mais que 1 mm e é achada\""
+   }
+  },
+  {
    "id": "procedural/familias/corpo-robo/realista-movimento.test",
    "caminho": "procedural/familias/corpo-robo/realista-movimento.test.mjs",
    "tipo": "teste",
@@ -1720,6 +1739,23 @@
    }
   },
   {
+   "id": "procedural/familias/corpo-robo/realista-nivel-perto-luz.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-perto-luz.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "mancha de luz em cunha, de normal contada por triângulo que muda com a diagonal ou faz quina no meio de um quadrilátero, e face de motor à vista com a normal emprestada da face vizinha",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "os dois críticos cegos do nível de computador viram a superfície amassada nos antebraços, punhos, coxas, canelas, dedos e nuca, 2026-12-30",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-perto-luz.test.mjs, casos \"a normal por triângulo e área entorta a luz do tronco de cone e faz quina na diagonal\" e \"o motor sem as faces chapadas é achado\""
+   }
+  },
+  {
    "id": "procedural/familias/corpo-robo/realista-nivel-perto.test",
    "caminho": "procedural/familias/corpo-robo/realista-nivel-perto.test.mjs",
    "tipo": "teste",
@@ -1735,6 +1771,193 @@
     "teto": "12",
     "origem": "o nível de computador do plano do robô humanoide, seção \"Níveis de detalhe\"",
     "prova": "procedural/familias/corpo-robo/realista-nivel-perto.test.mjs, caso \"o pescoço da mão subido 4 mm entra no motor do punho e é achado\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-principal-bracos.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-principal-bracos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "braço ou mão acima do teto, peça aberta ou do avesso, junta de dedo ou ponta solta, falange sem peça",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-bracos.test.mjs, caso \"a ponta de um dedo afastada 4 mm é achada como solta\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso entrando noutra no movimento ou no fim do giro de uma junta",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-inteiro.test.mjs, caso \"o aro do joelho alargado é achado dentro da canela\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-principal-contato-andando.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-principal-contato-andando.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso entrando noutra no movimento ou no fim do giro de uma junta",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-inteiro.test.mjs, caso \"o aro do joelho alargado é achado dentro da canela\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-principal-contato-desligando.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-principal-contato-desligando.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso entrando noutra no movimento ou no fim do giro de uma junta",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-inteiro.test.mjs, caso \"o aro do joelho alargado é achado dentro da canela\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-principal-contato-devagar.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-principal-contato-devagar.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso entrando noutra no movimento ou no fim do giro de uma junta",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-inteiro.test.mjs, caso \"o aro do joelho alargado é achado dentro da canela\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-principal-contato-medindo.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-principal-contato-medindo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso entrando noutra no movimento ou no fim do giro de uma junta",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-inteiro.test.mjs, caso \"o aro do joelho alargado é achado dentro da canela\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-principal-contato-pegando.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-principal-contato-pegando.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso entrando noutra no movimento ou no fim do giro de uma junta",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-inteiro.test.mjs, caso \"o aro do joelho alargado é achado dentro da canela\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-principal-contato-virando.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-principal-contato-virando.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso entrando noutra no movimento ou no fim do giro de uma junta",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-inteiro.test.mjs, caso \"o aro do joelho alargado é achado dentro da canela\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-principal-inteiro.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-principal-inteiro.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "casca solta, vão que deixa ver através do robô, quina em diagonal, face de motor com a normal da face do lado, peça que entra em outra com a junta um pouco fora da pose",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-inteiro.test.mjs, casos \"o motor sem as faces chapadas é achado\", \"o aro do joelho alargado é achado dentro da canela\" e \"o flange do ombro sem o chanfro é achado 3 graus fora\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-principal-pernas.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-principal-pernas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "região acima do teto, peça aberta ou do avesso, casca solta, sola fora do chão, vão que deixa ver através do quadril, contorno que fura a tampa",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-pernas.test.mjs, caso \"sem os aros da bacia o vão do quadril é achado\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-principal-tronco.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-principal-tronco.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "tronco do nível principal acima do teto, peça aberta ou do avesso, fora das medidas do realista, ou casca solta",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-tronco.test.mjs, casos \"uma peça um décimo maior é achada\" e \"uma saída de ar levantada 4 mm é achada solta\""
    }
   },
   {
@@ -7392,7 +7615,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "nível acima do teto de triângulos, vértices, materiais, malhas ou bytes; o celular com dois materiais no pacote; contorno que muda na troca de nível; disco de motor deslocado no eixo num nível só",
+    "defeito": "nível acima do teto de triângulos, vértices, materiais, malhas ou bytes; o celular com dois materiais no pacote; contorno que muda na troca de nível, inclusive só numa vista de pior caso; disco de motor deslocado no eixo num nível só; disco fora do eixo, que muda a folga no curso da junta",
     "escopo": [
      "tools/corpo-robo/",
      "procedural/familias/corpo-robo/",
@@ -7402,7 +7625,94 @@
     "camada": "rapido",
     "teto": "12",
     "origem": "os níveis de detalhe do plano do robô humanoide e a tabela de medidas dele",
-    "prova": "tools/corpo-robo/niveis.test.mjs, casos \"o visor em malha própria e o celular sem a superfície única são recusados\", \"sem o ombro o contorno do celular se afasta\" e \"o disco do ombro 2 mm deslocado muda a folga\""
+    "prova": "tools/corpo-robo/niveis.test.mjs, casos \"o visor em malha própria e o celular sem a superfície única são recusados\", \"sem o ombro o contorno do celular se afasta\", \"o colar do quadril estreito é achado nas piores vistas\", \"o disco do ombro 2 mm deslocado muda a folga\" e \"o disco do pé 15 mm fora do eixo muda a folga no curso\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/principal-arquivo.test",
+   "caminho": "tools/corpo-robo/principal-arquivo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "arquivo acima do teto de triângulos, vértices, materiais ou malhas; osso fora do lugar; dedo que entra na caixa ou não chega nela",
+    "escopo": [
+     "tools/corpo-robo/",
+     "procedural/familias/corpo-robo/",
+     "modulos/exportador-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30",
+    "prova": "tools/corpo-robo/principal-arquivo.test.mjs, caso \"as pontas dos dedos um quinto maiores são achadas dentro da caixa\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/principal-medidas-andar.test",
+   "caminho": "tools/corpo-robo/principal-medidas-andar.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peso fora dos pés, palma longe da caixa ou medidor fora da altura com as peças do nível",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
+    "prova": "tools/corpo-robo/principal-medidas-pegar.test.mjs, caso \"a mão 10 mm para fora da caixa é recusada\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/principal-medidas-medir.test",
+   "caminho": "tools/corpo-robo/principal-medidas-medir.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peso fora dos pés, palma longe da caixa ou medidor fora da altura com as peças do nível",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
+    "prova": "tools/corpo-robo/principal-medidas-pegar.test.mjs, caso \"a mão 10 mm para fora da caixa é recusada\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/principal-medidas-parado.test",
+   "caminho": "tools/corpo-robo/principal-medidas-parado.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peso fora dos pés, palma longe da caixa ou medidor fora da altura com as peças do nível",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
+    "prova": "tools/corpo-robo/principal-medidas-pegar.test.mjs, caso \"a mão 10 mm para fora da caixa é recusada\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/principal-medidas-pegar.test",
+   "caminho": "tools/corpo-robo/principal-medidas-pegar.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peso fora dos pés, palma longe da caixa ou medidor fora da altura com as peças do nível",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
+    "prova": "tools/corpo-robo/principal-medidas-pegar.test.mjs, caso \"a mão 10 mm para fora da caixa é recusada\""
    }
   },
   {
