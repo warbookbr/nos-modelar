@@ -21,7 +21,7 @@ export const AJUDA = `npm run robo -- <comando> [argumentos]
   carcaca <medir|ver|juri> ...                    os três desenhos de carcaça
   realista <medir|conferir|ver|ferramentas> ...   o nível realista
   realista juri [pasta]                           as figuras do júri cego do realista; padrão: tmp/robo/juri
-  exportar <gravar|unity|blender> ...             o robô até o programa de jogo
+  exportar <gravar|realista|unity|blender> ...    os dois níveis (ou um desenho com --desenho=A) e o realista até o programa de jogo
   --ajuda                 esta mensagem`;
 
 const gravar = (arquivo, bytes) => { mkdirSync(dirname(arquivo), { recursive: true }); writeFileSync(arquivo, bytes); console.log(`${arquivo}: ${bytes.length} bytes`); };

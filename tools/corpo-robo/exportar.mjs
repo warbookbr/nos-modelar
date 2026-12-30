@@ -1,7 +1,9 @@
-/* exportar.mjs — o robô em blocos até o programa de jogo: a malha de um nível com um osso por ponto, o .glb com os ossos e os clipes, o pacote, a conferência do arquivo e as provas.
- *   node tools/corpo-robo/exportar.mjs gravar [pasta] [ficha]   .glb, movimentos.json e pacote, com as contagens; padrão: tmp/movimento/robo-jogo
- *   node tools/corpo-robo/exportar.mjs unity [pasta]            projeto Unity vazio na pasta: instala o pacote, mede altura e ossos, gera o executável e nele vira e anda
- *   node tools/corpo-robo/exportar.mjs blender [pasta]          abre o .glb no Blender (MODELAR_BLENDER) e mede os ossos no clipe `andar`
+/* exportar.mjs — o robô até o programa de jogo: a malha de um nível com um osso por ponto, o .glb com os ossos e os clipes, o pacote com os dois níveis, a conferência do arquivo e as provas.
+ *   node tools/corpo-robo/exportar.mjs gravar [pasta] [ficha]    os dois níveis: um .glb por nível, movimentos.json e o pacote; padrão: tmp/movimento/robo-jogo e a ficha "realista"
+ *   node tools/corpo-robo/exportar.mjs realista [pasta]          o realista à parte, só .glb e movimentos.json: ele passa dos tetos de todo perfil de pacote
+ *   node tools/corpo-robo/exportar.mjs unity [pasta]             projeto Unity vazio na pasta: instala o pacote, mede altura e ossos, gera o executável e nele vira e anda
+ *   node tools/corpo-robo/exportar.mjs blender [pasta]           abre o .glb de cada nível no Blender (MODELAR_BLENDER) e mede a altura e os ossos em cada clipe
+ * Com --desenho=A (ou B ou C), gravar, unity e blender levam o robô em blocos daquele desenho, num nível só.
  * A Unity e o Blender saem de MODELAR_UNITY e MODELAR_BLENDER; a prova não roda no CI. */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -17,12 +19,13 @@ import { projeto, rodar as rodarNaUnity } from '../../modulos/pacote-gltf/prova-
 import { blocosDaCarcaca, contar } from '../../procedural/familias/corpo-robo/carcaca.js';
 import { DESENHOS } from '../../procedural/familias/corpo-robo/carcaca-desenhos.js';
 import { MATERIAIS } from '../../procedural/familias/corpo-robo/realista-arranjo.js';
-import { clipeComDedos } from '../../procedural/familias/corpo-robo/realista.js';
+import { clipeComDedos, montarRealista } from '../../procedural/familias/corpo-robo/realista.js';
 import { montarRobo } from '../../procedural/familias/corpo-robo/robo.js';
 import { conferir } from '../pacote/pacote.mjs';
+import { acimaDoPlano, compararFolgas, contornoEntreNiveis, folgasDasFaces, niveisDoRobo, PONTOS_DE_TELA } from './niveis.mjs';
 import { carregarFicha } from './postura.mjs';
 
-export const DESENHO = 'A', CLASSE = 'robo-24', ID = 'robo-a', VERSAO = '0.1.0';
+export const DESENHO = 'A', CLASSE = 'robo-24', ID = 'robo-a', ID_DOS_NIVEIS = 'robo', VERSAO = '0.1.0';
 /* os tetos do plano: altura em mm, lugar do osso em mm e giro do osso em graus */
 export const TOLERANCIA = Object.freeze({ altura: 1, lugar: 0.5, giro: 0.5 });
 
@@ -51,20 +54,40 @@ export function neutroDoRobo(robo) {
 
 export const materiaisDoRobo = (ficha) => Object.fromEntries(Object.entries(ficha.cores).map(([nome, cor]) => [nome, { cor, aspereza: 0.6, metalicidade: 0 }]));
 
-/* o realista leva os seis materiais dele, com o metal, a aspereza e a luz que o estúdio usa */
-const materiaisDoRealista = () => Object.fromEntries(Object.entries(MATERIAIS).map(([nome, m]) => [nome, { cor: m.cor, aspereza: m.aspereza, metalicidade: m.metal, ...(m.luz ? { emissivo: m.luz } : {}) }]));
+/* o realista e os níveis levam os materiais dele, com o metal, a aspereza e a luz que o estúdio usa. Com `superficie`, o metal e a aspereza daquele material valem para os que não
+   têm luz própria: o pacote junta num só os materiais de mesma superfície, com a cor no vértice. */
+const materiaisDoRealista = (superficie) => Object.fromEntries(Object.entries(MATERIAIS).map(([nome, m]) => {
+  const de = superficie && !m.luz ? MATERIAIS[superficie] : m;
+  return [nome, { cor: m.cor, aspereza: de.aspereza, metalicidade: de.metal, ...(m.luz ? { emissivo: m.luz } : {}) }];
+}));
 /** Os clipes que vão no arquivo; os do realista levam os dedos. */
 export const clipesDoRobo = (robo) => robo.movimentos.map((m) => (robo.materiais ? clipeComDedos(m, robo.motores) : m.clipe));
 
 export function exportarRobo(robo) {
   return exportarGltf({
-    nome: `robo-${robo.ficha.nome}`, neutro: neutroDoRobo(robo), materiais: robo.materiais ? materiaisDoRealista() : materiaisDoRobo(robo.ficha),
+    nome: `robo-${robo.ficha.nome}`, neutro: neutroDoRobo(robo), materiais: robo.materiais ? materiaisDoRealista(robo.superficie) : materiaisDoRobo(robo.ficha),
     esqueleto: robo.motores, ossosPorVertice: 1, clipes: clipesDoRobo(robo),
   });
 }
 
 export function empacotarRobo({ bytes, movimentos }, { id = ID, classe = CLASSE, perfil = 'computador' } = {}) {
   return montarPacote({ id, versao: VERSAO, classe, perfil, niveis: [{ nome: 'perto', bytes }], movimentos });
+}
+
+/** Os dois níveis exportados: `[{ nome, robo, saida }]`, com o nome que o pacote dá a cada um. */
+export const exportarNiveis = (ficha = 'realista') => niveisDoRobo(carregarFicha(ficha)).map((n) => ({ ...n, saida: exportarRobo(n.robo) }));
+
+/** O pacote com os níveis na mesma classe; os clipes são os mesmos em todos e saem uma vez, na pasta comum. */
+export function empacotarNiveis(niveis, { id = ID_DOS_NIVEIS, classe = CLASSE, perfil = 'computador' } = {}) {
+  return montarPacote({ id, versao: VERSAO, classe, perfil, niveis: niveis.map((n) => ({ nome: n.nome, bytes: n.saida.bytes })), movimentos: niveis[0].saida.movimentos });
+}
+
+/** O arquivo de cada nível dentro do pacote, contado, com o que passa do teto do plano. */
+export function medirPacote(pacote, id = ID_DOS_NIVEIS) {
+  return pacote.manifesto.niveis.map(({ nome }) => {
+    const medida = contagens(pacote.arquivos.get(`${id}/modelo.${nome}.glb`));
+    return { nome, medida, acima: acimaDoPlano(nome, medida) };
+  });
 }
 
 /* ---- o esperado, pela conta do módulo de movimento ---- */
@@ -180,12 +203,36 @@ export function pecasPorCusto(robo) {
 const escrever = (arquivo, bytes) => { mkdirSync(dirname(arquivo), { recursive: true }); writeFileSync(arquivo, bytes); };
 function gravarPacote(pasta, pacote) { for (const [c, bytes] of pacote.arquivos) escrever(join(pasta, c), bytes); }
 
-export function gravar(pasta, ficha) {
-  const robo = roboDoJogo(ficha), saida = exportarRobo(robo), pacote = empacotarRobo(saida);
+const escreverMovimentos = (arquivo, movimentos) => escrever(arquivo, `${JSON.stringify(movimentos, null, 1)}\n`);
+
+/** O robô em blocos de um desenho, num nível só. */
+export function gravar(pasta, ficha, desenho = DESENHO) {
+  const robo = roboDoJogo(ficha, desenho), saida = exportarRobo(robo), pacote = empacotarRobo(saida);
   escrever(join(pasta, `robo-${robo.ficha.nome}.glb`), saida.bytes);
-  escrever(join(pasta, `robo-${robo.ficha.nome}.movimentos.json`), `${JSON.stringify(saida.movimentos, null, 1)}\n`);
+  escreverMovimentos(join(pasta, `robo-${robo.ficha.nome}.movimentos.json`), saida.movimentos);
   gravarPacote(join(pasta, 'pacotes'), pacote);
   return { robo, saida, pacote };
+}
+
+export function gravarNiveis(pasta, ficha) {
+  const niveis = exportarNiveis(ficha), pacote = empacotarNiveis(niveis);
+  for (const { nome, robo, saida } of niveis) escrever(join(pasta, `robo-${robo.ficha.nome}-${nome}.glb`), saida.bytes);
+  escreverMovimentos(join(pasta, `robo-${niveis[0].robo.ficha.nome}.movimentos.json`), niveis[0].saida.movimentos);
+  gravarPacote(join(pasta, 'pacotes'), pacote);
+  return { niveis, pacote };
+}
+
+export function gravarRealista(pasta, ficha = 'realista') {
+  const robo = montarRealista(carregarFicha(ficha)), saida = exportarRobo(robo), arquivo = join(pasta, `robo-${robo.ficha.nome}-realista.glb`);
+  escrever(arquivo, saida.bytes);
+  escreverMovimentos(join(pasta, `robo-${robo.ficha.nome}-realista.movimentos.json`), saida.movimentos);
+  return { robo, saida, arquivo };
+}
+
+/* o que as provas levam: os dois níveis, ou um desenho em blocos num nível só */
+function paraAProva(desenho) {
+  const niveis = desenho ? [{ nome: 'perto', robo: roboDoJogo('primeiro', desenho) }].map((n) => ({ ...n, saida: exportarRobo(n.robo) })) : exportarNiveis();
+  return { niveis, robo: niveis[0].robo, id: desenho ? ID : ID_DOS_NIVEIS, pacote: (lista, o) => (desenho ? empacotarRobo(lista[0].saida, o) : empacotarNiveis(lista, o)) };
 }
 
 /* ---- a prova na Unity ---- */
@@ -244,8 +291,13 @@ public static class ProvaDoRobo
         foreach (var r in peles)
         {
             r.BakeMesh(malha, true);
-            foreach (var p in malha.vertices) { var q = r.transform.localToWorldMatrix.MultiplyPoint3x4(p); baixo = Math.Min(baixo, q.y); alto = Math.Max(alto, q.y); }
+            double de = 1e9, ate = -1e9;
+            foreach (var p in malha.vertices) { var q = r.transform.localToWorldMatrix.MultiplyPoint3x4(p); de = Math.Min(de, q.y); ate = Math.Max(ate, q.y); }
+            saida.Add(nome + " nivel " + r.name + " altura " + N((ate - de) * 1000) + " mm, vertices " + r.sharedMesh.vertexCount + " triangulos " + r.sharedMesh.triangles.Length / 3 + " materiais " + r.sharedMaterials.Length);
+            baixo = Math.Min(baixo, de); alto = Math.Max(alto, ate);
         }
+        var lod = go.GetComponent<LODGroup>();
+        saida.Add(nome + " lods " + (lod == null ? 0 : lod.lodCount) + (lod == null ? "" : " trocas " + string.Join(" ", lod.GetLODs().Select(l => N(l.screenRelativeTransitionHeight)))));
         saida.Add(nome + " malhas " + peles.Length + " vertices " + peles.Sum(r => r.sharedMesh.vertexCount) + " triangulos " + peles.Sum(r => r.sharedMesh.triangles.Length / 3)
             + " materiais " + peles.SelectMany(r => r.sharedMaterials).Distinct().Count() + " ossos " + peles.Max(r => r.bones.Length) + " avatar " + go.GetComponent<Animator>().avatar.isValid);
         saida.Add(nome + " altura " + N((alto - baixo) * 1000) + " mm, base " + N(baixo * 1000) + " mm");
@@ -397,12 +449,12 @@ public sealed class Virada : MonoBehaviour
 
 export const textoDoEsperado = (robo) => esperado(robo).map((e) => [e.clipe, e.t.toFixed(6), e.osso, ...e.p.map((x) => x.toFixed(7)), ...e.q.map((x) => x.toFixed(7))].join(' ')).join('\n');
 
-export function provarNaUnity(pasta) {
-  const inicio = Date.now(), robo = roboDoJogo(), saida = exportarRobo(robo), raiz = resolve(pasta), jogo = join(raiz, 'projeto'), bons = join(raiz, 'pacotes'), ruins = join(raiz, 'pacotes-ruins');
+export function provarNaUnity(pasta, desenho) {
+  const inicio = Date.now(), prova = paraAProva(desenho), { robo, id } = prova, raiz = resolve(pasta), jogo = join(raiz, 'projeto'), bons = join(raiz, 'pacotes'), ruins = join(raiz, 'pacotes-ruins');
   for (const d of [bons, ruins]) rmSync(d, { recursive: true, force: true });
-  gravarPacote(bons, empacotarRobo(saida));
-  const trocado = trocarEixoDoCotovelo(saida.bytes, 'z');
-  gravarPacote(ruins, empacotarRobo({ bytes: trocado, movimentos: saida.movimentos }, { id: `${ID}-eixo`, classe: `${CLASSE}-eixo` }));
+  gravarPacote(bons, prova.pacote(prova.niveis));
+  const trocados = prova.niveis.map((n) => ({ ...n, saida: { bytes: trocarEixoDoCotovelo(n.saida.bytes, 'z'), movimentos: n.saida.movimentos } }));
+  gravarPacote(ruins, prova.pacote(trocados, { id: `${id}-eixo`, classe: `${CLASSE}-eixo` }));
   projeto(jogo);
   escrever(join(jogo, 'Assets/Editor/ProvaDoRobo.cs'), PROVA_CS);
   escrever(join(jogo, 'Assets/Comparacao.cs'), COMPARACAO_CS);
@@ -410,7 +462,7 @@ export function provarNaUnity(pasta) {
   escrever(join(jogo, 'Assets/esperado.txt'), textoDoEsperado(robo));
   const noEditor = join(raiz, 'editor.txt'), noJogo = join(raiz, 'jogo.txt'), exe = join(raiz, 'executavel', 'prova.exe');
   for (const f of [noEditor, noJogo]) rmSync(f, { force: true });
-  const status = rodarNaUnity(jogo, 'ProvaDoRobo.Rodar', ['-provaOrigem', bons, '-provaRuim', ruins, '-provaId', ID, '-provaSaida', noEditor, '-provaExe', exe]);
+  const status = rodarNaUnity(jogo, 'ProvaDoRobo.Rodar', ['-provaOrigem', bons, '-provaRuim', ruins, '-provaId', id, '-provaSaida', noEditor, '-provaExe', exe]);
   const linhas = existsSync(noEditor) ? readFileSync(noEditor, 'utf8').split(/\r?\n/).filter(Boolean) : [`a prova não rodou; veja ${join(jogo, 'unity.log')}`];
   let statusDoJogo = null;
   if (status === 0) {
@@ -419,12 +471,12 @@ export function provarNaUnity(pasta) {
     if (existsSync(noJogo)) linhas.push(...readFileSync(noJogo, 'utf8').split(/\r?\n/).filter(Boolean));
     else linhas.push(`o executável não gravou nada; veja ${join(raiz, 'jogo.log')}`);
   }
-  const veredito = julgarUnity(linhas, robo);
+  const veredito = julgarUnity(linhas, robo, prova.niveis.length);
   return { linhas, status, statusDoJogo, veredito, segundos: (Date.now() - inicio) / 1000 };
 }
 
 /** O que passa e o que falha nas linhas da prova: a lista vazia é o arquivo aceito e o trocado recusado. */
-export function julgarUnity(linhas, robo) {
+export function julgarUnity(linhas, robo, niveis = 1) {
   const falhas = [], clipes = robo.movimentos.map((m) => m.clipe.id);
   const amostras = (prefixo) => linhas.map((l) => new RegExp(`^${prefixo} amostra (\\S+) posicoes (\\d+) lugar (\\S+) mm \\S+ giro (\\S+) graus`).exec(l)).filter(Boolean);
   const passa = (a) => Number(a[3]) <= TOLERANCIA.lugar && Number(a[4]) <= TOLERANCIA.giro;
@@ -439,6 +491,12 @@ export function julgarUnity(linhas, robo) {
   const salto = (nome) => Number(new RegExp(`^jogo virada salto ate ${nome} (\\S+) mm`).exec(linhas.find((l) => l.startsWith(`jogo virada salto ate ${nome} `)) ?? '')?.[1] ?? NaN);
   if (!(salto('parado girado') <= TOLERANCIA.lugar)) falhas.push(`virar e girar dá salto de ${salto('parado girado')} mm`);
   if (!(salto('parado sem girar') > 10)) falhas.push('virar sem girar não aparece como salto');
+  if (niveis > 1) {
+    const alturas = linhas.map((l) => /^arquivo nivel \S+ altura (\S+) mm/.exec(l)).filter(Boolean).map((a) => Number(a[1]));
+    if (alturas.length !== niveis) falhas.push(`${alturas.length} de ${niveis} níveis medidos`);
+    for (const a of alturas.filter((x) => !(Math.abs(x - robo.ficha.altura) <= TOLERANCIA.altura))) falhas.push(`altura de um nível ${a} contra ${robo.ficha.altura} mm`);
+    if (!linhas.some((l) => l.startsWith(`arquivo lods ${niveis} `))) falhas.push(`o prefab não tem ${niveis} níveis no LODGroup`);
+  }
   return falhas;
 }
 
@@ -451,72 +509,121 @@ cena = bpy.context.scene
 cena.render.fps = 60
 bpy.ops.import_scene.gltf(filepath=glb)
 arm = [o for o in cena.objects if o.type == 'ARMATURE'][0]
-acao = [a for a in bpy.data.actions if a.name == pedido['clipe'] or a.name.startswith(pedido['clipe'] + '_')][0]
+malhas = [o for o in cena.objects if o.type == 'MESH' and o.find_armature()]
 dados = arm.animation_data
 for trilha in dados.nla_tracks:
     trilha.mute = True
-dados.action = acao
-if hasattr(dados, 'action_slot') and len(acao.slots):
-    dados.action_slot = acao.slots[0]
+# a altura no repouso, pela malha já deformada pelos ossos
+arm.data.pose_position = 'REST'
+bpy.context.view_layer.update()
+grafo = bpy.context.evaluated_depsgraph_get()
+alturas = []
+for o in malhas:
+    e = o.evaluated_get(grafo)
+    alturas += [(e.matrix_world @ v.co).z for v in e.data.vertices]
+arm.data.pose_position = 'POSE'
 M = arm.matrix_world
-medidas = []
-for t in pedido['tempos']:
-    f = t * 60
-    cena.frame_set(int(math.floor(f)), subframe=f - math.floor(f))
-    bpy.context.view_layer.update()
+clipes = {}
+for clipe, tempos in pedido.items():
+    acao = [a for a in bpy.data.actions if a.name == clipe or a.name.startswith(clipe + '_')]
+    if not acao:
+        continue
+    acao = acao[0]
     for pb in arm.pose.bones:
-        p = M @ pb.head
-        q = (M @ pb.matrix).to_quaternion() @ (M @ pb.bone.matrix_local).to_quaternion().inverted()
-        medidas.append({'t': t, 'osso': pb.name, 'p': [p.x, p.z, -p.y], 'q': [q.x, q.z, -q.y, q.w]})
-json.dump({'versao': bpy.app.version_string, 'ossos': len(arm.pose.bones), 'malhas': len([o for o in cena.objects if o.type == 'MESH' and o.find_armature()]), 'medidas': medidas}, open(saida, 'w'))
+        pb.location = (0, 0, 0)
+        pb.rotation_quaternion = (1, 0, 0, 0)
+    dados.action = acao
+    if hasattr(dados, 'action_slot') and len(acao.slots):
+        dados.action_slot = acao.slots[0]
+    medidas = []
+    for t in tempos:
+        f = t * 60
+        cena.frame_set(int(math.floor(f)), subframe=f - math.floor(f))
+        bpy.context.view_layer.update()
+        for pb in arm.pose.bones:
+            p = M @ pb.head
+            q = (M @ pb.matrix).to_quaternion() @ (M @ pb.bone.matrix_local).to_quaternion().inverted()
+            medidas.append({'t': t, 'osso': pb.name, 'p': [p.x, p.z, -p.y], 'q': [q.x, q.z, -q.y, q.w]})
+    clipes[clipe] = medidas
+json.dump({'versao': bpy.app.version_string, 'ossos': len(arm.pose.bones), 'malhas': len(malhas), 'altura': (max(alturas) - min(alturas)) * 1000, 'clipes': clipes}, open(saida, 'w'))
 `;
 
-export function provarNoBlender(pasta, id = 'andar') {
+export function provarNoBlender(pasta, desenho) {
   const blender = process.env.MODELAR_BLENDER;
   if (!blender) throw new Error('aponte o Blender em MODELAR_BLENDER');
-  const robo = roboDoJogo(), saida = exportarRobo(robo), raiz = resolve(pasta), arquivo = join(raiz, 'blender', 'robo.glb');
-  escrever(arquivo, saida.bytes);
-  const esperadas = esperado(robo, 30).filter((e) => e.clipe === id), tempos = [...new Set(esperadas.map((e) => e.t))];
-  const py = join(raiz, 'blender', 'medir.py'), pedido = join(raiz, 'blender', 'pedido.json'), medido = join(raiz, 'blender', 'medido.json');
+  const raiz = resolve(pasta, 'blender'), py = join(raiz, 'medir.py');
   escrever(py, BLENDER_PY);
-  escrever(pedido, JSON.stringify({ clipe: id, tempos }));
-  rmSync(medido, { force: true });
-  const r = spawnSync(blender, ['-b', '--factory-startup', '--python-exit-code', '1', '--python', py, '--', arquivo, pedido, medido], { encoding: 'utf8', timeout: 600000 });
-  if (!existsSync(medido)) throw new Error(`o Blender não mediu: ${(r.stdout ?? '').slice(-1500)}${(r.stderr ?? '').slice(-1500)}`);
-  const m = JSON.parse(readFileSync(medido, 'utf8')), por = new Map(m.medidas.map((x) => [`${x.t}|${x.osso}`, x]));
-  const erro = (lista) => Math.max(...lista.map((e) => { const x = por.get(`${e.t}|${e.osso}`); return x ? Math.hypot(...x.p.map((v, k) => v - e.p[k])) * 1000 : Infinity; }));
-  const graus = Math.max(...esperadas.map((e) => anguloEntreGiros(unit(por.get(`${e.t}|${e.osso}`).q), e.q)));
-  return { versao: m.versao, clipe: id, ossos: m.ossos, malhas: m.malhas, instantes: tempos.length, posicoes: esperadas.length, lugar: erro(esperadas), giro: graus };
+  return paraAProva(desenho).niveis.map(({ nome, robo, saida }) => {
+    const arquivo = join(raiz, `${nome}.glb`), pedido = join(raiz, `${nome}.pedido.json`), medido = join(raiz, `${nome}.medido.json`);
+    escrever(arquivo, saida.bytes);
+    const esperadas = esperado(robo, 30), tempos = {};
+    for (const e of esperadas) (tempos[e.clipe] ??= new Set()).add(e.t);
+    escrever(pedido, JSON.stringify(Object.fromEntries(Object.entries(tempos).map(([k, v]) => [k, [...v]]))));
+    rmSync(medido, { force: true });
+    const r = spawnSync(blender, ['-b', '--factory-startup', '--python-exit-code', '1', '--python', py, '--', arquivo, pedido, medido], { encoding: 'utf8', timeout: 600000 });
+    if (!existsSync(medido)) throw new Error(`o Blender não mediu: ${(r.stdout ?? '').slice(-1500)}${(r.stderr ?? '').slice(-1500)}`);
+    const m = JSON.parse(readFileSync(medido, 'utf8'));
+    const por = Object.fromEntries(Object.entries(m.clipes).map(([k, l]) => [k, new Map(l.map((x) => [`${x.t}|${x.osso}`, x]))]));
+    let lugar = 0, giro = 0;
+    for (const e of esperadas) {
+      const x = por[e.clipe]?.get(`${e.t}|${e.osso}`);
+      lugar = Math.max(lugar, x ? Math.hypot(...x.p.map((v, k) => v - e.p[k])) * 1000 : Infinity);
+      giro = Math.max(giro, x ? anguloEntreGiros(unit(x.q), e.q) : 180);
+    }
+    return { nivel: nome, versao: m.versao, clipes: Object.keys(m.clipes).length, ossos: m.ossos, malhas: m.malhas, altura: m.altura, erroDaAltura: Math.abs(m.altura - robo.ficha.altura), posicoes: esperadas.length, lugar, giro };
+  });
 }
 
-export async function rodar([comando, ...resto]) {
+export async function rodar([comando, ...argumentos]) {
+  const desenho = argumentos.find((a) => a.startsWith('--desenho='))?.slice(10), resto = argumentos.filter((a) => !a.startsWith('--'));
+  if (desenho && !DESENHOS[desenho]) { console.error(`desenho "${desenho}" não existe; há ${Object.keys(DESENHOS).join(', ')}`); return 1; }
   const pasta = resto[0] ?? 'tmp/movimento/robo-jogo';
-  if (comando === 'gravar') {
-    const { robo, saida, pacote } = gravar(pasta, resto[1]);
-    const nivel = pacote.arquivos.get(`${ID}/modelo.perto.glb`), custo = pecasPorCusto(robo), c = conferirArquivo(saida.bytes, robo);
-    const conferido = await conferir(join(pasta, 'pacotes', ID));
-    console.log(`pacote conferido: ${conferido.ok ? 'sem problema' : conferido.problemas.map((p) => p.mensagem).join('; ')}`);
+  const conferido = async (id) => { const c = await conferir(join(pasta, 'pacotes', id)); console.log(`pacote conferido: ${c.ok ? 'sem problema' : c.problemas.map((p) => p.mensagem).join('; ')}`); return c.ok; };
+  const conferidoNoArquivo = (bytes, robo) => {
+    const c = conferirArquivo(bytes, robo);
+    console.log(`conferência: ${c.posicoes} posições, lugar ${c.lugar.mm.toFixed(4)} mm, giro ${c.giro.graus.toFixed(4)} graus, ${c.recusas.join('; ') || 'sem recusa'}`);
+    for (const eixo of ['z', 'y']) console.log(`cotovelo trocado para ${eixo}: ${conferirArquivo(trocarEixoDoCotovelo(bytes, eixo), robo).recusas.join('; ') || 'PASSOU'}`);
+    return !c.recusas.length;
+  };
+  if (comando === 'gravar' && desenho) {
+    const { robo, saida, pacote } = gravar(pasta, resto[1], desenho);
+    const nivel = pacote.arquivos.get(`${ID}/modelo.perto.glb`), custo = pecasPorCusto(robo);
+    const ok = await conferido(ID);
     console.log(`arquivo: ${JSON.stringify(contagens(saida.bytes))}`);
     console.log(`pacote, nível de perto: ${JSON.stringify(contagens(nivel))}; clipes comuns ${pacote.arquivos.get(`comum/${CLASSE}/clipes.glb`).length} bytes`);
     console.log(`motores ${JSON.stringify(custo.motores)}, carcaças e resto ${JSON.stringify(custo.resto)}`);
     console.log(`com chanfro: ${custo.chanfradas.join(', ')}`);
     console.log(`maiores: ${custo.maiores.map((q) => `${q.nome} ${q.vertices}v ${q.triangulos}t`).join('; ')}`);
-    console.log(`conferência: ${c.posicoes} posições, lugar ${c.lugar.mm.toFixed(4)} mm, giro ${c.giro.graus.toFixed(4)} graus, ${c.recusas.join('; ') || 'sem recusa'}`);
-    for (const eixo of ['z', 'y']) console.log(`cotovelo trocado para ${eixo}: ${conferirArquivo(trocarEixoDoCotovelo(saida.bytes, eixo), robo).recusas.join('; ') || 'PASSOU'}`);
-    return 0;
+    return conferidoNoArquivo(saida.bytes, robo) && ok ? 0 : 1;
+  }
+  if (comando === 'gravar') {
+    const { niveis, pacote } = gravarNiveis(pasta, resto[1]);
+    let ok = await conferido(ID_DOS_NIVEIS);
+    for (const n of medirPacote(pacote)) { console.log(`nível ${n.nome}: ${JSON.stringify(n.medida)}; ${n.acima.join('; ') || 'dentro dos tetos do plano'}`); ok &&= !n.acima.length; }
+    console.log(`clipes comuns: ${pacote.arquivos.get(`comum/${CLASSE}/clipes.glb`).length} bytes`);
+    for (const n of niveis) { console.log(`arquivo ${n.nome}: ${JSON.stringify(contagens(n.saida.bytes))}`); ok = conferidoNoArquivo(n.saida.bytes, n.robo) && ok; }
+    const [perto, longe] = niveis.map((n) => n.robo), contorno = contornoEntreNiveis(perto, longe), folgas = compararFolgas(folgasDasFaces(perto), folgasDasFaces(longe));
+    console.log(`contorno entre níveis: ${contorno.pontos.toFixed(2)} ponto(s) da tela (${contorno.onde}), teto ${PONTOS_DE_TELA}`);
+    console.log(`folga das faces planas: ${folgas.comparadas} comparadas, ${folgas.diferentes.length} diferentes, ${folgas.soDeUm.length} só de um nível`);
+    return ok && contorno.pontos <= PONTOS_DE_TELA && !folgas.diferentes.length && !folgas.soDeUm.length ? 0 : 1;
+  }
+  if (comando === 'realista') {
+    const { robo, saida, arquivo } = gravarRealista(pasta);
+    console.log(`${arquivo}: ${JSON.stringify(contagens(saida.bytes))}`);
+    return conferidoNoArquivo(saida.bytes, robo) ? 0 : 1;
   }
   if (comando === 'unity') {
-    const r = provarNaUnity(resto[0] ?? join(tmpdir(), 'modelar-prova-robo'));
+    const r = provarNaUnity(resto[0] ?? join(tmpdir(), 'modelar-prova-robo'), desenho);
     console.log(r.linhas.join('\n'));
     console.log(`Unity ${r.status}, executável ${r.statusDoJogo}, ${r.segundos.toFixed(0)} s; ${r.veredito.join('; ') || 'aceito'}`);
     return r.veredito.length ? 1 : 0;
   }
   if (comando === 'blender') {
-    const r = provarNoBlender(pasta);
-    console.log(JSON.stringify(r));
-    return r.lugar <= TOLERANCIA.lugar && r.giro <= TOLERANCIA.giro ? 0 : 1;
+    const r = provarNoBlender(pasta, desenho);
+    for (const n of r) console.log(JSON.stringify(n));
+    return r.every((n) => n.lugar <= TOLERANCIA.lugar && n.giro <= TOLERANCIA.giro && n.erroDaAltura <= TOLERANCIA.altura) ? 0 : 1;
   }
-  console.error(`comando desconhecido "${comando ?? ''}"; aceitos: gravar, unity, blender`);
+  console.error(`comando desconhecido "${comando ?? ''}"; aceitos: gravar, realista, unity, blender`);
   return 1;
 }
 

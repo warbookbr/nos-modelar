@@ -200,7 +200,7 @@ Cada medida nova entra com um defeito que ela tem de achar e um caso bom que nã
 | joelho no apoio e altura da bacia, ao andar | menos de 15 graus, ou bacia que varia mais de 15 mm | perna de apoio a 2 graus |
 | velocidade do motor | avisa acima de 500 graus por segundo | o andar com a bacia a 35 mm, que leva o joelho a 940 |
 | peso sobre os pés, com massa por peça suposta | centro de massa fora dos pés, parado, agachado ou pegando | a virada sem passar o peso para o pé de apoio; o tronco 15 graus à frente não sai dos pés |
-| contorno entre níveis, na distância da troca | mais de 1,5 ponto da tela | motor do ombro ausente no celular |
+| contorno entre níveis, na distância da troca | mais de 1,5 ponto da tela | ombro inteiro ausente no celular; o motor sozinho fica dentro da carcaça e não muda o contorno |
 | nome fora do código | a ficha renomeada muda o sha256 da malha | condição com o nome do primeiro robô |
 | vértices, triângulos, materiais e malhas do nível | passa do que a tabela de níveis dá | as 14 carcaças com chanfro no celular; o visor em malha própria |
 
@@ -270,7 +270,9 @@ O registro da família muda o número de famílias em `docs/COMECE-AQUI.md`, que
 
 **Andamento em 2026-12-29.** As fatias 1 e 2 estão feitas e medidas nos dois robôs; os movimentos esperam a pessoa. Na 3, os três desenhos passaram pelo júri cego: conchas e facetas com 6,2 e estrutura à vista com 5,3. Os três críticos apontaram, em todos, os mesmos defeitos de lugar dos motores: ombro solto do tronco, discos para fora atrás do quadril, roda atrás do calcanhar e cintura fina. Por isso o arranjo dos motores é refeito antes da carcaça da fatia 7, junto com o nível realista descrito abaixo. O registro está em [TENTATIVAS.md](../banco-de-provas/corpo-robo-2026-12-29/TENTATIVAS.md).
 
-Ainda em 2026-12-29 o nível realista ficou montado, com 59.554 triângulos, os motores no lugar novo e os sete movimentos sem recusa e sem peça atravessando outra. No júri cego teve 7 e 7,5, contra 4,5 e 5,5 do desenho A, e a rodada seguinte corrige bacia, cintura, canela, tornozelo, mãos, pescoço e costas. O teto passou de 60.000 para 100.000 triângulos, porque o primeiro obrigava os motores a 16 lados, com faceta à vista de perto; os níveis de computador e celular têm tetos próprios e não mudam. A fatia 4 está feita com o desenho A e se repete com o desenho final.
+Ainda em 2026-12-29 o nível realista ficou montado, com 59.554 triângulos, os motores no lugar novo e os sete movimentos sem recusa e sem peça atravessando outra. No júri cego teve 7 e 7,5, contra 4,5 e 5,5 do desenho A, e a rodada seguinte corrige bacia, cintura, canela, tornozelo, mãos, pescoço e costas. O teto passou de 60.000 para 100.000 triângulos, porque o primeiro obrigava os motores a 16 lados, com faceta à vista de perto; os níveis de computador e celular têm tetos próprios e não mudam. A fatia 4 está feita com o desenho A.
+
+Em 2026-12-30 os dois níveis saíram da junção: 4.494 e 1.796 triângulos, em 198.672 e 104.796 bytes, com os oito clipes num arquivo comum de 478.404. O limite de 150 KB do celular passa a valer para o arquivo do nível, sem os clipes. Os dois passam na Unity e no Blender, com osso a até 0,0012 mm. De perto o nível de computador teve 6 e 6,2 e o de celular, 6,3; os críticos leram os dois como o mesmo robô. Falta uma rodada de mãos, manchas de luz nas carcaças, pés e quadril do celular, e uma margem no contorno, que está no teto.
 
 ## Riscos e parada
 

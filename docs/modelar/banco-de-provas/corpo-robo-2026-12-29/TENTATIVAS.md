@@ -140,3 +140,20 @@ A pessoa pediu a junção das partes que os críticos preferiram: cabeça, pesco
 - O motor de girar o quadril furava a carcaça do próprio osso desde a segunda montagem. Nenhuma medida compara peças do mesmo osso, porque as que se apoiam entram uma na outra de propósito; quem acha isso é o desenho de perto.
 - O peso no pegar passou de 2 para 8 mm dentro dos pés.
 - Continuam fracos: pé e tornozelo, cintura em pilha de anéis, canela lisa na frente e dedos em blocos.
+
+## Níveis de computador e celular, 2026-12-30
+
+Cada volume da junção foi refeito com poucas seções sobre as mesmas medidas, sem decimação automática.
+
+| Nível | Triângulos | Vértices | Materiais | Arquivo sem clipes | Nota |
+|---|---|---|---|---|---|
+| computador, de perto | 4.494 | 5.146 | 3 | 198.672 bytes | 6 e 6,2 |
+| celular, no tamanho da tela dele | 1.796 | 2.232 | 1 | 104.796 bytes | 6,3 |
+
+Na mesma folha o realista teve 8 e 7,8 e o desenho A, 4 e 4,5. Os críticos leram os níveis como o mesmo robô.
+
+- Os níveis passavam nos testes próprios e falhavam no contorno (2,83 pontos) e na folga de 17 motores, porque nenhum teste os comparava. `tools/corpo-robo/niveis.test.mjs` agora compara.
+- O contorno ficou em 1,50, no teto. Uma varredura com 12 rumos e 6 instantes por movimento achou 1,63, que o teste não olha.
+- O contato mudava com a amostra: 0 pares em 20 quadros e 0,4 mm de entrada em 4 ou 60. O fim do giro de cada junta entrou nos testes dos níveis.
+- Face virada para dentro só é achada pelo volume com sinal da peça, conferido no teste de cada nível.
+- Defeitos que ficaram: mão em luva com os dedos fundidos, manchas de luz em cunha nos antebraços, coxas e punhos, pé em cunha, peças que parecem soltas atrás da canela e na lombar, e quadril que some de frente no celular.
