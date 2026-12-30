@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 969,
+  "verificacoes": 970,
   "gates": 46,
-  "testes": 923,
-  "completas": 192,
+  "testes": 924,
+  "completas": 193,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1536,6 +1536,24 @@
     "teto": "600",
     "origem": "em 2026-12-28 o plano da lataria curva chegou à construção com interior, depois da inteira e da de portas",
     "prova": "procedural/familias/carro-lowpoly/realista-interior.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-linhas.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-linhas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "linha da porta que sai da lataria num tamanho que o contrato aceita: o carro com portas quebra ao ser feito, e o inteiro perde um pedaço da linha sem aviso",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-contornos.js",
+     "procedural/familias/carro-lowpoly/realista-campo.js"
+    ],
+    "camada": "rapido",
+    "teto": "24",
+    "origem": "em 2026-12-30 o vizinho 7 do sedã alto quebrou, com um toco em pé de 61 mm tomado pela borda da janela",
+    "prova": "procedural/familias/carro-lowpoly/realista-linhas.test.mjs"
    }
   },
   {

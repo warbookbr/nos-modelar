@@ -62,8 +62,10 @@ export function linhaDaPorta(nome, pts, janela, yAlto, d, A) {
   const q = frente ? 1 : -1;
   const yBaixo = Math.min(...pts.map((p) => p[1]));
   const zMeio = frente ? Math.min(...pts.map((p) => p[0])) : Math.max(...pts.map((p) => p[0]));
-  /* a borda da janela do lado da coluna: a que fica mais longe da outra porta */
-  const lados = janela.map((a, i) => [a, janela[(i + 1) % janela.length]]).filter(([a, b]) => Math.abs(a[1] - b[1]) > 60).map(([a, b]) => (a[1] > b[1] ? [a, b] : [b, a]));
+  /* a borda da janela do lado da coluna: a que fica mais longe da outra porta. O toco em pé que sobra no canto dela, quando a base da janela é aparada, não conta:
+     com 61 mm num carro alto ele passava por borda, e a linha subia reta para fora da lataria */
+  const altoDaJanela = Math.max(...janela.map((p) => p[1])) - Math.min(...janela.map((p) => p[1]));
+  const lados = janela.map((a, i) => [a, janela[(i + 1) % janela.length]]).filter(([a, b]) => Math.abs(a[1] - b[1]) > Math.max(60, 0.25 * altoDaJanela)).map(([a, b]) => (a[1] > b[1] ? [a, b] : [b, a]));
   const [alto, baixo] = lados.sort((s, t) => q * (t[0][0] + t[1][0] - s[0][0] - s[1][0]))[0];
   const L = Math.hypot(baixo[0] - alto[0], baixo[1] - alto[1]);
   const u = [(baixo[0] - alto[0]) / L, (baixo[1] - alto[1]) / L];
