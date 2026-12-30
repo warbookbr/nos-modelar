@@ -46,7 +46,7 @@ describe('o pedido do carro realista', () => {
     const curta = { comprimento: 4000, comprimentoDoTeto: 0.13 };
     expect(pedir({ perfil: 'picape', construcao: 'interior', ...curta })).toThrow(/encosto à parede de trás da cabine é de -?\d+ mm, e o mínimo é 8; aumente o comprimentoDoTeto/);
     expect(pedir({ perfil: 'picape', construcao: 'portas', ...curta })().comprimento).toBe(4000);
-    expect(pedir({ perfil: 'picape-dupla', construcao: 'interior', comprimento: 4400 })).toThrow(/quem vai atrás ao banco da frente é de \d+ mm, e o mínimo é 460/);
+    expect(pedir({ perfil: 'picape-dupla', construcao: 'interior', comprimento: 4400, comprimentoDoTeto: 0.259, fimDaEstufa: 0.1268 })).toThrow(/quem vai atrás ao banco da frente é de \d+ mm, e o mínimo é 460/);
   });
   it('as escolhas dele não entram na identidade dos carros de antes, e entram na dele', () => {
     const { construcao, farol, ...deAntes } = parametrosDoCarro({ detalhe: 'detalhado' });
