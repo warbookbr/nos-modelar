@@ -142,7 +142,8 @@ describe('a picape de cabine simples da família carro-lowpoly', () => {
 
   it('cada extremo de faixa a partir do perfil fecha, com a caçamba aberta e sem furo, ou é recusado por restrição', () => {
     let construidos = 0;
-    for (const [nome, p] of Object.entries(CONTRATO_LIDO.parametros)) for (const valor of p.tipo === 'escolha' ? p.opcoes : [p.minimo, p.maximo]) {
+    /* o realista não sai deste sólido, e tem os testes dele, `realista-picape*.test.mjs` */
+    for (const [nome, p] of Object.entries(CONTRATO_LIDO.parametros)) for (const valor of p.tipo === 'escolha' ? p.opcoes.filter((o) => nome !== 'detalhe' || o !== 'realista') : [p.minimo, p.maximo]) {
       if (nome === 'perfilDaTraseira' || nome === 'cabine') continue;
       const rotulo = `${nome}=${valor}`;
       const erro = recusa({ [nome]: valor });

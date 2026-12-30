@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 974,
+  "verificacoes": 983,
   "gates": 46,
-  "testes": 928,
-  "completas": 197,
+  "testes": 937,
+  "completas": 206,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1454,6 +1454,72 @@
    }
   },
   {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-picape-dupla.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-picape-dupla.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, encosto na parede da caçamba, porta de trás sem banco, peça solta, costura torta, lataria à vista de",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-picape-dupla.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-picape-estendida.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-picape-estendida.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, encosto na parede da caçamba, porta de trás sem banco, peça solta, costura torta, lataria à vista de",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-picape-estendida.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-picape.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-picape.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, encosto na parede da caçamba, porta de trás sem banco, peça solta, costura torta, lataria à vista de",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-picape.test.mjs"
+   }
+  },
+  {
    "id": "procedural/familias/carro-lowpoly/realista-interior-suv-curto.test",
    "caminho": "procedural/familias/carro-lowpoly/realista-interior-suv-curto.test.mjs",
    "tipo": "teste",
@@ -1579,6 +1645,72 @@
    }
   },
   {
+   "id": "procedural/familias/carro-lowpoly/realista-picape-dupla.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-picape-dupla.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "caçamba tampada, furada, com o fundo à vista ou de borda sem espessura, tampa de trás amassada ou sem linha, chapa ondulada, peça solta ou cruzada, carro",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-cacamba.js",
+     "procedural/familias/carro-lowpoly/realista-campo.js",
+     "procedural/familias/carro-lowpoly/conferencia-da-cacamba.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-picape-dupla.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-picape-estendida.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-picape-estendida.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "caçamba tampada, furada, com o fundo à vista ou de borda sem espessura, tampa de trás amassada ou sem linha, chapa ondulada, peça solta ou cruzada, carro",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-cacamba.js",
+     "procedural/familias/carro-lowpoly/realista-campo.js",
+     "procedural/familias/carro-lowpoly/conferencia-da-cacamba.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-picape-estendida.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-picape.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-picape.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "caçamba tampada, furada, com o fundo à vista, de borda sem espessura ou de canto vivo, tampa de trás amassada ou sem linha, chapa ondulada, peça solta ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-cacamba.js",
+     "procedural/familias/carro-lowpoly/realista-campo.js",
+     "procedural/familias/carro-lowpoly/conferencia-da-cacamba.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-picape.test.mjs"
+   }
+  },
+  {
    "id": "procedural/familias/carro-lowpoly/realista-portas-alto.test",
    "caminho": "procedural/familias/carro-lowpoly/realista-portas-alto.test.mjs",
    "tipo": "teste",
@@ -1699,6 +1831,75 @@
     "teto": "600",
     "origem": "em 2026-12-29 o hatch passou a sair realista, depois do sedã",
     "prova": "procedural/familias/carro-lowpoly/realista-portas-hatch.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-picape-dupla.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-picape-dupla.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, caçamba tampada ou furada, ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-cacamba.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js",
+     "procedural/familias/carro-lowpoly/conferencia-da-cacamba.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-picape-dupla.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-picape-estendida.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-picape-estendida.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, caçamba tampada ou furada, ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-cacamba.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js",
+     "procedural/familias/carro-lowpoly/conferencia-da-cacamba.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-picape-estendida.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-picape.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-picape.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, caçamba tampada ou furada, ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-cacamba.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js",
+     "procedural/familias/carro-lowpoly/conferencia-da-cacamba.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-picape.test.mjs"
    }
   },
   {

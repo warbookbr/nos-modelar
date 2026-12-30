@@ -1,5 +1,5 @@
 {
- "medido": "2026-11-26, os tempos por arquivo da execução do CI de 956a7cb7 (dez partes), tirados do registro de cada parte; o abre-na-bancada dividido em quatro na proporção estimada (montagens 40%, cada fatia de peças 20%) até a próxima medida; os vinte e oito do carro realista, de 2026-12-29, são os tempos na máquina local vezes 2,5, a razão estimada para o servidor",
+ "medido": "2026-11-26, os tempos por arquivo da execução do CI de 956a7cb7 (dez partes), tirados do registro de cada parte; o abre-na-bancada dividido em quatro na proporção estimada (montagens 40%, cada fatia de peças 20%) até a próxima medida; os vinte e oito do carro realista, de 2026-12-29, e os nove da picape, de 2026-12-30, são os tempos na máquina local vezes 2,5, a razão estimada para o servidor",
  "segundos": {
   "modulos/esboco-nucleo/tests/leitor.test.js": 5.7,
   "modulos/exportador-cad/tests/exportador-cad.test.js": 9.0,
@@ -15,6 +15,15 @@
   "procedural/familias/carro-lowpoly/realista-suv-curto.test.mjs": 135,
   "procedural/familias/carro-lowpoly/realista-portas-suv-curto.test.mjs": 125,
   "procedural/familias/carro-lowpoly/realista-interior-suv-curto.test.mjs": 185,
+  "procedural/familias/carro-lowpoly/realista-picape.test.mjs": 180,
+  "procedural/familias/carro-lowpoly/realista-picape-estendida.test.mjs": 220,
+  "procedural/familias/carro-lowpoly/realista-picape-dupla.test.mjs": 150,
+  "procedural/familias/carro-lowpoly/realista-portas-picape.test.mjs": 105,
+  "procedural/familias/carro-lowpoly/realista-portas-picape-estendida.test.mjs": 100,
+  "procedural/familias/carro-lowpoly/realista-portas-picape-dupla.test.mjs": 125,
+  "procedural/familias/carro-lowpoly/realista-interior-picape.test.mjs": 235,
+  "procedural/familias/carro-lowpoly/realista-interior-picape-estendida.test.mjs": 140,
+  "procedural/familias/carro-lowpoly/realista-interior-picape-dupla.test.mjs": 175,
   "procedural/familias/carro-lowpoly/realista-interior-hatch.test.mjs": 230,
   "procedural/familias/carro-lowpoly/realista-portas-hatch.test.mjs": 145,
   "procedural/familias/carro-lowpoly/realista-interior-alto.test.mjs": 285,

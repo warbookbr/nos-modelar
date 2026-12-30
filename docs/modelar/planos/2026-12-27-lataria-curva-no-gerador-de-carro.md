@@ -74,6 +74,7 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
    Medidas depois no código final, 40 variações de tamanho em volta de cada sedã, e 15 do de base, deram achado em 131 de 175, com lataria virada, porta furada e porta que raspa; o SUV longo deu 37 de 190, sem lataria virada. Os tamanhos aceitos passam. Os sedãs são corrigidos antes da picape, que usa a mesma base e é a próxima, sem mudar as formas aceitas.
 
    Ainda em 2026-12-30, na versão 0.26.0, os sedãs foram corrigidos: das mesmas 175 variações uma tem achado, a divisa de duas cores na borda de uma porta, que passa pouco do limite de 1 mm. As 81 assinaturas dos carros aceitos continuam iguais. A picape começa sobre essa versão, e o SUV é medido de novo nela.
+   Ainda em 2026-12-30, na versão 0.27.0, a picape saiu nos três tamanhos de cabine, nas três construções e com os três faróis, em `picape-realista.png` e `picape-tres-tamanhos.png`. As cabines simples e estendida têm duas portas e só os bancos da frente, e a dupla tem quatro portas e banco de trás. A caçamba é aberta e tem conferência própria. Os 27 carros passam sem achado, e das 40 variações de tamanho de cada cabine nenhuma tem achado. As 81 assinaturas e os 76 carros de antes continuam iguais. As medidas estão em [`TENTATIVAS.md`](../banco-de-provas/lataria-curva-2026-12-27/TENTATIVAS.md), e a forma espera a palavra da pessoa.
 3. Os outros perfis, com o aceite e a assinatura.
 4. A skill, a prova com o agente novo e o fechamento.
 

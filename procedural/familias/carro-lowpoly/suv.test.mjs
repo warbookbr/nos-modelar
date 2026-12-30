@@ -102,7 +102,8 @@ for (const [perfil, { medida, desenho }] of Object.entries(SUVS)) describe(`o ${
 
   it('cada extremo de faixa a partir do perfil fecha, com as três correções, ou é recusado por restrição', () => {
     let construidos = 0;
-    for (const [nome, p] of Object.entries(CONTRATO_LIDO.parametros)) for (const valor of p.tipo === 'escolha' ? p.opcoes : [p.minimo, p.maximo]) {
+    /* o realista não sai deste sólido, e tem os testes dele, `realista-suv*.test.mjs` */
+    for (const [nome, p] of Object.entries(CONTRATO_LIDO.parametros)) for (const valor of p.tipo === 'escolha' ? p.opcoes.filter((o) => nome !== 'detalhe' || o !== 'realista') : [p.minimo, p.maximo]) {
       if (nome === 'perfilDaTraseira') continue;
       const rotulo = `${nome}=${valor}`;
       const erro = recusa({ perfil, [nome]: valor });

@@ -522,3 +522,44 @@ A recusa atinge 3 dos 200 primeiros sorteios: no `compacto` 3 o joelho de quem v
 | O banco que atravessa a parede sai certo com a malha cuidadosa. | O `alto` 20. | Os mesmos 0,47 mm: as duas faces estavam no mesmo plano. | O pé do banco para antes. |
 
 Duas folgas das conferências ficam registradas. A fresta da porta do `baixo` aceito chega a 11,1 mm num ponto em (882, 733, 811), sobre a ponta da janela, e a conferência não a vê porque mede um ponto em cada sete da linha. Corrigi-la muda a forma aceita, e por isso ela é a exceção `ACEITO_SOBRE_A_PONTA`. A linha do ombro não se mede onde sobram 60 mm ou menos entre ela e o arco, e no `baixo` 22, com 15 mm, ela tem um vale de 12 mm que a medida deixa passar como desenho.
+
+### A picape, na versão 0.27.0
+
+A picape sai com `detalhe: 'realista'` nas três construções e com os três faróis, nos três tamanhos de cabine: `picape`, a simples, e `picape-estendida`, com duas portas, e `picape-dupla`, com quatro, como cada perfil já declara. As imagens são `picape-realista.png` e `picape-tres-tamanhos.png`, na mesma escala. A forma espera a palavra da pessoa.
+
+| Perfil | `inteiro` | `portas` | `interior` | Tempo do `interior` | Achados nos três faróis |
+| --- | --- | --- | --- | --- | --- |
+| `picape` | 134.282 a 153.494 | 159.660 a 178.872 | 188.806 a 208.018 | 26 a 28 s | 0 |
+| `picape-estendida` | 135.040 a 154.260 | 156.522 a 175.744 | 190.362 a 209.588 | 26 a 29 s | 0 |
+| `picape-dupla` | 138.240 a 157.454 | 178.896 a 198.122 | 219.188 a 238.414 | 33 a 36 s | 0 |
+
+A caçamba usa o piso, a borda e a parede da frente do carro simples. As paredes do lado e a tampa seguem a chapa, com 66 e 80 mm pedidos e de 64 a 79 medidos na borda, que tem o canto quebrado dos dois lados. Debaixo do piso há 302 mm de corpo, e sobre a caixa da roda, 40. O piso é escuro e tem nove frisos. A tampa é fixa, com linha própria por fora, na borda e por dentro. A tampa e a quina de trás voltam no máximo 0,5 grau, com limite de 2,5.
+
+Nas cabines simples e estendida não há banco de trás: na estendida sobram perto de 400 mm atrás do encosto, e quem senta precisa de 460 só para os joelhos. O espaço fica livre, com o tapete. Na dupla o banco é inteiriço e o encosto fica a 10 mm da parede.
+
+`conferencia-da-cacamba.js` mede o que só a picape tem, com raios de cima e de dentro para os lados: vão tampado, piso ou parede furados, face vista pelas costas, borda e paredes finas, borda de canto vivo e linha que falta. Os defeitos plantados estão em `realista-picape.test.mjs`. O interior ganhou três medidas: a folga do encosto à parede de trás, a porta de trás sem banco e o degrau pendurado embaixo do vidro.
+
+Os 81 carros de `assinaturas-do-realista.json` saem iguais, e os 27 da picape entraram no arquivo. Os 76 carros simples, detalhados, `brinquedo` e `minimo` saem com o mesmo hash do commit `5207779d7`.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| Um vão reto serve de caçamba. | A espessura da parede na ponta. | A chapa é curva em planta, e a parede afinava para trás. | A parede segue a chapa medida 52 mm abaixo da borda. |
+| O piso e a parede podem sair do mesmo sólido de duas cores. | O pé das paredes. | A soma escolhia a cor face a face. | O piso é um sólido à parte, um fio menor em volta. |
+| O raio de trás do teto é o mesmo de todo carro. | A cabine simples ao lado da do carro simples, com a parede em pé. | O canto de cima ficava redondo demais. | Na picape ele cai de 0,18 para 0,12 da altura da cabine. |
+| A malha de sempre basta na tampa. | A onda da chapa pronta na tampa e na quina. | A face lisa pedia a malha do SUV. | Ali ela se reparte com um terço do pedido, e a conferência da onda vale também na picape. |
+| O recorte da cabine alcança a parede de trás. | A estendida vista pela janela de trás. | Sobrava um bloco pendurado no canto, de 4.500 a 17.600 mm² virados para baixo nas três cabines. Nenhuma conferência o via. | O recorte junto da parede vai de canto a canto: até 770 mm². A conferência reprova acima de 1.500. |
+| Esse recorte pode correr a cabine inteira. | A receita da dupla. | A ponta do painel ficava no mesmo plano da carroceria, e a receita não declarava o contato. | Ele acaba 75 mm à frente da parede. |
+
+#### Os tamanhos vizinhos da picape
+
+`node carro-do-gerador.mjs vizinhos picape 0 40` e os dois outros perfis, em `interior`, deram 8 achados em 120 carros na primeira corrida e nenhum na final, feita com o código que ficou. A final vai de 180.786 a 240.560 triângulos e leva de 25 a 39 s por carro.
+
+| Achado | Causa | Correção |
+| --- | --- | --- |
+| Porta que afunda de 1,01 a 1,10 mm, no 16 das três cabines e no 22 de duas | A chapa é reta entre os arcos, e uma face larga a 1,1 mm dela cabia no limite da malha. | Na lateral da picape a face fica a 0,6 mm, como na linha do ombro. |
+| Óptica 0,47 mm dentro da caixa do farol, no 35 de duas cabines | O corte da biblioteca deixava na caixa um canto da óptica. Entre os dois sólidos o volume comum dava zero, e entre as malhas deles, 22 mm³. | O pedaço comum das malhas sai da caixa. |
+| Vidro de trás 0,44 mm dentro da chapa, no 18 da simples | O vidro curvo perdia no enxugo o ponto do meio do alto. | O vidro que entra na chapa sai de novo da malha inteira, com o meio de cada aresta nova preso à forma. |
+
+O contrato recusa o `interior` em que ninguém cabe. Na `picape` de 4.000 mm com teto de 0,13 a mensagem diz que faltam 39 mm entre o encosto e a parede de trás e manda aumentar o teto, o comprimento ou o entre-eixos.
+
+O que ainda se vê: nas listras, a divisa delas sai serrilhada na porta e na tampa, como nos outros carros; o vidro da porta da cabine simples vira 3,5 graus no canto de cima de trás, onde a cabine começa a se arredondar, e pega ali um reflexo escuro; visto quase de través, o fio claro da borda da caçamba ondula um pouco.
