@@ -374,6 +374,9 @@ export function pecasDoInterior(M, cabine, recuada) {
 }
 
 const RAIO_DO_FALANTE = 72;
+/* a porta que a roda deixa curta dá um apoio de braço curto. Com menos de 150 mm a cava do puxador, de 96, o varava de lado a lado, e ele sai liso; com menos
+   de 60 não há lugar para apoio nenhum */
+const [COM_PUXADOR, MENOR_APOIO] = [150, 60];
 /** O forro de uma porta, para somar a ela: `base` é o painel liso que ela já tem; o apoio de braço, o puxador, a alavanca da maçaneta e o alto-falante
     vão nele. `z` é a faixa livre dele, de trás para a frente. */
 export function forroDaPorta(M, { base, quem, z: [z0, z1], fundo, atras, yCintura }) {
@@ -384,18 +387,18 @@ export function forroDaPorta(M, { base, quem, z: [z0, z1], fundo, atras, yCintur
   const noForro = (zc, h, d) => [M.doLado(h, zc) - fundo - d, h, zc];
   const L = ate - de;
   /* o apoio entra no forro e sai 46 mm dele; a frente sobe um pouco, onde fica o puxador */
-  const secoes = [0.6, 6, 16, 34, 60, 0.3 * L, 0.5 * L, 0.7 * L, L - 60, L - 34, L - 16, L - 6, L - 0.6].map((t) => {
+  const secoes = [0.6, 6, 16, 34, 60, 0.3 * L, 0.5 * L, 0.7 * L, L - 60, L - 34, L - 16, L - 6, L - 0.6].filter((t) => L >= COM_PUXADOR || Math.min(t, L - t) <= 16 || t === 0.5 * L).map((t) => {
     const ponta = semCanto(Math.min(t, L - t), 48);
     const sobe = 26 * rampa(0.5 * L, 0.95 * L, t);
     return circulo(1, 20).map(([a, b]) => { const k = (Math.abs(a) ** 3.4 + Math.abs(b) ** 3.4) ** (-1 / 3.4); return noForro(de + t, y - 30 + sobe + 30 * ponta * k * b, k * a * (a > 0 ? 46 * ponta : 14)); });
   });
-  const apoio = porSecoes(secoes, cor('couro'));
+  const apoio = () => porSecoes(secoes, cor('couro'));
   /* o puxador: a cava no alto do apoio, onde entram os dedos */
   /* no apoio curto a cava, de 48 mm para cada lado, chegava à ponta redonda e a varava num túnel: ela recua. No ainda mais curto ela sai aberta na
      ponta, como nos sedãs `baixo` e `grande` já aceitos */
   const ateAPonta = 0.24 * L;
   const zP = ateAPonta > 48 && ateAPonta < 66 ? ate - 80 : de + 0.76 * L;
-  const cava = porSecoes([-10, 40].map((h) => arredondar([[-13, -48], [13, -48], [13, 48], [-13, 48]], 12, 4).map(([a, b]) => { const p = noForro(zP + b, y, 22 + a); return [p[0], y + h, p[2]]; })), cor('bolsao', 40));
+  const cava = () => porSecoes([-10, 40].map((h) => arredondar([[-13, -48], [13, -48], [13, 48], [-13, 48]], 12, 4).map(([a, b]) => { const p = noForro(zP + b, y, 22 + a); return [p[0], y + h, p[2]]; })), cor('bolsao', 40));
   const zM = Math.min(z1 - 70, zP + 70, antesDoPainel - 15);
   const yM = Math.min(y + 74, yCintura - 42);
   const espelho = (w, h, d0, d1, material, dz = 0) => porSecoes([d0, d1].map((d) => arredondar([[-w, -h], [w, -h], [w, h], [-w, h]], Math.min(w, h) * 0.8, 4).map(([a, b]) => noForro(zM + a + dz, yM + b, d))), cor(material, 40));
@@ -408,5 +411,6 @@ export function forroDaPorta(M, { base, quem, z: [z0, z1], fundo, atras, yCintur
   const rF = Math.min(RAIO_DO_FALANTE, (frente - daBorda) / 2);
   const zF = frente - rF;
   const falante = () => porSecoes([[-6, rF], [4, rF], [7, rF - 4]].map(([d, r]) => circulo(r, 32).map(([a, b]) => noForro(zF + a, yF + b, d))), cor('comando', 40));
-  return unir([base, apoio, ...alavanca, ...(rF > 40 && zF - rF - 3 > z0 ? [falante()] : [])]).menos(cava);
+  const forro = unir([base, ...(L >= MENOR_APOIO ? [apoio()] : []), ...alavanca, ...(rF > 40 && zF - rF - 3 > z0 ? [falante()] : [])]);
+  return L >= COM_PUXADOR ? forro.menos(cava()) : forro;
 }
