@@ -178,9 +178,9 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
       if (!apertado && escalar(n, m) < noReflexo * tamanho(n)) return -1;
     }
     if (erro[v] + anda > desvio) return -1;
-    /* o meio de cada aresta nova, contra as faces que saem: numa tira de faces compridas o vértice da beira volta à face nova, e o meio dela não. Na chapa quem
-       cuida disso é a normal da origem */
-    if (peloMeio < Infinity && de[v].some((i) => !etiquetas[i].campo)) for (const u of doAnel) {
+    /* o meio de cada aresta nova, contra as faces que saem: numa tira de faces compridas o vértice da beira volta à face nova, e o meio dela não. Na chapa de fora
+       quem cuida disso é a normal da origem; na recuada assenta o vidro, e com a folga da normal ele entrava 0,4 mm nela */
+    if (peloMeio < Infinity && de[v].some((i) => !etiquetas[i].campo || etiquetas[i].recuo)) for (const u of doAnel) {
       if (u === w || de[w].some((i) => T[i].includes(u))) continue;
       const m = [0, 1, 2].map((k) => (V[u][k] + alvo[k]) / 2);
       if (!de[v].some((i) => ateOTriangulo(m, ...T[i].map((x) => V[x]))[0] <= peloMeio)) return -1;
