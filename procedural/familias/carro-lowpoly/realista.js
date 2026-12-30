@@ -60,7 +60,7 @@ const cor = (material, liso = 30) => ({ material, liso });
 /* o quanto uma face da chapa pronta pode girar, em graus, e se afastar dela, em mm: a conferência reprova em 18 e 1,5 */
 const CHAPA_PRONTA = Object.freeze({ giro: 17.5, longe: 1.48 });
 /* o quanto o alto de um vidro pode virar além do meio dele, em graus: a conferência reprova em 15 do pé ao alto */
-const VIRA_NO_ALTO = 11;
+const VIRA_NO_ALTO = 12;
 /* o quanto a moldura da grade pode passar da chapa, em mm: a conferência reprova em 3,5 */
 const MOLDURA_ATE = 3.4;
 /* a distância de um ponto à chapa, em mm */
@@ -210,7 +210,7 @@ function montar(E, farol, comPortas, comInterior) {
       pes.set(s, b);
       return b;
     };
-    pesDosVidros[nome] = { xPe, peEm };
+    pesDosVidros[nome] = { xPe, peEm, yTopo };
     /* no carro sem tampa o vidro de trás acaba onde o do perfil acaba: abaixo dali a chapa vira para a face de trás, e ele sairia dobrado */
     const pePedido = q < 0 && C.semTampa ? A.yBaseTampa : 0;
     const curvaDoPe = [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map((t) => [t * xPe, Math.max(pePedido, peEm(Math.abs(t) * xPe) + 22)]);
@@ -338,7 +338,7 @@ function montar(E, farol, comPortas, comInterior) {
     if (C.semTampa) {
       /* a porta de trás leva o vidro: a linha desce ao lado dele, passa por dentro da lanterna e fecha no para-choque */
       const linha = [];
-      for (let y = yTopo + 26; y > luz.yAte; y -= PASSO) { const s = C.ladoDaCabine(y, E.baseTampa[0]) - 30 * e; linha.push(noCaminho(C.carro, [s, y, -5000], [s, y, 0], 0, 400)); }
+      for (let y = pesDosVidros.vidroTraseiro.yTopo + 26; y > luz.yAte; y -= PASSO) { const s = C.ladoDaCabine(y, E.baseTampa[0]) - 30 * e; linha.push(noCaminho(C.carro, [s, y, -5000], [s, y, 0], 0, 400)); }
       riscar([...linha, ...repartir([[xDentro, luz.pecas[0].y[1] + 30], [xDentro, yDaCapa[1]]], PASSO).map(([x, y]) => dePonta(-1)(x, y))], { dosDois: true });
     } else {
       const x = Math.min(xPe + 34 * e, X - 95 * e);

@@ -508,7 +508,7 @@ Toda correção age só onde o defeito aparece, porque as formas aceitas não po
 | Moldura da grade fora da chapa | Perto da linha do para-choque o nível do campo fica mais longe da chapa do que ele diz. | Ela sai menos quando passa de 3,4 mm. |
 | Ombro que afunda, no `baixo` | O volume do para-lama chegava à linha do ombro, e a malha tinha faces a 1 mm da chapa nela. | O volume para antes da linha, e a face que a cruza fica a 0,6 mm. |
 | Pé do retrovisor na porta | A beira de baixo da raiz varava o triângulo, com o vidro inclinado. | Só fica o pedaço de fora. |
-| Vidro de trás que vira 19 graus | Quase em pé, ele entrava na volta do teto. | O alto dele desce até a chapa virar menos de 11 graus. |
+| Vidro de trás que vira 19 graus | Quase em pé, ele entrava na volta do teto. | O alto dele desce até a chapa virar menos de 12 graus. |
 | Banco de trás em pedaços, na parede ou com costura cortada | O encosto passava por trás do vidro, o pé acabava no plano do lado do piso, e a caixa da roda cobria a costura. | O encosto baixa, o pé para 5 mm antes, e a costura acaba antes da caixa. |
 | Uso fora da faixa | A primeira postura não servia ao tamanho. | O interior procura outra: trilho, altura, encosto e volante. Onde nenhuma serve o contrato recusa, com a medida e o que mudar. |
 

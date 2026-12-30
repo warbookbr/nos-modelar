@@ -146,7 +146,7 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
     const comoALinha = (p) => {
       const perto = daLinhaPousada.reduce((a, b) => (Math.hypot(b[1] - p[1], b[2] - p[2]) < Math.hypot(a[1] - p[1], a[2] - p[2]) ? b : a));
       const [n, m] = [normalEm(p), normalEm(perto)];
-      return (BORDA + 3) * Math.hypot(n[1] - m[1], n[2] - m[2]) > 2 ? m : n;
+      return (BORDA + 3) * Math.hypot(n[1] - m[1], n[2] - m[2]) > 3 ? m : n;
     };
     const folgada = dentroDaLinha(pousada(encolher(linha, -6)), comoALinha, deLado, 'lataria');
     /* o miolo da porta, menor em volta que a chapa dela, e o vão da janela aberto por dentro do vidro */
