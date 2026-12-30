@@ -11,6 +11,18 @@ const PE_DA_JANELA = 10;
 const DO_PARA_LAMA = 62;
 /** A distância da linha da porta à janela, em mm no sedã. */
 const DA_PORTA_AO_VIDRO = 21;
+/** O raio dos cantos do vão de uma janela do lado, em mm. */
+export const CANTO_DA_JANELA = 46;
+/* o raio da borda da frente da porta, ao pé da coluna, e a folga dela à ponta da janela, em mm. A curva corta o canto por dentro, e no carro de cintura baixa ou de
+   para-brisa deitado ela passava por cima da ponta: a chapa entre as duas furava, e a fresta abria até 11 mm. Ali o raio encolhe até a folga caber */
+const [RAIO_DA_FRENTE, DA_PONTA] = [260, 5];
+/* o tamanho aceito em 2026-12-28 com a linha 3 mm para dentro da ponta: a fresta dele chega a 11,1 mm num ponto, e soltá-la muda a forma aceita */
+const ACEITO_SOBRE_A_PONTA = Object.freeze({ comprimento: 4400, largura: 1850, altura: 1150, entreEixos: 0.617, comprimentoDoTeto: 0.297, inclinacaoDoParaBrisa: 60, alturaDaCintura: 0.62, diametroPneu: 0.52 });
+/** Quanto a ponta da frente da janela, de cantos redondos, fica para dentro da linha da porta, em mm: negativo é para fora. */
+export function folgaDaPonta(linha, janela) {
+  const zPonta = Math.max(...janela.map((p) => p[0]));
+  return Math.min(...repartir(arredondar(janela, CANTO_DA_JANELA, 8), 4, true).filter((p) => p[0] > zPonta - 250).map((p) => (cortesNaAltura(linha, p[1]).some((z) => z >= p[0]) ? 1 : -1) * ateOContorno(p, linha)));
+}
 
 /** Os contornos do lado do carro: `{ janelas, faixas, triangulo, portas }`. `janelas` são os vãos; `faixas`, os recortes de vidro da lataria, com os
     vãos de cada um (o sedã tem uma faixa só, com a coluna em preto no meio); `triangulo`, a peça preta na ponta da janela da frente, onde nasce o
@@ -27,7 +39,10 @@ export function contornosDoLado(E, e) {
     if (!janela) return [nome, arredondar(limparContorno(pts), 40)];
     /* entre duas janelas a linha corre no meio da coluna, com a mesma chapa de cada lado */
     const aColuna = nome === 'traseira' && janelas.fixa ? (Math.min(...janela.map((p) => p[0])) - Math.max(...janelas.fixa.map((p) => p[0]))) / 2 : d;
-    return [nome, linhaDaPorta(nome, pts, janela, Math.max(...janela.map((p) => p[1])) + d, aColuna, A)];
+    const com = (raio) => linhaDaPorta(nome, pts, janela, Math.max(...janela.map((p) => p[1])) + d, aColuna, A, raio);
+    let linha = com(RAIO_DA_FRENTE);
+    if (nome === 'dianteira' && !Object.entries(ACEITO_SOBRE_A_PONTA).every(([k, v]) => E.p?.[k] === v)) for (let raio = RAIO_DA_FRENTE - 10; raio >= 40 && folgaDaPonta(linha, janela) < DA_PONTA; raio -= 10) linha = com(raio);
+    return [nome, linha];
   }));
   return { janelas, faixas, triangulo: trianguloDoRetrovisor(janelas.dianteira, e), portas };
 }
@@ -57,7 +72,7 @@ export function trianguloDoRetrovisor(janela, e) {
 
 /** O contorno de uma porta por retas e arcos tangentes: em cima e na coluna, à distância `d` da janela; na porta de trás, uma volta só sai da janela e
     pousa no arco, a que a linha segue com folga constante até a soleira. */
-export function linhaDaPorta(nome, pts, janela, yAlto, d, A) {
+export function linhaDaPorta(nome, pts, janela, yAlto, d, A, raioDaFrente = RAIO_DA_FRENTE) {
   const frente = nome === 'dianteira';
   const q = frente ? 1 : -1;
   const yBaixo = Math.min(...pts.map((p) => p[1]));
@@ -77,7 +92,7 @@ export function linhaDaPorta(nome, pts, janela, yAlto, d, A) {
        janela deixa */
     const zF = Math.min(Math.max(...pts.map((p) => p[0])), Math.max(A.zD - A.raioDoArco - DO_PARA_LAMA, Math.max(...janela.map((p) => p[0])) + d));
     const yQ = p0[1] + ((zF - p0[0]) * u[1]) / u[0];
-    return arredondar([[zF, yBaixo], [zF, yQ], na(yAlto), [zMeio, yAlto], [zMeio, yBaixo]], [46, 260, 40, 40, 46], 14);
+    return arredondar([[zF, yBaixo], [zF, yQ], na(yAlto), [zMeio, yAlto], [zMeio, yBaixo]], [46, raioDaFrente, 40, 40, 46], 14);
   }
   /* a porta reta, como a da van, fica longe do arco e não o contorna */
   const zReta = Math.min(...pts.map((p) => p[0]));

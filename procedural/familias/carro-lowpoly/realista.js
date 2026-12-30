@@ -13,7 +13,7 @@
    dos vidros e o triângulo do retrovisor), `linhasDasPortas`, as mesmas linhas pousadas na chapa, e o campo, cujo nível `-d` é a chapa `d` mm para
    dentro. */
 import { campoDoCarro, noCaminho, normal } from './realista-campo.js';
-import { arredondar, arredondarAberto, circulo, contornosDoLado, cortesNaAltura, encolher, entre, limparContorno, longeDaLinha, recuar, repartir } from './realista-contornos.js';
+import { CANTO_DA_JANELA, arredondar, arredondarAberto, circulo, contornosDoLado, cortesNaAltura, encolher, entre, limparContorno, longeDaLinha, recuar, repartir } from './realista-contornos.js';
 import { enxugarMalha } from './realista-enxugar.js';
 import { cabineDoInterior, forroDaPorta, medidasDoInterior, pecasDoInterior } from './realista-interior.js';
 import { luzesDoRealista } from './realista-luzes.js';
@@ -44,7 +44,6 @@ const SE_ATRAVESSAM = 0.35;
 const [LARGA, FUNDA] = [LARGURA_DA_FRESTA, 14];
 /* a folga da coluna de porta no começo do curso, em mm, e os ângulos em que ela aperta */
 const [FOLGA_DA_COLUNA, COMECO_DO_CURSO] = [1, [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6]];
-const CANTO_DA_JANELA = 46;
 const CANTO_DA_GRADE = 26;
 /* o vidro fica 2,5 mm atrás da chapa, a 9 da borda do vão, e o vão tem 22 de fundo */
 export const RECUO_DO_VIDRO = 2.5;
