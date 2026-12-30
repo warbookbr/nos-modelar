@@ -1,6 +1,7 @@
 /* proporcao.mjs — a parte de `npm run corpo -- medir` que compara o corpo parado com os alvos de proporção: quais malhas entram, com a compleição de cada uma, e o que se
    escreve. A conta é de `procedural/familias/corpo/proporcao.js` e os números, de `alvos-de-proporcao.json`. */
 import { COMPLEICOES_COM_ALVO, medirProporcao } from '../../procedural/familias/corpo/proporcao.js';
+import { ehBase2 } from './base-2.mjs';
 import { ehEnsaio, lerVersao } from './comparacao.mjs';
 
 /**
@@ -10,7 +11,7 @@ import { ehEnsaio, lerVersao } from './comparacao.mjs';
 export function proporcaoDe(qual, { compleicao, transicao = 1 } = {}) {
   const versao = lerVersao(qual, { transicao }), recorte = ehEnsaio(qual) ? qual.split('#')[1] : undefined;
   return Object.entries(versao.malhas).filter(([nome]) => !/longe|rigido/.test(nome)).map(([nome, malha]) => {
-    const doNome = [nome.split('-')[0], recorte].find((c) => COMPLEICOES_COM_ALVO.includes(c));
+    const doNome = [nome.split('-')[0], recorte, ehBase2(qual) ? qual.split(':')[1] : undefined].find((c) => COMPLEICOES_COM_ALVO.includes(c));
     return { malha: nome, ...medirProporcao(malha, versao.esqueleto, { compleicao: compleicao ?? doNome ?? 'medio' }) };
   });
 }

@@ -26,6 +26,9 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { lerHistorico } from './vitest-duracoes.mjs';
 
 export const TESTES_LENTOS = [
+  /* 2026-12-29: as compleições da base 2 (plano de corpo por nível, fatia 10); a forma monta e cruza a pele de várias versões */
+  'procedural/familias/corpo/base-2-compleicoes.test.mjs',
+  'procedural/familias/corpo/base-2-compleicoes-dado.test.mjs',
   /* 2026-12-26: a ficha do humanoide gerada, medida e conferida nos movimentos; 30 s sozinho (plano do contrato da pessoa, fatia 3) */
   'tools/humanoide/ficha.test.mjs',
   /* 2026-12-26: as duas páginas do corpo e o `conferir`, que roda os 13 movimentos das quatro fichas (plano dos humanoides com variações, fatia 5) */

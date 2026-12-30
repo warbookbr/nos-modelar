@@ -10,7 +10,8 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { PASTA_DA_BASE_2, NOMES_DA_BASE_2, dadosDaBase2, lerBase2, textoDaBase2 } from '../../../tools/corpo/base-2.mjs';
+import { PASTA_DA_BASE_2, NOMES_DA_BASE_2, dadosDaBase2, lerBase2, textoDaBase2, nomeDeArquivo } from '../../../tools/corpo/base-2.mjs';
+import { proporcaoDe } from '../../../tools/corpo/proporcao.mjs';
 import { lerArgumentos } from '../../../tools/corpo/corpo.mjs';
 import { lerVersao } from '../../../tools/corpo/comparacao.mjs';
 import { deformar, posturaDosGiros, prepararEsqueleto } from './medidas.js';
@@ -73,6 +74,14 @@ describe('a base 2 do corpo', () => {
     expect(nova.vertices[0][1]).toBe(malha.vertices[0][1] + 1); expect(nova.faces).toEqual(malha.faces); expect(nova.normais).toBeUndefined();
     expect(nova.pesos.every((w) => w.get('quadril') === 1)).toBe(true);
     expect(() => lerBase2('base2-leve', { posicoes: posicoes.slice(1) })).toThrow(/posicoes pede/);
+  });
+
+  it('o seletor da compleição chega aos comandos, ao nome do arquivo e ao alvo da proporção', () => {
+    for (const comando of ['medir', 'imagens', 'exportar']) expect(lerArgumentos([comando, 'base2-leve:gordura=0.5,musculo=0.3']).quais).toEqual(['base2-leve:gordura=0.5,musculo=0.3']);
+    expect(lerArgumentos(['juri', 'base2-alto', 'base2-alto:pesado']).quais).toHaveLength(2);
+    expect(() => lerArgumentos(['medir', 'base2-alto:gordura=2'])).toThrow(/campo 'gordura'/);
+    expect(nomeDeArquivo('base2-leve:gordura=0.5,musculo=0.3')).toBe('base2-leve-gordura0.5-musculo0.3');
+    expect(proporcaoDe('base2-alto:forte')[0].compleicao).toBe('forte');
   });
 
   it('os três entram no comando do corpo pelo nome', () => {

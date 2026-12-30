@@ -19,7 +19,7 @@ import { proporcaoDe, resumoDaProporcao } from './proporcao.mjs';
 import { COMPLEICOES_COM_ALVO } from '../../procedural/familias/corpo/proporcao.js';
 import { cobertura, conferirCorpoEmEnsaio, conferirCorpoInteiro, quedasAParte, resumoDaConferencia } from './conferencia.mjs';
 import { COM_IMAGEM, CORPOS, clipesDoCorpo, clipesDoZumbi, exportarBase2, exportarCorpo } from './biblioteca.mjs';
-import { NOMES_DA_BASE_2, ehBase2 } from './base-2.mjs';
+import { NOMES_DA_BASE_2, ehBase2, nomeDeArquivo } from './base-2.mjs';
 import { conferirSalvas, guardar, lerFicha, mostrar, nomesSalvos } from './fichas.mjs';
 import { malhaDaFicha } from '../../procedural/familias/corpo/ficha.js';
 import { ROSTO_DO_CORPO } from '../../procedural/familias/corpo/perfis.js';
@@ -35,7 +35,8 @@ export const AJUDA = `npm run corpo -- <medir|exportar|imagens|juri|veredito|pag
              larguras, voltas, perfil de lado e cabeças de altura) contra procedural/familias/corpo/alvos-de-proporcao.json; alvo e faixa só avisam, e só o limite
              lido no original recusa. Sai com código 1 quando há recusa; a das quedas não conta
   exportar   grava corpo-<corpo>.glb e o arquivo de movimentos ao lado
-             medir, imagens, juri e exportar também recebem a base 2 pelo nome: ${NOMES_DA_BASE_2.join(', ')}
+             medir, imagens, juri e exportar também recebem a base 2 pelo nome: ${NOMES_DA_BASE_2.join(', ')}; depois de dois pontos vai a compleição, magro, medio,
+             forte, pesado ou gordura=<-1 a 1>,musculo=<0 a 1> (base2-alto:pesado, base2-leve:gordura=0.5,musculo=0.3)
   imagens    grava a folha de imagens padrão de um perfil, de uma ficha salva, do arquivo .json de uma ficha ou de um corpo em ensaio em tmp/movimento/corpo/<nome>/:
              repouso na luz de estúdio, silhueta, cabeça e nuca, mãos e pés, o tamanho da tela a 4, 15 e 25 m, as posturas do exame, os piores instantes que a medida achou e
              os quadros seguidos dos movimentos deles. No alto de cada figura vão o nome e o sha256 da ficha
@@ -168,13 +169,13 @@ export function lerArgumentos(argumentos) {
   }
   if (comando === 'juri') {
     const quais = qual === undefined ? [] : [qual, ...mais]; if (quais.length < 2 || quais.length > 8) nao(`juri pede de 2 a 8 corpos, e vieram ${quais.length}`);
-    for (const q of quais) if (!SELETOR.test(q) && !['neutro', 'zumbi', ...NOMES_DA_BASE_2, ...nomesSalvos()].includes(q)) nao(`corpo "${q}" não existe em juri`);
+    for (const q of quais) if (!SELETOR.test(q) && !ehBase2(q) && !['neutro', 'zumbi', ...nomesSalvos()].includes(q)) nao(`corpo "${q}" não existe em juri`);
     if (opcoes.semente !== undefined && !/^\d+$/.test(String(opcoes.semente))) nao('--semente pede um número inteiro'); if (opcoes.pasta === true || opcoes.pasta === '') nao('--pasta pede a pasta');
     return { comando, quais, semente: Number(opcoes.semente ?? 1), pasta: opcoes.pasta ?? join(SAIDA, 'juri') };
   }
   const aceitos = comando === 'exportar' ? [...CORPOS.map((c) => c.id), ...NOMES_DA_BASE_2] : ['pagina', 'primeiro', 'conferir'].includes(comando) ? [] : DE_FICHA.includes(comando) ? nomesSalvos() : ['neutro', 'zumbi'];
   /* medir também recebe uma ficha; guardar com --de, o nome novo */
-  const livre = ((comando === 'medir' || comando === 'imagens') && (SELETOR.test(qual ?? '') || ehBase2(qual) || nomesSalvos().includes(qual))) || (comando === 'guardar' && opcoes.de !== undefined);
+  const livre = ((comando === 'medir' || comando === 'imagens') && (SELETOR.test(qual ?? '') || ehBase2(qual) || nomesSalvos().includes(qual))) || (comando === 'exportar' && ehBase2(qual)) || (comando === 'guardar' && opcoes.de !== undefined);
   if (opcoes.de === true || (opcoes.de !== undefined && qual === undefined)) nao('--de pede o arquivo e o nome do personagem novo');
   if (opcoes.substituir !== undefined && opcoes.substituir !== true) nao('--substituir não recebe valor');
   if (qual !== undefined && !livre && !aceitos.includes(qual)) nao(aceitos.length ? `${DE_FICHA.includes(comando) ? 'ficha' : 'corpo'} "${qual}" não existe em ${comando}; existem: ${aceitos.join(', ')}` : `${comando} não recebe corpo, e veio "${qual}"`);
@@ -251,7 +252,7 @@ async function principal(argumentos) {
   }
   const resolvidas = clipesDoZumbi();
   if (comando === 'exportar' && ehBase2(quais[0])) {
-    const { bytes, movimentos } = exportarBase2(quais[0], resolvidas), base = join(SAIDA, `corpo-${quais[0]}`); mkdirSync(SAIDA, { recursive: true });
+    const { bytes, movimentos } = exportarBase2(quais[0], resolvidas), base = join(SAIDA, `corpo-${nomeDeArquivo(quais[0])}`); mkdirSync(SAIDA, { recursive: true });
     writeFileSync(`${base}.glb`, bytes); writeFileSync(`${base}.movimentos.json`, `${JSON.stringify(movimentos, null, 1)}\n`); console.log(`${base}.glb (${(bytes.length / 1024).toFixed(0)} KB, versão ${createHash('sha256').update(bytes).digest('hex').slice(0, 8)})`); return 0;
   }
   const { corpos, html } = await montar(comando === 'exportar' ? quais : CORPOS.map((c) => c.id), resolvidas, xadrez ? () => ({ gerador: 'xadrez' }) : pintado ? (id) => ({ gerador: 'personagem', ficha: lerFicha(ROSTO_DO_CORPO[id]) }) : null); mkdirSync(join(SAIDA, 'corpo'), { recursive: true });

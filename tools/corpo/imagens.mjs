@@ -18,7 +18,7 @@ import { GRUPOS } from '../../procedural/movimentos/index.js';
 import { Quadro } from '../modelar/imagem-de-medida.mjs';
 import { clipesDoCorpo } from './biblioteca.mjs';
 import { SELETOR, lerVersao, medirMalhas } from './comparacao.mjs';
-import { arquivoDaBase2, ehBase2 } from './base-2.mjs';
+import { ARQUIVO_DAS_COMPLEICOES, arquivoDaBase2, ehBase2, lerNomeDaBase2, nomeDeArquivo } from './base-2.mjs';
 import { PASTA, nomesSalvos } from './fichas.mjs';
 
 const REPO = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
@@ -28,14 +28,15 @@ const sha = (x) => createHash('sha256').update(x).digest('hex');
 /* o sha256 do arquivo da ficha, com o fim de linha em LF para dar o mesmo em qualquer máquina */
 function shaDe(qual) {
   if (Object.hasOwn(PERFIS, qual)) return sha(JSON.stringify(PERFIS[qual]));
-  if (ehBase2(qual)) return sha(readFileSync(arquivoDaBase2(qual)));
+  /* com compleição, o que o corpo usa é também a alta, o dado dos campos e os dois números */
+  if (ehBase2(qual)) { const { compleicao } = lerNomeDaBase2(qual), forma = readFileSync(arquivoDaBase2(qual)); return sha(compleicao ? Buffer.concat([forma, readFileSync(arquivoDaBase2('base2-alto')), readFileSync(ARQUIVO_DAS_COMPLEICOES), Buffer.from(JSON.stringify(compleicao))]) : forma); }
   const arquivo = SELETOR.exec(qual)?.[1] ?? join(PASTA, `${qual}.json`), bytes = readFileSync(arquivo);
   return sha(arquivo.endsWith('.gz') ? bytes : bytes.toString().replace(/\r\n/g, '\n'));
 }
 /** As versões que entram na folha, cada uma com a malha de perto e a de longe: `{ nome, esqueleto, versoes }`. A versão em partes não entra. */
 export function versoesDaFolha(qual, opcoes) {
   const { esqueleto, malhas } = lerVersao(qual, opcoes), nomes = Object.keys(malhas).filter((k) => !/longe|rigido/.test(k));
-  const arquivo = SELETOR.exec(qual)?.[1], nome = arquivo ? basename(arquivo).replace(/\.json(\.gz)?$/, '') : qual;
+  const arquivo = SELETOR.exec(qual)?.[1], nome = arquivo ? basename(arquivo).replace(/\.json(\.gz)?$/, '') : nomeDeArquivo(qual);
   const versoes = (nomes.length ? nomes : Object.keys(malhas)).map((k) => {
     const par = k.includes('perto') ? k.replace('perto', 'longe') : null, curto = k.replace(/-?perto$/, '');
     return { nome: curto || nome, perto: malhas[k], longe: par ? malhas[par] : undefined };
