@@ -18,7 +18,7 @@ import { enxugarMalha } from './realista-enxugar.js';
 import { cabineDoInterior, forroDaPorta, medidasDoInterior, pecasDoInterior } from './realista-interior.js';
 import { luzesDoRealista } from './realista-luzes.js';
 import { embrulhar } from './realista-malha.js';
-import { LARGURA_DA_FRESTA, separarPortas } from './realista-portas.js';
+import { LARGURA_DA_FRESTA, folgaAoAbrir, separarPortas } from './realista-portas.js';
 import { limpadores, macaneta, placa, ponteira, retrovisor, roda } from './realista-pecas.js';
 import { caixa, correr, enxugar, malhaDe, naOficina, osDois, prisma, semLascas, solido, unir } from './realista-solidos.js';
 
@@ -42,6 +42,8 @@ const grossuraDe = (q) => (2 * q.volume()) / q.m.surfaceArea();
 const SE_ATRAVESSAM = 0.35;
 /* a fresta das portas e das tampas: a largura e a fundura */
 const [LARGA, FUNDA] = [LARGURA_DA_FRESTA, 14];
+/* a folga da coluna de porta no começo do curso, em mm, e os ângulos em que ela aperta */
+const [FOLGA_DA_COLUNA, COMECO_DO_CURSO] = [1, [0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6]];
 const CANTO_DA_JANELA = 46;
 const CANTO_DA_GRADE = 26;
 /* o vidro fica 2,5 mm atrás da chapa, a 9 da borda do vão, e o vão tem 22 de fundo */
@@ -384,6 +386,13 @@ function montar(E, farol, comPortas, comInterior) {
     };
     const separada = separarPortas({ lataria, daPorta, chapaA, interior, doLado, ladoDaCabine: C.ladoDaCabine, normalEm: (q) => normal(C.carro, q, 1), contornos, junta: JUNTA, A, borracha: C.semTampa ? 3.2 : 2.5, ...(E.janelas.fixa ? { borrachaNoAlto: 7, malhaDoBatente: 0.7, malhaDaPintura: [0.8, 1.5] } : {}) });
     ({ carroceria: lataria, eixos, vao } = separada);
+    /* onde o alto da coluna de porta, ao abrir, chega à carroceria, ele acaba antes: o vidro inclinado o leva para dentro da fresta. Só recua o carro em que a folga falta */
+    for (const c of corpos.filter((q) => q.parte === 'colunas' && q.nome.startsWith('coluna') && q.porta)) {
+      const falta = () => folgaAoAbrir([c.m], eixos[c.porta], lataria, COMECO_DO_CURSO) < FOLGA_DA_COLUNA;
+      const era = c.m;
+      const yDaDobra = era.caixa().max[1] - 25;
+      for (const recua of [0.3, 0.5, 0.8]) { if (!falta()) break; c.m = era.comum(prisma('lado', recuar(contornos.portas[c.porta], w + recua), [0.35 * X, X + 40], cor('borracha')).mais(caixa([0, X + 60], [0, yDaDobra], [-6000, 6000], cor('borracha')))); }
+    }
     if (M) { usoDoInterior = { ...M.uso, costuras: {}, ...(C.semTampa ? { prateleira: { y: M.prateleira - 1, z: M.parede } } : {}) }; for (const { parte, nome, par, m, costuras } of pecasDoInterior(M, cabine, recuada)) { corpos.push({ parte, nome, m, par }); if (costuras) usoDoInterior.costuras[nome] = costuras; } }
     for (const [nome, m] of Object.entries(separada.portas)) nosDois('portas', `porta${nome[0].toUpperCase()}${nome.slice(1)}`, m, nome);
     for (const [nome, m] of Object.entries(separada.fitas)) nosDois('colunas', `fita${nome[0].toUpperCase()}${nome.slice(1)}`, m, nome);

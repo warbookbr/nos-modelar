@@ -243,6 +243,14 @@ export function abrirPortas(corpos, eixos, angulos = {}) {
   }
   return corpos.map((c) => (angulos[c.porta] ? girarCorpo(c, eixoDaPorta(eixos, c.porta), angulos[c.porta]) : c));
 }
+/** O sólido `m`, de uma porta da esquerda, com ela aberta a `graus`. */
+export function solidoAberto(m, eixo, graus) {
+  const { centro, eixo: u } = eixoDaPorta({ porta: eixo }, 'portaEsq');
+  const R = rotacaoEmTorno(u, graus * GRAU);
+  return m.levar([0, 1, 2].flatMap((c) => [R[0][c], R[1][c], R[2][c], 0]).concat(centro.map((v, k) => v - R[k][0] * centro[0] - R[k][1] * centro[1] - R[k][2] * centro[2]), 1));
+}
+/** A menor distância, em mm e até 2, entre as peças de uma porta da esquerda e a `carroceria`, nos ângulos dados. */
+export const folgaAoAbrir = (pecas, eixo, carroceria, angulos) => Math.min(2, ...angulos.flatMap((g) => pecas.map((m) => solidoAberto(m, eixo, g).m.minGap(carroceria.m, 2))));
 export function girarCorpo(corpo, { centro, eixo }, graus) {
   const R = rotacaoEmTorno(eixo, graus * GRAU);
   return { ...corpo, vertices: corpo.vertices.map((p) => { const d = p.map((v, k) => v - centro[k]); return R.map((l, k) => centro[k] + l[0] * d[0] + l[1] * d[1] + l[2] * d[2]); }) };
