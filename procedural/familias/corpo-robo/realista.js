@@ -100,8 +100,8 @@ export function foraDoVolume(ficha, arranjo, nome, pecas = PARTES[nome](ficha, a
   });
 }
 
-/** A pior entrada por par de peças no repouso e em `quadros` instantes de cada um dos oito movimentos, com a mão solta; com `extremos`, também no fim do giro de cada junta; no pegar os dedos abraçam a caixa, e ela e o suporte entram na conta. */
-export function contatoDoRealista(robo, { quadros = 20, extremos = false, movimentos = robo.movimentos.map((m) => m.id), pecas = robo.blocos } = {}) {
+/** A pior entrada por par de peças no repouso e em `quadros` instantes de cada um dos oito movimentos, com a mão solta; com `extremos`, também no fim do giro de cada junta; no pegar os dedos abraçam a caixa, e ela e o suporte entram na conta. `parte: [i, n]` mede só um a cada `n` instantes, a partir do `i`, para repartir um movimento caro entre arquivos de teste. */
+export function contatoDoRealista(robo, { quadros = 20, extremos = false, movimentos = robo.movimentos.map((m) => m.id), pecas = robo.blocos, parte: [de, cada] = [0, 1] } = {}) {
   const prep = prepararEsqueleto(robo.motores), preparadas = prepararContato(robo.motores.ossos, pecas), pior = new Map();
   const juntar = (onde, lista) => { for (const x of lista) { const k = `${x.a} | ${x.b}`, antes = pior.get(k); if (!antes || x.mm > antes.mm) pior.set(k, { ...x, onde }); } };
   const solto = lerClipe(prep, comMaoRelaxada({ duracao: 1, repete: false, canais: [] }, robo.motores));
@@ -111,7 +111,7 @@ export function contatoDoRealista(robo, { quadros = 20, extremos = false, movime
     const mov = robo.movimentos.find((m) => m.id === id), clipe = clipeComDedos(mov, robo.motores);
     const leitor = lerClipe(prep, clipe), n = id === 'parado' ? 1 : quadros, posta = mov.objetos?.length ? cena({ ...robo, blocos: [] }, mov) : null;
     const instantes = Array.from({ length: n }, (_, i) => (mov.clipe.repete || n === 1 ? (clipe.duracao * i) / n : (clipe.duracao * i) / (n - 1)));
-    for (const t of [...instantes, ...(extremos ? instantesExtremos(mov.clipe) : [])]) {
+    for (const t of [...instantes, ...(extremos ? instantesExtremos(mov.clipe) : [])].filter((_, i) => i % cada === de)) {
       const corpo = leitor.corpo(t), onde = `${id}@${t.toFixed(2)}`;
       juntar(onde, entradasNoCorpo(preparadas, corpo));
       /* o que se pega ou mede, contra cada peça; a mão pode apertar até a folga da palma */
