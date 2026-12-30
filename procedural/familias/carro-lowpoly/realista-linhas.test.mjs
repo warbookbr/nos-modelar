@@ -9,21 +9,10 @@
  * --- */
 import { describe, expect, it } from 'vitest';
 import { esqueletoDaFamilia } from './contornos.js';
-import { parametrosDoCarro } from './index.js';
 import { campoDoCarro, noCaminho } from './realista-campo.js';
 import { contornosDoLado } from './realista-contornos.js';
+import { vizinho } from './vizinhos-do-realista.mjs';
 
-const VARIAM = ['comprimento', 'largura', 'altura', 'entreEixos', 'comprimentoDoTeto', 'inclinacaoDoParaBrisa', 'alturaDaCintura', 'diametroPneu'];
-/* o mesmo sorteio do comando `vizinhos`, para o número daqui ser o de lá */
-const sorteio = (n) => { let x = (n * 2654435761) >>> 0; return () => { x ^= x << 13; x >>>= 0; x ^= x >>> 17; x ^= x << 5; x >>>= 0; return x / 2 ** 32; }; };
-function vizinho(perfil, n) {
-  const [base, dado] = [parametrosDoCarro({ perfil }), sorteio(n + 1)];
-  for (let i = 0; i < 200; i += 1) {
-    const m = Object.fromEntries(VARIAM.map((nome) => [nome, Number((base[nome] * (0.93 + 0.14 * dado())).toPrecision(5))]));
-    try { return parametrosDoCarro({ perfil, detalhe: 'realista', construcao: 'interior', farol: 'regua', ...m }); } catch { /* o contrato recusou: outro sorteio */ }
-  }
-  throw new Error(`nenhum vizinho ${n} de ${perfil} aceito`);
-}
 /** Os pontos da linha das portas que não caem na chapa, em `[porta, z, y]`. */
 export function foraDaChapa(parametros) {
   const E = esqueletoDaFamilia(parametros);

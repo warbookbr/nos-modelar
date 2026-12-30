@@ -12,11 +12,12 @@ import { describe, expect, it } from 'vitest';
 import { esqueletoDaFamilia } from './contornos.js';
 import { parametrosDoCarro } from './index.js';
 import { campoDoCarro } from './realista-campo.js';
+import { vizinho } from './vizinhos-do-realista.mjs';
 
 const PERFIS = ['base', 'compacto', 'grande', 'alto', 'baixo', 'hatch', 'suv', 'suv-longo', 'suv-curto'];
 /* os pontos em que os dois campos diferem, em toda a caixa da forma e mais perto das duas pontas */
-function diferem(perfil, sobra) {
-  const E = esqueletoDaFamilia(parametrosDoCarro({ perfil, detalhe: 'realista', construcao: 'interior', farol: 'projetores' }));
+function diferem(perfil, sobra, parametros = parametrosDoCarro({ perfil, detalhe: 'realista', construcao: 'interior', farol: 'projetores' })) {
+  const E = esqueletoDaFamilia(parametros);
   const [rapido, inteiro] = [campoDoCarro(E, { sobra }), campoDoCarro(E, { sobra: Infinity })];
   const { x: X, y: [y0, y1], z: [z0, z1] } = rapido.limites;
   let r = 12345;
@@ -33,6 +34,8 @@ function diferem(perfil, sobra) {
 describe('o campo da chapa do carro realista', () => {
   it('o campo que pula contas dá o valor do que não pula, em todos os perfis', () => {
     for (const perfil of PERFIS) expect(diferem(perfil), perfil).toEqual({ carro: 0, corpo: 0, cabine: 0 });
+    /* dois tamanhos com as paredes que só valem neles: a da cabine antes da traseira, na tampa curta, e a do para-lama que chega ao ombro */
+    for (const [perfil, n] of [['compacto', 2], ['baixo', 8]]) expect(diferem(perfil, undefined, vizinho(perfil, n)), `${perfil} ${n}`).toEqual({ carro: 0, corpo: 0, cabine: 0 });
   });
 
   it('defeito plantado: os limites aquém do que as paredes alcançam mudam o corpo, a 30 mm, e a cabine, a 150', () => {
