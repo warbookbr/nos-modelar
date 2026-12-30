@@ -16,3 +16,8 @@ it.each(['projetores', 'refletor', 'regua'])('a picape de cabine estendida reali
   expect(carroDesmentido({ perfil: 'picape-estendida', farol })).toEqual([]);
   if (farol === 'regua') expect(receitaDesmentida({ perfil: 'picape-estendida', farol })).toEqual([]);
 }, 600_000);
+/* os vizinhos 16 e 35: a porta afundava 1,1 mm entre os arcos, e um canto da óptica ficava dentro da caixa do farol */
+it('a picape de cabine estendida em dois tamanhos vizinhos sai com a porta lisa e com a óptica fora da caixa do farol', () => {
+  expect(carroDesmentido({ perfil: 'picape-estendida', farol: 'regua', comprimento: 4572.7, largura: 1912.7, altura: 1537.5, entreEixos: 0.59797, comprimentoDoTeto: 0.19219, inclinacaoDoParaBrisa: 49.119, alturaDaCintura: 0.60425, diametroPneu: 0.42266 })).toEqual([]);
+  expect(carroDesmentido({ perfil: 'picape-estendida', farol: 'refletor', comprimento: 4617.1, largura: 1807.2, altura: 1556.7, entreEixos: 0.62564, comprimentoDoTeto: 0.19966, inclinacaoDoParaBrisa: 50.503, alturaDaCintura: 0.62629, diametroPneu: 0.40383 })).toEqual([]);
+}, 600_000);

@@ -17,3 +17,7 @@ it('o interior do carro realista: a picape de cabine simples, com uma fila de ba
   expect(receitaDesmentida(PEDIDO)).toEqual([]);
   expect(carroDesmentido(PEDIDO)).toEqual([]);
 }, 600_000);
+/* o vizinho 18: o vidro de trás, curvo, perdia o ponto do meio e entrava 0,44 mm na chapa */
+it('o interior da picape de cabine simples num tamanho vizinho sai com o vidro de trás fora da chapa', () => {
+  expect(carroDesmentido({ ...PEDIDO, comprimento: 4975.9, largura: 1811.5, altura: 1579.2, entreEixos: 0.57299, comprimentoDoTeto: 0.14406, inclinacaoDoParaBrisa: 44.59, alturaDaCintura: 0.66808, diametroPneu: 0.4304 })).toEqual([]);
+}, 600_000);
