@@ -37,6 +37,9 @@ const DESVIO = 0.1;
 const DESVIO_DO_VIDRO = 0.02;
 /* a aresta mais curta que isto é lasca de corte, e some antes */
 const LASCA = 0.02;
+/* a grossura média de um pedaço que duas peças ocupam juntas, e a partir de quanto elas saem de novo, em mm: a conferência reprova em 0,4 */
+const grossuraDe = (q) => (2 * q.volume()) / q.m.surfaceArea();
+const SE_ATRAVESSAM = 0.35;
 /* a fresta das portas e das tampas: a largura e a fundura */
 const [LARGA, FUNDA] = [LARGURA_DA_FRESTA, 14];
 const CANTO_DA_JANELA = 46;
@@ -408,20 +411,32 @@ function montar(E, farol, comPortas, comInterior) {
   for (const [nome, zc] of [['dianteira', A.zD], ['traseira', A.zT]]) nosDois('rodas', nome, roda([A.meiaBitola, A.R, zc], A.R, larguraDoPneu, 60));
 
   corpos.unshift({ parte: 'carroceria', nome: 'carroceria', m: lataria });
+  /* cada corpo perde triângulos por si. `cuidado` é o de quem, assim, atravessou a vizinha: a malha inteira, sem o enxugo da biblioteca, e o meio de cada aresta preso à
+     forma que havia */
+  const maisLeve = ({ parte, nome, m }, cuidado = false) => {
+    /* o enxugo pode fechar uma bolha dentro da porta, entre a concha da maçaneta e o miolo: ela sai como as outras lascas. */
+    const deUma = m.enxuto(LASCA);
+    /* na caixa das luzes o enxugo da biblioteca às vezes troca a dobra de um fundo por outra, até 1 mm fora do lugar: ali vale a malha inteira, que o
+       enxugo seguinte ainda reduz. Os carros já aceitos não têm essa troca à vista, e a malha deles não muda */
+    const dobrou = cuidado || (E.janelas.fixa && (parte === 'farois' || parte === 'lanternas') && [deUma.menos(m), m.menos(deUma)].some((d) => d.pedacos().some((q) => q.volume() > 20 && grossuraDe(q) > 0.2)));
+    /* no SUV a caixa da roda corta um canto do assento de trás, de até 1,3 cm³, e a porta, um fio da saída de ar */
+    const lasca = E.janelas.fixa ? { bancos: 3000, comandos: 1 }[parte] : 0;
+    const enxuta = parte === 'portas' ? semLascas(deUma) : lasca ? semLascas(deUma, lasca) : dobrou ? m : deUma;
+    /* no SUV a caixa da lanterna e a lente dela se atravessavam até 0,43 mm no canto de cima, com 0,4 de limite: a lente perde menos triângulos */
+    const lenteDeTras = C.umaFace && parte === 'lentes' && nome.includes('Lanterna');
+    return enxugarMalha(malhaDe(enxuta), { desvio: comInterior && parte === 'vidros' ? DESVIO_DO_VIDRO : lenteDeTras ? DESVIO / 2 : DESVIO, reflexo, normalEm: daChapa, peloMeio: cuidado || (E.janelas.fixa && ['farois', 'lanternas', 'carroceria'].includes(parte)) ? 2 * DESVIO : undefined });
+  };
+  const leves = corpos.map((c) => maisLeve(c));
+  /* as peças de uma mesma caixa de luz, prontas, que ainda ocupam o mesmo lugar saem de novo, com cuidado */
+  for (const parte of ['farois', 'lanternas']) {
+    const delas = corpos.flatMap((c, i) => (c.parte === parte ? [i] : []));
+    const [a, b] = delas.map((i) => solido(leves[i], cor(parte)));
+    if (a && b && a.comum(b).pedacos().some((q) => q.volume() > 20 && grossuraDe(q) > SE_ATRAVESSAM)) for (const i of delas) leves[i] = maisLeve(corpos[i], true);
+  }
   return {
     campo: C, contornos, linhasDasPortas, voltasDasLentes, chapa, eixos, vao, usoDoInterior,
-    corpos: corpos.flatMap(({ parte, nome, m, par, porta }) => {
-      /* o enxugo pode fechar uma bolha dentro da porta, entre a concha da maçaneta e o miolo: ela sai como as outras lascas. */
-      const deUma = m.enxuto(LASCA);
-      /* na caixa das luzes o enxugo da biblioteca às vezes troca a dobra de um fundo por outra, até 1 mm fora do lugar: ali vale a malha inteira, que o
-         enxugo seguinte ainda reduz. Os carros já aceitos não têm essa troca à vista, e a malha deles não muda */
-      const dobrou = E.janelas.fixa && (parte === 'farois' || parte === 'lanternas') && [deUma.menos(m), m.menos(deUma)].some((d) => d.pedacos().some((q) => q.volume() > 20 && (2 * q.volume()) / q.m.surfaceArea() > 0.2));
-      /* no SUV a caixa da roda corta um canto do assento de trás, de até 1,3 cm³, e a porta, um fio da saída de ar */
-      const lasca = E.janelas.fixa ? { bancos: 3000, comandos: 1 }[parte] : 0;
-      const enxuta = parte === 'portas' ? semLascas(deUma) : lasca ? semLascas(deUma, lasca) : dobrou ? m : deUma;
-      /* no SUV a caixa da lanterna e a lente dela se atravessavam até 0,43 mm no canto de cima, com 0,4 de limite: a lente perde menos triângulos */
-      const lenteDeTras = C.umaFace && parte === 'lentes' && nome.includes('Lanterna');
-      const malha = enxugarMalha(malhaDe(enxuta), { desvio: comInterior && parte === 'vidros' ? DESVIO_DO_VIDRO : lenteDeTras ? DESVIO / 2 : DESVIO, reflexo, normalEm: daChapa, peloMeio: E.janelas.fixa && ['farois', 'lanternas', 'carroceria'].includes(parte) ? 2 * DESVIO : undefined });
+    corpos: corpos.flatMap(({ parte, nome, par, porta }, i) => {
+      const malha = leves[i];
       const da = (lado) => (porta && comPortas ? { porta: `${porta}${lado}` } : {});
       return [{ parte, nome, ...da('Esq'), ...malha }, ...(par ? [{ parte, nome: par, ...da('Dir'), vertices: malha.vertices.map(([x, y, z]) => [-x, y, z]), triangulos: malha.triangulos.map(([a, b, c]) => [a, c, b]), etiquetas: malha.etiquetas }] : [])];
     }),
