@@ -369,3 +369,44 @@ Na versão final, 3 dos 190 têm achado, com limite de 5: no 64 a moldura da gra
 | A raiz do pé do retrovisor acompanha o triângulo da janela. | Vizinhos altos. | Ela encostava na chapa embaixo do vidro. | A raiz tem no máximo 39 mm. |
 | A malha de fora com corda de 1 mm serve ao hatch. | Vizinhos. | A chapa se afastava até 1,72 mm do desenho embaixo da placa de trás, com limite de 1,5, e o alto da porta afundava 0,87, com limite de 0,8. | A corda da chapa de fora é de 0,8 mm sem tampa separada. Custa perto de mil triângulos. |
 | O banco da frente cabe na parede da cabine. | Vizinho estreito e baixo. | Ele entrava 1,3 mm nela, no pé. | Ele encolhe até deixar 12 mm. |
+
+### O SUV, na versão 0.24.0
+
+O SUV sai com `detalhe: 'realista'` nas três construções e com os três faróis, nos três tamanhos: `suv`, `suv-longo` e `suv-curto`, este com duas portas, porque o número delas vem do perfil. As imagens são `suv-realista.png` e `suv-tres-tamanhos.png`, na mesma escala. A forma espera a palavra da pessoa.
+
+| Perfil | `inteiro` | `portas` | `interior` | Tempo do `interior` | Achados nos três faróis |
+| --- | --- | --- | --- | --- | --- |
+| `suv-curto` | 121.470 a 142.300 | 148.338 a 169.172 | 189.622 a 210.456 | 38 a 41 s | 0 |
+| `suv-longo` | 135.060 a 158.392 | 178.248 a 201.568 | 223.364 a 246.680 | 54 a 56 s | 0 |
+| `suv` | 133.430 a 154.808 | 177.222 a 198.620 | 222.312 a 243.706 | 50 a 52 s | 0 |
+
+As portas abrem 68 graus. No `suv` a folga mínima é de 1,17 mm na dianteira, 1,19 na traseira e 1,51 entre as duas; no `suv-longo`, 1,05, 1,19 e 1,43; no `suv-curto`, 1,15. A fresta vai de 4,32 a 4,72 mm.
+
+`node carro-do-gerador.mjs assinar` refaz os carros de `assinaturas-do-realista.json` e compara o hash de cada um. O arquivo guarda os 54 do sedã e do hatch, tirados do código anterior ao SUV, e eles saem iguais; os 27 do SUV entraram com esta versão. O comando roda numa cópia parada do código e leva perto de 20 minutos nos 54. Ele acusou uma correção do SUV que mudava o sedã alto com o farol `refletor`, e a correção ficou só no SUV.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| A face de trás deita o mesmo em todo carro. | O SUV, em que o vidro nasce na própria face. | O vidro de trás dobrava no pé. | Com a janela atrás das portas, a face deita menos e o canto do vidro é mais justo. |
+| O pé da porta pode entrar na quina de baixo. | As portas do SUV abrindo. | A folga caía a zero entre 16 e 20 graus. | A quina de baixo acaba antes do pé das portas. |
+| A linha da frente da porta segue a janela. | Vizinhos de entre-eixos curto. | A porta passava por cima do para-lama. | A linha recua até deixar 62 mm do arco da roda. |
+| A face da cabine entra no corpo a 0,6 por mm logo abaixo da lanterna. | O SUV curto visto de trás. | Um vinco de 10 graus corria a tampa de lado a lado. A face dobrada passava na conferência. | A entrada começa com inclinação zero, e a conferência mede o vinco. |
+| A mistura da cabine com o corpo pode acabar a 4 mm da parede. | A quina de trás do SUV curto e do longo, acima da lanterna. | A chapa virava 26 graus em 5 mm, onde o hatch vira 7. | Na quina de trás a mistura vai até a parede: 8 graus. A conferência aceita 14. |
+| O vão do teto começa 60 mm acima da cintura. | O canto de trás da cabine visto pelo vidro. | Ele furava a parede de trás embaixo do vidro e deixava um degrau de 48 mm. | O vão começa acima do pé do vidro, e a conferência soma a área de degrau. |
+| A malha solta do batente serve a todos. | A beira de cima do vão da porta. | O reflexo saía em facetas, porque ali o batente cruza a dobra do teto. | No SUV ela é mais fina. Custa 600 triângulos. |
+| O banco de trás encosta na cabine. | A receita do SUV curto. | Sobravam 6,7 mm em volta dele. | O pé dele vai até a parede plana de trás. |
+| O enxugo mede só o vértice que sai. | O vizinho 101, na caixa da lanterna. | Duas faces quase planas se afastavam 0,5 mm cada uma, e as peças se cruzavam 2.738 mm³. | Fora da chapa, o enxugo mede também o meio das arestas novas. |
+| A malha de partida se alisa 12 vezes. | Vizinhos do SUV curto. | Quadrados dobrados na quina de trás. | São 30 vezes, e a aresta curta que gira muito ainda se reparte. |
+| A malha que separa a pintura do forro pode ser a de sempre. | Vizinhos 108 e 120. | A divisa de cor na borda da porta passava do limite por 0,1 a 0,3 mm. | No SUV essa malha é mais fina. |
+| O lado do piso pode ficar rente ao assento de trás. | Vizinhos 148, 169 e 185. | O pé do banco tocava a parede. | Com a prateleira comprida o piso recua. |
+| A coluna preta recua inteira para não tocar a do carro. | Vizinhos 149 e 158, com folga de 0,81 e 0,74 mm a 1,5 grau. | O recuo inteiro abria a fresta entre as portas para 5,30 mm, com limite de 4,9. | Recuam 0,5 mm só os 25 mm de cima: folga de 1,12 e 1,21. |
+| A borda da porta de trás sempre chega ao arco da roda. | O vizinho 40 do `suv-longo`. | Com a roda longe ela descia, tornava a subir e se cruzava, e o gerador parava com erro. | Ali a borda é quase reta, com uma volta de 260 mm. |
+| A borracha do alto fica 6 mm atrás da porta. | O vizinho 10 do `suv-longo`. | Folga de 0,42 mm a 13 graus. | No SUV são 7 mm. |
+| O recorte da cabine deixa cada peça inteira. | Vizinhos 25 e 160 do `suv-curto`. | A caixa da roda soltava um canto de 1,2 cm³ do assento de trás, e a porta, um fio da saída de ar. | No SUV o pedaço solto sai: até 3 cm³ nos bancos e 1 mm³ nos comandos. |
+
+#### Os tamanhos vizinhos do SUV
+
+`node carro-do-gerador.mjs vizinhos suv 0 190` faz o mesmo sorteio do hatch. Os 190 correram enquanto o código ainda mudava, 74 numa versão e 116 na seguinte. Os que tinham achado e uma amostra se refizeram depois das correções; os outros não. Com isso 4 dos 190 têm achado, com limite de 5: no 31 há uma fenda de 0,2 por 0,03 mm no nicho da dobradiça; no 48 a ponteira do escapamento fica solta; no 54 sobram 149 mm entre a coxa e o volante, com mínimo de 150; no 109 a linha da porta vira perto de 1 grau. Os vizinhos do `suv` vão de 214.622 a 248.344 triângulos.
+
+O `suv-longo` e o `suv-curto` só têm amostra. Em 15 tamanhos do `suv-longo`, o 5 e o 20 passam do limite do vidro de trás, com 16,1 e 15,9 graus para 15, e o 2 e o 5 passam de 250 mil triângulos, com 255.820 e 251.676. Em cerca de vinte do `suv-curto` nenhum ficou com achado. Os 190 de cada um não correram.
+
+O que ainda se vê: uma sombra suave na quina acima da lanterna do `suv-curto` e do `suv-longo`, e o lado do vidro de trás um pouco dobrado onde a cabine muda de inclinação.
