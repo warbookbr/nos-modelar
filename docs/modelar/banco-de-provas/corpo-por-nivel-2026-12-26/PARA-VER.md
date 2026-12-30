@@ -10,9 +10,9 @@ Em 2026-12-29 ela pediu para o trabalho seguir sem revisão item a item. Nada da
 | Mão relaxada e garra nos zumbis | aceitas em 2026-12-29 ("certo"); falta medir no jogo o custo de oito ossos a mais | nada, até a medida |
 | Rosto de pessoa viva: magro, comum e cheio | protótipo pintado; o cheio e o cabelo ainda vão mudar | a forma, junto com o humano |
 | Pé descalço com dedos, versão de 304 triângulos | protótipo | a forma, junto com o humano |
-| Humano de referência, quatro compleições | em construção | a forma e o movimento, no fim da fatia 10 |
+| Humano de referência: médio, magro, forte e pesado, em três níveis de detalhe | candidato; as figuras saem de `npm run corpo -- imagens base2-alto:pesado`, trocando o nome da compleição. Os críticos leram os quatro como o mesmo homem mais cheio ou mais seco | se a forma serve como base; rosto, osso e altura próprios vêm na fatia 11 |
 | Zumbi B no corpo novo | ainda não feito | se troca, vendo os dois lado a lado |
 | Licença dos personagens | o repositório é MIT e o pacote grava "uso próprio, todos os direitos reservados"; os dois textos se contradizem | se os personagens são livres para todos ou reservados. Recomendamos reservar os personagens entregues, com licença própria na pasta deles, e deixar o código como está |
 | Público do jogo e sangue | nenhum plano diz a idade pretendida | a idade pretendida. Recomendamos sangue leve, que já se regula na ficha, e nenhum membro arrancado. Sem resposta, seguimos assim |
 | Robô humanoide: sete movimentos em blocos | candidatos; a página sai de `node tools/corpo-robo/corpo-robo.mjs pagina` | se anda e trabalha como robô |
-| Robô humanoide realista, primeira montagem | candidato, com correções em andamento; a página sai de `node tools/corpo-robo/corpo-robo.mjs pagina`, no botão "só o realista" | se o caráter é o das referências |
+| Robô humanoide realista | candidato: três montagens feitas, a segunda e a terceira empatadas no júri, e a quarta, última desta fatia, em construção; a página sai de `node tools/corpo-robo/corpo-robo.mjs pagina`, no botão "só o realista" | se o caráter é o das referências |
