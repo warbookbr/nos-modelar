@@ -8,7 +8,7 @@ import { bracos } from './realista-bracos.js';
 import { pernas } from './realista-pernas.js';
 import { tronco } from './realista-tronco.js';
 import { FOLGA_DA_PALMA, cena, malhaDoObjeto, medidorNoAlto, palmaNaCaixa, pesoNosPes, reservaDeCurso } from './medidas.js';
-import { LIMITE, entradas, entradasNoCorpo, prepararContato } from './realista-contato.js';
+import { LIMITE, entradas, entradasNoCorpo, instantesExtremos, prepararContato } from './realista-contato.js';
 import { montarRobo } from './robo.js';
 
 export const PARTES = Object.freeze({ pernas, bracos, tronco });
@@ -28,11 +28,11 @@ export function esqueletoRealista(motores, arranjo) {
 /* quanto cada falange fecha com a mão solta, em graus: os dedos de trás fecham mais e o polegar encosta na mão */
 const SOLTA = { indicador: [10, 18, 14], medio: [14, 22, 16], anelar: [17, 25, 17], minimo: [20, 28, 19], polegar: [8, 14, 14] };
 
-/* a mão que leva o medidor: os dedos deitam sobre o topo dele e descem pela outra face, e o polegar encosta por cima */
-export const SEGURA = { indicador: [48, 42, 87], medio: [58, 9, 87], anelar: [48, 42, 87], minimo: [33, 63, 66], polegar: [33, 0, 48] };
+/* a mão que leva o medidor: os dedos deitam sobre o topo dele e o polegar aperta por cima; a palma não o alcança, pelo lugar que o movimento dá a ele */
+export const SEGURA = { indicador: [55, 14, 0], medio: [55, 14, 0], anelar: [55, 15, 0], minimo: [40, 10, 0], polegar: [35, -4, 15] };
 
-/* as mãos na caixa: a palma fica no lado, os dedos descem e dobram sob a borda de baixo e a ponta do polegar dobra na face da frente */
-export const ABRACA = { indicador: [4, 16, 88], medio: [8, 88, 12], anelar: [60, 48, 4], minimo: [88, 40, 0], polegar: [0, 4, 88] };
+/* as mãos na caixa: a palma fica no lado, os quatro dedos vão por baixo da borda de baixo e o polegar aperta a face da frente */
+export const ABRACA = { indicador: [-5, 56, 83], medio: [10, 88, 80], anelar: [54, 67, 32], minimo: [80, 57, 33], polegar: [0, 6, 87] };
 const FECHA_EM = 0.3;
 
 /* os dedos retos até o instante `de`, chegando à pose `FECHA_EM` segundos depois */
@@ -100,8 +100,8 @@ export function foraDoVolume(ficha, arranjo, nome, pecas = PARTES[nome](ficha, a
   });
 }
 
-/** A pior entrada por par de peças no repouso e em `quadros` instantes de cada um dos oito movimentos, com a mão solta; no pegar os dedos abraçam a caixa, e ela e o suporte entram na conta. */
-export function contatoDoRealista(robo, { quadros = 20, movimentos = robo.movimentos.map((m) => m.id), pecas = robo.blocos } = {}) {
+/** A pior entrada por par de peças no repouso e em `quadros` instantes de cada um dos oito movimentos, com a mão solta; com `extremos`, também no fim do giro de cada junta; no pegar os dedos abraçam a caixa, e ela e o suporte entram na conta. */
+export function contatoDoRealista(robo, { quadros = 20, extremos = false, movimentos = robo.movimentos.map((m) => m.id), pecas = robo.blocos } = {}) {
   const prep = prepararEsqueleto(robo.motores), preparadas = prepararContato(robo.motores.ossos, pecas), pior = new Map();
   const juntar = (onde, lista) => { for (const x of lista) { const k = `${x.a} | ${x.b}`, antes = pior.get(k); if (!antes || x.mm > antes.mm) pior.set(k, { ...x, onde }); } };
   const solto = lerClipe(prep, comMaoRelaxada({ duracao: 1, repete: false, canais: [] }, robo.motores));
@@ -110,8 +110,9 @@ export function contatoDoRealista(robo, { quadros = 20, movimentos = robo.movime
   for (const id of movimentos) {
     const mov = robo.movimentos.find((m) => m.id === id), clipe = clipeComDedos(mov, robo.motores);
     const leitor = lerClipe(prep, clipe), n = id === 'parado' ? 1 : quadros, posta = mov.objetos?.length ? cena({ ...robo, blocos: [] }, mov) : null;
-    for (let i = 0; i < n; i += 1) {
-      const t = mov.clipe.repete || n === 1 ? (clipe.duracao * i) / n : (clipe.duracao * i) / (n - 1), corpo = leitor.corpo(t), onde = `${id}@${t.toFixed(2)}`;
+    const instantes = Array.from({ length: n }, (_, i) => (mov.clipe.repete || n === 1 ? (clipe.duracao * i) / n : (clipe.duracao * i) / (n - 1)));
+    for (const t of [...instantes, ...(extremos ? instantesExtremos(mov.clipe) : [])]) {
+      const corpo = leitor.corpo(t), onde = `${id}@${t.toFixed(2)}`;
       juntar(onde, entradasNoCorpo(preparadas, corpo));
       /* o que se pega ou mede, contra cada peça; a mão pode apertar até a folga da palma */
       for (const o of posta?.em(t).objetos ?? []) {

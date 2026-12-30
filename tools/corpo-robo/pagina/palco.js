@@ -12,13 +12,16 @@ palco.appendChild(render.domElement);
 const cena = new THREE.Scene();
 cena.background = new THREE.Color('#dfe4ea');
 const camera = new THREE.PerspectiveCamera(24, 1, 0.1, 60);
-cena.add(new THREE.HemisphereLight('#ffffff', '#7a7f88', 1.5));
+const ceu = new THREE.HemisphereLight('#ffffff', '#7a7f88', 1.5);
+cena.add(ceu);
 const sol = new THREE.DirectionalLight('#fff6ea', 2.0); sol.position.set(-3, 5, 4); cena.add(sol);
 const contra = new THREE.DirectionalLight('#dce8ff', 0.8); contra.position.set(3, 3, -4); cena.add(contra);
 
 const AFASTAMENTO = 1.0;
 /* a sala que o metal do realista reflete */
 const sala = dados.robos.some((r) => r.materiais) ? new THREE.PMREMGenerator(render).fromScene(estudio(), 0.02).texture : null;
+/* com o realista, a resposta de tom do estúdio e menos luz direta, para a prata não estourar */
+if (sala) { render.toneMapping = THREE.ACESFilmicToneMapping; render.toneMappingExposure = 1.05; ceu.intensity = 0.6; sol.intensity = 1.2; contra.intensity = 0.8; }
 const robos = dados.robos.map((r, k) => {
   const prep = prepararEsqueleto(r.esqueleto), grupo = new THREE.Group(), blocos = new THREE.Group(), palitos = new THREE.Group();
   const materiais = Object.fromEntries(Object.entries(r.cores).map(([n, c]) => [n, new THREE.MeshStandardMaterial({ color: c, roughness: 0.62, metalness: 0.08 })]));

@@ -39,9 +39,10 @@ export function loft(secoes) {
 }
 
 /* as frações de um lado de `largura` mm: a borda redonda em três passos em cada ponta e o meio dividido em `n` */
-function passos(largura, borda, n) {
+function passos(largura, borda, n, degraus) {
   const b = Math.min(borda, largura * 0.3) / Math.max(largura, 1e-6);
-  const ponta = [[0, 1], [0.29 * b, 0.29], [b, 0]];
+  /* a peça fina leva um chanfro só, que a normal lisa arredonda */
+  const ponta = degraus === 2 ? [[0, 1], [b, 0]] : [[0, 1], [0.29 * b, 0.29], [b, 0]];
   const meio = Array.from({ length: n - 1 }, (_, i) => [b + ((1 - 2 * b) * (i + 1)) / n, 0]);
   return [...ponta, ...meio, ...ponta.map(([s, q]) => [1 - s, q]).reverse()];
 }
@@ -55,14 +56,14 @@ const comprimento = (f) => Array.from({ length: 9 }, (_, i) => f(i / 8)).reduce(
  * `onde` troca as beiradas por uma função `(s, t) => [u, h]`, e `se` e `te` são paradas a mais da malha.
  * A face de fora fica a `fora` mm da superfície (número ou função de `s, t`) e a placa tem `grossura` mm. `volta` fecha a placa em anel. `n` e `m` são as divisões.
  */
-export function placa(L, { u0 = 0, u1 = 1, h0, h1, fora = 0, grossura = 6, borda = 3, n = 10, m = 8, volta = false, onde = null, se = [], te = [] }) {
+export function placa(L, { u0 = 0, u1 = 1, h0, h1, fora = 0, grossura = 6, borda = 3, n = 10, m = 8, volta = false, onde = null, se = [], te = [], degraus = 3 }) {
   const emST = onde ?? ((s, t) => {
     const base = valor(h0, s), topo = valor(h1, s), h = misto(base, topo, t);
     return [volta ? s : misto(valor(u0, h), valor(u1, h), s), h];
   });
   const em = (s, t, d) => { const [u, h] = emST(s, t); return L.afastado(u, h, d); };
-  const S = volta ? Array.from({ length: n }, (_, i) => [i / n, 0]) : com(passos(comprimento((s) => em(s, 0.5, 0)), borda, n), se);
-  const T = com(passos(comprimento((t) => em(0.5, t, 0)), borda, m), te);
+  const S = volta ? Array.from({ length: n }, (_, i) => [i / n, 0]) : com(passos(comprimento((s) => em(s, 0.5, 0)), borda, n, degraus), se);
+  const T = com(passos(comprimento((t) => em(0.5, t, 0)), borda, m, degraus), te);
   const I = S.length, J = T.length, V = [], F = [];
   for (const dentro of [false, true]) for (const [s, qs] of S) for (const [t, qt] of T) {
     const q = Math.max(qs, qt), d = typeof fora === 'function' ? fora(s, t) : fora;

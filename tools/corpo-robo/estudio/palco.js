@@ -45,8 +45,10 @@ window.desenhar = () => {
   render.toneMapping = THREE.ACESFilmicToneMapping; render.toneMappingExposure = 1.05;
   render.shadowMap.enabled = true; render.shadowMap.type = THREE.PCFShadowMap;
   const sala = new THREE.PMREMGenerator(render).fromScene(estudio(), 0.02).texture;
-  const materiais = Object.fromEntries(Object.entries(dados.materiais).map(([n, m]) => [n, new THREE.MeshStandardMaterial({
+  const emMateriais = (lista) => Object.fromEntries(Object.entries(lista).map(([n, m]) => [n, new THREE.MeshStandardMaterial({
     color: m.cor, metalness: m.metal, roughness: m.aspereza, emissive: m.luz ? m.cor : '#000000', emissiveIntensity: m.luz })]));
+  /* o grupo que declara os próprios materiais (montagem anterior) usa os dele */
+  const comuns = emMateriais(dados.materiais), proprios = Object.fromEntries(Object.entries(dados.materiaisDoGrupo ?? {}).map(([g, l]) => [g, emMateriais(l)]));
   const folha = document.createElement('canvas');
   folha.width = dados.largura; folha.height = dados.altura;
   const tinta = folha.getContext('2d');
@@ -65,7 +67,7 @@ window.desenhar = () => {
     for (const { material, v, n } of dados.grupos[nome]) {
       const g = new THREE.BufferGeometry();
       g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(n, 3));
-      const malha = new THREE.Mesh(g, preta ?? materiais[material]); malha.castShadow = true; malha.receiveShadow = true;
+      const malha = new THREE.Mesh(g, preta ?? (proprios[nome] ?? comuns)[material]); malha.castShadow = true; malha.receiveShadow = true;
       cena.add(malha); caixa.expandByObject(malha);
     }
     const sol = new THREE.DirectionalLight('#fff4e6', 0.95);

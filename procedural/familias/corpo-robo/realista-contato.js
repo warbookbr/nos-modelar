@@ -149,3 +149,14 @@ export function folgasCurtas(preparadas, folga = 1.5) {
   }
   return achados;
 }
+
+/** Os instantes em que alguma junta do clipe chega ao fim do giro dela, que é onde as peças mais se aproximam; os que caem no mesmo sessenta avos do clipe contam uma vez. */
+export function instantesExtremos(clipe, menorGiro = 0.02) {
+  const todos = clipe.canais.filter((c) => c.caminho === 'rotacao').flatMap((c) => [0, 1, 2].flatMap((e) => {
+    const v = c.valores.map((q) => q[e] * (q[3] < 0 ? -1 : 1)), menor = Math.min(...v), maior = Math.max(...v);
+    return maior - menor < menorGiro ? [] : [c.tempos[v.indexOf(menor)], c.tempos[v.indexOf(maior)]];
+  })).sort((a, b) => a - b);
+  const separados = [];
+  for (const t of todos) if (!separados.length || t - separados.at(-1) >= clipe.duracao / 60) separados.push(t);
+  return separados;
+}

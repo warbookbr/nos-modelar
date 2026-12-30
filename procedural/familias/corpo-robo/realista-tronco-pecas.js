@@ -16,8 +16,8 @@ export const fio = (pontos, raio, { lados = 8, passos = 4 } = {}) => cabo(pontos
  * Duas peças, porque são dois materiais.
  */
 export function parafusos(um, nome, osso, lugares, raio = 3) {
-  um(`rebaixos-${nome}`, osso, 'preto', juntar(lugares.map((l) => revolucao([[raio * 1.05, -1.2], [raio * 1.6, -1.2], [raio * 1.55, 0.7], [raio * 1.1, 0.8]], { ...l, n: 8, anel: true }))));
-  um(`parafusos-${nome}`, osso, 'prata', juntar(lugares.map((l) => revolucao([[raio * 1.1, -1.2], [raio * 1.1, 0.4], [raio * 0.8, 0.9], [raio * 0.45, -0.2]], { ...l, n: 6, vinco: 30 }))));
+  um(`rebaixos-${nome}`, osso, 'preto', juntar(lugares.map((l) => revolucao([[raio * 1.05, -1.2], [raio * 1.6, -1.2], [raio * 1.3, 0.8]], { ...l, n: 6, anel: true }))));
+  um(`parafusos-${nome}`, osso, 'prata', juntar(lugares.map((l) => revolucao([[raio * 1.1, -1.2], [raio * 0.85, 0.9], [raio * 0.45, -0.2]], { ...l, n: 6, vinco: 30 }))));
 }
 
 /** O retângulo de cantos redondos no plano, anti-horário: `canto` divisões em cada canto, que ficam redondos com poucos pontos, e `lado` pontos a mais em cada lado reto. */

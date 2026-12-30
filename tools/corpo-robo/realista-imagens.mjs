@@ -47,7 +47,7 @@ export function postas(robo, id = 'parado', parte = 0, comDedos = clipeComDedos)
 }
 
 /** Grava as folhas: `grupos` é `{ nome: peças }` e cada folha, uma lista de linhas de células `{ grupo, w, h, alvo (mm), meiaAltura (mm), rumo (grau), cima, titulo }`. */
-export async function desenharFolhas(folhas, grupos, pasta, { silhuetas = [] } = {}) {
+export async function desenharFolhas(folhas, grupos, pasta, { silhuetas = [], materiaisDoGrupo = {} } = {}) {
   const playwright = await carregarPlaywright(REPO);
   if (!playwright) throw new Error('falta o Playwright: rode npm ci');
   const navegador = await abrirNavegador(playwright, { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
@@ -62,7 +62,7 @@ export async function desenharFolhas(folhas, grupos, pasta, { silhuetas = [] } =
         largura = Math.max(largura, x - 3); y += Math.max(...linha.map((c) => c.h)) + 3;
       }
       const usados = [...new Set(celulas.filter((c) => !c.letra).map((c) => c.grupo))];
-      const dados = { materiais: MATERIAIS, silhuetas, largura, altura: y - 3, celulas, grupos: Object.fromEntries(usados.map((g) => [g, grupo(grupos[g])])) };
+      const dados = { materiais: MATERIAIS, materiaisDoGrupo, silhuetas, largura, altura: y - 3, celulas, grupos: Object.fromEntries(usados.map((g) => [g, grupo(grupos[g])])) };
       const pagina = await navegador.newPage();
       const erros = [];
       pagina.on('pageerror', (e) => erros.push(e.message));

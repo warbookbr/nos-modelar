@@ -10,6 +10,7 @@ import { ORCAMENTO } from '../../procedural/familias/corpo-robo/realista-arranjo
 import { contatoComFolga, contatoNoCursoDoPescoco, pecasSoltas, vaosNasEmendas } from '../../procedural/familias/corpo-robo/realista-conferencia.js';
 import { folgasCurtas, prepararContato } from '../../procedural/familias/corpo-robo/realista-contato.js';
 import { PARTES, contatoDoRealista, foraDoVolume, medirRealista, montarRealista, verticesDoExportado } from '../../procedural/familias/corpo-robo/realista.js';
+import { contatoDasMaos } from '../../procedural/familias/corpo-robo/realista-bracos-contato.js';
 import { ferramentas, ver } from './realista-imagens.mjs';
 import { carregarFicha } from './postura.mjs';
 
@@ -30,9 +31,10 @@ export async function rodar([comando, ...resto]) {
     const m = medirRealista(robo, mov);
     const mais = [`reserva ${n(m.reserva.valor)} graus`, m.peso && `peso ${n(m.peso.valor, 0)} mm dentro dos pés`, m.palma && `palma a ${n(m.palma.valor, 2)} mm`, m.medidor && `medidor no alto por ${n(m.medidor.valor, 2)} s`].filter(Boolean).join(', ');
     console.log(`${mov.id}: ${mais}, ${m.recusas.length ? `RECUSA ${m.recusas.join(', ')}` : 'sem recusa'}`);
+    if (mov.palmas || mov.medicao) for (const [L, q] of Object.entries(contatoDasMaos(robo, mov))) console.log(`   mão ${L} em ${mov.palmas?.objeto ?? mov.medicao.objeto}: palma a ${n(q.palma, 2)} mm, pontas ${Object.entries(q.pontas).map(([d, v]) => `${d} ${n(v, 2)}`).join(', ')}, entrada ${n(q.entrada, 2)} mm`);
   }
-  const quadros = Number(resto[0] ?? 20), pares = contatoDoRealista(robo, { quadros });
-  console.log(`${pares.length} pares que se atravessam (repouso, mão solta e ${quadros} instantes por movimento)`);
+  const quadros = Number(resto[0] ?? 20), pares = contatoDoRealista(robo, { quadros, extremos: true });
+  console.log(`${pares.length} pares que se atravessam (repouso, mão solta, ${quadros} instantes por movimento e o fim do giro de cada junta)`);
   for (const x of pares.slice(0, 40)) console.log(`   ${x.a} em ${x.b}: ${n(x.mm)} mm (${x.onde})`);
   const folgas = folgasCurtas(prepararContato(robo.motores.ossos, robo.blocos));
   console.log(`${folgas.length} pares com menos de 1,5 mm no repouso${folgas.map((x) => `\n   ${x.a} e ${x.b}: ${n(x.mm, 2)} mm`).join('')}`);

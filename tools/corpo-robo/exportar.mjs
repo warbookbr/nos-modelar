@@ -16,6 +16,8 @@ import { montarPacote } from '../../modulos/pacote-gltf/src/index.js';
 import { projeto, rodar as rodarNaUnity } from '../../modulos/pacote-gltf/prova-unity/unity.mjs';
 import { blocosDaCarcaca, contar } from '../../procedural/familias/corpo-robo/carcaca.js';
 import { DESENHOS } from '../../procedural/familias/corpo-robo/carcaca-desenhos.js';
+import { MATERIAIS } from '../../procedural/familias/corpo-robo/realista-arranjo.js';
+import { clipeComDedos } from '../../procedural/familias/corpo-robo/realista.js';
 import { montarRobo } from '../../procedural/familias/corpo-robo/robo.js';
 import { conferir } from '../pacote/pacote.mjs';
 import { carregarFicha } from './postura.mjs';
@@ -41,7 +43,7 @@ export function neutroDoRobo(robo) {
         if (id === undefined) { id = V.size; feitos.set(chave, id); V.set(id, peca.vertices[v].map((x) => x / 1000)); pesos.set(id, new Map([[peca.osso, 1]])); }
         return id;
       });
-      F.set(F.size, { id: F.size, vs, parte: 'robo', material: peca.cor, liso: true, peca: peca.nome });
+      F.set(F.size, { id: F.size, vs, parte: 'robo', material: robo.materiais ? peca.material : peca.cor, liso: true, peca: peca.nome });
     });
   }
   return { V, F, pesos };
@@ -49,10 +51,15 @@ export function neutroDoRobo(robo) {
 
 export const materiaisDoRobo = (ficha) => Object.fromEntries(Object.entries(ficha.cores).map(([nome, cor]) => [nome, { cor, aspereza: 0.6, metalicidade: 0 }]));
 
+/* o realista leva os seis materiais dele, com o metal, a aspereza e a luz que o estúdio usa */
+const materiaisDoRealista = () => Object.fromEntries(Object.entries(MATERIAIS).map(([nome, m]) => [nome, { cor: m.cor, aspereza: m.aspereza, metalicidade: m.metal, ...(m.luz ? { emissivo: m.luz } : {}) }]));
+/** Os clipes que vão no arquivo; os do realista levam os dedos. */
+export const clipesDoRobo = (robo) => robo.movimentos.map((m) => (robo.materiais ? clipeComDedos(m, robo.motores) : m.clipe));
+
 export function exportarRobo(robo) {
   return exportarGltf({
-    nome: `robo-${robo.ficha.nome}`, neutro: neutroDoRobo(robo), materiais: materiaisDoRobo(robo.ficha),
-    esqueleto: robo.motores, ossosPorVertice: 1, clipes: robo.movimentos.map((m) => m.clipe),
+    nome: `robo-${robo.ficha.nome}`, neutro: neutroDoRobo(robo), materiais: robo.materiais ? materiaisDoRealista() : materiaisDoRobo(robo.ficha),
+    esqueleto: robo.motores, ossosPorVertice: 1, clipes: clipesDoRobo(robo),
   });
 }
 
@@ -69,7 +76,7 @@ export const instantesDoClipe = (clipe, porSegundo = 60) => {
 /** `[{ clipe, t, osso, p, q }]`: lugar (m) e giro no mundo de cada osso, nos eixos do arquivo. */
 export function esperado(robo, porSegundo = 60) {
   const prep = prepararEsqueleto(robo.motores);
-  return robo.movimentos.flatMap(({ clipe }) => {
+  return clipesDoRobo(robo).flatMap((clipe) => {
     const leitor = lerClipe(prep, clipe);
     return instantesDoClipe(clipe, porSegundo).flatMap((t) => {
       const c = cinematicaDireta(prep, leitor.postura(t));

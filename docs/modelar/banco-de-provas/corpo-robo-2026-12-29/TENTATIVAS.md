@@ -92,3 +92,33 @@ Empate com a segunda, e a proximidade das referências caiu de 6 para 5. Por reg
 | bacia | nenhuma | na primeira, pendurada; na segunda, taça; na terceira, bandeja |
 
 A bacia falhou três vezes pela mesma razão: era um volume pousado por cima de motores que giram. O eixo de inclinar a coxa é o primeiro da perna e corre de lado a lado, então o que gira em volta dele pode ser um barril de revolução, e a bacia, um arco concêntrico que o cobre com folga constante.
+
+## Nível realista, quarta e última montagem, 2026-12-29
+
+Bacia em dois arcos concêntricos ao eixo de inclinar a coxa, canela com panturrilha, pé em sapato contínuo, peito em cascas curvas, ombro em calota e seis materiais, com 97.774 triângulos, 491 peças e 0 pares se atravessando em 60 quadros por movimento. No pegar, a palma fica a 0,4 mm da caixa, os dedos a menos de 1,7 mm e o polegar a 1,8 mm, sem entrada.
+
+| Desenho | Crítico 1 | Crítico 2 | Média |
+|---|---|---|---|
+| quarta montagem | 6,6 | 6,2 | 6,4 |
+| segunda montagem | 6,3 | 6,4 | 6,4 |
+| terceira montagem | 6,5 | 5,8 | 6,2 |
+
+Empate de novo, e na proximidade das referências a quarta ficou em 5 contra 6 da segunda. Nenhuma parte foi lida como cópia. O laço de forma para aqui, porque duas rodadas seguidas trocaram um defeito por outro sem subir a nota. O voto por região, dos dois críticos:
+
+| Região | Crítico 1 | Crítico 2 |
+|---|---|---|
+| cabeça e pescoço | quarta | quarta, com diferença clara |
+| peito | quarta | quarta |
+| costas | segunda, com diferença clara | segunda, com diferença clara |
+| ombro e braço | terceira | segunda |
+| mão e pega | igual | igual |
+| cintura, bacia e quadril | segunda | segunda |
+| coxa e joelho | terceira | terceira |
+| canela | segunda | segunda, com diferença clara |
+| pé | igual | igual |
+| materiais | igual | segunda |
+
+- A bacia em arco cobre os motores, mas os dois a leram como saia; o topo preto da coxa leu como peça faltando, e a calota do ombro, como bola lisa.
+- Seis materiais lisos não bastaram para o júri ver metal, tinta e borracha como coisas diferentes: sem variação de brilho dentro da mesma peça, tudo lê como um plástico só.
+- A tampa do quadril batia 1,2 mm na carcaça no virar, e os 20 instantes iguais por movimento não passavam por ali. A conferência passou a incluir o instante em que cada junta chega ao fim do giro.
+- No pegar, o peso fica a 2 mm da borda dos pés, contra 11 na terceira. No medir, só o polegar encosta no medidor, porque o movimento o põe 39,5 mm abaixo da palma.

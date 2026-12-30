@@ -9,6 +9,7 @@
  * --- */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { instantesExtremos } from './realista-contato.js';
 import { mover } from './realista-solidos.js';
 import { contatoDoRealista, montarRealista } from './realista.js';
 
@@ -18,6 +19,12 @@ const robo = montarRealista(ficha);
 describe('o robô realista em movimento', () => {
   it('nada atravessa em repouso, com a mão solta nem em instantes do andar, do virar e do agachar', () => {
     expect(contatoDoRealista(robo, { quadros: 2, movimentos: ['andar', 'virar', 'agachar'] })).toEqual([]);
+  });
+
+  it('a conferência passa pelo fim do giro de cada junta, que os instantes iguais pulam', () => {
+    const giro = (x) => [x, 0, 0, Math.sqrt(1 - x * x)];
+    const canais = [{ osso: 'coxa.E', caminho: 'rotacao', tempos: [0, 1.97, 3], valores: [giro(0), giro(0.3), giro(0)] }, { osso: 'pe.E', caminho: 'rotacao', tempos: [0, 1], valores: [giro(0), giro(0.01)] }];
+    expect(instantesExtremos({ duracao: 3, canais })).toEqual([0, 1.97]);
   });
 
   it('o apoio do joelho 12 mm para trás só bate na canela com a virada', () => {
