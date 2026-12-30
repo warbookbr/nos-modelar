@@ -3,7 +3,8 @@
    acharam. `node carro-do-gerador.mjs vistas <perfil> <arquivo.png> [construcao] [farol] [vista ...] [medida=valor ...]` grava as vistas pedidas, para quem confere;
    `lado`, `frente` e `tras` põem o carro simples ao lado. `node carro-do-gerador.mjs desenhar <perfil>` grava `<perfil>-realista.png`, a
    imagem da pessoa: de frente e de trás com as portas fechadas, com as portas abertas e por dentro. `node carro-do-gerador.mjs tamanhos <arquivo.png> <perfil> <perfil> ...` grava
-   nesta pasta uma imagem com uma coluna por perfil, todos na mesma escala.
+   nesta pasta uma imagem com uma coluna por perfil, todos na mesma escala. `node carro-do-gerador.mjs traseira <arquivo.png> <cópia do código anterior> <perfil> ...` grava nesta
+   pasta só a traseira de perto, de lado e em três quartos, do antes e do depois; a cópia sai de `git worktree add` ou de `git archive`.
    `node carro-do-gerador.mjs vizinhos <perfil> <de> <até> [construcao]` mede os carros de número `de` a `até - 1` em volta do perfil: as oito medidas de
    `VARIAM` andam juntas, cada uma até 7% para cada lado, sorteadas pelo número do carro até o contrato da família aceitar, e o farol é o da vez. Cada carro sai num processo.
    `node carro-do-gerador.mjs assinar [perfil ...]` faz os carros dos perfis pedidos, ou de todos os já assinados, em cada construção e farol, dois por vez, e
@@ -13,7 +14,7 @@ import { execFile, execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { conferirInterior } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-interior.js';
 import { conferirPortas } from '../../../../procedural/familias/carro-lowpoly/conferencia-das-portas.js';
 import { conferirRealista } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-realista.js';
@@ -32,7 +33,7 @@ const escalaDe = ({ esqueleto: { A } }) => Math.max((A.zFrente - A.zTras) / 4120
 /* só a traseira, de lado e em três quartos, na pintura e em listras */
 function traseiraDePerto({ A }, l, a) {
   const y = (A.R + A.altura) / 2;
-  const deLado = { olho: [9000, y, A.zTras + 420], alvo: [0, y, A.zTras + 420], meia: 420, sem: true, l, a: 1250 };
+  const deLado = { olho: [9000, y, A.zTras + 330], alvo: [0, y, A.zTras + 330], meia: 420, sem: true, l, a: 1250 };
   const emQuina = { olho: [2700, y + 500, A.zTras - 2900], alvo: [330, y - 30, A.zTras + 150], campo: 21, l, a: 1250 };
   return { traseiraDeLado: deLado, traseiraEmQuina: emQuina, traseiraDeLadoEmListras: { ...deLado, zebra: true }, traseiraEmQuinaEmListras: { ...emQuina, zebra: true } };
 }
@@ -135,6 +136,24 @@ if (fazer === 'tamanhos') {
     }
   }
   await pagina.montar(path.join(path.dirname(fileURLToPath(import.meta.url)), perfil), 'Os carros de lataria curva, na mesma escala', perfis.length, imagens, 72);
+  await pagina.fechar();
+}
+if (fazer === 'traseira') {
+  const [copia, ...perfis] = resto;
+  const { carroRealistaDe: deAntes } = await import(pathToFileURL(path.resolve(copia, 'procedural/familias/carro-lowpoly/index.js')));
+  const pagina = await abrir(CORES);
+  const imagens = [];
+  for (const p of perfis) {
+    const pedido = { perfil: p, construcao: 'interior' };
+    const [antes, depois] = [deAntes(pedido), carroRealistaDe(pedido)];
+    await pagina.carregar('antes', antes.corpos.map(paraAFolha));
+    await pagina.carregar('depois', depois.corpos.map(paraAFolha));
+    for (const [vista, legenda] of [['traseiraDeLado', 'de lado'], ['traseiraEmQuina', 'de trás']]) for (const quando of ['antes', 'depois']) {
+      const nome = { suv: 'SUV médio', 'suv-curto': 'SUV curto', 'suv-longo': 'SUV longo' }[p] ?? p;
+      imagens.push({ url: await pagina.desenhar(quando, { ...camerasDe(depois)[vista], l: 1250 }), legenda: `${nome}, ${legenda}: ${quando}` });
+    }
+  }
+  await pagina.montar(path.join(path.dirname(fileURLToPath(import.meta.url)), perfil), 'A traseira, antes e depois', 4, imagens, 96);
   await pagina.fechar();
 }
 if (fazer === 'vizinhos') {

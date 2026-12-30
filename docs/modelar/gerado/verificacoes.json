@@ -1819,7 +1819,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "maçaneta em cima da linha da porta, vidro de trás dobrado no pé, vinco de lado a lado na tampa, linha da porta que ondula por cima da roda ou se cruza, chapa ondulada, peça solta ou",
+    "defeito": "maçaneta em cima da linha da porta, vidro de trás dobrado no pé, vinco de lado a lado na tampa, chapa de trás amassada na tampa ou na quina, linha da porta que ondula por cima da roda ou se cruza, chapa ondulada, peça solta ou",
     "escopo": [
      "procedural/familias/carro-lowpoly/realista.js",
      "procedural/familias/carro-lowpoly/realista-contornos.js",

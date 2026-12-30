@@ -409,4 +409,32 @@ As portas abrem 68 graus. No `suv` a folga mínima é de 1,17 mm na dianteira, 1
 
 O `suv-longo` e o `suv-curto` só têm amostra. Em 15 tamanhos do `suv-longo`, o 5 e o 20 passam do limite do vidro de trás, com 16,1 e 15,9 graus para 15, e o 2 e o 5 passam de 250 mil triângulos, com 255.820 e 251.676. Em cerca de vinte do `suv-curto` nenhum ficou com achado. Os 190 de cada um não correram.
 
-O que ainda se vê: uma sombra suave na quina acima da lanterna do `suv-curto` e do `suv-longo`, e o lado do vidro de trás um pouco dobrado onde a cabine muda de inclinação.
+### A traseira lisa do SUV, na versão 0.25.0
+
+A pessoa viu a quina de trás do SUV amassada, em volta da lanterna. A conferência de então a aprovava, porque só media quanto a chapa vira em 4 ou 5 mm, e a onda se espalha por 100 a 250 mm.
+
+A medida nova percorre a chapa pronta, com a normal que a tela mostra, em linhas em pé e de través. Do para-choque ao vidro a normal só pode se deitar para cima, e do meio para o lado só se abrir; o que ela volta atrás, em graus, é a onda.
+
+| Carro | Antes: a pior linha | Antes: linhas acima de 2,5 | Depois: a pior linha | Lado do vidro, antes e depois |
+| --- | --- | --- | --- | --- |
+| `suv-curto` | 6,82, na quina | 12 de 25 | 1,09 | 4,35 e 0,11 graus |
+| `suv` | 4,37, na tampa | 6 de 24 | 0,82 | 2,60 e 0,57 |
+| `suv-longo` | 11,70, na quina | 9 de 25 | 1,67 | 4,18 e 0,07 |
+| `hatch` | 11,17, na quina | 12 de 22 | igual | 2,67 e igual |
+
+A onda vinha do campo: nas mesmas linhas ele voltava até 12,3 graus antes, e volta até 0,24 depois. A malha fugia da normal do campo até 2 a 4 graus em pontos soltos, e só quebrava o reflexo em blocos.
+
+A medida acusa também o hatch, que tem a tampa em duas faces e que a pessoa aceitou em 2026-12-29. Nele o número sai e não reprova, e a forma não mudou.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| A malha grossa amassa a chapa. | A normal do campo contra a da malha, nas mesmas linhas. | O campo ondulava mais que a malha, que até alisava a onda. | A correção é no campo. |
+| Misturar as duas faces de trás numa faixa as junta. | A silhueta do SUV curto, de 20 em 20 mm. | Onde as duas são a mesma chapa a mistura sobe um sexto da faixa, 5 mm: a face ia de 3 a 10 graus e voltava a 1 na cintura, e ia a 2,5 graus para baixo na lanterna. | Uma face só, com um canto só, que a cabine e o corpo dividem; ali não há mistura. |
+| O vidro e a face de trás podem se curvar em planta cada um do seu jeito. | O lado do vidro do SUV curto e do longo. | A face passava à frente do vidro nas pontas, e o lado dele ia de 8 graus a zero no meio da altura. | A curva em planta é a da face, e muda por igual do para-choque ao teto. |
+| O canto de baixo do vidro se mede 40 mm acima da cintura. | O contorno do vidro. | O pé ficava para fora da linha do lado: dobra de 4,35 graus. | No SUV ele se mede na altura em que o vidro acaba. |
+| A malha de sempre basta na tampa lisa. | As listras nos três. | Blocos acima da placa e perto da lanterna; a do SUV curto voltava 2,4 graus. | Ali ela se reparte com um terço do pedido. Custa de 2.500 a 3.400 triângulos, e o `inteiro` fica de 242 a menos a 2.160 a mais que na versão anterior. |
+| Malha mais fina também na coluna e no para-choque. | O recorte da coluna de trás. | De 700 a 1.400 triângulos a mais, e a coluna ganhava riscos. | Fica só da linha do para-choque ao pé do vidro. |
+
+A medida não vê a onda pequena onde a chapa já vira muito para o mesmo lado: um calombo de 5 mm bem na curva da cintura do `suv` dá 1,3 grau. Nos três SUVs de antes ela acusou de sobra em outras linhas.
+
+O que ainda se vê: nas listras, o para-choque de trás, que é quase plano, mostra blocos, como no hatch; na pintura quase não aparece.
