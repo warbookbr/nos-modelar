@@ -18,8 +18,6 @@ const [CANTO_DO_VOLUME, QUINA_DO_VOLUME] = [150, 16];
 const FRISO = Object.freeze({ meia: 26, fundo: 5, passo: 118 });
 /* a caixa da lanterna acaba antes da parede de dentro, e o que tem de sobrar entre as duas */
 export const FUNDO_DA_LANTERNA = 84;
-/** O que a conferência exige da borda e das paredes sobra daqui: a espessura pedida de cada uma, em mm. */
-export const PAREDES_DA_CACAMBA = Object.freeze({ lado: DO_LADO, tampa: DA_TAMPA });
 
 /** O esqueleto que o carro realista lê. A picape de cabine estendida tem uma janela atrás da porta e nenhuma porta de trás: a janela é da carroceria, como a
     `fixa` do SUV de duas portas. */

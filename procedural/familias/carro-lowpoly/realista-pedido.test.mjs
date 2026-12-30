@@ -25,13 +25,15 @@ import { abrirPortas, eixoDaPorta, eixosDasPortas, girarCorpo } from './realista
 const pedir = (t) => () => parametrosDoCarro({ detalhe: 'realista', ...t });
 
 describe('o pedido do carro realista', () => {
-  it('aceita os perfis de sedã, o hatch e os três SUVs com os três faróis', () => {
-    for (const perfil of ['base', 'compacto', 'alto', 'baixo', 'grande', 'hatch', 'suv', 'suv-longo', 'suv-curto']) for (const farol of ['projetores', 'regua', 'refletor']) expect(pedir({ perfil, farol })().farol).toBe(farol);
+  it('aceita os perfis de sedã, o hatch, os três SUVs e as três picapes com os três faróis', () => {
+    for (const perfil of ['base', 'compacto', 'alto', 'baixo', 'grande', 'hatch', 'suv', 'suv-longo', 'suv-curto', 'picape', 'picape-estendida', 'picape-dupla']) for (const farol of ['projetores', 'regua', 'refletor']) expect(pedir({ perfil, farol })().farol).toBe(farol);
   });
   it('recusa o que ainda não sai, dizendo o que serve', () => {
     expect(pedir({ aberturaDianteiraEsq: 'aberta' })).toThrow(/peça detalhe 'realista' com construcao 'portas' ou 'interior'/);
     expect(() => parametrosDoCarro({ aberturaTraseiraDir: 'meia' })).toThrow(/pede as portas em peças/);
-    for (const perfil of ['picape', 'perua', 'van']) expect(pedir({ perfil }), perfil).toThrow(/só sai como sedã, hatch e SUV/);
+    for (const perfil of ['perua', 'van']) expect(pedir({ perfil }), perfil).toThrow(/só sai como sedã, hatch, SUV e picape/);
+    /* a picape estendida tem a janela de trás, e porta só na frente */
+    expect(pedir({ perfil: 'picape-estendida', construcao: 'portas', aberturaTraseiraEsq: 'meia' })).toThrow(/só tem as duas da frente/);
     /* o SUV curto tem duas portas */
     expect(pedir({ perfil: 'suv-curto', construcao: 'portas', aberturaTraseiraEsq: 'meia' })).toThrow(/só tem as duas da frente/);
     expect(pedir({ perfil: 'suv-curto', construcao: 'portas', aberturaDianteiraEsq: 'meia' })().aberturaDianteiraEsq).toBe('meia');

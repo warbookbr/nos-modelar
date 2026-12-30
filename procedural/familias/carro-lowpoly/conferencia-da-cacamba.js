@@ -9,9 +9,9 @@
 
    Medidas em mm. Não mede se a forma agrada: isso é a imagem e a pessoa. */
 
-/** Os limites: o quanto o piso pode andar da altura dele, frisos incluídos, e as menores espessuras. `borda` vale logo abaixo do canto; `parede`, no resto dela, onde a caixa da lanterna e
+/** Os limites: o quanto o piso pode andar da altura dele, frisos incluídos, o quanto o pé redondo das paredes sobe no canto de trás, e as menores espessuras. `borda` vale logo abaixo do canto; `parede`, no resto dela, onde a caixa da lanterna e
     o puxador entram; `arco`, sobre a caixa da roda. `quina` é o quanto cada lado da borda entra, a 1 mm do alto dela: no canto vivo, nada. */
-export const LIMITES_DA_CACAMBA = Object.freeze({ piso: 6, borda: 40, bordaAte: 170, parede: 8, chao: 20, arco: 20, quina: 1 });
+export const LIMITES_DA_CACAMBA = Object.freeze({ piso: 6, peRedondo: 22, borda: 40, bordaAte: 170, parede: 8, chao: 20, arco: 20, quina: 1 });
 const CORES = ['lataria', 'mascara', 'bolsao'];
 /* da parede do contrato para dentro, em mm: o canto redondo do vão e o quanto a parede acompanha a chapa */
 const DO_CANTO = 90;
@@ -54,7 +54,9 @@ export function conferirCacamba(carro) {
     const [cima, baixo] = pilha;
     medidas.lugares += 1;
     const [noVolume, naBeira] = [30, -30].map((d) => Math.abs(a) > volume.x + d && z > volume.zTras + d && z < volume.zFrente - d);
-    const ate = (naBeira ? volume.y : piso) + L.piso;
+    /* no canto de trás a tampa e o lado se juntam em curva, e o pé redondo deles chega mais para dentro */
+    const noCanto = Math.abs(a) > x - 1.5 * DO_CANTO && z < zTras + 2 * DO_CANTO;
+    const ate = (naBeira ? volume.y : piso) + (noCanto ? L.peRedondo : L.piso);
     if (!cima || cima.t < piso - L.piso || cima.contra || !CORES.includes(cima.material)) { achados.furada.push(`o piso em ${em(a, piso, z)}`); continue; }
     if (cima.t > ate) { achados.tampada.push(`${em(a, cima.t, z)}, e ali o vão vai até ${Math.round(ate)} mm`); continue; }
     if (!baixo) { achados.furada.push(`embaixo do piso em ${em(a, piso, z)}`); continue; }

@@ -14,7 +14,7 @@ import { parametrosDoCarro } from './index.js';
 import { campoDoCarro } from './realista-campo.js';
 import { vizinho } from './vizinhos-do-realista.mjs';
 
-const PERFIS = ['base', 'compacto', 'grande', 'alto', 'baixo', 'hatch', 'suv', 'suv-longo', 'suv-curto'];
+const PERFIS = ['base', 'compacto', 'grande', 'alto', 'baixo', 'hatch', 'suv', 'suv-longo', 'suv-curto', 'picape', 'picape-estendida', 'picape-dupla'];
 /* os pontos em que os dois campos diferem, em toda a caixa da forma e mais perto das duas pontas */
 function diferem(perfil, sobra, parametros = parametrosDoCarro({ perfil, detalhe: 'realista', construcao: 'interior', farol: 'projetores' })) {
   const E = esqueletoDaFamilia(parametros);

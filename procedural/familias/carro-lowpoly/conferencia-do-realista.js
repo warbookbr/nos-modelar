@@ -257,7 +257,7 @@ export function ondulacaoAtras({ esqueleto: { A, luzes, paraChoques, cacamba }, 
   const [chapa, de] = [[], new Map()];
   T.forEach((t, i) => {
     const p = t.map((v) => V[v]);
-    if (!etiquetas[i].liso || p.every((q) => q[2] > zFace + 500) || p.every((q) => q[1] < yAte) || p.every((q) => q[0] < 0)) return;
+    if (!etiquetas[i].liso || p.every((q) => q[2] > (cacamba ? cacamba.zFrente : zFace) + 500) || p.every((q) => q[1] < yAte) || p.every((q) => q[0] < 0)) return;
     const n = vezes(sub(p[1], p[0]), sub(p[2], p[0]));
     const u = n.map((v) => v / (tamanho(n) || 1));
     t.forEach((v, k) => { const w = anguloDoCanto(p[(k + 2) % 3], p[k], p[(k + 1) % 3]) * fatorDaFaceLisa(p); if (!de.has(v)) de.set(v, []); de.get(v).push({ u, n: u.map((c) => c * w) }); });
@@ -287,6 +287,8 @@ export function ondulacaoAtras({ esqueleto: { A, luzes, paraChoques, cacamba }, 
   for (const x of [0.02, 0.2, 0.4, 0.55, 0.65, 0.75]) saida[`tampa em pé, a ${Math.round(x * M)} mm do meio`] = emPe([x * M, A.zTras - 300], [0, 1]);
   for (let g = 20; g <= 80; g += 10) { const [c, s] = [Math.cos(g / GRAU), Math.sin(g / GRAU)]; saida[`quina, a ${90 - g} graus de trás`] = emPe([M - 260 + 700 * c, A.zTras + 300 - 700 * s], [-c, s]); }
   for (const y of ate(yDe, ateACintura, 40)) saida[`tampa de través, a ${Math.round(y)} mm do chão`] = volta(ate(0.02 * M, M - 60, 10).map((x) => vista([x, y, A.zTras - 300], [0, 0, 1])).filter(Boolean).map((n) => Math.atan2(n[0], -n[2]) * GRAU));
+  /* a parede de trás da cabine da picape, entre a curva com que ela sai da borda da caçamba e a borracha do vidro, até a quina */
+  if (cacamba) for (const y of [0.55, 0.75]) { const alto = cacamba.borda + y * (A.yBaseTampa - cacamba.borda); saida[`parede da cabine, a ${Math.round(alto)} mm do chão`] = volta(ate(0.02 * M, 0.7 * M, 10).map((x) => vista([x, alto, A.zTras - 300], [0, 0, 1])).filter(Boolean).map((n) => Math.atan2(n[0], -n[2]) * GRAU)); }
   return saida;
 }
 

@@ -62,6 +62,16 @@ export const TESTES_LENTOS = [
   'procedural/familias/carro-lowpoly/realista-suv-curto.test.mjs',
   'procedural/familias/carro-lowpoly/realista-portas-suv-curto.test.mjs',
   'procedural/familias/carro-lowpoly/realista-interior-suv-curto.test.mjs',
+  /* 2026-12-30: as três picapes realistas, um arquivo por construção (mesmo plano) */
+  'procedural/familias/carro-lowpoly/realista-picape.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-portas-picape.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-interior-picape.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-picape-estendida.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-portas-picape-estendida.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-interior-picape-estendida.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-picape-dupla.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-portas-picape-dupla.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-interior-picape-dupla.test.mjs',
   /* 2026-12-26: a ficha do humanoide gerada, medida e conferida nos movimentos; 30 s sozinho (plano do contrato da pessoa, fatia 3) */
   'tools/humanoide/ficha.test.mjs',
   /* 2026-12-26: as duas páginas do corpo e o `conferir`, que roda os 13 movimentos das quatro fichas (plano dos humanoides com variações, fatia 5) */
