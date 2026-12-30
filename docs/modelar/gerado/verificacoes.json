@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 967,
+  "verificacoes": 968,
   "gates": 46,
-  "testes": 921,
-  "completas": 190,
+  "testes": 922,
+  "completas": 191,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -873,6 +873,23 @@
     "teto": "40",
     "origem": "os cantos do carro de base, três opções para a pessoa escolher por imagem, 2026-12-21",
     "prova": "procedural/familias/carro-lowpoly/cantos.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/conferencia-da-distancia.test",
+   "caminho": "procedural/familias/carro-lowpoly/conferencia-da-distancia.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peneira que dá por longe quem se toca ou está dentro do outro, que perde o ângulo mais apertado, ou que muda a folga publicada",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/conferencia-da-distancia.js"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "em 2026-12-30 as conferências do carro realista passaram a chamar a Manifold só onde a peneira não descarta",
+    "prova": "procedural/familias/carro-lowpoly/conferencia-da-distancia.test.mjs"
    }
   },
   {
