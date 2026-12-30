@@ -253,6 +253,7 @@
   ],
   "semChamador": [
     {"arquivo":"tools/corpo-robo/pagina/palco.js","motivo":"carregado por caminho calculado","por":"tools/corpo-robo/pagina.mjs"},
+    {"arquivo":"tools/corpo-robo/estudio/palco.js","motivo":"carregado por caminho calculado","por":"tools/corpo-robo/realista-imagens.mjs"},
     {"arquivo":"tools/corpo/pagina/palco.js","motivo":"carregado por caminho calculado","por":"tools/corpo/pagina.mjs"},
     {"arquivo":"tools/corpo/pagina-do-zumbi/palco.js","motivo":"carregado por caminho calculado","por":"tools/corpo/primeiro-zumbi.mjs"},
     {"arquivo":"tools/humanoide/pagina/lote.js","motivo":"carregado por caminho calculado","por":"tools/humanoide/pagina.mjs"},
