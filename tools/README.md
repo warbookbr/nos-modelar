@@ -197,7 +197,6 @@ Outra ferramenta chama, ou é ferramenta de manutenção, que ninguém chama ao 
 - `corpo-robo/realista-juri.mjs`
 - `corpo-robo/realista.mjs`
 - `corpo/base-2-compleicoes.mjs`
-- `corpo/base-2-dados.mjs`
 - `corpo/base-2-forma.mjs`
 - `corpo/corpo.mjs`
 - `mapa/indice-do-banco.mjs`
@@ -244,6 +243,7 @@ Só os testes usam; a conferência exige que algum teste importe cada um.
 
 Nenhum comando, import de ferramenta viva, skill ou configuração chama o que está abaixo; o motivo de cada um ficar vem depois dos dois pontos.
 
+- `corpo-robo/pagina/palco.js`: carregado por caminho calculado, por `corpo-robo/pagina.mjs`
 - `corpo/pagina/palco.js`: carregado por caminho calculado, por `corpo/pagina.mjs`
 - `corpo/pagina-do-zumbi/palco.js`: carregado por caminho calculado, por `corpo/primeiro-zumbi.mjs`
 - `humanoide/pagina/lote.js`: carregado por caminho calculado, por `humanoide/pagina.mjs`

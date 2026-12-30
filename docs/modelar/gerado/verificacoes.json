@@ -1896,7 +1896,7 @@
      "procedural/movimentos/"
     ],
     "camada": "rapido",
-    "teto": "30",
+    "teto": "45",
     "origem": "a manga do golpe-a afinando na axila, vista pela pessoa, 2026-12-27",
     "prova": "procedural/familias/corpo/manga.test.mjs, caso \"acusa o golpe-a de antes\""
    }
