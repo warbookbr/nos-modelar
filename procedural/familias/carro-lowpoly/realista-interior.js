@@ -193,8 +193,9 @@ export function cabineDoInterior(M, { A, contornos, chapaA, daCabine, funda, sol
 const noTopoDaPorta = (M, y) => M.doLado(y, 0);
 /* a meia largura do piso entre as soleiras */
 const ladoDoPiso = (A) => A.meiaLargura - 130 - 30;
-/** O banco de trás `m` a 5 mm do lado do piso, com `soleira`, a altura dele: o pé que chega ao lado acaba no mesmo plano da parede, e as duas malhas, enxutas cada uma por si, às vezes se atravessam. */
-export const pePorDentro = (m, { A, soleira }) => m.menos(unir(osDois(caixa([ladoDoPiso(A) - 5, A.meiaLargura], [0, soleira + 41], [-6000, 6000], cor('couro', 0)))));
+/** O banco de trás `m` a 5 mm do lado do piso e a 8 da parede atrás dele, até a altura da `soleira`: o pé que chega ali acaba na mesma face da cabine, e as duas malhas, enxutas cada uma por si, às vezes se
+    atravessam. */
+export const pePorDentro = (m, { A, parede, soleira }) => m.menos(unir([...osDois(caixa([ladoDoPiso(A) - 5, A.meiaLargura], [0, soleira + 41], [-6000, 6000], cor('couro', 0))), caixa([-A.meiaLargura, A.meiaLargura], [0, soleira + 41], [-6000, parede + 8], cor('couro', 0))]));
 
 /* ------------------------------------------------------------ estofado */
 

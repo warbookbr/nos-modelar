@@ -388,7 +388,7 @@ function montar(E, farol, comPortas, comInterior) {
 
   /* ---------------------------------------------------------------- as portas em peças, e a carroceria oca */
   let eixos = null;
-  let [usoDoInterior, daSoleira] = [null, 0];
+  let [usoDoInterior, doPiso] = [null, null];
   let vao = null;
   const inteira = lataria;
   if (comPortas) {
@@ -402,7 +402,7 @@ function montar(E, farol, comPortas, comInterior) {
     const interior = M && {
       cabine: ({ caixaDasColunas, ...medidas }) => {
         const folga = C.semTampa ? 8 : 5;
-        daSoleira = medidas.soleira;
+        doPiso = { A, parede: M.parede, soleira: medidas.soleira };
         const [colunas, folgadas] = [0, folga].map(caixaDasColunas);
         [cabine, recuada] = [colunas, folgadas].map((c, i) => cabineDoInterior(M, { ...medidas, recuo: folga * i, xDoVidro: C.semTampa ? pesDosVidros.vidroTraseiro.xPe : 0, A, contornos, chapaA, daCabine: (d, material, fino) => pele('cabine', d, material, fino) }).menos(c));
         return unir([cabine, ...aberturasDosVidros.map((f) => f().menos(colunas))]);
@@ -480,7 +480,7 @@ function montar(E, farol, comPortas, comInterior) {
   for (const par of [daParte('farois'), daParte('lanternas')]) if (par.length === 2 && seAtravessam(par)) for (const i of par) leves[i] = maisLeve(corpos[i], true);
   /* o banco de trás que entra no lado do piso para antes dele */
   const banco = corpos.findIndex((c) => c.nome === 'bancoDeTras');
-  if (banco > 0 && seAtravessam([banco, 0])) { corpos[banco].m = pePorDentro(corpos[banco].m, { A, soleira: daSoleira }); leves[banco] = maisLeve(corpos[banco]); }
+  if (banco > 0 && seAtravessam([banco, 0])) { corpos[banco].m = pePorDentro(corpos[banco].m, doPiso); leves[banco] = maisLeve(corpos[banco]); }
   return {
     campo: C, contornos, linhasDasPortas, voltasDasLentes, chapa, eixos, vao, usoDoInterior,
     corpos: corpos.flatMap(({ parte, nome, par, porta }, i) => {
