@@ -261,3 +261,42 @@ function trocarDiagonais(vertices, tris, normais) {
     if (!trocas) break;
   }
 }
+
+/** As piores faces de um corpo cortado da chapa `f`: `{ giro, longe }`, o quanto o meio de uma gira para fora da normal, em graus, e se afasta da chapa, em mm. `daChapa(etiqueta)` diz quais são dela. */
+export function piorFace({ vertices, triangulos, etiquetas }, f, daChapa) {
+  let [giro, longe, qual] = [0, 0, -1];
+  triangulos.forEach((t, i) => {
+    if (!daChapa(etiquetas[i])) return;
+    const [p, q, s] = t.map((v) => vertices[v]);
+    const [u, w] = [q, s].map((r) => r.map((v, k) => v - p[k]));
+    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const A = Math.hypot(...n);
+    /* o resto de corte não tem normal que preste */
+    if (A < 16 || A / Math.max(Math.hypot(...u), Math.hypot(...w), Math.hypot(...q.map((v, k) => v - s[k]))) < 1) return;
+    const c = p.map((v, k) => (v + q[k] + s[k]) / 3);
+    const g = [0, 1, 2].map((k) => { const [a, b] = [[...c], [...c]]; a[k] += 0.5; b[k] -= 0.5; return f(...a) - f(...b); });
+    const L = Math.hypot(...g) || 1;
+    giro = Math.max(giro, (Math.acos(Math.max(-1, Math.min(1, escalar(n, g) / (A * L)))) * 180) / Math.PI);
+    const solta = Math.abs(f(...c)) / Math.max(0.3, L);
+    if (solta > longe) [longe, qual] = [solta, i];
+  });
+  return { giro, longe, qual };
+}
+/** O corpo com a face mais longe da chapa `f` repartida no maior lado, e o meio dele posto na chapa, até nenhuma passar de `longe` mm. Só parte o lado que tem chapa dos dois lados. */
+export function encostarNaChapa(corpo, f, daChapa, longe, voltas = 12) {
+  const [vertices, triangulos, etiquetas] = [[...corpo.vertices], corpo.triangulos.map((t) => [...t]), [...corpo.etiquetas]];
+  for (let volta = 0; volta < voltas; volta += 1) {
+    const pior = piorFace({ vertices, triangulos, etiquetas }, f, daChapa);
+    if (pior.longe <= longe) break;
+    const t = triangulos[pior.qual];
+    const lados = [0, 1, 2].map((k) => [t[k], t[(k + 1) % 3]]).sort((a, b) => dist(vertices[b[0]], vertices[b[1]]) - dist(vertices[a[0]], vertices[a[1]]));
+    const vizinha = ([a, b]) => triangulos.findIndex((u, i) => i !== pior.qual && u.includes(a) && u.includes(b));
+    const lado = lados.find((l) => daChapa(etiquetas[vizinha(l)]));
+    if (!lado) break;
+    const p = [0, 1, 2].map((k) => (vertices[lado[0]][k] + vertices[lado[1]][k]) / 2);
+    for (let i = 0; i < 3; i += 1) { const n = normal(f, p); const g = [0, 1, 2].map((k) => { const [a, b] = [[...p], [...p]]; a[k] += 0.5; b[k] -= 0.5; return f(...a) - f(...b); }); const anda = f(...p) / (Math.hypot(...g) || 1); for (let k = 0; k < 3; k += 1) p[k] -= anda * n[k]; }
+    const novo = vertices.push(p) - 1;
+    for (const i of [pior.qual, vizinha(lado)]) { const u = triangulos[i]; const k = u.findIndex((v, j) => lado.includes(v) && lado.includes(u[(j + 1) % 3])); const [a, b, c] = [u[k], u[(k + 1) % 3], u[(k + 2) % 3]]; triangulos[i] = [a, novo, c]; triangulos.push([novo, b, c]); etiquetas.push(etiquetas[i]); }
+  }
+  return { vertices, triangulos, etiquetas };
+}

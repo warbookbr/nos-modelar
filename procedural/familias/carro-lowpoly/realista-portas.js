@@ -32,6 +32,8 @@ const [FORRO, SAI_DO_FORRO] = [38, 72];
 const [ABA, ABA_DA_DOBRADICA, ABA_NO_VIDRO] = [28, 74, 50];
 /* a fita preta na borda da porta fechada: o que ela deixa de fresta livre e de que fundura a que fundura vai. É ela que escurece a linha da porta */
 const [LIVRE_DA_FITA, DA_FITA] = [1.3, [0.6, 4.6]];
+/* a folga da porta e da fita à carroceria, em mm, abaixo da qual elas cedem: a conferência reprova em 0,9 */
+export const FALTA_AO_ABRIR = 0.92;
 /* a grossura da aba do batente, e o que sobra entre ele e a borda da porta aberta */
 const [GROSSURA_DA_ABA, SOBRA] = [22, 3];
 /* o quanto a caixa das colunas vai além da linha da porta, e o quanto o fundo do batente se afasta do lado, além da fundura dele, na cintura e no alto,
@@ -139,7 +141,14 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
   const partidas = linhas.map(([nome, linha]) => {
     const eixo = eixos[nome];
     const fora = dentroDaLinha(pousada(linha), normalEm, deLado, 'lataria');
-    const folgada = dentroDaLinha(pousada(encolher(linha, -6)), normalEm, deLado, 'lataria');
+    /* onde a volta do para-lama começa entre a linha da porta e a folga dela, a 6 mm, a normal da folga já é a da volta, e a parede do vão andava 5 mm para trás: ali vale a normal da linha */
+    const daLinhaPousada = pousada(linha);
+    const comoALinha = (p) => {
+      const perto = daLinhaPousada.reduce((a, b) => (Math.hypot(b[1] - p[1], b[2] - p[2]) < Math.hypot(a[1] - p[1], a[2] - p[2]) ? b : a));
+      const [n, m] = [normalEm(p), normalEm(perto)];
+      return (BORDA + 3) * Math.hypot(n[1] - m[1], n[2] - m[2]) > 2 ? m : n;
+    };
+    const folgada = dentroDaLinha(pousada(encolher(linha, -6)), comoALinha, deLado, 'lataria');
     /* o miolo da porta, menor em volta que a chapa dela, e o vão da janela aberto por dentro do vidro */
     const daLinha = linha.map((p) => p[0]);
     const [zAtras, zNaFrente] = [Math.min(...daLinha), Math.max(...daLinha)];
@@ -167,10 +176,13 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
     const painel = prisma('lado', recuar(linha, 46), deLado, cor(doForro)).comum(caixa([X - 330, X + 60], [piso + 16, A.yCintura - 14], [-6000, eixo.centro[2] - 34], cor(doForro, 0)));
     const liso = chapaA(FORRO, doForro).menos(chapaA(SAI_DO_FORRO, doForro)).comum(painel);
     porta = porta.mais(interior ? interior.forro(nome, liso, { z: [zAtras + 46, eixo.centro[2] - 34], fundo: SAI_DO_FORRO, atras: (y) => Math.min(...cortesNaAltura(linha, y)) + 46 }) : liso);
+    const semNichos = porta;
+    /* o nicho da dobradiça, com `d` mm a mais em volta */
+    const nicho = (y, d = 0) => { const { bloco } = quadroDa(eixo, y); return doFundo((material, fio) => bloco([-70, NA_CHAPA], [fio - MEIA_CAVA - d, MEIA_CAVA + d - fio], [fio - 14, eixo.recuo - MENOR + 2 + d], material)).comum(sobAChapa); };
     const dobradicas = eixo.alturas.map((y) => {
       const { bloco, cilindro } = quadroDa(eixo, y);
       const ateOBatente = NA_CHAPA - batente;
-      porta = porta.menos(doFundo((material, fio) => bloco([-70, NA_CHAPA], [fio - MEIA_CAVA, MEIA_CAVA - fio], [fio - 14, eixo.recuo - MENOR + 2], material)).comum(sobAChapa));
+      porta = porta.menos(nicho(y));
       const garfo = [[-MEIO_GARFO, -MEIO_OLHAL], [MEIO_OLHAL + 0.4, MEIO_GARFO]].flatMap((h) => [bloco([ateOBatente - 3, 0], h, [-OLHAL, OLHAL], 'aro'), cilindro(OLHAL, h, 'aro')]);
       return {
         porta: nome,
@@ -180,11 +192,15 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
       };
     });
     porta = semLascas(porta);
+    /* a quina do nicho a um fio da borda do miolo deixava um túnel de décimos: com o nicho um pouco maior a parede entre os dois some */
+    for (const d of [1, 2]) { if (porta.m.genus() < 2) break; const outra = semLascas(semNichos.menos(unir(eixo.alturas.map((y) => nicho(y, d))))); if (outra.m.genus() < porta.m.genus()) porta = outra; }
+    /* o miolo mais recuado na borda inclinada de trás, acima da cintura */
+    const comMenosMiolo = (d) => semLascas(porta.menos(naBorda.menos(doFundo((material, fio) => doContorno(recuar(noFundoDaFresta(pousada(linha), normalEm).map(([, y, z]) => [z, y]), d + fio), material))).comum(doFundo((material, fio) => caixa([0, X + 60], [A.yCintura + 120 + fio, A.altura], [-6000, eixo.centro[2] - 150 - fio], cor(material))))));
     /* a parede do vão tem a cor da chapa, e a linha da porta fechada sumia nela. A fita não vai na borda da dobradiça, que ao abrir entra na fresta,
        nem entre as duas portas */
     const semAsPontas = caixa([0, X + 60], [0, A.altura], nome === 'dianteira' ? [zAtras + 14, zNaFrente - 60] : [-6000, zNaFrente - 60], cor('borracha'));
-    const fita = dentroDaLinha(pousada(encolher(linha, LIVRE_DA_FITA - MEIA_FRESTA)), normalEm, deLado, 'borracha').menos(dentroDaLinha(pousada(recuar(linha, MEIA_FRESTA + 2)), normalEm, deLado, 'borracha')).comum(chapaA(DA_FITA[0], 'borracha', 1.5).menos(chapaA(DA_FITA[1], 'borracha', 1.5))).comum(semAsPontas).menos(porta);
-    return { nome, linha, folgada, porta, fita, dobradicas };
+    const fitaCom = (livre) => dentroDaLinha(pousada(encolher(linha, livre - MEIA_FRESTA)), normalEm, deLado, 'borracha').menos(dentroDaLinha(pousada(recuar(linha, MEIA_FRESTA + 2)), normalEm, deLado, 'borracha')).comum(chapaA(DA_FITA[0], 'borracha', 1.5).menos(chapaA(DA_FITA[1], 'borracha', 1.5))).comum(semAsPontas).menos(porta);
+    return { nome, linha, folgada, porta, comMenosMiolo, fita: fitaCom(LIVRE_DA_FITA), fitaCom, dobradicas };
   });
 
   /* a carroceria: o vão até o batente, a abertura por dentro da aba e a cabine, longe das caixas de roda */
@@ -204,7 +220,10 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
   /* no pé da coluna do para-brisa a de cima nasce rente à aba e sobe em rampa: a ponta dela em degrau se via como um dente */
   const [y0, xDaAba] = [A.yCintura - 2, lado(A.yCintura, atras(portas.dianteira, ABA_NO_VIDRO)) - batente - 4];
   const rampa = prisma('frente', [[xDaAba, y0], [X + 60, y0], [X + 60, y0 + RAMPA], [xDaAba + batente - GROSSURA, y0 + RAMPA]], [atras(portas.dianteira, 200), 6000], cor('borracha'));
-  const borrachas = [...daAba(borracha, (linha) => faixa(linha, 0, A.yCintura, 100)), ...daAba(borrachaNoAlto, (linha) => faixa(linha, A.yCintura - 1, A.altura, ABA_NO_VIDRO)).map((m) => m.menos(rampa))];
+  /* na quina de trás da porta que passa da cintura a chapa se curva nos dois sentidos, as malhas das duas funduras se repartem em pontos diferentes, e a borracha
+     chegava a 0,5 mm da porta: ali ela para mais atrás */
+  const semEncostar = (m) => (partidas.some(({ porta }) => porta.m.minGap(m.m, 2) < FALTA_AO_ABRIR) ? m.menos(chapaA(GROSSURA, 'borracha').menos(chapaA(GROSSURA + borracha + 1, 'borracha', 1.5))) : m);
+  const borrachas = [...daAba(borracha, (linha) => faixa(linha, 0, A.yCintura, 100)), ...daAba(borrachaNoAlto, (linha) => faixa(linha, A.yCintura - 1, A.altura, ABA_NO_VIDRO)).map((m) => m.menos(rampa))].map((m) => semEncostar(m));
   /* as colunas são caixas fechadas: em volta de cada vão, da chapa ao fundo da aba e um pouco além da linha da porta, nada se tira de dentro. Sem isto o
      recorte do para-brisa, que corre ao comprido do carro, passava por trás da parede do vão e deixava a aba solta. `recuo` engorda a caixa, para as
      peças que param antes dela */
@@ -221,6 +240,13 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
   let carroceria = lataria.menos(unir([...vaos, ...aberturas].flatMap(osDois).concat(cabine)));
   const dobradicas = partidas.flatMap((p) => p.dobradicas);
   carroceria = carroceria.mais(unir([...dobradicas.map(({ suporte }) => suporte), ...borrachas].flatMap(osDois)));
+  for (const p of partidas) {
+    /* os 22 mm a menos do miolo valem na borda em pé. Na inclinada, junto do teto, ele só recua 10, e no carro alto o giro o leva 12 para trás antes de sair da chapa */
+    const doMiolo = () => folgaAoAbrir([p.porta], eixos[p.nome], carroceria, [1, 1.5, 2, 3, 4, 5, 6, 8, 10]);
+    if (doMiolo() < FALTA_AO_ABRIR) for (const d of [DA_ALTURA + 4, DA_ALTURA + 8]) { p.porta = p.comMenosMiolo(d); if (doMiolo() >= FALTA_AO_ABRIR) break; }
+    /* na volta do pé da porta de trás a linha pousada e o sulco se repartem em pontos diferentes, e a fita chegava a 0,7 mm da carroceria: ali ela deixa mais fresta */
+    for (const livre of [LIVRE_DA_FITA + 0.3, LIVRE_DA_FITA + 0.6]) { if (folgaAoAbrir([p.fita], eixos[p.nome], carroceria, [0, 0.5, 1, 1.5]) >= FALTA_AO_ABRIR) break; p.fita = p.fitaCom(livre); }
+  }
   return {
     carroceria, eixos, vao: { batente },
     portas: Object.fromEntries(partidas.map(({ nome, porta }) => [nome, porta])),

@@ -14,9 +14,9 @@ const DA_PORTA_AO_VIDRO = 21;
 /** O raio dos cantos do vão de uma janela do lado, em mm. */
 export const CANTO_DA_JANELA = 46;
 /* o raio da borda da frente da porta, ao pé da coluna, e a folga dela à ponta da janela, em mm. A curva corta o canto por dentro, e no carro de cintura baixa ou de
-   para-brisa deitado ela passava por cima da ponta: a chapa entre as duas furava, e a fresta abria até 11 mm. Nele a ponta da janela recua até a folga caber, e a curva é
+   para-brisa deitado ela passava por cima da ponta: a chapa entre as duas furava, e a fresta abria até 11 mm. Nele a ponta da janela recua até ter 8 mm, e a curva é
    mais larga: a de 260 trocava de sentido onde o lado encontra a cabine */
-const [RAIO_DA_FRENTE, RAIO_SOBRE_A_PONTA, DA_PONTA] = [260, 320, 5];
+const [RAIO_DA_FRENTE, RAIO_SOBRE_A_PONTA, DA_PONTA, COM_SOBRA] = [260, 320, 5, 8];
 /* o tamanho aceito em 2026-12-28 com a linha 3 mm para dentro da ponta: a fresta dele chega a 11,1 mm num ponto, e soltá-la muda a forma aceita */
 const ACEITO_SOBRE_A_PONTA = Object.freeze({ comprimento: 4400, largura: 1850, altura: 1150, entreEixos: 0.617, comprimentoDoTeto: 0.297, inclinacaoDoParaBrisa: 60, alturaDaCintura: 0.62, diametroPneu: 0.52 });
 /** Quanto a ponta da frente da janela, de cantos redondos, fica para dentro da linha da porta, em mm: negativo é para fora. */
@@ -45,7 +45,7 @@ export function contornosDoLado(E, e) {
     if (nome !== 'dianteira' || folgaDaPonta(linha, janela) >= DA_PONTA || Object.entries(ACEITO_SOBRE_A_PONTA).every(([k, v]) => E.p?.[k] === v)) return [nome, linha];
     const larga = com(RAIO_SOBRE_A_PONTA);
     const zPonta = Math.max(...janela.map((p) => p[0]));
-    for (let recua = 2; recua <= 60 && folgaDaPonta(larga, janelas.dianteira) < DA_PONTA; recua += 2) janelas.dianteira = semAPonta(janela, zPonta - recua);
+    for (let recua = 2; recua <= 80 && folgaDaPonta(larga, janelas.dianteira) < COM_SOBRA; recua += 2) janelas.dianteira = semAPonta(janela, zPonta - recua);
     return [nome, larga];
   }));
   const faixas = [['dianteira', 'traseira'], ['fixa']].map((grupo) => grupo.filter((k) => janelas[k])).filter((g) => g.length)
