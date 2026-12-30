@@ -7,6 +7,8 @@
 import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
 import { PEDE, conferirDetalhado } from './detalhado.js';
 import { esqueletoDaFamilia } from './contornos.js';
+import { campoDoCarro } from './realista-campo.js';
+import { FAIXAS_DE_USO, foraDaFaixa, medidasDoInterior } from './realista-interior.js';
 import { CURSO_DA_PORTA } from './realista-portas.js';
 
 export const ehRealista = ({ detalhe }) => detalhe === 'realista';
@@ -57,6 +59,20 @@ export const MATERIAIS_NOVOS = Object.freeze({
 const CARROCERIAS_QUE_SAEM = Object.freeze({ 'tres-volumes': 'sedã', hatch: 'hatch', suv: 'SUV' });
 const emFrase = (nomes, liga) => `${nomes.slice(0, -1).join(', ')} ${liga} ${nomes.at(-1)}`;
 
+/* o que cada medida de uso guarda, e o parâmetro e o conselho para quem não cabe */
+const [MAIS_ALTO, MAIS_LONGO] = [['altura', 'aumente a altura, ou deixe o para-brisa mais em pé (inclinacaoDoParaBrisa)'], ['entreEixos', 'aumente o comprimento, o entreEixos ou o comprimentoDoTeto']];
+const QUEM_NAO_CABE = Object.freeze({
+  cabecaNaFrente: ['a folga da cabeça ao teto, na frente', 'mm', ...MAIS_ALTO], estaturaAtras: ['a maior pessoa que senta atrás', 'mm de estatura', ...MAIS_ALTO], coxaAoVolante: ['o vão entre o assento e o volante', 'mm', ...MAIS_ALTO],
+  joelhosAtras: ['o espaço do quadril de quem vai atrás ao banco da frente', 'mm', ...MAIS_LONGO], doQuadrilAoPedal: ['o espaço das pernas do motorista', 'mm', ...MAIS_LONGO], doEncostoAoVolante: ['o espaço do encosto ao volante', 'mm', ...MAIS_LONGO],
+});
+/** A primeira medida de uso em que ninguém cabe na cabine do pedido, com os bancos onde ela melhor os acomoda: `{ nome, valor, de, ate }`, ou `null`. */
+export function quemNaoCabe(parametros) {
+  const E = esqueletoDaFamilia(parametros);
+  const { uso } = medidasDoInterior(E, campoDoCarro(E));
+  const [pior] = foraDaFaixa(uso).filter(([nome]) => Object.hasOwn(QUEM_NAO_CABE, nome)).sort((a, b) => b[1] - a[1]);
+  return pior ? { nome: pior[0], valor: uso[pior[0]], de: FAIXAS_DE_USO[pior[0]][0], ate: FAIXAS_DE_USO[pior[0]][1] } : null;
+}
+
 /** Confere o pedido em qualquer nível de detalhe e devolve os parâmetros como vieram, ou recusa dizendo o que serve. */
 export function conferirPedido(parametros, estilo = 'atual') {
   conferirDetalhado(parametros, estilo);
@@ -75,5 +91,13 @@ export function conferirPedido(parametros, estilo = 'atual') {
   if (fora) recusar(fora[0], 'realista-pede-as-pecas', `o carro realista só tem desenho com ${fora[0]} em '${fora[1]}'; tire o ${fora[0]} do pedido, ou peça detalhe 'simples'`);
   const deTras = [ABERTURA_DA_PORTA.traseiraEsq, ABERTURA_DA_PORTA.traseiraDir].find((nome) => parametros[nome] !== 'fechada');
   if (deTras && !esqueletoDaFamilia(parametros).portas.traseira) recusar(deTras, 'so-com-porta-de-tras', `a ${deTras} '${parametros[deTras]}' pede uma porta de trás, e este carro só tem as duas da frente; tire a ${deTras} do pedido, ou peça um perfil de quatro portas`);
+  if (parametros.construcao === 'interior') {
+    const naoCabe = quemNaoCabe(parametros);
+    if (naoCabe) {
+      const [medida, unidade, campo, conselho] = QUEM_NAO_CABE[naoCabe.nome];
+      const falta = naoCabe.valor < naoCabe.de;
+      recusar(campo, 'interior-pede-lugar-para-gente', `a cabine deste tamanho não comporta gente: ${medida} é de ${falta ? Math.floor(naoCabe.valor) : Math.ceil(naoCabe.valor)} ${unidade}, e o ${falta ? 'mínimo' : 'máximo'} é ${falta ? naoCabe.de : naoCabe.ate}; ${falta ? conselho : 'diminua a altura'}, ou peça a construcao 'portas'`);
+    }
+  }
   return parametros;
 }

@@ -38,6 +38,11 @@ const NO_PE_DA_JANELA = 27;
 const ATRAS_DA_BORRACHA = 34;
 /* do pé do para-brisa à ponta do painel, no capuz dos mostradores */
 const ATE_O_PAINEL = 392;
+/** As faixas de uso que a cabine procura cumprir, de conhecimento geral de projeto de sedã (nenhuma norma foi consultada). Quem confere é `conferencia-do-interior.js`, com
+    as faixas dela. */
+export const FAIXAS_DE_USO = Object.freeze({ alturaDoAssento: [150, 345], deitaDoEncosto: [20, 42], doQuadrilAoPedal: [700, 900], doEncostoAoVolante: [480, 680], coxaAoVolante: [150, 400], cabecaNaFrente: [40, 500], estaturaAtras: [1580, 2600], joelhosAtras: [460, 900] });
+/** O quanto falta ou sobra em cada medida fora da faixa dela, em mm (na estatura, em mm de folga sobre a cabeça), com `folga` a mais de cada lado. */
+export const foraDaFaixa = (uso, folga = 0) => Object.entries(FAIXAS_DE_USO).map(([nome, [de, ate]]) => [nome, Math.max(0, de + folga - uso[nome], uso[nome] - ate + folga) * (nome === 'estaturaAtras' ? DO_QUADRIL_A_CABECA / ESTATURA : 1)]).filter(([, v]) => v > 0);
 export const VOLANTE_DO_REALISTA = Object.freeze({ raio: 184, tubo: 15, inclinacao: 25 });
 
 /** Onde vai cada coisa da cabine: `{ piso, pe, quadril: { frente, tras }, volante, pedais, fogo, parede, prateleira, ... }`, com as folgas medidas em `uso`. */
@@ -78,18 +83,31 @@ export function medidasDoInterior(E, C) {
     }
     return melhor;
   };
-  const { z, fora, x, frente, tras, joelhos, entreQuadris } = [740, 720, 700, 680, 660].map(dividir).reduce((a, b) => (b.nota > a.nota + 1 ? b : a));
-  const yTras = tras.y;
+  const primeira = { altura, sobe: 0, ...[740, 720, 700, 680, 660].map(dividir).reduce((a, b) => (b.nota > a.nota + 1 ? b : a)) };
   /* do quadril ao calcanhar vão perto de 830 mm (L53), menos em quem senta alto */
-  const pedais = zPB - 740 + 905 - 0.3 * altura;
+  const pedaisDe = (h) => zPB - 740 + 905 - 0.3 * h;
+  /* o volante: o centro 40 mm abaixo do alto do painel, a 300 mm ou mais do peito */
+  const volanteDe = ({ x, sobe }) => ({ x, y: yPB - 38 + sobe, z: zPB - 452 });
+  const usoDe = (p) => {
+    const v = volanteDe(p);
+    return {
+      estaturaAtras: ESTATURA * (1 + (p.tras.folga - FOLGA_DA_CABECA) / Math.cos(p.tras.deita * GRAU) / DO_QUADRIL_A_CABECA),
+      alturaDoAssento: p.altura, deitaDoEncosto: p.frente.deita, doQuadrilAoPedal: pedaisDe(p.altura) - p.z, doEncostoAoVolante: v.z - costas(p.frente, v.y - p.frente.y), cabecaNaFrente: p.frente.folga, cabecaAtras: p.tras.folga,
+      entreQuadris: p.entreQuadris, joelhosAtras: p.joelhos, coxaAoVolante: v.y - VOLANTE_DO_REALISTA.raio * Math.cos(VOLANTE_DO_REALISTA.inclinacao * GRAU) - VOLANTE_DO_REALISTA.tubo - (p.frente.y - ATE_O_ASSENTO),
+    };
+  };
+  const postura = foraDaFaixa(usoDe(primeira)).length ? outraPostura({ E, C, primeira, teto, foraDe: (y, z) => doLado(y, z) - 72 - 22, pe, usoDe, atrasDoEncosto }) : primeira;
+  const { altura: alturaDoQuadril, z, fora, x, frente, tras } = postura;
+  const yTras = tras.y;
+  const pedais = pedaisDe(alturaDoQuadril);
   /* a caixa da roda, com 14 mm de chapa, entra no lugar dos pés: os pedais ficam por dentro dela, a no máximo 90 mm do meio do volante */
   const xDaRoda = A.meiaBitola - (A.meiaLargura - E.p.recuoDaRoda - A.meiaBitola) - 74;
   const xDosPedais = Math.max(x - 90, Math.min(x, xDaRoda - 132));
   /* no pé do assento a parede da cabine anda para o meio do carro: no estreito e baixo o banco encolhe até deixar 12 mm dela */
-  const noPe = noCaminho(C.carro, [A.meiaLargura + 80, y - ATE_O_ASSENTO - GROSSO_DO_ASSENTO + 10, z], [0, y - ATE_O_ASSENTO - GROSSO_DO_ASSENTO + 10, z], -FUNDO_DA_PAREDE)?.[0] ?? Infinity;
+  const yDoPe = frente.y - ATE_O_ASSENTO - GROSSO_DO_ASSENTO + 10;
+  const noPe = noCaminho(C.carro, [A.meiaLargura + 80, yDoPe, z], [0, yDoPe, z], -FUNDO_DA_PAREDE)?.[0] ?? Infinity;
   const meia = Math.min(258, (fora - CONSOLE - 14) / 2, noPe - 12 - x);
-  /* o volante: o centro 40 mm abaixo do alto do painel, a 300 mm ou mais do peito */
-  const volante = { x, y: yPB - 38, z: zPB - 452 };
+  const volante = volanteDe(postura);
   /* a prateleira atrás do banco, na altura do pé do vidro, e a parede que a segura */
   /* sem tampa, o pé do vidro é o do perfil, e a prateleira encosta por baixo no recorte dele: mais baixa, sobrava uma cunha em cada canto do vidro */
   /* com janela atrás das portas a prateleira é a capa do porta-malas, no pé dessa janela, e dali ao pé do vidro sobe o forro da porta de trás. Ela
@@ -98,17 +116,50 @@ export function medidasDoInterior(E, C) {
   const daJanelaFixa = E.janelas.fixa ? A.yCintura + NO_PE_DA_JANELA : Infinity;
   const prateleira = C.semTampa ? Math.min(doVidroDeTras, daJanelaFixa) : E.baseTampa[1] - 45;
   const parede = costas(tras, Math.max(0, prateleira - yTras)) - GROSSO_DO_ENCOSTO / Math.cos(tras.deita * GRAU) - 8;
-  const naAlturaDoPeito = costas(frente, volante.y - y);
   return {
-    semTampa: C.semTampa, prateleiraNoVidro: C.semTampa && prateleira === doVidroDeTras, piso, pe, x, meia, xDaRoda, roda: { y: A.R, z: A.zT, raio: A.raioDoArco + 20 }, xDosPedais, altura, frente, tras, volante, pedais, fogo: pedais + 105, parede, prateleira, painel: { z: zPB, y: yPB }, zEspelho: E.topoD[0] - 30, bordaDoPainel: Math.min(fora, doLado(yPB - 120, zPB - 335) - 92) - 98, teto, doLado, fora,
+    semTampa: C.semTampa, prateleiraNoVidro: C.semTampa && prateleira === doVidroDeTras, piso, pe, x, meia, xDaRoda, roda: { y: A.R, z: A.zT, raio: A.raioDoArco + 20 }, xDosPedais, altura: alturaDoQuadril, frente, tras, volante, pedais, fogo: pedais + 105, parede, prateleira, painel: { z: zPB, y: yPB }, zEspelho: E.topoD[0] - 30, bordaDoPainel: Math.min(fora, doLado(yPB - 120, zPB - 335) - 92) - 98, teto, doLado, fora,
     uso: {
       /* os olhos ficam 110 mm abaixo do alto da cabeça, à frente do apoio dela */
       olhos: Object.fromEntries([['motorista', x, frente], ['passageiro', -x, frente], ['trás à esquerda', x, tras], ['trás à direita', -x, tras]].map(([lugar, lado, h]) => [lugar, [lado, h.y + (DO_QUADRIL_A_CABECA - 110) * Math.cos(h.deita * GRAU), h.z - 400 * Math.sin(h.deita * GRAU)]])),
-      volante: x, estaturaAtras: ESTATURA * (1 + (tras.folga - FOLGA_DA_CABECA) / Math.cos(tras.deita * GRAU) / DO_QUADRIL_A_CABECA),
-      alturaDoAssento: altura, deitaDoEncosto: frente.deita, doQuadrilAoPedal: pedais - z, doEncostoAoVolante: volante.z - naAlturaDoPeito, cabecaNaFrente: frente.folga, cabecaAtras: tras.folga,
-      entreQuadris, joelhosAtras: joelhos, coxaAoVolante: volante.y - VOLANTE_DO_REALISTA.raio * Math.cos(VOLANTE_DO_REALISTA.inclinacao * GRAU) - VOLANTE_DO_REALISTA.tubo - (y - ATE_O_ASSENTO),
+      volante: x, ...usoDe(postura),
     },
   };
+}
+
+/* a busca de quem não coube na divisão de costume: o trilho da frente corre de 580 a 800 mm do pé do para-brisa, o assento sobe ou desce, o de trás se separa até
+   600 mm, e o encosto dele deita até 40 graus; o volante sobe até 34 mm ou desce até 80. Fica a postura a que falta menos, e entre as que cabem a mais perto
+   da de costume. As alturas do teto vêm de uma tabela de 10 em 10 mm, e a postura escolhida se mede de novo */
+function outraPostura({ E, primeira, teto, foraDe, pe, usoDe, atrasDoEncosto }) {
+  const [zPB] = E.basePB;
+  const PASSO = 10;
+  let melhor = null;
+  const daAltura = [...new Set([0, -20, 20, -40, 40, 60, 80, 100].map((d) => Math.min(340, Math.max(150, primeira.altura + d))))];
+  for (const altura of daAltura) for (let recuo = 580; recuo <= 800; recuo += 20) {
+    const [y, z] = [pe + altura, zPB - recuo];
+    const fora = foraDe(y, z);
+    const x = (CONSOLE + 14 + fora) / 2;
+    const tabela = new Map();
+    const noPonto = (k) => { if (!tabela.has(k)) tabela.set(k, teto(x, k * PASSO)); return tabela.get(k); };
+    const naTabela = (zc) => { const k = Math.floor(zc / PASSO); return entre(noPonto(k), noPonto(k + 1), zc / PASSO - k); };
+    /* o encosto que dá a folga com a menor inclinação, pela altura do teto que se passa */
+    const sentado = (yH, zH, deita, alto) => { const [dy, dz] = [DO_QUADRIL_A_CABECA * Math.cos(deita * GRAU), DO_QUADRIL_A_CABECA * 0.72 * Math.sin(deita * GRAU)]; return { y: yH, z: zH, deita, folga: Math.min(...[-70, 0, 70].map((d) => alto(zH - dz + d))) - yH - dy }; };
+    const sentar = (yH, zH, [de, ate], alto) => { let m = { folga: -Infinity }; for (let g = de; g <= ate && m.folga < FOLGA_DA_CABECA + 4; g += 1) { const s = sentado(yH, zH, g, alto); if (s.folga > m.folga) m = s; } return m; };
+    const frente = sentar(y, z, [25, 42], naTabela);
+    for (let entreQuadris = 860; entreQuadris >= 600; entreQuadris -= 10) for (let desce = -100; desce <= 100; desce += 20) {
+      if (altura - desce < 150 || altura - desce > 400) continue;
+      const tras = sentar(y - desce, z - entreQuadris, [27, 40], naTabela);
+      const semVolante = { altura, sobe: 0, recuo, z, fora, x, frente, tras, joelhos: atrasDoEncosto(frente) - tras.z, entreQuadris };
+      /* o volante anda só o que a coxa pede */
+      const coxa = usoDe(semVolante).coxaAoVolante;
+      const p = { ...semVolante, sobe: Math.min(34, Math.max(0, FAIXAS_DE_USO.coxaAoVolante[0] + 3 - coxa)) - Math.min(80, Math.max(0, coxa - FAIXAS_DE_USO.coxaAoVolante[1] + 3)) };
+      const falta = foraDaFaixa(usoDe(p), 3).reduce((t, [, v]) => t + v, 0);
+      const muda = Math.abs(altura - primeira.altura) + Math.abs(recuo - primeira.recuo) + Math.abs(entreQuadris - primeira.entreQuadris) + Math.abs(desce - (primeira.altura + pe - primeira.tras.y)) + Math.abs(p.sobe);
+      const nota = -10000 * falta - muda;
+      if (!melhor || nota > melhor.nota) melhor = { ...p, nota };
+    }
+  }
+  const exato = (h) => ({ ...h, folga: (() => { const [dy, dz] = [DO_QUADRIL_A_CABECA * Math.cos(h.deita * GRAU), DO_QUADRIL_A_CABECA * 0.72 * Math.sin(h.deita * GRAU)]; return Math.min(...[-70, 0, 70].map((d) => teto(melhor.x, h.z - dz + d))) - h.y - dy; })() });
+  return { ...melhor, frente: exato(melhor.frente), tras: exato(melhor.tras) };
 }
 
 /** A cabine, o sólido que se tira da carroceria: até `funda` mm da chapa dos lados, `NO_TETO` do teto, do piso baixo entre as soleiras, e pela frente até a
