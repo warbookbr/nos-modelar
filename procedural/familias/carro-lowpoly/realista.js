@@ -30,6 +30,8 @@ const REFLEXO_DA_CHAPA_GRANDE = 1.3;
 const QUINA_DO_PE = Object.freeze({ lado: 3.5, giro: 20 });
 /* na tampa e na quina de trás do SUV a chapa é quase plana, e nela um grau de fuga da malha já quebra o reflexo em blocos: ali a malha se reparte com um terço do pedido */
 const MAIS_FINA_ATRAS = 0.35;
+/* a face da chapa à vista que se afasta mais que isto, em mm e graus, se reparte: a aresta rente não segura o meio de uma face larga, que chegava a 2 mm */
+const DA_FACE = Object.freeze({ longe: 1.4, giro: 16 });
 const DESVIO = 0.1;
 /* com a cabine aberta o vidro só assenta numa borda de 10 mm, e perde menos triângulos para não a atravessar nos cantos */
 const DESVIO_DO_VIDRO = 0.02;
@@ -50,6 +52,21 @@ const cor = (material, liso = 30) => ({ material, liso });
 const daChapa = (ponto, { campo }) => (campo ? normal(campo, ponto) : null);
 const naReta = ([a, b], y) => a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]);
 
+/* o carro com janela atrás das portas tem um terço a mais de chapa, e só cabe nos 250 mil triângulos com a normal podendo fugir um pouco mais da média */
+const reflexoDaChapa = (E) => MALHA.reflexo * (E.janelas.fixa ? REFLEXO_DA_CHAPA_GRANDE : 1);
+/* o fundo do carro e a chapa que o arco da roda corta não se veem */
+const folgaEscondida = ({ A, janelas, luzes, paraChoques }, C) => ([, y, z]) => {
+  /* a frente comprida do SUV mostra mais do fundo ao subir, e ali a chapa se afastava 1,7 mm */
+  if (y < A.ySoleira + 4) return janelas.fixa ? 3 : 6;
+  if (C.umaFace && z < luzes.traseira.zFace + 260 && y > paraChoques.traseiro.yAte && y < A.yBaseTampa + 40) return MAIS_FINA_ATRAS;
+  return y < A.R + A.raioDoArco && [A.zD, A.zT].some((zc) => Math.hypot(z - zc, y - A.R) < A.raioDoArco - 45) ? Infinity : 1;
+};
+/** A malha de uma chapa do carro, `recuo` mm para dentro: `qual` é `carro` ou `cabine`, e `fino` afrouxa a que ninguém vê. */
+export const malhaDaChapa = (E, C, { qual = 'carro', recuo = 0, fino = 1, folga = folgaEscondida(E, C), partidas } = {}) => embrulhar(C[qual], qual === 'cabine' ? C.limitesDaCabine : C.limites, {
+  ...MALHA, corda: MALHA.corda * fino * (C.semTampa && !recuo ? 0.8 : 1), giro: Math.min(30, MALHA.giro * (fino > 1 ? 1.5 : 1)), reflexo: reflexoDaChapa(E) * fino, nivel: -recuo,
+  ...(E.janelas.fixa && !recuo ? { quina: QUINA_DO_PE, alisar: 30 } : {}), ...(recuo ? {} : { daFace: DA_FACE }), folga: qual === 'cabine' ? undefined : folga, partidas,
+});
+
 /** O carro realista inteiro pelo esqueleto da família e pela opção de farol: `{ corpos, campo, contornos, linhasDasPortas, voltasDasLentes }`.
     `corpos` é uma lista de `{ parte, nome, vertices, triangulos, etiquetas }`, cada um um sólido fechado. Nas construções `portas` e `interior`, o que se move com
     uma porta traz o nome dela em `porta`, e `eixos` diz onde ela gira. Na `interior`, `usoDoInterior` traz as medidas de quem senta e o lugar das costuras. */
@@ -68,20 +85,12 @@ function montar(E, farol, comPortas, comInterior) {
 
   /* ---------------------------------------------------------------- as chapas: a de fora e as recuadas */
   const [malhas, partidas] = [new Map(), { carro: new Map(), cabine: new Map() }];
-  /* o carro com janela atrás das portas tem um terço a mais de chapa, e só cabe nos 250 mil triângulos com a normal podendo fugir um pouco mais da média */
-  const reflexo = MALHA.reflexo * (E.janelas.fixa ? REFLEXO_DA_CHAPA_GRANDE : 1);
+  const reflexo = reflexoDaChapa(E);
   /* `fino` afrouxa a malha da chapa que ninguém vê */
-  const pele = (qual, recuo, material, fino = 1, folga = folgaEscondida) => {
+  const pele = (qual, recuo, material, fino = 1, folga = undefined) => {
     const chave = `${qual} ${recuo} ${fino}`;
-    if (!malhas.has(chave)) malhas.set(chave, embrulhar(C[qual], qual === 'cabine' ? C.limitesDaCabine : C.limites, { ...MALHA, corda: MALHA.corda * fino * (C.semTampa && !recuo ? 0.8 : 1), giro: Math.min(30, MALHA.giro * (fino > 1 ? 1.5 : 1)), reflexo: reflexo * fino, nivel: -recuo, ...(E.janelas.fixa && !recuo ? { quina: QUINA_DO_PE, alisar: 30 } : {}), folga: qual === 'cabine' ? undefined : folga, partidas: partidas[qual] }));
+    if (!malhas.has(chave)) malhas.set(chave, malhaDaChapa(E, C, { qual, recuo, fino, folga, partidas: partidas[qual] }));
     return solido(malhas.get(chave), { material, liso: 30, campo: C[qual], recuo });
-  };
-  /* o fundo do carro e a chapa que o arco da roda corta não se veem */
-  const folgaEscondida = ([, y, z]) => {
-    /* a frente comprida do SUV mostra mais do fundo ao subir, e ali a chapa se afastava 1,7 mm */
-    if (y < A.ySoleira + 4) return E.janelas.fixa ? 3 : 6;
-    if (C.umaFace && z < E.luzes.traseira.zFace + 260 && y > E.paraChoques.traseiro.yAte && y < A.yBaseTampa + 40) return MAIS_FINA_ATRAS;
-    return y < A.R + A.raioDoArco && [A.zD, A.zT].some((zc) => Math.hypot(z - zc, y - A.R) < A.raioDoArco - 45) ? Infinity : 1;
   };
   let lataria = pele('carro', 0, 'lataria');
   const chapa = malhas.get('carro 0 1');
