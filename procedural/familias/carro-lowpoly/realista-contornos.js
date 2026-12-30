@@ -14,8 +14,9 @@ const DA_PORTA_AO_VIDRO = 21;
 /** O raio dos cantos do vão de uma janela do lado, em mm. */
 export const CANTO_DA_JANELA = 46;
 /* o raio da borda da frente da porta, ao pé da coluna, e a folga dela à ponta da janela, em mm. A curva corta o canto por dentro, e no carro de cintura baixa ou de
-   para-brisa deitado ela passava por cima da ponta: a chapa entre as duas furava, e a fresta abria até 11 mm. Ali o raio encolhe até a folga caber */
-const [RAIO_DA_FRENTE, DA_PONTA] = [260, 5];
+   para-brisa deitado ela passava por cima da ponta: a chapa entre as duas furava, e a fresta abria até 11 mm. Nele a ponta da janela recua até a folga caber, e a curva é
+   mais larga: a de 260 trocava de sentido onde o lado encontra a cabine */
+const [RAIO_DA_FRENTE, RAIO_SOBRE_A_PONTA, DA_PONTA] = [260, 320, 5];
 /* o tamanho aceito em 2026-12-28 com a linha 3 mm para dentro da ponta: a fresta dele chega a 11,1 mm num ponto, e soltá-la muda a forma aceita */
 const ACEITO_SOBRE_A_PONTA = Object.freeze({ comprimento: 4400, largura: 1850, altura: 1150, entreEixos: 0.617, comprimentoDoTeto: 0.297, inclinacaoDoParaBrisa: 60, alturaDaCintura: 0.62, diametroPneu: 0.52 });
 /** Quanto a ponta da frente da janela, de cantos redondos, fica para dentro da linha da porta, em mm: negativo é para fora. */
@@ -24,14 +25,14 @@ export function folgaDaPonta(linha, janela) {
   return Math.min(...repartir(arredondar(janela, CANTO_DA_JANELA, 8), 4, true).filter((p) => p[0] > zPonta - 250).map((p) => (cortesNaAltura(linha, p[1]).some((z) => z >= p[0]) ? 1 : -1) * ateOContorno(p, linha)));
 }
 
+/* o contorno cortado em pé num z: o que passa dele para a frente sai */
+const semAPonta = (pts, z) => limparContorno(pts.flatMap((a, i) => { const b = pts[(i + 1) % pts.length]; const corta = (a[0] <= z) !== (b[0] <= z) ? [[z, a[1] + ((b[1] - a[1]) * (z - a[0])) / (b[0] - a[0])]] : []; return [...(a[0] <= z ? [a] : []), ...corta]; }));
 /** Os contornos do lado do carro: `{ janelas, faixas, triangulo, portas }`. `janelas` são os vãos; `faixas`, os recortes de vidro da lataria, com os
     vãos de cada um (o sedã tem uma faixa só, com a coluna em preto no meio); `triangulo`, a peça preta na ponta da janela da frente, onde nasce o
     pé do retrovisor; e `portas`, a linha fechada de cada uma. */
 export function contornosDoLado(E, e) {
   const { A } = E;
   const janelas = Object.fromEntries(Object.entries(E.janelas).map(([k, pts]) => [k, limparContorno(pts.map(([z, y]) => [z, Math.max(y, A.yCintura + PE_DA_JANELA)]))]));
-  const faixas = [['dianteira', 'traseira'], ['fixa']].map((grupo) => grupo.filter((k) => janelas[k])).filter((g) => g.length)
-    .map((vaos) => ({ vaos, contorno: vaos.length > 1 ? uniaoDeJanelas(janelas.dianteira, janelas.traseira) : janelas[vaos[0]] }));
   const d = DA_PORTA_AO_VIDRO * Math.max(1, e);
   const portas = Object.fromEntries(Object.entries(E.portas).map(([nome, pts]) => {
     const janela = janelas[nome];
@@ -40,10 +41,15 @@ export function contornosDoLado(E, e) {
     /* entre duas janelas a linha corre no meio da coluna, com a mesma chapa de cada lado */
     const aColuna = nome === 'traseira' && janelas.fixa ? (Math.min(...janela.map((p) => p[0])) - Math.max(...janelas.fixa.map((p) => p[0]))) / 2 : d;
     const com = (raio) => linhaDaPorta(nome, pts, janela, Math.max(...janela.map((p) => p[1])) + d, aColuna, A, raio);
-    let linha = com(RAIO_DA_FRENTE);
-    if (nome === 'dianteira' && !Object.entries(ACEITO_SOBRE_A_PONTA).every(([k, v]) => E.p?.[k] === v)) for (let raio = RAIO_DA_FRENTE - 10; raio >= 40 && folgaDaPonta(linha, janela) < DA_PONTA; raio -= 10) linha = com(raio);
-    return [nome, linha];
+    const linha = com(RAIO_DA_FRENTE);
+    if (nome !== 'dianteira' || folgaDaPonta(linha, janela) >= DA_PONTA || Object.entries(ACEITO_SOBRE_A_PONTA).every(([k, v]) => E.p?.[k] === v)) return [nome, linha];
+    const larga = com(RAIO_SOBRE_A_PONTA);
+    const zPonta = Math.max(...janela.map((p) => p[0]));
+    for (let recua = 2; recua <= 60 && folgaDaPonta(larga, janelas.dianteira) < DA_PONTA; recua += 2) janelas.dianteira = semAPonta(janela, zPonta - recua);
+    return [nome, larga];
   }));
+  const faixas = [['dianteira', 'traseira'], ['fixa']].map((grupo) => grupo.filter((k) => janelas[k])).filter((g) => g.length)
+    .map((vaos) => ({ vaos, contorno: vaos.length > 1 ? uniaoDeJanelas(janelas.dianteira, janelas.traseira) : janelas[vaos[0]] }));
   return { janelas, faixas, triangulo: trianguloDoRetrovisor(janelas.dianteira, e), portas };
 }
 
