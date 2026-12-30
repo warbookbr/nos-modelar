@@ -22,6 +22,7 @@ export const AJUDA = `npm run robo -- <comando> [argumentos]
   realista <medir|conferir|ver|ferramentas> ...   o nível realista
   realista juri [pasta]                           as figuras do júri cego do realista; padrão: tmp/robo/juri
   exportar <gravar|realista|unity|blender> ...    os dois níveis (ou um desenho com --desenho=A) e o realista até o programa de jogo
+      exportar gravar --varredura                 mede o contorno entre os níveis na varredura densa (12 rumos, 6 instantes por movimento; cerca de 1 min)
   --ajuda                 esta mensagem`;
 
 const gravar = (arquivo, bytes) => { mkdirSync(dirname(arquivo), { recursive: true }); writeFileSync(arquivo, bytes); console.log(`${arquivo}: ${bytes.length} bytes`); };

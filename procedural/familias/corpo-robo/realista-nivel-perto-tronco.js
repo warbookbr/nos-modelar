@@ -1,4 +1,4 @@
-/* realista-nivel-perto-tronco.js — a cintura, o tronco, o pescoço e a cabeça do nível de computador, sobre as mesmas superfícies do realista: peito em V com a linha de painel, costas com a calha, caixa lombar, cabo, capacete, visor com moldura e luz e as cápsulas. Tudo num osso só, o tronco. Milímetro. */
+/* realista-nivel-perto-tronco.js — a cintura, o tronco, o pescoço e a cabeça do nível de computador, sobre as mesmas superfícies do realista: peito em V com a linha de painel, costas com a calha, caixa lombar, capacete, visor com moldura e luz e as cápsulas. Tudo num osso só, o tronco. Milímetro. */
 import { aneis, cilindro, forma, juntar, prisma, remendo, tubo, volta, voltaRedonda } from './realista-nivel-perto-formas.js';
 import { corpoDoTronco } from './realista-tronco-peito.js';
 import { loft, porAltura } from './realista-tronco-pecas.js';
@@ -25,7 +25,7 @@ function cintura(um, p, g, motor) {
   /* o disco com a saia que desce por fora do motor, sem encostar */
   um('disco-da-cintura', 'preto', aneis(giro([[63.5, de + 0.2], [64, de - 7], [66.5, c + 44.5], [63, c + 48]], 8)));
   um('nucleo-da-cintura', 'preto', cilindro([0, c + 66, 0], 1, 26, c + 50, c + 92, 6));
-  um('flange-da-cintura', 'prata', cilindro([0, c + 49, 0], 1, 68.5, c + 46, c + 52, 10, { fase: 0 }));
+  um('flange-da-cintura', 'prata', cilindro([0, c + 49, 0], 1, 68.5, c + 46, c + 52, 8, { fase: 0 }));
   const corte = [[c + 49, -26], [c + 49, 43], [c + 56, 43], [c + 80, 35], [c + 80, -26]];
   um('garfo-da-cintura', 'preto', juntar(LADOS.map((s) => prisma(0, corte, Math.min(s * 28, s * 50), Math.max(s * 28, s * 50)))));
   const C = loft([{ h: c + 36, a: 75, b: 72, r: 72 }, { h: c + 62, a: 77, b: 74, r: 74 }, { h: c + 92, a: 70, b: 68, r: 68 }]);
@@ -61,13 +61,12 @@ function peito(um, p, L) {
 
   /* as costas: a calha escura no vão entre as omoplatas */
   const tira = (x0, x1, h0, h1, q) => remendo(L, (s, t) => { const h = h0 + (h1 - h0) * t, x = x0 + (x1 - x0) * s; return [L.uDeX(x, h, true), h]; }, q);
-  um('calha-das-costas', 'preto', tira(-6, 6, c + 150, o + 42, { n: 2, m: 4, fora: 1.6, grossura: 5 }));
+  um('calha-das-costas', 'preto', tira(-6, 6, c + 150, o + 42, { n: 2, m: 3, fora: 1.6, grossura: 5 }));
 
-  /* a caixa lombar e o cabo que sai dela para a cintura */
+  /* a caixa lombar, assentada nas costas */
   const y0 = c + 92, y1 = c + 143, m = (y0 + y1) / 2;
   um('caixa-lombar', 'prata', prisma(1, [[-40, -62], [-86, -68], [-100, -40], [-100, 40], [-86, 68], [-40, 62]], y0, y1, { chanfro: 5 }));
   um('puxador-da-caixa', 'preto', prisma(2, [[-22, m - 6], [22, m - 6], [22, m + 8], [-22, m + 8]], -102, -97));
-  um('cabo-da-bateria', 'preto', tubo([[62, m - 6, -68], [76, m - 10, -62], [75, c + 80, -48], [52, c + 73, -24]], 4.3, 4, [true, true]));
 }
 
 /* o colar e o aro em que o motor de ombro sai do tronco */
@@ -80,8 +79,8 @@ function ombros(um, p, flange) {
 }
 
 function pescoco(um, { pescoco: py, cabeca: cy, topoDoTronco: topo, folga: g }) {
-  um('colar-do-pescoco', 'preto', achatar(aneis(giro([[60, topo - 8], [52, topo + 10], [44, py - g]], 8)), 0.78, -5));
-  um('giro-do-pescoco', 'prata', cilindro([0, py + 2, 0], 1, 49.4, py - g - 0.4, py + 5, 8, { fase: 0 }));
+  um('colar-do-pescoco', 'preto', achatar(aneis(giro([[60, topo - 8], [44, py - g]], 8)), 0.78, -5));
+  um('giro-do-pescoco', 'prata', cilindro([0, py + 2, 0], 1, 49.4, py - g - 0.4, py + 5, 6, { fase: 0 }));
   um('coluna-do-pescoco', 'preto', aneis([[py + 4, 42, 36, 30, 0, -4], [py + 14, 28, 24, 21, 0, 0], [py + 37, 22, 16, 6, 0, 0]].map(voltaRedonda(6))));
   um('tambor-da-cabeca', 'preto', cilindro([0, cy, -6], 0, 12.4, -44, 44, 5));
   um('faces-do-cranio', 'preto', juntar(LADOS.map((s) => prisma(0, [[cy - 13, -6], [cy - 9, -15], [cy + 22, -26], [cy + 22, 14], [cy - 9, 3]], Math.min(s * 32, s * 43), Math.max(s * 32, s * 43)))));
@@ -118,19 +117,16 @@ function cabeca(um, H, piso) {
   for (const s of LADOS) {
     const lado = s > 0 ? 'E' : 'D', u = (s * 108) / VOLTA, c = L.afastado(u, em(0.36), 0), B = base(L.normal(u, em(0.36)), [0, 1, 0]);
     const roda = (r, d, n) => Array.from({ length: n }, (_, k) => [0, 1, 2].map((e) => c[e] + (B.u[e] * Math.cos((2 * Math.PI * k) / n) + B.v[e] * Math.sin((2 * Math.PI * k) / n)) * r + B.w[e] * d));
-    um(`capsula.${lado}`, 'prata', aneis([roda(27, -5, 10), roda(25, 8.5, 10)]));
-    um(`miolo-da-capsula.${lado}`, 'preto', aneis([roda(20, 7, 8), roda(17, 11, 8)]));
+    um(`capsula.${lado}`, 'prata', aneis([roda(27, -5, 8), roda(25, 8.5, 8)]));
+    um(`miolo-da-capsula.${lado}`, 'preto', aneis([roda(20, 7, 6), roda(17, 11, 6)]));
     um(`queixo.${lado}`, 'prata', remendo(L, (a_, t) => [s * (0.19 + 0.17 * a_), em(0.06 + 0.04 * a_) + (em(0.2) - em(0.06 + 0.04 * a_)) * t], { n: 2, m: 2, fora: 5, grossura: 6 }));
   }
   um('nuca', 'prata', remendo(L, (s, t) => { const u = 0.39 + 0.22 * s, a_ = em(0.09), b = borda(u) - 4; return [u, a_ + (b - a_) * t]; }, { n: 3, m: 3, fora: 4.4, grossura: 6 }));
-  const olho = L.afastado(-21 / VOLTA, em(0.43), 3), B_ = base(L.normal(-21 / VOLTA, em(0.43)));
-  const rodaDaLente = (r, d) => Array.from({ length: 6 }, (_, k) => [0, 1, 2].map((e) => olho[e] + (B_.u[e] * Math.cos((Math.PI * k) / 3) + B_.v[e] * Math.sin((Math.PI * k) / 3)) * r + B_.w[e] * d));
-  um('lente-da-camera', 'prata', aneis([rodaDaLente(5.5, -1), rodaDaLente(4, 2.2)]));
-  um('filete-de-tras', 'luz', remendo(L, (a_, t) => [0.5 + 0.07 * (2 * a_ - 1), em(0.56) - 4 + 11 * t], { n: 4, m: 2, fora: 10.6, grossura: 4 }));
+  um('filete-de-tras', 'luz', remendo(L, (a_, t) => [0.5 + 0.07 * (2 * a_ - 1), em(0.56) - 4 + 11 * t], { n: 4, m: 2, fora: 10.6, grossura: 6 }));
 }
 
 function calota(L, borda, n) {
-  const niveis = [0, 0.4, 0.75], V = [], F = [], ocultas = new Set();
+  const niveis = [0, 0.42, 0.82], V = [], F = [], ocultas = new Set();
   for (const t of niveis) for (let i = 0; i < n; i += 1) { const u = i / n, b = borda(u); V.push(L.afastado(u, b + (L.h1 - b) * t ** 0.85, 5.5)); }
   const J = niveis.length, id = (j, i) => j * n + (i % n);
   for (let j = 0; j + 1 < J; j += 1) for (let i = 0; i < n; i += 1) F.push(...(i < n / 2 ? [[id(j, i), id(j, i + 1), id(j + 1, i + 1)], [id(j, i), id(j + 1, i + 1), id(j + 1, i)]] : [[id(j, i), id(j, i + 1), id(j + 1, i)], [id(j, i + 1), id(j + 1, i + 1), id(j + 1, i)]]));

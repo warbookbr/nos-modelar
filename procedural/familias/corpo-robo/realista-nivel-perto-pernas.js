@@ -1,5 +1,5 @@
-/* realista-nivel-perto-pernas.js — a bacia e as pernas do nível de computador, com as tabelas de medida do realista em poucas seções: bacia, motores do quadril à vista, coxa, joelho de tambor, canela com a tampa de trás, garfo, bielas e sapato. Milímetro, lado esquerdo e o espelho. */
-import { aneis, cilindro, contorno, juntar, prisma, tubo } from './realista-nivel-perto-formas.js';
+/* realista-nivel-perto-pernas.js — a bacia e as pernas do nível de computador, com as tabelas de medida do realista em poucas seções: bacia, motores do quadril à vista, coxa, joelho de tambor, canela com a tampa de trás, garfo, bielas e calçado. Milímetro, lado esquerdo e o espelho. */
+import { aneis, cilindro, contorno, juntar, prisma } from './realista-nivel-perto-formas.js';
 import { oval, perfil } from './realista-pernas-loft.js';
 import { doisLados } from './realista-partes.js';
 import { circulo } from './realista-solidos.js';
@@ -25,6 +25,7 @@ export function pernas(f, a) {
     const [w, tras, frente, e] = linhas(h);
     return anel(h, { u: 0, v: 0, um: w, ua: w, vm: tras, va: frente, e }, 8);
   })) });
+
   meio.push({ nome: 'aros-dos-motores', osso: 'bacia', material: 'preto', ...juntar([-1, 1].map((s) => cilindro([s * miolo, p.quadril, 0], 0, 37, Math.min(s * (miolo - 2.5), s * (miolo + 1.9)), Math.max(s * (miolo - 2.5), s * (miolo + 1.9)), 5))) });
 
   /* ---- quadril */
@@ -57,7 +58,7 @@ export function pernas(f, a) {
   /* ---- joelho: o tambor escuro preso à coxa pela metade de trás */
   const apoio = [90, 150, 204].map((t) => [p.joelho + raioDoJoelho * Math.sin(t * RAD), raioDoJoelho * Math.cos(t * RAD)]);
   um('apoio-do-joelho', 'coxa', 'prata', prisma(0, contorno([...apoio, [p.joelho, -20], [p.joelho + 56, -24], [p.joelho + 56, 18], [p.joelho + 42, 20]]), x - meiaDoJoelho, x + meiaDoJoelho));
-  um('aro-do-joelho', 'coxa', 'preto', cilindro([x, p.joelho, 0], 0, 45.4, x - 17.5, x + 17.5, 8));
+  um('aro-do-joelho', 'coxa', 'preto', cilindro([x, p.joelho, 0], 0, 45.4, x - 17.5, x + 17.5, 12));
 
   /* ---- canela */
   const cimo = p.joelho - joelho.diametro / 2 - g - 1, meiaDaCanela = 42, chapaDoGarfo = 7.5, faceDoJoelho = joelho.espessura / 2 + g;
@@ -65,17 +66,16 @@ export function pernas(f, a) {
   um('bochechas-do-joelho', 'canela', 'prata', juntar([-1, 1].map((s) => prisma(0, bochecha, Math.min(x + s * faceDoJoelho, x + s * (faceDoJoelho + 8)), Math.max(x + s * faceDoJoelho, x + s * (faceDoJoelho + 8))))));
   um('tampas-do-joelho', 'canela', 'preto', juntar([-1, 1].map((s) => { const c0 = x + s * (faceDoJoelho + 8); return cilindro([x, p.joelho, 0], 0, 27, c0 - (s > 0 ? 1.5 : 3.4), c0 + (s > 0 ? 3.4 : 1.5), 8); })));
   const linhasDaCanela = perfil([[108, 21, 3, 15, 3], [140, 29, 0, 19, 3], [160, 35, -8, 21, 3.4], [178, 41, -24, 22, 3.8], [210, 42, -35, 26, 3.2], [252, 42, -43, 29, 2.8], [295, 40, -42, 31, 2.8], [cimo, 35.5, -30, 27, 4]]);
-  const voltaDaCanela = (h, entra = 0) => {
-    const [w, tras, frente, e] = linhasDaCanela(h), m = (frente - tras) / 2;
+  /* `atras` puxa só a face de trás: a tampa que o realista tem ali é o próprio volume, e não uma chapa posta por fora */
+  const voltaDaCanela = (h, entra = 0, atras = null) => {
+    const [w, daTabela, frente, e] = linhasDaCanela(h), tras = atras ?? daTabela, m = (frente - tras) / 2;
     return anel(h, { u: x, v: (frente + tras) / 2, um: w - entra, ua: w - entra, vm: m - entra, va: m - entra, e }, 8);
   };
-  um('canela', 'canela', 'prata', aneis([voltaDaCanela(108, 2), voltaDaCanela(182), voltaDaCanela(272), voltaDaCanela(cimo, 3)]));
-  um('caixa-da-canela', 'canela', 'prata', prisma(2, [[x - 23.5, 214], [x - 14, 206.5], [x + 14, 206.5], [x + 23.5, 214], [x + 23.5, 286], [x + 14, 293.5], [x - 14, 293.5], [x - 23.5, 286]], -55, -41));
+  um('canela', 'canela', 'prata', aneis([voltaDaCanela(108, 2), voltaDaCanela(208, 0, -49), voltaDaCanela(284, 0, -51), voltaDaCanela(cimo, 3)]));
   const garfo = [[215, 19], [215, -22], [130, -17], [p.tornozelo - 12, -8], [p.tornozelo - 12, 8], [130, 16]];
   um('garfo-da-canela', 'canela', 'prata', juntar([-1, 1].map((s) => prisma(0, garfo, Math.min(x + s * (meiaDaCanela - chapaDoGarfo), x + s * meiaDaCanela), Math.max(x + s * (meiaDaCanela - chapaDoGarfo), x + s * meiaDaCanela)))));
   const dentroDoGarfo = meiaDaCanela - chapaDoGarfo;
   um('alma-do-garfo', 'canela', 'preto', prisma(2, [[x - dentroDoGarfo - 1, p.tornozelo + 33.5], [x + dentroDoGarfo + 1, p.tornozelo + 33.5], [x + 26, 172], [x - 26, 172]], -5, 1));
-  um('bielas-da-canela', 'canela', 'prata', juntar([-13, 13].map((dx) => tubo([[x + dx, 108, -12], [x + dx, 170, -20]], 3.6, 3, [true, true]))));
 
   /* ---- tornozelo */
   um('cubo-do-tornozelo', 'tornozelo', 'preto', cilindro([0, p.tornozelo, 0], 0, 10, lado.centro[0] - lado.diametro / 2, tornozelo.centro[0] - tornozelo.espessura / 2 - 1.5, 6));
@@ -83,7 +83,7 @@ export function pernas(f, a) {
   /* ---- pé: o sapato e a sola do realista em poucas seções */
   const planta = perfil([[p.calcanhar, 25, 30], [p.calcanhar + 9, 34.5, 42], [-42, 38.5, 45], [-18, 40, 39.8], [8, 40.5, 37.8], [36, 41.5, 41], [62, 40.5, 37], [88, 37, 29.5], [108, 32, 23.5], [p.ponta, 21, 19]]);
   const pe = (zs, base_, teto_, largura, ev, n, volta_ = oval) => aneis(zs.map(([z, entra]) => {
-    const [w] = planta(z), t = teto_(z), m = (base_ + t) / 2, alt = (t - base_) / 2;
+    const [w] = planta(z), t = teto_(z), de = base_(z), m = (de + t) / 2, alt = (t - de) / 2;
     return volta_({ u: x, v: m, um: w + largura - entra, ua: w + largura - entra, vm: alt - entra * 0.35, va: alt - entra, e: 3.6, ev }, n).map(([px, py]) => [px, py, z]);
   }), { vinco: 45 });
   /* meia volta de fase: a face de baixo da sola é uma aresta, e não um ponto, e é ela que apoia o peso */
@@ -91,12 +91,10 @@ export function pernas(f, a) {
     const t = (2 * Math.PI * (i + 0.5)) / n, q = (k, x) => Math.sign(k) * Math.abs(k / Math.cos(Math.PI / n)) ** (2 / x), c = q(Math.cos(t), e), d = q(Math.sin(t), ev);
     return [u + c * (c < 0 ? a : ua) * (d < 0 && Math.abs(c) < 0.9 ? 1.3 : 1), v + d * (d < 0 ? vm : 0.82 * va)];
   });
-  um('sola', 'pe', 'preto', pe([[p.calcanhar, 6], [-30, 0], [34, 0], [88, 0], [p.ponta, 5]], 0, (z) => planta(z)[1], 0, 2.5, 8, chata));
-  /* a gola em que o tornozelo entra, aberta para fora */
-  um('colar-do-pe', 'pe', 'preto', aneis(Array.from({ length: 5 }, (_, i) => {
-    const t = (60 + (240 * i) / 4) * RAD, no = (r, y) => [x + 0.72 * r * Math.cos(t), y, r * Math.sin(t)];
-    return [no(24, 33), no(31.5, 33), no(29, 50), no(24, 50)];
-  })));
+  /* um calçado só: a sola embaixo e, dentro dela, o corpo alto até a biqueira romba */
+  um('sola', 'pe', 'preto', pe([[p.calcanhar, 6], [-30, 0], [70, 0], [p.ponta, 5]], () => 0, () => 13, 0.5, 4, 8, chata));
+  const peito = (z) => Math.max(planta(z)[1], 33);
+  um('corpo-do-pe', 'pe', 'preto', pe([[p.calcanhar + 2, 4], [-30, 0], [36, 0], [86, 0], [p.ponta - 3, 4]], () => 2, peito, 0, 3.4, 8));
   const z0 = lado.espessura / 2 + g, orelha = [[x - 17, 28], [x + 17, 28], [x + 8, p.tornozelo + 10], [x - 8, p.tornozelo + 10]];
   um('orelhas-do-pe', 'pe', 'preto', juntar([-1, 1].map((s) => prisma(2, orelha, Math.min(s * z0, s * (z0 + 6.5)), Math.max(s * z0, s * (z0 + 6.5))))));
 

@@ -1,7 +1,7 @@
 /* niveis.mjs — os dois níveis de detalhe do robô realista e o que os compara: os tetos do plano, o contorno na distância da troca, a folga entre as faces planas dos motores e a
  * peça contra peça. Sem arquivo e sem motor de jogo; o pacote e as provas são de `exportar.mjs`. Milímetro. */
 import { cinematicaDireta, lerClipe, prepararEsqueleto } from '../../modulos/movimento/src/cinematica.js';
-import { girar, menos, soma, vezes } from '../../modulos/movimento/src/vetor.js';
+import { giroNoEixo, girar, menos, soma, vezes } from '../../modulos/movimento/src/vetor.js';
 import { FRACOES } from '../../modulos/pacote-gltf/src/index.js';
 import { montarNivelCelular } from '../../procedural/familias/corpo-robo/realista-nivel-celular.js';
 import { montarNivelPerto } from '../../procedural/familias/corpo-robo/realista-nivel-perto.js';
@@ -103,10 +103,29 @@ export function contornoEntreNiveis(a, b, { poses = POSES_DO_CONTORNO, rumos = R
   return pior;
 }
 
-/* ---- a folga entre as faces planas do disco e do suporte ---- */
-export const FOLGA_IGUAL = 0.1, ALCANCE_DO_SUPORTE = 12;
+/* a varredura densa: cada movimento em instantes iguais, visto de 12 rumos; só de meia volta, porque a sombra de trás é o espelho da de frente */
+export const INSTANTES_DA_VARREDURA = 6;
+export const RUMOS_DA_VARREDURA = Object.freeze(Array.from({ length: 12 }, (_, i) => i * 15));
+/** O contorno nas vistas da varredura densa, de 576 vistas; leva cerca de um minuto, e por isso é opção do comando e não caso do teste. */
+export function varrerContorno(a, b) {
+  const poses = a.movimentos.flatMap((m) => Array.from({ length: INSTANTES_DA_VARREDURA }, (_, k) => [m.id, k / INSTANTES_DA_VARREDURA]));
+  return contornoEntreNiveis(a, b, { poses, rumos: RUMOS_DA_VARREDURA });
+}
+/* as vistas em que a varredura densa achou o contorno acima do teto, com as poses e os rumos de `contornoEntreNiveis` dentro dele, e as que ficaram mais perto do teto depois da correção */
+export const PIORES_VISTAS = Object.freeze([
+  ['virar', 2 / 6, 105], ['virar', 2 / 6, 150], ['virar', 5 / 6, 90], ['virar', 5 / 6, 30], ['medir', 5 / 6, 60], ['andar-lento', 0, 120], ['andar-lento', 0, 165], ['pegar', 3 / 6, 30], ['agachar', 4 / 6, 15],
+  ['medir', 1 / 6, 150], ['andar', 1 / 6, 90],
+]);
+/** O pior contorno entre as `PIORES_VISTAS`. */
+export function contornoNasPiores(a, b, { pecasDeB = b.blocos } = {}) {
+  return PIORES_VISTAS.map(([id, parte, rumo]) => contornoEntreNiveis(a, b, { poses: [[id, parte]], rumos: [rumo], pecasDeB })).reduce((pior, x) => (x.pontos > pior.pontos ? x : pior));
+}
 
-/* a distância do raio que sai de `p` no sentido `s` do eixo `e` até o triângulo, ou nada */
+/* ---- a folga entre as faces planas do disco e do suporte ---- */
+export const FOLGA_IGUAL = 0.1, VARIACAO_NO_CURSO = 0.3, ALCANCE_DO_SUPORTE = 12;
+const GRAU = Math.PI / 180;
+
+/* a distância do raio que sai de `p` no sentido `s` do eixo `e` até o triangulo, ou nada */
 function noEixo(p, e, s, [a, b, c]) {
   const u = (e + 1) % 3, v = (e + 2) % 3, det = (b[u] - a[u]) * (c[v] - a[v]) - (b[v] - a[v]) * (c[u] - a[u]);
   if (Math.abs(det) < 1e-9) return null;
@@ -114,12 +133,15 @@ function noEixo(p, e, s, [a, b, c]) {
   return i < -1e-6 || j < -1e-6 || i + j > 1 + 1e-6 ? null : s * (a[e] + i * (b[e] - a[e]) + j * (c[e] - a[e]) - p[e]);
 }
 
-/** Em cada face plana de cada motor, a distância pelo eixo até a peça do osso que ele gira: `{ "osso +": mm }`. Sem suporte até `ALCANCE_DO_SUPORTE`, a face não entra. */
-export function folgasDasFaces(robo, pecas = robo.blocos) {
+/** Em cada face plana de cada motor, a distância pelo eixo até a peça do osso que ele gira: `{ "osso +": mm }`. Sem suporte até `ALCANCE_DO_SUPORTE`, a face não entra.
+ * `graus` dá o angulo da junta de cada motor; sem ele, o repouso. */
+export function folgasDasFaces(robo, pecas = robo.blocos, graus = () => 0) {
   const saida = {};
   for (const m of pecas.filter((q) => q.motor)) {
     const { osso, eixo: e, centro, diametro, espessura } = m.motor, meio = m.vertices.reduce((s, v) => s + v[e] / m.vertices.length, 0);
     const tris = pecas.filter((q) => q.osso === osso && !q.motor).flatMap((q) => q.faces.map((f) => f.map((i) => q.vertices[i])));
+    /* o suporte que gira `g` graus em volta do motor é o mesmo que o ponto de medida girar `-g` em volta do eixo do osso */
+    const junta = robo.motores.ossos.find((o) => o.nome === osso), pivo = vezes(junta.pivo, 1000), giro = giroNoEixo(Object.values(junta.eixos)[0], -graus(junta) * GRAU);
     for (const s of [1, -1]) {
       let menor = null;
       for (const r of [0, 0.3, 0.55]) for (let k = 0; k < (r ? 16 : 1); k += 1) {
@@ -127,12 +149,33 @@ export function folgasDasFaces(robo, pecas = robo.blocos) {
         /* a face é a do disco gerado, e não a do arranjo: um disco deslocado muda a folga */
         p[e] = meio + (s * espessura) / 2;
         p[(e + 1) % 3] += r * (diametro / 2) * Math.cos(t); p[(e + 2) % 3] += r * (diametro / 2) * Math.sin(t);
-        for (const tri of tris) { const d = noEixo(p, e, s, tri); if (d !== null && d > -1 && d <= ALCANCE_DO_SUPORTE && (menor === null || d < menor)) menor = d; }
+        const no = soma(pivo, girar(giro, menos(p, pivo)));
+        for (const tri of tris) { const d = noEixo(no, e, s, tri); if (d !== null && d > -1 && d <= ALCANCE_DO_SUPORTE && (menor === null || d < menor)) menor = d; }
       }
       if (menor !== null) saida[`${osso} ${s > 0 ? '+' : '-'}`] = menor;
     }
   }
   return saida;
+}
+
+/* o repouso, os dois extremos do limite da junta e o meio entre eles */
+const NO_CURSO = Object.freeze({ repouso: () => 0, minimo: ([de]) => de, meio: ([de, ate]) => (de + ate) / 2, maximo: ([, ate]) => ate });
+
+/** `folgasDasFaces` no curso de cada junta: `{ "osso +@minimo": mm }`. */
+export function folgasNoCurso(robo, pecas = robo.blocos) {
+  return Object.fromEntries(Object.entries(NO_CURSO).flatMap(([nome, angulo]) => Object.entries(folgasDasFaces(robo, pecas, (junta) => angulo(Object.values(junta.limites)[0]))).map(([face, mm]) => [`${face}@${nome}`, mm])));
+}
+
+/** As faces cuja folga muda mais de `VARIACAO_NO_CURSO` no curso, ou que perdem o suporte em parte dele (`mm` nulo). */
+export function variacoesNoCurso(folgas) {
+  const por = {};
+  for (const [k, mm] of Object.entries(folgas)) { const [face, onde] = k.split('@'); (por[face] ??= {})[onde] = mm; }
+  return Object.entries(por).flatMap(([face, f]) => {
+    const v = Object.values(f);
+    if (v.length < Object.keys(NO_CURSO).length) return [{ face, mm: null, em: Object.keys(f) }];
+    const mm = Math.max(...v) - Math.min(...v);
+    return mm > VARIACAO_NO_CURSO ? [{ face, mm, em: f }] : [];
+  });
 }
 
 /** As faces cuja folga muda mais de `FOLGA_IGUAL` de um nível para o outro, e as que só um deles tem. */

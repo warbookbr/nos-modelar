@@ -1,6 +1,6 @@
 /* realista-nivel-celular.js — o robô realista no nível de celular, e de longe no computador: os 24 ossos comuns, um motor por eixo de 4 a 10 lados e cada volume refeito com poucas
-   seções, medidas do mesmo arranjo e das mesmas superfícies do realista. Sem parafuso, cabo, linha de painel nem luz. Dois materiais, porque o exportador não leva cor por vértice:
-   a pintura prata e o preto, que fica com os motores, o visor, a cintura, o pescoço, as peças pequenas do tornozelo, as cápsulas da cabeça e os sapatos. Milímetro no repouso, lado esquerdo (+x); o direito é o espelho. */
+   seções, medidas do mesmo arranjo e das mesmas superfícies do realista. Sem parafuso, cabo, linha de painel nem luz. Dois materiais, que o pacote junta num só com a cor no vértice:
+   a pintura prata, que inclui a gola, o foco do visor, os dedos e as tampas do quadril, e o preto, que fica com os motores, o visor, a cintura, o pescoço, o pé, o polegar, as peças pequenas do tornozelo, as cápsulas da cabeça e as solas. Milímetro no repouso, lado esquerdo (+x); o direito é o espelho. */
 import { arranjoDoRealista } from './realista-arranjo.js';
 import { casca, espelhar, faixa, prisma } from './carcaca-solidos.js';
 import { oval, perfil } from './realista-pernas-loft.js';
@@ -17,6 +17,8 @@ export const LADOS_DO_NIVEL = Object.freeze({
 export const TETO = Object.freeze({ triangulos: 1800, vertices: 2250 });
 
 const RAD = Math.PI / 180;
+const mistura = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const soma = (a, b) => a.map((v, i) => v + b[i]);
 /* o anel no plano horizontal à altura `h`, a partir de pontos (x, z) */
 const deitado = (h, pontos) => pontos.map(([x, z]) => [x, h, z]);
 /* os `n` pontos de uma volta oval deitada: o primeiro em +x */
@@ -46,15 +48,16 @@ function bacia(um, { p, motores }) {
   const cintura = motores.tronco, inclinar = motores['quadril-inclinar.E'];
   const teto = cintura.centro[1] - cintura.espessura / 2 + 0.3, miolo = inclinar.centro[0] + inclinar.espessura / 2 + 0.5, q = p.quadril;
   /* altura, meia largura, trás, frente, canto */
-  const secoes = [[q - 48, 30, 42, 46, 2.6], [q + 44, miolo, 57, 59, 3.2], [teto, 90, 58, 60, 3.6]];
+  const secoes = [[q - 48, 30, 42, 46, 2.6], [q + 44, miolo, 57, 59, 3.2], [teto, 91.5, 58.8, 60.8, 3.6]];
   um('bacia', 'bacia', 'prata', casca(secoes.map(([h, w, tras, frente, e]) => roda(h, 6, { u: 0, v: 0, um: w, ua: w, vm: tras, va: frente, e })), 80));
 }
 
 /* a cintura sobre o motor: o tambor preto */
 function cintura(um, { p, motores }) {
   const motor = motores.tronco, de = motor.centro[1] + motor.espessura / 2 + 3.2, c = p.cintura;
-  const volta = (h, r) => roda(h, 8, { u: 0, v: 0, um: r, ua: r, vm: r, va: r });
-  um('cintura', 'tronco', 'preto', casca([volta(de, 67), volta(c + 87, 61.5)], 70));
+  /* oval: um pouco mais largo de lado que de frente, para acompanhar a carenagem dos dois rumos */
+  const volta = (h, lado, atras, frente) => roda(h, 8, { u: 0, v: 0, um: lado, ua: lado, vm: atras, va: frente });
+  um('cintura', 'tronco', 'preto', casca([volta(de, 67.3, 65.4, 64.4), volta(c + 87, 63.9, 62.2, 61.4)], 70));
 }
 
 /* as voltas do tronco, na fração da superfície do realista: 0 na frente, 0,25 no lado +x, 0,5 atrás */
@@ -70,20 +73,21 @@ function tronco(um, { p }) {
   const frente = (u) => Math.cos(2 * Math.PI * u);
   const anel = (h, fora) => VOLTAS.map((u) => L.afastado(u, typeof h === 'function' ? h(u) : h, fora(frente(u))));
   um('tronco', 'tronco', 'prata', casca([
-    anel(c + 84, () => 2.4),
-    anel((u) => v(u) - 12, (k) => (k > 0.5 ? -0.5 : 3.6)),
-    anel(v, (k) => (k > 0.5 ? 10 : k > 0 ? 6 : 4)),
-    anel(o + 20, (k) => (k > 0.5 ? 11 : 4)),
+    anel(c + 84, (k) => (k < -0.5 ? 0 : 2.4)),
+    anel((u) => v(u) - 12, (k) => (k > 0.5 ? -0.5 : k < -0.5 ? 2 : 3.6)),
+    anel(v, (k) => (k > 0.5 ? 10 : k > 0 ? 6 : k > -0.5 ? 5.6 : 4)),
+    anel(o + 20, (k) => (k > 0.5 ? 12 : k > -0.5 ? 5.6 : 4)),
     anel(o + 49, (k) => (k > 0 ? 5 : 4)),
   ], 70));
   /* a caixa lombar, que marca o perfil de lado; polígono em (x, y) */
-  um('caixa-lombar', 'tronco', 'prata', prisma(2, [[-68.5, c + 85], [68.5, c + 85], [68, c + 142], [-68, c + 142]], -99, -52, 50));
+  um('caixa-lombar', 'tronco', 'prata', prisma(2, [[-68.5, c + 88], [68.5, c + 88], [68, c + 142], [-68, c + 142]], -99, -52, 50));
 }
 
-/* o colar preto do alto do tronco até a cabeça, preso ao tronco: no nível não há osso de pescoço */
+/* a gola clara no alto do tronco e o pescoço preto, curto e largo, até a cabeça; os dois presos ao tronco, porque no nível não há osso de pescoço */
 function pescoco(um, a) {
-  const volta = (h, rx, rz) => roda(h, 6, { u: 0, v: -5, um: rx, ua: rx, vm: rz, va: rz });
-  um('pescoco', 'tronco', 'preto', casca([volta(a.topoDoTronco - 10, 72, 57), volta(a.pescoco - 2, 50, 50), volta(a.cabeca + 24, 24, 22)], 65));
+  const volta = (h, rx, frente, tras) => roda(h, 6, { u: 0, v: -5, um: rx, ua: rx, vm: tras, va: frente });
+  um('gola', 'tronco', 'prata', casca([volta(a.topoDoTronco - 10, 72, 62, 56), volta(a.topoDoTronco + 22, 55, 55, 45)], 100));
+  um('pescoco', 'tronco', 'preto', casca([volta(a.topoDoTronco + 12, 45, 46, 40), volta(a.cabeca + 24, 40, 36, 31)], 100));
 }
 
 /* a cabeça sobre o mesmo loft do crânio do realista */
@@ -95,7 +99,12 @@ function cabeca(um, H, a) {
   const voltas = [0, 0.09, 0.2, 0.35, 0.5, 0.65, 0.8, 0.91];
   /* o rosto: o preto que vira para os lados, com o vidro saliente na frente */
   const vidro = (u) => { const k = Math.min(u, 1 - u); return k < 0.1 ? 4 : k < 0.25 ? 2.6 : -3; };
-  um('visor', 'tronco', 'preto', casca([0.19, 0.74].map((t) => voltas.map((u) => L.afastado(u, em(t), vidro(u)))), 60));
+  const aneis = [0.19, 0.74].map((t) => voltas.map((u) => L.afastado(u, em(t), vidro(u))));
+  um('visor', 'tronco', 'preto', casca(aneis, 60));
+  /* o foco: uma faixa clara curta, só nas duas faces da frente, assentada na corda do vidro e sem dar a volta */
+  const faces = [voltas.length - 1, 0, 1];
+  const fita = (s, fora) => faces.map((i) => soma(mistura(aneis[0][i], aneis[1][i], s), [0, 0, fora]));
+  um('foco-do-visor', 'tronco', 'prata', faixa([0.6, 0.8].map((s) => fita(s, 2.2)), [0.6, 0.8].map((s) => fita(s, -2)), 100));
   /* o queixo claro, que dá a beirada de baixo ao visor */
   um('queixo', 'tronco', 'prata', casca([0.05, 0.19].map((t) => voltas.map((u) => L.afastado(u, em(t), vidro(u) + (t > 0.1 ? 0.8 : -1)))), 60));
   /* a beirada da calota: alta na testa, baixando para os lados e, atrás, até a nuca */
@@ -104,7 +113,9 @@ function cabeca(um, H, a) {
   const calota = (t, fora) => voltas.map((u) => L.afastado(u, borda(u) + (L.h1 - borda(u)) * t, fora));
   /* o alto termina num anel pequeno na altura da ficha */
   const topo = voltas.map((u) => [19 * Math.sin(2 * Math.PI * u), H, -6 + 22 * Math.cos(2 * Math.PI * u)]);
-  um('calota', 'tronco', 'prata', casca([calota(0, 6.6), calota(0.48, 7.6), calota(0.85, 6), topo], 65));
+  /* atrás, o anel do meio sai 3 mm a mais, até a beirada do filete da cabeça */
+  const meia = calota(0.48, 7.6).map((q, i) => (voltas[i] === 0.5 ? soma(q, [0, 0, -3]) : q));
+  um('calota', 'tronco', 'prata', casca([calota(0, 6.6), meia, calota(0.85, 6), topo], 65));
   /* as cápsulas laterais, que fazem a largura da cabeça */
   for (const [lado, s] of [['E', 1], ['D', -1]]) {
     const c = L.afastado(s * 0.2512, em(0.34), 0);
@@ -118,17 +129,14 @@ function perna(um, { p, folga: g, motores }) {
   const x = p.ladoDoQuadril, abrir = motores['quadril-abrir.E'], girar = motores['coxa.E'], joelho = motores['canela.E'], tornozelo = motores['tornozelo.E'], lado = motores['pe.E'];
   const zf = abrir.espessura / 2 + g;
 
-  /* quadril: o colar em volta do motor de girar e a face que cobre o motor de abrir na frente */
+  /* quadril: o colar em volta do motor de girar e, na frente do motor de abrir, a tampa clara */
   const baixo = girar.centro[1] - girar.espessura / 2 + 4, alto = p.quadril - abrir.diametro / 2 - g + 0.5;
-  um('colar-do-quadril', 'quadril-abrir', 'prata', casca([[baixo, 43.4, 42.4], [alto, 41, 40]].map(([h, ua, um_]) => roda(h, 6, { u: x, v: 0, um: um_, ua, vm: ua, va: ua + 3, e: 2.4 })), 80));
+  um('colar-do-quadril', 'quadril-abrir', 'prata', casca([[baixo, 48, 42.4], [alto, 49, 40]].map(([h, ua, um_]) => roda(h, 6, { u: x, v: 0, um: um_, ua, vm: ua, va: ua + 6, e: 2.4 })), 80));
   /* o flange que leva o motor de abrir, no vão entre ele e o de inclinar */
   const inclinar = motores['quadril-inclinar.E'], saida = inclinar.centro[0] + inclinar.espessura / 2 + 2.4, chega = x - abrir.diametro / 2 + 4;
   um('flange-do-quadril', 'quadril-inclinar', 'prata', disco([(saida + chega) / 2, p.quadril, 0], 0, 66, chega - saida, 3));
-  /* a aba do lado de fora, por cima do motor de abrir */
-  const fora = x + abrir.diametro / 2 + g;
-  um('aba-do-quadril', 'quadril-abrir', 'prata', prisma(0, [[p.quadril - 12, -18], [p.quadril - 12, zf + 1], [p.quadril + 24, zf + 1], [p.quadril + 24, -6]], fora + 0.2, fora + 4, 100));
-  /* polígono em (x, y) */
-  um('capa-do-quadril', 'quadril-abrir', 'prata', prisma(2, [[x - 41, alto - 6], [x + 44, alto - 6], [x + 46, p.quadril + 4], [x + 16, p.quadril + 37], [x - 12, p.quadril + 37], [x - 40, p.quadril + 2]], zf - 0.5, zf + 10, 100));
+  /* a tampa clara na frente do motor de abrir, do tamanho dele e da cor da capa do nível de perto: escura, lia como dois furos, e menor que o motor muda o contorno */
+  um('disco-do-quadril', 'quadril-abrir', 'prata', disco([x, p.quadril, zf + 4.75], 2, 87, 10.5, 8, 0));
 
   /* coxa: três seções da tabela do realista; o alto encosta no motor de girar com a folga da ficha e o pé dela entra no motor do joelho */
   const cimo = girar.centro[1] - girar.espessura / 2 - 0.1;
@@ -139,13 +147,14 @@ function perna(um, { p, folga: g, motores }) {
   /* canela: as bochechas que abraçam o motor do joelho, a casca com a barriga atrás e o garfo */
   const topo = p.joelho - joelho.diametro / 2 - g - 1, face = joelho.espessura / 2 + g;
   for (const [nome, s] of [['fora', 1], ['dentro', -1]]) {
-    um(`bochecha-${nome}`, 'canela', 'prata', prisma(0, [[p.joelho + 31, 0], [p.joelho + 8, 33], [topo - 42, 24], [topo - 42, -24], [p.joelho + 8, -33]],
+    um(`bochecha-${nome}`, 'canela', 'prata', prisma(0, [[p.joelho + 30, 0], [p.joelho + 4, 34], [topo - 46, 0], [p.joelho + 4, -34]],
       x + Math.min(s * face, s * (face + 8)), x + Math.max(s * face, s * (face + 8)), 50));
   }
-  /* altura, meia largura, trás, frente, canto */
-  um('canela', 'canela', 'prata', casca([[100, 35, -8, 12, 3], [220, 40, -55, 25, 3.4], [288, 42, -55.5, 29, 2.6], [topo, 36, -31, 27, 3.4]]
-    .map(([h, w, tras, frente, e]) => roda(h, 6, { u: x, v: (frente + tras) / 2, um: w, ua: w, vm: (frente - tras) / 2, va: (frente - tras) / 2, e })), 80));
-  const garfo = [[p.tornozelo - 12, -11], [p.tornozelo - 12, 11], [215, 19], [215, -22]];
+  /* altura, meia largura, trás, frente: a crista na frente e atrás dá as duas águas, e a barriga de trás é a panturrilha */
+  um('canela', 'canela', 'prata', casca([[100, 35, -18, 17], [205, 36, -46, 28], [292, 46, -54, 33], [topo, 34, -31, 27]]
+    .map(([h, w, tras, frente]) => { const m = (frente + tras) / 2, d = (frente - tras) / 2;
+      return deitado(h, [[x + w, m + d * 0.5], [x, frente], [x - w, m + d * 0.5], [x - w, m - d * 0.55], [x, tras], [x + w, m - d * 0.55]]); }), 80));
+  const garfo = [[p.tornozelo - 13, -18], [p.tornozelo - 13, 18], [180, 19], [180, -29]];
   for (const [nome, s] of [['fora', 1], ['dentro', -1]]) um(`garfo-${nome}`, 'canela', 'prata', prisma(0, garfo, Math.min(x + s * 34.5, x + s * 42), Math.max(x + s * 34.5, x + s * 42), 50));
 
   /* o cubo que prende o motor de lado ao de inclinar, no osso do tornozelo */
@@ -157,9 +166,11 @@ function perna(um, { p, folga: g, motores }) {
   for (const [nome, s] of [['frente', 1], ['tras', -1]]) {
     um(`orelha-${nome}`, 'pe', 'preto', prisma(2, [[x - 17, 30], [x + 17, 30], [x, p.tornozelo + 12]], Math.min(s * z0, s * (z0 + 6.5)), Math.max(s * z0, s * (z0 + 6.5)), 50));
   }
-  /* o sapato e a sola numa casca: chato embaixo, no chão. z, meia largura, altura do cabedal */
-  const secoes = [[p.calcanhar, 27, 32], [p.calcanhar + 20, 39.5, 41], [55, 40.5, 39], [p.ponta, 24, 18]];
-  um('sola', 'pe', 'preto', casca(secoes.map(([z, w, h]) => [[0.8, 0], [1, h * 0.45], [0.45, h], [-0.45, h], [-1, h * 0.45], [-0.8, 0]].map(([k, y]) => [x + k * w, y, z])), 75));
+  /* a sola chata no chão e, por cima, o peito do pé. z, meia largura, altura */
+  const planta = [[p.calcanhar, 27], [p.calcanhar + 20, 39.5], [55, 40.5], [p.ponta, 26]];
+  um('sola', 'pe', 'preto', casca([0, 16].map((y) => [[1, 0], [1, 1], [1, 2], [1, 3], [-1, 3], [-1, 2], [-1, 1], [-1, 0]].map(([k, i]) => [x + k * planta[i][1], y, planta[i][0]])), 60));
+  um('peito-do-pe', 'pe', 'preto', casca([[p.calcanhar + 9, 27, 36], [16, 37, 44], [96, 29, 26]]
+    .map(([z, w, h]) => [[1, 12], [0.82, h * 0.72], [0.38, h], [-0.38, h], [-0.82, h * 0.72], [-1, 12]].map(([k, y]) => [x + k * w, y, z])), 90));
 }
 
 /* ---------------- o braço esquerdo ---------------- */
@@ -177,7 +188,7 @@ function braco(um, { p, folga: g, motores, mao }) {
   const dentro = (R + 0.3) / Math.cos((passo / 2) * RAD);
   const arco = (raio, z) => [0, 1, 2, 3].map((i) => (-10 + passo * i) * RAD).map((t) => [xo + raio * Math.cos(t), p.ombro + raio * Math.sin(t), z]);
   um('ponte-do-ombro', 'ombro-abrir', 'prata', faixa([-meia - 1, meia + 1].map((z) => arco(dentro + 7, z)), [-meia - 1, meia + 1].map((z) => arco(dentro, z)), 75));
-  for (const [nome, z] of [['frente', 1], ['atras', -1]]) um(`tampa-do-ombro-${nome}`, 'ombro-abrir', 'prata', disco([xo, p.ombro - 3, z * (meia + 4.5)], 2, 2 * (dentro + 3), 9, 8, 0.5));
+  for (const [nome, z] of [['frente', 1], ['atras', -1]]) um(`tampa-do-ombro-${nome}`, 'ombro-abrir', 'prata', disco([xo, p.ombro - 3, z * (meia + 4.5)], 2, 2 * (dentro + 3.4), 9, 6, 0.5));
 
   /* braço e antebraço: o músculo cheio junto ao motor e fino embaixo */
   const topo = giro.centro[1] - giro.espessura / 2 - 0.1;
@@ -187,7 +198,7 @@ function braco(um, { p, folga: g, motores, mao }) {
   um('antebraco', 'antebraco', 'prata', casca([[fundo, 23, 23, xo, 0], [anel - 52, 31, 34, xo + 1.2, 1], [anel, 29, 29, xo + 1, 0]].map(secao), 80));
   /* a face de fora do cotovelo, que leva o antebraço; polígono em (y, z) */
   const porFora = cotovelo.centro[0] + cotovelo.espessura / 2 + g;
-  um('face-do-cotovelo', 'antebraco', 'prata', prisma(0, [[p.cotovelo - 56, -9], [p.cotovelo - 56, 9], [p.cotovelo, 31], [p.cotovelo + 29, 0], [p.cotovelo, -31]], porFora, porFora + 13, 80));
+  um('face-do-cotovelo', 'antebraco', 'prata', prisma(0, [[p.cotovelo - 56, 0], [p.cotovelo, 31], [p.cotovelo + 29, 0], [p.cotovelo, -31]], porFora, porFora + 13, 80));
 
   maoEsquerda(um, p, g, punho, mao);
 }
@@ -205,7 +216,7 @@ function maoEsquerda(um, p, g, punho, mao) {
   um('dedos', 'mao', 'prata', casca([gancho(-33, 7), gancho(27, -3.5)], 75));
   /* o polegar, para a frente e para baixo, por fora do plano da palma */
   const elo = (y, z, r) => [[F + 5, y, z - r], [F + 5 + 2 * r, y, z - r], [F + 5 + r, y, z + r]];
-  um('polegar', 'mao', 'prata', casca([elo(base - 33, 24, 11), elo(base - 95, 50, 6)], 45));
+  um('polegar', 'mao', 'preto', casca([elo(base - 33, 24, 11), elo(base - 95, 50, 6)], 45));
 }
 
 /* o lado direito é o espelho do esquerdo, no osso do outro lado */

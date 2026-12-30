@@ -157,3 +157,19 @@ Na mesma folha o realista teve 8 e 7,8 e o desenho A, 4 e 4,5. Os críticos lera
 - O contato mudava com a amostra: 0 pares em 20 quadros e 0,4 mm de entrada em 4 ou 60. O fim do giro de cada junta entrou nos testes dos níveis.
 - Face virada para dentro só é achada pelo volume com sinal da peça, conferido no teste de cada nível.
 - Defeitos que ficaram: mão em luva com os dedos fundidos, manchas de luz em cunha nos antebraços, coxas e punhos, pé em cunha, peças que parecem soltas atrás da canela e na lombar, e quadril que some de frente no celular.
+
+### Rodada de acabamento dos dois níveis, 2026-12-30
+
+| Nível | Crítico 1 | Crítico 2 | Triângulos |
+|---|---|---|---|
+| computador, novo | 4,8 | 5,8 | 4.498 |
+| computador, anterior | 4,5 | 5 | 4.494 |
+| realista, na mesma folha | 7,4 | 7,5 | 95.172 |
+
+O nível novo ficou em primeiro entre os dois nas duas ordens, por diferença pequena, vinda dos dedos separados e da panturrilha. As notas não se comparam com as da folha anterior, que tinha o desenho A no lugar da versão velha.
+
+- As manchas de luz vinham das normais somadas por triângulo e pela área: mudavam com a diagonal do quadrilátero em até 81 graus. Contadas por quadrilátero e pelo ângulo do canto, nenhuma diagonal à vista tem quina. `realista-nivel-perto-luz.test.mjs` planta a conta antiga.
+- O contorno entre os níveis foi de 1,63 para 1,46 na varredura de 576 vistas, que agora é `npm run robo -- exportar gravar --varredura`. O teste olha as 11 piores.
+- No celular, pé claro, dedos pretos e disco preto no quadril perderam por 5,8 a 6 para a versão anterior. Pé, dedos e tampa voltaram às cores do nível de perto, e ficaram a gola e a panturrilha novas. O júri não viu essa última troca de cores.
+- A tampa do quadril menor que o motor mudava o contorno para 1,67 e soltava a peça; os testes recusaram.
+- De perto, o que falta a 4.498 triângulos é orçamento: facetas, saídas de ar e falanges não cabem.

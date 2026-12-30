@@ -10,23 +10,23 @@ import { tronco } from './realista-nivel-perto-tronco.js';
 import { montarRobo } from './robo.js';
 
 export const MATERIAIS_DO_NIVEL = Object.freeze(['prata', 'preto', 'luz']);
-/* os lados de cada motor: mais onde a borda dele aparece na silhueta */
-export const LADOS_DOS_MOTORES = Object.freeze({ tronco: 12, 'quadril-abrir': 8, canela: 8, antebraco: 8, 'quadril-inclinar': 4, 'ombro-inclinar': 4, 'ombro-abrir': 4, braco: 6, mao: 6, coxa: 6, resto: 5 });
+/* os lados de cada motor: mais onde a borda dele aparece na silhueta. Todos com as duas faces chapadas; a face coberta não custa vértice, porque `poupar` a resolve */
+export const LADOS_DOS_MOTORES = Object.freeze({ tronco: 8, 'quadril-abrir': 8, canela: 8, antebraco: 8, 'quadril-inclinar': 4, 'ombro-inclinar': 4, 'ombro-abrir': 6, braco: 6, mao: 6, coxa: 6, resto: 5 });
 
 /** Os 23 motores, cada um no osso pai do motor que gira; as faces ficam dentro de um suporte ou de uma tampa. */
 export function motoresDoNivel(arranjo, ossos) {
   return ossos.filter((o) => o.pai !== null).map((o) => {
     const q = arranjo.motores[o.nome], n = LADOS_DOS_MOTORES[o.nome.replace(/\.[ED]$/, '')] ?? LADOS_DOS_MOTORES.resto;
     const h = q.centro[q.eixo], meia = q.espessura / 2;
-    return { nome: `motor-${o.nome}`, osso: o.pai, material: 'preto', motor: { osso: o.nome, ...q }, ...cilindro(q.centro, q.eixo, q.diametro / 2, h - meia, h + meia, n, { tampas: [false, false] }) };
+    return { nome: `motor-${o.nome}`, osso: o.pai, material: 'preto', motor: { osso: o.nome, ...q }, ...cilindro(q.centro, q.eixo, q.diametro / 2, h - meia, h + meia, n) };
   });
 }
 
-/* a face coberta por outras peças do mesmo osso não se vê: o canto dela toma a normal que o ponto já tem, e não custa vértice no arquivo */
+/* a face coberta por outras peças do mesmo osso (a de motor, por qualquer peça) não se vê: o canto dela toma a normal que o ponto já tem, e não custa vértice no arquivo */
 export function poupar(pecas) {
   const arvores = pecas.map((q) => arvore(q.faces.map((f) => f.map((i) => q.vertices[i]))));
   return pecas.map((q, n) => {
-    const vizinhas = arvores.filter((_, k) => k !== n && pecas[k].osso === q.osso);
+    const vizinhas = arvores.filter((_, k) => k !== n && (q.motor || pecas[k].osso === q.osso));
     const coberta = q.faces.map((f, i) => {
       const P = f.map((v) => q.vertices[v]), meio = [0, 1, 2].map((e) => (P[0][e] + P[1][e] + P[2][e]) / 3), normal = unitario(cruz(menos(P[1], P[0]), menos(P[2], P[0])));
       /* o meio e os três cantos puxados para o meio, um passo à frente da face, todos dentro da mesma vizinha */

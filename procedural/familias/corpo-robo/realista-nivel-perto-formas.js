@@ -1,14 +1,41 @@
 /* realista-nivel-perto-formas.js — as formas de poucas seções do nível de computador: casca entre anéis, cilindro, chapa de contorno, tubo, arco com espessura e remendo sobre uma superfície. Todas fechadas; a face que fica escondida reaproveita a normal que o ponto já tem, para não custar vértice no arquivo. Milímetro. */
-import { cruz, menos, soma, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
+import { cruz, escalar, menos, soma, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
 import { contorno, solido } from './carcaca-solidos.js';
 import { base, noRetangulo } from './realista-solidos.js';
 
 export { contorno };
 export { juntar } from './realista-solidos.js';
 
+/* até este ângulo entre si, dois triângulos seguidos com um lado comum são o mesmo quadrilátero */
+const MESMO_QUADRILATERO = 45;
+
+/**
+ * As normais de canto contadas por quadrilátero, e não por triângulo: cada um entra uma vez, com o peso do ângulo dele no ponto, e o vinco é medido entre quadriláteros.
+ * Assim a luz não depende de qual diagonal o cortou. Contada por triângulo e pela área, um lado do ponto pesava o dobro do outro e o vinco caía no meio de um quadrilátero, em manchas em cunha.
+ */
+export function normaisPorQuadrilatero(V, F, vinco) {
+  const area = F.map(([a, b, c]) => cruz(menos(V[b], V[a]), menos(V[c], V[a]))), un = area.map(unitario), junto = Math.cos((MESMO_QUADRILATERO * Math.PI) / 180);
+  const grupos = [], de = [];
+  for (let i = 0; i < F.length; i += 1) {
+    const par = i + 1 < F.length && F[i].filter((v) => F[i + 1].includes(v)).length === 2 && escalar(un[i], un[i + 1]) >= junto;
+    const faces = par ? [i, i + 1] : [i];
+    for (const f of faces) de[f] = grupos.length;
+    grupos.push({ faces, n: unitario(faces.reduce((s, f) => soma(s, area[f]), [0, 0, 0])) });
+    if (par) i += 1;
+  }
+  /* em cada ponto, o ângulo que cada quadrilátero abre ali */
+  const noPonto = V.map(() => new Map());
+  F.forEach((f, i) => f.forEach((v, k) => {
+    const a = unitario(menos(V[f[(k + 1) % 3]], V[v])), b = unitario(menos(V[f[(k + 2) % 3]], V[v]));
+    noPonto[v].set(de[i], (noPonto[v].get(de[i]) ?? 0) + Math.acos(Math.max(-1, Math.min(1, escalar(a, b)))));
+  }));
+  const lim = Math.cos((vinco * Math.PI) / 180) - 1e-9;
+  return F.map((f, i) => f.map((v) => unitario([...noPonto[v]].filter(([g]) => escalar(grupos[de[i]].n, grupos[g].n) >= lim).reduce((s, [g, a]) => soma(s, vezes(grupos[g].n, a)), [0, 0, 0]))));
+}
+
 /** Fecha e vira para fora como `solido`; o canto de uma face de `ocultas` toma a normal que o ponto tem numa face visível. */
 export function forma(V, F, vinco = 50, ocultas = new Set()) {
-  const s = solido(V, F, vinco);
+  const fechada = solido(V, F, vinco), s = { ...fechada, normais: normaisPorQuadrilatero(V, fechada.faces, vinco) };
   if (!ocultas.size) return s;
   const de = new Map();
   s.faces.forEach((f, i) => { if (!ocultas.has(i)) f.forEach((v, k) => { if (!de.has(v)) de.set(v, s.normais[i][k]); }); });
@@ -34,7 +61,7 @@ export function aneis(lista, { vinco = 50, tampas = [true, true] } = {}) {
 export const no3 = (e, ao, a, b) => { const p = [0, 0, 0]; p[e] = ao; p[(e + 1) % 3] = a; p[(e + 2) % 3] = b; return p; };
 
 /** O cilindro de `n` lados no eixo `e` (0, 1 ou 2) em torno de `c`, de `de` a `ate` (posições no eixo). `chanfro` corta as duas bordas, ou só a de cima com `lado` 1. */
-export function cilindro(c, e, raio, de, ate, n, { chanfro = 0, lado = 0, tampas = [true, true], fase = 0.5, vinco = Math.max(50, 366 / n) } = {}) {
+export function cilindro(c, e, raio, de, ate, n, { chanfro = 0, lado = 0, tampas = [true, true], fase = 0.5, vinco = n < 5 ? 50 : Math.max(50, 366 / n) } = {}) {
   const anel = (h, r) => Array.from({ length: n }, (_, i) => {
     const t = (2 * Math.PI * (i + fase)) / n, p = no3(e, h - c[e], r * Math.cos(t), r * Math.sin(t));
     return soma(c, p);

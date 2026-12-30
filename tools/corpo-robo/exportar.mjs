@@ -22,7 +22,7 @@ import { MATERIAIS } from '../../procedural/familias/corpo-robo/realista-arranjo
 import { clipeComDedos, montarRealista } from '../../procedural/familias/corpo-robo/realista.js';
 import { montarRobo } from '../../procedural/familias/corpo-robo/robo.js';
 import { conferir } from '../pacote/pacote.mjs';
-import { acimaDoPlano, compararFolgas, contornoEntreNiveis, folgasDasFaces, niveisDoRobo, PONTOS_DE_TELA } from './niveis.mjs';
+import { acimaDoPlano, compararFolgas, contornoEntreNiveis, folgasNoCurso, niveisDoRobo, PONTOS_DE_TELA, variacoesNoCurso, varrerContorno } from './niveis.mjs';
 import { carregarFicha } from './postura.mjs';
 
 export const DESENHO = 'A', CLASSE = 'robo-24', ID = 'robo-a', ID_DOS_NIVEIS = 'robo', VERSAO = '0.1.0';
@@ -602,10 +602,11 @@ export async function rodar([comando, ...argumentos]) {
     for (const n of medirPacote(pacote)) { console.log(`nível ${n.nome}: ${JSON.stringify(n.medida)}; ${n.acima.join('; ') || 'dentro dos tetos do plano'}`); ok &&= !n.acima.length; }
     console.log(`clipes comuns: ${pacote.arquivos.get(`comum/${CLASSE}/clipes.glb`).length} bytes`);
     for (const n of niveis) { console.log(`arquivo ${n.nome}: ${JSON.stringify(contagens(n.saida.bytes))}`); ok = conferidoNoArquivo(n.saida.bytes, n.robo) && ok; }
-    const [perto, longe] = niveis.map((n) => n.robo), contorno = contornoEntreNiveis(perto, longe), folgas = compararFolgas(folgasDasFaces(perto), folgasDasFaces(longe));
+    const [perto, longe] = niveis.map((n) => n.robo), noCurso = [perto, longe].map((r) => folgasNoCurso(r)), folgas = compararFolgas(...noCurso), variam = noCurso.flatMap(variacoesNoCurso);
+    const contorno = argumentos.includes('--varredura') ? varrerContorno(perto, longe) : contornoEntreNiveis(perto, longe);
     console.log(`contorno entre níveis: ${contorno.pontos.toFixed(2)} ponto(s) da tela (${contorno.onde}), teto ${PONTOS_DE_TELA}`);
-    console.log(`folga das faces planas: ${folgas.comparadas} comparadas, ${folgas.diferentes.length} diferentes, ${folgas.soDeUm.length} só de um nível`);
-    return ok && contorno.pontos <= PONTOS_DE_TELA && !folgas.diferentes.length && !folgas.soDeUm.length ? 0 : 1;
+    console.log(`folga das faces planas no curso das juntas: ${folgas.comparadas} comparadas, ${folgas.diferentes.length} diferentes, ${folgas.soDeUm.length} só de um nível, ${variam.length} que variam no curso`);
+    return ok && contorno.pontos <= PONTOS_DE_TELA && !folgas.diferentes.length && !folgas.soDeUm.length && !variam.length ? 0 : 1;
   }
   if (comando === 'realista') {
     const { robo, saida, arquivo } = gravarRealista(pasta);
