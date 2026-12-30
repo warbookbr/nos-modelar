@@ -21,7 +21,7 @@ import { PARTES, VERSOES_DA_BASE_2, partesDosPontos } from './base-2/index.js';
 import { decodificar } from './base-2/codec.js';
 import { altaNova, levarAForma, normaisDaPele, pousar } from './base-2/forma.js';
 
-/* o sha256 de cada corpo da construção de origem, gravado por `tools/corpo/base-2-dados.mjs` */
+/* o sha256 de cada corpo da construção de origem, gravado por `npm run corpo:forma` */
 const ORIGEM = JSON.parse(readFileSync(new URL('origem.json', PASTA_DA_BASE_2), 'utf8'));
 const sha = (corpo) => createHash('sha256').update(textoDaBase2(corpo)).digest('hex');
 /* cada aresta em duas faces, uma em cada sentido */

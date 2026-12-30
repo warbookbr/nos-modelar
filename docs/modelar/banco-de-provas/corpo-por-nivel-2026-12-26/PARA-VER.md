@@ -14,5 +14,5 @@ Em 2026-12-29 ela pediu para o trabalho seguir sem revisão item a item. Nada da
 | Zumbi B no corpo novo | ainda não feito | se troca, vendo os dois lado a lado |
 | Licença dos personagens | o repositório é MIT e o pacote grava "uso próprio, todos os direitos reservados"; os dois textos se contradizem | se os personagens são livres para todos ou reservados. Recomendamos reservar os personagens entregues, com licença própria na pasta deles, e deixar o código como está |
 | Público do jogo e sangue | nenhum plano diz a idade pretendida | a idade pretendida. Recomendamos sangue leve, que já se regula na ficha, e nenhum membro arrancado. Sem resposta, seguimos assim |
-| Robô humanoide: sete movimentos em blocos | candidatos; a página sai de `node tools/corpo-robo/corpo-robo.mjs pagina` | se anda e trabalha como robô |
-| Robô humanoide realista | candidato: três montagens feitas, a segunda e a terceira empatadas no júri, e a quarta, última desta fatia, em construção; a página sai de `node tools/corpo-robo/corpo-robo.mjs pagina`, no botão "só o realista" | se o caráter é o das referências |
+| Robô humanoide: sete movimentos em blocos | candidatos; a página sai de `npm run robo -- pagina` | se anda e trabalha como robô |
+| Robô humanoide realista | candidato: três montagens feitas, a segunda e a terceira empatadas no júri, e a quarta, última desta fatia, em construção; a página sai de `npm run robo -- pagina`, no botão "só o realista" | se o caráter é o das referências |

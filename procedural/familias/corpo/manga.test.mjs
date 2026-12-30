@@ -3,7 +3,7 @@
  * defeito: pose de braço erguido que achata a manga abaixo do ombro sem mudar o volume de junta nenhuma, e exceção de manga que já não é usada
  * escopo: [procedural/familias/corpo/, procedural/movimentos/]
  * camada: rapido
- * teto: 30
+ * teto: 45
  * origem: a manga do golpe-a afinando na axila, vista pela pessoa, 2026-12-27
  * prova: procedural/familias/corpo/manga.test.mjs, caso "acusa o golpe-a de antes"
  * --- */

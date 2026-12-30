@@ -1,9 +1,4 @@
-/* corpo-robo.mjs — o comando da família do robô.
- *   node tools/corpo-robo/corpo-robo.mjs medir [ficha...]        ficha é "primeiro", "pesado" ou um arquivo .json
- *   node tools/corpo-robo/corpo-robo.mjs pagina [saida.html]     padrão: tmp/movimento/robo.html; leva os blocos e o realista
- *   node tools/corpo-robo/corpo-robo.mjs desenhos [saida.html]   os desenhos de carcaça lado a lado, no primeiro robô; padrão: tmp/movimento/robo-desenhos.html
- *   node tools/corpo-robo/corpo-robo.mjs tira [pasta]            padrão: tmp/movimento/robo
- *   node tools/corpo-robo/corpo-robo.mjs ombro [pasta] [a b]     o primeiro robô parado com o ombro a `a` e a `b` mm (padrão: 980 e 1060) */
+/* corpo-robo.mjs — o comando da família do robô, `npm run robo`. O que ele gera sai em `tmp/`, que não é versionado. */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -15,6 +10,19 @@ import { tiraDoMovimento, vistasParadas } from './imagens.mjs';
 import { vestir } from './carcaca-imagens.mjs';
 import { montarPagina } from './pagina.mjs';
 import { carregarFicha } from './postura.mjs';
+
+export const AJUDA = `npm run robo -- <comando> [argumentos]
+
+  medir [ficha...]        o esqueleto e os movimentos em blocos; ficha é "primeiro", "pesado" ou um arquivo .json
+  pagina [saida.html]     a página de movimento, com os blocos e o realista; padrão: tmp/movimento/robo.html
+  desenhos [saida.html]   os desenhos de carcaça lado a lado, no primeiro robô; padrão: tmp/movimento/robo-desenhos.html
+  tira [pasta]            os quadros de cada movimento; padrão: tmp/movimento/robo
+  ombro [pasta] [a b]     o primeiro robô parado com o ombro a <a> e a <b> mm (padrão: 980 e 1060)
+  carcaca <medir|ver|juri> ...                    os três desenhos de carcaça
+  realista <medir|conferir|ver|ferramentas> ...   o nível realista
+  realista juri [pasta]                           as figuras do júri cego do realista; padrão: tmp/robo/juri
+  exportar <gravar|unity|blender> ...             o robô até o programa de jogo
+  --ajuda                 esta mensagem`;
 
 const gravar = (arquivo, bytes) => { mkdirSync(dirname(arquivo), { recursive: true }); writeFileSync(arquivo, bytes); console.log(`${arquivo}: ${bytes.length} bytes`); };
 const n = (x, casas = 1) => x.toFixed(casas).replace('.', ',');
@@ -31,6 +39,11 @@ function linhas(robo) {
 
 export async function rodar(argumentos) {
   const [comando, ...resto] = argumentos;
+  if (comando === '--ajuda') { console.log(AJUDA); return 0; }
+  if (comando === 'carcaca') return (await import('./carcaca.mjs')).rodar(resto);
+  if (comando === 'realista' && resto[0] === 'juri') { await (await import('./realista-juri.mjs')).juri(resto[1] ?? 'tmp/robo/juri'); return 0; }
+  if (comando === 'realista') return (await import('./realista.mjs')).rodar(resto);
+  if (comando === 'exportar') return (await import('./exportar.mjs')).rodar(resto);
   if (comando === 'medir') { for (const nome of resto.length ? resto : ['primeiro', 'pesado']) console.log(linhas(montarRobo(carregarFicha(nome))).join('\n')); return 0; }
   const dois = () => ['primeiro', 'pesado'].map((nome) => montarRobo(carregarFicha(nome)));
   if (comando === 'pagina') {
@@ -58,7 +71,7 @@ export async function rodar(argumentos) {
     gravar(join(pasta, 'ombro.png'), vistasParadas(robos));
     return 0;
   }
-  console.error(`comando desconhecido "${comando ?? ''}"; aceitos: medir, pagina, desenhos, tira, ombro`);
+  console.error(`comando desconhecido "${comando ?? ''}"; aceitos: medir, pagina, desenhos, tira, ombro, carcaca, realista, exportar (npm run robo -- --ajuda)`);
   return 1;
 }
 

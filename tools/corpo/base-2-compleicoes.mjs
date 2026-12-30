@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* base-2-compleicoes.mjs — `node tools/corpo/base-2-compleicoes.mjs <magro.json.gz> <forte.json.gz> <pesado.json.gz>`: grava o dado das compleições da base 2 a partir das três
+/* base-2-compleicoes.mjs — `npm run corpo:compleicoes -- <magro.json.gz> <forte.json.gz> <pesado.json.gz>`: grava o dado das compleições da base 2 a partir das três
  * formas paradas, cada uma um corpo em ensaio com a mesma malha da alta gravada. Só a posição dos pontos é lida; a conta que aplica o dado está em
  * `procedural/familias/corpo/base-2/compleicoes.js`. Rodar de novo com as mesmas formas grava os mesmos bytes. */
 import { writeFileSync } from 'node:fs';
@@ -21,7 +21,7 @@ export function camposDasFormas(partida, formas) {
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const arquivos = process.argv.slice(2);
-  if (arquivos.length !== CAMPOS_DA_COMPLEICAO.length) { console.error('use: node tools/corpo/base-2-compleicoes.mjs <magro.json.gz> <forte.json.gz> <pesado.json.gz>'); process.exit(1); }
+  if (arquivos.length !== CAMPOS_DA_COMPLEICAO.length) { const ajuda = arquivos[0] === '--ajuda'; console[ajuda ? 'log' : 'error']('use: npm run corpo:compleicoes -- <magro.json.gz> <forte.json.gz> <pesado.json.gz>; grava o dado das compleições da base 2'); process.exit(ajuda ? 0 : 1); }
   const { lerVersao } = await import('./comparacao.mjs');
   const formas = Object.fromEntries(CAMPOS_DA_COMPLEICAO.map((nome, i) => [nome, Object.values(lerVersao(arquivos[i]).malhas)[0]]));
   const bytes = camposDasFormas(decodificar(dadosDaBase2('base2-alto')), formas);

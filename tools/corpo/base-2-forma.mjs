@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* base-2-forma.mjs — `node tools/corpo/base-2-forma.mjs <forma.json.gz>`: grava as três versões da base 2 a partir de uma forma parada nova da alta (um corpo em
+/* base-2-forma.mjs — `npm run corpo:forma -- <forma.json.gz>`: grava as três versões da base 2 a partir de uma forma parada nova da alta (um corpo em
  * ensaio). A conta está em `procedural/familias/corpo/base-2/forma.js`. O movimento sai do que está gravado: rodar de novo a mesma forma não muda
  * nada. Os pesos do arquivo de entrada não valem, porque as juntas saem de `base-2/pesos/`. */
 import { createHash } from 'node:crypto';
@@ -13,7 +13,7 @@ import { PASTA_DA_BASE_2, dadosDaBase2, textoDaBase2 } from './base-2.mjs';
 import { lerVersao } from './comparacao.mjs';
 
 const forma = process.argv[2];
-if (!forma || forma.startsWith('--')) { console.error('use: node tools/corpo/base-2-forma.mjs <forma.json.gz>'); process.exit(1); }
+if (!forma || forma.startsWith('--')) { const ajuda = forma === '--ajuda'; console[ajuda ? 'log' : 'error']('use: npm run corpo:forma -- <forma.json.gz>; grava as três versões da base 2 a partir da forma nova da alta'); process.exit(ajuda ? 0 : 1); }
 const atual = Object.fromEntries(['alto', 'medio', 'leve'].map((v) => [v, decodificar(dadosDaBase2(`base2-${v}`))]));
 const [malhaDaForma] = Object.values(lerVersao(forma).malhas);
 const alto = altaNova(atual.alto, malhaDaForma);
