@@ -1,6 +1,6 @@
-/* realista-juri.mjs — as figuras do júri cego do nível realista (ele, a terceira e a segunda montagem dele, no mesmo estúdio, cada anterior com os materiais que tinha) e a folha para comparar com as referências.
+/* realista-juri.mjs — as figuras do júri cego do nível realista (ele, a quarta e a segunda montagem dele, no mesmo estúdio, cada anterior com os materiais que tinha) e a folha para comparar com as referências.
  * As montagens anteriores são geradas pelo código dos commits de `ANTERIORES`, extraídos para `tmp/robo` sem mexer na árvore. A ferramenta recusa, com erro, figura que falte, saia vazia ou seja de uma rodada antiga.
- *   node tools/corpo-robo/realista-juri.mjs [pasta]     padrão: tmp/robo/juri5; a chave fica em <pasta>.chave.json, fora dela */
+ *   node tools/corpo-robo/realista-juri.mjs [pasta]     padrão: tmp/robo/juri6; a chave fica em <pasta>.chave.json, fora dela */
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -13,15 +13,15 @@ import { desenharFolhas, posicionar, postas } from './realista-imagens.mjs';
 
 const LETRAS = ['P', 'Q', 'R'];
 /* quem fica em cada linha, de cima para baixo */
-export const ORDENS = [['novo', 'segunda', 'terceira'], ['terceira', 'novo', 'segunda']];
+export const ORDENS = [['segunda', 'novo', 'quarta'], ['novo', 'quarta', 'segunda']];
 const POSES = { parado: ['parado', 0], andar: ['andar', 0.05], agachar: ['agachar', 0.5], pegar: ['pegar', 0.62] };
-const ANTERIORES = { segunda: '3d81972ff', terceira: '2a7289cd4' };
+const ANTERIORES = { quarta: '1dbbd5543', segunda: '3d81972ff' };
 /* uma folha toda de um tom só comprime para poucos milhares de bytes */
 const MENOR_FIGURA = 20000;
 const RAIZ = fileURLToPath(new URL('../../', import.meta.url));
 
 /* uma montagem anterior, pelo código e pela ficha daquele commit */
-async function montagem(nome, commit) {
+export async function montagem(nome, commit) {
   const pasta = `tmp/robo/${nome}-${commit}`;
   mkdirSync(`${RAIZ}${pasta}`, { recursive: true });
   execFileSync('git', ['archive', '--output', `${pasta}/codigo.tar`, commit, 'procedural', 'modulos'], { cwd: RAIZ });
@@ -107,4 +107,4 @@ async function contraReferencia(pasta, robo) {
   ] }, grupos, pasta);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await juri(process.argv[2] ?? 'tmp/robo/juri5');
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) await juri(process.argv[2] ?? 'tmp/robo/juri6');

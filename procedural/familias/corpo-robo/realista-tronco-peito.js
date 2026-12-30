@@ -1,6 +1,8 @@
 /* realista-tronco-peito.js — o peito e os flancos do tronco realista, em cascas curvas sobre uma superfície só: o peitoral, que avança sobre a casca das costelas com degrau e espessura, a quebra
-   escura no diafragma, o ventre e, de cada lado, o flanco com a tampa de serviço rente e o colar do motor de ombro. */
+   escura no diafragma, o ventre, que entra por baixo das costelas, e, de cada lado, o flanco com a tampa de serviço rente e o colar do motor de ombro, e a ilharga, que leva do ventre à caixa
+   lombar. */
 import { miolo } from './realista-tronco-casca.js';
+import { traseira } from './realista-tronco-costas.js';
 import { LADOS, aro, cilindro, juntar, loft, parafusos, placa, porAltura } from './realista-tronco-pecas.js';
 
 /** A superfície do tronco: fina sobre a cintura, apertada no diafragma, larga e cheia no peito e fechando em cúpula sob o pescoço. */
@@ -11,22 +13,16 @@ export function corpoDoTronco(p) {
     { h: o - 36, a: 110, b: 79, r: 54, c: 4 }, { h: o + 2, a: 117, b: 80, r: 54, c: 3 }, { h: o + 28, a: 106, b: 72, r: 50 }, { h: o + 45, a: 82, b: 60, r: 42, c: -3 }, { h: o + 52, a: 58, b: 46, r: 32, c: -4 }]);
 }
 
-/**
- * Uma casca sobre a superfície, simétrica: a meia largura `meia(h)`, e as beiradas de baixo e de cima em função de `k`, de -1 (lado -x) a 1. `atras` leva para as costas.
- */
-export function escudo(L, { meia, baixo, alto, atras = false, de = () => -1, ate = () => 1, ...q }) {
+/** Uma casca sobre a frente da superfície, simétrica: a meia largura `meia(h)`, e as beiradas de baixo e de cima em função de `k`, de -1 (lado -x) a 1. */
+function escudo(L, { meia, baixo, alto, ...q }) {
   return placa(L, { ...q, onde: (s, t) => {
-    const k0 = de(t), k = k0 + (ate(t) - k0) * s, h = baixo(k) + (alto(k) - baixo(k)) * t;
-    return [L.uDeX(k * meia(h), h, atras), h];
+    const k = 2 * s - 1, h = baixo(k) + (alto(k) - baixo(k)) * t;
+    return [L.uDeX(k * meia(h), h), h];
   } });
 }
 /* de 0 nas pontas a 1 no meio, com a queda junto das pontas: a beirada que arredonda os cantos */
 const canto = (k, n = 4) => Math.abs(k) ** n;
 
-/** Uma placa do ventre ou da lombar: a meia abertura `meia(h)` em fração da volta, em torno de `meio` (0 na frente, 0,5 atrás). */
-export function cinta(um, L, nome, meio, { meia, baixo, alto, fora }) {
-  um(nome, 'tronco', 'prata', placa(L, { onde: (s, t) => { const k = 2 * s - 1, h = baixo(k) + (alto(k) - baixo(k)) * t; return [meio + k * meia(h), h]; }, fora, grossura: 7, borda: 3.2, n: 20, m: 3, degraus: 2 }));
-}
 
 export function peito(um, p, L, flange) {
   const c = p.cintura, o = p.ombro;
@@ -43,8 +39,13 @@ export function peito(um, p, L, flange) {
   const meiaB = porAltura([[c + 134, 56], [c + 160, 80], [c + 185, 93], [c + 225, 96]]);
   const baixoB = (k) => c + 152 - 13 * k * k + 6 * canto(k, 6), altoB = (k) => c + 212 + 18 * k * k;
   um('casca-das-costelas', 'tronco', 'prata', escudo(L, { meia: meiaB, baixo: baixoB, alto: altoB, fora: 2.6, grossura: 6, borda: 2.8, n: 16, m: 4, degraus: 2 }));
-  /* o ventre, abaixo da quebra: dá a volta até quase o lado, e a beirada de cima acompanha a das costelas */
-  cinta(um, L, 'ventre', 0, { meia: porAltura([[c + 86, 0.15], [c + 104, 0.19], [c + 130, 0.2], [c + 146, 0.17]]), baixo: (k) => c + 85 + 13 * Math.abs(k) ** 1.4, alto: (k) => c + 149 - 14 * k * k - 3 * canto(k, 6), fora: 3.4 });
+  /* o ventre dá a volta até quase o lado, e a beirada de cima entra por baixo das costelas e dos flancos, sem vão entre as placas */
+  const meiaV = porAltura([[c + 86, 0.15], [c + 104, 0.19], [c + 130, 0.2], [c + 160, 0.18]]);
+  const baixoV = (k) => c + 85 + 13 * Math.abs(k) ** 1.4, altoV = (k) => c + 159 - 13 * k * k - 2 * canto(k, 6);
+  um('ventre', 'tronco', 'prata', placa(L, { onde: (s, t) => { const k = 2 * s - 1, h = baixoV(k) + (altoV(k) - baixoV(k)) * t; return [k * meiaV(h), h]; }, fora: (s, t) => 3.4 - 2.2 * t ** 3, grossura: 7, borda: 3.2, n: 20, m: 3, degraus: 2 }));
+
+  /* abaixo do flanco, a ilharga vai do ventre à caixa lombar e entra por baixo dele, sem deixar o miolo aberto de lado */
+  for (const s of LADOS) um(`ilharga.${s > 0 ? 'E' : 'D'}`, 'tronco', 'prata', placa(L, { onde: (a, t) => { const h = c + 99 - 3 * a + 47 * t, de = meiaV(h) + 0.006; return [s * (de + (0.375 - de) * a), h]; }, fora: (a, t) => 3 - 1.4 * t ** 3, grossura: 6, borda: 2.4, n: 3, m: 2, degraus: 2 }));
 
   parafusos(um, 'do-peito', 'tronco', LADOS.map((s) => { const h = o + 30, u = L.uDeX(s * (meiaC(h) - 9), h); return { centro: L.afastado(u, h, 11.5), eixo: L.normal(u, h) }; }), 3);
 
@@ -55,8 +56,9 @@ export function peito(um, p, L, flange) {
 function flanco(um, p, L, s, lado, flange) {
   const c = p.cintura, o = p.ombro;
   const frente = porAltura([[c + 134, 52], [c + 162, 74], [c + 190, 86], [o, 92], [o + 30, 78], [o + 50, 52]]);
-  const tras = porAltura([[c + 134, 50], [c + 170, 66], [o, 78], [o + 30, 68], [o + 50, 50]]);
-  const u0 = (h) => L.uDeX(frente(h), h), u1 = (h) => L.uDeX(tras(h), h, true);
+  /* atrás, o flanco para num vão fino antes da omoplata */
+  const tras = traseira(p);
+  const u0 = (h) => L.uDeX(frente(h), h), u1 = (h) => L.uDeX(tras(h) + 1.8, h, true);
   const baixo = (k) => c + 141 + 9 * Math.sin(Math.PI * k), alto = (k) => o + 44 - 4 * Math.sin(Math.PI * k);
   const onde = (k, t) => { const h = baixo(k) + (alto(k) - baixo(k)) * t; return [s * (u0(h) + (u1(h) - u0(h)) * k), h]; };
   const [ka, kb, ta, tb] = [0.22, 0.78, 0.1, 0.46], dentro = (x, a, b) => x > a - 1e-6 && x < b + 1e-6;

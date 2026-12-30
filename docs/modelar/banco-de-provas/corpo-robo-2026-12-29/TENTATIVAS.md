@@ -122,3 +122,21 @@ Empate de novo, e na proximidade das referências a quarta ficou em 5 contra 6 d
 - Seis materiais lisos não bastaram para o júri ver metal, tinta e borracha como coisas diferentes: sem variação de brilho dentro da mesma peça, tudo lê como um plástico só.
 - A tampa do quadril batia 1,2 mm na carcaça no virar, e os 20 instantes iguais por movimento não passavam por ali. A conferência passou a incluir o instante em que cada junta chega ao fim do giro.
 - No pegar, o peso fica a 2 mm da borda dos pés, contra 11 na terceira. No medir, só o polegar encosta no medidor, porque o movimento o põe 39,5 mm abaixo da palma.
+
+## Nível realista, junção por região, 2026-12-30
+
+A pessoa pediu a junção das partes que os críticos preferiram: cabeça, pescoço, peito, mãos e pés da quarta, costas, bacia e canela da segunda, ombro, coxa e joelho da terceira. São 95.172 triângulos, 518 peças e 0 pares se atravessando em 60 quadros por movimento e no fim do giro de cada junta.
+
+| Desenho | Crítico 1 | Crítico 2 | Média |
+|---|---|---|---|
+| junção | 6,5 | 6,7 | 6,6 |
+| quarta montagem | 5,5 | 6,2 | 5,9 |
+| segunda montagem | 5,5 | 5,9 | 5,7 |
+
+É o primeiro ganho acima de meio ponto em três rodadas, e os dois críticos a puseram em primeiro. Contra as referências ficou em 5, com 4 da segunda na mesma folha, e nenhuma parte foi lida como cópia. O voto por região valeu mais do que a nota do conjunto: redesenhar o robô inteiro três vezes não rendeu, e escolher por região rendeu numa rodada.
+
+- O metal usinado saiu em tom de bronze e a pintura quase branca. Os três críticos estranharam um ou outro, e depois do júri a pintura voltou à prata e o usinado ficou neutro. O júri não viu essa mudança.
+- A conferência das emendas aceitava até 10 raios vazados e deixou passar uma fresta de 5 no quadril. O teste agora exige 0 em todas.
+- O motor de girar o quadril furava a carcaça do próprio osso desde a segunda montagem. Nenhuma medida compara peças do mesmo osso, porque as que se apoiam entram uma na outra de propósito; quem acha isso é o desenho de perto.
+- O peso no pegar passou de 2 para 8 mm dentro dos pés.
+- Continuam fracos: pé e tornozelo, cintura em pilha de anéis, canela lisa na frente e dedos em blocos.

@@ -5,11 +5,11 @@ import { posicoesDaFicha } from './esqueleto.js';
 import { cilindro, juntar, revolucao } from './realista-solidos.js';
 
 export const MATERIAIS = Object.freeze({
-  prata: { cor: '#b4b8c0', metal: 0.9, aspereza: 0.37, luz: 0 },
-  usinado: { cor: '#dadde2', metal: 1, aspereza: 0.21, luz: 0 },
-  vidro: { cor: '#0a1018', metal: 0.6, aspereza: 0.05, luz: 0 },
-  preto: { cor: '#1b1d21', metal: 0.3, aspereza: 0.48, luz: 0 },
-  borracha: { cor: '#131416', metal: 0, aspereza: 0.85, luz: 0 },
+  prata: { cor: '#a6abb4', metal: 0.85, aspereza: 0.4, luz: 0 },
+  usinado: { cor: '#c9c6c1', metal: 1, aspereza: 0.2, luz: 0 },
+  vidro: { cor: '#0a1a2c', metal: 0.6, aspereza: 0.05, luz: 0 },
+  preto: { cor: '#08090c', metal: 0.3, aspereza: 0.13, luz: 0 },
+  borracha: { cor: '#2c2b2b', metal: 0, aspereza: 0.96, luz: 0 },
   luz: { cor: '#ffb45a', metal: 0, aspereza: 0.4, luz: 2.2 },
 });
 
@@ -23,11 +23,11 @@ export function arranjoDoRealista(f) {
   /* as razões sobre os três tamanhos da ficha */
   const G = f.motorGrande, M = f.motorMedio, P = f.motorPequeno;
 
-  /* quadril: o de inclinar fica dentro da bacia; o de abrir, centrado no ponto da junta; o de girar, logo abaixo. Nada sai para trás */
-  const abrir = m(2, [x, p.quadril, 0], 0.8 * G.diametro, 0.88 * G.espessura);
+  /* quadril: o de inclinar fica dentro da bacia; o de abrir, centrado no ponto da junta e comprido, para aparecer atrás do bloco do quadril; o de girar, logo abaixo */
+  const abrir = m(2, [x, p.quadril, 0], 0.8 * G.diametro, 1.4 * G.espessura);
   const inclinar = m(0, [(x - abrir.diametro / 2 - 2 * g) / 2 + 1, p.quadril, 0], 0.88 * G.diametro, x - abrir.diametro / 2 - 2 * g - 2);
-  /* o de girar fica baixo, para o barril do quadril passar por cima dele quando a perna abre */
-  const girar = m(1, [x, p.quadril - 70 - 0.3 * G.espessura, 0], 0.8 * G.diametro, 0.6 * G.espessura);
+  /* 77% do motor grande: com 80% ele furava o colar do quadril por dentro, onde o colar não pode alargar sem bater na bacia */
+  const girar = m(1, [x, p.quadril - abrir.diametro / 2 - g - 0.36 * G.espessura, 0], 0.77 * G.diametro, 0.72 * G.espessura);
   /* joelho: o motor no meio do garfo da canela, que o abraça pelos dois lados; a coxa o envolve pela borda, entre as duas faces */
   const joelho = m(0, [x, p.joelho, 0], 0.86 * G.diametro, 0.96 * G.espessura);
   /* tornozelo: tudo dentro da largura do pé e entre as duas chapas do garfo. O de lado fica centrado no ponto, e o de inclinar, chato, encosta na chapa de fora */

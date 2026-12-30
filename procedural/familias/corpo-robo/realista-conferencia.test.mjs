@@ -25,12 +25,10 @@ describe('as conferências do robô realista', () => {
     expect(achadas.map((x) => x.peca)).toContain('mancais-da-cabeca');
   });
 
-  it('a cintura e os ombros não deixam ver através, e sem a saia da cintura a fresta aparece', () => {
+  it('nenhuma emenda deixa ver através, e sem a saia da cintura a fresta aparece', () => {
     const vazados = (pecas) => Object.fromEntries(vaosNasEmendas(robo, { pecas }).map((v) => [v.nome, v.vazados]));
     const bom = vazados(robo.blocos);
-    expect(bom.cintura).toBeLessThan(10);
-    expect(bom.ombro).toBe(0);
-    expect(bom['quadril']).toBeLessThan(10);
+    expect(Object.entries(bom).filter(([, n]) => n > 0)).toEqual([]);
     expect(vazados(robo.blocos.filter((q) => q.nome !== 'saia-da-cintura')).cintura).toBeGreaterThan(100);
   });
 

@@ -1,16 +1,13 @@
-/* realista-pernas.js — a bacia e as pernas do nível realista: a bacia de peça única que abre em dois arcos por cima dos barris dos quadris, o barril de revolução em volta do eixo de inclinar,
-   a carcaça do quadril que desce das faces do motor de abrir até a coxa, a coxa em placas, o joelho de tambor escuro, a canela com panturrilha e o garfo que sai de dentro dela, e o sapato contínuo.
+/* realista-pernas.js — a bacia e as pernas do nível realista: a bacia compacta com o flange no alto e o miolo que abriga os motores de inclinar, o bloco de cada quadril na frente do motor de abrir,
+   que fica à vista atrás, a coxa em placas, o joelho de tambor escuro, a canela cheia com a caixa de cabos e as bielas atrás, e o sapato contínuo.
    Contrato: `pernas(ficha, arranjo)` devolve `{ nome, osso, material, vertices, faces, normais }` dos ossos de `arranjo.volumes.pernas`, dos dois lados, em mm no repouso. Os motores já vêm prontos.
-   O osso de cada peça segue o que gira: a carcaça do quadril vai no `quadril-abrir`, o barril no `quadril-inclinar`, o apoio do joelho na `coxa`. */
+   O osso de cada peça segue o que gira: o bloco do quadril vai no `quadril-abrir`, a tampa de trás do motor de abrir no `quadril-inclinar`, o apoio do joelho na `coxa`. */
 import { doisLados, gola } from './realista-partes.js';
-import { LINHA, aro, casco as contornoConvexo, chapa, cabo, circulo, juntar, rente, revolucao, tampa } from './realista-solidos.js';
+import { BORDA, LINHA, aro, casco as contornoConvexo, chapa, cabo, circulo, juntar, parafuso, rente, revolucao, tampa } from './realista-solidos.js';
 import { malha, oval, perfil, faixa } from './realista-pernas-loft.js';
-import { atuador, embutido, placa } from './realista-pernas-pecas.js';
-import { bacia, voltaDaBacia } from './realista-pernas-bacia.js';
+import { embutido, placa } from './realista-pernas-pecas.js';
 
 const RAD = Math.PI / 180;
-/* o raio do barril do quadril, em volta do eixo de inclinar */
-const RAIO_DO_BARRIL = 47;
 /* o retângulo de cantos cortados, para chapa: (a, b) do centro, meias medidas e o corte */
 const oitavado = (a, b, ma, mb, c) => [[a - ma, b - mb + c], [a - ma + c, b - mb], [a + ma - c, b - mb], [a + ma, b - mb + c], [a + ma, b + mb - c], [a + ma - c, b + mb], [a - ma + c, b + mb], [a - ma, b + mb - c]];
 
@@ -31,67 +28,79 @@ export function pernas(f, a) {
   const de = (osso) => (nome, material, q) => um(nome, osso, material, q);
   /* a peça miúda de revolução: quatro anéis, com a borda chanfrada */
   const toco = (centro, eixo, raio, de_, ate, n = 8, b = 0.9) => revolucao([[raio - b, de_], [raio, de_ + b], [raio, ate - b], [raio - b, ate]], { centro, eixo, n });
+  const pino = (centro, eixo, raio = 2.6) => parafuso({ centro, eixo, raio });
+  /* o olhal: o anel da ponta de uma haste, de eixo x, com o pino que o prende; o anel sai numa peça e os pinos noutra */
+  const olhal = ([cx, cy, cz], raio = 6.5) => ({
+    anel: toco([cx, cy, cz], [1, 0, 0], raio, -3.5, 3.5, 8),
+    pinos: juntar([-1, 1].map((s) => rente({ centro: [cx + s * 3.9, cy, cz], eixo: [s, 0, 0], raio: raio * 0.45, altura: 1.2, n: 6 }))),
+  });
 
-  /* ---- bacia: a peça única, do motor da cintura aos dois arcos por cima dos barris ---- */
-  const teto = cintura.centro[1] - cintura.espessura / 2 + 0.3;
-  const daBacia = { eixo: p.quadril, teto, raio: RAIO_DO_BARRIL + 2.8 }, naBacia = voltaDaBacia(daBacia);
-  doMeio('bacia', 'prata', bacia(daBacia));
-  /* o escudo da frente e a tampa de trás: placas que acompanham a casca, com o contorno em curva */
-  const sobreABacia = (meia, de_, ate, alto) => faixa({ eixo: 0, de: -meia, ate: meia, passo: 12, borda: 2, n: 8, dentro: () => -1.2, fora: () => alto, ponto: (h, g_, r) => naBacia(h, g_, r),
-    angulos: (h) => { const q = Math.abs(h / meia) ** 2.4, m = (de_ + ate) / 2, s = ((ate - de_) / 2) * (1 - 0.45 * q); return [m - s, m + s]; } });
-  doMeio('escudo-da-bacia', 'prata', sobreABacia(27, -38, 58, 2));
-  doMeio('tampa-de-servico-da-bacia', 'prata', sobreABacia(27, 122, 188, 2));
-  parafusos(doMeio, 'da-bacia', [...[-1, 1].flatMap((s) => [[s * 18, 44], [s * 18, 135]]), [0, -26]].map(([px, g_]) => {
-    const [z, y] = naBacia(px, g_, 0.9), [z1, y1] = naBacia(px, g_, 1.9);
-    return [[px, y, z], [0, y1 - y, z1 - z], 3.8];
-  }));
-
-  /* ---- o barril, de revolução em volta do eixo de inclinar: o disco de dentro, o cubo e a tampa abaulada de fora, com a face usinada ---- */
-  const noEixo = [0, p.quadril, 0], deX = [1, 0, 0], meia = abrir.diametro / 2;
-  um('disco-de-dentro-do-barril', 'quadril-inclinar', 'usinado', toco(noEixo, deX, RAIO_DO_BARRIL, x - meia - 2.4, x - meia - 0.4, 24, 0.7));
-  um('encaixe-do-disco-do-barril', 'quadril-inclinar', 'preto', toco(noEixo, deX, 27, x - meia - 4.25, x - meia - 1.6, 14, 0.5));
-  um('cubo-de-dentro-do-barril', 'quadril-inclinar', 'preto', toco(noEixo, deX, 20, x - meia - 1, x - meia + 10, 14));
-  um('cubo-de-fora-do-barril', 'quadril-inclinar', 'preto', toco(noEixo, deX, 20, x + meia - 1.5, x + 46.5, 14));
-  um('tampa-do-barril', 'quadril-inclinar', 'preto', revolucao([[38, 45.6], [RAIO_DO_BARRIL, 49.2], [RAIO_DO_BARRIL, 50], [45, 51.8], [40, 54], [33, 55.2], [27.5, 55.2], [26.5, 53.6]], { centro: [x, p.quadril, 0], eixo: deX, n: 30 }));
-  um('face-usinada-do-barril', 'quadril-inclinar', 'usinado', tampa({ centro: [x + 53.8, p.quadril, 0], eixo: deX, raio: 26, altura: 2, borda: 1.2, sulco: 0, n: 22 }));
-
-  /* ---- quadril: as duas orelhas concêntricas ao eixo de abrir, nas faces do motor, e a carcaça que desce delas, envolve o motor de girar e entra na coxa ---- */
-  const zo = abrir.espessura / 2 + 2.5, ze = zo + 6.5;
-  /* cada orelha é um loft que começa dentro da carcaça, com a mesma largura dela, e acaba em meia roda concêntrica ao eixo de abrir: sem emenda em ponta */
-  const daOrelha = perfil([
-    /* altura sobre o eixo, meia largura de dentro e de fora, face */
-    [-60, 10, 9, 30.4], [-56, 22, 20, 31.2], [-50, 28.5, 25.5, 32], [-42, 30.5, 26.4, ze], [-24, 30.5, 27, ze], [-8, 31, 30, ze], [0, 31, 31, ze], [12, 28.6, 28.6, ze], [22, 21.8, 21.8, ze], [28, 13.3, 13.3, ze - 1], [31, 5, 5, ze - 2.5],
+  /* ---- bacia: uma casca só. O miolo, estreito, abriga os dois motores de inclinar; no alto ela abre na mesa larga e curta, por cima das capas dos quadris ---- */
+  const teto = cintura.centro[1] - cintura.espessura / 2 + 0.3, miolo = inclinar.centro[0] + inclinar.espessura / 2 + 0.5;
+  const linhasDaBacia = perfil([
+    /* altura, meia largura, trás, frente, canto */
+    [p.quadril - 50, 21, 32, 36, 2.3], [p.quadril - 36, 33, 46, 49, 2.5], [p.quadril - 10, miolo, 54, 57, 2.8], [p.quadril + 30, miolo, 56, 58, 3],
+    [p.quadril + 44, 42, 57, 58, 3.1], [p.quadril + 53, 51, 58, 59, 3.3], [p.quadril + 61, 70, 59, 60, 3.4], [p.quadril + 68, 87, 60, 62, 3.6], [teto - 10, 92, 60, 62, 3.8], [teto, 87, 56, 58, 3.6],
   ]);
-  um('orelhas-do-quadril', 'quadril-abrir', 'prata', juntar([-1, 1].map((s) => malha({ de: p.quadril - 60, ate: p.quadril + 31, borda: 1.6, extras: [-55, -49, -42, -16, 0, 9, 17, 24, 28].map((v) => p.quadril + v), secao: (h, entra) => {
-    const [dentro, fora, face] = daOrelha(h - p.quadril), meia = (dentro + fora) / 2 - entra;
-    return oval({ u: x + (fora - dentro) / 2, v: (s * (zo + face)) / 2, um: meia, ua: meia, vm: (face - zo) / 2 - entra * 0.6, va: (face - zo) / 2 - entra * 0.6, e: 2.6, ev: 4.5 }, 13);
-  } }))));
-  const doQuadril = perfil([
-    /* altura sobre o eixo, meia largura de dentro e de fora, meio fundo de trás e da frente */
-    [-97, 42.5, 43.4, 43.5, 43.8], [-86, 42.5, 43, 43.5, 46], [-76, 42.5, 41.5, 43, 45], [-74, 42.5, 41.5, 42.5, 44.5], [-67, 39.5, 36.2, 39.5, 40.5], [-59, 35, 29.8, 33.5, 34], [-52, 32, 26, 31, 31], [-44, 30.5, 24.8, 30, 30],
-  ]);
-  um('carcaca-do-quadril', 'quadril-abrir', 'preto', malha({ de: p.quadril - 97, ate: p.quadril - 44, passo: 8, borda: 1.2, secao: (h, entra) => {
-    const [dentro, fora, tras, frente] = doQuadril(h - p.quadril);
-    return oval({ u: x, v: 0, um: dentro - entra, ua: fora - entra, vm: tras - entra, va: frente - entra, e: 2.2 }, 22);
+  const secaoDaBacia = (h, entra) => { const [w, tras, frente, e] = linhasDaBacia(h); return oval({ u: 0, v: 0, um: w - entra, ua: w - entra, vm: tras - entra, va: frente - entra, e }, 32); };
+  doMeio('bacia', 'prata', malha({ de: p.quadril - 50, ate: teto, passo: 13, borda: 4, sulcos: [{ h: teto - 10, w: LINHA.largura * 0.8, d: 2 }], secao: secaoDaBacia }));
+  /* os parafusos do flange, nos cantos da mesa, e os da mesa no miolo */
+  /* a face da frente (1) ou de trás (-1) da bacia em (x, h), para o parafuso assentar nela */
+  const naBacia = (h, px, s) => { const [w, tras, frente, e] = linhasDaBacia(h); return s * ((s > 0 ? frente : tras) * (1 - (Math.abs(px) / w) ** e) ** (1 / e) - 0.2); };
+  doMeio('parafusos-da-mesa', 'usinado', juntar([-1, 1].flatMap((sx) => [
+    ...[-1, 1].map((sz) => pino([sx * 66, teto - 0.4, sz * 40], [0, 1, 0], 4)),
+    pino([sx * 70, p.quadril + 76, naBacia(p.quadril + 76, 70, 1)], [0, 0, 1], 3.2), pino([sx * 70, p.quadril + 76, naBacia(p.quadril + 76, 70, -1)], [0, 0, -1], 3.2),
+  ])));
+  /* o anel preto de cada lado do miolo, onde o motor de inclinar sai para o quadril */
+  doMeio('aros-dos-motores', 'preto', juntar([-1, 1].map((s) => aro({ centro: [s * (miolo + 0.3), p.quadril, 0], eixo: [1, 0, 0], raio: 37.2, dentro: 34.8, largura: 4.4, n: 24 }))));
+  /* os parafusos da frente do miolo, que prendem a casca nos motores */
+  doMeio('parafusos-do-miolo', 'usinado', juntar([[-22, 56.8], [32, 57.8]].map(([dy, z]) => pino([0, p.quadril + dy, z], [0, 0, 1], 3.2))));
+
+  /* ---- quadril: a capa moldada. O colar redondo embrulha o motor de girar; dele sobe a face abaulada que cobre a frente do motor de abrir, e a aba passa por cima e por fora ---- */
+  const R = abrir.diametro / 2 + g, c = [x, p.quadril], zf = abrir.espessura / 2 + g;
+  /* o colar começa 4 mm acima da face do motor de girar e deixa à vista a gola da coxa, o anel escuro da junta */
+  const baixoDaCapa = girar.centro[1] - girar.espessura / 2 + 4, altoDoColar = p.quadril - abrir.diametro / 2 - g + 0.5;
+  um('colar-do-quadril', 'quadril-abrir', 'prata', malha({ de: baixoDaCapa, ate: altoDoColar, passo: 14, borda: 1, secao: (h, entra) => {
+    /* por dentro, o colar se afasta no alto, para a perna fechada não bater no miolo da bacia */
+    const [ua, va] = perfil([[baixoDaCapa, 43.4, 43.8], [baixoDaCapa + 12, 44.6, 45.6], [altoDoColar - 11, 45.6, 46], [altoDoColar, 39, 39.5]])(h), um_ = Math.min(40.6, 40.6 - 0.2 * (h - (altoDoColar - 7)));
+    return oval({ u: x, v: 0, um: um_ - entra, ua: ua - entra, vm: ua - entra, va: va - entra, e: 2.15 }, 32);
   } }));
-  um('flange-do-quadril', 'quadril-abrir', 'preto', juntar([-1, 1].map((s) => rente({ centro: [x, p.quadril, s * (ze - 0.4)], eixo: [0, 0, s], raio: 17, altura: 2.4, n: 20 }))));
-  um('miolo-do-flange-do-quadril', 'quadril-abrir', 'usinado', juntar([-1, 1].map((s) => rente({ centro: [x, p.quadril, s * (ze + 1.4)], eixo: [0, 0, s], raio: 8, altura: 1.8, n: 14 }))));
+  const contornoDaCapa = perfil([
+    /* altura, dentro, fora, frente */
+    [altoDoColar - 14, 42, 45, 46.9], [p.quadril - 30, 42.4, 47, 47], [p.quadril - 6, 42.4, 47.5, 47.8], [p.quadril + 14, 40, 44, 47.5], [p.quadril + 29, 29, 32, 41.5], [p.quadril + 38, 11, 13, 39.5],
+  ]);
+  um('capa-do-quadril', 'quadril-abrir', 'prata', malha({ de: altoDoColar - 14, ate: p.quadril + 38, passo: 14, borda: BORDA.casca, secao: (h, entra) => {
+    const [dentro, fora, frente] = contornoDaCapa(h), v = (frente + zf - 0.5) / 2, m = (frente - zf + 0.5) / 2;
+    return oval({ u: x, v, um: dentro - entra, ua: fora - entra, vm: m - entra * 0.3, va: m - entra * 0.6, e: 2.3, ev: 3 }, 24);
+  } }));
+  um('tampa-do-quadril', 'quadril-abrir', 'prata', tampa({ centro: [x + 1, p.quadril - 3, 48], eixo: [0, 0, 1], raio: 21, altura: 1.8, borda: 1.2, sulco: 0, n: 22 }));
+  um('aro-da-tampa-do-quadril', 'quadril-abrir', 'preto', aro({ centro: [x + 1, p.quadril - 3, 48.4], eixo: [0, 0, 1], raio: 22.4, dentro: 20.5, largura: 2, n: 20 }));
+  um('aba-do-quadril', 'quadril-abrir', 'prata', faixa({ de: -20, ate: zf + 0.8, passo: 25, borda: 4.5, centro: c, dentro: () => R + 0.4, fora: () => R + 2.3, angulos: [-20, 92], n: 12 }));
+  um('parafusos-da-capa', 'quadril-abrir', 'usinado', juntar(
+    ...[-14, 14].map((d) => pino([x + d, p.quadril - 33, 46.6], [0, 0, 1])),
+    ...[10, 62].map((t) => pino([x + (R + 3) * Math.cos(t * RAD), p.quadril + (R + 3) * Math.sin(t * RAD), -12], [Math.cos(t * RAD), Math.sin(t * RAD), 0])),
+  ));
+  /* o flange de saída do motor de inclinar, que leva o de abrir; entra 4 mm na borda redonda dele para fechar a fresta entre os dois */
+  um('flange-do-quadril', 'quadril-inclinar', 'usinado', toco([0, p.quadril, 0], [1, 0, 0], 33, inclinar.centro[0] + inclinar.espessura / 2 + 2.5, x - abrir.diametro / 2 + 4, 24, 0.8));
+  /* a tampa preta de trás do motor de abrir, com os parafusos */
+  um('tampa-de-tras-do-quadril', 'quadril-inclinar', 'preto', tampa({ centro: [x, p.quadril, -abrir.espessura / 2 - 3], eixo: [0, 0, -1], raio: 31, altura: 3, fundura: 4, borda: 1.5, sulco: 0, n: 22 }));
+  um('parafusos-do-motor-do-quadril', 'quadril-inclinar', 'usinado', juntar([45, 135, 225, 315].map((t) => pino([x + 18 * Math.cos(t * RAD), p.quadril + 18 * Math.sin(t * RAD), -abrir.espessura / 2 - 6], [0, 0, -1]))));
 
   /* ---- coxa: a casca com a divisão transversal, a placa da frente em duas, a tampa rebaixada por fora ---- */
   const alto = girar.centro[1] - girar.espessura / 2 - g, raioDoJoelho = joelho.diametro / 2 + 1.5, meiaDoJoelho = joelho.espessura / 2 - 1;
   const linhasDaCoxa = perfil([
     /* altura, centro x, dentro, fora, trás, frente, canto */
     [p.joelho + 40, x, 23, 23, 29, 34, 3.2], [p.joelho + 62, x, 24.6, 24.8, 32, 40, 3], [p.joelho + 100, x, 29, 31, 37, 43, 2.7], [p.joelho + 150, x, 36, 41, 44, 47, 2.4],
-    [alto - 14, x, 42, 44, 44.5, 46.5, 2.2], [alto, x, 42, 43.4, 43.5, 43.8, 2.15],
+    [p.joelho + 195, x, 40, 45, 46, 49, 2.4], [alto - 14, x, 42, 44, 44.5, 46.5, 2.2], [alto, x, 42, 43.4, 43.5, 43.8, 2.15],
   ]);
   const voltaDaCoxa = (h) => { const [u, um_, ua, vm, va, e] = linhasDaCoxa(h); return { u, v: 0, um: um_, ua, vm, va, e }; };
-  const corte = p.joelho + 152;
-  um('coxa', 'coxa', 'prata', malha({ de: p.joelho + 40, ate: alto, passo: 32, borda: 1.2, sulcos: [{ h: corte, w: LINHA.largura, d: LINHA.fundo }], secao: (h, entra) => {
+  const corte = p.joelho + 172;
+  um('coxa', 'coxa', 'prata', malha({ de: p.joelho + 40, ate: alto, passo: 32, borda: 2, sulcos: [{ h: corte, w: LINHA.largura, d: LINHA.fundo }], secao: (h, entra) => {
     const q = voltaDaCoxa(h);
     return oval({ ...q, um: q.um - entra, ua: q.ua - entra, vm: q.vm - entra, va: q.va - entra, mordidas: [{ t: 0, meia: 3.6, fundo: 1.8 }, { t: 180, meia: 3.6, fundo: 1.8 }] }, 22);
   } }));
-  um('gola-da-coxa', 'coxa', 'borracha', gola(x, alto, girar.diametro / 2, { parede: 1.2, sobe: 4, n: 18 }));
-  um('placa-de-cima-da-coxa', 'coxa', 'prata', placa(voltaDaCoxa, corte + 7, alto - 7, rec(corte + 7, alto - 7, 30, 42), { alto: 2.4 }));
+  um('gola-da-coxa', 'coxa', 'borracha', gola(x, alto, girar.diametro / 2, { parede: 1.2, n: 18 }));
+  um('placa-de-cima-da-coxa', 'coxa', 'prata', placa(voltaDaCoxa, corte + 8, alto - 8, rec(corte + 8, alto - 8, 26, 42), { alto: 2.4 }));
   um('placa-de-baixo-da-coxa', 'coxa', 'prata', placa(voltaDaCoxa, p.joelho + 66, corte - 9, rec(p.joelho + 66, corte - 9, 24, 36), { alto: 2.4 }));
   um('contorno-da-tampa-da-coxa', 'coxa', 'preto', placa(voltaDaCoxa, corte - 76, corte - 14, [-34, 30], { alto: 0.7, borda: 1.6 }));
   um('tampa-da-coxa', 'coxa', 'prata', placa(voltaDaCoxa, corte - 72, corte - 18, [-29, 25], { alto: 1.7, borda: 1.6 }));
@@ -121,42 +130,44 @@ export function pernas(f, a) {
     { eixo: 0, de: Math.min(x + s * faceDoJoelho, x + s * (faceDoJoelho + 8)), ate: Math.max(x + s * faceDoJoelho, x + s * (faceDoJoelho + 8)), borda: 3.5 }))));
   um('tampas-do-joelho', 'canela', 'preto', juntar([-1, 1].map((s) => tampa({ centro: [x + s * (faceDoJoelho + 8), p.joelho, 0], eixo: [s, 0, 0], raio: 27, altura: 3.4, borda: 2, sulco: 0, n: 18 }))));
   parafusos(de('canela'), 'da-tampa-do-joelho', [-1, 1].flatMap((s) => [90, 270].map((t) => [[x + s * (faceDoJoelho + 11.4), p.joelho + 14 * Math.sin(t * RAD), 14 * Math.cos(t * RAD)], [s, 0, 0], 3.8])));
-  /* a casca com a panturrilha: larga em cima, mais por fora que por dentro, e curva até o tornozelo, com o garfo saindo de dentro dela */
-  const pe0 = p.tornozelo + 35;
   const linhasDaCanela = perfil([
-    /* altura, meia largura de dentro e de fora, trás (z), frente (z), canto */
-    [pe0, 32.5, 33, -10, 15, 2.5], [112, 36, 36.5, -13.5, 19.5, 2.5], [150, 36, 38, -18, 21.5, 2.5], [190, 37, 41.5, -28, 26, 2.4], [232, 40, 46, -41, 30.5, 2.3], [272, 41, 47.5, -45, 33, 2.3], [305, 38.5, 43.5, -39, 31.5, 2.5], [cimo, 34.5, 36, -28, 27, 3.2],
+    /* altura, meia largura, trás (z), frente (z), canto */
+    [108, 21, 3, 15, 3], [140, 29, 0, 19, 3], [160, 35, -8, 21, 3.4], [178, 41, -24, 22, 3.8], [210, 42, -35, 26, 3.2], [252, 42, -43, 29, 2.8], [295, 40, -42, 31, 2.8], [cimo, 35.5, -30, 27, 4],
   ]);
-  const voltaDaCanela = (h) => { const [dentro, foraW, tras, frente, e] = linhasDaCanela(h), m = (frente - tras) / 2; return { u: x, v: (frente + tras) / 2, um: dentro, ua: foraW, vm: m, va: m, e }; };
-  um('canela', 'canela', 'prata', malha({ de: pe0, ate: cimo, passo: 17, borda: 6, sulcos: [{ h: 142, w: LINHA.largura, d: LINHA.fundo }], secao: (h, entra) => {
-    const q = voltaDaCanela(h);
-    return oval({ ...q, um: q.um - entra, ua: q.ua - entra, vm: q.vm - entra, va: q.va - entra }, 26);
-  } }));
-  /* a placa da frente, em gota: estreita no pé e cheia na altura da panturrilha */
-  um('placa-da-canela', 'canela', 'prata', placa(voltaDaCanela, 156, cimo - 10, rec(156, cimo - 10, 17, 46), { alto: 2.2, n: 7, passo: 20 }));
-  /* a janela oval de cada lado, com a borda escura */
-  const oblonga = (de_, ate, t0, meiaA) => (h) => { const k = (2 * h - de_ - ate) / (ate - de_), m = meiaA * Math.max(0.25, (1 - Math.abs(k) ** 3) ** 0.5); return [t0 - m, t0 + m]; };
-  um('tampa-do-lado-da-canela', 'canela', 'prata', placa(voltaDaCanela, 201, 291, oblonga(201, 291, -12, 24), { alto: 2.4, borda: 1.6, passo: 15, n: 7 }));
-  const naFrente = (h, dx, d) => { const q = voltaDaCanela(h); return [[x + dx, h, q.v + q.va * (1 - (Math.abs(dx) / q.ua) ** q.e) ** (1 / q.e) + d], [0, 0, 1]]; };
-  parafusos(de('canela'), 'da-placa-da-canela', [...[-1, 1].flatMap((s) => [[...naFrente(cimo - 22, s * 16, 2.2), 4], [...naFrente(172, s * 7, 2.2), 3.4]])]);
-  /* o garfo nasce dentro da casca, entre as chapas vão a meia-cana que fecha a volta do tornozelo e o mancal de dentro */
-  const dentroDoGarfo = 33.5, foraDoGarfo = 38.5;
-  const garfo = contornoConvexo([...circulo([p.tornozelo, 0], 14, 14), [150, -17], [150, 19]]);
-  um('garfo-da-canela', 'canela', 'prata', juntar([-1, 1].map((s) => chapa(garfo, { eixo: 0, de: Math.min(x + s * dentroDoGarfo, x + s * foraDoGarfo), ate: Math.max(x + s * dentroDoGarfo, x + s * foraDoGarfo), borda: 2 }))));
+  const secaoDaCanela = (h, entra) => {
+    const [w, tras, frente, e] = linhasDaCanela(h), meiaFunda = (frente - tras) / 2;
+    return oval({ u: x, v: (frente + tras) / 2, um: w - entra, ua: w - entra, vm: meiaFunda - entra, va: meiaFunda - entra, e, mordidas: [{ t: 0, meia: 3.6, fundo: 1.8 }, { t: 180, meia: 3.6, fundo: 1.8 }] }, 24);
+  };
+  um('canela', 'canela', 'prata', malha({ de: 108, ate: cimo, passo: 30, borda: BORDA.casca, sulcos: [{ h: 196, w: LINHA.largura, d: LINHA.fundo }], secao: secaoDaCanela }));
+  /* a caixa em relevo atrás, sobre a junta de borracha, com os parafusos e o prensa-cabo */
+  um('junta-da-caixa-da-canela', 'canela', 'borracha', chapa(oitavado(x, 250, 26, 46, 10), { eixo: 2, de: -46, ate: -40, borda: 1.5 }));
+  um('caixa-da-canela', 'canela', 'prata', chapa(oitavado(x, 250, 23.5, 43.5, 10), { eixo: 2, de: -55, ate: -43, borda: 4.5 }));
+  um('tampa-da-caixa-da-canela', 'canela', 'prata', chapa(oitavado(x, 250, 14, 31, 6), { eixo: 2, de: -57.5, ate: -53, borda: 2 }));
+  um('parafusos-da-caixa-da-canela', 'canela', 'usinado', juntar([-1, 1].flatMap((s) => [-1, 1].map((t) => pino([x + s * 17, 250 + t * 35, -55], [0, 0, -1], 3)))));
+  um('prensa-cabos-da-canela', 'canela', 'preto', juntar([-7, 7].map((dx) => toco([x + dx, 205, -46], [0, 1, 0], 4.5, -5, 3))));
+  um('cabos-da-canela', 'canela', 'borracha', juntar([-7, 7].map((dx) => cabo([[x + dx, 203, -46], [x + dx, 188, -41], [x + dx * 0.8, 176, -28], [x + dx * 0.8, 170, -18]], 3, { lados: 6, passos: 2 }))));
+  um('cabos-de-cima-da-canela', 'canela', 'borracha', juntar([-7, 7].map((dx) => cabo([[x + dx, 290, -48], [x + dx, 306, -46], [x + dx * 0.8, 317, -34], [x + dx * 0.8, 318, -22]], 3, { lados: 6, passos: 1 }))));
+  const garfo = contornoConvexo([...circulo([p.tornozelo, 0], 14, 20), [215, -22], [215, 19], [130, -17], [130, 16]]);
+  um('garfo-da-canela', 'canela', 'prata', juntar([-1, 1].map((s) => chapa(garfo,
+    { eixo: 0, de: Math.min(x + s * (meiaDaCanela - chapaDoGarfo), x + s * meiaDaCanela), ate: Math.max(x + s * (meiaDaCanela - chapaDoGarfo), x + s * meiaDaCanela), borda: 3 }))));
+  /* a alma escura no vão do garfo, da meia-cana do tornozelo até dentro da casca: de frente não se vê o fundo */
+  const dentroDoGarfo = meiaDaCanela - chapaDoGarfo;
+  um('alma-do-garfo', 'canela', 'preto', chapa([[x - dentroDoGarfo - 1, p.tornozelo + 33.5], [x + dentroDoGarfo + 1, p.tornozelo + 33.5], [x + dentroDoGarfo + 1, 150], [x + 24, 172], [x - 24, 172], [x - dentroDoGarfo - 1, 150]], { eixo: 2, de: -5, ate: 1, borda: 1.5 }));
   um('meia-cana-do-tornozelo', 'canela', 'preto', faixa({ eixo: 0, de: x - dentroDoGarfo - 0.5, ate: x + dentroDoGarfo + 0.5, borda: 1.5, centro: [0, p.tornozelo], dentro: () => 31.5, fora: () => 35.6, angulos: [66, 112], n: 9 }));
   um('mancal-do-tornozelo', 'canela', 'usinado', toco([0, p.tornozelo, 0], [1, 0, 0], 13, x - dentroDoGarfo - 0.5, x - 25.5, 16, 1.5));
-  um('pinos-do-tornozelo', 'canela', 'usinado', juntar([-1, 1].map((s) => rente({ centro: [x + s * foraDoGarfo, p.tornozelo, 0], eixo: [s, 0, 0], raio: 10, altura: 1.6, n: 14 }))));
-  /* o atuador de trás, do alto da panturrilha ao pé do garfo, cada pivô entre duas orelhas presas à casca */
-  const pivoAlto = [x, 232, -51], pivoBaixo = [x, 121, -23];
-  const haste = atuador(pivoAlto, pivoBaixo);
-  um('camisa-do-atuador', 'canela', 'preto', haste.preto);
-  um('haste-do-atuador', 'canela', 'prata', haste.prata);
-  um('orelhas-do-atuador', 'canela', 'prata', juntar([-1, 1].flatMap((s) => [
-    chapa(contornoConvexo([...circulo([pivoAlto[1], pivoAlto[2]], 8, 6), [252, -38], [214, -32]]), { eixo: 0, de: Math.min(x + s * 6.8, x + s * 11.5), ate: Math.max(x + s * 6.8, x + s * 11.5), borda: 1.5 }),
-    chapa(contornoConvexo([...circulo([pivoBaixo[1], pivoBaixo[2]], 8, 6), [138, 1], [113, 3]]), { eixo: 0, de: Math.min(x + s * 6.8, x + s * 11.5), ate: Math.max(x + s * 6.8, x + s * 11.5), borda: 1.5 }),
-  ])));
-  um('travessa-do-garfo', 'canela', 'preto', toco([x, 121, 0], [1, 0, 0], 8, -dentroDoGarfo - 1, dentroDoGarfo + 1, 14, 1.5));
-  um('eixos-do-atuador', 'canela', 'prata', juntar([pivoAlto, pivoBaixo].map((c) => toco(c, [1, 0, 0], 3.4, -13.2, 13.2, 8))));
+  um('nervuras-do-garfo', 'canela', 'prata', juntar([-1, 1].map((s) => chapa([[118, -4], [122, -7.5], [168, -9], [172, -5], [172, 3], [168, 7], [122, 5.5], [118, 2]],
+    { eixo: 0, de: Math.min(x + s * (meiaDaCanela - 2), x + s * (meiaDaCanela + 1.2)), ate: Math.max(x + s * (meiaDaCanela - 2), x + s * (meiaDaCanela + 1.2)), borda: 0.8 }))));
+  um('pinos-do-tornozelo', 'canela', 'usinado', juntar([-1, 1].map((s) => tampa({ centro: [x + s * meiaDaCanela, p.tornozelo, 0], eixo: [s, 0, 0], raio: 9, altura: 1.4, borda: 1, sulco: 0, n: 14 }))));
+  um('parafusos-do-garfo', 'canela', 'usinado', juntar([-1, 1].flatMap((s) => [98, 186].map((h) => pino([x + s * meiaDaCanela, h, 0], [s, 0, 0], 3.4)))));
+  /* as travessas do garfo e as duas bielas presas nelas e no alto pelos olhais */
+  const travessa = (h, z, raio) => toco([x, h, z], [1, 0, 0], raio, 4 - meiaDaCanela, meiaDaCanela - 4, 12);
+  um('travessas-do-garfo', 'canela', 'preto', juntar(travessa(108, -8, 6), travessa(166, -12, 5)));
+  const bielas = [-13, 13].map((dx) => [[x + dx, 108, -18], [x + dx, 168, -20]]);
+  const olhais = bielas.flatMap((l) => l.map((q) => olhal(q)));
+  um('olhais-das-bielas', 'canela', 'preto', juntar(olhais.map((q) => q.anel)));
+  um('pinos-dos-olhais', 'canela', 'usinado', juntar(olhais.map((q) => q.pinos)));
+  um('bielas-da-canela', 'canela', 'usinado', juntar(bielas.map(([de, ate]) => cabo([de, ate], 2.8, { lados: 8, passos: 1 }))));
+  um('camisas-das-bielas', 'canela', 'preto', juntar(bielas.map(([[bx]]) => toco([bx, 0, -19.4], [0, 1, 0], 5, 134, 161, 10))));
 
   /* ---- tornozelo: o osso dele é o motor de lado e o cubo que o prende ao de inclinar ---- */
   um('cubo-do-tornozelo', 'tornozelo', 'preto', juntar(

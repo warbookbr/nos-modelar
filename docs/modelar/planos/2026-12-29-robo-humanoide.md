@@ -157,7 +157,7 @@ O robô passa a nascer deste nível, e os de computador e celular derivam dele, 
 - mão com polegar e quatro dedos articulados e cabeça que gira e inclina, até 60 ossos, com os 24 comuns no mesmo lugar e na mesma ordem. Os sete movimentos valem sem mudança, e os ossos a mais ficam no repouso quando o clipe não os cita;
 - ficha própria, com ombro entre 78% e 82% da altura e cabeça menor. A altura do apoio da caixa sai da ficha, para o braço alcançar.
 
-Ele só passa se vencer o desenho A no júri cego por mais de 0,5 e se nenhum crítico o ler como cópia de um produto. Passou nas três primeiras montagens. A quarta foi a última desta fatia e empatou com a segunda, em 6,4; o laço de forma parou. A pessoa escolhe o que segue para os níveis de computador e celular: a quarta como está, a segunda, ou uma junção por região pelo voto dos críticos, que está em TENTATIVAS.
+Ele só passa se vencer o desenho A no júri cego por mais de 0,5 e se nenhum crítico o ler como cópia de um produto. Passou nas três primeiras montagens. A quarta foi a última desta fatia e empatou com a segunda, em 6,4; o laço de forma parou. Em 2026-12-30 a pessoa escolheu juntar por região o que os críticos preferiram; a junção teve 6,6, contra 5,9 da quarta e 5,7 da segunda, e é dela que saem os níveis de computador e celular, com os 24 ossos comuns.
 
 ## Movimentos
 

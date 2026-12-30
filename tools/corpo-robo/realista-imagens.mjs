@@ -15,6 +15,8 @@ import { carregarFicha } from './postura.mjs';
 
 const REPO = join(fileURLToPath(new URL('.', import.meta.url)), '..', '..');
 const r = (x) => Math.round(x * 1e5) / 1e5;
+/* a caixa e o suporte não são do robô: saem iguais em todas as linhas, qualquer que seja o material de cada montagem */
+const OBJETO = { cor: '#131416', metal: 0, aspereza: 0.85, luz: 0 };
 
 /* peças `{ material, vertices, faces, normais }` em mm viram uma malha por material, em metro */
 function grupo(pecas) {
@@ -41,7 +43,7 @@ export function postas(robo, id = 'parado', parte = 0, comDedos = clipeComDedos)
   const pecas = posicionar(robo, clipe, t);
   for (const o of mov.objetos?.length ? cena({ ...robo, blocos: [] }, mov).em(t).objetos : []) {
     const { vertices, faces } = malhaDoObjeto(o);
-    pecas.push({ material: 'borracha', vertices, faces, normais: faces.map((f) => { const n = unitario(cruz(menos(vertices[f[1]], vertices[f[0]]), menos(vertices[f[2]], vertices[f[0]]))); return [n, n, n]; }) });
+    pecas.push({ material: 'objeto', vertices, faces, normais: faces.map((f) => { const n = unitario(cruz(menos(vertices[f[1]], vertices[f[0]]), menos(vertices[f[2]], vertices[f[0]]))); return [n, n, n]; }) });
   }
   return pecas;
 }
@@ -62,7 +64,8 @@ export async function desenharFolhas(folhas, grupos, pasta, { silhuetas = [], ma
         largura = Math.max(largura, x - 3); y += Math.max(...linha.map((c) => c.h)) + 3;
       }
       const usados = [...new Set(celulas.filter((c) => !c.letra).map((c) => c.grupo))];
-      const dados = { materiais: MATERIAIS, materiaisDoGrupo, silhuetas, largura, altura: y - 3, celulas, grupos: Object.fromEntries(usados.map((g) => [g, grupo(grupos[g])])) };
+      const comObjeto = (l) => ({ ...l, objeto: OBJETO });
+      const dados = { materiais: comObjeto(MATERIAIS), materiaisDoGrupo: Object.fromEntries(Object.entries(materiaisDoGrupo).map(([g, l]) => [g, comObjeto(l)])), silhuetas, largura, altura: y - 3, celulas, grupos: Object.fromEntries(usados.map((g) => [g, grupo(grupos[g])])) };
       const pagina = await navegador.newPage();
       const erros = [];
       pagina.on('pageerror', (e) => erros.push(e.message));

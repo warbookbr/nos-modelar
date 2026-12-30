@@ -1,57 +1,46 @@
-/* realista-bracos-ombro.js — o ombro do nível realista: a calota de revolução em volta do eixo do motor de abrir, oca, que desce afinando até o colar do motor de girar, com a coroa usinada
-   só na face da frente. A faixa em arco cobre a borda do motor e deixa o lado de dentro aberto para o flange do tronco; as duas bochechas fecham as faces dele. Milímetro, lado esquerdo. */
-import { faixa, solido } from './carcaca-solidos.js';
+/* realista-bracos-ombro.js — o ombro do nível realista: a carcaça em garfo sobre o motor de abrir, com as duas faces, a ponte por fora e por cima, a tampa parafusada com o eixo à vista na
+   frente e atrás, a portinhola e o colar sobre o motor de girar. O flange que vem do tronco é desenhado em `realista-bracos.js`. Milímetro, lado esquerdo. */
+import { casca, faixa, prisma } from './carcaca-solidos.js';
 import { naPele, parafuso, pele } from './realista-bracos-pele.js';
-import { concha, juntar, revolucao } from './realista-solidos.js';
+import { casco, circulo, concha, juntar, revolucao } from './realista-solidos.js';
 
 const rad = (g) => (g * Math.PI) / 180;
-/* o perfil de fora da calota, `[raio, z]`, do meio da faixa até a beira da bochecha, e o da face de fora de cada bochecha: a da frente tem o canal da coroa, a de trás é cúpula lisa */
-const LOMBO = [[48, 0], [47.2, 12], [45, 24], [43, 30], [40.6, 34.2]];
-const BEIRA = [[40.6, 34.2], [38.8, 37.8], [36, 40.8], [32, 43]];
-const FRENTE = [...BEIRA, [28.6, 44.2], [27.2, 44.2], [27, 41.6], [16.4, 41.6], [16.2, 44.8], [9, 46.2], [0.01, 46.6]];
-const ATRAS = [...BEIRA, [26, 44.6], [17, 46.2], [9, 46.9], [0.01, 47.2]];
-const DENTRO = 38.6, FUNDO = 33.6;
 
 export function ombro(a, um) {
-  const { p, folga: g, motores } = a, xo = p.ladoDoOmbro, y0 = p.ombro;
+  const { p, folga: g, motores } = a, xo = p.ladoDoOmbro;
   const abrir = motores['ombro-abrir.E'], giro = motores['braco.E'], face = abrir.centro[0] - abrir.diametro / 2;
-  /* o recorte do lado de dentro: curvo, para abraçar o flange que vem do tronco */
-  const corte = (dy) => face - 0.3 + 0.0034 * dy * dy;
 
-  /* a faixa: arco em volta do eixo de abrir, do pé (no colar) até passar do topo */
-  const zs = [-34.2, -30, -20, 0, 20, 30, 34.2], n = 14;
-  const raio = (z) => { const az = Math.abs(z); let i = 1; while (i < LOMBO.length - 1 && LOMBO[i][1] < az) i += 1; const [r0, z0] = LOMBO[i - 1], [r1, z1] = LOMBO[i]; return r0 + ((r1 - r0) * (az - z0)) / (z1 - z0); };
-  const arco = (z, r) => Array.from({ length: n + 1 }, (_, i) => {
-    const t = rad(-84 + (194 * i) / n), ponta = i === 0 || i === n ? Math.min(2.4, (r - DENTRO) * 0.4) : 0;
-    return [xo + (r - ponta) * Math.cos(t), y0 + (r - ponta) * Math.sin(t), z];
-  });
-  um('calota-do-ombro', 'ombro-abrir', 'prata', faixa(zs.map((z) => arco(z, raio(z))), zs.map((z) => arco(z, DENTRO)), 50));
+  /* o garfo: as duas faces sobre o motor de abrir e a ponte por fora e por cima, com o mesmo raio de borda, num volume contínuo */
+  const R = abrir.diametro / 2 + g, meiaZ = abrir.espessura / 2 + g, fora = R + 8, B = 12, meia = meiaZ + 9;
+  const arco = (raio, z) => Array.from({ length: 13 }, (_, i) => { const t = rad(-78 + (186 * i) / 12); return [xo + raio * Math.cos(t), p.ombro + raio * Math.sin(t), z]; });
+  const borda = [0, 1, 2, 3].map((i) => { const t = rad(30 * i); return { z: meia - B * (1 - Math.sin(t)), r: fora - B * (1 - Math.cos(t)) }; });
+  const secoes = [...borda.slice().reverse().map((q) => ({ z: -q.z, r: q.r })), ...borda];
+  um('ponte-do-ombro', 'ombro-abrir', 'prata', faixa(secoes.map((q) => arco(q.r - 0.15, q.z)), secoes.map((q) => arco(R, q.z)), 50));
+  const dentro = face - 0.4, baixo = giro.centro[1] + 3;
+  const contorno = casco([...circulo([xo, p.ombro], fora, 28).map(([x, y]) => [Math.max(dentro, x), y]), [xo - 31, baixo + 9], [xo - 18, baixo - 3], [xo + 19, baixo - 3], [xo + 33, baixo + 9]]);
+  um('faces-do-ombro', 'ombro-abrir', 'prata', juntar([-1, 1].map((s) => casca([[meiaZ, 0], [meia - 7, 0.6], [meia - 2.6, 3.6], [meia, 8.5]].map(([z, entra]) => contorno.map(([x, y]) => { const dx = x - xo, dy = y - p.ombro, l = Math.hypot(dx, dy); return [x < dentro + 1e-6 ? x : x - (dx / l) * entra, y - (dy / l) * entra, s * z]; })), 50))));
+  const naPonte = (t, z, d) => [xo + (fora + d) * Math.cos(rad(t)), p.ombro + (fora + d) * Math.sin(rad(t)), z];
+  const porta = (d) => [-19, -16, 16, 19].map((z) => [-24, -12, 0, 12, 24].map((t) => naPonte(t, z, Math.abs(z) > 17 ? d - 0.8 : d)));
+  um('portinhola-do-ombro', 'ombro-abrir', 'prata', faixa(porta(1.2), porta(-1.5), 50));
+  um('parafusos-da-portinhola', 'ombro-abrir', 'preto', juntar([-18, 18].flatMap((t) => [-12, 12].map((z) => parafuso(naPonte(t, z, 1.2), [Math.cos(rad(t)), Math.sin(rad(t)), 0], 1.9)))));
 
-  /* as bochechas: o perfil girado em volta do eixo, com o que passa do recorte encostado nele */
-  const bochecha = (perfil, s) => {
-    const q = revolucao([[0.01, FUNDO], [DENTRO, FUNDO], ...perfil], { centro: [xo, y0, 0], eixo: [0, 0, s], n: 22, vinco: 50 });
-    /* do lado de dentro, embaixo, a beira desce em bico até o colar, e não sobra canto por onde se veja através */
-    const desce = ([x, y, z]) => {
-      const dx = x - xo, dy = y - y0, l = Math.hypot(dx, dy), t = Math.max(0, Math.min(1, (l - 28) / 12));
-      const f = dx < 0 && dy < 0 ? 1 + 0.18 * t * Math.sin(2 * Math.atan2(dy, dx)) : 1;
-      return [Math.max(xo + dx * f, corte(dy * f)), y0 + dy * f, z];
-    };
-    return solido(q.vertices.map(desce), q.faces, 50);
-  };
-  um('bochecha-da-frente', 'ombro-abrir', 'prata', bochecha(FRENTE, 1));
-  um('bochecha-de-tras', 'ombro-abrir', 'prata', bochecha(ATRAS, -1));
-  um('coroa-do-ombro', 'ombro-abrir', 'usinado', revolucao([[17.2, -2.6], [26.2, -2.6], [26.2, 1.2], [25, 2.2], [18.4, 2.2], [17.2, 1.2]], { centro: [xo, y0, 43.6], eixo: [0, 0, 1], n: 24, anel: true }));
-  um('parafusos-da-coroa', 'ombro-abrir', 'preto', juntar(Array.from({ length: 6 }, (_, i) => {
-    const t = (2 * Math.PI * i) / 6 + Math.PI / 6;
-    return parafuso([xo + 21.7 * Math.cos(t), y0 + 21.7 * Math.sin(t), 45.6], [0, 0, 1], 2.3);
-  })));
+  /* a tampa: o flange com a coroa de parafusos, a gaxeta e a tampa do motor de doze lados com a trava atravessada */
+  for (const s of [-1, 1]) {
+    const L = s < 0 ? 'atras' : 'frente', em = (h) => [xo, p.ombro, s * (meia + h)];
+    um(`anel-da-tampa-${L}`, 'ombro-abrir', 'usinado', revolucao([[32, -3], [32, 0.8], [30.4, 2.4]], { centro: em(0), eixo: [0, 0, s], n: 28 }));
+    um(`coroa-da-tampa-${L}`, 'ombro-abrir', 'preto', juntar(Array.from({ length: 6 }, (_, i) => {
+      const t = (2 * Math.PI * i) / 6 + Math.PI / 6;
+      return parafuso([xo + 26.5 * Math.cos(t), p.ombro + 26.5 * Math.sin(t), s * (meia + 2.4)], [0, 0, s], 2.6);
+    })));
+    um(`gaxeta-da-tampa-${L}`, 'ombro-abrir', 'borracha', revolucao([[21.5, 0], [21.5, 2.5], [20.8, 3]], { centro: em(0), eixo: [0, 0, s], n: 22 }));
+    um(`miolo-da-tampa-${L}`, 'ombro-abrir', 'usinado', revolucao([[19, 0], [19, 3.6], [16.5, 5.2], [9, 5.2], [8, 3.8]], { centro: em(0), eixo: [0, 0, s], n: 12, vinco: 25 }));
+    um(`trava-da-tampa-${L}`, 'ombro-abrir', 'preto', prisma(2, casco([...circulo([xo - 8, p.ombro - 8], 2.4, 6), ...circulo([xo + 8, p.ombro + 8], 2.4, 6)]), s * (meia + 2), s * (meia + 4.8)));
+  }
 
-  /* o colar sobre o motor de girar, que sobe até entrar na calota e deixa uma faixa preta à vista embaixo */
+  /* o colar sobre o motor de girar, que deixa uma faixa preta à vista embaixo */
   const base = giro.centro[1] - giro.espessura / 2;
-  const colar = [
-    { h: base + 3.5, a: 33.8, b: 34.6, r: 34, ca: xo }, { h: base + 14, a: 36, b: 37.8, r: 34, ca: xo + 0.5 }, { h: giro.centro[1] + 4, a: 37.2, b: 39.8, r: 32, ca: xo + 1 },
-    { h: y0 - 42.5, a: 36.5, b: 40, r: 30, ca: xo + 1.5 }, { h: y0 - 38.6, a: 31, b: 39, r: 24, ca: xo + 2 }];
-  um('colar-do-braco', 'ombro-abrir', 'prata', concha({ secoes: colar, borda: 2.4, lados: 22, passos: 2 }));
+  const colar = [{ h: base + 3.5, a: 34, b: 34.5, r: 34, ca: xo }, { h: giro.centro[1], a: 37, b: 38, r: 37, ca: xo }, { h: giro.centro[1] + 13.6, a: 36, b: 38, r: 36, ca: xo }];
+  um('colar-do-braco', 'ombro-abrir', 'prata', concha({ secoes: colar, borda: 3, lados: 20, passos: 1 }));
   const sc = pele(colar);
-  um('parafusos-do-colar', 'ombro-abrir', 'preto', juntar([0.05, 0.45, 0.55].map((u) => naPele(sc, u, base + 8, 0.1, 1.9))));
+  um('parafusos-do-colar', 'ombro-abrir', 'preto', juntar([0, 0.17, 0.33, 0.5, 0.67, 0.83].map((u) => naPele(sc, u, base + 10, 0.1, 2))));
 }

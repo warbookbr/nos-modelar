@@ -1,4 +1,4 @@
-/* realista-bracos.js — a parte dos braços do nível realista: o flange que vem do tronco, a calota do ombro (em `realista-bracos-ombro.js`), o braço e o antebraço em cascas de músculo mecânico,
+/* realista-bracos.js — a parte dos braços do nível realista: o flange que vem do tronco, a carcaça do ombro (em `realista-bracos-ombro.js`), o braço e o antebraço em cascas de músculo mecânico,
    largas junto ao motor e finas no punho, o cotovelo em cúpula, a janela dos conectores e, em `realista-bracos-mao.js`, a mão.
    Contrato: `bracos(ficha, arranjo)` devolve `{ nome, osso, material, vertices, faces, normais }` dos ossos de `arranjo.volumes.bracos`, dos dois lados. A palma se chama `mao.E` e
    `mao.D` e tem a face de dentro plana, que é o que as medidas do pegar leem. */
@@ -42,7 +42,7 @@ export function bracos(f, a) {
   /* ---- ombro: o flange parafusado que vem do tronco ---- */
   const inclinar = motores['ombro-inclinar.E'], doTronco = inclinar.centro[0] + inclinar.espessura / 2, face = abrir.centro[0] - abrir.diametro / 2;
   /* o flange cresce em cima e embaixo, para fechar o vão até o peito, e fica estreito em z, onde as faces do ombro passam; o espigão dele entra por dentro do aro do tronco */
-  um('flange-do-ombro', 'ombro-inclinar', 'preto', juntar(
+  um('flange-do-ombro', 'ombro-inclinar', 'usinado', juntar(
     revolucao([[33, doTronco + 1.5], [33, doTronco + 4]], { centro: [0, p.ombro, 0], eixo: [1, 0, 0], n: 20 }),
     chapa(circulo([p.ombro, 0], 40, 20).map(([y, z]) => [y, Math.max(-31.2, Math.min(31.2, z))]), { eixo: 0, de: doTronco + 3.1, ate: face + 0.4, borda: 2 }),
   ));
