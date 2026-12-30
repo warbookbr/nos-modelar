@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.27.0",
+  "versao": "0.27.1",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -1926,8 +1926,8 @@
         "alturaDaCauda": 0.93,
         "baseDoParaBrisa": 0.188,
         "inclinacaoDoParaBrisa": 47.6,
-        "comprimentoDoTeto": 0.259,
-        "fimDaEstufa": 0.1268,
+        "comprimentoDoTeto": 0.2835,
+        "fimDaEstufa": 0.0849,
         "afunilamentoDaEstufa": 200,
         "folgaDoArco": 0.15,
         "alturaDaSoleira": 0.7

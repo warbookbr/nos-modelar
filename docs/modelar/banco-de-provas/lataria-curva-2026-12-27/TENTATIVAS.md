@@ -563,3 +563,16 @@ Os 81 carros de `assinaturas-do-realista.json` saem iguais, e os 27 da picape en
 O contrato recusa o `interior` em que ninguém cabe. Na `picape` de 4.000 mm com teto de 0,13 a mensagem diz que faltam 39 mm entre o encosto e a parede de trás e manda aumentar o teto, o comprimento ou o entre-eixos.
 
 O que ainda se vê: nas listras, a divisa delas sai serrilhada na porta e na tampa, como nos outros carros; o vidro da porta da cabine simples vira 3,5 graus no canto de cima de trás, onde a cabine começa a se arredondar, e pega ali um reflexo escuro; visto quase de través, o fio claro da borda da caçamba ondula um pouco.
+
+### A picape dupla alongada, na versão 0.27.1
+
+A pessoa pediu mais espaço para as pernas na dupla. Com o carro do mesmo comprimento, a parede da cabine foi para trás:
+
+| Alongamento da cabine | Joelhos de quem vai atrás | Caçamba por dentro, na borda | Resultado |
+|---|---|---|---|
+| 0 mm | 511 mm | 1.152 mm | a de antes |
+| 80 mm | 521 mm | não medida | o banco da frente fica com quase todo o ganho |
+| 120 mm | 561 mm | 1.032 mm | escolhida, sem achado e com 238.584 triângulos no `interior` |
+| 160 mm | não sai | menos de 1.000 mm | o contrato recusa a caçamba curta |
+
+O perfil é o mesmo nos estilos `atual`, `detalhado` e `minimo`, e os três mudaram juntos, em [`dupla-alongada-estilos.png`](dupla-alongada-estilos.png). O `brinquedo` tem fração de teto e de cabine próprias e saiu com o mesmo hash. Os outros 18 perfis também. As nove assinaturas da dupla realista foram trocadas, as outras 99 saíram iguais, e das 40 variações de até 7% em volta dela nenhuma tem achado.
