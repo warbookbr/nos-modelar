@@ -237,8 +237,8 @@ export function cabineDoInterior(M, { A, contornos, chapaA, daCabine, funda, sol
   const noFundo = M.parede + (xDoVidro ? doPeDeTras : 0);
   const piso = chapaA(DO_PISO - 2 + (xDoVidro && recuo ? 1.5 : 0), 'plastico', 2).comum(caixa([-xPiso, xPiso], [M.piso, soleira + 40], [noFundo, M.fogo], cor('plastico', 0)));
   const rodas = [A.zD, A.zT].flatMap((zc) => osDois(prisma('lado', circulo(A.raioDoArco + 20 + recuo, 48).map(([a, b]) => [zc + a, A.R + b]), [M.xDaRoda - recuo, X + 90], cor('plastico'))));
-  /* na picape a parede de trás sobe plana até o pé do vidro: a chapa recuada dos lados, mais funda, deixava ali um degrau pendurado */
-  const doVidro = M.picape ? daCabine(NA_PAREDE - 3 + recuo, 'plastico', 1.5).comum(caixa([-xTeto, xTeto], [A.yCintura - 140, peDoTeto + 1], [-6000, 6000], cor('plastico'))) : null;
+  /* na picape a parede de trás sobe plana até o pé do vidro, de canto a canto: a chapa recuada dos lados, mais funda, deixava ali um degrau pendurado */
+  const doVidro = M.picape ? daCabine(NA_PAREDE - 3 + recuo, 'plastico', 1.5).comum(caixa([-X, X], [A.yCintura - 140, peDoTeto + 1], [-6000, M.parede + 75], cor('plastico'))) : null;
   const cabine = (doVidro ? lados.mais(teto).mais(doVidro) : lados.mais(teto)).comum(embaixo.mais(emCima)).mais(piso).menos(unir(rodas));
   if (!M.prateleiraNoVidro) return cabine;
   /* sem tampa, a prateleira vai até a borracha do vidro de trás: a parede da cabine se arredonda nos cantos antes dele e deixava ali uma cunha */

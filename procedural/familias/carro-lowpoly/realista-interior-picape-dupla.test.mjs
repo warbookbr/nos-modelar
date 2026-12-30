@@ -19,9 +19,13 @@ it('o interior do carro realista: a picape de cabine dupla, com duas filas de ba
   expect(receitaDesmentida(PEDIDO)).toEqual([]);
   expect(carroDesmentido(PEDIDO)).toEqual([]);
 }, 600_000);
-it('defeito plantado: o carro de quatro portas que diz não ter banco de trás, o que o perdeu e o de encosto na parede reprovam', () => {
+it('defeito plantado: o carro de quatro portas que diz não ter banco de trás, o que o perdeu, o de encosto na parede e o de degrau na parede reprovam', () => {
   const carro = carroRealistaDe(PEDIDO);
   const semBanco = { ...carro, corpos: carro.corpos.filter((c) => c.nome !== 'bancoDeTras'), usoDoInterior: { ...carro.usoDoInterior, costuras: {}, encostoAParede: 2 } };
   expect(conferirInterior(semBanco).defeitos.join()).toMatch(/devia ter banco de trás, e não tem.*encostoAParede é 2/s);
+  /* um bloco de 200 por 40 mm pendurado na parede de trás: a face de baixo dele */
+  const [z, y] = [carro.esqueleto.baseTampa[0] + 60, carro.esqueleto.A.yCintura - 100];
+  const comDegrau = (c) => { const n = c.vertices.length; return c.nome === 'carroceria' ? { ...c, vertices: [...c.vertices, [100, y, z], [300, y, z], [300, y, z + 40], [100, y, z + 40]], triangulos: [...c.triangulos, [n, n + 1, n + 2], [n, n + 2, n + 3]], etiquetas: [...c.etiquetas, { material: 'plastico' }, { material: 'plastico' }] } : c; };
+  expect(conferirInterior({ ...carro, corpos: carro.corpos.map(comDegrau) }).defeitos.join()).toMatch(/degrau pendurado embaixo do vidro de trás/);
   expect(conferirInterior({ ...semBanco, usoDoInterior: { ...semBanco.usoDoInterior, semBancoDeTras: true } }).defeitos.join()).toMatch(/há porta de trás e nenhum banco/);
 }, 600_000);

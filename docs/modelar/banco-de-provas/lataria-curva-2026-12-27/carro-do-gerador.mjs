@@ -77,6 +77,8 @@ function camerasDe(carro, f = escalaDe(carro)) {
     cantoDeTras: { olho: [-0.25 * X, yJ + 420, A.zTras - 250], alvo: [-0.75 * X, yJ + 60, A.zTras + 420], campo: 42, l, a },
     dentroDaCacamba: { olho: [1250, A.altura + 750, A.zTras - 1150], alvo: [0, yJ - 230, A.zTras + 1000], campo: 40, l, a },
     cacambaParaTras: { olho: [900, A.altura + 700, d[0] + 500], alvo: [0, yJ - 260, A.zTras + 700], campo: 50, l, a },
+    paredeDeTras: { olho: [0.55 * X, yJ + 330, d[0] + 480], alvo: [-0.45 * X, yJ - 130, d[0] - 330], campo: 62, l, a },
+    cantoDaParede: { olho: [0.1 * X, yJ + 60, d[0] + 380], alvo: [-0.8 * X, yJ - 120, d[0] - 60], campo: 62, l, a },
     cacambaDeCima: { olho: [1, 9000, A.zTras + 1100], alvo: [0, 0, A.zTras + 1100], meia: 700, sem: true, l, a },
     portaMalas: { olho: [500, A.altura - 60, A.zTras - 700], alvo: [0, yJ - 200, A.zTras + 900], campo: 50, l, a },
   };
