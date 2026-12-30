@@ -43,6 +43,10 @@ export const TESTES_LENTOS = [
   'procedural/familias/carro-lowpoly/realista.test.mjs',
   'procedural/familias/carro-lowpoly/realista-receita.test.mjs',
   'procedural/familias/carro-lowpoly/realista-vao.test.mjs',
+  /* 2026-12-30: sete variações dos sedãs, feitas inteiras (plano da lataria curva) */
+  'procedural/familias/carro-lowpoly/realista-variacoes-altos.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-variacoes-baixos.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-variacoes-grandes.test.mjs',
   'procedural/familias/carro-lowpoly/realista-receita-altos.test.mjs',
   /* 2026-12-29: o hatch realista, um arquivo por construção (mesmo plano) */
   'procedural/familias/carro-lowpoly/realista-hatch.test.mjs',

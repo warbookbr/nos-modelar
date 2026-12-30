@@ -38,6 +38,11 @@ const NO_PE_DA_JANELA = 27;
 const ATRAS_DA_BORRACHA = 34;
 /* do pé do para-brisa à ponta do painel, no capuz dos mostradores */
 const ATE_O_PAINEL = 392;
+/** As faixas de uso que a cabine procura cumprir, de conhecimento geral de projeto de sedã (nenhuma norma foi consultada). Quem confere é `conferencia-do-interior.js`, com
+    as faixas dela. */
+export const FAIXAS_DE_USO = Object.freeze({ alturaDoAssento: [150, 345], deitaDoEncosto: [20, 42], doQuadrilAoPedal: [700, 900], doEncostoAoVolante: [480, 680], coxaAoVolante: [150, 400], cabecaNaFrente: [40, 500], estaturaAtras: [1580, 2600], joelhosAtras: [460, 900] });
+/** O quanto falta ou sobra em cada medida fora da faixa dela, em mm (na estatura, em mm de folga sobre a cabeça), com `folga` a mais de cada lado. */
+export const foraDaFaixa = (uso, folga = 0) => Object.entries(FAIXAS_DE_USO).map(([nome, [de, ate]]) => [nome, Math.max(0, de + folga - uso[nome], uso[nome] - ate + folga) * (nome === 'estaturaAtras' ? DO_QUADRIL_A_CABECA / ESTATURA : 1)]).filter(([, v]) => v > 0);
 export const VOLANTE_DO_REALISTA = Object.freeze({ raio: 184, tubo: 15, inclinacao: 25 });
 
 /** Onde vai cada coisa da cabine: `{ piso, pe, quadril: { frente, tras }, volante, pedais, fogo, parede, prateleira, ... }`, com as folgas medidas em `uso`. */
@@ -78,18 +83,31 @@ export function medidasDoInterior(E, C) {
     }
     return melhor;
   };
-  const { z, fora, x, frente, tras, joelhos, entreQuadris } = [740, 720, 700, 680, 660].map(dividir).reduce((a, b) => (b.nota > a.nota + 1 ? b : a));
-  const yTras = tras.y;
+  const primeira = { altura, sobe: 0, ...[740, 720, 700, 680, 660].map(dividir).reduce((a, b) => (b.nota > a.nota + 1 ? b : a)) };
   /* do quadril ao calcanhar vão perto de 830 mm (L53), menos em quem senta alto */
-  const pedais = zPB - 740 + 905 - 0.3 * altura;
+  const pedaisDe = (h) => zPB - 740 + 905 - 0.3 * h;
+  /* o volante: o centro 40 mm abaixo do alto do painel, a 300 mm ou mais do peito. O que sobe vem também para trás, ou o aro entrava nos mostradores */
+  const volanteDe = ({ x, sobe }) => ({ x, y: yPB - 38 + sobe, z: zPB - 452 - 2 * Math.max(0, sobe) });
+  const usoDe = (p) => {
+    const v = volanteDe(p);
+    return {
+      estaturaAtras: ESTATURA * (1 + (p.tras.folga - FOLGA_DA_CABECA) / Math.cos(p.tras.deita * GRAU) / DO_QUADRIL_A_CABECA),
+      alturaDoAssento: p.altura, deitaDoEncosto: p.frente.deita, doQuadrilAoPedal: pedaisDe(p.altura) - p.z, doEncostoAoVolante: v.z - costas(p.frente, v.y - p.frente.y), cabecaNaFrente: p.frente.folga, cabecaAtras: p.tras.folga,
+      entreQuadris: p.entreQuadris, joelhosAtras: p.joelhos, coxaAoVolante: v.y - VOLANTE_DO_REALISTA.raio * Math.cos(VOLANTE_DO_REALISTA.inclinacao * GRAU) - VOLANTE_DO_REALISTA.tubo - (p.frente.y - ATE_O_ASSENTO),
+    };
+  };
+  const postura = foraDaFaixa(usoDe(primeira)).length ? outraPostura({ E, C, primeira, teto, foraDe: (y, z) => doLado(y, z) - 72 - 22, pe, usoDe, atrasDoEncosto }) : primeira;
+  const { altura: alturaDoQuadril, z, fora, x, frente, tras } = postura;
+  const yTras = tras.y;
+  const pedais = pedaisDe(alturaDoQuadril);
   /* a caixa da roda, com 14 mm de chapa, entra no lugar dos pés: os pedais ficam por dentro dela, a no máximo 90 mm do meio do volante */
   const xDaRoda = A.meiaBitola - (A.meiaLargura - E.p.recuoDaRoda - A.meiaBitola) - 74;
   const xDosPedais = Math.max(x - 90, Math.min(x, xDaRoda - 132));
   /* no pé do assento a parede da cabine anda para o meio do carro: no estreito e baixo o banco encolhe até deixar 12 mm dela */
-  const noPe = noCaminho(C.carro, [A.meiaLargura + 80, y - ATE_O_ASSENTO - GROSSO_DO_ASSENTO + 10, z], [0, y - ATE_O_ASSENTO - GROSSO_DO_ASSENTO + 10, z], -FUNDO_DA_PAREDE)?.[0] ?? Infinity;
+  const yDoPe = frente.y - ATE_O_ASSENTO - GROSSO_DO_ASSENTO + 10;
+  const noPe = noCaminho(C.carro, [A.meiaLargura + 80, yDoPe, z], [0, yDoPe, z], -FUNDO_DA_PAREDE)?.[0] ?? Infinity;
   const meia = Math.min(258, (fora - CONSOLE - 14) / 2, noPe - 12 - x);
-  /* o volante: o centro 40 mm abaixo do alto do painel, a 300 mm ou mais do peito */
-  const volante = { x, y: yPB - 38, z: zPB - 452 };
+  const volante = volanteDe(postura);
   /* a prateleira atrás do banco, na altura do pé do vidro, e a parede que a segura */
   /* sem tampa, o pé do vidro é o do perfil, e a prateleira encosta por baixo no recorte dele: mais baixa, sobrava uma cunha em cada canto do vidro */
   /* com janela atrás das portas a prateleira é a capa do porta-malas, no pé dessa janela, e dali ao pé do vidro sobe o forro da porta de trás. Ela
@@ -98,17 +116,50 @@ export function medidasDoInterior(E, C) {
   const daJanelaFixa = E.janelas.fixa ? A.yCintura + NO_PE_DA_JANELA : Infinity;
   const prateleira = C.semTampa ? Math.min(doVidroDeTras, daJanelaFixa) : E.baseTampa[1] - 45;
   const parede = costas(tras, Math.max(0, prateleira - yTras)) - GROSSO_DO_ENCOSTO / Math.cos(tras.deita * GRAU) - 8;
-  const naAlturaDoPeito = costas(frente, volante.y - y);
   return {
-    semTampa: C.semTampa, prateleiraNoVidro: C.semTampa && prateleira === doVidroDeTras, piso, pe, x, meia, xDaRoda, roda: { y: A.R, z: A.zT, raio: A.raioDoArco + 20 }, xDosPedais, altura, frente, tras, volante, pedais, fogo: pedais + 105, parede, prateleira, painel: { z: zPB, y: yPB }, zEspelho: E.topoD[0] - 30, bordaDoPainel: Math.min(fora, doLado(yPB - 120, zPB - 335) - 92) - 98, teto, doLado, fora,
+    semTampa: C.semTampa, prateleiraNoVidro: C.semTampa && prateleira === doVidroDeTras, piso, pe, x, meia, xDaRoda, roda: { y: A.R, z: A.zT, raio: A.raioDoArco + 20 }, xDosPedais, altura: alturaDoQuadril, frente, tras, volante, pedais, fogo: pedais + 105, parede, prateleira, painel: { z: zPB, y: yPB }, zEspelho: E.topoD[0] - 30, bordaDoPainel: Math.min(fora, doLado(yPB - 120, zPB - 335) - 92) - 98, teto, doLado, fora,
     uso: {
       /* os olhos ficam 110 mm abaixo do alto da cabeça, à frente do apoio dela */
       olhos: Object.fromEntries([['motorista', x, frente], ['passageiro', -x, frente], ['trás à esquerda', x, tras], ['trás à direita', -x, tras]].map(([lugar, lado, h]) => [lugar, [lado, h.y + (DO_QUADRIL_A_CABECA - 110) * Math.cos(h.deita * GRAU), h.z - 400 * Math.sin(h.deita * GRAU)]])),
-      volante: x, estaturaAtras: ESTATURA * (1 + (tras.folga - FOLGA_DA_CABECA) / Math.cos(tras.deita * GRAU) / DO_QUADRIL_A_CABECA),
-      alturaDoAssento: altura, deitaDoEncosto: frente.deita, doQuadrilAoPedal: pedais - z, doEncostoAoVolante: volante.z - naAlturaDoPeito, cabecaNaFrente: frente.folga, cabecaAtras: tras.folga,
-      entreQuadris, joelhosAtras: joelhos, coxaAoVolante: volante.y - VOLANTE_DO_REALISTA.raio * Math.cos(VOLANTE_DO_REALISTA.inclinacao * GRAU) - VOLANTE_DO_REALISTA.tubo - (y - ATE_O_ASSENTO),
+      volante: x, ...usoDe(postura),
     },
   };
+}
+
+/* a busca de quem não coube na divisão de costume: o trilho da frente corre de 580 a 800 mm do pé do para-brisa, o assento sobe ou desce, o de trás se separa até
+   600 mm, e o encosto dele deita até 40 graus; o volante sobe até 34 mm ou desce até 80. Fica a postura a que falta menos, e entre as que cabem a mais perto
+   da de costume. As alturas do teto vêm de uma tabela de 10 em 10 mm, e a postura escolhida se mede de novo */
+function outraPostura({ E, primeira, teto, foraDe, pe, usoDe, atrasDoEncosto }) {
+  const [zPB] = E.basePB;
+  const PASSO = 10;
+  let melhor = null;
+  const daAltura = [...new Set([0, -20, 20, -40, 40, 60, 80, 100].map((d) => Math.min(340, Math.max(150, primeira.altura + d))))];
+  for (const altura of daAltura) for (let recuo = 580; recuo <= 800; recuo += 20) {
+    const [y, z] = [pe + altura, zPB - recuo];
+    const fora = foraDe(y, z);
+    const x = (CONSOLE + 14 + fora) / 2;
+    const tabela = new Map();
+    const noPonto = (k) => { if (!tabela.has(k)) tabela.set(k, teto(x, k * PASSO)); return tabela.get(k); };
+    const naTabela = (zc) => { const k = Math.floor(zc / PASSO); return entre(noPonto(k), noPonto(k + 1), zc / PASSO - k); };
+    /* o encosto que dá a folga com a menor inclinação, pela altura do teto que se passa */
+    const sentado = (yH, zH, deita, alto) => { const [dy, dz] = [DO_QUADRIL_A_CABECA * Math.cos(deita * GRAU), DO_QUADRIL_A_CABECA * 0.72 * Math.sin(deita * GRAU)]; return { y: yH, z: zH, deita, folga: Math.min(...[-70, 0, 70].map((d) => alto(zH - dz + d))) - yH - dy }; };
+    const sentar = (yH, zH, [de, ate], alto) => { let m = { folga: -Infinity }; for (let g = de; g <= ate && m.folga < FOLGA_DA_CABECA + 4; g += 1) { const s = sentado(yH, zH, g, alto); if (s.folga > m.folga) m = s; } return m; };
+    const frente = sentar(y, z, [25, 42], naTabela);
+    for (let entreQuadris = 860; entreQuadris >= 600; entreQuadris -= 10) for (let desce = -100; desce <= 100; desce += 20) {
+      if (altura - desce < 150 || altura - desce > 400) continue;
+      const tras = sentar(y - desce, z - entreQuadris, [27, 40], naTabela);
+      const semVolante = { altura, sobe: 0, recuo, z, fora, x, frente, tras, joelhos: atrasDoEncosto(frente) - tras.z, entreQuadris };
+      /* o volante anda só o que a coxa pede */
+      const coxa = usoDe(semVolante).coxaAoVolante;
+      const p = { ...semVolante, sobe: Math.min(34, Math.max(0, FAIXAS_DE_USO.coxaAoVolante[0] + 3 - coxa)) - Math.min(80, Math.max(0, coxa - FAIXAS_DE_USO.coxaAoVolante[1] + 3)) };
+      const falta = foraDaFaixa(usoDe(p), 3).reduce((t, [, v]) => t + v, 0);
+      const muda = Math.abs(altura - primeira.altura) + Math.abs(recuo - primeira.recuo) + Math.abs(entreQuadris - primeira.entreQuadris) + Math.abs(desce - (primeira.altura + pe - primeira.tras.y)) + Math.abs(p.sobe);
+      const nota = -10000 * falta - muda;
+      if (!melhor || nota > melhor.nota) melhor = { ...p, nota };
+    }
+  }
+  const exato = (h) => ({ ...h, folga: (() => { const [dy, dz] = [DO_QUADRIL_A_CABECA * Math.cos(h.deita * GRAU), DO_QUADRIL_A_CABECA * 0.72 * Math.sin(h.deita * GRAU)]; return Math.min(...[-70, 0, 70].map((d) => teto(melhor.x, h.z - dz + d))) - h.y - dy; })() });
+  return { ...melhor, frente: exato(melhor.frente), tras: exato(melhor.tras) };
 }
 
 /** A cabine, o sólido que se tira da carroceria: até `funda` mm da chapa dos lados, `NO_TETO` do teto, do piso baixo entre as soleiras, e pela frente até a
@@ -127,7 +178,7 @@ export function cabineDoInterior(M, { A, contornos, chapaA, daCabine, funda, sol
   const comprida = M.semTampa && !M.prateleiraNoVidro;
   const doPeDeTras = comprida ? 0 : recuo;
   /* o lado do piso tem a mesma folga: no carro estreito o pé do banco, no mesmo plano dele, entrava 0,5 mm na parede */
-  const xPiso = X - 130 - 30 - (comprida ? recuo : 0);
+  const xPiso = ladoDoPiso(A) - (comprida ? recuo : 0);
   const embaixo = caixa([-X, X], [soleira, M.prateleira], [M.parede + doPeDeTras, M.fogo], cor('plastico', 0));
   const emCima = caixa([-X, X], [M.prateleira - 1, A.altura], [-6000, M.fogo], cor('plastico', 0));
   /* no hatch o pé do banco de trás encosta na parede de trás do piso, e a folga vale ali também; no assoalho curvo ela é de um fio */
@@ -140,6 +191,11 @@ export function cabineDoInterior(M, { A, contornos, chapaA, daCabine, funda, sol
   return cabine.mais(chapaA(ATRAS_DA_BORRACHA + recuo, 'plastico', 2).comum(prisma('frente', [[-1, -1], [1, -1], [1, 60], [-1, 60]].map(([q, h]) => [q * (xDoVidro - recuo - 12 - 0.25 * h), M.prateleira + h]), [-6000, A.zT - A.raioDoArco + 60], cor('plastico'))));
 }
 const noTopoDaPorta = (M, y) => M.doLado(y, 0);
+/* a meia largura do piso entre as soleiras */
+const ladoDoPiso = (A) => A.meiaLargura - 130 - 30;
+/** O banco de trás `m` a 5 mm do lado do piso e a 8 da parede atrás dele, até a altura da `soleira`: o pé que chega ali acaba na mesma face da cabine, e as duas malhas, enxutas cada uma por si, às vezes se
+    atravessam. */
+export const pePorDentro = (m, { A, parede, soleira }) => m.menos(unir([...osDois(caixa([ladoDoPiso(A) - 5, A.meiaLargura], [0, soleira + 41], [-6000, 6000], cor('couro', 0))), caixa([-A.meiaLargura, A.meiaLargura], [0, soleira + 41], [-6000, parede + 8], cor('couro', 0))]));
 
 /* ------------------------------------------------------------ estofado */
 
@@ -230,15 +286,24 @@ function bancos(M, cabine) {
   const altoDeTras = Math.min(600, (M.teto(M.x, tras.z - 330) - tras.y) / Math.cos(tras.deita * GRAU) + 128 - 215);
   const comprido = Math.min(385, 0.62 * M.uso.entreQuadris - 90);
   /* no carro de pneu grande a caixa da roda corta o canto do assento por cima da primeira costura, que então acaba antes dela */
-  const naCaixa = Math.hypot(tras.z - ATE_O_ENCOSTO - 78 + 0.42 * (comprido + 78) - M.roda.z, tras.y - ATE_O_ASSENTO - M.roda.y) < M.roda.raio + 30;
+  /* e, com o entre-eixos curto, o do encosto por cima da primeira dele, a 0,4 da altura */
+  const doEncosto = [tras.deita * GRAU].map((g) => [tras.z - ATE_O_ENCOSTO + 128 * Math.tan(g) - 0.4 * altoDeTras * Math.sin(g) + GROSSO_DO_ENCOSTO * Math.cos(g), tras.y - 128 + 0.4 * altoDeTras * Math.cos(g)])[0];
+  const encostoNaCaixa = Math.hypot(doEncosto[0] - M.roda.z, doEncosto[1] - M.roda.y) < M.roda.raio + 60;
+  const naCaixa = Math.hypot(tras.z - ATE_O_ENCOSTO - 78 + 0.42 * (comprido + 78) - M.roda.z, tras.y - ATE_O_ASSENTO - M.roda.y) < M.roda.raio + 30 || encostoNaCaixa;
   const [liso, aba] = [[142, naCaixa ? Math.min(M.x + 138, M.xDaRoda - 16) : M.x + 138], M.x + 250];
   const pontos = [0, 40, 70, 85, 100, 115, 130, ...liso.flatMap((v) => [v - 6, v + 6]), M.x, M.x + 150, M.x + 175, M.x + 200, M.x + 225, aba].filter((v) => v < 0.9 * larga);
   const us = [...new Set([...pontos.map((v) => v / larga), 0.9, 0.94, 0.97, 0.988, 1].flatMap((u) => [u, -u || 0]))].sort((a, b) => a - b);
   const trechos = [liso, [-liso[1], -liso[0]]].map((t) => t.map((v) => v / larga));
-  const deTras = banco(M, { quem: tras, x: 0, meia: larga, abasDe: lugares, apoios: [-M.x, M.x], comprido, alto: altoDeTras, afina: 0.97, us, trechos, quina: (5 * larga) / M.meia });
+  const deTrasCom = (alto) => banco(M, { quem: tras, x: 0, meia: larga, abasDe: lugares, apoios: [-M.x, M.x], comprido, alto, afina: 0.97, us, trechos, quina: (5 * larga) / M.meia });
+  let deTras = deTrasCom(altoDeTras);
   /* o pé do banco de trás: do assento ao piso, recuado */
   const caixao = caixa([-larga, larga], [M.pe, tras.y - ATE_O_ASSENTO - GROSSO_DO_ASSENTO / 2], [M.parede, tras.z + comprido - ATE_O_ENCOSTO - 60], cor('couro', 0));
-  return { bancoDaFrente: unir([...daFrente.solidos, porSecoes(saia, cor('plastico')), ...trilhos]).menos(tapete), bancoDeTras: unir([...deTras.solidos, caixao]).comum(cabine).menos(tapete), costuras: { daFrente: daFrente.costuras, deTras: deTras.costuras } };
+  const bancoDaFrente = unir([...daFrente.solidos, porSecoes(saia, cor('plastico')), ...trilhos]).menos(tapete);
+  /* com o vidro de trás quase em pé o encosto subia por trás dele, e o corte da cabine deixava o apoio de cabeça solto no ar: o encosto baixa até o banco sair inteiro */
+  const feitoCom = (b) => unir([...b.solidos, caixao]).comum(cabine).menos(tapete);
+  let bancoDeTras = feitoCom(deTras);
+  for (let alto = altoDeTras - 30; alto > 380 && bancoDeTras.pedacos().length > 1; alto -= 30) { deTras = deTrasCom(alto); bancoDeTras = feitoCom(deTras); }
+  return { bancoDaFrente, bancoDeTras, costuras: { daFrente: daFrente.costuras, deTras: deTras.costuras } };
 }
 
 /* ------------------------------------------------------------ painel */
@@ -374,6 +439,9 @@ export function pecasDoInterior(M, cabine, recuada) {
 }
 
 const RAIO_DO_FALANTE = 72;
+/* a porta que a roda deixa curta dá um apoio de braço curto. Com menos de 150 mm a cava do puxador, de 96, o varava de lado a lado, e ele sai liso e reto; com menos
+   de 60 não há lugar para apoio nenhum */
+const [COM_PUXADOR, MENOR_APOIO] = [150, 60];
 /** O forro de uma porta, para somar a ela: `base` é o painel liso que ela já tem; o apoio de braço, o puxador, a alavanca da maçaneta e o alto-falante
     vão nele. `z` é a faixa livre dele, de trás para a frente. */
 export function forroDaPorta(M, { base, quem, z: [z0, z1], fundo, atras, yCintura }) {
@@ -384,18 +452,19 @@ export function forroDaPorta(M, { base, quem, z: [z0, z1], fundo, atras, yCintur
   const noForro = (zc, h, d) => [M.doLado(h, zc) - fundo - d, h, zc];
   const L = ate - de;
   /* o apoio entra no forro e sai 46 mm dele; a frente sobe um pouco, onde fica o puxador */
-  const secoes = [0.6, 6, 16, 34, 60, 0.3 * L, 0.5 * L, 0.7 * L, L - 60, L - 34, L - 16, L - 6, L - 0.6].map((t) => {
+  const secoes = [0.6, 6, 16, 34, 60, 0.3 * L, 0.5 * L, 0.7 * L, L - 60, L - 34, L - 16, L - 6, L - 0.6].filter((t) => L >= COM_PUXADOR || Math.min(t, L - t) <= 16 || t === 0.5 * L).map((t) => {
     const ponta = semCanto(Math.min(t, L - t), 48);
-    const sobe = 26 * rampa(0.5 * L, 0.95 * L, t);
+    const sobe = L < COM_PUXADOR ? 0 : 26 * rampa(0.5 * L, 0.95 * L, t);
     return circulo(1, 20).map(([a, b]) => { const k = (Math.abs(a) ** 3.4 + Math.abs(b) ** 3.4) ** (-1 / 3.4); return noForro(de + t, y - 30 + sobe + 30 * ponta * k * b, k * a * (a > 0 ? 46 * ponta : 14)); });
   });
-  const apoio = porSecoes(secoes, cor('couro'));
+  /* a ordem em que os sólidos nascem entra na assinatura do carro: a cava vem logo depois do apoio */
+  const apoio = L >= MENOR_APOIO ? [porSecoes(secoes, cor('couro'))] : [];
   /* o puxador: a cava no alto do apoio, onde entram os dedos */
   /* no apoio curto a cava, de 48 mm para cada lado, chegava à ponta redonda e a varava num túnel: ela recua. No ainda mais curto ela sai aberta na
      ponta, como nos sedãs `baixo` e `grande` já aceitos */
   const ateAPonta = 0.24 * L;
   const zP = ateAPonta > 48 && ateAPonta < 66 ? ate - 80 : de + 0.76 * L;
-  const cava = porSecoes([-10, 40].map((h) => arredondar([[-13, -48], [13, -48], [13, 48], [-13, 48]], 12, 4).map(([a, b]) => { const p = noForro(zP + b, y, 22 + a); return [p[0], y + h, p[2]]; })), cor('bolsao', 40));
+  const cava = L < COM_PUXADOR ? null : porSecoes([-10, 40].map((h) => arredondar([[-13, -48], [13, -48], [13, 48], [-13, 48]], 12, 4).map(([a, b]) => { const p = noForro(zP + b, y, 22 + a); return [p[0], y + h, p[2]]; })), cor('bolsao', 40));
   const zM = Math.min(z1 - 70, zP + 70, antesDoPainel - 15);
   const yM = Math.min(y + 74, yCintura - 42);
   const espelho = (w, h, d0, d1, material, dz = 0) => porSecoes([d0, d1].map((d) => arredondar([[-w, -h], [w, -h], [w, h], [-w, h]], Math.min(w, h) * 0.8, 4).map(([a, b]) => noForro(zM + a + dz, yM + b, d))), cor(material, 40));
@@ -408,5 +477,6 @@ export function forroDaPorta(M, { base, quem, z: [z0, z1], fundo, atras, yCintur
   const rF = Math.min(RAIO_DO_FALANTE, (frente - daBorda) / 2);
   const zF = frente - rF;
   const falante = () => porSecoes([[-6, rF], [4, rF], [7, rF - 4]].map(([d, r]) => circulo(r, 32).map(([a, b]) => noForro(zF + a, yF + b, d))), cor('comando', 40));
-  return unir([base, apoio, ...alavanca, ...(rF > 40 && zF - rF - 3 > z0 ? [falante()] : [])]).menos(cava);
+  const forro = unir([base, ...apoio, ...alavanca, ...(rF > 40 && zF - rF - 3 > z0 ? [falante()] : [])]);
+  return cava ? forro.menos(cava) : forro;
 }

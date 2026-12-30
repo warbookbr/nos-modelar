@@ -62,7 +62,7 @@ const lembrarPar = (f) => {
 const FORMA = Object.freeze({
   planta: 70, plantaAtras: 54, dobra: 46, arqueia: 14, arco: 19, largoDoArco: 105, coroaDoCapo: 32, crista: 11, domo: 10, plantaDaCabine: 22,
   vidro: 40, flechaDoVidro: 5, pontaEmPlanta: 118, pontaDeitada: 40, cantoDeCima: 46, cantoDaPonta: 205, bordaDoCapo: 66, fundo: 60, coluna: 48,
-  uniao: 14, uniaoAtras: 30, cauda: 9,
+  uniao: 14, uniaoAtras: 30, cauda: 9, atrasDaFace: 60,
 });
 /* O teto em frações do perfil: a coroa ao longo pelo comprimento dele, a de través pela meia largura, e os raios em que ele vira vidro ou lado
    pela altura da cabine. */
@@ -110,7 +110,11 @@ export function campoDoCarro(E, { sobra = 1 } = {}) {
   const rodas = [A.zD, A.zT];
   /* o volume do para-lama acaba antes da linha da porta, para ela correr só na parede */
   const atePorta = rodas.map((zc) => Math.min(Infinity, ...Object.values(E.portas).flat().filter(([z, y]) => y < A.R + 0.6 * A.raioDoArco && (zc > zMeio ? z > zMeio : z < zMeio)).map(([z, y]) => Math.hypot(z - zc, y - A.R) - A.raioDoArco)));
-  const largoDoArco = atePorta.map((d) => Math.max(40 * e, Math.min(v.largoDoArco, 0.95 * d)));
+  /* no carro baixo ele alcançava a linha do ombro e a afundava até 4 mm entre as rodas: entre o arco e ela sobra pouca chapa, e ele encolhe com ela. Onde não sobra quase
+     nada o ombro nasce dele, e o vale entre as rodas é a forma */
+  const ateOOmbro = yOmbroAlto - 50 - A.R - A.raioDoArco;
+  const noOmbro = ateOOmbro > 60 ? 1.1 * ateOOmbro : Infinity;
+  const largoDoArco = atePorta.map((d) => Math.max(40 * e, Math.min(v.largoDoArco, 0.95 * d, noOmbro)));
   /* a barriga fica a 0,62 da altura da chapa. Dela para baixo a parede fecha até a soleira; para cima, cai o bastante para chegar ao pé da
      janela já na inclinação dela, e a janela segue dali. A curvatura nunca troca de lado */
   const [xAlto, yAltoDaEstufa] = E.estufa[1];
@@ -280,10 +284,15 @@ export function campoDoCarro(E, { sobra = 1 } = {}) {
   const comVidroTraseiro = umaFace ? naFace : rampa(peT, E.topoT, -1, firme.faixaDeTras);
   const yDentro = A.ySoleira + 0.55 * (yOmbroAlto - A.ySoleira);
   const noLado = lembrar((y) => mistura(umaFace ? cantoDeTras(y) : v.coluna, firme.faixaDoLado, suave(yEb + 0.45 * (yEt - yEb), yEt, y)));
+  /* o plano do vidro de trás segue até o pé da cabine, por dentro do corpo. Com a tampa curta ou o vidro muito deitado ele chegava à traseira, e até 130 mm de cabine
+     saíam para fora dela, embaixo da tampa */
+  const vazaAtras = !semTampa && peT[0] - ((E.topoT[0] - peT[0]) / (E.topoT[1] - peT[1])) * (peT[1] - yDentro) < luzT.zFace + v.atrasDaFace;
   function cabine(x, y, z) {
     const s = Math.abs(x);
     let f = comVidroTraseiro(comParaBrisa(y - teto(s, z), s, y, z), s, y, z);
     f = maior(f, s - ladoDaCabine(y, z), noLado(y));
+    /* com a tampa curta a cabine acaba antes da face de trás, onde só o corpo aparece */
+    if (vazaAtras && (!(s <= S_ATE && y >= Y_DE && y <= Y_ATE) || -z - zDeTras + v.atrasDaFace > f - v.atrasDaFace - sobra)) f = maior(f, -z - atras(s, y) + v.atrasDaFace, v.atrasDaFace);
     /* sem tampa atrás, o vidro acaba na face de trás do corpo, e abaixo da lanterna a da cabine entra nele a 0,6 por mm */
     if (semTampa && !umaFace) {
       const dela = -z + 6 + 0.6 * pot(luzT.yAte - y, 1);

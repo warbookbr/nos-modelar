@@ -18,6 +18,8 @@ class Solido {
   comum(o) { return new Solido(this.m.intersect(o.m)); }
   andar(d) { return new Solido(this.m.translate(d)); }
   girar(graus) { return new Solido(this.m.rotate(graus)); }
+  /** A matriz de 4 x 4 por colunas. */
+  levar(matriz) { return new Solido(this.m.transform(matriz)); }
   esticar(vezes) { return new Solido(this.m.scale(vezes)); }
   pedacos() { return this.m.decompose().map((p) => new Solido(p)); }
   volume() { return this.m.volume(); }

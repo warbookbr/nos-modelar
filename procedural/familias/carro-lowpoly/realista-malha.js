@@ -86,11 +86,15 @@ function malhaDePartida(f, limites, nivel, celula, alisar) {
   return { vertices, tris, normais: vertices.map((p) => normal(f, p)) };
 }
 
+/* as rodadas em que só se repartem as faces ruins, e o maior lado, em mm, da que é pequena demais para isso */
+const [DAS_FACES, MENOR_DA_FACE] = [5, 4];
 /** `limites` é `{ x, y: [de, ate], z: [de, ate] }`; `nivel`, o valor do campo na superfície (negativo é para dentro); `celula`, o lado dos quadrados
     de partida; `corda` (mm), `giro` (graus entre as pontas de uma aresta) e `reflexo` (graus entre a normal do meio dela e a média das pontas), até
     onde repartir. A aresta de até `menorLado` mm fica inteira, menos a de mais de `quina.lado` em que a normal gira mais de `quina.giro` graus. `folga(ponto)` multiplica os três onde a chapa não se vê: 1 é o pedido, e Infinity, não repartir.
+    Uma aresta pode estar rente nas pontas e no meio com a face longe dela: `daFace`, `{ longe, giro }` (`longe(p, q, s)`, em mm, pelos cantos dela, e graus), reparte no fim o maior lado da face cujo meio se
+    afasta da chapa, ou cuja normal foge da dela, mais que isso, e só ele. Onde a chapa não se vê ela pode se afastar um quinto a mais.
     `partidas` é um `Map` de quem chama, um por campo e limites: a mesma chapa pedida com outra finura sai da malha de partida que já se fez. */
-export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro = 22, reflexo = 1.6, menorLado = 7, alisar = 12, rodadas = 7, folga = () => 1, quina = null, partidas = new Map() } = {}) {
+export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro = 22, reflexo = 1.6, menorLado = 7, alisar = 12, rodadas = 7, folga = () => 1, quina = null, daFace = null, partidas = new Map() } = {}) {
   const partida = `${nivel} ${celula} ${alisar}`;
   if (!partidas.has(partida)) partidas.set(partida, malhaDePartida(f, limites, nivel, celula, alisar));
   const { vertices, tris: deInicio, normais } = Object.fromEntries(Object.entries(partidas.get(partida)).map(([nome, lista]) => [nome, [...lista]]));
@@ -130,7 +134,25 @@ export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro
   const maiorDe = (t) => { const p = vertices[t[0]]; const q = vertices[t[1]]; const r = vertices[t[2]]; const a = dist(p, q); const b = dist(q, r); const c = dist(r, p); return a >= b && a >= c ? 0 : b >= c ? 1 : 2; };
   let deCada = tris.map(lados);
   let maiores = tris.map((t, i) => deCada[i][maiorDe(t)]);
-  for (let r = 0; r < rodadas; r += 1) {
+  /* a face boa numa rodada continua boa enquanto existir */
+  const boas = new Set();
+  const facesRuins = () => tris.flatMap((t, i) => {
+    if (boas.has(t)) return [];
+    const [p, q, s] = t.map((v) => vertices[v]);
+    const c = [0, 1, 2].map((k) => (p[k] + q[k] + s[k]) / 3);
+    const solta = folga(c);
+    if (Math.max(dist(p, q), dist(q, s), dist(s, p)) > MENOR_DA_FACE && solta < Infinity) {
+      const n = [(q[1] - p[1]) * (s[2] - p[2]) - (q[2] - p[2]) * (s[1] - p[1]), (q[2] - p[2]) * (s[0] - p[0]) - (q[0] - p[0]) * (s[2] - p[2]), (q[0] - p[0]) * (s[1] - p[1]) - (q[1] - p[1]) * (s[0] - p[0])];
+      const g = [f(c[0] + h, c[1], c[2]) - f(c[0] - h, c[1], c[2]), f(c[0], c[1] + h, c[2]) - f(c[0], c[1] - h, c[2]), f(c[0], c[1], c[2] + h) - f(c[0], c[1], c[2] - h)];
+      const L = Math.sqrt(escalar(g, g)) || 1;
+      const A = Math.sqrt(escalar(n, n));
+      if (Math.abs(f(c[0], c[1], c[2]) - nivel) > daFace.longe(p, q, s) * Math.min(1.2, Math.max(1, solta)) * L || (A > 16 && escalar(n, g) < Math.cos((daFace.giro * Math.PI) / 180) * A * L)) return [i];
+    }
+    boas.add(t);
+    return [];
+  });
+  for (let r = 0; r < rodadas + (daFace ? DAS_FACES : 0); r += 1) {
+    if (r === rodadas) { trocarDiagonais(vertices, tris, normais); deCada = tris.map(lados); maiores = tris.map((t, i) => deCada[i][maiorDe(t)]); }
     const meio = (a, b, c) => {
       if (meioDe[c] >= 0) return meioDe[c];
       const p = pousar(f, [0, 1, 2].map((k) => (vertices[a][k] + vertices[b][k]) / 2), nivel, lidas[c]);
@@ -141,12 +163,13 @@ export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro
       return meioDe[c];
     };
     let marcadas = 0;
-    for (let i = 0; i < tris.length; i += 1) for (let k = 0; k < 3; k += 1) {
+    if (r >= rodadas) for (const i of facesRuins()) { marcada[maiores[i]] = r; marcadas += 1; }
+    else for (let i = 0; i < tris.length; i += 1) for (let k = 0; k < 3; k += 1) {
       const c = deCada[i][k];
       pedida[c] ??= pede(tris[i][k], tris[i][(k + 1) % 3], c);
       if (pedida[c] && marcada[c] !== r) { marcada[c] = r; marcadas += 1; }
     }
-    if (!marcadas) break;
+    if (!marcadas) { if (r >= rodadas || !daFace) break; r = rodadas - 1; continue; }
     for (let mudou = true; mudou;) {
       mudou = false;
       for (let i = 0; i < tris.length; i += 1) {
@@ -176,7 +199,7 @@ export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro
     }
     [tris, deCada, maiores] = [novos, dosNovos, maioresNovos];
   }
-  trocarDiagonais(vertices, tris, normais);
+  if (!daFace) trocarDiagonais(vertices, tris, normais);
 
   /* a metade e o espelho dela, juntos pelos vértices do meio */
   const espelho = vertices.map((p, i) => (noMeio(p) ? i : null));
@@ -237,4 +260,62 @@ function trocarDiagonais(vertices, tris, normais) {
     }
     if (!trocas) break;
   }
+}
+
+/** As piores faces de um corpo cortado da chapa `f`: `{ giro, longe }`, o quanto o meio de uma gira para fora da normal, em graus, e se afasta da chapa, em mm. `daChapa(etiqueta)` diz quais são dela. */
+export function piorFace({ vertices, triangulos, etiquetas }, f, daChapa) {
+  let [giro, longe, qual] = [0, 0, -1];
+  triangulos.forEach((t, i) => {
+    if (!daChapa(etiquetas[i])) return;
+    const [p, q, s] = t.map((v) => vertices[v]);
+    const [u, w] = [q, s].map((r) => r.map((v, k) => v - p[k]));
+    const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+    const A = Math.hypot(...n);
+    /* o resto de corte não tem normal que preste */
+    if (A < 16 || A / Math.max(Math.hypot(...u), Math.hypot(...w), Math.hypot(...q.map((v, k) => v - s[k]))) < 1) return;
+    const c = p.map((v, k) => (v + q[k] + s[k]) / 3);
+    const g = [0, 1, 2].map((k) => { const [a, b] = [[...c], [...c]]; a[k] += 0.5; b[k] -= 0.5; return f(...a) - f(...b); });
+    const L = Math.hypot(...g) || 1;
+    giro = Math.max(giro, (Math.acos(Math.max(-1, Math.min(1, escalar(n, g) / (A * L)))) * 180) / Math.PI);
+    const solta = Math.abs(f(...c)) / Math.max(0.3, L);
+    if (solta > longe) [longe, qual] = [solta, i];
+  });
+  return { giro, longe, qual };
+}
+/** O corpo com a face mais longe da chapa `f` repartida por um ponto posto nela, até nenhuma passar de `longe` mm. O ponto é o meio do maior lado
+    que tem chapa dos dois lados, ou o da face: vale o primeiro que não gira as faces novas mais que `giro` graus, e onde todos giram a face fica como está. */
+export function encostarNaChapa(corpo, f, daChapa, { longe, giro }, voltas = 12) {
+  const [vertices, triangulos, etiquetas] = [[...corpo.vertices], corpo.triangulos.map((t) => [...t]), [...corpo.etiquetas]];
+  const naChapa = (p) => { for (let i = 0; i < 3; i += 1) { const g = [0, 1, 2].map((k) => { const [a, b] = [[...p], [...p]]; a[k] += 0.5; b[k] -= 0.5; return f(...a) - f(...b); }); const L2 = escalar(g, g) || 1; const d = f(...p); for (let k = 0; k < 3; k += 1) p[k] -= (d * g[k]) / L2; } return p; };
+  for (let volta = 0; volta < voltas; volta += 1) {
+    const pior = piorFace({ vertices, triangulos, etiquetas }, f, daChapa);
+    if (pior.longe <= longe) break;
+    const t = triangulos[pior.qual];
+    const novo = vertices.length;
+    const meioDe = (vs) => [0, 1, 2].map((k) => vs.reduce((s, v) => s + vertices[v][k], 0) / vs.length);
+    const comprido = (k) => dist(vertices[t[k]], vertices[t[(k + 1) % 3]]);
+    const pelosLados = [0, 1, 2].sort((a, b) => comprido(b) - comprido(a)).flatMap((k) => {
+      const lado = [t[k], t[(k + 1) % 3]];
+      const outra = triangulos.findIndex((u, i) => i !== pior.qual && u.includes(lado[0]) && u.includes(lado[1]));
+      if (outra < 0 || !daChapa(etiquetas[outra])) return [];
+      const partida = (u) => { const j = u.findIndex((v, i) => lado.includes(v) && lado.includes(u[(i + 1) % 3])); const [a, b, c] = [u[j], u[(j + 1) % 3], u[(j + 2) % 3]]; return [[a, novo, c], [novo, b, c]]; };
+      return [{ p: meioDe(lado), faces: [[pior.qual, partida(t)], [outra, partida(triangulos[outra])]] }];
+    });
+    /* junto de um vinco o ponto na chapa dobraria a face: ali ele anda só metade ou um quarto do caminho */
+    const escolhas = [1, 0.5, 0.25].flatMap((parte) => [...pelosLados, { p: meioDe(t), faces: [[pior.qual, [0, 1, 2].map((k) => [t[k], t[(k + 1) % 3], novo])]] }].map((e) => { const la = naChapa([...e.p]); return { ...e, p: e.p.map((v, k) => v + parte * (la[k] - v)) }; }));
+    for (const e of escolhas) { const novas = e.faces.flatMap(([, ts]) => ts); e.giro = Math.max(...novas.map((u) => giroDaFace(u.map((v) => (v === novo ? e.p : vertices[v])), f))); }
+    const melhor = escolhas.find((e) => e.giro <= giro);
+    if (!melhor) break;
+    vertices.push(melhor.p);
+    for (const [i, [primeira, ...outras]] of melhor.faces) { triangulos[i] = primeira; for (const u of outras) { triangulos.push(u); etiquetas.push(etiquetas[i]); } }
+  }
+  return { vertices, triangulos, etiquetas };
+}
+/* o quanto a normal de uma face foge da chapa no meio dela, em graus; o resto de corte não conta, como em `piorFace` */
+function giroDaFace([p, q, s], f) {
+  const [u, w] = [q, s].map((r) => r.map((v, k) => v - p[k]));
+  const n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+  const A = Math.hypot(...n);
+  if (A < 16 || A / Math.max(dist(p, q), dist(q, s), dist(s, p)) < 1) return 0;
+  return (Math.acos(Math.max(-1, Math.min(1, escalar(n, normal(f, p.map((v, k) => (v + q[k] + s[k]) / 3))) / A))) * 180) / Math.PI;
 }

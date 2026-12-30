@@ -476,4 +476,49 @@ Os 81 carros de `assinaturas-do-realista.json` saíram iguais. As quatro confer�
 | A chapa cortada da mesma malha pode ser um sólido só. | Guardar o sólido entre os cortes. | O hatch cai 1,5 s, e a assinatura muda. | Não entrou. |
 | A porta pode sair só da chapa em volta dela. | Recortar a lataria antes de cortar a porta. | Menos de 1 s, e a assinatura muda. | Não entrou. |
 
-O que resta da geração do hatch, 26 s, se divide entre cerca de 10 s de malhas da chapa, 3 s de enxugo, perto de 10 s de cortes da Manifold, sem um corte que pese sozinho, e 2 s de coletor. O vizinho 7 do perfil `alto` para o gerador com erro no código de partida e no final: a linha da porta não acha a chapa num ponto, em `realista.js`. O contrato aceita as medidas dele, e a falha continua aberta.
+O que resta da geração do hatch, 26 s, se divide entre cerca de 10 s de malhas da chapa, 3 s de enxugo, perto de 10 s de cortes da Manifold, sem um corte que pese sozinho, e 2 s de coletor. O vizinho 7 do perfil `alto` para o gerador com erro no código de partida e no final: a linha da porta não acha a chapa num ponto, em `realista.js`. O contrato aceita as medidas dele, e a falha foi corrigida no mesmo dia, na 0.25.1.
+
+### As variações em volta dos sedãs
+
+Até 2026-12-30 só os tamanhos aceitos passavam pelas conferências. Dos vizinhos de cada sedã, sorteados a até 7% nas oito medidas livres, 24 a 37 de 40 tinham algum achado, e 7 de 15 no `base`. A tabela traz os carros com achado antes, no commit `87e523823`, e depois, na família 0.26.0, com `interior`.
+
+| Perfil | Vizinhos | Com achado antes | Com achado depois | O que sobra |
+| --- | --- | --- | --- | --- |
+| `alto` | 40 | 29 | 0 | |
+| `compacto` | 40 | 34 | 0 | |
+| `baixo` | 40 | 37 | 0 | |
+| `grande` | 40 | 24 | 1 | O 2: a divisa das duas cores na borda da porta da frente anda pouco mais de 1 mm, o limite |
+| `base` | 15 | 7 | 0 | |
+
+A coluna de depois é de uma varredura inteira do código final. Uma amostra dos tamanhos sem tampa foi refeita junto: 8 vizinhos do `hatch`, 6 do `suv`, 6 do `suv-curto` e 8 do `suv-longo`, e só o `suv` 5 e o `suv-longo` 6 têm achado, um fio de lataria à vista de trás, de 0,13% e 0,12%, igual no código de antes.
+
+O achado do `grande` 2 já existia e a quebra o escondia. A chapa a 28 mm de fundo, que separa as duas cores, tem uma aresta de 49 mm a 0,9 mm do lugar perto da dobradiça. Nos SUVs ela sai de uma malha mais fina, e usá-la nos sedãs muda as formas aceitas.
+
+Toda correção age só onde o defeito aparece, porque as formas aceitas não podiam mudar. Os 81 carros de `assinaturas-do-realista.json` saíram iguais.
+
+| Achado | Causa | Correção |
+| --- | --- | --- |
+| Faces viradas, lataria até 73 mm longe, comprimento até 141 mm maior | Com a tampa curta ou o vidro de trás muito deitado, o plano do vidro seguia por dentro do corpo até o pé da cabine e saía pela traseira. | A cabine acaba 60 mm antes da face de trás, quando o plano chega a ela. |
+| Lataria longe por pouco, ou face dobrada | A aresta pode estar rente nas pontas e no meio, e o meio da face longe. O corte e o enxugo ainda mexem na face depois. | A malha reparte a face pelo meio dela. No corpo pronto a face ruim passa por um enxugo que gira menos, e a que continua longe ganha um ponto. |
+| Quebra do `grande` 2 e 5 | O apoio de braço saía com comprimento negativo. | Abaixo de 60 mm a porta fica sem apoio. |
+| Porta com furos a mais | A cava do puxador varava o apoio de menos de 150 mm; a linha da porta passava sobre a ponta da janela; o nicho da dobradiça ficava a um fio da borda do miolo. | O apoio curto sai liso e reto, a ponta da janela recua até ter 8 mm, e o nicho cresce 1 ou 2 mm. |
+| Folga da porta que gira | O alto da coluna de porta, o miolo na borda inclinada, a fita no pé e a borracha na quina de trás chegavam cada um à carroceria. | A folga se mede ao separar as portas, e a peça que falta cede de 0,3 a 8 mm. |
+| Rasgo no vão da porta de trás | A volta do para-lama começava a menos de 6 mm da linha, e a parede do vão andava com a normal dela. | Ali vale a normal da linha. |
+| Ótica na caixa do farol | As peças da mesma caixa se enxugavam cada uma por si. | As que se atravessam prontas saem de novo da malha inteira. |
+| Moldura da grade fora da chapa | Perto da linha do para-choque o nível do campo fica mais longe da chapa do que ele diz. | Ela sai menos quando passa de 3,4 mm. |
+| Ombro que afunda, no `baixo` | O volume do para-lama chegava à linha do ombro, e a malha tinha faces a 1 mm da chapa nela. | O volume para antes da linha, e a face que a cruza fica a 0,6 mm. |
+| Pé do retrovisor na porta | A beira de baixo da raiz varava o triângulo, com o vidro inclinado. | Só fica o pedaço de fora. |
+| Vidro de trás que vira 19 graus | Quase em pé, ele entrava na volta do teto. | O alto dele desce até a chapa virar menos de 12 graus. |
+| Banco de trás em pedaços, na parede ou com costura cortada | O encosto passava por trás do vidro, o pé acabava no plano do lado do piso, e a caixa da roda cobria a costura. | O encosto baixa, o pé para 5 mm antes, e a costura acaba antes da caixa. |
+| Uso fora da faixa | A primeira postura não servia ao tamanho. | O interior procura outra: trilho, altura, encosto e volante. Onde nenhuma serve o contrato recusa, com a medida e o que mudar. |
+
+A recusa atinge 3 dos 200 primeiros sorteios: no `compacto` 3 o joelho de quem vai atrás fica com 451 mm, e no `baixo` 2 e 28 a cabeça de quem dirige fica a 38 e 39 mm do teto. O sorteio passa ao seguinte, e esses três números são hoje outros carros.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| A cabine pode acabar antes da traseira em todo carro. | Os hashes das chapas aceitas. | As recuadas do `compacto`, do `baixo` e do `grande` mudaram. | Só onde o plano do vidro chega à traseira. |
+| Encolher o raio da linha da porta a afasta da janela. | A seção da porta do `baixo`. | A linha passou a trocar de sentido mais vezes. | O raio fica em 320 mm e quem recua é a ponta da janela. |
+| O meio do maior lado da face, posto na chapa, basta. | A varredura do `alto`. | No 10, junto do vinco da tampa, a face vizinha dobrou 80 graus. | O ponto só vale onde as faces novas ficam retas, e anda metade ou um quarto do caminho se precisar. |
+| O banco que atravessa a parede sai certo com a malha cuidadosa. | O `alto` 20. | Os mesmos 0,47 mm: as duas faces estavam no mesmo plano. | O pé do banco para antes. |
+
+Duas folgas das conferências ficam registradas. A fresta da porta do `baixo` aceito chega a 11,1 mm num ponto em (882, 733, 811), sobre a ponta da janela, e a conferência não a vê porque mede um ponto em cada sete da linha. Corrigi-la muda a forma aceita, e por isso ela é a exceção `ACEITO_SOBRE_A_PONTA`. A linha do ombro não se mede onde sobram 60 mm ou menos entre ela e o arco, e no `baixo` 22, com 15 mm, ela tem um vale de 12 mm que a medida deixa passar como desenho.
