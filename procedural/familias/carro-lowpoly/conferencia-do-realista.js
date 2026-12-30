@@ -245,13 +245,15 @@ export function vincoAtras({ A, baseTampa }, f) {
 /** O quanto a chapa pronta de trás volta atrás ao virar, em graus, em cada linha: em pé na tampa e em volta da quina, do para-choque ao vidro, e de través na tampa.
     Ao subir a normal só se deita para cima, e do meio para o lado ela só se abre; a volta é uma onda, que se vê como amassado. A normal é a que a tela mostra,
     a das faces em volta de cada canto, e por isso a medida pega a onda do campo e a da malha. A abertura da lanterna, da placa e do vidro fica de fora. */
-export function ondulacaoAtras({ esqueleto: { A, luzes, paraChoques }, campo: C, corpos, fechados }) {
+export function ondulacaoAtras({ esqueleto: { A, luzes, paraChoques, cacamba }, campo: C, corpos, fechados }) {
   const { vertices: V, triangulos: T, etiquetas } = (fechados ?? corpos).find((c) => c.parte === 'carroceria');
   const M = A.meiaLargura;
   const zFace = luzes.traseira.zFace;
   const { yAte } = paraChoques.traseiro;
   /* acima da curva com que a tampa sai do para-choque, que muda de lado porque a forma pede, e da última face dela, que chega a 30 mm */
   const yDe = yAte + Math.max(50, 0.32 * (luzes.traseira.yAte - yAte)) + 30;
+  /* na picape a tampa acaba na borda da caçamba, e o canto dela começa 60 mm antes */
+  const [ateOAlto, ateACintura] = cacamba ? [cacamba.borda - 60, cacamba.borda - 60] : [A.altura - 160, A.yBaseTampa];
   const [chapa, de] = [[], new Map()];
   T.forEach((t, i) => {
     const p = t.map((v) => V[v]);
@@ -280,11 +282,11 @@ export function ondulacaoAtras({ esqueleto: { A, luzes, paraChoques }, campo: C,
   };
   const volta = (angulos) => { let [alto, pior] = [-Infinity, 0]; for (const g of angulos) { alto = Math.max(alto, g); pior = Math.max(pior, alto - g); } return pior; };
   const ate = (a, b, passo) => Array.from({ length: Math.max(1, Math.floor((b - a) / passo) + 1) }, (_, i) => a + i * passo);
-  const emPe = (o, d) => volta(ate(yDe, A.altura - 160, 10).map((y) => vista([o[0], y, o[1]], [d[0], 0, d[1]])).filter(Boolean).map((n) => Math.asin(n[1]) * GRAU));
+  const emPe = (o, d) => volta(ate(yDe, ateOAlto, 10).map((y) => vista([o[0], y, o[1]], [d[0], 0, d[1]])).filter(Boolean).map((n) => Math.asin(n[1]) * GRAU));
   const saida = {};
   for (const x of [0.02, 0.2, 0.4, 0.55, 0.65, 0.75]) saida[`tampa em pé, a ${Math.round(x * M)} mm do meio`] = emPe([x * M, A.zTras - 300], [0, 1]);
   for (let g = 20; g <= 80; g += 10) { const [c, s] = [Math.cos(g / GRAU), Math.sin(g / GRAU)]; saida[`quina, a ${90 - g} graus de trás`] = emPe([M - 260 + 700 * c, A.zTras + 300 - 700 * s], [-c, s]); }
-  for (const y of ate(yDe, A.yBaseTampa, 40)) saida[`tampa de través, a ${Math.round(y)} mm do chão`] = volta(ate(0.02 * M, M - 60, 10).map((x) => vista([x, y, A.zTras - 300], [0, 0, 1])).filter(Boolean).map((n) => Math.atan2(n[0], -n[2]) * GRAU));
+  for (const y of ate(yDe, ateACintura, 40)) saida[`tampa de través, a ${Math.round(y)} mm do chão`] = volta(ate(0.02 * M, M - 60, 10).map((x) => vista([x, y, A.zTras - 300], [0, 0, 1])).filter(Boolean).map((n) => Math.atan2(n[0], -n[2]) * GRAU));
   return saida;
 }
 
@@ -335,6 +337,9 @@ function conferir(carro) {
     const l = dobraDoLadoDoVidro(corpos.find((c) => c.nome === 'vidroTraseiro'));
     exigir('ladoDoVidro', l, !reprova || l <= LIMITES.ladoDoVidro, `amassada: o lado do vidro de trás dobra ${f2(l)} graus`);
   }
+
+  /* a tampa da picape é uma face só, do para-choque à borda, e a onda nela se vê como amassado */
+  if (E.cacamba) { medidas.amassado = ondulacaoAtras(carro); for (const [nome, g] of Object.entries(medidas.amassado)) if (g > LIMITES.amassado) defeitos.push(`amassada: ${nome}, a chapa volta ${f2(g)} graus`); }
 
   medidas.foraDaChapa = 0;
   for (const c of corpos.filter((q) => !PASSAM_DA_CHAPA.includes(q.parte))) {

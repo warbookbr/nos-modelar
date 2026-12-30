@@ -69,12 +69,12 @@ const DA_CONSTRUCAO = Object.freeze({
   interior: { contatos: CONTATOS_DO_INTERIOR, formas: { ...FORMAS, ...FORMAS_DO_INTERIOR }, criterios: [...CRITERIOS, ...CRITERIOS_DAS_PORTAS, ...CRITERIOS_DO_INTERIOR] },
 });
 
-/** O que a receita declara: `portas` é quantas o carro tem, dos dois lados. */
-export const montagemDoRealista = ({ construcao }, ilhas, portas) => ({
+/** O que a receita declara: `portas` é quantas o carro tem, dos dois lados. Na cabine `semBancoDeTras` nenhum banco encosta na carroceria. */
+export const montagemDoRealista = ({ construcao }, ilhas, portas, semBancoDeTras = false) => ({
   partes: [...PARTES_DA_CONSTRUCAO[construcao]],
   partesDoPlano: PARTES_DA_CONSTRUCAO[construcao].map((nome) => ({ nome, forma: `${nome}, como a família faz no carro realista`, tecnica: 'família carro-lowpoly, operação carroLowpoly, detalhe realista', tecnicas: ['familia'] })),
   criterios: [...DA_CONSTRUCAO[construcao].criterios],
-  contatos: DA_CONSTRUCAO[construcao].contatos.map((c) => ({ ...c, par: [...c.par] })),
+  contatos: DA_CONSTRUCAO[construcao].contatos.filter(({ par: [a, b] }) => !(semBancoDeTras && a === 'bancos' && b === 'carroceria')).map((c) => ({ ...c, par: [...c.par] })),
   ilhas,
   formas: { ...DA_CONSTRUCAO[construcao].formas, ...(construcao === 'inteiro' ? {} : formasDasPortas(portas)) },
 });

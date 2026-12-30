@@ -73,7 +73,7 @@ const CRITERIOS_DO_DETALHADO = ['peça pequena solta, torta ou diferente da do o
 /** O que a receita declara do carro dos parâmetros completos: `{ partes, contatos, ilhas, formas }`, na forma que a receita usa, e, para o
     PLANO, `partesDoPlano`, as mesmas partes com o texto e as vistas de perto, e `criterios`, os de reprovação do carro detalhado. */
 export function montagemDosParametros(p) {
-  if (ehRealista(p)) return montagemDoRealista(p, ILHAS.map((i) => ({ ...i })), 2 * Object.keys(esqueletoDaFamilia(p).portas).length);
+  if (ehRealista(p)) { const { portas, cacamba } = esqueletoDaFamilia(p); return montagemDoRealista(p, ILHAS.map((i) => ({ ...i })), 2 * Object.keys(portas).length, Boolean(cacamba && !portas.traseira)); }
   const E = esqueletoDaFamilia(p);
   const detalhado = ehDetalhado(p);
   const tem = { paraChoques: p.paraChoque === 'peca', frestas: p.fresta === 'linha', farois: p.farois !== 'nenhum', lanternas: p.lanternas !== 'nenhuma' };

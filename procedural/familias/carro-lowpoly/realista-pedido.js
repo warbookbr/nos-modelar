@@ -56,13 +56,14 @@ export const MATERIAIS_NOVOS = Object.freeze({
 });
 
 /* as carrocerias que já saem, pelo `perfilDaTraseira`, com o nome que se diz a quem pede */
-const CARROCERIAS_QUE_SAEM = Object.freeze({ 'tres-volumes': 'sedã', hatch: 'hatch', suv: 'SUV' });
+const CARROCERIAS_QUE_SAEM = Object.freeze({ 'tres-volumes': 'sedã', hatch: 'hatch', suv: 'SUV', picape: 'picape' });
 const emFrase = (nomes, liga) => `${nomes.slice(0, -1).join(', ')} ${liga} ${nomes.at(-1)}`;
 
 /* o que cada medida de uso guarda, e o parâmetro e o conselho para quem não cabe */
 const [MAIS_ALTO, MAIS_LONGO] = [['altura', 'aumente a altura, ou deixe o para-brisa mais em pé (inclinacaoDoParaBrisa)'], ['entreEixos', 'aumente o comprimento, o entreEixos ou o comprimentoDoTeto']];
 const QUEM_NAO_CABE = Object.freeze({
   cabecaNaFrente: ['a folga da cabeça ao teto, na frente', 'mm', ...MAIS_ALTO], estaturaAtras: ['a maior pessoa que senta atrás', 'mm de estatura', ...MAIS_ALTO], coxaAoVolante: ['o vão entre o assento e o volante', 'mm', ...MAIS_ALTO],
+  encostoAParede: ['a folga do encosto à parede de trás da cabine', 'mm', 'comprimentoDoTeto', 'aumente o comprimentoDoTeto, o comprimento ou o entreEixos'],
   joelhosAtras: ['o espaço do quadril de quem vai atrás ao banco da frente', 'mm', ...MAIS_LONGO], doQuadrilAoPedal: ['o espaço das pernas do motorista', 'mm', ...MAIS_LONGO], doEncostoAoVolante: ['o espaço do encosto ao volante', 'mm', ...MAIS_LONGO],
 });
 /** A primeira medida de uso em que ninguém cabe na cabine do pedido, com os bancos onde ela melhor os acomoda: `{ nome, valor, de, ate }`, ou `null`. */

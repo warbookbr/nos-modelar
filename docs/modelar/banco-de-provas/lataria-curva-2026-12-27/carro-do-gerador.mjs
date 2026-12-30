@@ -18,6 +18,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { availableParallelism, freemem } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { conferirCacamba } from '../../../../procedural/familias/carro-lowpoly/conferencia-da-cacamba.js';
 import { conferirInterior } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-interior.js';
 import { conferirPortas } from '../../../../procedural/familias/carro-lowpoly/conferencia-das-portas.js';
 import { conferirRealista } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-realista.js';
@@ -74,6 +75,9 @@ function camerasDe(carro, f = escalaDe(carro)) {
     ...traseiraDePerto(E, l, a),
     atrasDoBanco: { olho: [1.5 * X, yJ + 260, t[0] + 420], alvo: [0.55 * X, yJ - 200, t[0] - 60], campo: 40, l, a },
     cantoDeTras: { olho: [-0.25 * X, yJ + 420, A.zTras - 250], alvo: [-0.75 * X, yJ + 60, A.zTras + 420], campo: 42, l, a },
+    dentroDaCacamba: { olho: [1250, A.altura + 750, A.zTras - 1150], alvo: [0, yJ - 230, A.zTras + 1000], campo: 40, l, a },
+    cacambaParaTras: { olho: [900, A.altura + 700, d[0] + 500], alvo: [0, yJ - 260, A.zTras + 700], campo: 50, l, a },
+    cacambaDeCima: { olho: [1, 9000, A.zTras + 1100], alvo: [0, 0, A.zTras + 1100], meia: 700, sem: true, l, a },
     portaMalas: { olho: [500, A.altura - 60, A.zTras - 700], alvo: [0, yJ - 200, A.zTras + 900], campo: 50, l, a },
   };
 }
@@ -88,6 +92,7 @@ if (fazer === 'medir') {
   const lidas = { ...conferirRealista(carro) };
   const defeitos = [...lidas.defeitos];
   const resumo = { ...lidas.medidas };
+  if (carro.esqueleto.cacamba) { const c = conferirCacamba(carro); defeitos.push(...c.defeitos); resumo.cacamba = c.medidas; }
   if (carro.eixos) for (const conferir of [conferirPortas, conferirVao, ...(carro.usoDoInterior ? [conferirInterior] : [])]) { const c = conferir(carro); defeitos.push(...c.defeitos); Object.assign(resumo, c.medidas); }
   console.log(JSON.stringify({ perfil, construcao, farol, medidas, triangulos: triangulos(carro), segundos: levou, defeitos }));
   if (!medidas.length) console.log(JSON.stringify(resumo, (_, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)));

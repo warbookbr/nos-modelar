@@ -12,6 +12,7 @@
    vai dentro dela (`realista-interior.js`). Saem também, no resultado, `contornos` (a linha de cada porta, os vãos
    dos vidros e o triângulo do retrovisor), `linhasDasPortas`, as mesmas linhas pousadas na chapa, e o campo, cujo nível `-d` é a chapa `d` mm para
    dentro. */
+import { FUNDO_DA_LANTERNA, linhasDaCacamba, puxadorDaTampa, recorteDaCacamba } from './realista-cacamba.js';
 import { campoDoCarro, noCaminho, normal } from './realista-campo.js';
 import { CANTO_DA_JANELA, arredondar, arredondarAberto, circulo, contornosDoLado, cortesNaAltura, encolher, entre, limparContorno, longeDaLinha, recuar, repartir } from './realista-contornos.js';
 import { enxugarMalha } from './realista-enxugar.js';
@@ -70,18 +71,22 @@ const daChapa = (ponto, { campo }) => (campo ? normal(campo, ponto) : null);
 const naReta = ([a, b], y) => a[0] + ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]);
 
 /* o carro com janela atrás das portas tem um terço a mais de chapa, e só cabe nos 250 mil triângulos com a normal podendo fugir um pouco mais da média */
-const reflexoDaChapa = (E) => MALHA.reflexo * (E.janelas.fixa ? REFLEXO_DA_CHAPA_GRANDE : 1);
+/* o SUV de três janelas e a picape saem com o que se aprendeu depois dos sedãs aceitos, cuja malha não muda */
+const comCuidado = (E) => Boolean(E.janelas.fixa || E.cacamba);
+const reflexoDaChapa = (E) => MALHA.reflexo * (comCuidado(E) ? REFLEXO_DA_CHAPA_GRANDE : 1);
 /* o fundo do carro e a chapa que o arco da roda corta não se veem */
-const folgaEscondida = ({ A, janelas, luzes, paraChoques }, C) => ([, y, z]) => {
+const folgaEscondida = ({ A, janelas, cacamba, luzes, paraChoques }, C) => ([, y, z]) => {
   /* a frente comprida do SUV mostra mais do fundo ao subir, e ali a chapa se afastava 1,7 mm */
-  if (y < A.ySoleira + 4) return janelas.fixa ? 3 : 6;
+  if (y < A.ySoleira + 4) return janelas.fixa || cacamba ? 3 : 6;
   if (C.umaFace && z < luzes.traseira.zFace + 260 && y > paraChoques.traseiro.yAte && y < A.yBaseTampa + 40) return MAIS_FINA_ATRAS;
+  /* a tampa e a quina da picape também são quase planas; a chapa por cima do vão da caçamba sai com ele */
+  if (cacamba && z < luzes.traseira.zFace + 260 && y > paraChoques.traseiro.yAte && y < cacamba.borda - 20) return MAIS_FINA_ATRAS;
   return y < A.R + A.raioDoArco && [A.zD, A.zT].some((zc) => Math.hypot(z - zc, y - A.R) < A.raioDoArco - 45) ? Infinity : 1;
 };
 /** A malha de uma chapa do carro, `recuo` mm para dentro: `qual` é `carro` ou `cabine`, e `fino` afrouxa a que ninguém vê. */
 export const malhaDaChapa = (E, C, { qual = 'carro', recuo = 0, fino = 1, folga = folgaEscondida(E, C), partidas } = {}) => embrulhar(C[qual], qual === 'cabine' ? C.limitesDaCabine : C.limites, {
   ...MALHA, corda: MALHA.corda * fino * (C.semTampa && !recuo ? 0.8 : 1), giro: Math.min(30, MALHA.giro * (fino > 1 ? 1.5 : 1)), reflexo: reflexoDaChapa(E) * fino, nivel: -recuo,
-  ...(E.janelas.fixa && !recuo ? { quina: QUINA_DO_PE, alisar: 30 } : {}), ...(recuo ? {} : { daFace: { longe: longeDaFace(E), giro: DA_FACE.giro } }), folga: qual === 'cabine' ? undefined : folga, partidas,
+  ...(comCuidado(E) && !recuo ? { quina: QUINA_DO_PE, alisar: 30 } : {}), ...(recuo ? {} : { daFace: { longe: longeDaFace(E), giro: DA_FACE.giro } }), folga: qual === 'cabine' ? undefined : folga, partidas,
 });
 
 /** O carro realista inteiro pelo esqueleto da família e pela opção de farol: `{ corpos, campo, contornos, linhasDasPortas, voltasDasLentes }`.
@@ -165,7 +170,7 @@ function montar(E, farol, comPortas, comInterior) {
       /* no SUV os 25 mm de cima da coluna acabam 0,5 mm antes da borda da porta: com o para-brisa muito deitado eles chegavam a 0,7 mm da
          coluna do carro ao abrir */
       const yDaDobra = Math.max(...contorno.map((p) => p[1])) - 25;
-      const semOAlto = (m, porta) => (E.janelas.fixa ? m.comum(prisma('lado', recuar(contornos.portas[porta], w + 0.5), deLado, cor('borracha')).mais(caixa([0, X + 60], [0, yDaDobra], [-6000, 6000], cor('borracha')))) : m);
+      const semOAlto = (m, porta) => (comCuidado(E) ? m.comum(prisma('lado', recuar(contornos.portas[porta], w + 0.5), deLado, cor('borracha')).mais(caixa([0, X + 60], [0, yDaDobra], [-6000, 6000], cor('borracha')))) : m);
       /* com as portas em peças ela enche o vão de alto a baixo: a borda da porta aberta mostra a coluna de topo, e a junta ali seria um degrau */
       const noMolde = caixa([0, X + 40], alto, [zB, zA], cor('borracha'));
       const coluna = comPortas ? prisma('lado', arredondar(contorno, CANTO_DA_JANELA, 8), deLado, cor('borracha')).comum(noMolde).comum(vidroFora('borracha')).menos(vidroFundo) : preto(noMolde);
@@ -212,7 +217,7 @@ function montar(E, farol, comPortas, comInterior) {
     };
     pesDosVidros[nome] = { xPe, peEm, yTopo };
     /* no carro sem tampa o vidro de trás acaba onde o do perfil acaba: abaixo dali a chapa vira para a face de trás, e ele sairia dobrado */
-    const pePedido = q < 0 && C.semTampa ? A.yBaseTampa : 0;
+    const pePedido = q < 0 && (C.semTampa || E.cacamba) ? A.yBaseTampa : 0;
     const curvaDoPe = [-1, -0.75, -0.5, -0.25, 0, 0.25, 0.5, 0.75, 1].map((t) => [t * xPe, Math.max(pePedido, peEm(Math.abs(t) * xPe) + 22)]);
     const lado = [0.33, 0.66, 1].map((t) => { const y = entre(curvaDoPe[0][1], yTopo, t); return [C.ladoDaCabine(y, zEm(y)) - 58 * e - 8 * e * t, y]; });
     const contorno = [...curvaDoPe, ...lado, ...lado.map(([x, y]) => [-x, y]).reverse()];
@@ -230,7 +235,7 @@ function montar(E, farol, comPortas, comInterior) {
   const yDoCapo = entre(E.luzes.frente.pecas[0].y[1], E.luzes.frente.yAte, 0.52);
   const yDaCapa = [daLuz(E.luzes.frente).y[0] - 16, E.paraChoques.traseiro.yAte + 26];
   const voltasDasLentes = {};
-  const luzes = luzesDoRealista(farol, { E, C, yCapo: yDoCapo, yParaChoque: yDaCapa[0], yTampa: daLuz(E.luzes.traseira).y[1] + 24, yDeTras: yDaCapa[1] });
+  const luzes = luzesDoRealista(farol, { E, C, yCapo: yDoCapo, yParaChoque: yDaCapa[0], yTampa: daLuz(E.luzes.traseira).y[1] + 24, yDeTras: yDaCapa[1], ...(E.cacamba ? { fundoDeTras: FUNDO_DA_LANTERNA } : {}) });
   for (const [parte, lado] of [['farois', 'frente'], ['lanternas', 'traseira']]) {
     const { abertura, corpos: pecas, volta } = luzes[lado];
     tiras.push(...osDois(abertura));
@@ -331,6 +336,14 @@ function montar(E, farol, comPortas, comInterior) {
   }
   const yAltoDeTras = E.luzes.traseira.pecas[0].y[1];
   const xDentro = E.luzes.traseira.pecas[0].x[0] - 40;
+  if (E.cacamba) {
+    /* a caçamba: o vão dela, a volta que a separa da cabine e a linha da tampa, da capa do para-choque ao piso de dentro */
+    const { vao: aberto, sulcos, zDaTampa } = recorteDaCacamba(E, C, { largura: LARGA, funda: FUNDA, xDaLinha: xDentro });
+    tiras.push(aberto, ...sulcos, puxadorDaTampa(E, C, yAltoDeTras + 66));
+    const linhas = linhasDaCacamba(E, C, { pousado: (de, ate) => noCaminho(C.carro, de, ate, 0, 160), yDaCapa: yDaCapa[1], xDaLinha: xDentro, zDaTampa, passo: PASSO });
+    riscar(linhas.cabine);
+    riscar(linhas.tampa, { dosDois: true });
+  }
   {
     const luz = E.luzes.traseira;
     const { peEm, xPe } = pesDosVidros.vidroTraseiro;
@@ -340,7 +353,7 @@ function montar(E, farol, comPortas, comInterior) {
       const linha = [];
       for (let y = pesDosVidros.vidroTraseiro.yTopo + 26; y > luz.yAte; y -= PASSO) { const s = C.ladoDaCabine(y, E.baseTampa[0]) - 30 * e; linha.push(noCaminho(C.carro, [s, y, -5000], [s, y, 0], 0, 400)); }
       riscar([...linha, ...repartir([[xDentro, luz.pecas[0].y[1] + 30], [xDentro, yDaCapa[1]]], PASSO).map(([x, y]) => dePonta(-1)(x, y))], { dosDois: true });
-    } else {
+    } else if (!E.cacamba) {
       const x = Math.min(xPe + 34 * e, X - 95 * e);
       const linha = [];
       for (let z = zDoPe(xPe) - 30; z > luz.zFace - 60; z -= PASSO) { const p = deCima(x, z); if (!p || p[1] < yAltoDeTras + 46) break; linha.push(p); }
@@ -410,7 +423,7 @@ function montar(E, farol, comPortas, comInterior) {
       portaMalas: C.semTampa ? { y: M.prateleira - 1, z: M.parede } : null,
       forro: (nome, base, livre) => forroDaPorta(M, { ...livre, base, quem: nome === 'dianteira' ? M.frente : M.tras, yCintura: A.yCintura }),
     };
-    const separada = separarPortas({ lataria, daPorta, chapaA, interior, doLado, ladoDaCabine: C.ladoDaCabine, normalEm: (q) => normal(C.carro, q, 1), contornos, junta: JUNTA, A, borracha: C.semTampa ? 3.2 : 2.5, ...(E.janelas.fixa ? { borrachaNoAlto: 7, malhaDoBatente: 0.7, malhaDaPintura: [0.8, 1.5] } : {}) });
+    const separada = separarPortas({ lataria, daPorta, chapaA, interior, doLado, ladoDaCabine: C.ladoDaCabine, normalEm: (q) => normal(C.carro, q, 1), contornos, junta: JUNTA, A, borracha: C.semTampa ? 3.2 : 2.5, ...(comCuidado(E) ? { borrachaNoAlto: 7, malhaDoBatente: 0.7, malhaDaPintura: [0.8, 1.5] } : {}) });
     ({ carroceria: lataria, eixos, vao } = separada);
     /* onde o alto da coluna de porta, ao abrir, chega à carroceria, ele acaba antes: o vidro inclinado o leva para dentro da fresta. Só recua o carro em que a folga falta */
     for (const c of corpos.filter((q) => q.parte === 'colunas' && q.nome.startsWith('coluna') && q.porta)) {
@@ -434,7 +447,7 @@ function montar(E, farol, comPortas, comInterior) {
   const semLataria = (m) => m.menos(inteira);
   /* no SUV a ponteira e o pé do retrovisor entram 0,2 mm em quem os segura: cada peça perde triângulos por si, e com as duas faces no mesmo lugar o contato
      de alguns tamanhos acabava com 0,01 mm de vão */
-  const entra = C.umaFace ? 0.2 : 0;
+  const entra = C.umaFace || E.cacamba ? 0.2 : 0;
   for (const c of corpos) if (c.parte === 'macanetas') c.m = semLataria(c.m);
   {
     const { casco, espelho, pe } = retrovisor(e, triangulo, (y, z) => noCaminho(C.cabine, [X + 80, y, z], [0, y, z], -RECUO_DO_VIDRO)[0]);
@@ -456,13 +469,13 @@ function montar(E, farol, comPortas, comInterior) {
     const deUma = m.enxuto(LASCA);
     /* na caixa das luzes o enxugo da biblioteca às vezes troca a dobra de um fundo por outra, até 1 mm fora do lugar: ali vale a malha inteira, que o
        enxugo seguinte ainda reduz. Os carros já aceitos não têm essa troca à vista, e a malha deles não muda */
-    const dobrou = cuidado || (E.janelas.fixa && (parte === 'farois' || parte === 'lanternas') && [deUma.menos(m), m.menos(deUma)].some((d) => d.pedacos().some((q) => q.volume() > 20 && grossuraDe(q) > 0.2)));
+    const dobrou = cuidado || (comCuidado(E) && (parte === 'farois' || parte === 'lanternas') && [deUma.menos(m), m.menos(deUma)].some((d) => d.pedacos().some((q) => q.volume() > 20 && grossuraDe(q) > 0.2)));
     /* no SUV a caixa da roda corta um canto do assento de trás, de até 1,3 cm³, e a porta, um fio da saída de ar */
-    const lasca = E.janelas.fixa ? { bancos: 3000, comandos: 1 }[parte] : 0;
+    const lasca = comCuidado(E) ? { bancos: 3000, comandos: 1 }[parte] : 0;
     const enxuta = parte === 'portas' ? semLascas(deUma) : lasca ? semLascas(deUma, lasca) : dobrou ? m : deUma;
     /* no SUV a caixa da lanterna e a lente dela se atravessavam até 0,43 mm no canto de cima, com 0,4 de limite: a lente perde menos triângulos */
-    const lenteDeTras = C.umaFace && parte === 'lentes' && nome.includes('Lanterna');
-    return enxugarMalha(malhaDe(enxuta), { desvio: comInterior && parte === 'vidros' ? DESVIO_DO_VIDRO : lenteDeTras ? DESVIO / 2 : DESVIO, reflexo, giro, normalEm: daChapa, peloMeio: cuidado || (E.janelas.fixa && ['farois', 'lanternas', 'carroceria'].includes(parte)) ? 2 * DESVIO : undefined });
+    const lenteDeTras = (C.umaFace || E.cacamba) && parte === 'lentes' && nome.includes('Lanterna');
+    return enxugarMalha(malhaDe(enxuta), { desvio: comInterior && parte === 'vidros' ? DESVIO_DO_VIDRO : lenteDeTras ? DESVIO / 2 : DESVIO, reflexo, giro, normalEm: daChapa, peloMeio: cuidado || (comCuidado(E) && ['farois', 'lanternas', 'carroceria'].includes(parte)) ? 2 * DESVIO : undefined });
   };
   const leves = corpos.map((c) => maisLeve(c));
   /* o corte e o enxugo mexem nas faces da chapa depois de ela pronta: onde uma acaba girada ou longe dela o enxugo gira menos, e a que continua longe se reparte */

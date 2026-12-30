@@ -17,6 +17,7 @@ import { solidoDoCarro } from './solido.js';
 import { PARTES_DA_CABINE } from './interior.js';
 import { esqueletoDaFamilia } from './contornos.js';
 import { PARTES_DO_DETALHADO, ehDetalhado } from './detalhado.js';
+import { esqueletoDoRealista } from './realista-cacamba.js';
 import { carroRealista } from './realista.js';
 import { abrirPortas } from './realista-portas.js';
 import { ABERTURA_DA_PORTA, LISOS_DO_REALISTA, angulosDoPedido, conferirPedido, ehRealista, grupoDoLiso } from './realista-pedido.js';
@@ -85,7 +86,7 @@ let realista = { chave: null, carro: null };
 export function carroDe(completos) {
   const nomes = Object.values(ABERTURA_DA_PORTA);
   const chave = JSON.stringify(Object.entries(completos).filter(([nome]) => !nomes.includes(nome)));
-  if (realista.chave !== chave) { const E = esqueletoDaFamilia(completos); realista = { chave, carro: { esqueleto: E, ...carroRealista(E, completos) } }; }
+  if (realista.chave !== chave) { const E = esqueletoDoRealista(esqueletoDaFamilia(completos)); realista = { chave, carro: { esqueleto: E, ...carroRealista(E, completos) } }; }
   return comPortasEm(realista.carro, angulosDoPedido(completos));
 }
 /** O carro com as portas nos ângulos dados, em graus: `corpos` são os abertos e `fechados`, os de portas fechadas, que a conferência mede. */

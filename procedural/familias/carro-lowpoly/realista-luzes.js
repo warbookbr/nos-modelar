@@ -25,8 +25,9 @@ const PASSO_DO_FUNDO = 30;
 const VOLTA = 40;
 const cor = (material, liso = 40) => ({ material, liso });
 
-/** `{ frente, traseira }`, cada um `{ abertura, corpos: [{ nome, lente?, m }], volta }`, do lado esquerdo: o espaço das luzes entre as linhas do capô ou da tampa, do para-choque e da grade. */
-export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTras }) {
+/** `{ frente, traseira }`, cada um `{ abertura, corpos: [{ nome, lente?, m }], volta }`, do lado esquerdo: o espaço das luzes entre as linhas do capô ou da tampa, do para-choque e da grade.
+    `fundoDeTras` é a fundura da caixa da lanterna, menor na picape, que tem a caçamba atrás dela. */
+export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTras, fundoDeTras = FUNDO }) {
   const { A } = E;
   const X = A.meiaLargura;
   const e = C.e;
@@ -44,7 +45,8 @@ export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTr
     const uZ = (z, y = yM) => uDe(noCaminho(C.corpo, [X + 80, y, z], [0, y, z]));
     /* o prisma em volta do eixo: o contorno em (u, y) puxado do eixo para fora */
     const longe = ([x, , z]) => Math.hypot(x - xc, z - zc);
-    const gomo = (contorno, etiqueta, fundura = FUNDO) => {
+    const fundo = q > 0 ? FUNDO : fundoDeTras;
+    const gomo = (contorno, etiqueta, fundura = fundo) => {
       const { vertices, triangulos } = extrudar(repartir(contorno, PASSO_DO_CONTORNO, true));
       const pontos = vertices.map(([u, y, w]) => raio(u, y, w ? 1100 * e : longe(naChapa(u, yM)) - fundura));
       return solido({ vertices: pontos, triangulos }, etiqueta);
@@ -69,7 +71,7 @@ export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTr
       return solido({ vertices, triangulos }, { material, campo: C.corpo });
     };
     const caminhoNaChapa = (linha, passo = 7) => repartir(linha, passo).map(([u, y]) => naChapa(u, y));
-    return { q, peca, gomo, casca, naChapa, uX, uZ, caminhoNaChapa, h: yAlto - yBaixo, y: (t) => entre(yBaixo, yAlto, t), zLado: (d) => luz.zFace - q * d * e, xi: peca.x[0], X, e };
+    return { q, peca, fundo, gomo, casca, naChapa, uX, uZ, caminhoNaChapa, h: yAlto - yBaixo, y: (t) => entre(yBaixo, yAlto, t), zLado: (d) => luz.zFace - q * d * e, xi: peca.x[0], X, e };
   }
 
   /* o que toda opção tem: a abertura, a caixa com a parede e a máscara, e as lentes por pedaço do contorno */
@@ -117,7 +119,7 @@ export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTr
   /* a régua: um guia de luz que corre atrás da lente, de través `larga` e entre duas profundidades */
   const regua = (S, linha, larga, [de, ate], material) => correr(S.caminhoNaChapa(linha), C.corpo, [[-larga / 2, -ate], [larga / 2, -ate], [larga / 2, -de - 2], [larga / 2 - 2, -de], [-larga / 2 + 2, -de], [-larga / 2, -de - 2]], cor(material, 40));
   /* o forro espelhado da câmara, da lente até o fundo dela, e as caneluras que o cobrem */
-  const forro = (S, pedaco, ate = 0) => { const m = S.gomo(recuar(pedaco, FORRO), cor('refletor', 30), FUNDO - 3).menos(S.gomo(recuar(pedaco, FORRO + 2), cor('refletor', 30))); return ate ? m.menos(S.casca(ate)) : m; };
+  const forro = (S, pedaco, ate = 0) => { const m = S.gomo(recuar(pedaco, FORRO), cor('refletor', 30), S.fundo - 3).menos(S.gomo(recuar(pedaco, FORRO + 2), cor('refletor', 30))); return ate ? m.menos(S.casca(ate)) : m; };
   const canelado = (S, pedaco, [de, ate], y0, y1) => {
     const us = recuar(pedaco, FORRO).map((p) => p[0]); const [a, b] = [Math.min(...us), Math.max(...us)];
     const n = Math.max(3, Math.round((y1 - y0) / 15));
@@ -158,7 +160,7 @@ export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTr
       const pisca = regua(S, rente(contorno, 14, 1, [uP + 4, uf - 18], 12), 8, [12, 38], 'ambar');
       const tambores = unir(cs.map((c, i) => boca(S, c, raios[i] - 0.5)));
       const laminas = [0.12, 0.24, 0.36, 0.48, 0.6, 0.72].map((t) => regua(S, [[ui + 28 + 0.17 * h, y(t)], [uf, y(t + 0.05)]], 7, [26, 38], 'mascara').menos(tambores));
-      return montar(S, contorno, { nome, optica: [...cs.flatMap((c, i) => projetor(S, c, raios[i])), tira, pisca, ...laminas], bocas: cs.map((c, i) => boca(S, c, raios[i] + 2.5).comum(S.gomo(contorno, cor('mascara'), FUNDO - 6))), lentes: [['', 'lenteClara']] });
+      return montar(S, contorno, { nome, optica: [...cs.flatMap((c, i) => projetor(S, c, raios[i])), tira, pisca, ...laminas], bocas: cs.map((c, i) => boca(S, c, raios[i] + 2.5).comum(S.gomo(contorno, cor('mascara'), S.fundo - 6))), lentes: [['', 'lenteClara']] });
     }
     if (opcao === 'regua') {
       const [ui, uf] = [S.uX(S.xi - 4), S.uZ(S.zLado(300))];
@@ -171,7 +173,7 @@ export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTr
       const blocos = Array.from({ length: n }, (_, i) => bloco(S, centro(S, entre(xa, xb, i / (n - 1)), y(entre(0.735, 0.765, i / (n - 1))), larg / 2, 16), larg, alt));
       const guia = regua(S, rente(contorno, 11.5, -1, [ui + 0.2 * h + 14, uf - 30]), 8, [10, 34], 'luzDia');
       const pisca = regua(S, rente(contorno, 15, 1, [entre(uQ, uf, 0.2), uf - 40], 14), 7, [14, 34], 'ambar');
-      return montar(S, contorno, { nome, optica: [...blocos.flatMap((o) => o.pecas), guia, pisca], bocas: blocos.map((o) => o.boca.comum(S.gomo(contorno, cor('mascara'), FUNDO - 6))), lentes: [['', 'lenteClara']], fundoDaMascara: 30 });
+      return montar(S, contorno, { nome, optica: [...blocos.flatMap((o) => o.pecas), guia, pisca], bocas: blocos.map((o) => o.boca.comum(S.gomo(contorno, cor('mascara'), S.fundo - 6))), lentes: [['', 'lenteClara']], fundoDaMascara: 30 });
     }
     const [ui, uf] = [S.uX(S.xi), S.uZ(S.zLado(175))];
     const uD = S.uX(X - 98 * e);
@@ -184,7 +186,7 @@ export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTr
     const camara = S.gomo(recuar(claro, FORRO), cor('refletor', 30));
     const concha = tigela(S, c, r, 52, 36, 5).comum(camara);
     const daSeta = S.gomo(recuar(ambar, PAREDE - 1), cor('refletor', 30));
-    const bocas = [S.gomo(recuar(claro, PAREDE - 1), cor('mascara')).comum(S.gomo(contorno, cor('mascara'), FUNDO - 6)), daSeta.menos(S.casca(36))];
+    const bocas = [S.gomo(recuar(claro, PAREDE - 1), cor('mascara')).comum(S.gomo(contorno, cor('mascara'), S.fundo - 6)), daSeta.menos(S.casca(36))];
     return montar(S, contorno, { nome, optica: [concha, forro(S, claro), ...lampada(S, c, 0.115 * h, 52), forro(S, ambar, 36), ...canelado(S, ambar, [24, 38], y(-0.16), y(1.12))], bocas, lentes: [['', 'lenteClara', claro], ['DaSeta', 'lenteAmbar', ambar]] });
   }
 
@@ -204,7 +206,7 @@ export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTr
         tigela(S, [c[0], c[1], c[2] - S.q * 7], 0.725 * r, 20, 20, 3),
         volta(S, c, [[-32, 0.3], [-32, 0.3 * r], ...bola(0.3 * r, 0.14 * r, -14, 5)], cor(dentro, 50), 32),
       ];
-      return montar(S, contorno, { nome, optica: [...anel(cs[0], 'luzDia'), ...anel(cs[1], 'ambar'), regua(S, rente(contorno, 13, 1, [ui + 18, uf - 24]), 8, [10, 38], 'luzVermelha')], bocas: cs.map((c) => boca(S, c, r + 2.5).comum(S.gomo(contorno, cor('mascara'), FUNDO - 6))), lentes: [['', 'lenteFume']] });
+      return montar(S, contorno, { nome, optica: [...anel(cs[0], 'luzDia'), ...anel(cs[1], 'ambar'), regua(S, rente(contorno, 13, 1, [ui + 18, uf - 24]), 8, [10, 38], 'luzVermelha')], bocas: cs.map((c) => boca(S, c, r + 2.5).comum(S.gomo(contorno, cor('mascara'), S.fundo - 6))), lentes: [['', 'lenteFume']] });
     }
     if (opcao === 'regua') {
       const [ui, uf] = [S.uX(S.xi - 8), S.uZ(S.zLado(270))];
@@ -214,7 +216,7 @@ export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTr
       const n = Math.max(2, Math.floor((xb - xa) / (larg + 4)) + 1);
       const blocos = Array.from({ length: n }, (_, i) => bloco(S, centro(S, entre(xa, xb, i / (n - 1)), y(entre(0.655, 0.685, i / (n - 1))), larg / 2, 15), larg, alt));
       const guia = regua(S, rente(contorno, 14, 1, [ui + 16, uf - 30]), 10, [12, 34], 'luzVermelha');
-      return montar(S, contorno, { nome, optica: [...blocos.flatMap((o) => o.pecas), guia], bocas: blocos.map((o) => o.boca.comum(S.gomo(contorno, cor('mascara'), FUNDO - 6))), lentes: [['', 'lenteFume']], fundoDaMascara: 30 });
+      return montar(S, contorno, { nome, optica: [...blocos.flatMap((o) => o.pecas), guia], bocas: blocos.map((o) => o.boca.comum(S.gomo(contorno, cor('mascara'), S.fundo - 6))), lentes: [['', 'lenteFume']], fundoDaMascara: 30 });
     }
     const [ui, uf] = [S.uX(S.xi), S.uZ(S.zLado(165))];
     const contorno = arredondar([[ui, y(0)], [uf, y(0.05)], [uf, y(0.97)], [ui, y(0.95)]], [20, 24, 20, 20], 8);

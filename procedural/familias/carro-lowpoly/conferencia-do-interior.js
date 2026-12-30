@@ -29,6 +29,9 @@ export const USO = Object.freeze({
   estaturaAtras: [1580, 2600, 'a maior pessoa que senta atrás com a mesma folga'],
   joelhosAtras: [460, 900, 'do quadril de quem vai atrás às costas do banco da frente: a coxa até o joelho'],
 });
+/* o que só a picape mede: o encosto que fica rente à parede de trás da cabine */
+const USO_DA_PICAPE = Object.freeze({ encostoAParede: [8, 900, 'o encosto do último banco à parede que separa a cabine da caçamba'] });
+const DO_BANCO_DE_TRAS = ['estaturaAtras', 'joelhosAtras'];
 /* a folga entre a porta em movimento e a cabine, e o quanto da vista pode ser cor da chapa: a borda da porta da frente, que quem senta atrás vê de raspão
    pelo canto da coluna */
 const FOLGA_DA_PORTA = 4;
@@ -177,9 +180,13 @@ export function buracosDaPrateleira({ vertices, triangulos }, { y, z }, naChapa)
 /** Confere o interior e devolve `{ medidas, defeitos }`. */
 export const conferirInterior = (carro) => naOficina(() => {
   const corpos = carro.fechados ?? carro.corpos;
-  const { olhos, volante, costuras, prateleira, ...uso } = carro.usoDoInterior;
+  const { olhos, volante, costuras, prateleira, semBancoDeTras = false, ...uso } = carro.usoDoInterior;
   const [defeitos, medidas] = [[], { uso, vista: {}, folgaDaPorta: {} }];
-  for (const [nome, [de, ate, guarda]] of Object.entries(USO)) if (!(uso[nome] >= de && uso[nome] <= ate)) defeitos.push(`uso: ${nome} é ${Math.round(uso[nome])}, fora de ${de} a ${ate} (${guarda})`);
+  /* a cabine sem porta de trás pode não ter banco de trás, e então as medidas de quem senta lá não existem; com porta de trás, o banco é devido */
+  if (semBancoDeTras !== !corpos.some((c) => c.nome === 'bancoDeTras')) defeitos.push(`uso: o carro ${semBancoDeTras ? 'diz não ter banco de trás, e tem' : 'devia ter banco de trás, e não tem'}`);
+  if (semBancoDeTras && carro.eixos.traseira) defeitos.push('uso: há porta de trás e nenhum banco atrás dela');
+  const daVez = { ...USO, ...(carro.esqueleto.cacamba ? USO_DA_PICAPE : {}) };
+  for (const [nome, [de, ate, guarda]] of Object.entries(daVez)) if (!(semBancoDeTras && DO_BANCO_DE_TRAS.includes(nome)) && !(uso[nome] >= de && uso[nome] <= ate)) defeitos.push(`uso: ${nome} é ${Math.round(uso[nome])}, fora de ${de} a ${ate} (${guarda})`);
   const oVolante = corpos.find((c) => c.nome === 'volante');
   const meio = oVolante.vertices.reduce((s, p) => s + p[0], 0) / oVolante.vertices.length;
   if (!(meio > 150) || Math.abs(meio - volante) > 30) defeitos.push(`uso: o volante está em x ${Math.round(meio)}, e o lado do motorista é o esquerdo, em x ${Math.round(volante)}`);

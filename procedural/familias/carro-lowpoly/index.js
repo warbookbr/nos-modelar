@@ -98,8 +98,10 @@ export function materiaisDasFaces(parametros = {}) {
 }
 /** A seleção do piso da caçamba da picape, só o fundo, sem a borda nem as laterais: `null` nos outros perfis. */
 export function pisoDaCacamba(parametros = {}) {
-  const { cacamba } = esqueletoDaFamilia(parametrosDoCarro(daFamilia(parametros)));
-  if (!cacamba) return null;
+  const completos = parametrosDoCarro(daFamilia(parametros));
+  const { cacamba } = esqueletoDaFamilia(completos);
+  /* no carro realista o material do piso já vem por face */
+  if (!cacamba || ehRealista(completos)) return null;
   /* o pedaço de faces deitadas que o raio de cima toca na linha de centro: o alto dos volumes e a borda se separam dele por paredes */
   const meio = (cacamba.zTras + cacamba.zFrente) / 2000;
   return { grupo: 'carroceria', onde: { normal: { dir: [0, 1, 0], ate: 1 }, conexo: { de: [0, ACIMA, meio], dir: [0, -1, 0] } } };

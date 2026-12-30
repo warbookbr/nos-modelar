@@ -68,13 +68,16 @@ const FORMA = Object.freeze({
    pela altura da cabine. */
 const TETO = Object.freeze({ coroaAoLongo: 0.011, coroaDeTraves: 0.028, raioNoParaBrisa: 0.18, raioNoVidroTraseiro: 0.18, raioNaPortaDeTras: 0.12, raioNoLado: 0.06 });
 
+/* a coroa da borda da caçamba de um lado ao outro, em mm no sedã de 1.650: a água corre dela */
+const COROA_DA_BORDA = 6;
+
 /* o quanto a direção vira do teto para um vidro que sobe de `baixo` a `alto` */
 const viraEm = (baixo, alto) => Math.atan2(alto[1] - baixo[1], Math.abs(alto[0] - baixo[0]));
 /* a faixa de mistura que dá o raio pedido no meio do canto, para duas faces que viram `giro` de uma para a outra */
 const faixaDoRaio = (raio, giro) => (raio * 4 * Math.sin(giro / 2) ** 2) / Math.cos(giro / 2);
 /** A coroa e os raios do teto em mm, a partir das medidas do perfil. */
-export function raiosDoTeto({ comprimento, xEt, altura, noParaBrisa, noVidroTraseiro, noLado, semTampa }) {
-  const [frente, atras, lado] = [TETO.raioNoParaBrisa * altura, (semTampa ? TETO.raioNaPortaDeTras : TETO.raioNoVidroTraseiro) * altura, TETO.raioNoLado * altura];
+export function raiosDoTeto({ comprimento, xEt, altura, noParaBrisa, noVidroTraseiro, noLado, semTampa, paredeEmPe = false }) {
+  const [frente, atras, lado] = [TETO.raioNoParaBrisa * altura, (semTampa || paredeEmPe ? TETO.raioNaPortaDeTras : TETO.raioNoVidroTraseiro) * altura, TETO.raioNoLado * altura];
   return {
     aoLongo: TETO.coroaAoLongo * comprimento, deTraves: TETO.coroaDeTraves * xEt, frente, atras, lado,
     faixaDaFrente: faixaDoRaio(frente, noParaBrisa), faixaDeTras: faixaDoRaio(atras, noVidroTraseiro), faixaDoLado: faixaDoRaio(lado, noLado),
@@ -147,8 +150,11 @@ export function campoDoCarro(E, { sobra = 1 } = {}) {
   const porTres = ([[a, fa], [b, fb], [c, fc]]) => (z) => (fa * (z - b) * (z - c)) / ((a - b) * (a - c)) + (fb * (z - a) * (z - c)) / ((b - a) * (b - c)) + (fc * (z - a) * (z - b)) / ((c - a) * (c - b));
   const doCapo = porTres([nariz, quebra, pe]);
   const inclinacaoNoPe = (doCapo(pe[0] + 1) - doCapo(pe[0] - 1)) / 2;
-  const coroaAtras = 0.55 * v.coroaDoCapo;
+  /* atrás da cabine da picape o alto do corpo é a borda da caçamba: na linha da cintura, quase plano e sem o lábio do porta-malas */
+  const daCacamba = Boolean(E.cacamba);
+  const coroaAtras = daCacamba ? COROA_DA_BORDA * e : 0.55 * v.coroaDoCapo;
   const daTampa = (z) => {
+    if (daCacamba) return peT[1] + coroaAtras;
     const t = limitar((peT[0] - z) / (peT[0] - cauda[0]), -0.3, 1.2);
     return peT[1] + coroaAtras + (cauda[1] - peT[1]) * t + 5 * e * 4 * t * (1 - t) + v.cauda * pot((t - 0.55) / 0.45, 3);
   };
@@ -242,7 +248,7 @@ export function campoDoCarro(E, { sobra = 1 } = {}) {
   const [[xEb, yEb], [xEt, yEt]] = E.estufa;
   const [zPico] = E.pico;
   const [zTf, zTt] = [E.topoD[0], E.topoT[0]];
-  const firme = raiosDoTeto({ comprimento: zTf - zTt, xEt, altura: yEt - yEb, noParaBrisa: viraEm(pe, E.topoD), noVidroTraseiro: viraEm(peT, E.topoT), noLado: Math.PI / 2 - Math.atan2(xEb - xEt, yEt - yEb), semTampa });
+  const firme = raiosDoTeto({ comprimento: zTf - zTt, xEt, altura: yEt - yEb, noParaBrisa: viraEm(pe, E.topoD), noVidroTraseiro: viraEm(peT, E.topoT), noLado: Math.PI / 2 - Math.atan2(xEb - xEt, yEt - yEb), semTampa, paredeEmPe: daCacamba });
   const teto = (s, z) => {
     const d = z > zPico ? (z - zPico) / (zTf - zPico) : (zPico - z) / (zPico - zTt);
     return A.altura - firme.aoLongo * Math.min(d, 1.6) ** 2 - firme.deTraves * (s / xEt) ** 2;
