@@ -29,6 +29,13 @@ const triangulos = ({ corpos }) => corpos.reduce((s, c) => s + c.triangulos.leng
 /* as vistas de perto e com porta aberta, pelas medidas do carro: a porta aberta nunca fica entre a câmera e o que se olha */
 /* a escala das vistas é a do carro, ou a que se pede, para vários carros saírem na mesma */
 const escalaDe = ({ esqueleto: { A } }) => Math.max((A.zFrente - A.zTras) / 4120, A.altura / 1420);
+/* só a traseira, de lado e em três quartos, na pintura e em listras */
+function traseiraDePerto({ A }, l, a) {
+  const y = (A.R + A.altura) / 2;
+  const deLado = { olho: [9000, y, A.zTras + 420], alvo: [0, y, A.zTras + 420], meia: 420, sem: true, l, a: 1250 };
+  const emQuina = { olho: [2700, y + 500, A.zTras - 2900], alvo: [330, y - 30, A.zTras + 150], campo: 21, l, a: 1250 };
+  return { traseiraDeLado: deLado, traseiraEmQuina: emQuina, traseiraDeLadoEmListras: { ...deLado, zebra: true }, traseiraEmQuinaEmListras: { ...emQuina, zebra: true } };
+}
 function camerasDe(carro, f = escalaDe(carro)) {
   const { esqueleto: E, contornos } = carro;
   const { A } = E;
@@ -58,6 +65,7 @@ function camerasDe(carro, f = escalaDe(carro)) {
     deCima: { olho: [1, 9000, zM], alvo: [0, 0, zM], meia: 900 * f, sem: true, l, a: 900 },
     reflexo: { olho: [4700 * f, 1.6 * A.altura, -4500 * f + zM], alvo: [100, 0.45 * A.altura, zM - 20], campo: 24, l, a, zebra: true },
     reflexoDeLado: { olho: [9000, 0.5 * A.altura, zM], alvo: [0, 0.5 * A.altura, zM], meia: 500 * f, sem: true, l, a: 760, zebra: true },
+    ...traseiraDePerto(E, l, a),
     atrasDoBanco: { olho: [1.5 * X, yJ + 260, t[0] + 420], alvo: [0.55 * X, yJ - 200, t[0] - 60], campo: 40, l, a },
     cantoDeTras: { olho: [-0.25 * X, yJ + 420, A.zTras - 250], alvo: [-0.75 * X, yJ + 60, A.zTras + 420], campo: 42, l, a },
     portaMalas: { olho: [500, A.altura - 60, A.zTras - 700], alvo: [0, yJ - 200, A.zTras + 900], campo: 50, l, a },

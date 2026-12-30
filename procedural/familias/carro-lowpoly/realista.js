@@ -28,6 +28,8 @@ const REFLEXO_DA_CHAPA_GRANDE = 1.3;
 /* no pé da coluna do SUV a cabine encontra o corpo numa dobra mais justa que 6 mm, e uma face ali fugia até 24 graus da chapa: a aresta curta que gira
    muito ainda se reparte. Com pouco alisamento os quadrados de partida se dobravam sobre a quina de trás do SUV curto */
 const QUINA_DO_PE = Object.freeze({ lado: 3.5, giro: 20 });
+/* na tampa e na quina de trás do SUV a chapa é quase plana, e nela um grau de fuga da malha já quebra o reflexo em blocos: ali a malha se reparte com um terço do pedido */
+const MAIS_FINA_ATRAS = 0.35;
 const DESVIO = 0.1;
 /* com a cabine aberta o vidro só assenta numa borda de 10 mm, e perde menos triângulos para não a atravessar nos cantos */
 const DESVIO_DO_VIDRO = 0.02;
@@ -78,6 +80,7 @@ function montar(E, farol, comPortas, comInterior) {
   const folgaEscondida = ([, y, z]) => {
     /* a frente comprida do SUV mostra mais do fundo ao subir, e ali a chapa se afastava 1,7 mm */
     if (y < A.ySoleira + 4) return E.janelas.fixa ? 3 : 6;
+    if (C.umaFace && z < E.luzes.traseira.zFace + 260 && y > E.paraChoques.traseiro.yAte && y < A.yBaseTampa + 40) return MAIS_FINA_ATRAS;
     return y < A.R + A.raioDoArco && [A.zD, A.zT].some((zc) => Math.hypot(z - zc, y - A.R) < A.raioDoArco - 45) ? Infinity : 1;
   };
   let lataria = pele('carro', 0, 'lataria');
@@ -160,7 +163,9 @@ function montar(E, farol, comPortas, comInterior) {
   const pesDosVidros = {};
   for (const [nome, baixo, alto, q] of [['paraBrisa', E.basePB, E.topoD, 1], ['vidroTraseiro', E.baseTampa, E.topoT, -1]]) {
     const zEm = (y) => naReta([baixo, alto], y);
-    const xPe = C.ladoDaCabine(baixo[1] + 40, zEm(baixo[1] + 40)) - 58 * e;
+    /* na traseira de uma face o canto de baixo do vidro fica na linha do lado dele, na altura em que ele acaba: 40 mm acima da cintura ele caía para fora dela, e o lado saía dobrado */
+    const yDoCanto = q < 0 && C.umaFace ? A.yBaseTampa : baixo[1] + 40;
+    const xPe = C.ladoDaCabine(yDoCanto, zEm(yDoCanto)) - 58 * e;
     /* a altura do pé em cada x: onde o vidro encontra a chapa */
     const pes = new Map();
     const peEm = (s) => {

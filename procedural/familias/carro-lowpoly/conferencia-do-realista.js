@@ -11,17 +11,20 @@
    - a maçaneta sobre a linha da porta: o quanto ela deixa até a fresta mais próxima;
    - o vidro dobrado: o quanto a face de fora de um vidro vira do pé ao alto dele, na linha do meio do carro;
    - o vinco: o quanto a chapa embaixo do vidro de trás vira em 4 mm, e a quina de trás em 5, no carro sem tampa;
+   - amassada: no carro de traseira de uma face, o quanto a sombra da chapa pronta volta atrás na tampa e na quina, de alto a baixo e de través, onde ela só podia
+     virar para um lado; e o quanto o lado do vidro de trás dobra. Nos outros carros sem tampa as duas medidas saem, e não reprovam;
    - o pé do retrovisor, que fica no triângulo da janela e longe da lataria;
    - a fresta da lente, medida em volta dela;
    - as medidas do carro contra as pedidas, sem os retrovisores.
 
    Não mede se a forma agrada nem se a peça está no lugar certo: isso é a imagem e a pessoa. */
-import { noCaminho, normal } from './realista-campo.js';
+import { anguloDoCanto, fatorDaFaceLisa, normalLisaDoCanto } from '../../nucleo/liso-por-angulo.js';
+import { noCaminho, normal, traseiraDeUmaFace } from './realista-campo.js';
 import { caixa, naOficina, solido } from './realista-solidos.js';
 import { FRESTA_DA_LENTE } from './realista-luzes.js';
 
 /** Os limites. `encosto`, `cruzada` e `ruido` (mm³) têm a folga de duas peças que perdem triângulos cada uma por si; o resto é da forma. */
-export const LIMITES = Object.freeze({ onda: 0.8, dobra: 18, trocas: 0, longe: 1.5, foraDaChapa: 1, moldura: 3.5, placa: 2, encosto: 0.25, cruzada: 0.4, ruido: 20, pe: 8, lente: 0.15, fresta: 0.4, medida: 1, macaneta: 14, vidro: 15, vinco: 8, vincoDaQuina: 14 });
+export const LIMITES = Object.freeze({ onda: 0.8, dobra: 18, trocas: 0, longe: 1.5, foraDaChapa: 1, moldura: 3.5, placa: 2, encosto: 0.25, cruzada: 0.4, ruido: 20, pe: 8, lente: 0.15, fresta: 0.4, medida: 1, macaneta: 14, vidro: 15, vinco: 8, vincoDaQuina: 14, amassado: 2.5, ladoDoVidro: 2 });
 const DA_LATARIA = ['carroceria', 'portas'];
 const PASSAM_DA_CHAPA = [...DA_LATARIA, 'macanetas', 'retrovisores', 'pesDosRetrovisores', 'espelhos', 'limpadores', 'escapamento', 'rodas'];
 const GRAU = 180 / Math.PI;
@@ -235,6 +238,62 @@ export function vincoAtras({ A, baseTampa }, f) {
   return pior;
 }
 
+/** O quanto a chapa pronta de trás volta atrás ao virar, em graus, em cada linha: em pé na tampa e em volta da quina, do para-choque ao vidro, e de través na tampa.
+    Ao subir a normal só se deita para cima, e do meio para o lado ela só se abre; a volta é uma onda, que se vê como amassado. A normal é a que a tela mostra,
+    a das faces em volta de cada canto, e por isso a medida pega a onda do campo e a da malha. A abertura da lanterna, da placa e do vidro fica de fora. */
+export function ondulacaoAtras({ esqueleto: { A, luzes, paraChoques }, campo: C, corpos, fechados }) {
+  const { vertices: V, triangulos: T, etiquetas } = (fechados ?? corpos).find((c) => c.parte === 'carroceria');
+  const M = A.meiaLargura;
+  const zFace = luzes.traseira.zFace;
+  const { yAte } = paraChoques.traseiro;
+  /* acima da curva com que a tampa sai do para-choque, que muda de lado porque a forma pede */
+  const yDe = yAte + Math.max(50, 0.32 * (luzes.traseira.yAte - yAte)) + 10;
+  const [chapa, de] = [[], new Map()];
+  T.forEach((t, i) => {
+    const p = t.map((v) => V[v]);
+    if (!etiquetas[i].liso || p.every((q) => q[2] > zFace + 500) || p.every((q) => q[1] < yAte) || p.every((q) => q[0] < 0)) return;
+    const n = vezes(sub(p[1], p[0]), sub(p[2], p[0]));
+    const u = n.map((v) => v / (tamanho(n) || 1));
+    t.forEach((v, k) => { const w = anguloDoCanto(p[(k + 2) % 3], p[k], p[(k + 1) % 3]) * fatorDaFaceLisa(p); if (!de.has(v)) de.set(v, []); de.get(v).push({ u, n: u.map((c) => c * w) }); });
+    if (etiquetas[i].campo === C.carro && !etiquetas[i].recuo && etiquetas[i].material === 'lataria') chapa.push({ t, p, u, liso: etiquetas[i].liso });
+  });
+  /* a normal que se vê no primeiro ponto da chapa a partir de `o`, na direção `d` */
+  const vista = (o, d) => {
+    let perto = [Infinity];
+    for (const f of chapa) {
+      const [a, b, c] = f.p;
+      const [e1, e2, s] = [sub(b, a), sub(c, a), sub(o, a)];
+      const [h, q] = [vezes(d, e2), vezes(s, e1)];
+      const det = e1[0] * h[0] + e1[1] * h[1] + e1[2] * h[2];
+      if (Math.abs(det) < 1e-9) continue;
+      const [u, v, x] = [s[0] * h[0] + s[1] * h[1] + s[2] * h[2], d[0] * q[0] + d[1] * q[1] + d[2] * q[2], e2[0] * q[0] + e2[1] * q[1] + e2[2] * q[2]].map((w) => w / det);
+      if (u >= 0 && v >= 0 && u + v <= 1 && x < perto[0]) perto = [x, f, [1 - u - v, u, v]];
+    }
+    const [, f, pesos] = perto;
+    if (!f) return null;
+    const soma = f.t.reduce((r, v, k) => { const n = normalLisaDoCanto(f.u, f.liso, de.get(v)) ?? f.u; return r.map((w, c) => w + n[c] * pesos[k]); }, [0, 0, 0]);
+    return soma.map((w) => w / tamanho(soma));
+  };
+  const volta = (angulos) => { let [alto, pior] = [-Infinity, 0]; for (const g of angulos) { alto = Math.max(alto, g); pior = Math.max(pior, alto - g); } return pior; };
+  const ate = (a, b, passo) => Array.from({ length: Math.max(1, Math.floor((b - a) / passo) + 1) }, (_, i) => a + i * passo);
+  const emPe = (o, d) => volta(ate(yDe, A.altura - 160, 10).map((y) => vista([o[0], y, o[1]], [d[0], 0, d[1]])).filter(Boolean).map((n) => Math.asin(n[1]) * GRAU));
+  const saida = {};
+  for (const x of [0.02, 0.2, 0.4, 0.55, 0.65, 0.75]) saida[`tampa em pé, a ${Math.round(x * M)} mm do meio`] = emPe([x * M, A.zTras - 300], [0, 1]);
+  for (let g = 20; g <= 80; g += 10) { const [c, s] = [Math.cos(g / GRAU), Math.sin(g / GRAU)]; saida[`quina, a ${90 - g} graus de trás`] = emPe([M - 260 + 700 * c, A.zTras + 300 - 700 * s], [-c, s]); }
+  for (const y of ate(yDe, A.yBaseTampa, 40)) saida[`tampa de través, a ${Math.round(y)} mm do chão`] = volta(ate(0.02 * M, M - 60, 10).map((x) => vista([x, y, A.zTras - 300], [0, 0, 1])).filter(Boolean).map((n) => Math.atan2(n[0], -n[2]) * GRAU));
+  return saida;
+}
+
+/** O quanto o lado do vidro de trás dobra, em graus, entre dois trechos vizinhos de 80 mm de altura, fora dos cantos. */
+export function dobraDoLadoDoVidro(vidro) {
+  const [ys, zs] = [1, 2].map((k) => vidro.vertices.map((p) => p[k]));
+  const [y0, y1] = [Math.min(...ys) + 55, Math.max(...ys) - 75];
+  const n = Math.max(3, Math.round((y1 - y0) / 80));
+  const borda = Array.from({ length: n + 1 }, (_, i) => { const y = y0 + ((y1 - y0) * i) / n; return [Math.max(...linhaDaMalha(vidro, { eixo: 1, valor: y, ao: 2, fora: 0, de: Math.min(...zs), ate: Math.max(...zs), passo: 1 }).map(([, x]) => x)), y]; });
+  const g = borda.slice(1).map(([x, y], i) => Math.atan2(borda[i][0] - x, y - borda[i][1]) * GRAU);
+  return Math.max(...g.slice(1).map((v, i) => Math.abs(v - g[i])));
+}
+
 /** Mede o carro de `carroRealistaDe` e devolve `{ medidas, defeitos }`; `defeitos` é a lista do que passa de `LIMITES`, em texto. */
 export const conferirRealista = (carro) => naOficina(() => conferir(carro));
 function conferir(carro) {
@@ -264,7 +323,14 @@ function conferir(carro) {
   medidas.vidros = Object.fromEntries([['paraBrisa', 1], ['vidroTraseiro', -1]].map(([nome, q]) => [nome, viradaDoVidro(corpos.find((c) => c.nome === nome), q)]));
   for (const [nome, v] of Object.entries(medidas.vidros)) if (v > LIMITES.vidro) defeitos.push(`vidro: ${nome} vira ${f2(v)} graus do pé ao alto`);
 
-  if (C.semTampa) { const v = vincoAtras(E, C.carro); exigir('vinco', v, v <= LIMITES.vinco, `vinco: a chapa embaixo do vidro de trás vira ${f2(v)} graus em 4 mm`); const q = vincoNaQuina(E, C.carro); exigir('vincoDaQuina', q, q <= LIMITES.vincoDaQuina, `vinco: a quina de trás vira ${f2(q)} graus em 5 mm, acima da lanterna`); }
+  if (C.semTampa) { const v = vincoAtras(E, C.carro); exigir('vinco', v, v <= LIMITES.vinco, `vinco: a chapa embaixo do vidro de trás vira ${f2(v)} graus em 4 mm`); const q = vincoNaQuina(E, C.carro); exigir('vincoDaQuina', q, q <= LIMITES.vincoDaQuina, `vinco: a quina de trás vira ${f2(q)} graus em 5 mm, acima da lanterna`);
+    /* o hatch tem a tampa em duas faces e a pessoa o aceitou assim: nele as medidas saem, e só a traseira de uma face reprova */
+    const reprova = traseiraDeUmaFace(E);
+    medidas.amassado = ondulacaoAtras(carro);
+    for (const [nome, g] of Object.entries(medidas.amassado)) if (reprova && g > LIMITES.amassado) defeitos.push(`amassada: ${nome}, a chapa volta ${f2(g)} graus`);
+    const l = dobraDoLadoDoVidro(corpos.find((c) => c.nome === 'vidroTraseiro'));
+    exigir('ladoDoVidro', l, !reprova || l <= LIMITES.ladoDoVidro, `amassada: o lado do vidro de trás dobra ${f2(l)} graus`);
+  }
 
   medidas.foraDaChapa = 0;
   for (const c of corpos.filter((q) => !PASSAM_DA_CHAPA.includes(q.parte))) {
