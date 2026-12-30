@@ -154,14 +154,18 @@ export function campoDoCarro(E) {
   const domo = (z) => v.domo * suave(pe[0] - 260, pe[0] + 60, z) * suave(nariz[0] + 10, nariz[0] - 420 * e, z);
   const coroaAte = (S_ATE / (xOmbroAlto * 0.985)) ** 2.2;
   const topoEmZ = lembrarFicha((z) => {
-    const [meio, c, k, d] = [meioDoTopo(z), coroa(z), crista(z), domo(z)];
+    const meio = meioDoTopo(z);
+    const c = coroa(z);
+    const k = crista(z);
+    const d = domo(z);
     return { t: z, meio, coroa: c, crista: k, domo: d, nuncaAbaixoDe: meio - c * coroaAte - 1, nuncaAcimaDe: meio + k + d + 1 };
   });
   /* a crista do para-lama sobe do capô entre o farol e a coluna; entre as duas fica o vale do capô. Dois vincos leves no capô: o meio dele fica um pouco
      acima dos lados */
   const topoDeTraves = lembrarFicha((s) => { const r = s / (xOmbroAlto * 0.985); return { t: s, coroa: r ** 2.2, crista: Math.exp(-(((r - 0.83) / 0.13) ** 2)), domo: suave(0.62, 0.5, r) }; });
   const topo = (s, z) => {
-    const [emZ, emS] = [topoEmZ(z), topoDeTraves(s)];
+    const emZ = topoEmZ(z);
+    const emS = topoDeTraves(s);
     let y = emZ.meio - emZ.coroa * emS.coroa;
     if (emZ.crista) y += emS.crista * emZ.crista;
     return emZ.domo ? y + emS.domo * emZ.domo : y;
@@ -275,8 +279,10 @@ export function campoDoCarro(E) {
   const naQuinaDeTras = lembrar((z) => (peNaFace === null ? 0 : suave(luzT.zFace + 400, luzT.zFace + 100, z)));
   const carro = (x, y, z) => {
     /* longe do encontro só uma das duas conta: nenhuma fica abaixo da parede dela mais fácil de ler */
-    const [s, uniao] = [Math.abs(x), uniaoEm(z)];
-    let [a, b] = [NaN, NaN];
+    const s = Math.abs(x);
+    const uniao = uniaoEm(z);
+    let a = 0;
+    let b = 0;
     if (y < yOmbroAlto) { a = corpo(s, y, z); if (yDentro - y - a >= uniao) return a; b = cabine(s, y, z); } else { b = cabine(s, y, z); if (y - topoEmZ(z).nuncaAcimaDe - b >= uniao || y - topo(s, z) - b >= uniao) return b; a = corpo(s, y, z); }
     if (Math.abs(a - b) >= uniao) return Math.min(a, b);
     const q = naQuinaDeTras(z);

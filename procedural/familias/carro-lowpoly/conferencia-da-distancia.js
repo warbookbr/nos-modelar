@@ -57,8 +57,8 @@ function umDeCadaPedaco({ vertices, triangulos }) {
 
 /* a distância entre dois trechos de reta; os seis últimos números são a ponta e o passo do segundo */
 function entreRetas(px, py, pz, ux, uy, uz, qx, qy, qz, vx, vy, vz) {
-  const [rx, ry, rz] = [px - qx, py - qy, pz - qz];
-  const [a, e, f] = [ux * ux + uy * uy + uz * uz, vx * vx + vy * vy + vz * vz, vx * rx + vy * ry + vz * rz];
+  const rx = px - qx; const ry = py - qy; const rz = pz - qz;
+  const a = ux * ux + uy * uy + uz * uz; const e = vx * vx + vy * vy + vz * vz; const f = vx * rx + vy * ry + vz * rz;
   const c = ux * rx + uy * ry + uz * rz;
   const b = ux * vx + uy * vy + uz * vz;
   const det = a * e - b * b;
@@ -67,17 +67,17 @@ function entreRetas(px, py, pz, ux, uy, uz, qx, qy, qz, vx, vy, vz) {
   let t = e > 0 ? (b * s + f) / e : 0;
   if (t < 0) { t = 0; s = a > 0 ? -c / a : 0; } else if (t > 1) { t = 1; s = a > 0 ? (b - c) / a : 0; }
   s = s < 0 ? 0 : s > 1 ? 1 : s;
-  const [dx, dy, dz] = [rx + ux * s - vx * t, ry + uy * s - vy * t, rz + uz * s - vz * t];
+  const dx = rx + ux * s - vx * t; const dy = ry + uy * s - vy * t; const dz = rz + uz * s - vz * t;
   return dx * dx + dy * dy + dz * dz;
 }
 /* o quadrado da distância de um ponto ao triângulo `B` em `j`, quando o pé da perpendicular cai dentro dele; fora dele quem mede são as arestas */
 function aoPlano(px, py, pz, B, j) {
-  const [ax, ay, az] = [B[j], B[j + 1], B[j + 2]];
-  const [ux, uy, uz, wx, wy, wz] = [B[j + 3] - ax, B[j + 4] - ay, B[j + 5] - az, B[j + 6] - ax, B[j + 7] - ay, B[j + 8] - az];
-  const [nx, ny, nz] = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx];
+  const ax = B[j]; const ay = B[j + 1]; const az = B[j + 2];
+  const ux = B[j + 3] - ax; const uy = B[j + 4] - ay; const uz = B[j + 5] - az; const wx = B[j + 6] - ax; const wy = B[j + 7] - ay; const wz = B[j + 8] - az;
+  const nx = uy * wz - uz * wy; const ny = uz * wx - ux * wz; const nz = ux * wy - uy * wx;
   const n2 = nx * nx + ny * ny + nz * nz;
   if (!(n2 > 0)) return Infinity;
-  const [dx, dy, dz] = [px - ax, py - ay, pz - az];
+  const dx = px - ax; const dy = py - ay; const dz = pz - az;
   const s = ((dy * wz - dz * wy) * nx + (dz * wx - dx * wz) * ny + (dx * wy - dy * wx) * nz) / n2;
   const t = ((uy * dz - uz * dy) * nx + (uz * dx - ux * dz) * ny + (ux * dy - uy * dx) * nz) / n2;
   if (s < 0 || t < 0 || s + t > 1) return Infinity;
@@ -86,19 +86,19 @@ function aoPlano(px, py, pz, B, j) {
 }
 /* a reta de `p` a `q` atravessa o triângulo? */
 function atravessa(px, py, pz, qx, qy, qz, B, j) {
-  const [ax, ay, az] = [B[j], B[j + 1], B[j + 2]];
-  const [ux, uy, uz, wx, wy, wz] = [B[j + 3] - ax, B[j + 4] - ay, B[j + 5] - az, B[j + 6] - ax, B[j + 7] - ay, B[j + 8] - az];
-  const [nx, ny, nz] = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx];
-  const [d, e] = [(px - ax) * nx + (py - ay) * ny + (pz - az) * nz, (qx - ax) * nx + (qy - ay) * ny + (qz - az) * nz];
+  const ax = B[j]; const ay = B[j + 1]; const az = B[j + 2];
+  const ux = B[j + 3] - ax; const uy = B[j + 4] - ay; const uz = B[j + 5] - az; const wx = B[j + 6] - ax; const wy = B[j + 7] - ay; const wz = B[j + 8] - az;
+  const nx = uy * wz - uz * wy; const ny = uz * wx - ux * wz; const nz = ux * wy - uy * wx;
+  const d = (px - ax) * nx + (py - ay) * ny + (pz - az) * nz; const e = (qx - ax) * nx + (qy - ay) * ny + (qz - az) * nz;
   if (d * e > 0 || d === e) return false;
   const k = d / (d - e);
   return aoPlano(px + (qx - px) * k, py + (qy - py) * k, pz + (qz - pz) * k, B, j) < Infinity;
 }
 /* os três cantos do triângulo `j` de `B` ficam do mesmo lado do plano do `i` de `A`, a mais que a raiz de `perto`? */
 function doOutroLado(A, i, B, j, perto) {
-  const [ax, ay, az] = [A[i], A[i + 1], A[i + 2]];
-  const [ux, uy, uz, wx, wy, wz] = [A[i + 3] - ax, A[i + 4] - ay, A[i + 5] - az, A[i + 6] - ax, A[i + 7] - ay, A[i + 8] - az];
-  const [nx, ny, nz] = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx];
+  const ax = A[i]; const ay = A[i + 1]; const az = A[i + 2];
+  const ux = A[i + 3] - ax; const uy = A[i + 4] - ay; const uz = A[i + 5] - az; const wx = A[i + 6] - ax; const wy = A[i + 7] - ay; const wz = A[i + 8] - az;
+  const nx = uy * wz - uz * wy; const ny = uz * wx - ux * wz; const nz = ux * wy - uy * wx;
   const longe = perto * (nx * nx + ny * ny + nz * nz);
   const d = (B[j] - ax) * nx + (B[j + 1] - ay) * ny + (B[j + 2] - az) * nz;
   const e = (B[j + 3] - ax) * nx + (B[j + 4] - ay) * ny + (B[j + 5] - az) * nz;
@@ -114,17 +114,17 @@ function entreTriangulos(A, i, B, j, perto) {
   }
   if (doOutroLado(A, i, B, j, perto) || doOutroLado(B, j, A, i, perto)) return perto;
   for (let a = 0; a < 3; a += 1) {
-    const [p, q] = [i + 3 * a, i + 3 * ((a + 1) % 3)];
-    const [ux, uy, uz] = [A[q] - A[p], A[q + 1] - A[p + 1], A[q + 2] - A[p + 2]];
+    const p = i + 3 * a; const q = i + 3 * ((a + 1) % 3);
+    const ux = A[q] - A[p]; const uy = A[q + 1] - A[p + 1]; const uz = A[q + 2] - A[p + 2];
     for (let b = 0; b < 3; b += 1) {
-      const [r, s] = [j + 3 * b, j + 3 * ((b + 1) % 3)];
+      const r = j + 3 * b; const s = j + 3 * ((b + 1) % 3);
       const d = entreRetas(A[p], A[p + 1], A[p + 2], ux, uy, uz, B[r], B[r + 1], B[r + 2], B[s] - B[r], B[s + 1] - B[r + 1], B[s + 2] - B[r + 2]);
       if (d < menor) menor = d;
     }
   }
   for (let a = 0; a < 3; a += 1) {
-    const [p, q] = [i + 3 * a, i + 3 * ((a + 1) % 3)];
-    const [r, s] = [j + 3 * a, j + 3 * ((a + 1) % 3)];
+    const p = i + 3 * a; const q = i + 3 * ((a + 1) % 3);
+    const r = j + 3 * a; const s = j + 3 * ((a + 1) % 3);
     if (atravessa(A[p], A[p + 1], A[p + 2], A[q], A[q + 1], A[q + 2], B, j) || atravessa(B[r], B[r + 1], B[r + 2], B[s], B[s + 1], B[s + 2], A, i)) return 0;
     menor = Math.min(menor, aoPlano(A[p], A[p + 1], A[p + 2], B, j), aoPlano(B[r], B[r + 1], B[r + 2], A, i));
   }
@@ -152,8 +152,8 @@ function entreArvores(a, b, V, ate) {
   let menor = ate * ate;
   /* o quadrado da distância entre a caixa de um nó de `a` e a do nó de `b` girada, engordada até caber numa caixa reta */
   const entreCaixas = (i, j) => {
-    const [p, q] = [6 * i, 6 * j];
-    const [cx, cy, cz, hx, hy, hz] = [cb[q], cb[q + 1], cb[q + 2], cb[q + 3], cb[q + 4], cb[q + 5]];
+    const p = 6 * i; const q = 6 * j;
+    const cx = cb[q]; const cy = cb[q + 1]; const cz = cb[q + 2]; const hx = cb[q + 3]; const hy = cb[q + 4]; const hz = cb[q + 5];
     const dx = Math.abs(R[0] * cx + R[1] * cy + R[2] * cz + x - ca[p]) - ca[p + 3] - (N[0] * hx + N[1] * hy + N[2] * hz);
     const dy = Math.abs(R[3] * cx + R[4] * cy + R[5] * cz + y - ca[p + 1]) - ca[p + 4] - (N[3] * hx + N[4] * hy + N[5] * hz);
     const dz = Math.abs(R[6] * cx + R[7] * cy + R[8] * cz + z - ca[p + 2]) - ca[p + 5] - (N[6] * hx + N[7] * hy + N[8] * hz);
@@ -167,11 +167,11 @@ function entreArvores(a, b, V, ate) {
     const j = ns.pop();
     const i = ns.pop();
     if (d >= menor) continue;
-    const [folhaA, folhaB] = [fa[2 * i] < 0, fb[2 * j] < 0];
+    const folhaA = fa[2 * i] < 0; const folhaB = fb[2 * j] < 0;
     if (folhaA && folhaB) {
-      const [de, fim] = [-fb[2 * j] - 1, fb[2 * j + 1]];
+      const de = -fb[2 * j] - 1; const fim = fb[2 * j + 1];
       for (let q = de; q < fim; q += 1) for (let k = 0; k < 9; k += 3) {
-        const [px, py, pz] = [pb[9 * q + k], pb[9 * q + k + 1], pb[9 * q + k + 2]];
+        const px = pb[9 * q + k]; const py = pb[9 * q + k + 1]; const pz = pb[9 * q + k + 2];
         const o = 9 * (q - de) + k;
         folha[o] = R[0] * px + R[1] * py + R[2] * pz + x; folha[o + 1] = R[3] * px + R[4] * py + R[5] * pz + y; folha[o + 2] = R[6] * px + R[7] * py + R[8] * pz + z;
       }
@@ -182,7 +182,7 @@ function entreArvores(a, b, V, ate) {
     /* desce no nó maior, e olha antes o filho mais perto */
     const emA = folhaB || (!folhaA && tamanho(ca, i) >= tamanho(cb, j));
     const [i1, j1, i2, j2] = emA ? [fa[2 * i], j, fa[2 * i + 1], j] : [i, fb[2 * j], i, fb[2 * j + 1]];
-    const [d1, d2] = [entreCaixas(i1, j1), entreCaixas(i2, j2)];
+    const d1 = entreCaixas(i1, j1); const d2 = entreCaixas(i2, j2);
     if (d1 < d2) { ns.push(i2, j2, i1, j1); ds.push(d2, d1); } else { ns.push(i1, j1, i2, j2); ds.push(d1, d2); }
   }
   return Math.sqrt(menor);

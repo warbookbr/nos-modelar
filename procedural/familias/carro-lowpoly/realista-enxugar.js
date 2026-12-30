@@ -16,9 +16,9 @@ const QUINA = graus(40);
 const FIRME = graus(20);
 /* a forma da face, a área pelo quadrado do maior lado: 0,43 na de lados iguais */
 const forma = (a, b, c) => {
-  const [ux, uy, uz, wx, wy, wz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]];
-  const [vx, vy, vz] = [b[0] - c[0], b[1] - c[1], b[2] - c[2]];
-  const [nx, ny, nz] = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx];
+  const ux = b[0] - a[0]; const uy = b[1] - a[1]; const uz = b[2] - a[2]; const wx = c[0] - a[0]; const wy = c[1] - a[1]; const wz = c[2] - a[2];
+  const vx = b[0] - c[0]; const vy = b[1] - c[1]; const vz = b[2] - c[2];
+  const nx = uy * wz - uz * wy; const ny = uz * wx - ux * wz; const nz = ux * wy - uy * wx;
   return Math.sqrt(nx * nx + ny * ny + nz * nz) / 2 / Math.max(ux * ux + uy * uy + uz * uz, wx * wx + wy * wy + wz * wz, vx * vx + vy * vy + vz * vz, 1e-12);
 };
 /* abaixo disto a face é lasca, e perde o vértice mesmo que a forma das vizinhas piore um pouco */
@@ -31,22 +31,29 @@ const MIUDA = 0.25;
 
 /** A distância de um ponto a um triângulo, e as frações dos três cantos no ponto mais perto. */
 export function ateOTriangulo(p, a, b, c) {
-  const [bx, by, bz, cx, cy, cz, px, py, pz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2], p[0] - a[0], p[1] - a[1], p[2] - a[2]];
-  const [nx, ny, nz] = [by * cz - bz * cy, bz * cx - bx * cz, bx * cy - by * cx];
+  const bx = b[0] - a[0]; const by = b[1] - a[1]; const bz = b[2] - a[2]; const cx = c[0] - a[0]; const cy = c[1] - a[1]; const cz = c[2] - a[2]; const px = p[0] - a[0]; const py = p[1] - a[1]; const pz = p[2] - a[2];
+  const nx = by * cz - bz * cy; const ny = bz * cx - bx * cz; const nz = bx * cy - by * cx;
   const n2 = nx * nx + ny * ny + nz * nz;
   if (n2 > 1e-18) {
     const v = ((py * cz - pz * cy) * nx + (pz * cx - px * cz) * ny + (px * cy - py * cx) * nz) / n2;
     const w = ((by * pz - bz * py) * nx + (bz * px - bx * pz) * ny + (bx * py - by * px) * nz) / n2;
     if (v >= 0 && w >= 0 && v + w <= 1) return [Math.abs(px * nx + py * ny + pz * nz) / Math.sqrt(n2), [1 - v - w, v, w]];
   }
-  let melhor = [Infinity, null];
-  for (const [i, p0, p1] of [[0, a, b], [1, b, c], [2, c, a]]) {
-    const d = sub(p1, p0);
-    const t = Math.min(1, Math.max(0, escalar(sub(p, p0), d) / (escalar(d, d) || 1)));
-    const r = tamanho(sub(p, [p0[0] + d[0] * t, p0[1] + d[1] * t, p0[2] + d[2] * t]));
-    if (r < melhor[0]) { const f = [0, 0, 0]; f[i] = 1 - t; f[(i + 1) % 3] = t; melhor = [r, f]; }
+  /* fora da face vale a aresta mais perto */
+  let perto = Infinity;
+  let em = 0;
+  let onde = 0;
+  for (let i = 0; i < 3; i += 1) {
+    const p0 = i === 0 ? a : i === 1 ? b : c;
+    const p1 = i === 0 ? b : i === 1 ? c : a;
+    const dx = p1[0] - p0[0]; const dy = p1[1] - p0[1]; const dz = p1[2] - p0[2];
+    const t = Math.min(1, Math.max(0, ((p[0] - p0[0]) * dx + (p[1] - p0[1]) * dy + (p[2] - p0[2]) * dz) / (dx * dx + dy * dy + dz * dz || 1)));
+    const rx = p[0] - (p0[0] + dx * t); const ry = p[1] - (p0[1] + dy * t); const rz = p[2] - (p0[2] + dz * t);
+    const r = Math.sqrt(rx * rx + ry * ry + rz * rz);
+    if (r < perto) { perto = r; em = t; onde = i; }
   }
-  return melhor;
+  if (perto === Infinity) return [Infinity, null];
+  return [perto, onde === 0 ? [1 - em, em, 0] : onde === 1 ? [0, 1 - em, em] : [em, 0, 1 - em]];
 }
 
 /** `{ vertices, triangulos, etiquetas }` enxuta. `normalEm(ponto, etiqueta)` dá a normal da superfície de origem num vértice, ou `null` quando ela vem
@@ -103,7 +110,7 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
   const anel = (v) => { const s = []; for (const i of de[v]) for (const w of T[i]) if (w !== v && !s.includes(w)) s.push(w); return s; };
   /* o vértice `v` pode ir para `w`? Devolve a pior forma das faces que ficam, ou -1 */
   const cabe = (v, w, doAnel, antes) => {
-    const [apertado, naQuina] = [antes < LASCA, quinas[v]];
+    const apertado = antes < LASCA; const naQuina = quinas[v];
     /* a quina que não corre pelo vértice só sai como lasca */
     if (antes >= BOA && naQuina && (naQuina !== 2 || !marcadas.has(aresta(v, w)))) return -1;
     const dele = V[v];
@@ -116,8 +123,8 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
       for (const i of de[v]) {
         const t = T[i];
         if (t.includes(w)) continue;
-        const [a, b, c] = [t[0] === v ? alvo : V[t[0]], t[1] === v ? alvo : V[t[1]], t[2] === v ? alvo : V[t[2]]];
-        const [n, era] = [daFace(a, b, c), normais[i]];
+        const a = t[0] === v ? alvo : V[t[0]]; const b = t[1] === v ? alvo : V[t[1]]; const c = t[2] === v ? alvo : V[t[2]];
+        const n = daFace(a, b, c); const era = normais[i];
         if (!n || (era && formas[i] > LASCA && escalar(n, era) < FIRME)) return -1;
         pior = Math.min(pior, forma(a, b, c));
       }
@@ -134,7 +141,7 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
     const outra = naQuina ? doAnel.find((u) => u !== w && marcadas.has(aresta(v, u))) : null;
     if (naQuina) {
       if (outra === undefined || !marcadas.has(aresta(v, w)) || marcadas.has(aresta(w, outra))) return -1;
-      const [a, b] = [V[outra], alvo];
+      const a = V[outra]; const b = alvo;
       const d = sub(b, a); const L = tamanho(d);
       if (L < 1e-9 || erro[v] + tamanho(vezes(sub(dele, a), d)) / L > desvio) return -1;
     }
@@ -144,17 +151,17 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
     for (const i of de[v]) {
       const t = T[i];
       if (t.includes(w)) continue;
-      const [t0, t1, t2] = [t[0] === v ? w : t[0], t[1] === v ? w : t[1], t[2] === v ? w : t[2]];
-      const [a, b, c] = [V[t0], V[t1], V[t2]];
+      const t0 = t[0] === v ? w : t[0]; const t1 = t[1] === v ? w : t[1]; const t2 = t[2] === v ? w : t[2];
+      const a = V[t0]; const b = V[t1]; const c = V[t2];
       const q = forma(a, b, c);
       if (q < LASCA && !(apertado && q > antes)) return -1;
       const n = daFace(a, b, c);
       if (!n) return -1;
       pior = Math.min(pior, q);
       const s = superficie[i];
-      const [na, nb, nc] = [guardadas[t0].get(s), guardadas[t1].get(s), guardadas[t2].get(s)];
+      const na = guardadas[t0].get(s); const nb = guardadas[t1].get(s); const nc = guardadas[t2].get(s);
       if (!na || !nb || !nc) return -1;
-      const [mx, my, mz] = [na[0] + nb[0] + nc[0], na[1] + nb[1] + nc[1], na[2] + nb[2] + nc[2]];
+      const mx = na[0] + nb[0] + nc[0]; const my = na[1] + nb[1] + nc[1]; const mz = na[2] + nb[2] + nc[2];
       if (mx * n[0] + my * n[1] + mz * n[2] < noGiro * Math.sqrt(mx * mx + my * my + mz * mz)) return -1;
       const [d, f] = ateOTriangulo(dele, a, b, c);
       const antiga = perto.find((x) => x.s === s);
