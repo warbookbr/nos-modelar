@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 970,
+  "verificacoes": 974,
   "gates": 46,
-  "testes": 924,
-  "completas": 193,
+  "testes": 928,
+  "completas": 197,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1901,6 +1901,87 @@
     "teto": "600",
     "origem": "em 2026-12-29 a pessoa viu, com as portas abertas, algo que parecia ainda estar no lugar delas fechadas",
     "prova": "procedural/familias/carro-lowpoly/realista-vao.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-altos.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-altos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta com furo de décimos no nicho da dobradiça, ou banco de trás dentro da parede da cabine, fora dos tamanhos aceitos",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/realista-malha.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30, de 40 variações de cada sedã, 24 a 37 tinham algum achado, e só os tamanhos aceitos eram conferidos",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-altos.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-baixos.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-baixos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "parede do vão que some, fita, miolo ou coluna de porta que raspam ao abrir, pé do retrovisor que encosta na porta, ou vidro que vira com o teto, fora dos tamanhos aceitos",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/realista-malha.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30, de 40 variações de cada sedã, 24 a 37 tinham algum achado, e só os tamanhos aceitos eram conferidos",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-baixos.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-grandes.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-grandes.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "borracha que encosta na porta fechada, face da lataria a mais de 1,5 mm da chapa, moldura da grade fora dela, ou costura cortada pela caixa da roda, fora dos tamanhos aceitos",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/realista-malha.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30, de 40 variações de cada sedã, 24 a 37 tinham algum achado, e só os tamanhos aceitos eram conferidos",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-grandes.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "cabine que sai pela traseira de tampa curta, para-lama que afunda a linha do ombro, linha da porta sobre a ponta da janela, apoio de braço curto que se vara, tamanho em que",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-campo.js",
+     "procedural/familias/carro-lowpoly/realista-contornos.js",
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/realista-pedido.js",
+     "procedural/familias/carro-lowpoly/realista-malha.js"
+    ],
+    "camada": "rapido",
+    "teto": "24",
+    "origem": "em 2026-12-30, de 40 variações de cada sedã, 24 a 37 tinham algum achado, e só os tamanhos aceitos eram conferidos",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes.test.mjs"
    }
   },
   {

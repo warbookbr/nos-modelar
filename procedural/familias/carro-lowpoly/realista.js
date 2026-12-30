@@ -31,7 +31,12 @@ const QUINA_DO_PE = Object.freeze({ lado: 3.5, giro: 20 });
 /* na tampa e na quina de trás do SUV a chapa é quase plana, e nela um grau de fuga da malha já quebra o reflexo em blocos: ali a malha se reparte com um terço do pedido */
 const MAIS_FINA_ATRAS = 0.35;
 /* a face da chapa à vista que se afasta mais que isto, em mm e graus, se reparte: a aresta rente não segura o meio de uma face larga, que chegava a 2 mm */
-const DA_FACE = Object.freeze({ longe: 1.4, giro: 16 });
+const DA_FACE = Object.freeze({ longe: 1.4, noOmbro: 0.6, giro: 16 });
+/* a linha do ombro corre quase reta de roda a roda, e nela uma face a 1 mm da chapa já é uma onda à vista. No carro baixo, com o volume do para-lama logo embaixo, isso acontecia */
+const longeDaFace = ({ corpo, A }) => {
+  const y = corpo.at(-1)[1] - 50;
+  return (p, q, s) => { const z = (p[2] + q[2] + s[2]) / 3; return y > A.R + A.raioDoArco + 60 && Math.min(p[1], q[1], s[1]) <= y && Math.max(p[1], q[1], s[1]) >= y && z > A.zT && z < A.zD && Math.abs(p[0]) > 0.7 * A.meiaLargura ? DA_FACE.noOmbro : DA_FACE.longe; };
+};
 const DESVIO = 0.1;
 /* com a cabine aberta o vidro só assenta numa borda de 10 mm, e perde menos triângulos para não a atravessar nos cantos */
 const DESVIO_DO_VIDRO = 0.02;
@@ -76,7 +81,7 @@ const folgaEscondida = ({ A, janelas, luzes, paraChoques }, C) => ([, y, z]) => 
 /** A malha de uma chapa do carro, `recuo` mm para dentro: `qual` é `carro` ou `cabine`, e `fino` afrouxa a que ninguém vê. */
 export const malhaDaChapa = (E, C, { qual = 'carro', recuo = 0, fino = 1, folga = folgaEscondida(E, C), partidas } = {}) => embrulhar(C[qual], qual === 'cabine' ? C.limitesDaCabine : C.limites, {
   ...MALHA, corda: MALHA.corda * fino * (C.semTampa && !recuo ? 0.8 : 1), giro: Math.min(30, MALHA.giro * (fino > 1 ? 1.5 : 1)), reflexo: reflexoDaChapa(E) * fino, nivel: -recuo,
-  ...(E.janelas.fixa && !recuo ? { quina: QUINA_DO_PE, alisar: 30 } : {}), ...(recuo ? {} : { daFace: DA_FACE }), folga: qual === 'cabine' ? undefined : folga, partidas,
+  ...(E.janelas.fixa && !recuo ? { quina: QUINA_DO_PE, alisar: 30 } : {}), ...(recuo ? {} : { daFace: { longe: longeDaFace(E), giro: DA_FACE.giro } }), folga: qual === 'cabine' ? undefined : folga, partidas,
 });
 
 /** O carro realista inteiro pelo esqueleto da família e pela opção de farol: `{ corpos, campo, contornos, linhasDasPortas, voltasDasLentes }`.
@@ -467,7 +472,7 @@ function montar(E, farol, comPortas, comInterior) {
     const ruim = () => { const { giro, longe } = piorFace(leves[i], C.carro, daChapaDeFora); return giro > CHAPA_PRONTA.giro || longe > CHAPA_PRONTA.longe; };
     if (!ruim()) return;
     leves[i] = maisLeve(c, false, 4);
-    if (ruim()) leves[i] = encostarNaChapa(leves[i], C.carro, daChapaDeFora, CHAPA_PRONTA.longe);
+    if (ruim()) leves[i] = encostarNaChapa(leves[i], C.carro, daChapaDeFora, CHAPA_PRONTA);
   });
   /* duas peças de uma caixa de luz, cortadas uma pela outra, que prontas ainda ocupam o mesmo lugar saem de novo, com cuidado */
   const daParte = (parte) => corpos.flatMap((c, i) => (c.parte === parte ? [i] : []));

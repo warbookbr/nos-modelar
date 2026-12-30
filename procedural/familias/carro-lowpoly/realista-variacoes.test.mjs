@@ -87,7 +87,7 @@ describe('as variações dos sedãs realistas', () => {
     const triangulos = [[0, 2, 4], [2, 1, 4], [1, 3, 4], [3, 0, 4], [2, 0, 5], [1, 2, 5], [3, 1, 5], [0, 3, 5]];
     const oito = { vertices, triangulos, etiquetas: triangulos.map(() => 'chapa') };
     expect(piorFace(oito, f, () => true).longe).toBeCloseTo(100 - 100 / Math.sqrt(3), 1);
-    const perto = encostarNaChapa(oito, f, () => true, 12, 200);
+    const perto = encostarNaChapa(oito, f, () => true, { longe: 12, giro: 90 }, 200);
     expect(piorFace(perto, f, () => true).longe).toBeLessThanOrEqual(12);
     const lados = new Map();
     for (const t of perto.triangulos) t.forEach((a, k) => { const c = `${a} ${t[(k + 1) % 3]}`; lados.set(c, (lados.get(c) ?? 0) + 1); });
