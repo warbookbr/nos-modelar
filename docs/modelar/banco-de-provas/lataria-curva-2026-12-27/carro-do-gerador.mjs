@@ -1,6 +1,6 @@
 /* carro-do-gerador.mjs — um carro realista de qualquer perfil que o gerador aceita. Um carro por processo: a memória da Manifold não volta.
    `node carro-do-gerador.mjs medir <perfil> [construcao] [farol] [medida=valor ...]` escreve os triângulos, o tempo e o que as conferências da construção
-   acharam. `node carro-do-gerador.mjs vistas <perfil> <arquivo.png> [construcao] [farol] [vista ...] [medida=valor ...]` grava as vistas pedidas, para quem confere;
+   acharam, mais o teto de triângulos dela e os contatos que a receita declara e a malha desmente. `node carro-do-gerador.mjs vistas <perfil> <arquivo.png> [construcao] [farol] [vista ...] [medida=valor ...]` grava as vistas pedidas, para quem confere;
    `lado`, `frente` e `tras` põem o carro simples ao lado. `node carro-do-gerador.mjs desenhar <perfil>` grava `<perfil>-realista.png`, a
    imagem da pessoa: de frente e de trás com as portas fechadas, com as portas abertas e por dentro. `node carro-do-gerador.mjs tamanhos <arquivo.png> <perfil> <perfil> ...` grava
    nesta pasta uma imagem com uma coluna por perfil, todos na mesma escala. `node carro-do-gerador.mjs traseira <arquivo.png> <cópia do código anterior> <perfil> ...` grava nesta
@@ -24,6 +24,7 @@ import { conferirPortas } from '../../../../procedural/familias/carro-lowpoly/co
 import { conferirRealista } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-realista.js';
 import { conferirVao } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-vao.js';
 import { carroRealistaDe, parametrosDoCarro } from '../../../../procedural/familias/carro-lowpoly/index.js';
+import { malhaDesmentida } from '../../../../procedural/familias/carro-lowpoly/provas-do-realista.mjs';
 import { abrir } from './folha.mjs';
 import { paraAFolha } from './gerador.mjs';
 import { CORES, vistas } from './vistas.mjs';
@@ -89,13 +90,15 @@ const abertas = (carro, portas) => Object.fromEntries(portas.filter((p) => carro
 if (fazer === 'medir') {
   const [construcao = 'inteiro', farol = 'projetores', ...medidas] = resto;
   const antes = performance.now();
-  const carro = carroRealistaDe({ perfil, construcao, farol, ...lidasDe(medidas) });
+  const pedido = { perfil, construcao, farol, ...lidasDe(medidas) };
+  const carro = carroRealistaDe(pedido);
   const levou = ((performance.now() - antes) / 1000).toFixed(1);
   const lidas = { ...conferirRealista(carro) };
   const defeitos = [...lidas.defeitos];
   const resumo = { ...lidas.medidas };
   if (carro.esqueleto.cacamba) { const c = conferirCacamba(carro); defeitos.push(...c.defeitos); resumo.cacamba = c.medidas; }
   if (carro.eixos) for (const conferir of [conferirPortas, conferirVao, ...(carro.usoDoInterior ? [conferirInterior] : [])]) { const c = conferir(carro); defeitos.push(...c.defeitos); Object.assign(resumo, c.medidas); }
+  defeitos.push(...malhaDesmentida(pedido, carro));
   console.log(JSON.stringify({ perfil, construcao, farol, medidas, triangulos: triangulos(carro), segundos: levou, defeitos }));
   if (!medidas.length) console.log(JSON.stringify(resumo, (_, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)));
 }

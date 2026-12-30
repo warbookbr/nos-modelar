@@ -22,7 +22,7 @@ import { anguloDoCanto, fatorDaFaceLisa, normalLisaDoCanto } from '../../nucleo/
 import { MARGEM, distanciaEntre } from './conferencia-da-distancia.js';
 import { noCaminho, normal, traseiraDeUmaFace } from './realista-campo.js';
 import { caixa, naOficina, solido } from './realista-solidos.js';
-import { FRESTA_DA_LENTE } from './realista-luzes.js';
+import { FRESTA_DA_LENTE, PASSO_DA_MEDIDA } from './realista-luzes.js';
 
 /** Os limites. `encosto`, `cruzada` e `ruido` (mm³) têm a folga de duas peças que perdem triângulos cada uma por si; o resto é da forma. */
 export const LIMITES = Object.freeze({ onda: 0.8, dobra: 18, trocas: 0, longe: 1.5, foraDaChapa: 1, moldura: 3.5, placa: 2, encosto: 0.25, cruzada: 0.4, ruido: 20, pe: 8, lente: 0.15, fresta: 0.4, medida: 1, macaneta: 14, vidro: 15, vinco: 8, vincoDaQuina: 14, amassado: 2.5, ladoDoVidro: 2 });
@@ -182,7 +182,7 @@ function largurasDaFresta(pecas, f, voltas) {
     const xs = [0, 1, 2].map((k) => { const v = volta.map((p) => p[k]); return [Math.min(...v) - 25, Math.max(...v) + 25]; });
     const chapa = daCarroceria.comum(caixa(...xs, { material: 'lataria' }));
     const lentes = pecas.filter((p) => p.parte === 'lentes' && p.nome.endsWith(`Do${parte === 'farois' ? 'Farol' : 'Lanterna'}Esq`));
-    return volta.filter((_, i) => i % 5 === 0).map((p) => {
+    return volta.filter((_, i) => i % PASSO_DA_MEDIDA === 0).map((p) => {
       const n = normal(f, p);
       const [x, y, z] = p.map((v, k) => v - 0.5 * n[k]);
       const gota = caixa([x - 0.05, x + 0.05], [y - 0.05, y + 0.05], [z - 0.05, z + 0.05], { material: 'lataria' }).m;

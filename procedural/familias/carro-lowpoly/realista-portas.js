@@ -21,7 +21,9 @@ const BORDA = 11;
 export const LARGURA_DA_FRESTA = 4.5;
 const MEIA_FRESTA = LARGURA_DA_FRESTA / 2;
 const GROSSURA = 40;
-const [MENOR, DA_ALTURA] = [22, 10];
+/** O quanto o miolo da porta fica para dentro da linha dela, na frente e atrás, em mm. */
+export const MENOR = 22;
+const DA_ALTURA = 10;
 /* no carro com interior, a cor da chapa entra até aqui na borda da porta e na do vão */
 export const ATE_ONDE_PINTA = 28;
 const FIO = 0.25;
@@ -42,6 +44,8 @@ const ALEM_DA_LINHA = 18;
 const [NA_CINTURA, NO_ALTO] = [8, 18];
 /* a altura em que a borracha ao lado da janela sai da aba */
 const RAMPA = 70;
+/* os ângulos em que a borda de dentro da porta passa pela borracha acima da cintura, e o quanto a borracha baixa de cada vez, em mm, até a folga caber */
+const [PASSA_PELA_BORRACHA, BAIXA_A_BORRACHA] = [[2, 4, 6, 8, 10, 11, 12, 13, 14, 15, 16, 18, 20, 24], [1.5, 3, 4.5]];
 /* a dobradiça: quanto o eixo fica dentro da chapa, os raios do pino e do olhal, e as meias alturas do olhal, do garfo e da cava na porta */
 const [NA_CHAPA, PINO, FURO, OLHAL] = [15, 3.5, 4, 7];
 const [MEIO_OLHAL, MEIO_GARFO, MEIA_CAVA] = [11, 20, 28];
@@ -224,6 +228,15 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
      chegava a 0,5 mm da porta: ali ela para mais atrás */
   const semEncostar = (m) => (partidas.some(({ porta }) => porta.m.minGap(m.m, 2) < FALTA_AO_ABRIR) ? m.menos(chapaA(GROSSURA, 'borracha').menos(chapaA(GROSSURA + borracha + 1, 'borracha', 1.5))) : m);
   const borrachas = [...daAba(borracha, (linha) => faixa(linha, 0, A.yCintura, 100)), ...daAba(borrachaNoAlto, (linha) => faixa(linha, A.yCintura - 1, A.altura, ABA_NO_VIDRO)).map((m) => m.menos(rampa))].map((m) => semEncostar(m));
+  /* no pé da coluna do para-brisa a borda da porta desce inclinada, e ao abrir a quina de dentro dela passava a 0,7 mm da ponta da borracha: ali a borracha para mais atrás */
+  const longeDoGiro = (m) => {
+    const raspa = (b) => partidas.some(({ nome, porta }) => folgaAoAbrir([porta], eixos[nome], b, PASSA_PELA_BORRACHA) < FALTA_AO_ABRIR);
+    if (!raspa(m)) return m;
+    let baixa = m;
+    for (const d of BAIXA_A_BORRACHA) { baixa = m.menos(chapaA(GROSSURA, 'borracha').menos(chapaA(GROSSURA + borrachaNoAlto + d, 'borracha', 1.5))); if (!raspa(baixa)) break; }
+    return baixa;
+  };
+  borrachas.forEach((m, i) => { if (i >= partidas.length) borrachas[i] = longeDoGiro(m); });
   /* as colunas são caixas fechadas: em volta de cada vão, da chapa ao fundo da aba e um pouco além da linha da porta, nada se tira de dentro. Sem isto o
      recorte do para-brisa, que corre ao comprido do carro, passava por trás da parede do vão e deixava a aba solta. `recuo` engorda a caixa, para as
      peças que param antes dela */

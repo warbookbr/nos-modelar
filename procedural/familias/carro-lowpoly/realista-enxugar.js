@@ -313,3 +313,18 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
   });
   return saida;
 }
+
+/** A malha sem os pedaços que o corte e o enxugo fecharam num ponto só: a bancada recusa a peça que tem uma face sem área. A malha que não tem nenhum volta como veio. */
+export function semMigalhas(malha, menor = 0.01) {
+  const { vertices, triangulos, etiquetas } = malha;
+  const juntos = ([a, b, c]) => [[a, b], [b, c], [c, a]].every(([i, j]) => tamanho(sub(vertices[i], vertices[j])) < menor);
+  if (!triangulos.some(juntos)) return malha;
+  const pai = vertices.map((_, i) => i);
+  const raiz = (i) => { let r = i; while (pai[r] !== r) r = pai[r]; pai[i] = r; return r; };
+  for (const [a, b, c] of triangulos) { pai[raiz(a)] = raiz(b); pai[raiz(b)] = raiz(c); }
+  const inteiros = new Set(triangulos.filter((t) => !juntos(t)).map(([a]) => raiz(a)));
+  const ficam = triangulos.map((_, i) => i).filter((i) => inteiros.has(raiz(triangulos[i][0])));
+  const novo = new Map();
+  const novos = []; const indice = (v) => { if (!novo.has(v)) { novo.set(v, novos.length); novos.push(vertices[v]); } return novo.get(v); };
+  return { ...malha, triangulos: ficam.map((i) => triangulos[i].map(indice)), vertices: novos, etiquetas: ficam.map((i) => etiquetas[i]) };
+}
