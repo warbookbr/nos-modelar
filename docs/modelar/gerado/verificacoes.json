@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 971,
+  "verificacoes": 981,
   "gates": 46,
-  "testes": 925,
-  "completas": 194,
+  "testes": 935,
+  "completas": 204,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1635,6 +1635,23 @@
    }
   },
   {
+   "id": "procedural/familias/corpo-robo/realista-bracos.test",
+   "caminho": "procedural/familias/corpo-robo/realista-bracos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "mão que não fecha na caixa do pegar ou caixa que entra na palma",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível realista do plano do robô humanoide, quarta montagem",
+    "prova": "procedural/familias/corpo-robo/realista-bracos.test.mjs, os casos \"acha a mão que não fecha\" e \"acha a caixa que entra na palma\""
+   }
+  },
+  {
    "id": "procedural/familias/corpo-robo/realista-conferencia.test",
    "caminho": "procedural/familias/corpo-robo/realista-conferencia.test.mjs",
    "tipo": "teste",
@@ -1666,6 +1683,58 @@
     "teto": "12",
     "origem": "o nível realista do plano do robô humanoide; separado de realista.test.mjs para cada arquivo ficar abaixo de 12 s",
     "prova": "procedural/familias/corpo-robo/realista-movimento.test.mjs, o segundo caso, com o defeito plantado"
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-celular.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-celular.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "osso mudado, motor fora do lugar, peça aberta, nível acima de 1.800 triângulos ou 2.250 vértices, peça de um osso que entra noutra, casca solta, silhueta que se afasta da do realista, geração que muda de uma vez para outra",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "os níveis de detalhe do plano do robô humanoide, 2026-12-30",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-celular.test.mjs, casos \"a cintura descida 5 mm é achada dentro do motor\" e \"sem o tronco a silhueta deixa de bater\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-perto-abaixado.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-perto-abaixado.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso que entra noutra nos instantes do meio de um movimento de braço ou de agachar",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o contato do nível de computador levava 12 s num arquivo só, 2026-12-30, e foi dividido por movimento sem perder instante",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-perto.test.mjs, caso \"o pescoço da mão subido 4 mm entra no motor do punho e é achado\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-nivel-perto.test",
+   "caminho": "procedural/familias/corpo-robo/realista-nivel-perto.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "nível acima do teto, material a mais, osso de dedo no esqueleto, peça aberta ou do avesso, casca solta, vão que deixa ver através de uma emenda, peça de um osso que entra noutra, geração que muda de uma vez para outra",
+    "escopo": [
+     "procedural/familias/corpo-robo/",
+     "tools/corpo-robo/exportar.mjs"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível de computador do plano do robô humanoide, seção \"Níveis de detalhe\"",
+    "prova": "procedural/familias/corpo-robo/realista-nivel-perto.test.mjs, caso \"o pescoço da mão subido 4 mm entra no motor do punho e é achado\""
    }
   },
   {
@@ -7206,6 +7275,25 @@
    }
   },
   {
+   "id": "tools/corpo-robo/exportar-realista.test",
+   "caminho": "tools/corpo-robo/exportar-realista.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "material do realista reduzido aos três dos blocos, ou exportado com cor, metal, aspereza ou luz diferente da do estúdio",
+    "escopo": [
+     "tools/corpo-robo/",
+     "procedural/familias/corpo-robo/",
+     "modulos/exportador-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível realista do plano do robô humanoide, em que o arquivo perdia os materiais por peça",
+    "prova": "tools/corpo-robo/exportar-realista.test.mjs, o robô em blocos como defeito, com três materiais"
+   }
+  },
+  {
    "id": "tools/corpo-robo/exportar.test",
    "caminho": "tools/corpo-robo/exportar.test.mjs",
    "tipo": "teste",
@@ -7223,6 +7311,98 @@
     "teto": "12",
     "origem": "a fatia 4 do plano do robô humanoide, blocos no jogo, 2026-12-29",
     "prova": "tools/corpo-robo/exportar.test.mjs, caso \"o cotovelo com o eixo trocado é recusado, também quando só o giro muda\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/niveis-contato-andando.test",
+   "caminho": "tools/corpo-robo/niveis-contato-andando.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso entrando noutra num movimento ou no fim do giro de uma junta, num dos dois níveis",
+    "escopo": [
+     "tools/corpo-robo/niveis.mjs",
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a tabela de medidas do plano do robô humanoide; a peça contra peça dos dois níveis repartida em quatro arquivos para cada um ficar abaixo do teto",
+    "prova": "tools/corpo-robo/niveis-contato-pernas.test.mjs, caso \"a canela esticada atrás só bate na coxa com o joelho dobrado\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/niveis-contato-celular.test",
+   "caminho": "tools/corpo-robo/niveis-contato-celular.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso entrando noutra num movimento ou no fim do giro de uma junta, num dos dois níveis",
+    "escopo": [
+     "tools/corpo-robo/niveis.mjs",
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a tabela de medidas do plano do robô humanoide; a peça contra peça dos dois níveis repartida em quatro arquivos para cada um ficar abaixo do teto",
+    "prova": "tools/corpo-robo/niveis-contato-pernas.test.mjs, caso \"a canela esticada atrás só bate na coxa com o joelho dobrado\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/niveis-contato-parado.test",
+   "caminho": "tools/corpo-robo/niveis-contato-parado.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso entrando noutra num movimento ou no fim do giro de uma junta, num dos dois níveis",
+    "escopo": [
+     "tools/corpo-robo/niveis.mjs",
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a tabela de medidas do plano do robô humanoide; a peça contra peça dos dois níveis repartida em quatro arquivos para cada um ficar abaixo do teto",
+    "prova": "tools/corpo-robo/niveis-contato-pernas.test.mjs, caso \"a canela esticada atrás só bate na coxa com o joelho dobrado\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/niveis-contato-pernas.test",
+   "caminho": "tools/corpo-robo/niveis-contato-pernas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso entrando noutra num movimento ou no fim do giro de uma junta, num dos dois níveis",
+    "escopo": [
+     "tools/corpo-robo/niveis.mjs",
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a tabela de medidas do plano do robô humanoide; a peça contra peça dos dois níveis repartida em quatro arquivos para cada um ficar abaixo do teto",
+    "prova": "tools/corpo-robo/niveis-contato-pernas.test.mjs, caso \"a canela esticada atrás só bate na coxa com o joelho dobrado\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/niveis.test",
+   "caminho": "tools/corpo-robo/niveis.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "nível acima do teto de triângulos, vértices, materiais, malhas ou bytes; o celular com dois materiais no pacote; contorno que muda na troca de nível; disco de motor deslocado no eixo num nível só",
+    "escopo": [
+     "tools/corpo-robo/",
+     "procedural/familias/corpo-robo/",
+     "modulos/exportador-gltf/",
+     "modulos/pacote-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "os níveis de detalhe do plano do robô humanoide e a tabela de medidas dele",
+    "prova": "tools/corpo-robo/niveis.test.mjs, casos \"o visor em malha própria e o celular sem a superfície única são recusados\", \"sem o ombro o contorno do celular se afasta\" e \"o disco do ombro 2 mm deslocado muda a folga\""
    }
   },
   {
