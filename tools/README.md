@@ -191,6 +191,14 @@ Outra ferramenta chama, ou é ferramenta de manutenção, que ninguém chama ao 
 
 - `arquitetura/termos-proibidos.mjs`
 - `blender/imagens.py`
+- `corpo-robo/carcaca.mjs`
+- `corpo-robo/corpo-robo.mjs`
+- `corpo-robo/exportar.mjs`
+- `corpo-robo/realista-juri.mjs`
+- `corpo-robo/realista.mjs`
+- `corpo/base-2-compleicoes.mjs`
+- `corpo/base-2-dados.mjs`
+- `corpo/base-2-forma.mjs`
 - `corpo/corpo.mjs`
 - `mapa/indice-do-banco.mjs`
 - `mcp/servidor.mjs`

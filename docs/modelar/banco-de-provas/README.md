@@ -51,7 +51,9 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
   - [Tentativas](corpo-e-movimento-2026-12-26/TENTATIVAS.md) — `corpo-e-movimento-2026-12-26`
   - [Ensaio do crítico de movimento](corpo-e-movimento-2026-12-26/critico/RESULTADO.md) — `corpo-e-movimento-2026-12-26/critico`
 - [Corpo e rosto por nível](corpo-por-nivel-2026-12-26/README.md) — `corpo-por-nivel-2026-12-26`
-- [Medidas lidas em robôs humanoides reais](corpo-robo-2026-12-29/LEVANTAMENTO.md) — `corpo-robo-2026-12-29`
+- [O robô que anda pela rua bombardeada e mede o ar](corpo-robo-2026-12-29/CLIENTE.md) — `corpo-robo-2026-12-29`
+  - [Medidas lidas em robôs humanoides reais](corpo-robo-2026-12-29/LEVANTAMENTO.md) — `corpo-robo-2026-12-29`
+  - [Robô humanoide: o que se tentou](corpo-robo-2026-12-29/TENTATIVAS.md) — `corpo-robo-2026-12-29`
 - [Correção de superfície: chapas de prova, linha de base, corte com simetria, alisamento e emenda declarada](correcao-de-superficie-2026-11-16/README.md) — `correcao-de-superficie-2026-11-16`
 - [Corrente e esteira: roda dentada, corrente de rolos e esteira de sapatas](corrente-e-esteira-2026-11-24/README.md) — `corrente-e-esteira-2026-11-24`
 - [Cordão de solda na costura de tubos: rodadas de forma e medidas](costura-em-no-de-tubos-2026-11-15/README.md) — `costura-em-no-de-tubos-2026-11-15`

@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 957,
+  "verificacoes": 971,
   "gates": 46,
-  "testes": 911,
-  "completas": 180,
+  "testes": 925,
+  "completas": 194,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1547,6 +1547,197 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "d38ba1885 2026-11-23"
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/carcaca.test",
+   "caminho": "procedural/familias/corpo-robo/carcaca.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso que entra noutra em repouso ou no andar, motor fora do lugar, sólido aberto ou do avesso, carcaça acima do teto, nome do robô mudando a malha",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a fatia 3 do plano do robô humanoide, 2026-12-29",
+    "prova": "procedural/familias/corpo-robo/carcaca.test.mjs, caso \"a coxa esticada atrás é achada no andar, e a casca com cintura não acusa o que passa por ela\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/corpo-robo.test",
+   "caminho": "procedural/familias/corpo-robo/corpo-robo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "ficha fora da faixa aceita sem recusa, posição que não sai da ficha, nome do robô mudando a malha, giro que os motores não explicam e passa, motor acima de 500 graus por segundo sem aviso",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "os dois ensaios descartáveis do plano do robô humanoide, 2026-12-29",
+    "prova": "procedural/familias/corpo-robo/corpo-robo.test.mjs, caso \"o tornozelo com a ordem trocada passa nas medidas de hoje e a conferência recusa\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/medidas.test",
+   "caminho": "procedural/familias/corpo-robo/medidas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "medida da família que deixa passar o que devia recusar",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a fatia 2 do plano do robô humanoide, 2026-12-29",
+    "prova": "procedural/familias/corpo-robo/medidas.test.mjs, caso \"a bacia que não passa para o pé de apoio derruba a virada\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/movimentos.test",
+   "caminho": "procedural/familias/corpo-robo/movimentos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "movimento que passa do curso, tira o peso dos pés, solta ou atravessa o que segura, não ergue o medidor, ou acaba numa postura de onde o clipe seguinte salta",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a fatia 2 do plano do robô humanoide, 2026-12-29",
+    "prova": "procedural/familias/corpo-robo/movimentos.test.mjs, caso \"a virada acaba no parado girado, e sem o último passo não acaba\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/pesado.test",
+   "caminho": "procedural/familias/corpo-robo/pesado.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "conta de movimento presa às medidas do primeiro robô, que no outro porte passa do curso, derruba, atravessa a caixa ou solta a palma",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a fatia 2 do plano do robô humanoide, 2026-12-29",
+    "prova": "procedural/familias/corpo-robo/pesado.test.mjs, caso \"passa nas medidas do módulo, na repartição e nas da família\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-conferencia.test",
+   "caminho": "procedural/familias/corpo-robo/realista-conferencia.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça que passa a entrar noutra com a junta 3 graus fora da pose ou no curso do pescoço e da cabeça, peça que não se prende a nada no próprio osso ou emenda que deixa ver através do robô",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível realista do plano do robô humanoide, pedido em 2026-12-29",
+    "prova": "procedural/familias/corpo-robo/realista-conferencia.test.mjs, os quatro casos, cada um com o defeito que ele acha"
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-movimento.test",
+   "caminho": "procedural/familias/corpo-robo/realista-movimento.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peça de um osso que entra na de outro no repouso, com a mão solta ou em instante do andar, do virar ou do agachar",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível realista do plano do robô humanoide; separado de realista.test.mjs para cada arquivo ficar abaixo de 12 s",
+    "prova": "procedural/familias/corpo-robo/realista-movimento.test.mjs, o segundo caso, com o defeito plantado"
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista.test",
+   "caminho": "procedural/familias/corpo-robo/realista.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "osso comum mudado, motor fora do eixo, peça aberta ou do avesso, peça de um osso que entra noutra, robô acima de 100.000 triângulos, motor com menos de 32 lados ou parte acima da cota, geração que muda de uma vez para outra",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível realista do plano do robô humanoide, pedido em 2026-12-29",
+    "prova": "procedural/familias/corpo-robo/realista.test.mjs, caso \"uma peça metida 2 mm na vizinha é achada, e a que passa por dentro do vão de um U não é\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/base-2-compleicoes-dado.test",
+   "caminho": "procedural/familias/corpo/base-2-compleicoes-dado.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "compleição que muda o médio, que dá outro corpo a cada vez, número fora da faixa aceito calado, dado que não volta à forma ou pescoço do pesado esticando acima do teto",
+    "escopo": [
+     "procedural/familias/corpo/base-2/",
+     "tools/corpo/base-2.mjs",
+     "tools/corpo/base-2-compleicoes.mjs"
+    ],
+    "camada": "lento",
+    "teto": "20",
+    "origem": "plano de corpo por nível, fatia 10, as compleições como deslocamento da mesma malha, 2026-12-29",
+    "prova": "procedural/familias/corpo/base-2-compleicoes-dado.test.mjs, casos \"o número fora da faixa é recusado com o nome do campo\" e \"o peso da papada segura o esticão do pescoço do pesado, e sem ele passa do teto\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/base-2-compleicoes.test",
+   "caminho": "procedural/familias/corpo/base-2-compleicoes.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "compleição que atravessa a pele em repouso ou que mexe em faces ou em peso fora do pescoço",
+    "escopo": [
+     "procedural/familias/corpo/base-2/"
+    ],
+    "camada": "lento",
+    "teto": "20",
+    "origem": "plano de corpo por nível, fatia 10, as compleições como deslocamento da mesma malha, 2026-12-29",
+    "prova": "procedural/familias/corpo/base-2-compleicoes.test.mjs, caso \"acusa a coxa que entra na outra\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo/base-2.test",
+   "caminho": "procedural/familias/corpo/base-2.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "dado ou peso de junta mudado sem querer, a prega do joelho ou do cotovelo deixando a pele de um lado entrar na do outro, malha com furo, ponto com mais ossos que o limite, versão acima do teto de triângulos, troca de forma que não chega à malha",
+    "escopo": [
+     "procedural/familias/corpo/base-2/",
+     "tools/corpo/base-2.mjs",
+     "tools/corpo/base-2-forma.mjs"
+    ],
+    "camada": "lento",
+    "teto": "30",
+    "origem": "plano de corpo por nível, fatia 10; a construção só existia em pasta sem versão, e a forma nova pedia as três por um comando, 2026-12-29",
+    "prova": "procedural/familias/corpo/base-2.test.mjs, casos \"acusa o peso de junta mudado\", \"acusa o furo\" e \"acusa a prega sem o encosto\""
    }
   },
   {
@@ -6994,6 +7185,61 @@
     "gerada": true,
     "camada": "rapido",
     "origem": "b1844df6a 2026-11-26"
+   }
+  },
+  {
+   "id": "tools/corpo-robo/corpo-robo.test",
+   "caminho": "tools/corpo-robo/corpo-robo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "página que pede arquivo de fora ou sem um movimento, imagem que muda sem a ficha mudar, comando que aceita nome errado",
+    "escopo": [
+     "tools/corpo-robo/",
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a entrega da fatia 1 do plano do robô humanoide, 2026-12-29",
+    "prova": "tools/corpo-robo/corpo-robo.test.mjs, caso \"a página é um arquivo só, com os dois robôs e os oito movimentos\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/exportar.test",
+   "caminho": "tools/corpo-robo/exportar.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "ponto pesado em dois ossos, malha partida, osso fora do lugar ou girado num clipe, arquivo com o eixo do cotovelo trocado aceito, evento da virada perdido, prova de jogo que aceita salto",
+    "escopo": [
+     "tools/corpo-robo/",
+     "procedural/familias/corpo-robo/",
+     "modulos/exportador-gltf/",
+     "modulos/pacote-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a fatia 4 do plano do robô humanoide, blocos no jogo, 2026-12-29",
+    "prova": "tools/corpo-robo/exportar.test.mjs, caso \"o cotovelo com o eixo trocado é recusado, também quando só o giro muda\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/realista-juri.test",
+   "caminho": "tools/corpo-robo/realista-juri.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "figura do júri ausente, vazia ou de rodada anterior aceita como se valesse",
+    "escopo": [
+     "tools/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o júri do robô humanoide, em que dois críticos receberam nomes no lugar das figuras e não julgaram nada",
+    "prova": "tools/corpo-robo/realista-juri.test.mjs, os três defeitos plantados numa pasta temporária"
    }
   },
   {
