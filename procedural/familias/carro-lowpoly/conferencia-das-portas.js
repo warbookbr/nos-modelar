@@ -9,7 +9,7 @@ import { MARGEM, distanciaEntre, menorFolga, poseDa } from './conferencia-da-dis
 import { LIMITES } from './conferencia-do-realista.js';
 import { normal } from './realista-campo.js';
 import { CURSO_DA_PORTA, LARGURA_DA_FRESTA, eixoDaPorta, girarCorpo, portasDoCarro } from './realista-portas.js';
-import { caixa, naOficina, solido, unir } from './realista-solidos.js';
+import { caixa, malhaDe, naOficina, solido, unir } from './realista-solidos.js';
 
 /** Os ângulos da conferência: a cada meio grau até 3, e dali em passos que crescem até o fim do curso. */
 export const ANGULOS_DO_CURSO = Object.freeze([0, 0.5, 1, 1.5, 2, 2.5, 3, 4, 5, 6, 8, 10, 13, 16, 20, 25, 30, 36, 42, 48, 54, 61, CURSO_DA_PORTA]);
@@ -30,16 +30,20 @@ const texto = ({ volume, grossura, em }) => `${Math.round(volume)} mm³ de ${gro
 /* a largura da fresta em volta de uma porta fechada, do meio dela à porta mais do meio ao que há do outro lado. Cada parede se mede onde ela é reta: a da porta
    a 2,2 mm da chapa, na virada, antes da borracha recuada, e a da carroceria e a da coluna a 10 */
 export function largurasDaFresta(corpos, nome, linha, f) {
-  const deLata = corpos.filter((c) => c.parte === 'carroceria' || (['portas', 'colunas'].includes(c.parte) && c.nome.endsWith('Esq') && !c.nome.startsWith('fita'))).map((c) => ({ dela: c.porta === `${nome}Esq`, funda: c.parte === 'portas' ? 2.2 : 10, m: solido(c, { material: c.parte }).m }));
+  const deLata = corpos.filter((c) => c.parte === 'carroceria' || (['portas', 'colunas'].includes(c.parte) && c.nome.endsWith('Esq') && !c.nome.startsWith('fita'))).map((c) => ({ dela: c.porta === `${nome}Esq`, funda: c.parte === 'portas' ? 2.2 : 10, corpo: c, m: solido(c, { material: c.parte }).m }));
   /* onde as duas portas e a carroceria se encontram a fresta é um largo de três bocas */
   const [ys, zs] = [1, 2].map((k) => linha.map((p) => p[k]));
   const zMeio = nome === 'dianteira' ? Math.min(...zs) : Math.max(...zs);
   const noLargo = (p) => Math.abs(p[2] - zMeio) < 30 && (p[1] < Math.min(...ys) + 60 || p[1] > Math.max(...ys) - 60);
   return linha.filter((p, i) => i % 7 === 0 && !noLargo(p)).map((p) => {
     const n = normal(f, p);
-    const gotaA = (funda) => { const [x, y, z] = p.map((v, k) => v - funda * n[k]); return caixa([x - 0.05, x + 0.05], [y - 0.05, y + 0.05], [z - 0.05, z + 0.05], { material: 'lataria' }).m; };
+    const gotaA = (funda) => { const [x, y, z] = p.map((v, k) => v - funda * n[k]); const g = caixa([x - 0.05, x + 0.05], [y - 0.05, y + 0.05], [z - 0.05, z + 0.05], { material: 'lataria' }); return { m: g.m, corpo: malhaDe(g) }; };
     const gotas = { 2.2: gotaA(2.2), 10: gotaA(10) };
-    const ate = (dela) => Math.min(...deLata.filter((c) => c.dela === dela).map((c) => c.m.minGap(gotas[c.funda], 30)));
+    /* a Manifold mede só as peças que a peneira põe entre as mais próximas da gota */
+    const ate = (dela) => {
+      const lista = deLata.filter((c) => c.dela === dela);
+      return menorFolga(lista.length, (k, longe) => distanciaEntre({ corpos: [lista[k].corpo] }, { corpos: [gotas[lista[k].funda].corpo] }, longe), (k, longe) => lista[k].m.minGap(gotas[lista[k].funda].m, longe), 30).folga;
+    };
     return { largura: ate(true) + ate(false) + 0.1, em: p };
   });
 }

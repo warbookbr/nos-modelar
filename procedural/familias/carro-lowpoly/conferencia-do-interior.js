@@ -153,19 +153,23 @@ const [DA_PRATELEIRA, DO_LADO_A_PAREDE] = [2500, 110];
 export function buracosDaPrateleira({ vertices, triangulos }, { y, z }, naChapa) {
   const buracos = [];
   const perto = triangulos.map((t) => t.map((v) => vertices[v])).filter((t) => Math.min(...t.map((p) => p[2])) < z && Math.max(...t.map((p) => p[2])) > z - DA_PRATELEIRA);
-  for (let c = z - 12.3; c > z - DA_PRATELEIRA; c -= 25) for (let a = -900.7; a < 900; a += 25) {
-    if (naChapa(a, y, c) > -DO_LADO_A_PAREDE) continue;
-    let alto = -Infinity;
-    for (const [p, q, r] of perto) {
-      const area = (q[0] - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (q[2] - p[2]);
-      if (Math.abs(area) < 1e-9) continue;
-      const u = ((a - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (c - p[2])) / area;
-      const w = ((q[0] - p[0]) * (c - p[2]) - (a - p[0]) * (q[2] - p[2])) / area;
-      if (u < 0 || w < 0 || u + w > 1) continue;
-      const h = p[1] + (q[1] - p[1]) * u + (r[1] - p[1]) * w;
-      if (h < y + 5 && h > alto) alto = h;
+  for (let c = z - 12.3; c > z - DA_PRATELEIRA; c -= 25) {
+    /* só a face que passa por esta linha, com sobra, pode estar debaixo de um ponto dela */
+    const naLinha = perto.filter(([p, q, r]) => Math.min(p[2], q[2], r[2]) < c + 10 && Math.max(p[2], q[2], r[2]) > c - 10);
+    for (let a = -900.7; a < 900; a += 25) {
+      if (naChapa(a, y, c) > -DO_LADO_A_PAREDE) continue;
+      let alto = -Infinity;
+      for (const [p, q, r] of naLinha) {
+        const area = (q[0] - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (q[2] - p[2]);
+        if (Math.abs(area) < 1e-9) continue;
+        const u = ((a - p[0]) * (r[2] - p[2]) - (r[0] - p[0]) * (c - p[2])) / area;
+        const w = ((q[0] - p[0]) * (c - p[2]) - (a - p[0]) * (q[2] - p[2])) / area;
+        if (u < 0 || w < 0 || u + w > 1) continue;
+        const h = p[1] + (q[1] - p[1]) * u + (r[1] - p[1]) * w;
+        if (h < y + 5 && h > alto) alto = h;
+      }
+      if (alto < y - 2) buracos.push([a, alto, c]);
     }
-    if (alto < y - 2) buracos.push([a, alto, c]);
   }
   return buracos;
 }

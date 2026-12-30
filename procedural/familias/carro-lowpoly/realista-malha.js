@@ -5,6 +5,8 @@ import { noCaminho, normal, pousar } from './realista-campo.js';
 
 const mistura = (a, b, t) => a + (b - a) * t;
 const dist = (a, b) => Math.sqrt((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2);
+/* no plano do meio do carro */
+const noMeio = (p) => p[0] === 0;
 const escalar = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 /* a aresta entre dois vértices num número só, sem olhar o sentido */
 const LADO = 2 ** 25;
@@ -35,10 +37,8 @@ class Tabela {
   }
 }
 
-/** `limites` é `{ x, y: [de, ate], z: [de, ate] }`; `nivel`, o valor do campo na superfície (negativo é para dentro); `celula`, o lado dos quadrados
-    de partida; `corda` (mm), `giro` (graus entre as pontas de uma aresta) e `reflexo` (graus entre a normal do meio dela e a média das pontas), até
-    onde repartir. A aresta de até `menorLado` mm fica inteira, menos a de mais de `quina.lado` em que a normal gira mais de `quina.giro` graus. `folga(ponto)` multiplica os três onde a chapa não se vê: 1 é o pedido, e Infinity, não repartir. */
-export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro = 22, reflexo = 1.6, menorLado = 7, alisar = 12, rodadas = 7, folga = () => 1, quina = null } = {}) {
+/* a metade x >= 0 da malha de partida, já alisada: `{ vertices, tris, normais }` */
+function malhaDePartida(f, limites, nivel, celula, alisar) {
   const { x: X, y: [y0, y1], z: [z0, z1] } = limites;
   const n = [Math.max(3, Math.round(X / celula)), Math.max(3, Math.round((y1 - y0) / celula)), Math.max(4, Math.round((z1 - z0) / celula))];
   const zM = (z0 + z1) / 2;
@@ -67,7 +67,6 @@ export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro
   for (let i = 0; i < I; i += 1) for (let k = 0; k < K; k += 1) { quadrado([[i, J, k], [i, J, k + 1], [i + 1, J, k + 1], [i + 1, J, k]]); quadrado([[i, 0, k], [i + 1, 0, k], [i + 1, 0, k + 1], [i, 0, k + 1]]); }
   for (let j = 0; j < J; j += 1) for (let k = 0; k < K; k += 1) quadrado([[I, j, k], [I, j + 1, k], [I, j + 1, k + 1], [I, j, k + 1]]);
   for (let i = 0; i < I; i += 1) for (let j = 0; j < J; j += 1) { quadrado([[i, j, K], [i + 1, j, K], [i + 1, j + 1, K], [i, j + 1, K]]); quadrado([[i, j, 0], [i, j + 1, 0], [i + 1, j + 1, 0], [i + 1, j, 0]]); }
-  const noMeio = (p) => p[0] === 0;
 
   {
     const vizinhos = vertices.map(() => new Set());
@@ -84,8 +83,20 @@ export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro
     }
   }
 
+  return { vertices, tris, normais: vertices.map((p) => normal(f, p)) };
+}
+
+/** `limites` é `{ x, y: [de, ate], z: [de, ate] }`; `nivel`, o valor do campo na superfície (negativo é para dentro); `celula`, o lado dos quadrados
+    de partida; `corda` (mm), `giro` (graus entre as pontas de uma aresta) e `reflexo` (graus entre a normal do meio dela e a média das pontas), até
+    onde repartir. A aresta de até `menorLado` mm fica inteira, menos a de mais de `quina.lado` em que a normal gira mais de `quina.giro` graus. `folga(ponto)` multiplica os três onde a chapa não se vê: 1 é o pedido, e Infinity, não repartir.
+    `partidas` é um `Map` de quem chama, um por campo e limites: a mesma chapa pedida com outra finura sai da malha de partida que já se fez. */
+export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro = 22, reflexo = 1.6, menorLado = 7, alisar = 12, rodadas = 7, folga = () => 1, quina = null, partidas = new Map() } = {}) {
+  const partida = `${nivel} ${celula} ${alisar}`;
+  if (!partidas.has(partida)) partidas.set(partida, malhaDePartida(f, limites, nivel, celula, alisar));
+  const { vertices, tris: deInicio, normais } = Object.fromEntries(Object.entries(partidas.get(partida)).map(([nome, lista]) => [nome, [...lista]]));
+  let tris = deInicio;
+
   /* reparte as arestas em que a chapa se afasta da corda ou a normal gira demais; a maior do triângulo vai junto, para ele não afinar */
-  const normais = vertices.map((p) => normal(f, p));
   const h = 0.5;
   const cos = (graus, vezes) => Math.cos((Math.min(90, graus * vezes) * Math.PI) / 180);
   const naQuina = quina && Math.cos((quina.giro * Math.PI) / 180);
@@ -161,7 +172,7 @@ export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro
     }
     [tris, deCada, maiores] = [novos, dosNovos, maioresNovos];
   }
-  trocarDiagonais(vertices, tris, normais, noMeio);
+  trocarDiagonais(vertices, tris, normais);
 
   /* a metade e o espelho dela, juntos pelos vértices do meio */
   const espelho = vertices.map((p, i) => (noMeio(p) ? i : null));
@@ -171,7 +182,7 @@ export function embrulhar(f, limites, { nivel = 0, celula = 110, corda = 1, giro
 }
 
 /* a diagonal que deixa os dois triângulos mais perto da chapa e menos finos */
-function trocarDiagonais(vertices, tris, normais, noMeio) {
+function trocarDiagonais(vertices, tris, normais) {
   const nota = ([a, b, c]) => {
     const [p, q, r] = [vertices[a], vertices[b], vertices[c]];
     const [ux, uy, uz, wx, wy, wz] = [q[0] - p[0], q[1] - p[1], q[2] - p[2], r[0] - p[0], r[1] - p[1], r[2] - p[2]];
