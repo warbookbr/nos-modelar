@@ -152,12 +152,12 @@ A pessoa entregou cinco imagens de referência para uma variante mais realista. 
 
 O robô passa a nascer deste nível, e os de computador e celular derivam dele, como o corpo humano. O que muda:
 
-- até 100.000 triângulos e 4 materiais de cor lisa, com metal, aspereza e luz própria constantes, sem textura: prata fosco, preto fosco, borracha e luz;
+- até 100.000 triângulos e 6 materiais de cor lisa, com metal, aspereza e luz própria constantes, sem textura: pintura prata, metal usinado, preto com brilho, borracha fosca, vidro escuro e luz. Eram 4, e os críticos das três primeiras montagens pediram a separação;
 - conchas com borda arredondada, linha de painel rebaixada, parafuso, tampa, cabo e face de motor modelados;
 - mão com polegar e quatro dedos articulados e cabeça que gira e inclina, até 60 ossos, com os 24 comuns no mesmo lugar e na mesma ordem. Os sete movimentos valem sem mudança, e os ossos a mais ficam no repouso quando o clipe não os cita;
 - ficha própria, com ombro entre 78% e 82% da altura e cabeça menor. A altura do apoio da caixa sai da ficha, para o braço alcançar.
 
-Ele só passa se vencer o desenho A no júri cego por mais de 0,5 e se nenhum crítico o ler como cópia de um produto.
+Ele só passa se vencer o desenho A no júri cego por mais de 0,5 e se nenhum crítico o ler como cópia de um produto. Passou nas três primeiras montagens. A quarta é a última desta fatia: junta o melhor de cada região, com bacia nova em arco sobre o quadril, e a que vencer no júri entre ela e as anteriores segue para os níveis de computador e celular.
 
 ## Movimentos
 
