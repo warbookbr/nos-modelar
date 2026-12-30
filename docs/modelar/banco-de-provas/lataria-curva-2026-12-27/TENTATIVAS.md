@@ -490,7 +490,7 @@ Até 2026-12-30 só os tamanhos aceitos passavam pelas conferências. Dos vizinh
 | `grande` | 40 | 24 | 1 | O 2: a divisa das duas cores na borda da porta da frente anda pouco mais de 1 mm, o limite |
 | `base` | 15 | 7 | 0 | |
 
-O `compacto` 37 saiu da varredura com o pé do banco de trás 2,7 mm dentro da parede. A correção só age no banco que atravessa a parede, e por isso depois dela se refizeram só ele e o `alto` 20, os dois sem achado; os outros 173 são da varredura de antes desse ajuste.
+A coluna de depois é de uma varredura inteira do código final. Uma amostra dos tamanhos sem tampa foi refeita junto: 8 vizinhos do `hatch`, 6 do `suv`, 6 do `suv-curto` e 8 do `suv-longo`, e só o `suv` 5 e o `suv-longo` 6 têm achado, um fio de lataria à vista de trás, de 0,13% e 0,12%, igual no código de antes.
 
 O achado do `grande` 2 já existia e a quebra o escondia. A chapa a 28 mm de fundo, que separa as duas cores, tem uma aresta de 49 mm a 0,9 mm do lugar perto da dobradiça. Nos SUVs ela sai de uma malha mais fina, e usá-la nos sedãs muda as formas aceitas.
 
