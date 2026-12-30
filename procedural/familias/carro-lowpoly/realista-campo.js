@@ -15,8 +15,35 @@ export const maior = (a, b, k) => { const h = k - Math.abs(a - b); return h <= 0
 export const menor = (a, b, k) => -maior(-a, -b, k);
 const mistura = (a, b, t) => a + (b - a) * t;
 const pot = (t, e) => (t > 0 ? t ** e : 0);
-/* o último valor de uma função de uma medida só: as normais leem o campo quatro vezes na mesma largura, altura ou comprimento */
-const lembrar = (f) => { let de = NaN; let v = 0; return (t) => { if (t !== de) { de = t; v = f(t); } return v; }; };
+/* os três últimos valores de uma função de uma medida só: as sete leituras em volta de um ponto, a dele e as seis da normal, só têm três larguras, três
+   alturas e três comprimentos. O vetor de números não pede memória nova a cada leitura */
+const lembrar = (f) => {
+  const m = new Float64Array(6).fill(NaN);
+  let k = 0;
+  return (t) => {
+    if (m[0] === t) return m[1];
+    if (m[2] === t) return m[3];
+    if (m[4] === t) return m[5];
+    const v = f(t);
+    m[k] = t; m[k + 1] = v;
+    k = k === 4 ? 0 : k + 2;
+    return v;
+  };
+};
+/* o mesmo para duas medidas: a chapa e a cabine leem a mesma parede no mesmo ponto */
+const lembrarPar = (f) => {
+  const m = new Float64Array(9).fill(NaN);
+  let k = 0;
+  return (a, b) => {
+    if (m[0] === a && m[1] === b) return m[2];
+    if (m[3] === a && m[4] === b) return m[5];
+    if (m[6] === a && m[7] === b) return m[8];
+    const v = f(a, b);
+    m[k] = a; m[k + 1] = b; m[k + 2] = v;
+    k = k === 6 ? 0 : k + 3;
+    return v;
+  };
+};
 
 /* Quanto cada parede curva e o raio de cada canto, em mm no sedã de 1.650 de largura; crescem com a largura do carro (`e`), e nenhuma depende
    de perfil. O lado do carro é uma curva só, da soleira ao alto da janela: `dobra` é o quanto a chapa cai da barriga à soleira, e `arqueia`, o
@@ -77,7 +104,7 @@ export function campoDoCarro(E) {
   const curvaDoLado = (y) => (y < yBarriga ? v.dobra * ((yBarriga - y) / (yBarriga - ySoleira)) ** 2 : caiAteOOmbro * ((y - yBarriga) / hCai) ** 2);
   /* o para-lama sai da chapa em volta de cada roda, da borda do arco para fora */
   const bordaCheia = lembrar((z) => menor(planta(z) + v.arco * 1.1, M, 14 * e));
-  const parede = (y, z) => {
+  const paredeEm = (y, z) => {
     let X = planta(z) - curvaDoLado(y);
     for (let i = 0; i < 2; i += 1) {
       const t = Math.max(Math.sqrt((z - rodas[i]) ** 2 + (y - A.R) ** 2) - A.raioDoArco, 0) / largoDoArco[i];
@@ -85,6 +112,7 @@ export function campoDoCarro(E) {
     }
     return X;
   };
+  const parede = lembrarPar(paredeEm);
 
   /* ---------------------------------------------------------------- a parede de cima: a altura do capô e da tampa em cada (s, z) */
   const [nariz, quebra] = [E.linhaFrente.at(-2), E.linhaFrente.at(-1)];
@@ -109,14 +137,14 @@ export function campoDoCarro(E) {
   const crista = lembrar((z) => v.crista * suave(pe[0] - 200, pe[0] + 200, z) * (1 - 0.4 * suave(A.zD, nariz[0], z)));
   const domo = lembrar((z) => v.domo * suave(pe[0] - 260, pe[0] + 60, z) * suave(nariz[0] + 10, nariz[0] - 420 * e, z));
   const daCoroa = lembrar((r) => r ** 2.2);
-  const topo = (s, z) => {
+  const topo = lembrarPar((s, z) => {
     const r = s / (xOmbroAlto * 0.985);
     let y = meioDoTopo(z) - coroa(z) * daCoroa(r);
     /* a crista do para-lama sobe do capô entre o farol e a coluna; entre as duas fica o vale do capô */
     if (crista(z)) y += Math.exp(-(((r - 0.83) / 0.13) ** 2)) * crista(z);
     /* dois vincos leves no capô: o meio dele fica um pouco acima dos lados */
     return domo(z) ? y + suave(0.62, 0.5, r) * domo(z) : y;
-  };
+  });
 
   /* ---------------------------------------------------------------- as pontas: onde a frente e a traseira acabam em cada (s, y) */
   /* no SUV o vidro de trás nasce na face de trás, sem degrau. A face deita menos, e o canto entre os dois é mais justo, para a quina ficar abaixo do pé do
@@ -127,6 +155,7 @@ export function campoDoCarro(E) {
   const atrasDaFace = peNaFace === null ? 6 : Math.min(6, 0.1 * peNaFace);
   /* abaixo da lanterna a face da cabine entra no corpo a 0,6 por mm. No SUV as duas faces são quase a mesma, e o começo em quina riscava a tampa de lado a lado */
   const sai = (d) => (peNaFace === null ? 0.6 * pot(d, 1) : d <= 0 ? 0 : d < 160 ? (0.6 * d * d) / 320 : 0.6 * (d - 80));
+  const [S_ATE, Y_DE, Y_ATE] = [M + 200, Math.min(A.ySoleira, E.linhaFrente[0][1]) - 200, A.altura + 200];
   const ponta = (luz, pc, linha, deita = v.pontaDeitada) => {
     const avanca = Math.abs(pc.zAte - luz.zFace);
     const yMeio = mistura(pc.yDe, pc.yAte, 0.8);
@@ -135,10 +164,12 @@ export function campoDoCarro(E) {
     const doMeio = lembrar((y) => deita * pot((y - yMeio) / (luz.yAte - yMeio), 1.8) + 44 * e * pot((pc.yDe - y) / (pc.yDe - fundoDaPonta), 1.6)
       - avanca * (1 - suave(pc.yAte - 20, pc.yAte + sobe, y)) * suave(fundoDaPonta - 40, pc.yDe + 6, y));
     const emPlanta = lembrar((s) => v.pontaEmPlanta * (s / M) ** 2.6);
-    return (s, y) => luz.sentido * luz.zFace - emPlanta(s) - doMeio(y);
+    /* até onde a ponta pode recuar em qualquer lugar da caixa da forma, com um milímetro de sobra */
+    const recuaAte = 1 + v.pontaEmPlanta * (S_ATE / M) ** 2.6 + deita * pot((Y_ATE - yMeio) / (luz.yAte - yMeio), 1.8) + 44 * e * pot((pc.yDe - Y_DE) / (pc.yDe - fundoDaPonta), 1.6) + Math.max(0, -avanca);
+    return { em: (s, y) => luz.sentido * luz.zFace - emPlanta(s) - doMeio(y), nuncaAntesDe: luz.sentido * luz.zFace - recuaAte };
   };
-  const frente = ponta(luzF, E.paraChoques.dianteiro, E.linhaFrente);
-  const atras = ponta(luzT, E.paraChoques.traseiro, E.linhaTraseira, deitaAtras);
+  const { em: frente, nuncaAntesDe: zDaFrente } = ponta(luzF, E.paraChoques.dianteiro, E.linhaFrente);
+  const { em: atras, nuncaAntesDe: zDeTras } = ponta(luzT, E.paraChoques.traseiro, E.linhaTraseira, deitaAtras);
   const [yPeF, yPeT] = [E.linhaFrente[0][1], E.linhaTraseira.at(-1)[1]];
   const fundo = lembrar((z) => A.ySoleira + (yPeF - A.ySoleira) * suave(A.zD - A.raioDoArco, luzF.zFace, z) + (yPeT - A.ySoleira) * suave(A.zT + A.raioDoArco, luzT.zFace, z));
   /* a quina de baixo acaba antes do pé das portas: com ele dentro dela a fresta desce inclinada, e a quina da porta batia na soleira ao abrir. Só entre as rodas,
@@ -146,12 +177,18 @@ export function campoDoCarro(E) {
   const yPeDasPortas = Math.min(...Object.values(E.portas).flat().map((p) => p[1]));
   const daSoleira = Math.min(v.fundo, 1.6 * (yPeDasPortas - A.ySoleira));
   const naQuina = lembrar((z) => mistura(daSoleira, v.fundo, suave((A.zD - A.zT) / 2 - 0.5 * A.raioDoArco, (A.zD - A.zT) / 2 + 0.5 * A.raioDoArco, Math.abs(z - zMeio))));
+  const naFrente = lembrar((y) => mistura(v.cantoDaPonta, v.bordaDoCapo, suave(luzF.yDe, luzF.yAte, y)));
+  const naTraseira = lembrar((y) => mistura(v.cantoDaPonta, v.bordaDoCapo * 0.7, suave(luzT.yDe, luzT.yAte + 40, y)));
+  const maiorFaixa = Math.max(v.cantoDaPonta, v.bordaDoCapo) + 1;
+  const fundoAte = Math.max(A.ySoleira, yPeF, yPeT);
   function corpo(x, y, z) {
     const s = Math.abs(x);
     let f = maior(s - parede(y, z), y - topo(s, z), v.cantoDeCima);
-    f = maior(f, z - frente(s, y), mistura(v.cantoDaPonta, v.bordaDoCapo, suave(luzF.yDe, luzF.yAte, y)));
-    f = maior(f, -z - atras(s, y), mistura(v.cantoDaPonta, v.bordaDoCapo * 0.7, suave(luzT.yDe, luzT.yAte + 40, y)));
-    return maior(f, fundo(z) - y, naQuina(z));
+    /* o que fica mais que a faixa da mistura abaixo do valor não o muda: longe da ponta e do fundo, a conta deles não se faz */
+    const naCaixa = s <= S_ATE && y >= Y_DE && y <= Y_ATE;
+    if (!naCaixa || z - zDaFrente > f - maiorFaixa) f = maior(f, z - frente(s, y), naFrente(y));
+    if (!naCaixa || -z - zDeTras > f - maiorFaixa) f = maior(f, -z - atras(s, y), naTraseira(y));
+    return fundoAte - y > f - v.fundo - 1 ? maior(f, fundo(z) - y, naQuina(z)) : f;
   }
 
   /* ---------------------------------------------------------------- a cabine: o teto, os dois vidros e os lados que se fecham */
@@ -164,8 +201,8 @@ export function campoDoCarro(E) {
     return A.altura - firme.aoLongo * Math.min(d, 1.6) ** 2 - firme.deTraves * (s / xEt) ** 2;
   };
   /* a parede no ombro e a inclinação dela ali, em cada z */
-  const noOmbro = lembrar((z) => parede(yOmbroAlto, z));
-  const desceDoOmbro = lembrar((z) => (noOmbro(z) - parede(yOmbroAlto - 1, z)) * hJanela);
+  const noOmbro = lembrar((z) => paredeEm(yOmbroAlto, z));
+  const desceDoOmbro = lembrar((z) => (noOmbro(z) - paredeEm(yOmbroAlto - 1, z)) * hJanela);
   const fecha = lembrar((z) => v.plantaDaCabine * (z > zPico ? pot((z - zPico) / (pe[0] - zPico), 2.4) : 1.35 * pot((zPico - z) / (zPico - peT[0]), 2.4)));
   const ladoDaCabine = (y, z) => {
     /* abaixo do ombro a cabine é a própria parede, e logo entra para dentro do corpo, onde o pé dela não aparece */
@@ -190,11 +227,12 @@ export function campoDoCarro(E) {
   /* o vidro quase em pé passaria da face de trás no meio: a curva dele também cabe no que há para repartir */
   const vidroTraseiro = rampa(peT, E.topoT, -1, peNaFace === null ? 1 : Math.min(1, peNaFace / (60 * e)));
   const yDentro = A.ySoleira + 0.55 * (yOmbroAlto - A.ySoleira);
+  const noLado = lembrar((y) => mistura(v.coluna, firme.faixaDoLado, suave(yEb + 0.45 * (yEt - yEb), yEt, y)));
   function cabine(x, y, z) {
     const s = Math.abs(x);
     let f = maior(paraBrisa(s, y, z), y - teto(s, z), firme.faixaDaFrente);
     f = maior(f, vidroTraseiro(s, y, z), firme.faixaDeTras);
-    f = maior(f, s - ladoDaCabine(y, z), mistura(v.coluna, firme.faixaDoLado, suave(yEb + 0.45 * (yEt - yEb), yEt, y)));
+    f = maior(f, s - ladoDaCabine(y, z), noLado(y));
     /* sem tampa atrás, o vidro acaba na face de trás do corpo */
     if (semTampa) f = maior(f, -z - atras(s, Math.min(y, luzT.yAte)) + atrasDaFace + sai(luzT.yAte - y), cantoDoVidro);
     return Math.max(f, yDentro - y);
@@ -236,14 +274,14 @@ export function normal(f, p, h = 0.5) {
   const L = Math.hypot(g[0], g[1], g[2]) || 1;
   return [g[0] / L, g[1] / L, g[2] / L];
 }
-/** Leva um ponto perto da chapa até ela, pela normal. */
-export function pousar(f, p, nivel = 0) {
+/** Leva um ponto perto da chapa até ela, pela normal. `lido` é `[p, gradiente, valor]` do campo em `p`, de quem já o leu com `h` de 0,5. */
+export function pousar(f, p, nivel = 0, lido = null) {
   let q = p;
   for (let i = 0; i < 6; i += 1) {
-    const g = gradiente(f, q, 0.5);
+    const g = i || !lido ? gradiente(f, q, 0.5) : lido[1];
     const g2 = g[0] ** 2 + g[1] ** 2 + g[2] ** 2;
     if (g2 < 1e-6) return q;
-    const d = (f(q[0], q[1], q[2]) - nivel) / Math.max(g2, 0.2);
+    const d = ((i || !lido ? f(q[0], q[1], q[2]) : lido[2]) - nivel) / Math.max(g2, 0.2);
     q = [q[0] - g[0] * d, q[1] - g[1] * d, q[2] - g[2] * d];
     if (Math.abs(d) < 1e-3) break;
   }

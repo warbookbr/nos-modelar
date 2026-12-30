@@ -15,7 +15,12 @@ const QUINA = graus(40);
 /* o quanto uma face boa gira, no máximo, quando a vizinha dela é resto de corte e some */
 const FIRME = graus(20);
 /* a forma da face, a área pelo quadrado do maior lado: 0,43 na de lados iguais */
-const forma = (a, b, c) => { const [u, w] = [sub(b, a), sub(c, a)]; const v = sub(b, c); return tamanho(vezes(u, w)) / 2 / Math.max(escalar(u, u), escalar(w, w), escalar(v, v), 1e-12); };
+const forma = (a, b, c) => {
+  const [ux, uy, uz, wx, wy, wz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2]];
+  const [vx, vy, vz] = [b[0] - c[0], b[1] - c[1], b[2] - c[2]];
+  const [nx, ny, nz] = [uy * wz - uz * wy, uz * wx - ux * wz, ux * wy - uy * wx];
+  return Math.sqrt(nx * nx + ny * ny + nz * nz) / 2 / Math.max(ux * ux + uy * uy + uz * uz, wx * wx + wy * wy + wz * wz, vx * vx + vy * vy + vz * vz, 1e-12);
+};
 /* abaixo disto a face é lasca, e perde o vértice mesmo que a forma das vizinhas piore um pouco */
 const BOA = 0.05;
 const LASCA = 0.004;
@@ -26,13 +31,13 @@ const MIUDA = 0.25;
 
 /** A distância de um ponto a um triângulo, e as frações dos três cantos no ponto mais perto. */
 export function ateOTriangulo(p, a, b, c) {
-  const [ab, ac, ap] = [sub(b, a), sub(c, a), sub(p, a)];
-  const n = vezes(ab, ac);
-  const n2 = escalar(n, n);
+  const [bx, by, bz, cx, cy, cz, px, py, pz] = [b[0] - a[0], b[1] - a[1], b[2] - a[2], c[0] - a[0], c[1] - a[1], c[2] - a[2], p[0] - a[0], p[1] - a[1], p[2] - a[2]];
+  const [nx, ny, nz] = [by * cz - bz * cy, bz * cx - bx * cz, bx * cy - by * cx];
+  const n2 = nx * nx + ny * ny + nz * nz;
   if (n2 > 1e-18) {
-    const v = escalar(vezes(ap, ac), n) / n2;
-    const w = escalar(vezes(ab, ap), n) / n2;
-    if (v >= 0 && w >= 0 && v + w <= 1) return [Math.abs(escalar(ap, n)) / Math.sqrt(n2), [1 - v - w, v, w]];
+    const v = ((py * cz - pz * cy) * nx + (pz * cx - px * cz) * ny + (px * cy - py * cx) * nz) / n2;
+    const w = ((by * pz - bz * py) * nx + (bz * px - bx * pz) * ny + (bx * py - by * px) * nz) / n2;
+    if (v >= 0 && w >= 0 && v + w <= 1) return [Math.abs(px * nx + py * ny + pz * nz) / Math.sqrt(n2), [1 - v - w, v, w]];
   }
   let melhor = [Infinity, null];
   for (const [i, p0, p1] of [[0, a, b], [1, b, c], [2, c, a]]) {
@@ -54,9 +59,14 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
   const vivo = new Uint8Array(T.length).fill(1);
   const de = V.map(() => []);
   T.forEach((t, i) => { for (const v of t) de[v].push(i); });
-  const normalDe = (t) => { const n = vezes(sub(V[t[1]], V[t[0]]), sub(V[t[2]], V[t[0]])); const L = tamanho(n); return L > 1e-12 ? [n[0] / L, n[1] / L, n[2] / L] : null; };
+  const daFace = (a, b, c) => { const n = vezes(sub(b, a), sub(c, a)); const L = tamanho(n); return L > 1e-12 ? [n[0] / L, n[1] / L, n[2] / L] : null; };
+  const normalDe = (t) => daFace(V[t[0]], V[t[1]], V[t[2]]);
+  const formaDe = (t) => forma(V[t[0]], V[t[1]], V[t[2]]);
   const area = (t) => tamanho(vezes(sub(V[t[1]], V[t[0]]), sub(V[t[2]], V[t[0]])));
+  /* a normal e a forma de cada face como ela está: os vértices não andam até a última conta, e as duas só mudam com a face */
   const normais = T.map(normalDe);
+  const formas = Float64Array.from(T, formaDe);
+  const mudar = (i, t) => { T[i] = t; normais[i] = normalDe(t); formas[i] = formaDe(t); };
 
   /* as superfícies: as faces ligadas sem quina nem troca de material no meio */
   const vizinhas = new Map();
@@ -66,7 +76,7 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
   const marcadas = new Set();
   for (const [c, [i, j]] of vizinhas) {
     /* a lasca não tem normal que preste: ela segue a vizinha do mesmo material */
-    const lasca = [i, j].some((k) => !normais[k] || forma(...T[k].map((v) => V[v])) < LASCA);
+    const lasca = [i, j].some((k) => !normais[k] || formas[k] < LASCA);
     if (etiquetas[i] !== etiquetas[j] || (!lasca && escalar(normais[i], normais[j]) < QUINA)) marcadas.add(c); else pai[Math.max(raiz(i), raiz(j))] = Math.min(raiz(i), raiz(j));
   }
   const superficie = T.map((_, i) => raiz(i));
@@ -90,20 +100,26 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
 
   const erro = new Float64Array(V.length);
   const [noReflexo, noGiro] = [graus(reflexo), graus(giro)];
-  const anel = (v) => { const s = new Set(); for (const i of de[v]) for (const w of T[i]) if (w !== v) s.add(w); return s; };
+  const anel = (v) => { const s = []; for (const i of de[v]) for (const w of T[i]) if (w !== v && !s.includes(w)) s.push(w); return s; };
   /* o vértice `v` pode ir para `w`? Devolve a pior forma das faces que ficam, ou -1 */
   const cabe = (v, w, doAnel, antes) => {
-    const apertado = antes < LASCA;
+    const [apertado, naQuina] = [antes < LASCA, quinas[v]];
+    /* a quina que não corre pelo vértice só sai como lasca */
+    if (antes >= BOA && naQuina && (naQuina !== 2 || !marcadas.has(aresta(v, w)))) return -1;
+    const dele = V[v];
+    const alvo = V[w];
     let comuns = 0;
-    for (const u of anel(w)) if (doAnel.has(u)) comuns += 1;
+    for (const u of doAnel) { if (u === w) continue; for (const i of de[w]) if (T[i].includes(u)) { comuns += 1; break; } }
     if (comuns !== 2) return -1;
-    if (antes < BOA && tamanho(sub(V[v], V[w])) < MIUDA) {
+    if (antes < BOA && tamanho(sub(dele, alvo)) < MIUDA) {
       let pior = 1;
       for (const i of de[v]) {
-        if (T[i].includes(w)) continue;
-        const [n, era] = [normalDe(T[i].map((x) => (x === v ? w : x))), normalDe(T[i])];
-        if (!n || (era && forma(...T[i].map((x) => V[x])) > LASCA && escalar(n, era) < FIRME)) return -1;
-        pior = Math.min(pior, forma(...T[i].map((x) => V[x === v ? w : x])));
+        const t = T[i];
+        if (t.includes(w)) continue;
+        const [a, b, c] = [t[0] === v ? alvo : V[t[0]], t[1] === v ? alvo : V[t[1]], t[2] === v ? alvo : V[t[2]]];
+        const [n, era] = [daFace(a, b, c), normais[i]];
+        if (!n || (era && formas[i] > LASCA && escalar(n, era) < FIRME)) return -1;
+        pior = Math.min(pior, forma(a, b, c));
       }
       if (pior > antes) return pior;
     }
@@ -112,37 +128,43 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
       const i = de[v].find((k) => !T[k].includes(w));
       const cantos = T[i].map((x) => V[x === v ? w : x]);
       const q = forma(...cantos);
-      if (q > antes && (ateOTriangulo(V[v], ...cantos)[0] < desvio || Math.abs(escalar(vezes(sub(cantos[1], cantos[0]), sub(cantos[2], cantos[0])), sub(V[v], cantos[0]))) < 0.05)) return q;
+      if (q > antes && (ateOTriangulo(dele, ...cantos)[0] < desvio || Math.abs(escalar(vezes(sub(cantos[1], cantos[0]), sub(cantos[2], cantos[0])), sub(dele, cantos[0]))) < 0.05)) return q;
     }
-    if (quinas[v] && quinas[v] !== 2) return -1;
-    const outra = quinas[v] ? [...doAnel].find((u) => u !== w && marcadas.has(aresta(v, u))) : null;
-    if (quinas[v]) {
+    if (naQuina && naQuina !== 2) return -1;
+    const outra = naQuina ? doAnel.find((u) => u !== w && marcadas.has(aresta(v, u))) : null;
+    if (naQuina) {
       if (outra === undefined || !marcadas.has(aresta(v, w)) || marcadas.has(aresta(w, outra))) return -1;
-      const [a, b] = [V[outra], V[w]];
+      const [a, b] = [V[outra], alvo];
       const d = sub(b, a); const L = tamanho(d);
-      if (L < 1e-9 || erro[v] + tamanho(vezes(sub(V[v], a), d)) / L > desvio) return -1;
+      if (L < 1e-9 || erro[v] + tamanho(vezes(sub(dele, a), d)) / L > desvio) return -1;
     }
     let pior = 1;
-    const perto = new Map();
+    /* a face nova mais perto do vértice em cada superfície, com a normal que a malha nova interpola ali */
+    const perto = [];
     for (const i of de[v]) {
       const t = T[i];
       if (t.includes(w)) continue;
-      const novo = t.map((x) => (x === v ? w : x));
-      const [a, b, c] = novo.map((x) => V[x]);
-      const n = normalDe(novo);
+      const [t0, t1, t2] = [t[0] === v ? w : t[0], t[1] === v ? w : t[1], t[2] === v ? w : t[2]];
+      const [a, b, c] = [V[t0], V[t1], V[t2]];
       const q = forma(a, b, c);
-      if (!n || (q < LASCA && !(apertado && q > antes))) return -1;
+      if (q < LASCA && !(apertado && q > antes)) return -1;
+      const n = daFace(a, b, c);
+      if (!n) return -1;
       pior = Math.min(pior, q);
       const s = superficie[i];
-      const cantos = novo.map((x) => guardadas[x].get(s));
-      if (cantos.some((m) => !m)) return -1;
-      const media = [0, 1, 2].map((k) => cantos[0][k] + cantos[1][k] + cantos[2][k]);
-      if (escalar(media, n) < noGiro * tamanho(media)) return -1;
-      const [d, f] = ateOTriangulo(V[v], a, b, c);
-      if (!perto.has(s) || d < perto.get(s)[0]) perto.set(s, [d, [0, 1, 2].map((k) => cantos[0][k] * f[0] + cantos[1][k] * f[1] + cantos[2][k] * f[2])]);
+      const [na, nb, nc] = [guardadas[t0].get(s), guardadas[t1].get(s), guardadas[t2].get(s)];
+      if (!na || !nb || !nc) return -1;
+      const [mx, my, mz] = [na[0] + nb[0] + nc[0], na[1] + nb[1] + nc[1], na[2] + nb[2] + nc[2]];
+      if (mx * n[0] + my * n[1] + mz * n[2] < noGiro * Math.sqrt(mx * mx + my * my + mz * mz)) return -1;
+      const [d, f] = ateOTriangulo(dele, a, b, c);
+      const antiga = perto.find((x) => x.s === s);
+      if (!antiga || d < antiga.d) {
+        const normalAli = [na[0] * f[0] + nb[0] * f[1] + nc[0] * f[2], na[1] * f[0] + nb[1] * f[1] + nc[1] * f[2], na[2] * f[0] + nb[2] * f[1] + nc[2] * f[2]];
+        if (antiga) { antiga.d = d; antiga.n = normalAli; } else perto.push({ s, d, n: normalAli });
+      }
     }
     let anda = 0;
-    for (const [s, [d, n]] of perto) {
+    for (const { s, d, n } of perto) {
       anda = Math.max(anda, d);
       const m = guardadas[v].get(s);
       if (!m) return -1;
@@ -153,7 +175,7 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
        cuida disso é a normal da origem */
     if (peloMeio < Infinity && de[v].some((i) => !etiquetas[i].campo)) for (const u of doAnel) {
       if (u === w || de[w].some((i) => T[i].includes(u))) continue;
-      const m = [0, 1, 2].map((k) => (V[u][k] + V[w][k]) / 2);
+      const m = [0, 1, 2].map((k) => (V[u][k] + alvo[k]) / 2);
       if (!de[v].some((i) => ateOTriangulo(m, ...T[i].map((x) => V[x]))[0] <= peloMeio)) return -1;
     }
     return pior;
@@ -163,7 +185,7 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
   /* a aresta de uma face que mudou de superfície é quina quando a do outro lado é outra, ou quando a dobra é mesmo de quina */
   const remarcar = (a, b) => {
     const [i, j] = doisDe(a, b);
-    const [n, m] = [normalDe(T[i]), normalDe(T[j])];
+    const [n, m] = [normais[i], normais[j]];
     const quina = superficie[i] !== superficie[j] || (marcadas.has(aresta(a, b)) && n && m && escalar(n, m) < QUINA);
     if (quina === marcadas.has(aresta(a, b))) return;
     if (quina) marcadas.add(aresta(a, b)); else marcadas.delete(aresta(a, b));
@@ -175,7 +197,7 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
     const mexidos = new Set();
     for (let i = 0; i < T.length; i += 1) {
       if (!vivo[i]) continue;
-      const q = forma(...T[i].map((x) => V[x]));
+      const q = formas[i];
       if (q >= LASCA) continue;
       const L = [0, 1, 2].map((k) => tamanho(sub(V[T[i][k]], V[T[i][(k + 1) % 3]])));
       const k = L.indexOf(Math.max(...L));
@@ -186,15 +208,15 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
       const d = T[j].find((x) => x !== a && x !== b);
       if (c === d || doisDe(c, d).length) continue;
       const novas = [[a, d, c], [d, b, c]];
-      const daVizinha = normalDe(T[j]);
-      if (novas.some((t) => { const n = normalDe(t); return !n || (daVizinha && escalar(n, daVizinha) < FIRME) || (forma(...t.map((x) => V[x])) <= q && area(t) < 10 * area(T[i])); })) continue;
+      const daVizinha = normais[j];
+      if (novas.some((t) => { const n = normalDe(t); return !n || (daVizinha && escalar(n, daVizinha) < FIRME) || (formaDe(t) <= q && area(t) < 10 * area(T[i])); })) continue;
       if (quina) {
         marcadas.delete(aresta(a, b));
         quinas[a] -= 1; quinas[b] -= 1;
         etiquetas[i] = etiquetas[j]; superficie[i] = superficie[j];
         if (!guardadas[c].has(superficie[j])) guardadas[c].set(superficie[j], guardadas[a].get(superficie[j]) ?? guardadas[b].get(superficie[j]) ?? daVizinha ?? [0, 0, 0]);
       }
-      [T[i], T[j]] = novas;
+      mudar(i, novas[0]); mudar(j, novas[1]);
       de[a] = de[a].filter((x) => x !== i && x !== j); de[a].push(i);
       de[b] = de[b].filter((x) => x !== i && x !== j); de[b].push(j);
       de[c].push(j); de[d].push(i);
@@ -210,22 +232,22 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
     for (const v of fila) {
       if (!de[v].length) continue;
       const doAnel = anel(v);
-      const antes = de[v].reduce((m, i) => Math.min(m, forma(...T[i].map((x) => V[x]))), 1);
+      const antes = de[v].reduce((m, i) => Math.min(m, formas[i]), 1);
       let [melhor, alvo] = [-1, null];
       for (const w of doAnel) { const q = cabe(v, w, doAnel, antes); if (q > melhor) [melhor, alvo] = [q, w]; }
       if (alvo === null || (melhor < BOA && melhor <= antes)) continue;
       /* a troca */
-      const marcados = [...doAnel].filter((u) => marcadas.has(aresta(v, u)));
+      const marcados = doAnel.filter((u) => marcadas.has(aresta(v, u)));
       const anda = de[v].filter((i) => !T[i].includes(alvo)).reduce((m, i) => Math.min(m, ateOTriangulo(V[v], ...T[i].map((x) => V[x === v ? alvo : x]))[0]), Infinity);
       erro[alvo] = Math.max(erro[alvo], erro[v] + (Number.isFinite(anda) ? anda : 0));
-      const tres = de[v].length === 3 ? [...doAnel] : null;
+      const tres = de[v].length === 3 ? doAnel : null;
       if (tres) {
         const [fica, maior] = [de[v].find((k) => !T[k].includes(alvo)), de[v].reduce((a, b) => (area(T[b]) > area(T[a]) ? b : a))];
         etiquetas[fica] = etiquetas[maior]; superficie[fica] = superficie[maior];
       }
       for (const i of de[v]) {
         if (T[i].includes(alvo)) { vivo[i] = 0; for (const x of T[i]) if (x !== v) de[x] = de[x].filter((j) => j !== i); continue; }
-        T[i] = T[i].map((x) => (x === v ? alvo : x));
+        mudar(i, T[i].map((x) => (x === v ? alvo : x)));
         de[alvo].push(i);
       }
       de[v] = [];
