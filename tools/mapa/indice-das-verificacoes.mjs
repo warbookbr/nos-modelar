@@ -160,24 +160,25 @@ function origensNoGit() {
 
 const git = (args) => execFileSync('git', args, { cwd: REPO, encoding: 'utf8', maxBuffer: 64 << 20 }).split('\n').filter(Boolean);
 
-export function montar() {
+/** `tempos: false` deixa fora a medida guardada, que é da execução anterior da bateria e não da árvore: quem a cobra é o comando, depois dos testes. */
+export function montar({ tempos = true } = {}) {
   const registro = JSON.parse(readFileSync(path.join(REPO, REGISTRO), 'utf8'));
   const gates = registro.ferramentas.filter((f) => f.tipo === 'gate').map((f) => ({ caminho: f.arquivo, tipo: 'gate', comandos: f.comandos }));
   const testes = [...new Set(git(['ls-files', '--cached', '--others', '--exclude-standard']))]
     .filter((c) => E_TESTE.test(c) && existsSync(path.join(REPO, c))).map((c) => ({ caminho: c, tipo: 'teste' }));
   const antigas = new Set(git(['ls-tree', '-r', '--name-only', BASE]));
-  const historico = { ...lerHistorico('rapidos', REPO), ...lerHistorico('lentos', REPO) };
+  const historico = tempos ? { ...lerHistorico('rapidos', REPO), ...lerHistorico('lentos', REPO) } : {};
   let pesos = {};
   try { pesos = JSON.parse(readFileSync(ARQUIVO_DOS_PESOS, 'utf8')); } catch { /* sem pesos, só o histórico */ }
   const contexto = { lentos: new Set(TESTES_LENTOS), segundos: pesos.segundos ?? {}, origens: origensNoGit() };
-  const r = classificar({ verificacoes: [...gates, ...testes], antigas, ler: (c) => readFileSync(path.join(REPO, c), 'utf8'), historico, pesos: pesos.segundos ?? {},
+  const r = classificar({ verificacoes: [...gates, ...testes], antigas, ler: (c) => readFileSync(path.join(REPO, c), 'utf8'), historico, pesos: tempos ? pesos.segundos ?? {} : {},
     folga: process.env.CI ? 1 : FOLGA_DO_CI,
     declarar: (c, t) => declaracaoGerada(c, t, contexto) });
   return { ...r, indice: gerarIndice(r) };
 }
 
-export function conferir() {
-  const m = montar();
+export function conferir(opcoes) {
+  const m = montar(opcoes);
   const atual = existsSync(path.join(REPO, INDICE)) ? readFileSync(path.join(REPO, INDICE), 'utf8') : null;
   const falhas = [...m.falhas];
   falhas.push(...conferirPendentes(m.contagem.pendentes, pendentesDaReferencia()));

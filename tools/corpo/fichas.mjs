@@ -120,8 +120,8 @@ export function guardar(nome, { pasta = PASTA, de, substituir = false, aceite } 
 }
 
 /** Uma linha por personagem salvo: `{ nome, recusa }`, com a recusa nula quando a malha, as cores e a imagem são as gravadas e a ficha passa na conferência completa; `aParte` são as recusas das quedas, que não contam. */
-export function conferirSalvas(pasta = PASTA) {
-  return nomesSalvos(pasta).map((nome) => {
+export function conferirSalvas(pasta = PASTA, nomes = nomesSalvos(pasta)) {
+  return nomes.map((nome) => {
     try {
       const salva = lerSalva(nome, pasta); if (salva.id !== nome) return { nome, recusa: `o arquivo é '${nome}', e a ficha diz id '${salva.id}'` };
       if (!salva.malha || !salva.cores || !salva.imagem) return { nome, recusa: `sem sha256 gravado; rode npm run corpo -- guardar ${nome}` };

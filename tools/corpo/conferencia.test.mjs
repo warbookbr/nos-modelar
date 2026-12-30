@@ -21,7 +21,7 @@ import { GRUPOS } from '../../procedural/movimentos/index.js';
 import { clipesDoCorpo, foraDoCorpo } from './biblioteca.mjs';
 import { lerVersao } from './comparacao.mjs';
 import { candidatosNaoMedidos, cobertura, quedasAParte } from './conferencia.mjs';
-import { conferirSalvas, lerSalva } from './fichas.mjs';
+import { conferirSalvas, lerSalva, nomesSalvos } from './fichas.mjs';
 
 const REPROVADO = 'docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26/corpo-reprovado/malhas.json.gz';
 const prep = prepararEsqueleto(ESQUELETO_DO_CORPO);
@@ -81,10 +81,12 @@ describe('a conferência completa do corpo', () => {
     expect(medirTamanho(malha(3501, 2), 'perto').recusas).toEqual(['3501 triângulos, acima de 3500']); expect(medirTamanho(malha(2001, 3), 'longe').recusas).toEqual(['2001 triângulos, acima de 2000', '1 pontos com até 3 ossos, acima de 2 por ponto']);
   });
 
-  it('as fichas salvas seguem sem recusa, com as quedas à parte', () => {
-    const l = conferirSalvas(); expect(l.map((x) => x.recusa)).toEqual(l.map(() => null));
-    for (const x of l) { expect(x.aParte.join('\n'), x.nome).toMatch(/queda-a/); expect(x.conferencia.versoes.map((v) => v.nome)).toEqual(['perto', 'longe', 'rigido', 'rigido-longe']); }
+  /* uma por caso: as quatro juntas passavam do tempo na máquina mais lenta do CI */
+  it.each(nomesSalvos())('a ficha salva %s segue sem recusa, com as quedas à parte', (nome) => {
+    const [x, ...mais] = conferirSalvas(undefined, [nome]); expect(mais).toEqual([]); expect(x.recusa).toBeNull();
+    expect(x.aParte.join('\n'), x.nome).toMatch(/queda-a/); expect(x.conferencia.versoes.map((v) => v.nome)).toEqual(['perto', 'longe', 'rigido', 'rigido-longe']);
   }, 240000);
+  it('há ficha salva para conferir', () => { expect(nomesSalvos().length).toBeGreaterThanOrEqual(4); });
 });
 
 describe('o gerador recusa com o nome o que não serve', () => {

@@ -103,7 +103,7 @@ describe('indice-das-verificacoes', () => {
 
   it('a árvore em dia passa, em menos de 3 s', () => {
     const t = milissegundosDaLinha();
-    const r = conferir();
+    const r = conferir({ tempos: false });
     expect(milissegundosDaLinha() - t).toBeLessThan(3000);
     expect(r.falhas).toEqual([]);
     expect(r.contagem.gates).toBeGreaterThanOrEqual(46);
