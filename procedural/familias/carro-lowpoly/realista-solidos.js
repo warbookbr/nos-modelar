@@ -48,7 +48,7 @@ export function solido(malha, etiqueta) {
 }
 export const unir = (lista) => (lista.length === 1 ? lista[0] : new Solido(biblioteca().Manifold.union(lista.map((s) => s.m))));
 /** O sólido sem as lascas que o corte deixa soltas, de menos de 100 mm³ e sem parede que se veja. */
-export const semLascas = (s) => { const p = s.pedacos(); const boas = p.filter((q) => q.volume() > 100); return boas.length === p.length ? s : unir(boas); };
+export const semLascas = (s, menor = 100) => { const p = s.pedacos(); const boas = p.filter((q) => q.volume() > menor); return boas.length === p.length ? s : unir(boas); };
 export const espelhar = (s) => new Solido(s.m.mirror([1, 0, 0]));
 export const osDois = (s) => [s, espelhar(s)];
 

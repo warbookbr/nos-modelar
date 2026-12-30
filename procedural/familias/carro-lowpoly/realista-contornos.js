@@ -95,6 +95,8 @@ export function linhaDaPorta(nome, pts, janela, yAlto, d, A) {
   const h0 = Math.atan2(c[1] - roda[1], c[0] - roda[0]);
   const noRaio = (y) => [roda[0] + Math.sqrt(rho ** 2 - (y - roda[1]) ** 2), y];
   const h1 = Math.asin((yBaixo + 70 - roda[1]) / rho);
+  /* com a roda longe a volta chegaria ao arco abaixo do pé da porta, e a linha descia e tornava a subir: ali a borda é quase reta */
+  if (h0 <= h1) return arredondar([[zMeio, yBaixo], [zMeio, yAlto], na(yAlto), P, noRaio(yBaixo)], [46, 40, 40, 260, 46], 14);
   const arco = Array.from({ length: 25 }, (_, i) => { const h = h0 + ((h1 - h0) * (i + 1)) / 25; return [roda[0] + rho * Math.cos(h), roda[1] + rho * Math.sin(h)]; });
   const cantos = [[zMeio, yBaixo], [zMeio, yAlto], na(yAlto), ...volta, ...arco, noRaio(yBaixo)];
   return arredondar(cantos, cantos.map((_, i) => (i === cantos.length - 1 || i === 0 ? 46 : i < 3 ? 40 : 0)), 8);

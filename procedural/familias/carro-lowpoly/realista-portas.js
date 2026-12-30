@@ -92,10 +92,10 @@ function dentroDaLinha(pontos, normalEm, [xDentro, xFora], material) {
 }
 
 /** Separa a lataria. Recebe a `lataria` já com os recortes; `daPorta`, a mesma por porta, com a parede da fresta na cor da chapa, de que a porta
-    sai; `chapaA(d, material, fino)`, o sólido da chapa `d` mm para dentro; `ladoDaCabine(y, z)`, a meia largura da cabine; os `contornos` do lado, a folga da `junta` do vidro, as medidas `A` do carro, o quanto a `borracha` do pé da porta fica atrás dela e
-    a `malhaDoBatente`, o `fino` da chapa do batente. Devolve `{ carroceria, portas: { nome: sólido }, fitas: { nome: sólido }, dobradicas: [{ porta, fixa, movel }], eixos }`; as
+    sai; `chapaA(d, material, fino)`, o sólido da chapa `d` mm para dentro; `ladoDaCabine(y, z)`, a meia largura da cabine; os `contornos` do lado, a folga da `junta` do vidro, as medidas `A` do carro, o quanto a `borracha` do pé da porta fica atrás dela, com a `borrachaNoAlto` acima da cintura, e
+    a `malhaDoBatente` e a `malhaDaPintura`, o `fino` da chapa do batente e o das duas que separam a cor da chapa da do forro. Devolve `{ carroceria, portas: { nome: sólido }, fitas: { nome: sólido }, dobradicas: [{ porta, fixa, movel }], eixos }`; as
     portas e as dobradiças são as da esquerda. Com `interior`, `{ cabine, forro, portaMalas }`, a cabine é o sólido que ele diz, a porta fica forrada por dentro e, onde o carro não tem tampa, `portaMalas` diz até que altura e de que z para trás o corpo é maciço. */
-export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, normalEm, contornos, junta, A, borracha = 2.5, malhaDoBatente = 1.5, interior = null }) {
+export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, normalEm, contornos, junta, A, borracha = 2.5, borrachaNoAlto = 6, malhaDoBatente = 1.5, malhaDaPintura = [1.5, 4], interior = null }) {
   const { portas, faixas, triangulo, janelas } = contornos;
   const X = A.meiaLargura;
   const doForro = interior ? 'forro' : 'paraChoque';
@@ -135,7 +135,7 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
   /* com interior, a borda da porta e o nicho da dobradiça têm a cor da chapa até `ATE_ONDE_PINTA` e a do forro dali para dentro. Os dois pedaços
      se sobrepõem 2 mm, porque encostados numa face só a soma deixava lascas sem grossura, e o de dentro é um fio menor em volta: com as duas
      paredes no mesmo lugar, a soma escolhia a cor face a face, e a divisa ia e vinha entre os dois fundos. `fazer(material, fio)` dá o pedaço */
-  const doFundo = (fazer) => (interior ? fazer('lataria', 0).menos(chapaA(ATE_ONDE_PINTA, 'plastico', 1.5)).mais(fazer('plastico', FIO).comum(chapaA(ATE_ONDE_PINTA - 2, 'plastico'))) : fazer('lataria', 0));
+  const doFundo = (fazer) => (interior ? fazer('lataria', 0).menos(chapaA(ATE_ONDE_PINTA, 'plastico', malhaDaPintura[0])).mais(fazer('plastico', FIO).comum(chapaA(ATE_ONDE_PINTA - 2, 'plastico', malhaDaPintura[1]))) : fazer('lataria', 0));
   const partidas = linhas.map(([nome, linha]) => {
     const eixo = eixos[nome];
     const fora = dentroDaLinha(pousada(linha), normalEm, deLado, 'lataria');
@@ -204,7 +204,7 @@ export function separarPortas({ lataria, daPorta, chapaA, doLado, ladoDaCabine, 
   /* no pé da coluna do para-brisa a de cima nasce rente à aba e sobe em rampa: a ponta dela em degrau se via como um dente */
   const [y0, xDaAba] = [A.yCintura - 2, lado(A.yCintura, atras(portas.dianteira, ABA_NO_VIDRO)) - batente - 4];
   const rampa = prisma('frente', [[xDaAba, y0], [X + 60, y0], [X + 60, y0 + RAMPA], [xDaAba + batente - GROSSURA, y0 + RAMPA]], [atras(portas.dianteira, 200), 6000], cor('borracha'));
-  const borrachas = [...daAba(borracha, (linha) => faixa(linha, 0, A.yCintura, 100)), ...daAba(6, (linha) => faixa(linha, A.yCintura - 1, A.altura, ABA_NO_VIDRO)).map((m) => m.menos(rampa))];
+  const borrachas = [...daAba(borracha, (linha) => faixa(linha, 0, A.yCintura, 100)), ...daAba(borrachaNoAlto, (linha) => faixa(linha, A.yCintura - 1, A.altura, ABA_NO_VIDRO)).map((m) => m.menos(rampa))];
   /* as colunas são caixas fechadas: em volta de cada vão, da chapa ao fundo da aba e um pouco além da linha da porta, nada se tira de dentro. Sem isto o
      recorte do para-brisa, que corre ao comprido do carro, passava por trás da parede do vão e deixava a aba solta. `recuo` engorda a caixa, para as
      peças que param antes dela */

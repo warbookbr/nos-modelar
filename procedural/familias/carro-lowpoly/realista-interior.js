@@ -124,10 +124,12 @@ export function cabineDoInterior(M, { A, contornos, chapaA, daCabine, funda, sol
   const peDoTeto = M.semTampa && !M.prateleiraNoVidro ? Math.max(A.yCintura + 60, A.yBaseTampa + 25) : A.yCintura + 60;
   const teto = daCabine(NO_TETO + recuo, 'plastico', 1.5).comum(caixa([-xTeto, xTeto], [peDoTeto, A.altura], [-6000, 6000], cor('plastico')));
   /* com a prateleira comprida a parede atrás do banco é plana, e o pé dele encosta nela: com a folga, o banco do SUV de duas portas não tocava em nada */
-  const doPeDeTras = M.semTampa && !M.prateleiraNoVidro ? 0 : recuo;
+  const comprida = M.semTampa && !M.prateleiraNoVidro;
+  const doPeDeTras = comprida ? 0 : recuo;
+  /* o lado do piso tem a mesma folga: no carro estreito o pé do banco, no mesmo plano dele, entrava 0,5 mm na parede */
+  const xPiso = X - 130 - 30 - (comprida ? recuo : 0);
   const embaixo = caixa([-X, X], [soleira, M.prateleira], [M.parede + doPeDeTras, M.fogo], cor('plastico', 0));
   const emCima = caixa([-X, X], [M.prateleira - 1, A.altura], [-6000, M.fogo], cor('plastico', 0));
-  const xPiso = X - 130 - 30;
   /* no hatch o pé do banco de trás encosta na parede de trás do piso, e a folga vale ali também; no assoalho curvo ela é de um fio */
   const noFundo = M.parede + (xDoVidro ? doPeDeTras : 0);
   const piso = chapaA(DO_PISO - 2 + (xDoVidro && recuo ? 1.5 : 0), 'plastico', 2).comum(caixa([-xPiso, xPiso], [M.piso, soleira + 40], [noFundo, M.fogo], cor('plastico', 0)));
