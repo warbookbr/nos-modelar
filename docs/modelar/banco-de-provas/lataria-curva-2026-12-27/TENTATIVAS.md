@@ -417,9 +417,9 @@ A medida nova percorre a chapa pronta, com a normal que a tela mostra, em linhas
 
 | Carro | Antes: a pior linha | Antes: linhas acima de 2,5 | Depois: a pior linha | Lado do vidro, antes e depois |
 | --- | --- | --- | --- | --- |
-| `suv-curto` | 6,82, na quina | 12 de 25 | 1,09 | 4,35 e 0,11 graus |
-| `suv` | 4,37, na tampa | 6 de 24 | 0,82 | 2,60 e 0,57 |
-| `suv-longo` | 11,70, na quina | 9 de 25 | 1,67 | 4,18 e 0,07 |
+| `suv-curto` | 6,82, na quina | 12 de 24 | 0,63 | 4,35 e 0,11 graus |
+| `suv` | 4,37, na tampa | 6 de 24 | 0,65 | 2,60 e 0,57 |
+| `suv-longo` | 11,70, na quina | 9 de 24 | 1,67 | 4,18 e 0,07 |
 | `hatch` | 11,17, na quina | 12 de 22 | igual | 2,67 e igual |
 
 A onda vinha do campo: nas mesmas linhas ele voltava até 12,3 graus antes, e volta até 0,24 depois. A malha fugia da normal do campo até 2 a 4 graus em pontos soltos, e só quebrava o reflexo em blocos.
@@ -432,10 +432,15 @@ A medida acusa também o hatch, que tem a tampa em duas faces e que a pessoa ace
 | Misturar as duas faces de trás numa faixa as junta. | A silhueta do SUV curto, de 20 em 20 mm. | Onde as duas são a mesma chapa a mistura sobe um sexto da faixa, 5 mm: a face ia de 3 a 10 graus e voltava a 1 na cintura, e ia a 2,5 graus para baixo na lanterna. | Uma face só, com um canto só, que a cabine e o corpo dividem; ali não há mistura. |
 | O vidro e a face de trás podem se curvar em planta cada um do seu jeito. | O lado do vidro do SUV curto e do longo. | A face passava à frente do vidro nas pontas, e o lado dele ia de 8 graus a zero no meio da altura. | A curva em planta é a da face, e muda por igual do para-choque ao teto. |
 | O canto de baixo do vidro se mede 40 mm acima da cintura. | O contorno do vidro. | O pé ficava para fora da linha do lado: dobra de 4,35 graus. | No SUV ele se mede na altura em que o vidro acaba. |
-| A malha de sempre basta na tampa lisa. | As listras nos três. | Blocos acima da placa e perto da lanterna; a do SUV curto voltava 2,4 graus. | Ali ela se reparte com um terço do pedido. Custa de 2.500 a 3.400 triângulos, e o `inteiro` fica de 242 a menos a 2.160 a mais que na versão anterior. |
+| A malha de sempre basta na tampa lisa. | As listras nos três. | Blocos acima da placa e perto da lanterna; a do SUV curto voltava 2,4 graus. | Ali ela se reparte com um terço do pedido. Custa de 2.500 a 3.400 triângulos, e o `inteiro` acaba com 532 a 2.980 a mais que na versão anterior, contando a lente e o fundo do vão das linhas abaixo. |
 | Malha mais fina também na coluna e no para-choque. | O recorte da coluna de trás. | De 700 a 1.400 triângulos a mais, e a coluna ganhava riscos. | Fica só da linha do para-choque ao pé do vidro. |
+| O vidro quase em pé pode ter a curva inteira. | Os vizinhos 20 do `suv-longo` e 5 do `suv-curto`. | A tampa ia 3 graus para trás, e o alto do vidro virava 18,1 e 15,5 graus, com limite de 15. | A curva se limita ao quanto o vidro deita, e o que deita menos que 5 graus encontra o teto num raio até um quarto menor: viram 9,6 e 8,8. |
+| A conferência pode começar 10 mm acima da curva do para-choque. | Os vizinhos 8 do `suv-longo` e 4 do `suv-curto`. | A última face da curva, de 29 mm, dava 2,51 e 2,85 graus onde o campo não volta nada. | Ela começa 30 mm acima. Os três SUVs de antes continuam com 6 a 12 linhas reprovadas. |
+| O contato entre duas peças sobrevive ao enxugo de cada uma. | A receita dos três SUVs contra a malha. | Com a chapa nova a ponteira do curto e o pé do retrovisor do longo ficaram a 0,010 e 0,016 mm de quem os segura; a lente da lanterna do curto entrava 0,43 mm na caixa, e o vidro de trás do médio, 0,401 na chapa, com limite de 0,4. | A ponteira e o pé entram 0,2 mm, a lente perde menos triângulos, e o fundo do vão mede o meio das arestas novas: as entradas da lente e do vidro ficam até 0,15 mm. |
 
 A medida não vê a onda pequena onde a chapa já vira muito para o mesmo lado: um calombo de 5 mm bem na curva da cintura do `suv` dá 1,3 grau. Nos três SUVs de antes ela acusou de sobra em outras linhas.
+
+No código final correram os vizinhos de 0 a 11 de cada tamanho e o 20 do `suv-longo`, 37 carros. Nenhum tem achado na traseira, nem no vidro de trás do 5 e do 20 do `suv-longo`. Quatro têm achados que o código de antes já dava iguais: no 6 do `suv-longo` e no 5 do `suv`, quem senta atrás vê 0,12 e 0,13% de lataria ou rua sem vidro; no 11 do `suv-longo` a óptica do farol entra 0,52 mm na caixa; no 9 do `suv-curto` o banco de trás sai em 3 pedaços. Três do `suv-longo` passam de 250 mil triângulos: o 2, com 258.134, o 5, com 256.322, e o 20, com 250.324. Só os testes cobram esse teto; o comando `vizinhos` não o aponta.
 
 O que ainda se vê: nas listras, o para-choque de trás, que é quase plano, mostra blocos, como no hatch; na pintura quase não aparece.
 
