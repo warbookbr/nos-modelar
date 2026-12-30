@@ -347,25 +347,30 @@ export function semFacesFinas(malha, piso) {
   const de = V.map(() => []);
   T.forEach((t, i) => { for (const v of t) de[v].push(i); });
   const anel = (v) => new Set(de[v].flatMap((i) => T[i]).filter((u) => u !== v));
-  const cores = (v) => [...new Set(de[v].map((i) => etiquetas[i]))];
+  const corDe = (i) => etiquetas[i]?.material ?? etiquetas[i];
+  const cores = (v) => [...new Set(de[v].map(corDe))];
   const direcao = (t) => { const n = vezes(sub(V[t[1]], V[t[0]]), sub(V[t[2]], V[t[0]])); const L = tamanho(n) || 1; return n.map((x) => x / L); };
   const serve = (v, w) => {
     const dele = anel(w);
     if ([...anel(v)].filter((u) => dele.has(u)).length !== 2) return false;
     /* na divisa de dois materiais o canto só anda ao longo dela */
     const [a, b] = [cores(v), cores(w)];
-    if (a.length > 1 && (a.some((c) => !b.includes(c)) || new Set(de[v].filter((i) => T[i].includes(w)).map((i) => etiquetas[i])).size < 2)) return false;
+    if (a.length > 1 && (a.some((c) => !b.includes(c)) || new Set(de[v].filter((i) => T[i].includes(w)).map(corDe)).size < 2)) return false;
     return de[v].every((i) => {
       if (T[i].includes(w)) return true;
       const nova = T[i].map((x) => (x === v ? w : x));
-      return areaDaFace(V, nova) > piso && (areaDaFace(V, T[i]) < 10 * piso || escalar(direcao(nova), direcao(T[i])) > 0.98);
+      /* a vizinha que também é fina só não pode piorar: a volta seguinte cuida dela */
+      const era = areaDaFace(V, T[i]);
+      return areaDaFace(V, nova) > Math.min(piso, era) && escalar(direcao(nova), direcao(T[i])) > (era < 10 * piso ? 0 : 0.98);
     });
   };
-  for (let i = 0; i < T.length; i += 1) {
-    if (!vivo[i] || areaDaFace(V, T[i]) > piso) continue;
+  let tirou = false;
+  const tirarFina = (i) => {
+    if (!vivo[i] || areaDaFace(V, T[i]) > piso) return;
     const [a, b, c] = T[i];
     const [troca] = [[a, b], [b, c], [c, a], [b, a], [c, b], [a, c]].map(([v, w]) => ({ v, w, L: tamanho(sub(V[v], V[w])) })).filter(({ L }) => L < 2).sort((p, q) => p.L - q.L).filter(({ v, w }) => serve(v, w));
-    if (!troca) continue;
+    if (!troca) return;
+    tirou = true;
     const { v, w } = troca;
     for (const k of de[v]) {
       if (T[k].includes(w)) { vivo[k] = false; for (const x of T[k]) if (x !== v) de[x] = de[x].filter((j) => j !== k); continue; }
@@ -373,6 +378,7 @@ export function semFacesFinas(malha, piso) {
       de[w].push(k);
     }
     de[v] = [];
-  }
+  };
+  do { tirou = false; T.forEach((_, i) => tirarFina(i)); } while (tirou);
   return soDestas(malha, T, T.map((_, i) => i).filter((i) => vivo[i]));
 }
