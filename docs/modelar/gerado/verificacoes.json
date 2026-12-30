@@ -1930,7 +1930,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "parede do vão que some, fita, miolo ou coluna de porta que raspam ao abrir, pé do retrovisor que encosta na porta, ou vidro que vira com o teto, fora dos tamanhos aceitos",
+    "defeito": "parede do vão que some, fita, miolo ou coluna de porta que raspam ao abrir, pé do retrovisor que encosta na porta, vidro que vira com o teto, ou banco de trás dentro da parede, fora dos tamanhos aceitos",
     "escopo": [
      "procedural/familias/carro-lowpoly/realista.js",
      "procedural/familias/carro-lowpoly/realista-portas.js",
