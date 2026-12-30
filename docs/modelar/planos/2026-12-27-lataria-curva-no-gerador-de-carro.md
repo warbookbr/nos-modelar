@@ -72,6 +72,8 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
    Em 2026-12-30 a pessoa olhou o SUV de lado e apontou a quina de trás, em volta da lanterna: "tem uns pequenos defeitos de "amassado" na parte de tras" (por: brigsd, 2026-12-30). A causa medida é a chapa de trás feita de duas faces quase iguais, a da cabine e a do corpo, misturadas uma na outra: a sombra voltava até 11,7 graus na quina. Na versão 0.25.0 os três SUVs têm uma face de trás só, do para-choque ao teto, e a conferência passou a medir a ondulação da chapa pronta na tampa e na quina, com limite de 2,5 graus, e a dobra do lado do vidro de trás, com limite de 2. Ela reprova os três SUVs da versão anterior e aprova os novos, que voltam no máximo 1,7 grau. O antes e o depois estão em `suv-traseira-lisa.png`, e a pessoa aceitou a forma: "sim, aceito os três SUVs com a traseira nova" (por: brigsd, 2026-12-30).
 
    Medidas depois no código final, 40 variações de tamanho em volta de cada sedã, e 15 do de base, deram achado em 131 de 175, com lataria virada, porta furada e porta que raspa; o SUV longo deu 37 de 190, sem lataria virada. Os tamanhos aceitos passam. Os sedãs são corrigidos antes da picape, que usa a mesma base e é a próxima, sem mudar as formas aceitas.
+
+   Ainda em 2026-12-30, na versão 0.26.0, os sedãs foram corrigidos: das mesmas 175 variações uma tem achado, a divisa de duas cores na borda de uma porta, que passa pouco do limite de 1 mm. As 81 assinaturas dos carros aceitos continuam iguais. A picape começa sobre essa versão, e o SUV é medido de novo nela.
 3. Os outros perfis, com o aceite e a assinatura.
 4. A skill, a prova com o agente novo e o fechamento.
 
