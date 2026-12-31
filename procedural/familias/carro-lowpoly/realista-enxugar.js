@@ -342,6 +342,8 @@ export function semMigalhas(malha, semArea = 1e-4, semVolume = 0.01) {
   return soDestas(malha, triangulos, triangulos.map((_, i) => i).filter((i) => Math.abs(volume.get(raiz(triangulos[i][0]))) > semVolume));
 }
 
+/* o quanto, em mm, o vértice que sai pode estar fora do plano dos vizinhos */
+const DA_DOBRA = 0.3;
 /** A malha sem a dobra que os cortes deixam na chapa: um vértice de três faces, no plano dos três vizinhos, com uma das faces virada por cima das outras duas. Ele sai, e fica a face
     dos três vizinhos. A malha que não tem nenhuma volta como veio. */
 export function semDobras(malha) {
@@ -358,7 +360,7 @@ export function semDobras(malha) {
     const [x, y] = [0, 1].map((k) => T[suas[0]][(T[suas[0]].indexOf(v) + 1 + k) % 3]);
     const z = [...new Set(suas.flatMap((i) => T[i]))].find((u) => u !== v && u !== x && u !== y);
     const nova = [x, y, z];
-    if (z === undefined || Math.abs(escalar(direcao(nova), sub(p, V[x]))) > 0.05) return;
+    if (z === undefined || Math.abs(escalar(direcao(nova), sub(p, V[x]))) > DA_DOBRA) return;
     const [fica, ...saem] = suas;
     T[fica] = nova;
     for (const i of saem) vivo[i] = false;

@@ -609,3 +609,25 @@ A óptica do 11 e do 158, o vidro de trás do 59 e do 133, a coxa do 42 e a folg
 No código final, `vizinhos` em `interior` passou nos 190 do `suv-longo`, nos 60 do `suv` e nos 60 do `suv-curto` sem nenhum achado, e o carro mais pesado tem 249.762 triângulos. As 108 assinaturas e os 76 carros antigos são os mesmos. Foram vistos em imagem o 6, o 38 e o 109 do longo e o 9 e o 17 do curto.
 
 Sobra um achado antigo numa forma aceita: no `compacto` com farol de régua a moldura da grade entra 0,72 mm na lataria, e `medir compacto interior regua` agora o acusa. Tirá-lo muda três assinaturas, e por isso ficou como está. As variações dos outros perfis não foram medidas de novo com as conferências novas.
+
+### Os para-choques em peças, na versão 0.29.0
+
+Nas construções `portas` e `interior` o para-choque da frente e o de trás saem da carroceria pela linha que o carro já tinha embaixo dos faróis e das lanternas. A linha corta o ombro do arco na horizontal. Valem os 12 perfis e os três faróis, e o `inteiro` continua uma peça só. O corte está em `realista-para-choques.js`, a conferência em `conferencia-dos-para-choques.js`, e as imagens [`para-choques-separados.png`](para-choques-separados.png) e [`para-choques-no-ombro.png`](para-choques-no-ombro.png) saem de `node para-choques.mjs`.
+
+Cada para-choque é uma casca de 12,5 mm. Atrás da fresta a carroceria tem uma aba escura a 15,5 mm da chapa, embaixo da linha e em volta do arco, e depois um bloco de paredes em pé, com uma travessa reta em que dois apoios da peça encostam. O da frente leva a entrada de ar, com a moldura e as barras dela, e a placa quando ela fica abaixo da linha. O escapamento, a placa de trás, as lanternas e os refletores ficam na carroceria. Nenhum dos dois corta porta nem soleira, porque a peça começa depois do arco.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| A fresta de 14 mm das outras linhas basta para separar a chapa. | O sedã de base. | A aba fica a 15,5 mm, e pedaços da parte de cima, até 26 mm acima da linha, saíam com a peça. | A fresta desce até passar da aba, medida ponto a ponto, com a mesma boca. |
+| O nível do campo é a distância à chapa. | O `suv-longo`. | Em cima do para-choque, onde a chapa é côncava, a aba está a até 18 mm pela normal, e a chapa não se soltava. | A fundura do corte se mede pela normal, ao longo da linha. |
+| O corte pode seguir a normal da chapa em cada ponto. | O ombro do arco do `suv-longo`. | Na beira dele a normal vira 60 graus em 30 mm, e a lâmina se cruzava antes de chegar à aba. | A direção é a média das normais em 70 mm. |
+| Seções a cada 5 graus de giro bastam na fresta. | A largura no ombro do `suv-longo`. | A fresta ia de 3,60 mm de um lado do carro a 5,25 do outro. | Uma seção a cada 2 graus: de 4,30 a 4,71 mm nos carros medidos. |
+| A parede escura da fresta pode perder triângulos como a parte de trás. | A largura no `baixo`. | Meio milímetro de folga levou a fresta a 5,10 mm. | Só a parte de trás da casca e a aba se enxugam mais. |
+| A travessa pode seguir a curva da casca. | O contato medido nos triângulos prontos. | A travessa curva pedia 0,15 mm dentro da casca, e a casca com menos triângulos tirava o contato. | Travessa reta e dois apoios de face plana. |
+| A linha serve na altura em que está em todo perfil. | O `compacto`, em que ela passa 10 mm abaixo do alto do vão da roda. | O corte não chegava à borda do arco, e a conta dava um ponto que não existe. | A linha fica pelo menos 22 mm abaixo do alto do vão. No `compacto` a da frente desceu 12 mm; nos outros onze nada mudou. |
+| A chapa de 5 mm para fora fecha a peça por fora em toda a altura. | O vizinho 6 do `grande`. | Ela dobrava embaixo do carro, e a peça saía com dois furos de 30 mm. | Ela só vale até 30 mm abaixo da linha. |
+
+A distância do carro montado ao da versão 0.28.0, fora da fresta, da entrada de ar e do fundo do carro, foi medida em um carro de cada perfil. Da superfície antiga à nova são no máximo 1,11 mm, e 99,9% dos pontos ficam a até 0,31 mm. No sentido contrário 99,9% ficam a até 0,32 mm, e o máximo, de 8,6 mm, é a aba vista pela fresta. A fresta do fundo, entre a peça e o bloco, é nova.
+
+Ao lado da divisa a chapa nova foge do campo o mesmo que a antiga. No ombro do arco a maior diferença entre os dois lados foi de 0,52 mm e 4,5 graus. Na frente das picapes a malha antiga já dava 1,05 mm e 10,6 graus, e por isso o limite fora do ombro é de 1,5 mm e 13 graus, contra 0,7 mm e 8 graus nele.
+

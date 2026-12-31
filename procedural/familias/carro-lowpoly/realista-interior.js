@@ -247,9 +247,6 @@ export function cabineDoInterior(M, { A, contornos, chapaA, daCabine, funda, sol
 const noTopoDaPorta = (M, y) => M.doLado(y, 0);
 /* a meia largura do piso entre as soleiras */
 const ladoDoPiso = (A) => A.meiaLargura - 130 - 30;
-/** O banco de trás `m` a 5 mm do lado do piso e a 8 da parede atrás dele, até a altura da `soleira`: o pé que chega ali acaba na mesma face da cabine, e as duas malhas, enxutas cada uma por si, às vezes se
-    atravessam. */
-export const pePorDentro = (m, { A, parede, soleira }) => m.menos(unir([...osDois(caixa([ladoDoPiso(A) - 5, A.meiaLargura], [0, soleira + 41], [-6000, 6000], cor('couro', 0))), caixa([-A.meiaLargura, A.meiaLargura], [0, soleira + 41], [-6000, parede + 8], cor('couro', 0))]));
 
 /* ------------------------------------------------------------ estofado */
 
@@ -324,7 +321,7 @@ function banco(M, { quem, x, meia, abasDe, apoios, comprido, alto, afina, ...for
   };
 }
 
-/** No SUV a caixa da roda corta um canto do assento de trás, solto do resto, de até 25 cm³: o que é menor que isto, em mm³, sai do banco. */
+/** A caixa da roda corta um canto do assento de trás, e o vidro, a ponta do apoio de cabeça, soltos do resto, de até 25 cm³: o que é menor que isto, em mm³, sai do banco. */
 export const CANTO_DO_BANCO = 30_000;
 function bancos(M, cabine) {
   const tapete = caixa([-3000, 3000], [0, M.pe], [-6000, 6000], cor('comando', 0));
