@@ -1,7 +1,7 @@
 /* Variações dos SUVs realistas: o carro acima do teto de triângulos, o teto e os contatos que a prova cobra sem executar a receita, e o banco de trás que saía em três pedaços.
  * ---
- * defeito: carro acima do teto de triângulos ou contato que a receita declara e a malha desmente sem ninguém acusar, ou canto do banco cortado pela caixa da roda, solto no ar
- * escopo: [procedural/familias/carro-lowpoly/realista.js, procedural/familias/carro-lowpoly/realista-enxugar.js, procedural/familias/carro-lowpoly/realista-interior.js, procedural/familias/carro-lowpoly/provas-do-realista.mjs]
+ * defeito: carro acima do teto de triângulos ou contato que a receita declara e a malha desmente sem ninguém acusar, ou canto do banco cortado pela caixa da roda, solto no ar, ou ponta de borracha de até 30 mm no vão do vidro de trás do mesmo carro
+ * escopo: [procedural/familias/carro-lowpoly/realista.js, procedural/familias/carro-lowpoly/realista-enxugar.js, procedural/familias/carro-lowpoly/realista-interior.js, procedural/familias/carro-lowpoly/realista-vista.js, procedural/familias/carro-lowpoly/provas-do-realista.mjs]
  * camada: lento
  * teto: 500
  * origem: em 2026-12-30, de 60 variações do SUV longo 13 tinham achado, o SUV médio tinha 2 e o curto 3, e o teto de triângulos e os contatos declarados não eram cobrados nelas

@@ -17,7 +17,7 @@ import { ANGULOS_DO_CURSO } from './conferencia-das-portas.js';
 import { PARTES_DO_INTERIOR_REALISTA } from './realista-interior.js';
 import { ATE_ONDE_PINTA, eixoDaPorta, girarCorpo, portasDoCarro } from './realista-portas.js';
 import { naOficina, solido, unir } from './realista-solidos.js';
-import { semForro, vistaDe } from './realista-vista.js';
+import { noVaoDosVidros, semForro, vistaDe } from './realista-vista.js';
 
 /** As faixas de uso, de conhecimento geral de projeto de sedã (nenhuma norma foi consultada), com o que cada uma guarda. */
 export const USO = Object.freeze({
@@ -199,6 +199,9 @@ export const conferirInterior = (carro) => naOficina(() => {
     if (medidas.degrau > DEGRAU) defeitos.push(`prateleira: ${Math.round(medidas.degrau)} mm² de degrau entre ela e o pé do vidro de trás`);
     if (buracos.length) defeitos.push(`prateleira: ${buracos.length} lugares dela estão abaixo de ${Math.round(prateleira.y)} mm, como ${Math.round(buracos[buracos.length >> 1][1])} perto de (${buracos[buracos.length >> 1].map(Math.round).join(', ')})`);
   }
+
+  medidas.noVaoDosVidros = noVaoDosVidros(corpos);
+  for (const [vidro, area] of medidas.noVaoDosVidros) defeitos.push(`vão do vidro: ${area} mm² de carroceria à frente de ${vidro}, longe da junta`);
 
   const deDentro = corpos.filter((c) => PARTES_DO_INTERIOR_REALISTA.includes(c.parte));
   const solidos = deDentro.map((c) => solido(c, { material: c.parte }));

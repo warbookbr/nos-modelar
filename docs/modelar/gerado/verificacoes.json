@@ -2264,11 +2264,12 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "carro acima do teto de triângulos ou contato que a receita declara e a malha desmente sem ninguém acusar, ou canto do banco cortado pela caixa da roda, solto no ar",
+    "defeito": "carro acima do teto de triângulos ou contato que a receita declara e a malha desmente sem ninguém acusar, ou canto do banco cortado pela caixa da roda, solto no ar, ou ponta de borracha de até 30 mm no vão do vidro de trás do mesmo carro",
     "escopo": [
      "procedural/familias/carro-lowpoly/realista.js",
      "procedural/familias/carro-lowpoly/realista-enxugar.js",
      "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/realista-vista.js",
      "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
     ],
     "camada": "lento",

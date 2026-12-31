@@ -1,4 +1,5 @@
-/* realista-vista.js — o que se vê de um ponto de dentro do carro realista. O gerador a usa para achar o tamanho em que a borda da porta aparece por trás da coluna, e
+/* realista-vista.js — o que se vê de um ponto de dentro do carro realista. O gerador a usa para achar o tamanho em que a borda da porta aparece por trás da coluna
+   ou em que sobra borracha no vão do vidro, e
    `conferencia-do-interior.js`, para reprovar a lataria e a rua à vista de quem senta. Medidas em mm. Função pura e determinística. */
 
 /* os quadradinhos no lado de cada face do cubo */
@@ -47,4 +48,35 @@ export function vistaDe(olho, corpos) {
     em[f.eixo] = f.sentido * longe; em[f.a] = x * longe; em[f.b] = y * longe;
     return { quem: d < 0 ? null : donos[d][0], material: d < 0 ? null : donos[d][0].etiquetas[donos[d][1]].material, em: em.map((v, i) => v + olho[i]) };
   }));
+}
+
+/* a grade com que se olha cada vidro, a que distância da beira dele a borracha ainda é a da junta, e até onde se procura para cada lado dele, em mm: mais fundo está a beira do forro, que é dela mesma */
+const [PASSO, BEIRA, PERTO] = [5, 30, 8];
+/* `faz(chave, funda)` em cada ponto da grade que a malha cobre, vista ao longo do eixo `c` */
+function cobrir({ vertices, triangulos }, [a, b, c], faz) {
+  for (const t of triangulos) {
+    const [p, q, r] = t.map((v) => vertices[v]);
+    const [u0, u1, w0, w1] = [q[a] - p[a], q[b] - p[b], r[a] - p[a], r[b] - p[b]];
+    const det = u0 * w1 - w0 * u1;
+    if (Math.abs(det) < 1e-9) continue;
+    const na = [p[a], q[a], r[a]]; const nb = [p[b], q[b], r[b]];
+    for (let i = Math.ceil(Math.min(...na) / PASSO); i * PASSO <= Math.max(...na); i += 1) for (let j = Math.ceil(Math.min(...nb) / PASSO); j * PASSO <= Math.max(...nb); j += 1) {
+      const [x, y] = [i * PASSO - p[a], j * PASSO - p[b]];
+      const [u, v] = [(x * w1 - w0 * y) / det, (u0 * y - x * u1) / det];
+      if (u >= 0 && v >= 0 && u + v <= 1) faz(i * 1e5 + j, p[c] + u * (q[c] - p[c]) + v * (r[c] - p[c]));
+    }
+  }
+}
+/** Quanto de carroceria há no vão de cada vidro transparente, em mm² vistos de frente, longe da junta dele: `[[vidro, área], ...]`, só os que têm algum. */
+export function noVaoDosVidros(corpos) {
+  const carroceria = corpos.find((c) => c.nome === 'carroceria');
+  return corpos.filter((c) => c.parte === 'vidros').flatMap((vidro) => {
+    const eixos = vidro.nome.startsWith('janela') ? [2, 1, 0] : [0, 1, 2];
+    const doVidro = new Map();
+    cobrir(vidro, eixos, (k, d) => { const e = doVidro.get(k); if (e) { e[0] = Math.min(e[0], d); e[1] = Math.max(e[1], d); } else doVidro.set(k, [d, d]); });
+    const noMeio = (k) => [1e5, -1e5, 1, -1].every((lado) => { for (let f = 1; f <= BEIRA / PASSO; f += 1) if (!doVidro.has(k + lado * f)) return false; return true; });
+    const cobertos = new Set();
+    cobrir(carroceria, eixos, (k, d) => { const e = doVidro.get(k); if (e && d > e[0] - PERTO && d < e[1] + PERTO && noMeio(k)) cobertos.add(k); });
+    return cobertos.size ? [[vidro.nome, cobertos.size * PASSO * PASSO]] : [];
+  });
 }

@@ -25,7 +25,7 @@ import { TETO_DE_TRIANGULOS } from './realista-pedido.js';
 import { FALTA_AO_ABRIR, LARGURA_DA_FRESTA, MENOR, folgaAoAbrir, separarPortas } from './realista-portas.js';
 import { limpadores, macaneta, placa, ponteira, retrovisor, roda } from './realista-pecas.js';
 import { caixa, correr, enxugar, malhaDe, naOficina, osDois, prisma, semLascas, solido, unir } from './realista-solidos.js';
-import { semForro, vistaDe } from './realista-vista.js';
+import { noVaoDosVidros, semForro, vistaDe } from './realista-vista.js';
 
 /* até onde a chapa é repartida, e o quanto uma peça pode andar ao perder os triângulos que não mudam a forma, em mm e graus */
 const MALHA = Object.freeze({ corda: 0.5, giro: 14, reflexo: 1, celula: 90, menorLado: 6 });
@@ -169,6 +169,9 @@ function montar(E, farol, comPortas, comInterior) {
   /* o recorte de um vidro por dentro da cabine, com os dois moldes dele, que nascem na hora do corte: a ordem em que os sólidos nascem entra na assinatura. A borracha acaba a 30 mm da chapa, e dali para dentro ele é do forro: preto até o fim, manchava o forro
      junto da porta. Os dois pedaços se sobrepõem 2 mm, e o de dentro é um fio menor, como na borda da porta */
   const aberturasDosVidros = [];
+  /* o miolo do vão de cada vidro fixo, à volta da face de dentro dele: ali não há nada */
+  const mioloDoVao = [];
+  const soMiolo = (m) => m.comum(pele('cabine', FUNDO_DO_VIDRO - 4, 'borracha', 3)).menos(pele('cabine', 32, 'borracha', 3));
   const doRecorte = (naBorracha, noForro) => naBorracha().comum(pele('cabine', FUNDO_DO_VIDRO - 1, 'borracha', 3)).menos(pele('cabine', 30, 'plastico', 3)).mais(noForro().comum(pele('cabine', 28, 'plastico', 3)));
   for (const { vaos, contorno } of faixas) {
     const deLado = [0.35 * X, X + 40];
@@ -247,6 +250,7 @@ function montar(E, farol, comPortas, comInterior) {
     por('vidros', nome, forma(JUNTA, cor(doVidro)).comum(vidroFora(doVidro)).menos(aTrasDoVidro));
     /* o pedaço do forro vai de ponta a ponta da cabine: acabando no meio, deixava um degrau à vista por cima da janela */
     aberturasDosVidros.push(() => doRecorte(() => forma(JUNTA + 10, cor('borracha')), () => forma(JUNTA + 10.25, cor('plastico'), q > 0 ? [-900, 4000] : [-4000, 900])));
+    mioloDoVao.push(() => soMiolo(forma(JUNTA + 10.25, cor('borracha'))));
   }
 
   /* ---------------------------------------------------------------- faróis e lanternas, entre a linha do capô, a da tampa e as duas do para-choque */
@@ -498,6 +502,12 @@ function montar(E, farol, comPortas, comInterior) {
     return semMigalhas(enxugarMalha(malhaDe(enxuta), { desvio: cuidado === 'mais' ? DESVIO / 5 : comInterior && parte === 'vidros' ? DESVIO_DO_VIDRO : lenteDeTras ? DESVIO / 2 : DESVIO, reflexo, giro, normalEm: daChapa, peloMeio: cuidado === 'mais' ? DESVIO / 2.5 : cuidado || (comCuidado(E) && ['farois', 'lanternas', 'carroceria'].includes(parte)) ? 2 * DESVIO : undefined, girarMenos: parte === 'carroceria' ? naTampa : null }));
   };
   const leves = corpos.map((c) => maisLeve(c));
+  /* a face de dentro do vidro e o corte da borracha seguem a mesma chapa em malhas diferentes, e em alguns tamanhos sobrava entre elas um filme de borracha colado no vidro, de
+     até 30 mm: ele sai */
+  if (comInterior && noVaoDosVidros(corpos.flatMap((c, i) => (c.nome === 'carroceria' || c.nome === 'paraBrisa' || c.nome === 'vidroTraseiro' ? [{ ...c, ...leves[i] }] : []))).length) {
+    corpos[0].m = corpos[0].m.menos(unir(mioloDoVao.map((f) => f())));
+    leves[0] = maisLeve(corpos[0]);
+  }
   /* os corpos do carro, com o espelho de cada um que tem par */
   const prontos = () => corpos.flatMap(({ parte, nome, par, porta }, i) => {
     const malha = leves[i];

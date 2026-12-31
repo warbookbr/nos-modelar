@@ -22,6 +22,7 @@ import { PASSO_DA_MEDIDA, folgaDaEmenda } from './realista-luzes.js';
 import { placa } from './realista-pecas.js';
 import { quemNaoCabe } from './realista-pedido.js';
 import { caixa, malhaDe, naOficina } from './realista-solidos.js';
+import { noVaoDosVidros } from './realista-vista.js';
 import { vizinho } from './vizinhos-do-realista.mjs';
 
 const SEDAS = ['base', 'compacto', 'alto', 'baixo', 'grande'];
@@ -133,5 +134,16 @@ describe('as variações dos SUVs realistas', () => {
     expect(abertas(limpo)).toBe(0);
     expect(new Set(limpo.triangulos.flat()).size).toBe(limpo.vertices.length);
     expect(semFacesFinas(limpo, 0.016)).toBe(limpo);
+  });
+
+  it('a borracha que sobra no meio do vão do vidro se vê, e a da junta e a do forro atrás dela não contam', () => {
+    naOficina(() => {
+      const vidro = { nome: 'vidroTraseiro', parte: 'vidros', ...malhaDe(caixa([-500, 500], [0, 400], [0, 20])) };
+      const carro = (...m) => [vidro, { nome: 'carroceria', parte: 'carroceria', ...malhaDe(m.reduce((a, b) => a.mais(b))) }];
+      const junta = caixa([-500, -478], [0, 400], [-6, -0.1]);
+      const forro = caixa([-500, -440], [0, 400], [-90, -50]);
+      expect(noVaoDosVidros(carro(junta, forro))).toEqual([]);
+      expect(noVaoDosVidros(carro(junta, forro, caixa([52, 78], [102, 128], [-2, -0.1])))).toEqual([['vidroTraseiro', 625]]);
+    });
   });
 });
