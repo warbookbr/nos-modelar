@@ -115,6 +115,7 @@ export async function comparar(pasta) {
   return desenharFolhas({
     'comparar-inteiro': [[...par(420, 760, [0, 650, 0], 690, 0, 3, 'frente'), ...par(420, 760, [0, 650, 0], 690, -35, 3, 'três quartos')], [...par(420, 760, [0, 650, 0], 690, -90, 3, 'lado'), ...par(420, 760, [0, 650, 0], 690, 180, 3, 'costas')]],
     'comparar-quadril': [[...par(560, 700, [0, 640, 0], 270, 0, 4, 'frente'), ...par(560, 700, [0, 640, 0], 270, -35, 8, 'três quartos')], [...par(560, 700, [0, 640, 0], 270, -90, 4, 'lado'), ...par(560, 700, [0, 640, 0], 270, 150, 8, 'atrás')]],
+    'comparar-tronco': [[...par(560, 700, [0, 1000, 0], 230, 0, 4, 'frente'), ...par(560, 700, [0, 1000, 0], 230, -35, 8, 'três quartos')], [...par(560, 700, [0, 1000, 0], 230, -90, 4, 'lado'), ...par(560, 700, [0, 1000, 0], 230, 160, 8, 'atrás')]],
     'comparar-poses': [[...par(420, 640, [0, 620, 80], 700, -60, 6, 'andar', '-andar'), ...par(420, 640, [0, 620, 80], 700, -60, 6, 'agachar', '-agachar')], [...par(420, 640, [0, 620, 80], 700, -45, 6, 'pegar', '-pegar'), ...par(420, 640, [0, 620, 80], 700, 130, 6, 'pegar, de trás', '-pegar')]],
   }, grupos, pasta);
 }

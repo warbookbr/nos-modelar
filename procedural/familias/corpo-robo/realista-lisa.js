@@ -4,6 +4,7 @@
 import { arranjoDoRealista } from './realista-arranjo.js';
 import { bracos } from './realista-bracos.js';
 import { cinturaLisa, SAEM_DA_CINTURA } from './realista-lisa-cintura.js';
+import { peitoLiso, SAEM_DO_PEITO } from './realista-lisa-peito.js';
 import { pernas } from './realista-pernas.js';
 import { quadrilLiso, SAEM_DO_QUADRIL } from './realista-lisa-quadril.js';
 import { tronco } from './realista-tronco.js';
@@ -22,5 +23,5 @@ const sem = (pecas, saem) => pecas.filter((q) => !saem.has(q.nome.replace(/\.[ED
 export const PARTES_LISAS = Object.freeze({
   pernas: (f, a) => [...sem(pernas(f, a), SAEM_DO_QUADRIL), ...quadrilLiso(f, a)],
   bracos,
-  tronco: (f, a) => [...sem(tronco(f, a), SAEM_DA_CINTURA), ...cinturaLisa(f, a)],
+  tronco: (f, a) => [...sem(sem(tronco(f, a), SAEM_DA_CINTURA), SAEM_DO_PEITO), ...cinturaLisa(f, a), ...peitoLiso(f, a)],
 });

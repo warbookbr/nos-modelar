@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 1003,
+  "verificacoes": 1004,
   "gates": 46,
-  "testes": 957,
-  "completas": 226,
+  "testes": 958,
+  "completas": 227,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1688,13 +1688,30 @@
    }
   },
   {
+   "id": "procedural/familias/corpo-robo/realista-lisa-peito.test",
+   "caminho": "procedural/familias/corpo-robo/realista-lisa-peito.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peito ou flanco que entra no ombro ou no braço, dobra de sombra só num lado da casca",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "a segunda região da carcaça lisa, em 2026-12-31; a dobra no alto do ombro só o desenho mostrou",
+    "prova": "procedural/familias/corpo-robo/realista-lisa-peito.test.mjs, caso \"o peito e as costas têm a mesma sombra dos dois lados, e a placa inclinada com a diagonal fixa não tem\""
+   }
+  },
+  {
    "id": "procedural/familias/corpo-robo/realista-lisa.test",
    "caminho": "procedural/familias/corpo-robo/realista-lisa.test.mjs",
    "tipo": "teste",
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "carcaça que muda osso ou motor comum, peça aberta, do avesso ou fora da cota, coxa que entra na bacia ou nos dedos, disco do quadril afundado na coxa, cabo com a ponta no ar",
+    "defeito": "carcaça que muda osso ou motor comum, peça aberta, do avesso ou fora da cota, coxa que entra na bacia ou nos dedos, disco do quadril afundado na coxa, peça da cintura solta",
     "escopo": [
      "procedural/familias/corpo-robo/"
     ],

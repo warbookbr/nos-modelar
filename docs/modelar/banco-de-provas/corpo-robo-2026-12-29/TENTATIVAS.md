@@ -212,3 +212,21 @@ O crítico leu a lisa como outro robô do mesmo tipo, e não como cópia. A nota
 - A emenda da coxa lia como dois cilindros empilhados com vão de 3 mm e borda de 3. Com vão de 2 e borda de 1,2 lê como linha.
 - Fica diferente da referência a bacia estreita: com 170 mm entre os quadris, sobram 79 mm para a bacia entre as pernas. Alargar pede outra distância entre os quadris, que muda o esqueleto e todos os movimentos.
 - A cintura ainda aparece alta, porque o peito de placas acaba acima dela. Isso se resolve com o peito liso.
+
+## Carcaça lisa, peito, flancos, costas e gola, 2026-12-31
+
+Segunda região. O robô inteiro fica com 97.128 triângulos e 477 peças.
+
+| Desenho | Proximidade das referências, um crítico, só o tronco |
+|---|---|
+| lisa, antes da correção | 5,5 |
+| placas | 3,5 |
+
+O crítico voltou a ler a lisa como outro robô do mesmo tipo. A nota é da montagem anterior à correção.
+
+- Com a base quase da largura do peito, o tronco lia como barril. A base foi de 160 para 136 mm e o vinco subiu 14 mm.
+- O flanco escuro lia como vão entre as cascas. Claro e rebaixado, com as tomadas maiores, lê como painel.
+- A placa dividia todo quadrado pela mesma diagonal, e no alto do ombro, onde as colunas se inclinam, um lado só ganhava dobras de sombra. `placa` ganhou `diagonalCurta`, desligada por padrão, e `realista-lisa-peito.test.mjs` compara a sombra dos dois lados.
+- A gola que cobria só a frente acabava em ponta e deixava ver um vão atrás. Agora dá a volta inteira.
+- A coluna da cintura ficou solta do peito por 1,7 mm, o que `conferir` achou; o travessão entra 6 mm no tronco.
+- Fica para a cabeça e o pescoço: a gola não sobe atrás e o disco claro do giro ainda aparece.

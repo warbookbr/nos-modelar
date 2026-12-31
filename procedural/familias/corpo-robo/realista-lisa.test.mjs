@@ -1,6 +1,6 @@
 /* A carcaça lisa do nível realista: veste os mesmos ossos da de placas, fecha cada peça dentro da cota, não atravessa a vizinha agachada nem pegando a caixa, e deixa o disco do quadril à vista na volta inteira.
  * ---
- * defeito: carcaça que muda osso ou motor comum, peça aberta, do avesso ou fora da cota, coxa que entra na bacia ou nos dedos, disco do quadril afundado na coxa, cabo com a ponta no ar
+ * defeito: carcaça que muda osso ou motor comum, peça aberta, do avesso ou fora da cota, coxa que entra na bacia ou nos dedos, disco do quadril afundado na coxa, peça da cintura solta
  * escopo: [procedural/familias/corpo-robo/]
  * camada: rapido
  * teto: 12
@@ -27,9 +27,11 @@ const volume = ({ vertices: V, faces }) => faces.reduce((s, [a, b, c]) => {
   const [p, q, r] = [V[a], V[b], V[c]];
   return s + (p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0])) / 6;
 }, 0);
+/* as do peito ficam em `realista-lisa-peito.test.mjs` */
+const DO_PEITO = /^(miolo-do-peito|peito|costas|gola|colar-do-ombro|(painel|tomadas|luzes)-do-flanco|tampas-das-tomadas|saida-de-ar|(vao|tampa|puxador|luz)-da-bateria|moldura-do-sensor|sensor-do-peito)(\.[ED])?$/;
 /* as peças que mudaram e as que chegam perto delas; o robô inteiro se mede por `npm run robo -- realista medir --carcaca=lisa` */
 const novas = new Set(robo.blocos.map((q) => q.nome)), antigas = new Map(placas.blocos.map((q) => [q.nome, JSON.stringify(q.vertices)]));
-const mudou = new Set([...novas].filter((n) => antigas.get(n) !== JSON.stringify(robo.blocos.find((q) => q.nome === n).vertices)));
+const mudou = new Set([...novas].filter((n) => !DO_PEITO.test(n) && antigas.get(n) !== JSON.stringify(robo.blocos.find((q) => q.nome === n).vertices)));
 const daRegiao = (pecas) => pecas.filter((q) => mudou.has(q.nome) || /^(canela|bacia|quadril-inclinar|mao|(indicador|medio|anelar|minimo|polegar)-\d)(\.[ED])?$/.test(q.osso));
 /* o z mais à frente da peça na reta (x, y) */
 const frenteEm = (q, x, y) => q.faces.reduce((z, f) => {
@@ -76,10 +78,10 @@ describe('a carcaça lisa', () => {
     expect(cobertos(com('aro-da-tampa-do-quadril.E', [0, 0, -1.5]))).toBeGreaterThan(0);
   });
 
-  it('nada fica solto nem deixa ver através, e o cabo da bateria afastado 40 mm é achado', () => {
+  it('nada fica solto nem deixa ver através, e o travessão da cintura 140 mm fora do lugar é achado', () => {
     expect(vaosNasEmendas(robo).filter((v) => v.vazados)).toEqual([]);
     const doTronco = (pecas) => pecas.filter((q) => q.osso === 'tronco' || q.osso === 'bacia');
     expect(pecasSoltas(doTronco(robo.blocos))).toEqual([]);
-    expect(pecasSoltas(doTronco(com('cabo-da-bateria', [40, 0, 0]))).map((x) => x.peca)).toContain('cabo-da-bateria');
+    expect(pecasSoltas(doTronco(com('travessao-da-cintura', [0, 0, 140]))).map((x) => x.peca)).toContain('travessao-da-cintura');
   });
 });

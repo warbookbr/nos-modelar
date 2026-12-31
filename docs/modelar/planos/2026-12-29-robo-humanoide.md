@@ -163,7 +163,7 @@ Ele só passa se vencer o desenho A no júri cego por mais de 0,5 e se nenhum cr
 
 A pessoa entregou outras cinco imagens e pediu o robô mais próximo delas: membros em peças claras e contínuas, bacia e juntas escuras. As imagens ficam fora do repositório, porque uma delas traz um nome gravado. O corpo pode chegar perto nas proporções e no acabamento, e a cabeça segue o estilo com rosto fechado e desenho próprio; a regra de não copiar produto continua.
 
-A carcaça é uma opção sobre os mesmos ossos, `montarRealista(ficha, { carcaca: 'lisa' })`, e a de placas segue como padrão, com os níveis que saem dela. As regiões são feitas uma por vez, e a pessoa vê cada uma: cintura, bacia, quadril e coxa; peito e cintura alta; ombros e braços; mãos; cabeça e pescoço. A primeira está montada e espera a pessoa. `npm run robo -- realista comparar` desenha as duas lado a lado. Quando ela aprovar o conjunto, os níveis são refeitos sobre a lisa.
+A carcaça é uma opção sobre os mesmos ossos, `montarRealista(ficha, { carcaca: 'lisa' })`, e a de placas segue como padrão, com os níveis que saem dela. As regiões são feitas uma por vez, e a pessoa vê cada uma: cintura, bacia, quadril e coxa; peito e cintura alta; ombros e braços; mãos; cabeça e pescoço. A primeira foi aceita, com a largura da bacia para decidir depois do peito; a segunda está montada e espera a pessoa. A gola alta atrás e o disco claro do giro ficam para a região da cabeça e do pescoço, porque mudam o curso dela. `npm run robo -- realista comparar` desenha as duas lado a lado. Quando ela aprovar o conjunto, os níveis são refeitos sobre a lisa.
 
 ## Movimentos
 
