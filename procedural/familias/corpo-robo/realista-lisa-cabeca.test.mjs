@@ -13,7 +13,8 @@ import { contatoNoCursoDoPescoco, pecasSoltas, vaosNasEmendas } from './realista
 import { mover } from './realista-solidos.js';
 import { montarRealista } from './realista.js';
 
-const robo = montarRealista(JSON.parse(readFileSync(new URL('./fichas/realista.json', import.meta.url), 'utf8')), { carcaca: 'lisa' });
+const ficha = JSON.parse(readFileSync(new URL('./fichas/realista.json', import.meta.url), 'utf8'));
+const robo = montarRealista(ficha, { carcaca: 'lisa' }), vazado = montarRealista(ficha, { carcaca: 'lisa-vazada' });
 const daCabeca = (q) => q.osso === 'pescoco' || q.osso === 'cabeca' || /^(gola|peito|costas)$/.test(q.nome);
 const com = (nome, d) => robo.blocos.filter(daCabeca).map((q) => (q.nome === nome ? { ...q, ...mover(q, d) } : q));
 /* o z mais à frente da peça na reta (x, y) */
@@ -46,5 +47,15 @@ describe('a cabeça da carcaça lisa', () => {
   it('nada fica solto nem deixa ver através do pescoço', () => {
     expect(vaosNasEmendas(robo).filter((v) => v.nome === 'pescoço' && v.vazados)).toEqual([]);
     expect(pecasSoltas(robo.blocos.filter((q) => q.osso === 'cabeca' || q.osso === 'pescoco'))).toEqual([]);
+  });
+
+  it('na vazada se vê através do rosto e na fechada não, e ela também gira sem encostar, inteira e com as peças fechadas', () => {
+    /* de frente, pela abertura, nenhuma peça da cabeça nem do pescoço aparece */
+    const pela = (r) => { const pecas = r.blocos.filter((q) => q.osso === 'cabeca' || q.osso === 'pescoco'); return [[0, 1175], [0, 1190], [0, 1210], [-20, 1200], [20, 1200]].filter(([x, y]) => pecas.every((q) => frenteEm(q, x, y) === -Infinity)).length; };
+    expect([pela(robo), pela(vazado)]).toEqual([0, 5]);
+    expect(contatoNoCursoDoPescoco(vazado, { passo: 15, pecas: vazado.blocos.filter(daCabeca) })).toEqual([]);
+    expect(pecasSoltas(vazado.blocos.filter((q) => q.osso === 'cabeca' || q.osso === 'pescoco'))).toEqual([]);
+    const abertas = (q) => { const n = new Map(); for (const f of q.faces) f.forEach((a, k) => { const id = `${a}:${f[(k + 1) % 3]}`; n.set(id, (n.get(id) ?? 0) + 1); }); return [...n].some(([id, v]) => v !== 1 || n.get(id.split(':').reverse().join(':')) !== 1); };
+    expect(vazado.blocos.filter((q) => q.osso === 'cabeca' && abertas(q)).map((q) => q.nome)).toEqual([]);
   });
 });

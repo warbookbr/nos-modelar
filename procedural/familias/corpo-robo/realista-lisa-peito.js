@@ -82,4 +82,4 @@ function flanco(um, L, { s, c, o, base, naFrente, atras, motor }) {
   um(`colar-do-ombro.${lado}`, 'borracha', aro({ centro: [s * (borda - 21), y, z], eixo: [1, 0, 0], raio: r + 4, dentro: r - 1, largura: 22, borda: 4, n: 32 }));
 }
 /* a fração da volta, de 0 (frente) a 0,5 (costas), em que a superfície passa por `z` no lado +x */
-function uDeZ(L, z, h) { let lo = 0, hi = 0.5; for (let i = 0; i < 26; i += 1) { const m = (lo + hi) / 2; if (L.ponto(m, h)[2] > z) lo = m; else hi = m; } return lo; }
+export function uDeZ(L, z, h) { let lo = 0, hi = 0.5; for (let i = 0; i < 26; i += 1) { const m = (lo + hi) / 2; if (L.ponto(m, h)[2] > z) lo = m; else hi = m; } return lo; }

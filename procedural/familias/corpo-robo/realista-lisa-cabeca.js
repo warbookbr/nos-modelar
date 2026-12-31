@@ -2,8 +2,9 @@
    módulo de sensores deitado na testa; atrás, a nuca recolhida sob a aba do casco. O pescoço é um bloco largo, com duas faces
    que abraçam a língua da cabeça no eixo de inclinar. A gola sobe do decote ao pescoço numa curva só, alta atrás.
    Nenhum sensor fica em lugar de olho. Milímetro no repouso. */
-import { solido } from './carcaca-solidos.js';
+import { casca, solido } from './carcaca-solidos.js';
 import { loft, moldura } from './realista-tronco-casca.js';
+import { uDeZ } from './realista-lisa-peito.js';
 import { LADOS, aro, chapa, concha, juntar, placa, porAltura, retangulo, revolucao } from './realista-tronco-pecas.js';
 
 /** O pescoço e a cabeça de placas saem inteiros; o que é do tronco, menos o colar, fica. */
@@ -14,8 +15,9 @@ export const GOLA_ATRAS = 17;
 /* a seção pela frente e pelo fundo, em vez de centro e meio fundo */
 const secao = (h, a, frente, atras, r) => ({ h, a, b: (frente - atras) / 2, c: (frente + atras) / 2, r: Math.min(r ?? 0.8 * a, a - 0.5, (frente - atras) / 2 - 0.5) });
 
+/** `a.rosto` é `fechado`, com o vidro, ou `vazado`, com a abertura que atravessa a cabeça do rosto à nuca. */
 export function cabecaLisa(f, a) {
-  const { cabeca: y0, pescoco } = a, H = f.altura, meio = [];
+  const { cabeca: y0, pescoco, rosto = 'fechado' } = a, vazado = rosto === 'vazado', H = f.altura, meio = [];
   const um = (nome, osso, material, q) => meio.push({ nome, osso, material, ...q });
   const e = (v) => y0 + v;
   /* embaixo, o rosto, que avança numa curva só do queixo à testa; atrás dele, a barriga do casco sobe na diagonal até a ponta da aba; em cima, a cúpula, um quarto de elipse até o alto */
@@ -23,7 +25,8 @@ export function cabecaLisa(f, a) {
   const canto = (v) => 0.84 + 0.16 * Math.max(0, Math.min(1, (v - 70) / 27)) ** 2;
   const cupula = [0.24, 0.46, 0.65, 0.8, 0.905, 0.97, 0.995].map((t) => { const q = Math.sqrt(1 - t * t); return secao(aba + (H - 1.5 - aba) * t, 71 * q, -4 + 79 * q, -4 - 74 * q, 71 * q); });
   const L = loft([...[3, 7, 16, 30, 48, 64, 80, 90, 97].map((v) => secao(e(v), lado(v), frente(v), fundo(v), canto(v) * lado(v))), ...cupula]);
-  um('casco', 'cabeca', 'preto', corpo(L, [...[3, 3.8, 5.5, 9, 15, 22, 31, 41, 51, 61, 70, 78, 85, 91].map(e), aba, ...[0.13, 0.26, 0.39, 0.52, 0.64, 0.75, 0.84, 0.91, 0.96, 0.99].map((t) => aba + (H - 1.5 - aba) * t)], 44));
+  /* vazado, o casco é só a cúpula, do teto da abertura para cima */
+  um('casco', 'cabeca', 'preto', corpo(L, [...[3, 3.8, 5.5, 9, 15, 22, 31, 41, 51, 61, 70, 78, 85, 91].filter((v) => !vazado || v >= TETO).map(e), aba, ...[0.13, 0.26, 0.39, 0.52, 0.64, 0.75, 0.84, 0.91, 0.96, 0.99].map((t) => aba + (H - 1.5 - aba) * t)], 44));
 
   /* o contorno do rosto em (x, altura), com x medido sobre a curva do casco: alto e largo na testa, estreito no queixo */
   const pele = naCurva(L), hc = e(56), larga = porAltura([[e(4), 19], [e(20), 31], [e(44), 43], [e(68), 52], [e(90), 58], [e(106), 58]]);
@@ -36,7 +39,8 @@ export function cabecaLisa(f, a) {
   const volta = (mais) => { const c = borda(mais); return (k) => pele(...c(k)); };
   um('moldura-do-rosto', 'cabeca', 'preto', moldura(L, { de: volta(8), ate: volta(-1), n: 60, corte: [[0, -1], [0.3, 2.2], [0.55, 3.8], [0.85, 3.8], [1, 3], [1, -1]] }));
   um('luz-do-rosto', 'cabeca', 'luz', moldura(L, { de: volta(3.8), ate: volta(1), n: 60, corte: [[0, 2.8], [0.2, 4.6], [0.8, 4.6], [1, 2.8]] }));
-  um('rosto', 'cabeca', 'vidro', disco(L, pele, borda(0), hc, { fora: 1.6, grossura: 5, n: 40, m: 6 }));
+  if (vazado) abertura();
+  else um('rosto', 'cabeca', 'vidro', disco(L, pele, borda(0), hc, { fora: 1.6, grossura: 5, n: 40, m: 6 }));
 
   /* os sensores: um módulo deitado no alto do vidro, com a câmera no meio e, dos lados, dois menores e diferentes entre si */
   const hs = e(84), no = (x, h, fora) => { const [u] = pele(x, h); return { centro: L.afastado(u, h, fora), eixo: L.normal(u, h) }; };
@@ -48,12 +52,14 @@ export function cabecaLisa(f, a) {
   um('sensor-auxiliar', 'cabeca', 'vidro', revolucao([[3.4, -1], [3.4, 0.6], [2.4, 1.1]], { ...no(-20, hs, 3), n: 14 }));
   um('emissor', 'cabeca', 'vidro', placa(L, { onde: (s, t) => { const h = hs - 1.7 + 3.4 * t; return pele(14 + 12 * s, h); }, fora: 3.8, grossura: 2, borda: 0.8, n: 2, m: 1, degraus: 2 }));
 
-  /* sob a aba, a nuca recolhida e os braços que descem até o eixo */
-  um('nuca', 'cabeca', 'borracha', concha({ secoes: [{ h: e(24), a: 25, b: 20, r: 12, cb: -9 }, { h: e(32), a: 30, b: 26, r: 16, cb: -11 }, { h: e(56), a: 38, b: 34, r: 22, cb: -13 }, { h: e(82), a: 42, b: 40, r: 26, cb: -14 }], borda: 3, lados: 20, passos: 2 }));
-  um('respiro-da-nuca', 'cabeca', 'preto', juntar([0, 1, 2].map((i) => chapa(retangulo(0, e(42) + 7 * i, 13, 1.6, 1.4, 2), { eixo: 2, de: -42.4 - 2.2 * i, ate: -34, borda: 0.4 }))));
+  /* sob a aba, a nuca recolhida; vazado, ela não existe, porque é por ali que a abertura sai */
+  if (!vazado) {
+    um('nuca', 'cabeca', 'borracha', concha({ secoes: [{ h: e(24), a: 25, b: 20, r: 12, cb: -9 }, { h: e(32), a: 30, b: 26, r: 16, cb: -11 }, { h: e(56), a: 38, b: 34, r: 22, cb: -13 }, { h: e(82), a: 42, b: 40, r: 26, cb: -14 }], borda: 3, lados: 20, passos: 2 }));
+    um('respiro-da-nuca', 'cabeca', 'preto', juntar([0, 1, 2].map((i) => chapa(retangulo(0, e(42) + 7 * i, 13, 1.6, 1.4, 2), { eixo: 2, de: -42.4 - 2.2 * i, ate: -34, borda: 0.4 }))));
+  }
   /* a língua desce entre as duas faces do pescoço e gira nelas */
   const z0 = -6, arco = (r, de, ate, n) => Array.from({ length: n + 1 }, (_, i) => { const t = de + ((ate - de) * i) / n; return [y0 + r * Math.sin(t), z0 + r * Math.cos(t)]; });
-  um('lingua-da-cabeca', 'cabeca', 'preto', chapa([...arco(10.4, -Math.PI, 0, 10), [e(30), z0 + 20], [e(30), z0 - 20]], { eixo: 0, de: -14.6, ate: 14.6, borda: 1.2 }));
+  um('lingua-da-cabeca', 'cabeca', 'preto', chapa([...arco(10.4, -Math.PI, 0, 10), ...(vazado ? [[e(5), 46], [e(QUEIXO), 44], [y0 + 10.4, z0]] : [[e(30), z0 + 20], [e(30), z0 - 20]])], { eixo: 0, de: -14.6, ate: 14.6, borda: 1.2 }));
 
   /* o pescoço: do giro sobe um bloco largo, que termina redondo em volta do eixo, com o fundo e as paredes da frente e de trás fechando a fresta sob a língua */
   um('giro-do-pescoco', 'pescoco', 'borracha', revolucao([[46, pescoco], [47.6, pescoco + 1.4], [47.6, pescoco + 3], [44, pescoco + 6]], { n: 36 }));
@@ -65,11 +71,28 @@ export function cabecaLisa(f, a) {
     revolucao([[9, 15.3], [9, 19]], { centro: [0, y0, z0], eixo: [s, 0, 0], n: 16 })])));
   um('fundo-do-pescoco', 'pescoco', 'preto', juntar(
     chapa([[pescoco + 10, -26], [pescoco + 10, 17], [y0 - 12.4, 16], [y0 - 12.4, -26]], { eixo: 0, de: -18, ate: 18, borda: 1 }),
-    chapa([[pescoco + 10, 13], [pescoco + 10, 20.5], [y0 - 1, 20.5], [y0 - 1, 16.5]], { eixo: 0, de: -18.2, ate: 18.2, borda: 1.5 }),
+    chapa([[pescoco + 10, 13], [pescoco + 10, 20.5], [y0 - (vazado ? 13 : 1), 20.5], [y0 - (vazado ? 13 : 1), 16.5]], { eixo: 0, de: -18.2, ate: 18.2, borda: 1.5 }),
     chapa([[pescoco + 10, -30], [pescoco + 10, -26], [y0 - 1, -26.5], [y0 - 1, -30]], { eixo: 0, de: -18.2, ate: 18.2, borda: 1.5 })));
   um('tampas-do-eixo', 'pescoco', 'preto', juntar(LADOS.map((s) => revolucao([[7.4, -1], [7.4, 0.8], [6.2, 1.6]], { centro: [s * 34, y0, z0], eixo: [s, 0, 0], n: 28 }))));
   return meio;
+
+  /* a abertura: a testa de vidro com os sensores em cima, o queixo maciço embaixo, que leva a língua, e uma parede fina de cada lado, da moldura até a barriga do casco */
+  function abertura() {
+    /* a meia largura do contorno na altura h, na metade direita */
+    const meia = (h) => { let lo = -0.25, hi = 0.25; for (let i = 0; i < 24; i += 1) { const m = (lo + hi) / 2; if (noContorno(m)[1] < h) lo = m; else hi = m; } return noContorno((lo + hi) / 2)[0]; };
+    um('testa', 'cabeca', 'vidro', placa(L, { onde: (s, t) => { const h = e(TETO + 1) + (hc + 44.6 - e(TETO + 1)) * t; return pele((2 * s - 1) * (meia(h) - 0.6), h); }, fora: 1.6, grossura: 5, borda: 1.2, n: 18, m: 6 }));
+    um('queixo', 'cabeca', 'preto', corpo(L, [3, 3.8, 5.5, 9, 12, QUEIXO].map(e), 40));
+    /* cada altura é um corte fechado da parede: a face de fora, a beirada redonda atrás, a de dentro e a volta sob a moldura */
+    const tras = porAltura([[e(8), 34], [e(30), 19], [e(50), 4], [e(62), -12], [e(TETO), -34], [e(TETO + 7), -52]]), alturas = Array.from({ length: 13 }, (_, i) => e(8 + ((TETO - 1) * i) / 12)), N = 9;
+    for (const s of LADOS) um(`lado-do-rosto.${s > 0 ? 'E' : 'D'}`, 'cabeca', 'preto', casca(alturas.map((h) => {
+      const de = pele(Math.max(3, meia(Math.max(h, hc - 45)) - 2), h)[0], ate = uDeZ(L, tras(h), h), em = (k, d) => L.afastado(s * (de + (ate - de) * k), h, d);
+      return [...Array.from({ length: N }, (_, i) => em((i / (N - 1)) * 0.96, 0)), em(1, -1.8), em(1, -5.2), ...Array.from({ length: N }, (_, i) => em(0.96 * (1 - i / (N - 1)), -7))];
+    }), 46));
+  }
 }
+
+/* a abertura vai do alto do queixo ao teto, em mm acima do eixo de inclinar */
+const QUEIXO = 15, TETO = 70;
 
 /** O corpo inteiro do loft, com um anel de `n` pontos em cada altura da lista, fechado nas duas pontas. */
 function corpo(L, alturas, n) {

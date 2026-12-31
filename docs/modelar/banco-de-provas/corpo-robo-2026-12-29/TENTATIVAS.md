@@ -247,3 +247,4 @@ O crítico leu a lisa como outro robô do mesmo tipo com a luz âmbar e com a az
 - O vidro ondulava porque cada altura do casco tinha a frente escrita à mão; com a frente numa curva só, fica liso.
 - O pescoço de placas tem dois braços que saem da cabeça para fora. Na lisa a cabeça desce como língua entre duas faces do pescoço, que fica largo e fecha a fresta.
 - `conferir` achou a gola 0,4 mm dentro do anel do giro, uma fresta sob o queixo e o queixo 0,8 mm no pescoço com a cabeça toda baixa. `realista-lisa-cabeca.test.mjs` cobre os três.
+- A pessoa lembrou que as referências têm o rosto vazado e pediu para comparar. `--carcaca=lisa-vazada` tira o vidro e a nuca, fecha a cúpula por baixo e leva a cabeça pelo queixo até o eixo. A parede de cada lado é um corte fechado por altura; feita com `placa`, a face de dentro, que ali é um leque escondido, aparecia amassada.
