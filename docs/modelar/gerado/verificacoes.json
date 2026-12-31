@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 1002,
+  "verificacoes": 1003,
   "gates": 46,
-  "testes": 956,
-  "completas": 225,
+  "testes": 957,
+  "completas": 226,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1685,6 +1685,23 @@
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30",
     "prova": "procedural/familias/corpo-robo/realista-detalhe.test.mjs, caso \"uma flecha de 8 mm afasta o disco mais que 1 mm e é achada\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-lisa.test",
+   "caminho": "procedural/familias/corpo-robo/realista-lisa.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "carcaça que muda osso ou motor comum, peça aberta, do avesso ou fora da cota, coxa que entra na bacia ou nos dedos, disco do quadril afundado na coxa, cabo com a ponta no ar",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a carcaça lisa pedida pela pessoa em 2026-12-31, no plano do robô humanoide; o anel afundado e o cabo solto saíram na primeira montagem e só o desenho os mostrou",
+    "prova": "procedural/familias/corpo-robo/realista-lisa.test.mjs, caso \"o anel do disco aparece na volta inteira, e 1,5 mm mais fundo ele some em parte\""
    }
   },
   {
