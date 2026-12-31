@@ -350,7 +350,7 @@ export function semFacesFinas(malha, piso) {
   const corDe = (i) => etiquetas[i]?.material ?? etiquetas[i];
   const cores = (v) => [...new Set(de[v].map(corDe))];
   const direcao = (t) => { const n = vezes(sub(V[t[1]], V[t[0]]), sub(V[t[2]], V[t[0]])); const L = tamanho(n) || 1; return n.map((x) => x / L); };
-  const serve = (v, w) => {
+  const serve = (v, w, L) => {
     const dele = anel(w);
     if ([...anel(v)].filter((u) => dele.has(u)).length !== 2) return false;
     /* na divisa de dois materiais o canto só anda ao longo dela */
@@ -359,16 +359,16 @@ export function semFacesFinas(malha, piso) {
     return de[v].every((i) => {
       if (T[i].includes(w)) return true;
       const nova = T[i].map((x) => (x === v ? w : x));
-      /* a vizinha que também é fina só não pode piorar: a volta seguinte cuida dela */
+      /* a troca de mais de 2 mm só vale onde a malha é plana. A vizinha que também é fina só não pode piorar: a volta seguinte cuida dela */
       const era = areaDaFace(V, T[i]);
-      return areaDaFace(V, nova) > Math.min(piso, era) && escalar(direcao(nova), direcao(T[i])) > (era < 10 * piso ? 0 : 0.98);
+      return areaDaFace(V, nova) > Math.min(piso, era) && escalar(direcao(nova), direcao(T[i])) > (era < 10 * piso ? 0 : L < 2 ? 0.98 : 0.9999);
     });
   };
   let tirou = false;
   const tirarFina = (i) => {
     if (!vivo[i] || areaDaFace(V, T[i]) > piso) return;
     const [a, b, c] = T[i];
-    const [troca] = [[a, b], [b, c], [c, a], [b, a], [c, b], [a, c]].map(([v, w]) => ({ v, w, L: tamanho(sub(V[v], V[w])) })).filter(({ L }) => L < 2).sort((p, q) => p.L - q.L).filter(({ v, w }) => serve(v, w));
+    const [troca] = [[a, b], [b, c], [c, a], [b, a], [c, b], [a, c]].map(([v, w]) => ({ v, w, L: tamanho(sub(V[v], V[w])) })).filter(({ L }) => L < 4).sort((p, q) => p.L - q.L).filter(({ v, w, L }) => serve(v, w, L));
     if (!troca) return;
     tirou = true;
     const { v, w } = troca;

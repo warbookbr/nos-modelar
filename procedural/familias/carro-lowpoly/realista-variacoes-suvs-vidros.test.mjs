@@ -4,7 +4,7 @@
  * escopo: [procedural/familias/carro-lowpoly/realista.js, procedural/familias/carro-lowpoly/realista-luzes.js, procedural/familias/carro-lowpoly/realista-enxugar.js]
  * camada: lento
  * teto: 500
- * origem: em 2026-12-30, de 60 variações do SUV longo 12 tinham achado, o SUV médio tinha 2 e o curto 3, e o teto de triângulos e os contatos declarados não eram cobrados nelas
+ * origem: em 2026-12-30, de 60 variações do SUV longo 13 tinham achado, o SUV médio tinha 2 e o curto 3, e o teto de triângulos e os contatos declarados não eram cobrados nelas
  * prova: procedural/familias/carro-lowpoly/realista-variacoes-suvs-vidros.test.mjs
  * --- */
 import { expect, it } from 'vitest';

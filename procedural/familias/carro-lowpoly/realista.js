@@ -76,8 +76,8 @@ const BORDA_A_VISTA = 0.0012;
 const [ALIVIO, REFLEXO_DE_DENTRO] = [[['farois', 'lanternas'], ['bancos', 'painel', 'comandos'], ['colunas', 'dobradicas', 'rodas']], 3];
 /* a onda da chapa pronta de trás que pede menos giro no enxugo, e o giro dali, em graus: a conferência reprova acima de 2,5 */
 const ONDA_ATRAS = Object.freeze({ maxima: 2.3, giro: 2 });
-/* o quanto uma peça pronta pode entrar na vizinha em que assenta, em mm: a bancada recusa acima de 0,4 */
-const ENTRA_DEMAIS = 0.39;
+/* o quanto uma peça pronta pode entrar na vizinha em que assenta, em mm: a bancada recusa acima disto. O para-brisa do SUV curto já aceito entra 0,3994 */
+const ENTRA_DEMAIS = 0.4;
 /* o dobro da área da menor face que a bancada aceita, em mm², numa parte de meia diagonal de 1 m */
 const FACE_SEM_AREA = 0.002;
 const espelhada = ({ vertices, triangulos, etiquetas }) => ({ vertices: vertices.map(([x, y, z]) => [-x, y, z]), triangulos: triangulos.map(([a, b, c]) => [a, c, b]), etiquetas });
@@ -568,11 +568,12 @@ function montar(E, farol, comPortas, comInterior) {
   };
   semFinas();
   /* cada peça perde triângulos por si, e a que assenta na vizinha acabava, em alguns tamanhos, mais funda nela do que a bancada aceita */
-  const entraDemais = (i, j) => [1, -1].some((lado) => quantoEntra(lado > 0 ? leves[i] : espelhada(leves[i]), leves[j]) > ENTRA_DEMAIS);
+  const entraDemais = (i, j) => (corpos[i].par ? [1, -1] : [1]).some((lado) => quantoEntra(lado > 0 ? leves[i] : espelhada(leves[i]), leves[j]) > ENTRA_DEMAIS);
   const carroceria = corpos.findIndex((c) => c.nome === 'carroceria');
   const ponta = corpos.findIndex((c) => c.parte === 'escapamento');
   if (entraDemais(ponta, carroceria)) { corpos[ponta].m = ponteira(C, E, xDentro).menos(inteira.andar([0, entra / 4, 0])); leves[ponta] = maisLeve(corpos[ponta], true); }
-  if (comPortas) corpos.forEach(({ nome, parte, porta }, i) => {
+  corpos.forEach((c, i) => { if (c.parte === 'vidros' && !(comPortas && c.porta) && entraDemais(i, carroceria)) leves[i] = maisLeve(c, 'mais'); });
+  if (comPortas) corpos.forEach(({ parte, porta }, i) => {
     if (parte !== 'vidros' || !porta) return;
     const dela = corpos.findIndex((c) => c.parte === 'portas' && c.porta === porta);
     for (const [k, cuidado] of [[i, true], [dela, true], [i, 'mais']]) { if (quantoEntra(leves[i], leves[dela]) <= ENTRA_DEMAIS) break; leves[k] = maisLeve(corpos[k], cuidado); }

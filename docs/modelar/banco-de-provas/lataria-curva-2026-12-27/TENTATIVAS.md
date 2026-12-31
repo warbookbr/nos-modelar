@@ -563,3 +563,32 @@ Os 81 carros de `assinaturas-do-realista.json` saem iguais, e os 27 da picape en
 O contrato recusa o `interior` em que ninguém cabe. Na `picape` de 4.000 mm com teto de 0,13 a mensagem diz que faltam 39 mm entre o encosto e a parede de trás e manda aumentar o teto, o comprimento ou o entre-eixos.
 
 O que ainda se vê: nas listras, a divisa delas sai serrilhada na porta e na tampa, como nos outros carros; o vidro da porta da cabine simples vira 3,5 graus no canto de cima de trás, onde a cabine começa a se arredondar, e pega ali um reflexo escuro; visto quase de través, o fio claro da borda da caçamba ondula um pouco.
+
+### Os SUVs nas variações de tamanho, na versão 0.28.0
+
+No commit `5207779d7`, `vizinhos` em `interior` dava achado em 10 de 60 do `suv-longo`, em 2 de 60 do `suv` e em 3 de 59 do `suv-curto`. O teto de triângulos e os contatos que a receita declara não eram cobrados ali. `malhaDesmentida`, em `provas-do-realista.mjs`, passou a cobrar os dois em `medir` e em `vizinhos`: leva 5 s por carro, contra 19 s e 4,1 GB da receita inteira. Com ela o código anterior tem mais três carros reprovados nos mesmos 60 do `suv-longo`, o 10, o 51 e o 56, e o 32 e o 38 ganham outro achado: são 13 de 60.
+
+Nenhuma correção muda um carro aceito, porque cada uma só age onde a medida dela aparece ou, na placa e no canto do banco, dá nos carros aceitos o mesmo número de antes.
+
+| Achado | Causa medida | Correção |
+| --- | --- | --- |
+| Placa de trás de 2,02 a 2,30 mm fora da chapa, no 13, 22 e 29 do longo e no 47 do curto | A chapa entre o para-choque e a tampa é côncava, e a placa se apoiava nas alturas das duas pontas. | O fundo da placa é o menor de onze alturas. Nos 310 vizinhos ela passa no máximo 1,93 mm. |
+| 0,12 e 0,13% de cor da lataria à vista de quem senta atrás, no 6 e no 13 do longo e no 5 do médio | Pelo vão entre a coluna do meio e a porta de trás se via a borda da porta da frente, com 6 mm da cor da chapa por trás da coluna preta. | O gerador mede a mesma vista e, quando ela passa do limite, a borda ali fica da cor da borracha. |
+| Porta da frente a 0,72 mm da carroceria, a 13 graus, no 38 | No pé da coluna do para-brisa a borda da porta desce inclinada, e a quina de dentro dela passa pela ponta da borracha. O gerador só conferia a abertura até 10 graus. | Acima da cintura a folga se mede até 24 graus, e a borracha baixa de 1,5 a 4,5 mm onde ela falta. |
+| Banco de trás em três pedaços, no 9 do curto | A caixa da roda corta dois cantos do assento, de 24 cm³ cada. O encosto ainda descia até 1.149 mm, à procura de um banco inteiro. | O canto de até 30 cm³ sai do banco e não conta como pedaço. O encosto volta a 1.336 mm. |
+| Fresta da lente de 3,08 a 3,62 mm, no 41 do médio e no 32 do curto | Um dos pontos medidos caía a 0,07 mm da emenda de dois pedaços da lente, onde o vidro mais perto é uma quina. Nos carros aceitos o ponto mais perto fica a 0,39 mm ou mais. | Quando um ponto medido cai a menos de 0,3 mm da emenda, ela passa de 2,8 para 2 mm. |
+| De 250.272 a 258.134 triângulos, em seis do longo | O farol de refletor e o pneu grande somam mais facetas. | Acima do teto o carro perde triângulos na caixa das luzes, depois na cabine e por fim nas colunas, dobradiças e rodas, e para quando cabe. O 2 vai a 249.230. |
+| Chapa da tampa que volta 2,66 e 2,93 graus, no 62 e no 109 | Uma face comprida, deixada pelo enxugo, ia da curva do para-choque ou da borda da lanterna até o meio da tampa. No campo a normal só cresce. | Onde a onda passa de 2,3 graus a tampa se enxuga com 2 graus de giro. São 2 mil triângulos a mais. |
+| Ponteira 0,419 mm dentro da carroceria, no 38, janela 0,416 mm dentro da porta, no 10, e vidro de trás 0,422 mm dentro da chapa, no 172 e no 149 | Cada peça perde triângulos por si, e as duas fugas se somam. | O gerador mede o quanto uma entra na outra e refaz a que passa de 0,4 mm. |
+| Contatos que não se mediam, no 32, 51, 56, 106, 158 e 185 do longo e no 26 do médio | A bancada não mede uma parte com face sem área. Havia pedaços soltos fechados num ponto ou num fio, e faces quase nulas que o último passo do enxugo não conseguia abrir. | O pedaço sem volume sai, e a face fina perde um canto. |
+
+A óptica do 11 e do 158, o vidro de trás do 59 e do 133, a coxa do 42 e a folga do 91 vinham de uma corrida mais antiga e não aparecem mais: os seis carros foram feitos de novo e passam nas conferências, menos os contatos do 158, que estão na tabela.
+
+| Hipótese | Ensaio | Resultado medido | Destino |
+| --- | --- | --- | --- |
+| Menos giro em toda a carroceria tira a onda da tampa. | O 62 e o 109 com 4, 3 e 2 graus. | Com 4 graus a onda fica; com 3 ela sai e o carro ganha 20 mil triângulos. | O giro menor vale só na tampa. |
+| Metade do limite de reflexo tira a onda. | Os mesmos dois. | O 62 cai a 0,41 grau, e o 109 fica em 2,97. | Descartada. |
+| Tirar a face fina uma de cada vez basta. | O 106, com três faces finas vizinhas. | Cada troca deixava a vizinha fina, e nenhuma era aceita. | A vizinha que já é fina só não pode piorar, e as voltas se repetem. |
+| A emenda mais estreita pode valer a menos de 0,5 mm do ponto medido. | A distância nos carros aceitos. | O `compacto` tem 0,40 e o `suv-longo`, 0,39: os dois mudariam. | O limite é 0,3 mm. |
+
+`AGUARDA`
