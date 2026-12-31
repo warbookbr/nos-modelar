@@ -8,7 +8,7 @@
  *     compleicao  por região, `{ superficie, mm }`: a meia largura no lugar de `ONDE_SE_MEDE`, medida na 'pele' ou na 'roupa-pintada'. Uma não se lê como a outra
  *     roupa       as peças na ordem de vestir, a primeira por baixo. `pintada` é roupa que é zona e volume do próprio corpo, e diz o que `cobre`; a de fora
  *                 entra por `{ ref, sha256 }`, o que ela é não é deste formato e ela não conta como cobertura
- *     estado      condicao 'vivo' ou 'zumbi'; o resto é do gerador
+ *     estado      condicao 'vivo' ou 'zumbi'; o resto é do gerador. Na versão 2 pode levar `mao`, a mão de dedos; sem ela, o gerador usa a viva
  *     cabeca, cabelo, pintura   o conteúdo é do gerador, que o confere campo a campo
  *   niveis    por nível que a pessoa tem: { forma, sha256, aprovacao }. `sha256` é { malha: { perto, longe, rigido, rigido-longe }, cores, imagem } ou nulo;
  *             `forma` é o que a pessoa julgou; julgada, `aprovacao` é { id, forma, origem }, presa ao id da ficha e ao sha256 da forma daquele nível. `sha256.repouso` é a forma
@@ -20,7 +20,7 @@
  * não está nela é recusado.
  *
  * Como o formato evolui: campo novo numa camada sobe a versão dela, e o leitor continua aceitando as anteriores (`LEITORES`); versão futura é recusada. Os
- * trechos da roupa e o estado ainda citam tubo e anel de um gerador; a troca por lugar nomeado é a versão 2 dessas camadas, no plano da roupa. */
+ * trechos da roupa e o estado ainda citam tubo e anel de um gerador; a troca por lugar nomeado é uma versão seguinte dessas camadas, no plano da roupa. */
 import { defeitoDosAceites } from '../nucleo/aceite.js';
 import { sha256Hex } from '../nucleo/sha256.js';
 import { ErroDoContrato, ehObjeto } from './contrato.js';
@@ -63,7 +63,7 @@ const RESERVADO = /^(con|prn|aux|nul|com\d|lpt\d)$/;
 
 const nao = (camada, campo, valor, motivo) => { throw new ErroDoContrato(camada, campo, valor, motivo); };
 const campos = (camada, dado, lista, prefixo = '') => {
-  if (!ehObjeto(dado)) nao(camada, prefixo || 'a camada', dado, 'não é um objeto');
+  if (!ehObjeto(dado)) nao(camada, prefixo.replace(/\.$/, '') || 'a camada', dado, 'não é um objeto');
   for (const k of Object.keys(dado)) if (!lista.includes(k)) nao(camada, `${prefixo}${k}`, dado[k], `o campo não existe; existem: ${lista.join(', ')}`);
   for (const k of lista) if (!Object.hasOwn(dado, k)) nao(camada, `${prefixo}${k}`, undefined, 'o campo falta');
 };
@@ -72,6 +72,15 @@ const faixa = (camada, campo, v, de, ate) => { if (!Number.isFinite(v) || v < de
 const texto = (camada, campo, v) => { if (typeof v !== 'string' || !v) nao(camada, campo, v, 'é um texto'); };
 const inteiro = (camada, campo, v, de, ate) => { if (!Number.isInteger(v) || v < de || v > ate) nao(camada, campo, v, `é um inteiro de ${de} a ${ate}`); };
 const sha = (camada, campo, v) => { if (typeof v !== 'string' || !SHA.test(v)) nao(camada, campo, v, 'não é um sha256'); };
+/* a mão de dedos: os campos e a forma deles. As faixas são do gerador, que as confere */
+const MAO = { palma: ['grossa', 'larga'], dedos: ['indicador', 'medio', 'anelar', 'minimo'], soltos: ['junta', 'afunila', 'ponta', 'nos'], pares: ['raiz', 'meio', 'junta', 'fim'] };
+function maoDeDedos(m) {
+  const num = (campo, v) => { if (!Number.isFinite(v)) nao('estado', `mao.${campo}`, v, 'não é um número'); }; const lista = (campo, v, n) => { if (!Array.isArray(v) || v.length !== n) nao('estado', `mao.${campo}`, v, `é uma lista de ${n} números`); v.forEach((x, k) => num(`${campo}[${k}]`, x)); };
+  campos('estado', m, ['palma', ...MAO.soltos, 'dedos', 'polegar'], 'mao.'); campos('estado', m.palma, MAO.palma, 'mao.palma.'); campos('estado', m.dedos, MAO.dedos, 'mao.dedos.'); campos('estado', m.polegar, ['ponta', ...MAO.pares, 'dobra'], 'mao.polegar.');
+  for (const k of MAO.soltos) num(k, m[k]); for (const k of MAO.palma) num(`palma.${k}`, m.palma[k]);
+  for (const d of MAO.dedos) { campos('estado', m.dedos[d], ['longo', 'largo', 'abre', 'dobra'], `mao.dedos.${d}.`); for (const k of ['longo', 'largo', 'abre']) num(`dedos.${d}.${k}`, m.dedos[d][k]); lista(`dedos.${d}.dobra`, m.dedos[d].dobra, 3); }
+  lista('polegar.ponta', m.polegar.ponta, 3); for (const k of MAO.pares) lista(`polegar.${k}`, m.polegar[k], 2); num('polegar.dobra', m.polegar.dobra);
+}
 /* dado puro, o que volta igual do JSON: sem -0, sem Map nem classe, sem chave com nome de protótipo */
 function puro(campo, v) {
   if (v === null || typeof v === 'string' || typeof v === 'boolean' || (typeof v === 'number' && Number.isFinite(v) && !Object.is(v, -0))) return;
@@ -122,7 +131,10 @@ export const LEITORES = Object.freeze({
       if (nomes.has(nome)) nao('roupa', em, nome, 'duas peças com o mesmo nome'); nomes.add(nome);
     }
   } },
-  estado: { 1(d) { umDe('estado', 'condicao', d.condicao, ['vivo', 'zumbi']); } },
+  estado: {
+    1(d) { umDe('estado', 'condicao', d.condicao, ['vivo', 'zumbi']); if (Object.hasOwn(d, 'mao')) nao('estado', 'mao', d.mao, 'é da versão 2 da camada; escreva versao 2'); },
+    2(d) { umDe('estado', 'condicao', d.condicao, ['vivo', 'zumbi']); if (Object.hasOwn(d, 'mao')) maoDeDedos(d.mao); },
+  },
 });
 
 const vazio = (v) => (Array.isArray(v) ? v.length === 0 : ehObjeto(v) ? Object.values(v).every(vazio) : false);

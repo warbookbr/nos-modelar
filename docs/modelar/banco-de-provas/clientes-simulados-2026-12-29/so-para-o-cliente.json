@@ -1,0 +1,56 @@
+{
+  "Treino de massagem cardíaca em óculos de realidade virtual": [
+    "Qual protocolo de atendimento e de que ano o médico vai usar na conferência?",
+    "O aluno vai comprimir um boneco físico, só o ar ou os controles? Isso muda a altura e a posição da vítima virtual.",
+    "As mãos do aluno aparecem na cena, e o peito deve reagir à profundidade real que ele fizer?",
+    "O modelo exato dos óculos já foi comprado?",
+    "O treino inclui respiração boca a boca ou só compressões?",
+    "Vítima mulher e peito exposto fazem parte do treino? Há regra interna sobre isso?",
+    "Os quatro uniformes têm logotipo e quem fornece a arte?"
+  ],
+  "Atendente em Libras para totem de hospital público": [
+    "Quem fornece os vídeos de referência das 40 frases, e a associação aprova sinal por sinal ou só no fim?",
+    "Quais sinais regionais a cidade usa para as palavras de saúde?",
+    "Juntar sinais numa ordem qualquer não garante frase correta em Libras. Quem vai conferir as frases novas montadas pela equipe?",
+    "Notícia grave deve ser dada pela atendente virtual ou ela deve chamar um intérprete?",
+    "O totem também precisa entender a pessoa surda sinalizando, ou só mostrar frases?",
+    "Qual é o modelo do computador, o navegador instalado e a posição da tela?",
+    "Legenda em português aparece sempre, ou pode ser desligada?",
+    "Haverá atendente canhota ou a mão principal é sempre a direita?"
+  ],
+  "A cidade pendurada por fios": [
+    "Quando a música fecha, e o que acontece com o prazo se ela mudar de duração?",
+    "Quantos nomes entram, em que ordem e com que tamanho mínimo exigido em contrato?",
+    "Haverá versão curta de 10 segundos para os episódios mais longos?",
+    "O que muda em cada episódio e quantos episódios são?",
+    "O tremido inclui marcas de dedo e pequenas mudanças de luz entre os quadros, ou só a posição dos bonecos?",
+    "Os bonecos representam personagens da série e precisam lembrar os atores? Existe autorização de imagem?",
+    "O final precisa emendar com a primeira cena de cada episódio?"
+  ],
+  "RPG de celular com quatro heróis que trocam de roupa": [
+    "Qual é o modelo do celular da sua mãe, e ele é mesmo o aparelho mais fraco que o jogo precisa atender?",
+    "Quando capacete e cabelo disputam o mesmo espaço, pode existir uma versão encurtada de cada cabelo para usar com capacete?",
+    "O jogador pode misturar peças de conjuntos diferentes ou só veste o conjunto completo?",
+    "O escudo e a espada aparecem nas costas quando não estão em uso?",
+    "Quantos conjuntos novos por mês serão feitos depois do lançamento, e quem vai fazê-los?",
+    "As cores das peças podem ser trocadas pelo jogador?"
+  ],
+  "O robô que mede o ar depois do bombardeio": [
+    "Que tipo de medidor ele usa: um que mostra a radiação do ambiente, um que puxa o ar por filtro, ou os dois? A forma e o tempo de espera mudam.",
+    "O número na tela precisa ser um valor correto? Quem fornece a unidade e os limites?",
+    "O robô é comandado à distância, com antena e operador, ou decide sozinho?",
+    "Qual é a idade mínima dos alunos, e podem aparecer objetos pessoais nos escombros?",
+    "O lugar deve ser impossível de identificar, sem letreiro, alfabeto ou arquitetura de um país?",
+    "O robô volta no fim, fica lá ou é lavado e descontaminado em cena?",
+    "Haverá narração em vários idiomas, o que obriga a deixar os textos da tela separados?"
+  ],
+  "A fada que perdeu a cor das asas": [
+    "O vento que move o cabelo é constante no filme inteiro ou muda por cena? Ele também move o vestido e as folhas?",
+    "Ela fala? Em que idioma, e a voz já está gravada?",
+    "Em que parte do filme as asas perdem cor, e quantos estágios intermediários aparecem perto da câmera?",
+    "Quantas batidas de asa por segundo ela deve ter: poucas, para o desenho ser visto, ou muitas, como inseto?",
+    "As pétalas do vestido murcham ou caem com o passar da história?",
+    "A cena dos investidores vai ser reaproveitada no filme final ou pode ter acabamento só para apresentação?",
+    "Haverá outras fadas ao fundo?"
+  ]
+}

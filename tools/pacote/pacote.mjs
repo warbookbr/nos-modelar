@@ -5,7 +5,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, s
 import { basename, dirname, join, relative, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import validador from 'gltf-validator';
-import { compararPacotes, conferirPacote, montarPacote, sha256, validarManifesto, PERFIS } from '../../modulos/pacote-gltf/src/index.js';
+import { compararPacotes, conferirPacote, montarPacote, sha256, textoDoAlargamento, validarManifesto, PERFIS } from '../../modulos/pacote-gltf/src/index.js';
 
 export const AJUDA = `npm run pacote -- <montar|conferir|comparar> [pastas] [opções]
 
@@ -145,6 +145,7 @@ export async function montar(o, { mover = renameSync, avisar = () => {} } = {}) 
   if (antigo) {
     comparacao = compararPacotes({ antes: antigo, depois: { arquivos: r.arquivos, id: o.id }, tabela });
     if (!comparacao.aceita) throw new Error(`pacote: ${comparacao.recusa}.\n  ${comparacao.quebras.map((q) => `${q.chave}  ${q.texto}`).join('\n  ')}`);
+    avisos.push(...comparacao.alargou.map(textoDoAlargamento));
     if (!comparacao.versaoBasta) avisos.push(`a mudança é ${comparacao.classe} e a versão ${o.versao} não sobe o bastante sobre a gravada`);
     /* a mesma versão montada de novo guarda o registro que tinha */
     const antes = antigo.manifesto, mesma = antes.versao === o.versao;
@@ -209,6 +210,7 @@ async function principal(argumentos) {
     console.log(`mudança: ${r.classe}${r.versaoBasta ? '' : ' (a versão não sobe o bastante)'}`);
     for (const [titulo, o] of [['entrou', r.entrou], ['saiu', r.saiu]]) for (const [g, l] of Object.entries(o)) console.log(`${titulo} em ${g}: ${l.join(', ')}`);
     for (const x of r.mudou) console.log(`mudou ${x}`);
+    for (const x of r.alargou) console.log(`aviso: ${textoDoAlargamento(x)}`);
     for (const x of r.quebras) console.log(`quebra ${x.chave}: ${x.texto}`);
     if (r.recusa) console.error(`recusado: ${r.recusa}`);
   }

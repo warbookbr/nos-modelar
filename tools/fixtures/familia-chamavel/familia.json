@@ -24,6 +24,6 @@
   "portas": [],
   "ferramentas": ["eixo"],
   "perguntas": {
-    "corpo": ["A parede tem a mesma espessura em toda a volta?"]
+    "corpo": ["Onde a espessura da parede muda, em volta da peça?"]
   }
 }

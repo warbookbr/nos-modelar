@@ -9,7 +9,7 @@ import { cinematicaDireta, giroDosEixos, lerClipe, posturaDeRepouso, prepararEsq
 import { cruz, distancia, escalar, girar, menos, soma, tamanho, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
 
 const centroDe = (V, vs) => vezes(vs.map((v) => V[v]).reduce(soma, [0, 0, 0]), 1 / vs.length);
-const normalDe = (V, [a, b, c]) => cruz(menos(V[b], V[a]), menos(V[c], V[a]));
+export const normalDe = (V, [a, b, c]) => cruz(menos(V[b], V[a]), menos(V[c], V[a]));
 /* a área da volta, pela soma dos produtos: vale para a volta que não é plana */
 const areaDaVolta = (V, vs) => { const c = centroDe(V, vs); return tamanho(vs.map((v, i) => cruz(menos(V[v], c), menos(V[vs[(i + 1) % vs.length]], c))).reduce(soma, [0, 0, 0])) / 2; };
 const triplo = (a, b, c) => escalar(a, cruz(b, c)) / 6;
@@ -34,6 +34,44 @@ function pedacosDe(faces) {
   const pai = new Map(); const raiz = (x) => { let q = x; while (pai.get(q) !== q) { pai.set(q, pai.get(pai.get(q))); q = pai.get(q); } return q; };
   for (const f of faces) { for (const v of f) if (!pai.has(v)) pai.set(v, v); pai.set(raiz(f[0]), raiz(f[1])); pai.set(raiz(f[1]), raiz(f[2])); }
   const l = new Map(); for (const f of faces) { const q = raiz(f[0]); if (!l.has(q)) l.set(q, []); l.get(q).push(f); } return [...l.values()];
+}
+
+/* A MANGA. A junta do ombro pode guardar volume e a manga, logo abaixo dele, achatar quando o braço sobe. A medida corta a pele de través do braço, a cada 15 mm de 15 a
+   90 mm do pivô, e compara a menor largura do contorno (o fecho dos pontos do corte) com a do repouso no mesmo lugar. Entram as faces que o braço pesa. */
+export const CORTES_DA_MANGA = Object.freeze([15, 30, 45, 60, 75, 90]);
+const PESO_DA_MANGA = 0.15, RAIO_DO_CORTE = 110;
+function eixoDoBraco(prep, postura, lado) {
+  const { posicoes } = cinematicaDireta(prep, postura); const a = vezes(posicoes[prep.indice.get(`braco.${lado}`)], 1000); return [a, unitario(menos(vezes(posicoes[prep.indice.get(`antebraco.${lado}`)], 1000), a))];
+}
+export function fechoConvexo(P) {
+  P.sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  const meia = (l) => { const h = []; for (const p of l) { while (h.length > 1) { const o = h.at(-2), a = h.at(-1); if ((a[0] - o[0]) * (p[1] - o[1]) - (a[1] - o[1]) * (p[0] - o[0]) > 0) break; h.pop(); } h.push(p); } h.pop(); return h; };
+  return [...meia(P), ...meia([...P].reverse())];
+}
+export const menorLargura = (H) => Math.min(...H.map((a, i) => { const b = H[(i + 1) % H.length], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.max(...H.map((p) => Math.abs((b[0] - a[0]) * (p[1] - a[1]) - (b[1] - a[1]) * (p[0] - a[0])) / L)); }));
+function corteDoBraco(V, faces, [origem, eixo], d) {
+  const c = soma(origem, vezes(eixo, d)); const u = unitario(cruz(eixo, Math.abs(eixo[2]) < 0.9 ? [0, 0, 1] : [1, 0, 0])), v = cruz(eixo, u); const P = [];
+  for (const f of faces) for (let i = 0; i < 3; i += 1) {
+    const a = V[f[i]], b = V[f[(i + 1) % 3]], x = escalar(menos(a, c), eixo), y = escalar(menos(b, c), eixo); if ((x < 0) === (y < 0)) continue;
+    const q = menos(soma(a, vezes(menos(b, a), x / (x - y))), c); if (tamanho(q) < RAIO_DO_CORTE) P.push([escalar(q, u), escalar(q, v)]);
+  }
+  return P.length > 2 ? menorLargura(fechoConvexo(P)) : null;
+}
+/** O que se calcula uma vez por malha: as faces de cada braço e a largura de cada corte em repouso. */
+export function mangaDaMalha(malha, prep) {
+  const repouso = posturaDosGiros(prep, {});
+  return Object.fromEntries(['E', 'D'].map((lado) => {
+    const doBraco = new Set([`braco.${lado}`, `meio-braco.${lado}`, `antebraco.${lado}`]); const peso = (v) => [...malha.pesos[v]].reduce((s, [n, w]) => s + (doBraco.has(n) ? w : 0), 0);
+    const faces = malha.faces.filter((f) => f.reduce((s, v) => s + peso(v), 0) / 3 > PESO_DA_MANGA); const eixo = eixoDoBraco(prep, repouso, lado);
+    return [lado, { faces, repouso: CORTES_DA_MANGA.map((d) => corteDoBraco(malha.vertices, faces, eixo, d)) }];
+  }));
+}
+/** A menor largura de cada braço na postura, sobre a de repouso no mesmo corte; `vertices` é a malha já deformada nela. */
+export function larguraDaManga(manga, prep, postura, vertices) {
+  return Object.fromEntries(Object.entries(manga).map(([lado, { faces, repouso }]) => {
+    const eixo = eixoDoBraco(prep, postura, lado);
+    return [lado, Math.min(...CORTES_DA_MANGA.map((d, i) => { const l = repouso[i] && corteDoBraco(vertices, faces, eixo, d); return l ? l / repouso[i] : Infinity; }))];
+  }));
 }
 
 /** A postura de graus nos eixos nomeados de cada osso: `{ 'coxa.E': { flexao: -90 } }`. */
@@ -74,8 +112,13 @@ function volumeDoPedaco(V, faces, beiras) {
   const c0 = centroDe(V, faces[0]); return [...faces.map((f) => f.map((v) => V[v])), ...tampasDe(V, faces, beiras)].reduce((s, f) => s + triplo(...f.map((p) => menos(p, c0))), 0);
 }
 
-/* o osso de que cada um é parte: o próprio, ou o do auxiliar */
-const donoDosOssos = (esqueleto) => new Map(esqueleto.ossos.map((o) => [o.nome, o.auxiliar?.de ?? o.nome]));
+/** O osso de que cada um é parte: o próprio, ou o do auxiliar. */
+export const donoDosOssos = (esqueleto) => new Map(esqueleto.ossos.map((o) => [o.nome, o.auxiliar?.de ?? o.nome]));
+/** O osso que mais pesa em cada ponto, com o peso do auxiliar somado ao do osso de que é parte; no empate, o primeiro nome em ordem alfabética. */
+export function donosDosPontos({ pesos }, esqueleto) {
+  const dono = donoDosOssos(esqueleto);
+  return pesos.map((w) => { const s = new Map(); for (const [n, x] of w) s.set(dono.get(n), (s.get(dono.get(n)) ?? 0) + x); return [...s].sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1))[0][0]; });
+}
 /* A cintura do trecho entre dois anéis vizinhos: a área da volta no meio dele, com os pontos nas retas de um anel ao outro. O anel de um osso só nunca muda de seção, e a
    torção estrangula entre os anéis. A dobra de β graus também fecha o meio, por cos(β/2), em qualquer trecho reto, e o volume já a mostra: ela sai da conta. */
 const normalDaVolta = (V, vs) => { const c = centroDe(V, vs); return unitario(vs.map((v, i) => cruz(menos(V[v], c), menos(V[vs[(i + 1) % vs.length]], c))).reduce(soma, [0, 0, 0])); };
@@ -101,7 +144,7 @@ export function juntasDaMalha(malha, esqueleto) {
 }
 
 /* a aresta de uma face que passa pelo miolo da outra */
-function fura(V, f, t) {
+export function fura(V, f, t) {
   return [0, 1, 2].some((i) => {
     const o = V[f[i]], d = menos(V[f[(i + 1) % 3]], o), a = V[t[0]], e1 = menos(V[t[1]], a), e2 = menos(V[t[2]], a), h = cruz(d, e2), det = escalar(e1, h); if (Math.abs(det) < 1e-9) return false;
     const s = menos(o, a), u = escalar(s, h) / det, q = cruz(s, e1), v = escalar(d, q) / det, r = escalar(e2, q) / det, m = 1e-4; return u > m && v > m && u + v < 1 - m && r > m && r < 1 - m;
@@ -165,7 +208,7 @@ export function medirPostura(malha, prep, postura, juntas = juntasDaMalha(malha,
 }
 
 /* a distância de um ponto a um triângulo */
-function atePlaca(p, [a, b, c]) {
+export function atePlaca(p, [a, b, c]) {
   const n = cruz(menos(b, a), menos(c, a)); const t = tamanho(n); if (t > 1e-9 && [[a, b], [b, c], [c, a]].every(([x, y]) => escalar(cruz(menos(y, x), menos(p, x)), n) >= 0)) return Math.abs(escalar(menos(p, a), n)) / t;
   return Math.min(...[[a, b], [b, c], [c, a]].map(([x, y]) => { const d = menos(y, x); const u = Math.min(1, Math.max(0, escalar(menos(p, x), d) / (escalar(d, d) || 1))); return distancia(p, soma(x, vezes(d, u))); }));
 }

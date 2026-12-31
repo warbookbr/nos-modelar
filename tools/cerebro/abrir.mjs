@@ -34,6 +34,7 @@ export const PORTA = Object.freeze({
   'borda-do-contorno': '.claude/skills/contorno-da-imagem/references/borda.md',
   'campos-da-prancha': '.claude/skills/prancha-dos-contornos/references/desenhista.md',
   'contrato-de-plano': { arquivo: 'docs/modelar/planos/README.md', secoes: ['Contrato de plano', 'Território dos planos ativos', 'O que o gate exige'] },
+  'corpo-com-ossos': 'docs/modelar/guias/modelar-corpo-com-ossos.md',
   'cotas-da-chapa': { arquivo: LATARIA, secoes: ['Medidas nos pontos de cota', 'Espessura e seus limites'] },
   'cotas-da-prancha': '.claude/skills/prancha-dos-contornos/references/cotas.md',
   'custo-de-modelar': 'docs/modelar/banco-de-provas/BANCO-DE-PROVAS.md',

@@ -12,6 +12,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { escolher, resolver } from '../../../tools/movimento/biblioteca.mjs';
 import { medirNoClipe } from './conferencia.js';
+import { golpeErguido } from '../../../tools/corpo/golpe-erguido.mjs';
 import { corpoDeBase } from './corpo-de-base.js';
 import { ESQUELETO_DO_CORPO as E } from './esqueleto.js';
 import { comEstado, malhaDaFicha } from './ficha.js';
@@ -23,7 +24,8 @@ import { deformar, facesCruzadas, juntasDaMalha, lerClipeDoCorpo, medirPostura, 
 import { POSES_EXTREMAS } from './poses-extremas.js';
 
 const prep = prepararEsqueleto(E);
-const clipe = (id) => resolver(escolher([id]))[0].clipe;
+/* o golpe-a cobrado da malha é o de braço quase na vertical, que sobe mais que o de hoje */
+const clipe = (id) => (id === 'golpe-a' ? golpeErguido() : resolver(escolher([id]))[0].clipe);
 const pessoa = (nome, regioes, estado) => {
   const f = JSON.parse(readFileSync(join(process.cwd(), 'procedural/familias/corpo/personagens', `${nome}.json`), 'utf8'));
   /* só as camadas: o que prende a forma aprovada não vale para a ficha mudada aqui */

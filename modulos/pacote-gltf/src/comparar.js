@@ -4,6 +4,7 @@
 import { canonico, lerJson, ordemDeTexto, recusar, sha256 } from './base.js';
 import { abrir, lerAcessor } from './documento.js';
 import { validarManifesto, validarTabela } from './manifesto.js';
+import { medirClipes } from './medidas.js';
 
 export const CLASSES = Object.freeze(['igual', 'correcao', 'menor', 'maior']);
 const GRUPOS = ['niveis', 'nos', 'malhas', 'ossos', 'materiais', 'clipes', 'eventos'];
@@ -12,7 +13,7 @@ function ler(arquivos, id) {
   const texto = arquivos.get(`${id}/pacote.json`) ?? recusar('manifesto-ausente', `Não há '${id}/pacote.json'.`);
   const m = validarManifesto(lerJson(texto, 'pacote.json'));
   const bytes = (caminho) => arquivos.get(`${id}/${caminho}`) ?? recusar('arquivo-ausente', `Falta '${caminho}'.`);
-  return { m, bytes };
+  return { m, bytes, arquivos };
 }
 const nomes = (m) => ({
   niveis: m.niveis.map((n) => n.nome),
@@ -38,7 +39,7 @@ function desvioDosNiveis(x, y) {
 /* o que a versão e o commit não contam */
 const semVersao = (m) => {
   const { versao: _, versaoAnterior: __, tabela: ___, origem: { commit: ____, ...origem }, arquivos, ...resto } = m;
-  return canonico({ ...resto, origem, arquivos: arquivos.filter((a) => a.papel !== 'relatorio') });
+  return canonico({ ...resto, clipes: resto.clipes.map(semMedidas), origem, arquivos: arquivos.filter((a) => a.papel !== 'relatorio') });
 };
 const numeros = (v) => v.split('.').map(Number);
 const menorQue = (a, b) => { const [x, y] = [numeros(a), numeros(b)]; const i = x.findIndex((v, k) => v !== y[k]); return i >= 0 && x[i] < y[i]; };
@@ -119,10 +120,33 @@ function faltaNaTabela(tabela, quebras, saiu, entrou) {
   return faltam;
 }
 
+/* as medidas de cada clipe: as gravadas e, no pacote que não as traz, as tiradas dos arquivos dele */
+function medidasDe(m, arquivos, bytes) {
+  const gravadas = new Map(m.clipes.filter((c) => c.medidas).map((c) => [c.id, c.medidas]));
+  const comum = m.esqueleto && arquivos.get(`comum/${m.esqueleto.classe}/clipes.glb`);
+  if (gravadas.size === m.clipes.length || !comum) return gravadas;
+  return new Map([...medirClipes(abrir(bytes(m.niveis[0].arquivo)), abrir(comum)), ...gravadas]);
+}
+const semMedidas = ({ medidas: _, ...c }) => c;
+
+/* o clipe que passou a ocupar mais de lado: o que o jogo decide por largura (porta, corredor) precisa ser revisto */
+function alargamentos(a, b, tabela) {
+  const x = medidasDe(a.m, a.arquivos, a.bytes), y = medidasDe(b.m, b.arquivos, b.bytes), r = [];
+  for (const c of a.m.clipes) {
+    const clipe = y.has(c.id) ? c.id : tabela?.clipes?.[c.id];
+    const antes = x.get(c.id), depois = y.get(clipe);
+    if (!antes || !depois) continue;
+    for (const campo of ['largura', 'ladoMaior']) if (depois[campo] > antes[campo]) r.push({ clipe, campo, antes: antes[campo], depois: depois[campo] });
+  }
+  return r;
+}
+const NOME_DA_MEDIDA = { largura: 'a largura no ciclo', ladoMaior: 'o lado maior a partir do eixo' };
+export const textoDoAlargamento = (x) => `o clipe '${x.clipe}' alargou: ${NOME_DA_MEDIDA[x.campo]} foi de ${x.antes.toFixed(3)} para ${x.depois.toFixed(3)} m`;
+
 /**
  * @param {{antes: {arquivos: Map, id: string}, depois: {arquivos: Map, id: string}, tabela?: object|null}} o
  *   `tabela`: `{ nos?: {antigo: novo|null}, malhas?, ossos?, materiais?, clipes?, niveis?, eventos?, aceitas?: [chave] }`
- * @returns {{classe, entrou, saiu, mudou, quebras: {chave, texto}[], maiorDesvioMm, versaoBasta, rebaixada, aceita, recusa?}}
+ * @returns {{classe, entrou, saiu, mudou, alargou: {clipe, campo, antes, depois}[], quebras: {chave, texto}[], maiorDesvioMm, versaoBasta, rebaixada, aceita, recusa?}}
  */
 export function compararPacotes({ antes, depois, tabela = null }) {
   if (tabela) validarTabela(tabela);
@@ -156,7 +180,7 @@ export function compararPacotes({ antes, depois, tabela = null }) {
   }
   for (const c of a.m.clipes) {
     const n = b.m.clipes.find((x) => x.id === c.id);
-    if (n && canonico(c) !== canonico(n)) mudou.push(`clipe '${c.id}': ${c.duracao === n.duracao ? 'valores' : `duração de ${c.duracao} para ${n.duracao} s`}`);
+    if (n && canonico(semMedidas(c)) !== canonico(semMedidas(n))) mudou.push(`clipe '${c.id}': ${c.duracao === n.duracao ? 'valores' : `duração de ${c.duracao} para ${n.duracao} s`}`);
   }
   for (const x of a.m.materiais) {
     const n = b.m.materiais.find((y) => y.id === x.id);
@@ -178,5 +202,5 @@ export function compararPacotes({ antes, depois, tabela = null }) {
       if (faltam.length) recusa = `a tabela não aceita ${faltam.join(', ')}`;
     }
   }
-  return { classe, entrou, saiu, mudou, quebras, maiorDesvioMm, versaoBasta: subiu >= CLASSES.indexOf(classe), rebaixada, aceita: !recusa, ...(recusa ? { recusa } : {}) };
+  return { classe, entrou, saiu, mudou, alargou: alargamentos(a, b, tabela), quebras, maiorDesvioMm, versaoBasta: subiu >= CLASSES.indexOf(classe), rebaixada, aceita: !recusa, ...(recusa ? { recusa } : {}) };
 }

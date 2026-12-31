@@ -1,0 +1,199 @@
+/* realista-conferencia.js — o que a medida dos movimentos não vê: cada junta 3 graus para cada lado nas poses-chave, o curso inteiro das juntas do pescoço, que nenhum movimento usa, casca solta dentro do próprio osso e vão que deixa ver através do
+   robô nas emendas do pescoço, da cintura, do ombro e do quadril. Milímetro e grau. */
+import { cinematicaDireta, lerClipe, prepararEsqueleto } from '../../../modulos/movimento/src/cinematica.js';
+import { GRAU, compor, giroNoEixo, menos, soma, unitario, cruz, vezes, escalar } from '../../../modulos/movimento/src/vetor.js';
+import { LIMITE, amostras, arvore, par, perto, posto, prepararContato, voltas } from './realista-contato.js';
+import { clipeComDedos } from './realista.js';
+
+export const DESVIO = 3, ENCOSTO = 0.6;
+/* o movimento e a fração da duração de cada pose-chave */
+export const POSES_CHAVE = Object.freeze([['parado', 0], ['andar', 0.05], ['andar', 0.3], ['andar', 0.55], ['andar', 0.8], ['virar', 0.3], ['virar', 0.7], ['agachar', 0.5], ['pegar', 0.62], ['medir', 0.5], ['desligar', 1]]);
+
+/* a pior entrada por par entre o que a junta `i` move e o resto, na postura dada */
+function medidaDeContato(robo, pecas) {
+  const ossos = robo.motores.ossos, prep = prepararEsqueleto(robo.motores), preparadas = prepararContato(ossos, pecas), pior = new Map();
+  const desce = ossos.map((_, i) => { const l = [i]; for (let j = i; prep.pai[j] >= 0; j = prep.pai[j]) l.push(prep.pai[j]); return new Set(l); });
+  const contar = (i, postura, onde) => {
+    const corpo = cinematicaDireta(prep, postura), resto = preparadas.filter((q) => !desce[q.i].has(i)), meios = new Map(resto.map((q) => [q, posto(q, corpo)]));
+    for (const a of preparadas.filter((q) => desce[q.i].has(i))) {
+      const m = posto(a, corpo);
+      for (const b of resto) {
+        if (Math.hypot(...menos(m, meios.get(b))) > a.raio + b.raio) continue;
+        const mm = par(a, b, corpo, LIMITE);
+        if (mm <= LIMITE) continue;
+        const k = `${a.nome} | ${b.nome}`;
+        if (mm > (pior.get(k)?.mm ?? 0)) pior.set(k, { a: a.nome, b: b.nome, mm, onde });
+      }
+    }
+  };
+  return { prep, preparadas, pior, contar };
+}
+
+export const JUNTAS_DO_PESCOCO = Object.freeze(['pescoco', 'cabeca']);
+
+/** Cada junta do pescoço de um limite declarado ao outro, de `passo` em `passo` graus, com a outra nos dois limites e no zero, sobre o repouso. */
+export function contatoNoCursoDoPescoco(robo, { passo = 5, pecas = robo.blocos } = {}) {
+  const ossos = robo.motores.ossos, { prep, pior, contar } = medidaDeContato(robo, pecas);
+  const repouso = lerClipe(prep, { duracao: 1, repete: false, canais: [] }).postura(0);
+  const juntas = JUNTAS_DO_PESCOCO.map((nome) => { const i = ossos.findIndex((o) => o.nome === nome); return { i, nome, eixo: Object.values(ossos[i].eixos)[0], limite: Object.values(ossos[i].limites)[0] }; });
+  for (const [a, b] of [juntas, [...juntas].reverse()]) {
+    const [de, ate] = a.limite, n = Math.ceil((ate - de) / passo);
+    for (const fixo of [...b.limite, 0]) for (let k = 0; k <= n; k += 1) {
+      const graus = de + ((ate - de) * k) / n, giros = [...repouso.giros];
+      giros[a.i] = compor(giros[a.i], giroNoEixo(a.eixo, graus * GRAU));
+      giros[b.i] = compor(giros[b.i], giroNoEixo(b.eixo, fixo * GRAU));
+      contar(a.i, { giros, translacoes: repouso.translacoes }, `${a.nome} ${Math.round(graus)}, ${b.nome} ${fixo}`);
+    }
+  }
+  return [...pior.values()].sort((x, y) => y.mm - x.mm);
+}
+
+/** Cada junta `graus` para cada lado nas poses-chave: a pior entrada por par de peças, só entre o que a junta move e o resto. */
+export function contatoComFolga(robo, { graus = DESVIO, poses = POSES_CHAVE, juntas = null, pecas = robo.blocos } = {}) {
+  const ossos = robo.motores.ossos, { prep, preparadas, pior, contar } = medidaDeContato(robo, pecas);
+  for (const [id, parte] of poses) {
+    const mov = robo.movimentos.find((m) => m.id === id), clipe = clipeComDedos(mov, robo.motores), postura = lerClipe(prep, clipe).postura(parte * clipe.duracao);
+    for (let i = 1; i < ossos.length; i += 1) {
+      /* os dedos ficam na pose do movimento: no pegar e no medir eles já encostam */
+      if (juntas ? !juntas.includes(ossos[i].nome) : /^(indicador|medio|anelar|minimo|polegar)-/.test(ossos[i].nome)) continue;
+      for (const lado of [-graus, graus]) {
+        const giros = [...postura.giros];
+        giros[i] = compor(giros[i], giroNoEixo(Object.values(ossos[i].eixos)[0], lado * GRAU));
+        contar(i, { giros, translacoes: postura.translacoes }, `${id}@${parte} ${ossos[i].nome} ${lado > 0 ? '+' : ''}${lado}`);
+      }
+    }
+  }
+  return [...pior.values()].sort((a, b) => b.mm - a.mm);
+}
+
+/* as cascas fechadas de uma peça, pelos vértices ligados */
+function cascas({ vertices, faces }) {
+  const pai = vertices.map((_, i) => i), raiz = (i) => { while (pai[i] !== i) { pai[i] = pai[pai[i]]; i = pai[i]; } return i; };
+  for (const [a, b, c] of faces) { pai[raiz(a)] = raiz(b); pai[raiz(c)] = raiz(b); }
+  const por = new Map();
+  for (const f of faces) { const k = raiz(f[0]); (por.get(k) ?? por.set(k, []).get(k)).push(f); }
+  return [...por.values()];
+}
+
+/** As cascas que não se ligam, por encosto ou entrada, ao corpo principal do osso delas. O motor conta no osso que ele faz girar e no pai. */
+export function pecasSoltas(pecas, { encosto = ENCOSTO } = {}) {
+  const por = new Map();
+  for (const q of pecas) for (const [k, faces] of cascas(q).entries()) {
+    const c = { nome: q.nome, casca: k, vertices: q.vertices, faces }, usados = [...new Set(faces.flat())], v = usados.map((i) => q.vertices[i]);
+    c.no = arvore(faces.map((f) => f.map((i) => q.vertices[i])));
+    c.pontos = amostras({ vertices: v, faces: faces.map((f) => f.map((i) => usados.indexOf(i))) }, 2);
+    for (const osso of q.motor ? [q.osso, q.motor.osso] : [q.osso]) (por.get(osso) ?? por.set(osso, []).get(osso)).push(c);
+  }
+  const caixas = (a, b) => [0, 1, 2].every((e) => a.no.caixa[0][e] <= b.no.caixa[1][e] + encosto && a.no.caixa[1][e] >= b.no.caixa[0][e] - encosto);
+  const toca = (a, b) => a.pontos.some((p) => [0, 1, 2].every((e) => p[e] >= b.no.caixa[0][e] - encosto && p[e] <= b.no.caixa[1][e] + encosto) && (perto(b.no, p, encosto ** 2 * 1.001) <= encosto ** 2 || voltas(b.no, p) !== 0));
+  const ligadas = new Set(), soltas = [];
+  for (const [osso, lista] of por) {
+    const vistas = new Set(), grupos = [];
+    for (const semente of lista) {
+      if (vistas.has(semente)) continue;
+      const grupo = [semente]; vistas.add(semente);
+      for (let i = 0; i < grupo.length; i += 1) for (const b of lista) if (!vistas.has(b) && caixas(grupo[i], b) && (toca(grupo[i], b) || toca(b, grupo[i]))) { vistas.add(b); grupo.push(b); }
+      grupos.push(grupo);
+    }
+    /* o corpo principal é o de mais triângulos: pela contagem de cascas, um punhado de parafusos passaria à frente */
+    const peso = (g) => g.reduce((s, c) => s + c.faces.length, 0);
+    grupos.sort((a, b) => peso(b) - peso(a));
+    for (const c of grupos[0]) ligadas.add(c);
+    /* o motor repartido entre dois ossos vale se prender em um deles */
+    for (const c of grupos.slice(1).flat()) soltas.push({ osso, c });
+  }
+  const achadas = new Map();
+  for (const { osso, c } of soltas) {
+    if (ligadas.has(c)) continue;
+    const mm = Math.sqrt(Math.min(...por.get(osso).filter((b) => ligadas.has(b)).map((b) => c.pontos.reduce((m, p) => perto(b.no, p, m), 1e12)), 1e12));
+    const k = c.nome, antes = achadas.get(k) ?? { peca: c.nome, osso, cascas: 0, mm: 0 };
+    achadas.set(k, { ...antes, cascas: antes.cascas + 1, mm: Math.max(antes.mm, mm) });
+  }
+  return [...achadas.values()].sort((a, b) => b.mm - a.mm);
+}
+
+/* o raio de `p` na direção `d` acerta o triângulo? */
+function acerta(no, p, d) {
+  const [lo, hi] = no.caixa;
+  let t0 = -Infinity, t1 = Infinity;
+  for (let e = 0; e < 3; e += 1) {
+    if (Math.abs(d[e]) < 1e-12) { if (p[e] < lo[e] || p[e] > hi[e]) return false; continue; }
+    const a = (lo[e] - p[e]) / d[e], b = (hi[e] - p[e]) / d[e];
+    t0 = Math.max(t0, Math.min(a, b)); t1 = Math.min(t1, Math.max(a, b));
+  }
+  if (t0 > t1) return false;
+  if (no.filhos) return acerta(no.filhos[0], p, d) || acerta(no.filhos[1], p, d);
+  return no.tris.some(([a, b, c]) => {
+    const u = menos(b, a), v = menos(c, a), h = cruz(d, v), det = escalar(u, h);
+    if (Math.abs(det) < 1e-9) return false;
+    const s = menos(p, a), x = escalar(s, h) / det, q = cruz(s, u), y = escalar(d, q) / det;
+    return x >= -1e-6 && y >= -1e-6 && x + y <= 1 + 1e-6 && escalar(v, q) / det >= 0;
+  });
+}
+
+/** As emendas olhadas: a janela `x` e `y` em mm, no plano que passa pelo eixo, e os rumos em graus (0 é de frente). */
+export function janelasDasEmendas({ arranjo }) {
+  const { p, motores, pescoco, cabeca } = arranjo, abrir = motores['quadril-abrir.E'], inclinar = motores['ombro-inclinar.E'];
+  /* as duas faces de cada motor de giro do lado esquerdo, por onde o membro gira: vistas de frente e de lado, numa janela que cabe dentro do motor */
+  const giros = ['coxa.E', 'braco.E', 'mao.E'].flatMap((osso) => {
+    const q = motores[osso], meia = q.diametro / 2 - 6;
+    return [['de cima', 1], ['de baixo', -1]].map(([face, s]) => {
+      const y = q.centro[1] + (s * q.espessura) / 2;
+      return { nome: `${osso} ${face}`, x: [q.centro[0] - meia, q.centro[0] + meia], y: [y - 4, y + 4], rumos: [0, 90] };
+    });
+  });
+  return [
+    ...giros,
+    { nome: 'pescoço', x: [-14, 14], y: [pescoco - 30, cabeca], rumos: [0, 35, 90] },
+    { nome: 'cintura', x: [-25, 25], y: [motores.tronco.centro[1] - 25, p.cintura + 90], rumos: [0, 35, 90] },
+    { nome: 'ombro', x: [inclinar.centro[0] - 15, p.ladoDoOmbro - 10], y: [p.ombro - 18, p.ombro + 18], rumos: [0, 180] },
+    { nome: 'quadril', x: [p.ladoDoQuadril - abrir.diametro / 2 - 12, p.ladoDoQuadril], y: [p.quadril - 18, p.quadril + 18], rumos: [0, 180] },
+  ];
+}
+
+/** Em cada emenda, no repouso, quantos raios de uma grade de `passo` mm atravessam o robô sem bater em nada. */
+export function vaosNasEmendas(robo, { pecas = robo.blocos, passo = 1.5 } = {}) {
+  const todas = arvore(pecas.flatMap((q) => q.faces.map((f) => f.map((i) => q.vertices[i]))));
+  return janelasDasEmendas(robo).map(({ nome, x, y, rumos }) => {
+    let raios = 0, vazados = 0;
+    for (const rumo of rumos) {
+      const d = [Math.sin(rumo * GRAU), 0, Math.cos(rumo * GRAU)], lado = [Math.cos(rumo * GRAU), 0, -Math.sin(rumo * GRAU)];
+      const centro = [(x[0] + x[1]) / 2, 0, 0], meia = (x[1] - x[0]) / 2;
+      for (let u = -meia; u <= meia; u += passo) for (let h = y[0]; h <= y[1]; h += passo) {
+        const de = soma(soma(centro, vezes(lado, u + 0.013)), [0, h + 0.017, 0]);
+        raios += 1; if (!acerta(todas, soma(de, vezes(unitario(d), -600)), d)) vazados += 1;
+      }
+    }
+    return { nome, raios, vazados };
+  });
+}
+
+export const ALCANCE_DO_FURO = 3, FRENTE = 0.6;
+
+/** Cada `contorno-da-X` que aparece por cima de `X`, a peça que ele emoldura: quantos pontos à vista do contorno têm a face de `X` logo atrás, e a maior altura em mm. Os dois são do mesmo osso,
+ * e por isso nenhuma medida de contato os compara. Só contam as faces viradas para fora do osso, e não as beiradas. */
+export function contornosQueFuram(pecas, { passo = 2 } = {}) {
+  const meio = (V) => vezes(V.reduce((s, v) => soma(s, v), [0, 0, 0]), 1 / V.length), triangulos = (q) => q.faces.map((f) => f.map((i) => q.vertices[i]));
+  return pecas.filter((q) => q.nome.startsWith('contorno-da-')).flatMap((q) => {
+    const dona = pecas.find((x) => x.nome === q.nome.slice('contorno-da-'.length));
+    if (!dona) return [{ peca: q.nome, pontos: 0, mm: null }];
+    const doOsso = pecas.filter((x) => x.osso === q.osso), todas = arvore(doOsso.flatMap(triangulos));
+    const [dx, , dz] = menos(meio(dona.vertices), meio(doOsso.flatMap((x) => x.vertices))), fora = unitario([dx, 0, dz]);
+    const deFrente = (x) => triangulos(x).map((t) => ({ t, n: cruz(menos(t[1], t[0]), menos(t[2], t[0])) })).filter(({ n }) => Math.hypot(...n) > 1e-9).map(({ t, n }) => ({ t, n: unitario(n) })).filter(({ n }) => escalar(n, fora) > FRENTE);
+    const faces = deFrente(dona);
+    let pontos = 0, mm = 0;
+    for (const { t: [a, b, d], n } of deFrente(q)) {
+      const u = menos(b, a), v = menos(d, a), k = Math.max(2, Math.ceil(Math.max(Math.hypot(...u), Math.hypot(...v)) / passo));
+      for (let i = 0; i <= k; i += 1) for (let j = 0; i + j <= k; j += 1) {
+        const p = soma(a, soma(vezes(u, i / k), vezes(v, j / k)));
+        /* a altura de p sobre a face de X, pelo raio que volta contra a normal do contorno */
+        const alturas = faces.flatMap((f) => {
+          const longe = escalar(menos(p, f.t[0]), f.n) / escalar(f.n, n), no = menos(p, vezes(n, longe));
+          return longe > 0.05 && longe < ALCANCE_DO_FURO && [0, 1, 2].every((e) => escalar(cruz(menos(f.t[(e + 1) % 3], f.t[e]), menos(no, f.t[e])), f.n) >= -1e-6) ? [longe] : [];
+        });
+        if (alturas.length && !acerta(todas, soma(p, vezes(n, 0.02)), n)) { pontos += 1; mm = Math.max(mm, ...alturas); }
+      }
+    }
+    return pontos ? [{ peca: q.nome, pontos, mm }] : [];
+  });
+}

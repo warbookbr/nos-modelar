@@ -1,4 +1,7 @@
-/* ajuste.js — a mudança pequena sobre um clipe já resolvido, sem reescrever o movimento: afastar um braço e encurtar o fim. O clipe de origem não é alterado.
+/* ajuste.js — a mudança pequena ao lado de um movimento, sem reescrevê-lo: trocar giros em poses-chave, antes de resolver; afastar um braço e encurtar o fim, sobre o
+ * clipe já resolvido. O movimento e o clipe de origem não são alterados.
+ *
+ * `poses` dá, por tempo de pose-chave e por osso, os eixos que mudam, em graus: `{ "0.48": { "ombro.D": { "elevacao": -10 } } }`. O que a pose já declara nos outros eixos fica.
  *
  * `bracos` dá, por osso, quantos graus ele se afasta do corpo: `abre` gira em volta do eixo da frente (o braço pendurado sai para o lado) e `gira`, em volta do eixo
  * vertical (o braço estendido à frente sai para o lado). O positivo afasta nos dois lados, e o lado é o do nome do osso (`.E` ou `.D`). O valor é um número, para o clipe
@@ -92,4 +95,21 @@ export function ajustarClipe(clipe, ajuste, esqueleto) {
     eventos: clipe.eventos.map((e) => ({ ...e, tempo: novo(e.tempo) })),
     deslocamento: clipe.deslocamento.map(([t, p]) => [novo(t), p]),
   }, esqueleto);
+}
+
+/** O movimento com os giros trocados nas poses-chave citadas; sem troca, o próprio. */
+export function ajustarMovimento(movimento, poses, esqueleto) {
+  if (!poses) return movimento;
+  if (movimento.tipo !== 'poses') nao(`"${movimento.id}" não é um movimento de poses, e poses só serve a ele`);
+  const novo = structuredClone(movimento);
+  for (const [tempo, ossos] of Object.entries(poses)) {
+    const pose = novo.poses.find((p) => p.tempo === Number(tempo));
+    if (!pose) nao(`"${movimento.id}" não tem pose em ${tempo} s; tem em ${novo.poses.map((p) => p.tempo).join(', ')}`);
+    for (const [n, eixos] of Object.entries(ossos)) {
+      const osso = esqueleto.ossos.find((o) => o.nome === n);
+      for (const [e, v] of Object.entries(eixos)) if (!osso?.eixos?.[e] || !Number.isFinite(v)) nao(`pose ${tempo}: "${n}".${e} pede um osso e um eixo do esqueleto, em graus`);
+      pose.giros = { ...pose.giros, [n]: { ...pose.giros?.[n], ...eixos } };
+    }
+  }
+  return novo;
 }

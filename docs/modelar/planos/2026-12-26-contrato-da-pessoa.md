@@ -61,8 +61,8 @@ ENVOLVER as medidas de deformação e a página do corpo. REFATORAR a ficha para
 1. Lugar, superfície e os três corpos, com a página dos lugares marcados. Revisão adversária no fim.
 2. Página do lote, com 12 pessoas de hoje.
 3. Ficha `@2` e migração, depois da pintura. Revisão adversária no fim.
-4. Posturas de prova, matriz e sorteio, depois de os clipes corrigidos serem aprovados.
-5. Guia, gate de importação e fechamento.
+4. Posturas de prova, matriz e sorteio, depois de os clipes corrigidos serem aprovados. O sorteio reserva sementes que nenhum ajuste usa, compara duas versões com as mesmas sementes e responde o número que a fatia 11 do [corpo por nível](2026-12-26-corpo-por-nivel.md) pede. Os dois testes que hoje sorteiam por conta própria, `ombro-sorteio.test.mjs` e `mao-sorteio.test.mjs`, passam a usá-lo. Vários processos e retomada só entram se as posturas não baixarem o tempo a 1,5 s por pessoa.
+5. Guia, gate de importação e fechamento. A página do lote passa a mostrar também o que espera decisão, com imagem ou animação, antes e depois e a recomendação, no máximo três itens por vez, e a resposta fica presa à versão mostrada.
 
 ## Riscos e parada
 
@@ -75,7 +75,7 @@ Fatias 1 e 2, 2026-12-26: 26 lugares nomeados, a superfície e os três corpos d
 
 Correções da revisão das fatias 1 e 2, 2026-12-26: 27 lugares, "fora" espelhado e contínuo em qualquer ângulo, resposta que diz o osso e os pesos, peça com espessura, e o lote preso ao sha256 dos movimentos.
 
-Fatia 3, 2026-12-26: `modelar.humanoide@2` com medidas em milímetro conferidas entre si, idade obrigatória, versão por camada e sha256 e aprovação por nível. As quatro fichas migram com a mesma malha, pesos, cores e imagem nas quatro versões. Menor de 18 só passa vivo, coberto e sem ferida. O validador confia no `cobre` que a roupa declara; o gerador de corpo novo compara com a malha antes de atender menor, como o de hoje. As fatias 4 e 5 esperam a pessoa escolher os movimentos.
+Fatia 3, 2026-12-26: `modelar.humanoide@2` com medidas em milímetro conferidas entre si, idade obrigatória, versão por camada e sha256 e aprovação por nível. As quatro fichas migram com a mesma malha, pesos, cores e imagem nas quatro versões. Menor de 18 só passa vivo, coberto e sem ferida. O validador confia no `cobre` que a roupa declara; o gerador de corpo novo compara com a malha antes de atender menor, como o de hoje. A pessoa escolheu os 13 clipes em 2026-12-27, como registra o [pacote para o jogo](2026-12-26-pacote-para-o-jogo.md), e a fatia 4 pode começar. Ela vem antes da fatia 11 do [corpo por nível](2026-12-26-corpo-por-nivel.md), que usa o sorteio dela, e a 5 vem depois da 4.
 
 ## Fechamento
 

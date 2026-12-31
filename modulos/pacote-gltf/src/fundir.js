@@ -3,6 +3,7 @@
    A fusão é dentro de cada malha: nó e malha são identidade, e juntar dois mudaria o que o jogo já referencia. */
 import { canonico, ordemDeTexto, recusar, sha256 } from './base.js';
 import { compactar, planoDe, QUANTIZACAO } from './compactar.js';
+import { recomprimirPng } from './png.js';
 import { ALVO_INDICES, ALVO_VERTICES, Escritor, conferirNomes, lerAcessor, valorDe } from './documento.js';
 
 export const NOME_DA_CENA = 'objeto';
@@ -40,7 +41,7 @@ const juntarTipados = (lista) => {
 };
 
 /** O .glb do nível a partir do documento aberto. */
-export function arquivoDoNivel(doc, desviosDe = null) {
+export function arquivoDoNivel(doc, desviosDe = null, { pesos8 = false } = {}) {
   const { json } = doc;
   conferirNomes(json);
   if (!json.meshes?.length) recusar('sem-malha', 'O arquivo não tem malha.');
@@ -62,7 +63,7 @@ export function arquivoDoNivel(doc, desviosDe = null) {
   const porVertice = (chave) => cores.get(chave).deVertice || cores.get(chave).vistas.size > 1;
 
   const escritor = new Escritor();
-  const plano = planoDe(doc), desvios = {};
+  const plano = planoDe(doc, { pesos8 }), desvios = {};
   let quantizado = false;
   const materiais = [];
   const indiceDoMaterial = new Map();
@@ -149,7 +150,8 @@ export function arquivoDoNivel(doc, desviosDe = null) {
   const skins = json.skins?.map((s) => ({ ...s, ...(s.inverseBindMatrices === undefined ? {} : { inverseBindMatrices: escritor.acessor(lerAcessor(doc, s.inverseBindMatrices)) }) }));
   const images = json.images?.map((i) => {
     const v = json.bufferViews[i.bufferView];
-    return { ...i, bufferView: escritor.vista(doc.bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength)) };
+    const bytes = doc.bin.subarray(v.byteOffset ?? 0, (v.byteOffset ?? 0) + v.byteLength);
+    return { ...i, bufferView: escritor.vista(i.mimeType === 'image/png' ? recomprimirPng(bytes) : bytes) };
   });
   const usadas = (json.extensionsUsed ?? []).filter((e) => !e.startsWith('KHR_materials_') || JSON.stringify(materiais).includes(`"${e}"`));
   const exigidas = [...(json.extensionsRequired ?? []), ...(quantizado && !json.extensionsRequired?.includes(QUANTIZACAO) ? [QUANTIZACAO] : [])];

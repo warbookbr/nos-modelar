@@ -1,7 +1,7 @@
 /* O pintor do personagem: mesma imagem em toda geração, emenda sem corte, poucos tons por material e recusa do que não existe.
  * ---
  * defeito: imagem que muda sem a ficha mudar ou de uma máquina para outra, beira de roupa ou de lábio dividindo o pixel com o vizinho e saindo borrada, cor que salta na emenda entre duas ilhas, material com tom demais, ruído fino, campo ou valor inválido que passa, importar a família gerar malha
- * escopo: [procedural/familias/corpo/pintor.js, procedural/familias/corpo/beiras-da-imagem.js, procedural/familias/corpo/pintor-pele.js, procedural/familias/corpo/pintor-roupa.js, procedural/familias/corpo/pintor-lugares.js, modulos/textura/]
+ * escopo: [procedural/familias/corpo/pintor.js, procedural/familias/corpo/beiras-da-imagem.js, procedural/familias/corpo/pintor-pele.js, procedural/familias/corpo/pintor-roupa.js, procedural/familias/corpo/pintor-lugares.js, procedural/familias/corpo/pintor-mao.js, modulos/textura/]
  * camada: lento
  * teto: 40
  * origem: plano dos humanoides com variações, fatia 4, 2026-12-26
@@ -52,12 +52,40 @@ function tons(m, img, zona) {
   return { grandes: grandes.length, cobrem: grandes.reduce((a, b) => a + b, 0) / total };
 }
 
+/* a cor em dez pontos de cada face dos dedos, com o quanto ela olha para as costas do dedo e a que distância da ponta fica */
+const PONTOS = [0, 1, 2, 3].flatMap((i) => Array.from({ length: 4 - i }, (_, j) => [i, j, 3 - i - j].map((x) => (x + 0.5) / 4.5)));
+function nosDedos(f) {
+  const m = malha(f), img = pintarPersonagem(f, { malha: m }), L = img.largura; const V = m.vertices;
+  return m.aneis.filter((a) => a.ponta !== undefined).flatMap((a) => {
+    const ilha = `${a.tubo.split('/')[1]}.${a.tubo.includes('*') ? 'D' : 'E'}`, s = ilha.endsWith('E') ? 1 : -1, P = V[a.ponta]; const eixo = P.map((x, e) => x - a.vs.reduce((k, v) => k + V[v][e], 0) / a.vs.length), t2 = eixo.reduce((k, x) => k + x * x, 0), pe = (s * eixo[0] + eixo[1]) * Math.SQRT1_2 / t2, cima = [s * Math.SQRT1_2, Math.SQRT1_2, 0].map((x, e) => x - pe * eixo[e]);
+    return m.faces.flatMap((t, i) => {
+      if (m.ilhas[i] !== ilha) return []; const [p, q, r] = t.map((v) => V[v]), u = q.map((x, e) => x - p[e]), w = r.map((x, e) => x - p[e]), n = [u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0]];
+      return PONTOS.map((b) => {
+        const c = p.map((x, e) => b[0] * x + b[1] * q[e] + b[2] * r[e]), [x, y] = [0, 1].map((e) => Math.floor(L * m.cantos[i].reduce((k, z, j) => k + b[j] * z[e], 0)));
+        return { ilha, costas: n.reduce((k, x, e) => k + x * cima[e], 0) / Math.hypot(...n) / Math.hypot(...cima), longe: Math.hypot(...c.map((z, e) => z - P[e])), cor: [...img.rgba.slice(4 * (y * L + x), 4 * (y * L + x) + 3)] };
+      });
+    });
+  });
+}
+const vermelho = ([r, g, b]) => r > 55 && r > 1.9 * Math.max(g, b);
+
+describe('a mão pintada', () => {
+  it('sugere a unha nas costas da ponta de cada dedo, mais clara no vivo e mais escura no morto', () => {
+    const luz = (l) => l.reduce((s, x) => s + x.cor[0] + x.cor[1] + x.cor[2], 0) / (3 * l.length); const limpo = (f) => com(f, (c, g) => { g.id += '-limpo'; g.forma = 'sem-aprovacao'; delete g.aprovacao; c.pintura = { ...resolver(f).camadas.pintura }; c.pintura.detalhes = { ...c.pintura.detalhes, ...LIMPO }; });
+    for (const [f, sinal] of [[P, 1], [limpo(Z), -1]]) { const l = nosDedos(f).filter((x) => x.costas > 0.45); for (const ilha of new Set(l.map((x) => x.ilha))) { const d = l.filter((x) => x.ilha === ilha), unha = d.filter((x) => x.longe < 9), resto = d.filter((x) => x.longe > 25); expect(unha.length, ilha).toBeGreaterThan(0); expect(sinal * (luz(unha) - luz(resto)), `${f.id} ${ilha}`).toBeGreaterThan(8); } }
+  });
+  it('o sangue do dedo fica do lado da palma, em alguns dedos e não em todos, e a pessoa viva não o tem', () => {
+    const l = nosDedos(Z), com_ = l.filter((x) => vermelho(x.cor)); expect(com_.length).toBeGreaterThan(5); expect(com_.filter((x) => x.costas > 0.5)).toEqual([]); const quais = new Set(com_.map((x) => x.ilha)).size; expect(quais).toBeGreaterThan(1); expect(quais).toBeLessThan(8);
+    expect(nosDedos(P).filter((x) => vermelho(x.cor))).toEqual([]);
+  });
+});
+
 describe('o pintor', () => {
   it('faz sempre os mesmos bytes, o sha256 é o gravado ao lado da ficha, e o mesmo com o último bit da raiz trocado', () => {
     const certo = [shaDaImagem(Z), shaDaImagem(P)]; expect(certo).toEqual([Z.imagem, P.imagem]); expect([shaDaImagem(Z), shaDaImagem(P)]).toEqual(certo);
     const reais = ['sqrt', 'hypot'].map((n) => [n, Math[n]]); let k = 0;
     try { for (const [n, f] of reais) Math[n] = (...a) => { k += 1; return f(...a) * (1 + [-1, 0, 1][k % 3] * Number.EPSILON); }; expect([shaDaImagem(Z), shaDaImagem(P)]).toEqual(certo); } finally { for (const [n, f] of reais) Math[n] = f; }
-    for (const nome of ['pintor', 'pintor-pele', 'pintor-roupa', 'pintor-lugares']) expect(readFileSync(new URL(`./${nome}.js`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), nome).not.toMatch(/Math\.(sin|cos|tan|atan|asin|acos|exp|log|pow|hypot|random)|\*\*|Date\./);
+    for (const nome of ['pintor', 'pintor-pele', 'pintor-roupa', 'pintor-lugares', 'pintor-mao']) expect(readFileSync(new URL(`./${nome}.js`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, ''), nome).not.toMatch(/Math\.(sin|cos|tan|atan|asin|acos|exp|log|pow|hypot|random)|\*\*|Date\./);
   });
   it('o material do personagem gera a mesma imagem que o pintor, de 512 por 512, no lado que se pedir', () => {
     const img = gerarImagemDeCor({ gerador: 'personagem', ficha: P }); expect([img.largura, img.altura]).toEqual([512, 512]); expect(Buffer.compare(Buffer.from(pngInteiro(img)), Buffer.from(pngInteiro(pintarPersonagem(P))))).toBe(0);

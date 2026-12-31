@@ -54,12 +54,13 @@ ENVOLVER a superfície publicada e as posturas de prova do plano do contrato. US
 6. Os quatro personagens salvos guardam o sha256, e duas gerações dão os mesmos bytes no Windows e no CI.
 7. A pessoa aprova a forma das 8 peças.
 8. Uma sessão nova, só com o guia, faz uma peça que passa em até 3 rodadas.
+9. A segunda peça de cada construção, por volume, casca e painel, sai só com ficha nova, sem arquivo `.js` alterado, e passa nos mesmos tetos nos três corpos.
 
 ## Fatias
 
 1. Conferente e provador, provados numa casca de teste com os defeitos plantados.
 2. Ficha e casca: camiseta, moletom e bermuda nos três corpos. Revisão adversária no fim, porque nasce um formato salvo.
-3. Painel: saia rodada, blazer aberto e jaleco andando e correndo. A pessoa julga o caimento.
+3. Painel: saia rodada, blazer aberto e jaleco andando e correndo. A pessoa julga o caimento. A pele à mostra é da medida, e o crítico recebe três perguntas, que passam pelo exame descrito no motor de pessoas. Onde a barra, a gola ou o punho parece pintado na pele, sem espessura? Que peças você vê, de fora para dentro, e onde uma some dentro da outra? De onde o pano pende, e em que quadro ele estica com a perna como borracha?
 4. Camadas, detalhes, calça e vestido; os pares; guia e fechamento.
 
 ## Riscos e parada

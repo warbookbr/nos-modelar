@@ -4,13 +4,13 @@
  * escopo: [procedural/familias/corpo/, tools/corpo/]
  * camada: lento
  * teto: 200
- * origem: plano dos humanoides com variações, fatia 2, 2026-12-26; desde a fatia 5 `guardar` e `conferir` rodam os treze movimentos
+ * origem: plano dos humanoides com variações, fatia 2, 2026-12-26; desde a fatia 10 do plano de corpo por nível `guardar` e `conferir` rodam todos os movimentos do corpo
  * prova: procedural/familias/corpo/ficha.test.mjs, casos "recusa" e "acusa"
  * --- */
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { PASTA, conferirSalvas, guardar, lerSalva, nomesSalvos, shasDa } from '../../../tools/corpo/fichas.mjs';
 import { escolher, resolver as resolverClipes } from '../../../tools/movimento/biblioteca.mjs';
 import { corpoDoPerfil } from './cabeca-no-corpo.js';
@@ -250,14 +250,10 @@ describe('as fichas salvas', () => {
     expect(conferirFicha(zumbi)).toEqual([]);
     const corrida = resolverClipes(escolher(['perseguir-b']));
     expect(conferirFicha(zumbi, { clipes: corrida.map((r) => r.clipe) })).toEqual(['perto: perseguir-b, canela.D: volume 0.70, abaixo de 0.70, em 0.03 s']);
-    /* nenhuma ficha da faixa cai nos 13 movimentos de hoje: o perseguir-b entra na lista que o `guardar` pede, e o que se prova é que ele confere o que ela traz */
-    vi.resetModules();
-    vi.doMock('../../../tools/corpo/biblioteca.mjs', async (original) => { const real = await original(); return { ...real, clipesDoZumbi: () => [...real.clipesDoZumbi(), ...corrida] }; });
-    const { guardar: guardarComEle } = await import('../../../tools/corpo/fichas.mjs');
-    vi.doUnmock('../../../tools/corpo/biblioteca.mjs');
+    /* o perseguir está entre os movimentos que o `guardar` mede, sem lista que alguém edite */
     emPastaDeProva((pasta) => {
       writeFileSync(join(pasta, 'zumbi-a.json'), serializar({ ...zumbi, id: 'zumbi-a', ...JSON.parse(JSON.stringify({ malha: salva('zumbi-a').malha, cores: salva('zumbi-a').cores, imagem: salva('zumbi-a').imagem })) }));
-      expect(() => guardarComEle('zumbi-a', { pasta, substituir: true })).toThrow(/perseguir-b, canela\.D: volume 0\.70, abaixo de 0\.70, em 0\.03 s/);
+      expect(() => guardar('zumbi-a', { pasta, substituir: true })).toThrow(/perseguir-b, canela\.D: volume 0\.70, abaixo de 0\.70, em 0\.03 s/);
     });
   });
 });

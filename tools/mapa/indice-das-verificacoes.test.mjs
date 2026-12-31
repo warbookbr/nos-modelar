@@ -64,6 +64,12 @@ describe('indice-das-verificacoes', () => {
     expect(falhas([24000, 24000, 24000])).toHaveLength(1); expect(rodar([COMPLETA], { pesos: { [COMPLETA]: 9 } }).falhas).toHaveLength(1);
   });
 
+  it('o teste encurtado passa na primeira execução dentro do teto, e a volta acima dele reprova', () => {
+    const falhas = (l) => rodar([COMPLETA], { historico: { [COMPLETA]: l } }).falhas;
+    expect(falhas([24000, 24000, 1000])).toEqual([]);
+    expect(falhas([24000, 24000, 1000, 3000])).toHaveLength(1);
+  });
+
   it('o script de shell traz o cabeçalho nas linhas `#` do topo', () => {
     const c = cabecalhoDaVerificacao(ler('completa.sh'));
     expect(CAMPOS.filter((k) => !(k in c))).toEqual([]);
@@ -97,7 +103,7 @@ describe('indice-das-verificacoes', () => {
 
   it('a árvore em dia passa, em menos de 3 s', () => {
     const t = milissegundosDaLinha();
-    const r = conferir();
+    const r = conferir({ tempos: false });
     expect(milissegundosDaLinha() - t).toBeLessThan(3000);
     expect(r.falhas).toEqual([]);
     expect(r.contagem.gates).toBeGreaterThanOrEqual(46);

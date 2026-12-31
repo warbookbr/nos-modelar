@@ -108,16 +108,16 @@
   "forma": "sem-aprovacao",
   "formato": "modelar.humanoide@1",
   "id": "pessoa-2",
-  "imagem": "sha256:6224b1ae2e2d150a8f62c06544d6dbdcdb51cbb0fbce2ca7c464ac89314c925d",
+  "imagem": "sha256:cb5e97cd8b98fc53d181be8d5cb0201fe1a32ed094ddb1525e7307e9b16218f0",
   "malha": {
     "longe": "sha256:0265434b416fb631636dd875bce77e544eeab7c17bc180b0a064fc2aecead9af",
-    "perto": "sha256:3dd518f0d6c4c57aac1679764a9a2569f2c6d6db9d3521afb464e81d0f4acb22",
+    "perto": "sha256:3f500c32ecfe206ecd8f285bbceff6cb1d9e02c942ed0ce5781e700998e5d472",
     "rigido": "sha256:e50253a2e98e19c118c8c13bd1987c26c6675723c79121791fcb7a2496bd6541",
     "rigido-longe": "sha256:c476594ae8c70cf46b82375b25520ce1d56fc341b08280f838b366b1677fee9c"
   },
   "repouso": {
     "longe": "sha256:cd805b0eb44205cd22be9148615db4ecf5ad1a85490585ef1e23603cb51a6b54",
-    "perto": "sha256:8b8fc5f79b235d845079f358ac37065ee9203196e1da0d6159495c970ed78b76",
+    "perto": "sha256:4aabbb6e08e981f6cce88b080683df4a1c72e6a02327eeb15e350350ac4288d0",
     "rigido": "sha256:3040e2bc326b292ce3c9a1e02cb0c9335e6d035b686dadd72e21f0c0d73d90e2",
     "rigido-longe": "sha256:605afa95343e091b8c5155646109f6a871546acf67c99881226ac0402a3f2c7e"
   },

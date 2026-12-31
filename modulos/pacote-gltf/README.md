@@ -25,7 +25,15 @@ A gravação monta ao lado, confere o que está no disco e troca arquivo por arq
 | lado da imagem | 1.024 | 512 | 256 |
 | arquivo do nível | 1.024 KB | 250 KB | 150 KB |
 
-São números de partida, sem medida em celular nem em navegador. O módulo não reduz malha nem imagem: quem não cabe volta ao gerador com menos detalhe, ou usa como nível de perto a malha mais leve. Cada nível passa por três passagens, e o `relatorio.json` diz o que cada uma perde e mediu: separar os clipes, fundir materiais e gravar normal, coordenada de imagem e peso em 16 bits (`KHR_mesh_quantization`, que o glTFast lê).
+São números de partida, sem medida em celular nem em navegador. O módulo não reduz malha nem imagem: quem não cabe volta ao gerador com menos detalhe, ou usa como nível de perto a malha mais leve. Cada nível passa por três passagens, e o `relatorio.json` diz o que cada uma perde e mediu: separar os clipes, fundir materiais e gravar normal, coordenada de imagem e peso em 16 bits (`KHR_mesh_quantization`, que o glTFast lê). Nos perfis web e celular o peso vai em 8 bits, somando 255 em cada vértice, o que no Zumbi B move a pele até 0,4 mm de perto e 0,9 mm de longe; é tipo do próprio glTF, e o instalador lê sem mudança. O PNG é regravado com o filtro que dá o menor arquivo, com os mesmos pontos.
+
+## Medidas de cada clipe
+
+Cada clipe do manifesto leva `medidas`, o espaço que a malha do nível de perto ocupa nele, do primeiro ao último instante, com a pele aplicada. São metros a partir da origem do objeto (a raiz do prefab), nos eixos do arquivo: +Y para cima, +Z à frente e +X à esquerda do objeto, que olha para +Z; na Unity a esquerda dele é -X. `esquerda` e `direita` são o quanto ele vai para cada lado do eixo, `ladoMaior` o maior dos dois, `largura` a soma (a faixa que ele varre), `altura` o ponto mais alto, e `frente` e `atras` o alcance em cada sentido. Passa numa porta de largura L, andando pelo meio, o clipe com `ladoMaior` até L/2; transição entre clipes e desvio do meio não entram.
+
+A amostra é de no máximo 1/120 s e inclui o instante de cada chave. Entre duas amostras um ponto pode passar das duas, e o limite do erro é metade do que ele anda de uma à outra (25 mm para um ponto a 6 m/s). Onde está o extremo o ponto está invertendo o sentido naquele eixo, e no Zumbi B a diferença contra uma amostra 16 vezes mais fina é de até 1 mm, já com o arredondamento ao milímetro.
+
+O campo é opcional: o pacote sem ele continua válido, e `conferir` refaz dos arquivos o que vem gravado. `comparar` e `montar` avisam quando `largura` ou `ladoMaior` de um clipe cresce, com os dois valores, medindo dos arquivos a versão anterior que não traz o campo.
 
 ## Como o jogo usa
 
@@ -35,10 +43,12 @@ Instale os pacotes (abaixo) e arraste `Assets/ModelarGerado/<id>/<id>.prefab` pa
 var pessoa = Instantiate(prefab).GetComponent<PacoteModelar>();
 var animator = pessoa.GetComponent<Animator>();
 animator.runtimeAnimatorController = controladorDoJogo;   // feito com os .anim de Assets/ModelarGerado/comum/<classe>/
-pessoa.Evento += nome => { if (nome == "evento:acerto") AplicarDano(); };
-var passo = pessoa.Achar("andando");                      // passo.velocidade é a que não faz o pé escorregar
+pessoa.Evento += nome => { if (nome == "evento:contato") AplicarDano(); };   // o instante em que o golpe acerta
+var passo = pessoa.Achar("arrastado-a");                    // passo.velocidade é a que não faz o pé escorregar
 var naMao = pessoa.GetComponentsInChildren<Transform>().First(t => t.name == "encaixe:na-mao");
 ```
+
+`passo.temMedidas`, `passo.ladoMaior`, `passo.largura`, `passo.altura`, `passo.frente` e `passo.atras` são as medidas do clipe.
 
 Os nomes de clipe, evento, encaixe e colisor são os do manifesto e não mudam entre versões sem tabela. Os colisores (`colisor:<id>`) vêm como filhos dos ossos, sem camada, que é o jogo que escolhe; `altura`, `raio`, `centroDeMassa` e `olhos` vêm quando `temDados`. O movimento no mundo é do jogo: `applyRootMotion` fica desligado. Ponha o que é do jogo em componentes e filhos, que a atualização mantém, e não em transformações de osso nem em curvas dos `.anim`, que ela regrava.
 
@@ -46,7 +56,7 @@ Os nomes de clipe, evento, encaixe e colisor são os do manifesto e não mudam e
 
 Além do que o pacote sempre leva, o manifesto aceita `encaixes`, `colisores`, `boneco`, `dados` (altura, raio, centro de massa, olhos), `pecas` (id, lugar, regiões que esconde, com que não combina), `zonas`, `importador`, `versaoAnterior`, `tabela` e arquivos com os papéis `peca` e `imagem`. O que ninguém produz fica ausente; lista vazia é recusada. `--declaracoes` e `--importador` os informam.
 
-Campo novo opcional sobe a versão menor do formato (`modelar.pacote@1.1`); o leitor de `@1` recusa dizendo que não conhece a versão ou o campo. Mudar o que um campo quer dizer, ou tornar um obrigatório, é `@2`.
+Campo novo opcional sobe a versão menor do formato (`modelar.pacote@1.1`); o leitor de `@1` recusa dizendo que não conhece a versão ou o campo. A exceção é o dado que se refaz dos arquivos e que o instalador pode ignorar, como `medidas`: ele fica em `@1` dentro do clipe, onde o instalador não recusa campo que não conhece, e só o leitor em Node anterior a ele o recusa. Mudar o que um campo quer dizer, ou tornar um obrigatório, é `@2`.
 
 ## Como o jogo instala
 

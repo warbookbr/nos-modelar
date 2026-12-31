@@ -124,7 +124,7 @@ const COMUNS = ['formato', 'id', 'tipo', 'repete', 'comanda', 'saiDe', 'voltaA',
 const DA_MARCHA = ['velocidade', 'cadencia', 'apoios', 'corpo', 'giros'];
 /* Passos por minuto. Fora disto é erro de unidade: 400 é o dobro da corrida mais rápida da biblioteca, e abaixo de 10 o clipe passa de 12 s. */
 const CADENCIAS = { min: 10, max: 400 };
-export const CAMPOS_DO_APOIO = ['fase', 'fracaoDeApoio', 'alturaDoPe', 'arrasta', 'toque', 'saida', 'meio', 'assenta', 'descola', 'ar', 'pico', 'frente', 'lado', 'abre', 'circula'];
+export const CAMPOS_DO_APOIO = ['fase', 'fracaoDeApoio', 'alturaDoPe', 'arrasta', 'toque', 'saida', 'meio', 'assenta', 'descola', 'ar', 'pico', 'frente', 'lado', 'abre', 'circula', 'chegaExata'];
 
 function onda(o, onde) {
   if (typeof o === 'number') { numero(o, onde); return; }
@@ -213,13 +213,13 @@ export function validarMovimento(m, esqueleto) {
       const onde = `apoios.${n}`;
       existe(n, new Set(Object.keys(apoios)), 'o apoio', 'apoios');
       campos(a, onde, CAMPOS_DO_APOIO, ['fase', 'fracaoDeApoio', 'alturaDoPe']);
-      for (const k of CAMPOS_DO_APOIO) if (k !== 'arrasta' && a[k] !== undefined) numero(a[k], `${onde}.${k}`);
+      for (const k of CAMPOS_DO_APOIO) if (k !== 'arrasta' && k !== 'chegaExata' && a[k] !== undefined) numero(a[k], `${onde}.${k}`);
       numero(a.fase, `${onde}.fase`, { min: 0, max: 1 });
       if (i === 0 && a.fase !== 0) recusar(`o primeiro apoio ("${n}") deve ter fase 0, porque o clipe começa no toque dele; veio ${a.fase}`);
       if (a.fase === 1) recusar(`${onde}.fase deve ser menor que 1`);
       numero(a.fracaoDeApoio, `${onde}.fracaoDeApoio`, { min: 0.05, max: 0.95 });
       numero(a.alturaDoPe, `${onde}.alturaDoPe`, { min: 0 });
-      if (a.arrasta !== undefined) booleano(a.arrasta, `${onde}.arrasta`);
+      for (const k of ['arrasta', 'chegaExata']) if (a[k] !== undefined) booleano(a[k], `${onde}.${k}`);
       if (a.arrasta && (a.toque ?? 0) < 0) recusar(`${onde}: o pé que arrasta não levanta a ponta; toque deve ser 0 ou mais`);
       if ((a.meio ?? 0) < 0) recusar(`${onde}.meio deve ser 0 ou mais`);
       if ((a.meio ?? 0) > 0 && (a.toque ?? 0) < 0) recusar(`${onde}: quem toca com o calcanhar (toque ${a.toque}) assenta o pé inteiro; meio deve ser 0`);

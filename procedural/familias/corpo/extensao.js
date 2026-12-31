@@ -24,7 +24,7 @@ export const MANIFESTO = Object.freeze({
       obrigatorios: [],
       passos: [['corpoDeTubos', { corpo: 'neutro', nivel: 1 }]],
       precondicoes: ['Os pesos só ficam na peça que declara em ESQUELETO o esqueleto da família (ESQUELETO_DO_CORPO); outro, ou um com pivô diferente, é recusado.'],
-      limites: ['Sem dedos, rosto animado nem roupa solta.', 'Chame pela família (chamar), que nomeia a parte e as zonas.'],
+      limites: ['Os dedos existem só no corpo contínuo de perto e não se movem sozinhos: seguem o osso da mão. Sem rosto animado nem roupa solta.', 'Chame pela família (chamar), que nomeia a parte e as zonas.'],
       diagnosticos: [{ quando: 'o ramo tem um número de lados diferente do contorno de que ele sai', acao: 'a recusa diz o número de lados que serve' }],
     }),
   },

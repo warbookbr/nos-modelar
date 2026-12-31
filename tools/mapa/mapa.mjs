@@ -169,6 +169,15 @@ if (process.argv.includes('--ajuda')) {
 
 const { texto, semCabecalho } = gerar();
 
+/* O mapa lista também o arquivo que ainda não está no índice do git. Se ele fica fora do commit, o servidor não o vê e
+   recusa o mapa (CI de 2026-12-29), por isso o aviso com o nome de cada um. */
+function avisarForaDoIndice() {
+  const noIndice = new Set(execFileSync('git', ['ls-files', '--cached'], { cwd: REPO, encoding: 'utf8', maxBuffer: 16 * 1024 * 1024 }).split('\n'));
+  const fora = rastreados.filter((f) => !noIndice.has(f));
+  if (fora.length) console.warn(`mapa: ATENÇÃO, ${fora.length} arquivo(s) do mapa fora do índice do git; o servidor só aceita o mapa se eles forem no mesmo envio:\n${fora.map((f) => `  - ${f}`).join('\n')}`);
+}
+avisarForaDoIndice();
+
 if (process.argv.includes('--check')) {
   let falhou = false;
   if (semCabecalho.length) {

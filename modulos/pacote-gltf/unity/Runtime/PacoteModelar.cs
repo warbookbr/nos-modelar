@@ -17,6 +17,16 @@ namespace Modelar.Pacote
             public float duracao;
             public bool temVelocidade;
             public Vector3 velocidade;
+            // o espaço que a malha de perto ocupa no clipe inteiro, em metros a partir da raiz; falso no pacote que não traz a medida.
+            // Esquerda e direita são as do objeto, que olha para +Z (a esquerda dele é -X na Unity).
+            public bool temMedidas;
+            public float largura;
+            public float ladoMaior;
+            public float esquerda;
+            public float direita;
+            public float altura;
+            public float frente;
+            public float atras;
         }
 
         public string id;

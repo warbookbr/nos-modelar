@@ -70,6 +70,37 @@ const polegar = () => ({
   id: 'polegar', soPerto: true, lados: 6, espelha: true, ossos: ['mao.E'], de: [604, 1034, 40], ponta: [646, 978, 92], frente: [0.7, 0.7, 0], lado: [-1, 1, 0], incha: 3, inicio: { janela: { tubo: 'braco', aneis: ['polegar-de', 'polegar-ate'], lados: [-1, 1] } },
   secoes: [s('raiz-do-polegar', 'mao.E', 0.3, 15, 13, 13, { eixo: [0.25, -0.25, 1] }), s('meio-do-polegar', 'mao.E', 0.64, 13, 13, 13), s('ponta-do-polegar', 'mao.E', 1, 9, 9, 9)],
 });
+/* o que a mão de dedos tem de igual em toda mão, no referencial de `mao.js` ([para os dedos, para as costas, para o polegar], em milímetro a partir do punho). `palma` são as seções dela.
+   `membrana` é o anel de que os dedos saem: o lugar de cada um dos 12 pontos e o de dois no meio de um lado, a cumeeira dos dedos do meio. O corte entre um dedo e o vizinho é nos pares
+   2 e 10, 3 e 9, 4 e 8. `nos` são os pontos das costas em que o nó do dedo salta. Em `dedos`, `sai` são os pontos do anel de cada um e `forma` os mesmos pontos na seção dele, em meias larguras.
+   Os números saíram da mão desenhada em 2026-12-27 e conferida nas três larguras e nos 13 movimentos; `mao.test.mjs` cobra o vão, a grossura e o espelho que eles dão. */
+export const DESENHO_DA_MAO = congelar({
+  punho: [580, 1060, 0], polegar: [28, -4, 35], falanges: [0.4, 0.33, 0.27], vinco: 80,
+  palma: { palma: { largura: 20, frente: 32, tras: 30, desloca: [-1, 0] }, 'base-dos-dedos': { largura: 17, frente: 39, tras: 37.5, desloca: [0, 0], quina: 2.7 }, dedos: { largura: 14, frente: 38, tras: 36 } },
+  membrana: { 0: [86, 0, 39.5], 1: [82, 10, 32], 2: [91, 7.5, 19.5], 2.5: [85, 12.5, 10], 3: [93, 8, 0], 3.5: [83, 12, -9.5], 4: [87, 6.5, -18.5], 5: [75, 8.5, -30], 6: [75, -1, -37.5], 7: [83, -10, -30.5], 8: [92, -9, -18.5], 9: [98, -9.5, 0], 10: [97, -9.5, 19.5], 11: [91, -10.5, 32] },
+  nos: [1, 2.5, 3.5, 5],
+  dedos: {
+    indicador: { sai: [10, 11, 0, 1, 2], comeca: [90, 0, 29], forma: [[-0.8, -0.85], [0.45, -0.95], [1, 0], [0.45, 0.95], [-0.75, 0.8]] },
+    medio: { sai: [2, 2.5, 3, 9, 10], comeca: [94, 0.5, 9.7], forma: [[0.9, 0.5], [0, 1], [-0.9, 0.5], [-0.72, -0.9], [0.72, -0.9]] },
+    anelar: { sai: [3, 3.5, 4, 8, 9], comeca: [90, 0, -9.3], forma: [[0.9, 0.5], [0, 1], [-0.9, 0.5], [-0.72, -0.9], [0.72, -0.9]] },
+    minimo: { sai: [4, 5, 6, 7, 8], comeca: [81, -0.5, -28], forma: [[0.75, 0.8], [-0.45, 0.95], [-1, 0], [-0.45, -0.95], [0.8, -0.85]] },
+  },
+});
+/** As mãos prontas. `palma` multiplica a grossura e a largura dela. Em cada dedo, `longo` vai da membrana à ponta e `largo` é a meia largura, em milímetro; `abre`, em graus para o lado do
+ * polegar, e `dobra`, em graus para a palma, nas três juntas. `junta`, `afunila` e `ponta` multiplicam a largura na primeira, na segunda e na ponta;
+ * `nos` é quanto o nó salta, em milímetro. No polegar, `ponta` é o lugar dela e `raiz`, `meio`, `junta` e `fim` são as meias medidas de cada anel; `dobra`, quanto ele se encurva, em milímetro. */
+export const MAOS = congelar({
+  viva: {
+    palma: { grossa: 1, larga: 1 }, junta: 1, afunila: 0.9, ponta: 0.78, nos: 0,
+    dedos: { indicador: { longo: 64, largo: 8.8, abre: 5, dobra: [-4, 16, 12] }, medio: { longo: 72, largo: 9.1, abre: 1, dobra: [-1, 18, 14] }, anelar: { longo: 66, largo: 8.6, abre: -3, dobra: [2, 20, 15] }, minimo: { longo: 52, largo: 7.5, abre: -9, dobra: [6, 22, 16] } },
+    polegar: { ponta: [99, -13, 74], raiz: [15.5, 14], meio: [11.5, 11.5], junta: [11, 10], fim: [7.5, 6.5], dobra: 3.5 },
+  },
+  garra: {
+    palma: { grossa: 0.95, larga: 0.98 }, junta: 1.12, afunila: 0.92, ponta: 0.6, nos: 3,
+    dedos: { indicador: { longo: 74, largo: 8, abre: 8, dobra: [-24, 48, 36] }, medio: { longo: 83, largo: 8.2, abre: 2, dobra: [-21, 53, 38] }, anelar: { longo: 76, largo: 7.8, abre: -4, dobra: [-17, 54, 38] }, minimo: { longo: 61, largo: 6.8, abre: -13, dobra: [-15, 48, 36] } },
+    polegar: { ponta: [101, -16, 74], raiz: [13, 12], meio: [8.8, 8.8], junta: [10, 9.5], fim: [5, 4.5], dobra: 5 },
+  },
+});
 function perna() {
   const Z = [0, 0, 1];
   return {

@@ -12,6 +12,7 @@ import { copyFileSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from '
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
+import { MAOS } from '../../procedural/familias/corpo/corpo-de-base.js';
 import { resolver } from '../../procedural/familias/corpo/ficha.js';
 import { sha256DoEsqueleto } from '../../procedural/humanoide/esqueleto.js';
 import { CAMADAS_DA_FICHA, LEITORES, MEDIDAS_DO_PORTE, REGIOES_DA_FICHA, sha256DaForma, validarFicha } from '../../procedural/humanoide/ficha.js';
@@ -67,14 +68,14 @@ const DEFEITOS = [
   ['malha', (f) => { nivel(f).sha256.malha.perto = 'x'; }, "campo 'niveis.low-poly.sha256.malha.perto'"],
   ['cores', (f) => { delete nivel(f).sha256.cores; }, "campo 'niveis.low-poly.sha256.cores'"],
   ['forma julgada sem sha256', (f) => { nivel(f).sha256 = null; }, 'sem os sha256 não há forma julgada'],
-  ['forma julgada sem registro', (f) => { nivel(f).aprovacao = null; }, "campo 'niveis.low-poly.aprovacao.'"],
+  ['forma julgada sem registro', (f) => { nivel(f).aprovacao = null; }, "campo 'niveis.low-poly.aprovacao'"],
   ['aprovação passada a outra pessoa', (f) => { f.id = 'outra'; f.titulo = 'Outra'; }, 'a aprovação é de outra ficha'],
   ['aprovação de outra forma', (f) => { nivel(f).sha256.cores = SHA; }, 'a aprovação é de outra forma'],
   ['-0', (f) => { f.camadas.estado.soma.rabo = -0; }, 'não é um valor que se grava'],
   ['Map', (f) => { f.camadas.pintura.cores = new Map(); }, 'não é um valor que se grava'],
   ['nome de protótipo', (f) => { f.camadas.cabeca = JSON.parse('{"versao":1,"__proto__":{"a":1}}'); }, 'o nome é reservado'],
   ['NaN numa camada do gerador', (f) => { f.camadas.estado.vezes.regioes.peito = Number.NaN; }, "campo 'camadas.estado.vezes.regioes.peito'"],
-  ...CAMADAS_DA_FICHA.map((c) => [`versão futura de ${c}`, (f) => { f.camadas[c].versao = 2; }, `camada '${c}', campo 'versao' = 2: a versão é futura`]),
+  ...CAMADAS_DA_FICHA.map((c) => [`versão futura de ${c}`, (f) => { f.camadas[c].versao = 9; }, `camada '${c}', campo 'versao' = 9: a versão é futura`]),
   ['porte em centímetro', (f) => { const p = f.camadas.porte; p.altura /= 10; for (const m of MEDIDAS_DO_PORTE) p.medidas[m] /= 10; }, "campo 'altura'"],
   ['porte em metro', (f) => { f.camadas.porte.altura /= 1000; }, "campo 'altura'"],
   ['uma medida em centímetro', (f) => { f.camadas.porte.medidas.braco /= 10; }, "campo 'medidas.braco'"],
@@ -211,6 +212,15 @@ describe('o formato descreve corpos que o gerador ainda não faz', () => {
     const f = pessoa(); expect(() => validarFicha(f, { leitores })).not.toThrow();
     Object.assign(f.camadas.porte, { versao: 2, postura: 'ereta' });
     expect(() => validarFicha(f, { leitores })).not.toThrow(); expect(() => validarFicha(f)).toThrow(/a versão é futura/);
+  });
+  it('a mão escrita na ficha sobe o estado para a versão 2, vai e volta ao gerador, e a versão 1 a recusa', () => {
+    const antiga = resolver(lerSalva('pessoa-1')); for (const c of ['malha', 'cores', 'imagem', 'repouso']) delete antiga[c]; expect(migrarFicha(antiga).camadas.estado.versao).toBe(1);
+    antiga.camadas.estado.mao = structuredClone(MAOS.garra); const f = migrarFicha(antiga); expect(f.camadas.estado.versao).toBe(2); expect(paraOGerador(f).camadas.estado.mao).toEqual(MAOS.garra);
+    f.camadas.estado.versao = 1; expect(() => validarFicha(f)).toThrow(/camada 'estado', campo 'mao' = .*é da versão 2 da camada/);
+    for (const [muda, diz] of [[() => null, /campo 'mao' = null/], [() => ({ lixo: 1 }), /campo 'mao\.lixo' = 1: o campo não existe/], [(m) => { delete m.dedos.anelar; return m; }, /campo 'mao\.dedos\.anelar' = undefined: o campo falta/],
+      [(m) => { m.dedos.medio.dobra.pop(); return m; }, /campo 'mao\.dedos\.medio\.dobra' = .*lista de 3 números/], [(m) => { m.polegar.dobra = 'muito'; return m; }, /campo 'mao\.polegar\.dobra' = "muito": não é um número/]]) {
+      const g = migrarFicha(antiga); g.camadas.estado.mao = muda(structuredClone(MAOS.garra)); expect(() => validarFicha(g), String(diz)).toThrow(diz);
+    }
   });
   it('mede cada região num lugar nomeado', () => {
     expect(REGIOES_DA_FICHA).toHaveLength(17); expect(REGIOES_DA_FICHA).not.toContain('cranio');

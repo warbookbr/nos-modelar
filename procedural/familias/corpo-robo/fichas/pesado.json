@@ -1,0 +1,30 @@
+{
+  "formato": "corpo-robo.ficha@1",
+  "nome": "pesado",
+  "altura": 1650,
+  "coxa": 400,
+  "canela": 400,
+  "ombroAoPunho": 600,
+  "alturaDoTornozelo": 100,
+  "cinturaAcimaDoQuadril": 150,
+  "alturaDoOmbro": 1320,
+  "distanciaEntreQuadris": 280,
+  "meiaLarguraEntreOmbros": 260,
+  "bracoAcimaDoCotovelo": 315,
+  "palmaAoEixo": 46,
+  "larguraTotal": 650,
+  "espessuraDoTronco": 320,
+  "pe": { "comprimento": 285, "largura": 135 },
+  "motorGrande": { "diametro": 155, "espessura": 75 },
+  "motorMedio": { "diametro": 115, "espessura": 65 },
+  "motorPequeno": { "diametro": 78, "espessura": 60 },
+  "folgaDeGiro": 6,
+  "folgaParada": 4,
+  "espessuraDaCarcaca": 14,
+  "cores": { "carcaca": "#b9bcc0", "motor": "#33373d", "sola": "#141517" },
+  "limites": {
+    "tronco": [-150, 150],
+    "quadril-inclinar": [-120, 60], "quadril-abrir": [-20, 90], "coxa": [-60, 60], "canela": [0, 135], "tornozelo": [-45, 25], "pe": [-20, 20],
+    "ombro-inclinar": [-170, 170], "ombro-abrir": [-10, 150], "braco": [-105, 105], "antebraco": [-135, 0], "mao": [-105, 105]
+  }
+}

@@ -2,7 +2,7 @@
    as salvas em `personagens/`. O rosto é a diferença para o `PADRAO` de `cabeca.js`, em milímetro e grau. Mudar um dado daqui não muda personagem salvo, porque a
    ficha salva leva todos os valores; `npm run corpo -- guardar <nome>` a grava de novo. */
 import { ESQUELETO_DO_CORPO } from './esqueleto.js';
-import { REGIOES } from './corpo-de-base.js';
+import { MAOS, REGIOES } from './corpo-de-base.js';
 
 /** A versão do formato da ficha, e o único lugar dela. */
 export const VERSAO = 1;
@@ -125,12 +125,14 @@ const ZUMBI = {
     ],
     falhas: ['cima-2', 'baixo-4'],
   },
+  mao: MAOS.garra,
   /* a cor entra na da pessoa com o peso dito, e por isso a pele de cada uma ainda se distingue morta */
   tinta: {
     pele: { cor: '#79939B', peso: 0.75 }, orbita: { cor: '#364F5D', peso: 0.75 }, palpebra: { cor: '#536D79', peso: 0.75 }, orelha: { cor: '#536D79', peso: 0.75 }, iris: { cor: '#C9A227', peso: 1 },
     olho: { cor: '#E8DFB4', peso: 1 }, labio: { cor: '#6B5C4F', peso: 1 }, boca: { cor: '#2E1513', peso: 1 }, dente: { cor: '#D9CDA0', peso: 1 }, osso: { cor: '#CFC6A2', peso: 1 }, ferida: { cor: '#8E3A32', peso: 1 },
   },
 };
+/* sem `mao` o estado tem a mão viva; a do morto é declarada nele, e não tirada do nome */
 const VIVO = { nome: 'vivo', vezes: { cabeca: {}, regioes: {}, relevos: {} }, soma: { cabeca: {}, pontos: {}, relevos: {} }, lados: { E: { vezes: {}, soma: {} }, D: { vezes: {}, soma: {} } }, novos: { relevos: [], feridas: [], feridasDoRosto: [], falhas: [] }, tinta: {} };
 
 /* O zumbi A tem o corpo do B e o rosto próprio: a boca menos caída, os dois olhos abertos, sem ferida no rosto. */
@@ -168,5 +170,5 @@ export const FICHAS = Object.freeze({
   'pessoa-1': curta('pessoa-1', 'Pessoa 1', 'sem-aprovacao', 'pessoa-1'),
   'pessoa-2': curta('pessoa-2', 'Pessoa 2', 'sem-aprovacao', 'pessoa-2'),
   'zumbi-a': curta('zumbi-a', 'Zumbi A', 'sem-aprovacao', 'do-zumbi-a', 'zumbi-a'),
-  'zumbi-b': curta('zumbi-b', 'Zumbi B', 'aprovada', 'do-zumbi-b', 'zumbi', 'plano dos humanoides com variações, andamento da fatia 5, 2026-12-27: "Aprovo a forma"'),
+  'zumbi-b': curta('zumbi-b', 'Zumbi B', 'aprovada', 'do-zumbi-b', 'zumbi', 'plano dos humanoides com variações, andamento da fatia 5, 2026-12-27: "aprovo sim"'),
 });

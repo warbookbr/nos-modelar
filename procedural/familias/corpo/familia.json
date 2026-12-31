@@ -16,9 +16,12 @@
   "portas": [],
   "ferramentas": [ "esqueleto" ],
   "perguntas": {
-    "corpo": [ "O corpo parece uma pessoa de pé, com ombro, cintura, quadril e panturrilha no lugar?", "O ombro e o quadril passam do tronco ao membro sem degrau nem buraco?" ],
-    "cabeca": [ "A cabeça tem frente e lado que se distinguem, com queixo, nariz, olhos, boca e orelhas no lugar?", "O cabelo tem mechas e contorno, sem parecer um capacete?" ],
-    "mao": [ "A mão parece uma mão fechada em bloco, com o polegar para a frente?" ]
+    "corpo": [ "O que é este corpo, e que idade e estado de saúde você daria a ele?", "Em que lugares o contorno, de frente, de lado e de costas, muda de direção de repente?", "Que marcas ou quinas aparecem na superfície, e o que cada uma parece ser?", "Que parte, se houver alguma, parece ter vindo de outro modelo, e por quê?" ],
+    "cabeca": [ "Como está este personagem, e o que no rosto diz isso?", "Onde ficam olhos, nariz, boca, orelhas e queixo, de frente e de lado?", "O que há sobre a cabeça, visto de lado e de costas, e onde começa e termina?" ],
+    "mao": [ "Quantos dedos se contam em cada mão, e quais se tocam?", "Para onde aponta o polegar, e como a mão se liga ao antebraço?" ],
+    "braco": [ "Como o braço sai do tronco, visto de frente, de lado e de costas, e o que se vê na axila?", "Onde o braço engrossa e onde afina, do ombro ao punho?" ],
+    "perna": [ "Como a coxa se liga à bacia, vista de frente, de lado e de costas?", "Onde a perna engrossa e onde afina, da bacia ao tornozelo?" ],
+    "pe": [ "O que é a parte que toca o chão, e que divisões se contam nela?", "Onde o pé encosta no chão, visto de lado?" ]
   },
   "perfis": {
     "neutro": { "descricao": "humanoide neutro de 1,80 m, contínuo", "motivo": "o corpo em que as juntas são medidas", "parametros": { "corpo": "neutro", "nivel": 1 } },

@@ -4,7 +4,7 @@
  * escopo: [tools/corpo/, procedural/familias/corpo/]
  * camada: lento
  * teto: 90
- * origem: plano de corpo com ossos e movimento, fatia 3, 2026-12-26; desde a fatia 5 dos humanoides `conferir` roda os treze movimentos
+ * origem: plano de corpo com ossos e movimento, fatia 3, 2026-12-26; desde a fatia 5 dos humanoides `conferir` roda os treze movimentos, e desde a fatia 10 do corpo por nível todos os do corpo
  * prova: tools/corpo/corpo.test.mjs, caso "recusa corpo e comando que não existem"
  * --- */
 import { spawnSync } from 'node:child_process';
@@ -29,7 +29,8 @@ describe('a ferramenta do corpo', () => {
     expect([...moldura.matchAll(/<\w+[^>]*\s(?:src|href)="([^"]*)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('data:'))).toEqual([]);
   });
   it('a página do primeiro zumbi leva a pintura, os 13 movimentos e um novo por candidato, e não pede nada à rede', async () => {
-    const html = await montarPrimeiroZumbi(REPO), dados = JSON.parse(/<script[^>]*id="dados"[^>]*>([\s\S]*?)<\/script>/.exec(html)[1]), ids = Object.keys(lerAjustes().candidatos);
+    const html = await montarPrimeiroZumbi(REPO), dados = JSON.parse(/<script[^>]*id="dados"[^>]*>([\s\S]*?)<\/script>/.exec(html)[1]), doZumbi = new Set(clipesDoZumbi().map((r) => r.clipe.id)), ids = Object.keys(lerAjustes().candidatos).filter((id) => doZumbi.has(id)); /* candidato de movimento que o zumbi não usa fica fora da página */
+   
     const glb = Buffer.from(dados.glb, 'base64'), json = JSON.parse(glb.subarray(20, 20 + glb.readUInt32LE(12)).toString('utf8'));
     expect(dados.movimentos).toHaveLength(13); expect(dados.mudados.map((m) => m.id).sort()).toEqual(ids.sort()); expect(json.animations).toHaveLength(13 + ids.length); expect(json.images).toHaveLength(1);
     const moldura = html.replace(/(<script\b[^>]*>)[\s\S]*?<\/script>/g, '$1'); expect([...moldura.matchAll(/<\w+[^>]*\s(?:src|href)="([^"]*)"/g)].map((m) => m[1]).filter((u) => !u.startsWith('data:'))).toEqual([]);
@@ -46,6 +47,8 @@ describe('a ferramenta do corpo', () => {
     /* medir aceita uma ficha, pelo nome ou pelo caminho; guardar com --de, um nome novo */
     expect(lerArgumentos(['medir', 'pessoa-1']).quais).toEqual(['pessoa-1']); expect(lerArgumentos(['medir', 'tmp/a.json']).quais).toEqual(['tmp/a.json']);
     expect(lerArgumentos(['guardar', 'novo', '--de=a.json'])).toMatchObject({ quais: ['novo'], de: 'a.json', substituir: false }); expect(() => lerArgumentos(['guardar', 'novo'])).toThrow(/não existe/); expect(() => lerArgumentos(['guardar', '--de=a.json'])).toThrow(/--de pede/);
+    /* imagens aceita ficha, perfil e arquivo, e recusa o que não é dela */
+    expect(lerArgumentos(['imagens', 'pessoa-1', '--critico', '--semente=3'])).toMatchObject({ quais: ['pessoa-1'], critico: true, semente: 3 }); expect(lerArgumentos(['imagens']).quais).toEqual(['neutro', 'zumbi']); expect(lerArgumentos(['imagens', 'tmp/a.json.gz#forte']).quais).toEqual(['tmp/a.json.gz#forte']); expect(() => lerArgumentos(['imagens', '--semente=x'])).toThrow(/--semente é x/); expect(() => lerArgumentos(['medir', '--critico'])).toThrow(/medir não usa --critico/);
     const c = rodar('conferir'); expect(c.status).toBe(0); expect(c.stdout).toMatch(/zumbi-b: a mesma malha/);
   });
 });

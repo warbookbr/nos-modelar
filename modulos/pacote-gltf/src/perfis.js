@@ -17,6 +17,8 @@ export const FRACOES = Object.freeze({
   web: { perto: 0.17, medio: 0.08, longe: 0.01 },
   celular: { perto: 0.35, medio: 0.15, longe: 0.01 },
 });
+/* os perfis em que o peso de osso vai em 8 bits: o teto de bytes deles não sobra para os 16 */
+export const PERFIS_COM_PESO_DE_8_BITS = Object.freeze(['web', 'celular']);
 const NOMES = Object.freeze({ triangulos: 'triângulos', vertices: 'vértices', ossos: 'ossos', ossosPorVertice: 'ossos por vértice', materiais: 'materiais', imagem: 'pontos no lado da imagem', bytes: 'bytes do arquivo' });
 
 /* o maior lado de um PNG ou de um JPEG */

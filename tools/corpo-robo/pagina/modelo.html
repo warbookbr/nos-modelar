@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<!-- modelo.html — a página do robô em movimento, sem os dados e o programa, que pagina.mjs põe dentro. -->
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Robô em movimento</title>
+<link rel="icon" href="data:,">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 16px/1.4 system-ui, sans-serif; color: #20242b; background: #eef0f4; }
+  main { max-width: 1400px; margin: 0 auto; padding: 8px 12px 24px; }
+  h1 { font-size: 19px; margin: 4px 0; }
+  p { margin: 4px 0; }
+  .fila { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; margin: 8px 0; }
+  .grupo { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  button { font: inherit; font-size: 15px; min-height: 40px; padding: 5px 12px; border: 1px solid #d5d9e0; border-radius: 8px; background: #fff; color: inherit; cursor: pointer; }
+  button[aria-pressed=true] { background: #1f5fc4; border-color: #1f5fc4; color: #fff; }
+  button:focus-visible, input:focus-visible { outline: 3px solid #f0a500; outline-offset: 1px; }
+  #palco { height: min(68vh, 700px); min-height: 320px; border-radius: 10px; overflow: hidden; background: #dfe4ea; }
+  #palco canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; }
+  #tempo { flex: 1 1 200px; height: 32px; }
+  #relogio { font-variant-numeric: tabular-nums; min-width: 96px; }
+  #numeros { font-size: 14px; color: #5c6470; white-space: pre-line; }
+</style>
+</head>
+<body>
+<main>
+<h1>Robô em movimento</h1>
+<p><span id="frase"></span> Arraste para girar e use a roda para aproximar. O movimento que não se repete para um instante no fim e recomeça.</p>
+<div class="fila">
+  <div class="grupo" id="movimentos" role="group" aria-label="Movimento"></div>
+  <div class="grupo" id="vistas" role="group" aria-label="Vista"></div>
+  <div class="grupo" id="quem" role="group" aria-label="Robô"></div>
+  <div class="grupo" id="formas" role="group" aria-label="Forma"></div>
+  <div class="grupo" id="ritmos" role="group" aria-label="Ritmo"></div>
+</div>
+<div id="palco"></div>
+<div class="fila"><button id="tocar">Pausar</button><input id="tempo" type="range" min="0" max="1000" value="0" aria-label="Instante do ciclo"><span id="relogio"></span></div>
+<p id="numeros"></p>
+</main>
+<script id="dados" type="application/json">/*DADOS*/</script>
+<script>/*PROGRAMA*/</script>
+</body>
+</html>

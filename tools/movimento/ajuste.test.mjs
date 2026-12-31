@@ -8,7 +8,7 @@
  * prova: tools/movimento/ajuste.test.mjs, caso "a mesma medida acusa o tranco de um corte em linha reta"
  * --- */
 import { describe, expect, it } from 'vitest';
-import { ajustarClipe, lerClipe, prepararEsqueleto } from '../../modulos/movimento/src/index.js';
+import { ajustarClipe, ajustarMovimento, lerClipe, prepararEsqueleto } from '../../modulos/movimento/src/index.js';
 import { escolher, resolver } from './biblioteca.mjs';
 
 const [golpe] = resolver(escolher(['golpe-a']), { ajustes: { adotados: {}, candidatos: {} } });
@@ -32,6 +32,22 @@ describe('encurtar o fim', () => {
     const antes = salto(golpe.clipe, 0.64);
     expect(salto(reta, 0.64) / antes).toBeGreaterThan(1.3);
     expect(salto(curto, 0.64) / antes).toBeLessThan(1.1);
+  });
+});
+
+describe('trocar o giro numa pose-chave', () => {
+  const [queda] = escolher(['queda-a']).map((v) => v.movimento), trocado = ajustarMovimento(queda, { 0.88: { 'braco.D': { torcao: 18 } } }, golpe.esqueleto);
+  it('muda o eixo citado, mantém os outros da pose e não altera o movimento de origem', () => {
+    const em = (m) => m.poses.find((p) => p.tempo === 0.88).giros['braco.D'];
+    expect([em(trocado), em(queda)]).toEqual([{ flexao: 70, torcao: 18 }, { flexao: 70 }]);
+    expect(ajustarMovimento(queda, undefined, golpe.esqueleto)).toBe(queda);
+  });
+  it('recusa o tempo sem pose, o osso e o eixo que não existem e a marcha', () => {
+    const tenta = (p, m = queda) => () => ajustarMovimento(m, p, golpe.esqueleto);
+    expect(tenta({ 0.9: {} })).toThrow('não tem pose em 0.9');
+    expect(tenta({ 0.88: { asa: { flexao: 1 } } })).toThrow('"asa"');
+    expect(tenta({ 0.88: { 'braco.D': { sobe: 1 } } })).toThrow('.sobe');
+    expect(tenta({}, escolher(['correr-a'])[0].movimento)).toThrow('movimento de poses');
   });
 });
 

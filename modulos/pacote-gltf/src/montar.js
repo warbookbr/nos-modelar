@@ -7,7 +7,8 @@ import { arquivoDoNivel, GERADOR, NOME_DA_CENA } from './fundir.js';
 import { arquivoDosClipes, clipesDoManifesto, esqueletoDe, FORMATO_DO_ESQUELETO } from './clipes.js';
 import { derivarNivel, juntarMateriais } from './descrever.js';
 import { idaEVolta } from './ida-e-volta.js';
-import { FRACOES, excessos, medirNivel, TETOS, tetoDo } from './perfis.js';
+import { medirClipes } from './medidas.js';
+import { FRACOES, PERFIS_COM_PESO_DE_8_BITS, excessos, medirNivel, TETOS, tetoDo } from './perfis.js';
 import { DECLARACOES, FORMATO, ID, LICENCA_PADRAO, declaradoDe, validarManifesto } from './manifesto.js';
 
 export const RELATORIO = 'modelar.relatorio-do-pacote@1';
@@ -48,7 +49,7 @@ export function montarPacote({ id, versao, perfil = 'computador', niveis, movime
   const feitos = ordenados.map((n) => {
     const doc = abrir(n.bytes);
     const desvios = {};
-    const saida = arquivoDoNivel(doc, desvios);
+    const saida = arquivoDoNivel(doc, desvios, { pesos8: PERFIS_COM_PESO_DE_8_BITS.includes(perfil) });
     return { ...n, doc, saida, desvios, derivado: derivarNivel(abrir(saida)), esqueleto: esqueletoDe(doc.json), clipes: doc.json.animations ? arquivoDosClipes(doc) : null };
   });
   const [primeiro] = feitos;
@@ -83,6 +84,9 @@ export function montarPacote({ id, versao, perfil = 'computador', niveis, movime
     return { nome: n.nome, arquivo: caminho, fracaoDaTela: n.fracaoDaTela, ...derivado };
   });
 
+  /* o espaço que cada clipe ocupa, medido no arquivo do nível de perto */
+  const medidasDosClipes = clipes.length ? medirClipes(abrir(feitos[0].saida), abrir(primeiro.clipes)) : null;
+
   const manifesto = {
     formato: FORMATO, id, versao, perfil, licenca,
     ...(autoria ? { autoria } : {}),
@@ -99,7 +103,7 @@ export function montarPacote({ id, versao, perfil = 'computador', niveis, movime
     nomeDaCena: NOME_DA_CENA,
     arquivos: lista,
     esqueleto: esqueleto ? { classe, sha256: esqueleto.sha256, ossos: esqueleto.ossos, ...(avatar ? { avatar } : {}), ...(mapaDeOssos ? { mapaDeOssos } : {}) } : null,
-    clipes,
+    clipes: clipes.map((c) => ({ ...c, medidas: medidasDosClipes.get(c.id) })),
     niveis: doNivel,
     materiais,
     ...declaracoes,

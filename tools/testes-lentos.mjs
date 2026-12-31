@@ -81,6 +81,9 @@ export const TESTES_LENTOS = [
   'procedural/familias/carro-lowpoly/realista-picape-dupla.test.mjs',
   'procedural/familias/carro-lowpoly/realista-portas-picape-dupla.test.mjs',
   'procedural/familias/carro-lowpoly/realista-interior-picape-dupla.test.mjs',
+  /* 2026-12-29: as compleições da base 2 (plano de corpo por nível, fatia 10); a forma monta e cruza a pele de várias versões */
+  'procedural/familias/corpo/base-2-compleicoes.test.mjs',
+  'procedural/familias/corpo/base-2-compleicoes-dado.test.mjs',
   /* 2026-12-26: a ficha do humanoide gerada, medida e conferida nos movimentos; 30 s sozinho (plano do contrato da pessoa, fatia 3) */
   'tools/humanoide/ficha.test.mjs',
   /* 2026-12-26: as duas páginas do corpo e o `conferir`, que roda os 13 movimentos das quatro fichas (plano dos humanoides com variações, fatia 5) */
@@ -99,14 +102,36 @@ export const TESTES_LENTOS = [
   /* 2026-12-26: o corpo nas poses e nos 13 clipes, dois corpos, de perto e de longe, e o estado zumbi sobre as duas pessoas; 25 s e 15 s sozinhos (plano dos humanoides com variações, fatias 1 e 2) */
   'tools/corpo/deformacao.test.mjs',
   'tools/corpo/deformacao-do-estado.test.mjs',
+  /* 2026-12-29: a comparação entre duas versões do corpo nas poses e em toda a biblioteca de movimentos (plano de corpo por nível, fatia 10) */
+  'tools/corpo/comparacao.test.mjs',
+  /* 2026-12-29: a conferência completa no corpo reprovado e nas quatro fichas salvas (plano de corpo por nível, fatia 10, ferramenta 2) */
+  'tools/corpo/conferencia.test.mjs',
+  /* 2026-12-29: a folha de imagens do corpo, com a medida de todos os movimentos e a pasta do crítico gerada duas vezes (plano de corpo por nível, fatia 10, ferramenta 3) */
+  'tools/corpo/imagens.test.mjs',
+  /* 2026-12-29: o exame do corpo, com a luz, o júri e as âncoras do banco de provas; 13 s sozinho */
+  'tools/corpo/exame.test.mjs',
   /* 2026-12-26: as 12 pessoas do lote nas poses e nos 13 clipes, 22 s sozinho (plano do contrato da pessoa, fatia 2) */
   'tools/humanoide/lote-medidas.test.mjs',
   /* 2026-12-26: cada campo da ficha do humanoide mexido e gerado, para achar o que ninguém lê; 19 s sozinho (revisão da fatia 2 dos humanoides com variações) */
   'procedural/familias/corpo/ficha-campos.test.mjs',
   /* 2026-12-26: o ombro, o joelho e o pescoço em movimento, cada um com o peso de antes plantado; 10 s sozinho com outras cargas, contra o teto de 12 s no CI (fatia 6 dos humanoides com variações) */
   'procedural/familias/corpo/ombro.test.mjs',
+  /* 2026-12-29: os três corpos da base 2 gerados e conferidos por sha256; 13 s sozinho, quase todo para carregar o comando do corpo (plano de corpo por nível, fatia 10) */
+  'procedural/familias/corpo/base-2.test.mjs',
+  /* 2026-12-27: a mão de dedos nas quatro fichas e em três larguras, com cada defeito plantado; 15 s sozinho */
+  'procedural/familias/corpo/mao.test.mjs',
+  /* 2026-12-27: a grade de mão e polegar e um sorteio fixo de fichas, nas poses e nos 13 movimentos, com os dedos e com a mão fechada; perto de 1 minuto (revisão da mão de dedos) */
+  'procedural/familias/corpo/mao-sorteio.test.mjs',
   /* 2026-12-27: um sorteio fixo de fichas e os cantos de ombro e peito, nas poses e nos 13 movimentos, com a boca e sem ela; perto de 1 minuto (revisão do ombro novo) */
   'procedural/familias/corpo/ombro-sorteio.test.mjs',
+  /* 2026-12-29: as doze fichas do sorteio no corpo sem a boca; à parte do outro, que estourou 120 s no CI num caso só */
+  'procedural/familias/corpo/ombro-sem-a-boca.test.mjs',
+  /* 2026-12-29: três fichas de membro fino nos 13 movimentos e cada defeito ao longo do osso plantado, nas 17 poses e em três movimentos; passa do teto dos rápidos */
+  'procedural/familias/corpo/medidas-do-osso.test.mjs',
+  /* 2026-12-29: cada defeito plantado num corpo salvo e no reprovado, com a conferência parada e das poses (plano de corpo por nível, fatia 10, ferramenta 5) */
+  'procedural/familias/corpo/defeitos.test.mjs',
+  /* 2026-12-29: os mesmos defeitos na versão de longe de três corpos (plano de corpo por nível, fatia 10, ferramenta 5) */
+  'procedural/familias/corpo/defeitos-de-longe.test.mjs',
   /* 2026-12-26: um repositório de prova com dois commits, cada lado num processo, e a bancada aberta duas vezes; de 20 a 30 s sozinho (plano do aceite por perfil, fatia 2) */
   'tools/modelar/antes-e-depois.test.mjs',
   /* 2026-12-25: cada opção de teto do carro low poly nos treze perfis; uns 6 s sozinho e de 14 a 17 s no CI, contra sete perfis antes das picapes e dos SUVs (plano das famílias do jogo, fatia 2) */

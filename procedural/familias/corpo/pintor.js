@@ -5,6 +5,7 @@ import { preencher, sangrar } from '../../../modulos/textura/src/pintura.js';
 import { registrarGerador } from '../../../modulos/textura/src/imagem-de-cor.js';
 import { malhaDaFicha, montar, resolver } from './ficha.js';
 import { cruz, lugaresDe, menos, normais, tamanho } from './pintor-lugares.js';
+import { pintorDaMao } from './pintor-mao.js';
 import { DE_PELE, pintorDaPele } from './pintor-pele.js';
 import { DE_PANO, pintorDaRoupa } from './pintor-roupa.js';
 
@@ -27,7 +28,8 @@ export function pintarPersonagem(ficha, { lado = 512, malha = null, passos } = {
   const N = normais(m);
   /* a largura da beira macia de cada face é o tamanho de um pixel nela, em milímetro */
   const pixel = m.faces.map((f, i) => { const [a, b, c] = f.map((v) => m.vertices[v]), [p, q, s] = triangulos[i]; const area = tamanho(cruz(menos(b, a), menos(c, a))), na = Math.abs((q[0] - p[0]) * (s[1] - p[1]) - (q[1] - p[1]) * (s[0] - p[0])); return na > 1e-6 ? Math.sqrt(area / na) : 4; });
-  const pele = pintorDaPele({ lugares, cores, morte, detalhes, semente }); const roupa = pintorDaRoupa({ malha: m, lugares, cores, morte, detalhes, semente });
+  const mao = pintorDaMao({ malha: m, lugares, morte, semente });
+  const pele = pintorDaPele({ lugares, cores, morte, detalhes, semente, mao }); const roupa = pintorDaRoupa({ malha: m, lugares, cores, morte, detalhes, semente, mao });
   const queixo = lugares.ponto('m-queixo')[1];
   /* a beira entre duas zonas cai no meio de pixels: ali a cor é a média de quatro amostras, e no resto, uma só */
   const fino = preencher(2 * lado, 2 * lado, triangulos.map((t) => t.map(([x, y]) => [2 * x, 2 * y])), { folga: 0 });

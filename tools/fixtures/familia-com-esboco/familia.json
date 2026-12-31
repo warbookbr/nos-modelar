@@ -26,7 +26,7 @@
   ],
   "ferramentas": ["rodaPneu"],
   "perguntas": {
-    "pneu": ["A banda tem a mesma espessura em toda a volta?"]
+    "pneu": ["Onde a espessura da banda muda, em volta da roda?"]
   },
   "esboco": {
     "componente": "roda",

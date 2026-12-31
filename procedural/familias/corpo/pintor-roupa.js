@@ -53,7 +53,7 @@ function feridasDe({ vertices, faces, zonas, ilhas }) {
 }
 
 /** Prepara a roupa e o que vai por cima: `{ pano, ferida, osso, sujar, sangrar }`. */
-export function pintorDaRoupa({ malha, lugares, cores, morte, detalhes, semente }) {
+export function pintorDaRoupa({ malha, lugares, cores, morte, detalhes, semente, mao: naMao }) {
   const { pivo, ponto, anel } = lugares;
   const { vertices, faces, zonas } = malha;
   /* a barra e a gola: a distância à beira entre a zona da amostra e outra */
@@ -144,8 +144,10 @@ export function pintorDaRoupa({ malha, lugares, cores, morte, detalhes, semente 
       escorre([c[0] - 8, c[1] - 12, c[2]], [0, 0, 1], 92 * (0.45 + forca), 6 * (0.6 + 0.6 * forca), 103, -0.12);
     }
     const mao = pivo('mao.D'), mao2 = pivo('mao.E'), joelho = pivo('canela.D');
-    respingos.push({ c: [mao[0] - 30, mao[1] - 45, 20], r: 46 * (0.3 + forca) });
-    respingos.push({ c: [mao2[0] + 45, mao2[1] - 70, 0], r: 40 * (0.3 + forca) });
+    /* na mão de dedos a mancha fica no meio da palma, longe do vão entre eles; o sangue dos dedos é de `pintor-mao.js` */
+    const naPalma = (s, a, d, f) => { const { punho, eixo, costas } = naMao.maos[s]; return [0, 1, 2].map((e) => punho[e] + a * eixo[e] + d * costas[e] + (e === 2 ? f : 0)); };
+    if (naMao.temDedos) respingos.push({ c: naPalma('D', 44, -14, 6), r: 24 * (0.3 + forca) }, { c: naPalma('E', 50, -14, -8), r: 21 * (0.3 + forca) });
+    else respingos.push({ c: [mao[0] - 30, mao[1] - 45, 20], r: 46 * (0.3 + forca) }, { c: [mao2[0] + 45, mao2[1] - 70, 0], r: 40 * (0.3 + forca) });
     respingos.push({ c: [joelho[0] - 20, joelho[1] + 70, 70], r: 34 * (0.3 + forca), fora: [0, 0, 1] });
     if (!grupos.length) respingos.length = Math.min(respingos.length, 2);
   }
@@ -173,6 +175,7 @@ export function pintorDaRoupa({ malha, lugares, cores, morte, detalhes, semente 
       const raio = r.r * (0.35 + 1.25 * manchaEm(p, r.r * 0.6, semente + 23));
       fresco = Math.max(fresco, cobertura(dist - raio, w)); seco = Math.max(seco, cobertura(dist - raio * 0.55, w));
     }
+    const dedo = grupos.length ? naMao.sangue(a, forca) : null; if (dedo) { fresco = Math.max(fresco, dedo.fresco); seco = Math.max(seco, dedo.seco); }
     if (fresco > 0) cor = misturarCor(cor, SANGUE, 0.9 * fresco);
     if (seco > 0) cor = misturarCor(cor, SANGUE_SECO, 0.85 * seco);
     return cor;

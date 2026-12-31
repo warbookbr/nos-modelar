@@ -23,8 +23,8 @@ export function dobraNoCorpo(quadro, nomeDaCadeia) {
 /* A partir desta extensão a perna está reta demais: o joelho destrava num estalo, e pouco adiante o alvo sai do alcance. */
 export const EXTENSAO_SEGURA = 0.985;
 /* No ar o alvo não precisa ser exato: o que passa da extensão segura se encurta aos poucos, sem nunca esticar tudo. */
-function encurtar(ate, alcance) {
-  const d = tamanho(ate), comeco = EXTENSAO_SEGURA * alcance, sobra = (1 - EXTENSAO_SEGURA) * 0.9 * alcance;
+function encurtar(ate, alcance, seguro) {
+  const d = tamanho(ate), comeco = seguro * alcance, sobra = (1 - seguro) * 0.9 * alcance;
   return d <= comeco ? ate : vezes(ate, (comeco + sobra * (1 - Math.exp(-(d - comeco) / sobra))) / d);
 }
 
@@ -40,7 +40,8 @@ function conferirAlvo(cadeia, ate, polo) {
 }
 
 /* Leva a ponta da cadeia ao alvo. `orientacao` é um giro no modelo, uma função do giro do último trecho, ou nada, e então a ponta
- * mantém o giro já declarado para ela. `noAr` aceita encurtar o alvo longe demais. Devolve a orientação do último trecho, no modelo. */
+ * mantém o giro já declarado para ela. `noAr` aceita encurtar o alvo longe demais, a partir de
+ * `EXTENSAO_SEGURA` ou, sendo um número, a partir dessa extensão. Devolve a orientação do último trecho, no modelo. */
 export function porCadeia(quadro, nomeDaCadeia, alvo, polo, orientacao, noAr = false) {
   const { prep, postura, corpo, extensao } = quadro, c = prep.cadeias[nomeDaCadeia];
   const p = prep.pai[c.indices[0]];
@@ -48,7 +49,7 @@ export function porCadeia(quadro, nomeDaCadeia, alvo, polo, orientacao, noAr = f
   const origem = p < 0 ? prep.braco[c.indices[0]] : soma(corpo.posicoes[p], girar(doPai, prep.braco[c.indices[0]]));
   const ate = menos(alvo, origem);
   conferirAlvo(c, ate, polo);
-  const r = resolverCadeia(c, noAr ? encurtar(ate, alcanceDe(c)) : ate, polo);
+  const r = resolverCadeia(c, noAr ? encurtar(ate, alcanceDe(c), noAr === true ? EXTENSAO_SEGURA : noAr) : ate, polo);
   postura.giros[c.indices[0]] = compor(inverso(doPai), r.primeiro);
   let trecho = r.primeiro;
   r.meio.forEach((q, i) => { postura.giros[c.indices[i + 1]] = q; trecho = compor(trecho, q); });

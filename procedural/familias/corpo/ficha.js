@@ -5,9 +5,11 @@ import { defeitoDosAceites } from '../../nucleo/aceite.js';
 import { PADRAO, completar } from './cabeca.js';
 import { corpoDoPerfil, corpoRigidoDoPerfil } from './cabeca-no-corpo.js';
 import { CABECAS, CABELOS, COMPLEICOES, ESTADOS, FORMATO, PINTURAS, PORTES, ROUPAS, VERSAO } from './camadas.js';
-import { AFASTA_DO_POLEGAR, DEGRAU_DA_COMPLEICAO, PONTOS, REGIOES, VIZINHAS, corpoDeBase } from './corpo-de-base.js';
+import { AFASTA_DO_POLEGAR, DEGRAU_DA_COMPLEICAO, MAOS, PONTOS, REGIOES, VIZINHAS, corpoDeBase } from './corpo-de-base.js';
 import { FERIDA, FERIDA_DO_CORPO } from './ferida.js';
+import { ateOsRamos, baseComDedos } from './mao.js';
 import { ficaComABoca } from './ombro.js';
+import { defeitoDasOpcoes } from './tubos.js';
 
 export { FORMATO };
 /** `MIGRACOES[v]` leva a ficha da versão v à v + 1; a 1 é a primeira, e por isso não há nenhuma. */
@@ -67,6 +69,12 @@ const FERIDA_ = { comprido: n(4, 80), largo: n(3, 80), eixo: n(-180, 180), irreg
 const FERIDA_DO_ROSTO = obj({ lugar: um('testa', 'tempora', 'bochecha', 'couro'), lado: um('E', 'D'), ...FERIDA_, beira: ZONA, dentes: { ...obj({ quantos: i(1, 8), largura: n(3, 12), altura: n(3, 14), fundo: n(1, 10) }), nulo: true } });
 const ANEIS = { tubo: um('tronco', 'braco', 'polegar', 'perna'), de: NOME, ate: NOME };
 const LADOS = lista(i(-16, 16), 2);
+const DEDO = obj({ longo: n(35, 95), largo: n(5, 10.5), abre: n(-20, 16), dobra: { ...lista(n(-40, 80), 3) } });
+const MAO = obj({
+  palma: obj({ grossa: n(0.75, 1.25), larga: n(0.85, 1.1) }), junta: n(0.9, 1.3), afunila: n(0.7, 1.1), ponta: n(0.4, 1), nos: n(0, 5),
+  dedos: obj(Object.fromEntries(Object.keys(MAOS.viva.dedos).map((d) => [d, DEDO]))),
+  polegar: obj({ ponta: lista(n(-40, 120), 3), raiz: lista(n(9, 18), 2), meio: lista(n(6, 14), 2), junta: lista(n(6, 14), 2), fim: lista(n(3, 10), 2), dobra: n(0, 8) }),
+});
 const RELEVO = obj({ nome: NOME, em: um(...Object.keys(PONTOS)), raio: n(1, 200), move: lista(n(-60, 60), 3), espelha: logico }, ['espelha']);
 /* o que o estado declara sobre um campo numérico: um fator ou uma parcela; a faixa vale no resultado */
 const DELTA = (forma) => (forma.tipo === 'objeto' ? obj(Object.fromEntries(Object.entries(forma.campos).filter(([, f]) => f.tipo !== 'lista').map(([k, f]) => [k, DELTA(f)])), Object.keys(forma.campos)) : n(-1000, 1000));
@@ -94,7 +102,9 @@ export const FORMAS = {
     lados: obj({ E: ESTADO_DE_UM_LADO, D: ESTADO_DE_UM_LADO }),
     novos: obj({ relevos: lista(RELEVO), feridas: lista(obj({ ...ANEIS, lados: LADOS, so: um('proprio', 'par'), ...FERIDA_, rasgo: n(0, 30) }, ['so', 'rasgo'])), feridasDoRosto: lista(FERIDA_DO_ROSTO), falhas: CABECA.dentes.campos.falhas }),
     tinta: mapa(ZONAS, obj({ cor: COR, peso: n(0, 1) })),
-  }),
+    /* a mão de dedos do corpo de perto. Sem ela, vale a viva, e por isso a ficha de antes dela continua valendo */
+    mao: MAO,
+  }, ['mao']),
   pintura: obj({ cores: mapa(ZONAS, COR), detalhes: obj({ sujeira: n(0, 1), sangue: n(0, 1), veia: n(0, 1), olheira: n(0, 1), semente: i(0, 4294967295) }, ['sujeira', 'sangue', 'veia', 'olheira', 'semente']) }, ['detalhes']),
 };
 FORMAS.estado.campos.vezes.campos.relevos = { tipo: 'livre', valor: n(0, 3) };
@@ -284,7 +294,7 @@ function tubosDa({ compleicao, roupa, estado }, base) {
         const [m, o] = [dele[x].mais, dele[y].mais];
         meu = { fator: entre(dele[x].fator, dele[y].fator), mais: { largura: entre(m.largura ?? 0, o.largura ?? 0), frente: entre(m.frente ?? 0, o.frente ?? 0), tras: entre(m.tras ?? 0, o.tras ?? 0), ...(m.desloca || o.desloca ? { desloca: par(m.desloca, o.desloca) } : {}), ...(m.empina || o.empina ? { empina: entre(m.empina ?? 0, o.empina ?? 0) } : {}) } };
       }
-      const { fator, mais } = meu; const r = { ...s, zona: zonas.get(t.id)[k] };
+      const { fator, mais } = meu; const r = { ...s, zona: zonas.get(t.id)[k], fator };
       for (const c of ['largura', 'frente', 'tras']) r[c] = s[c] * fator + (mais[c] ?? 0);
       if (mais.desloca) r.desloca = [0, 1].map((e) => (s.desloca?.[e] ?? 0) + mais.desloca[e]);
       if (mais.empina) r.empina = (s.empina ?? 0) + mais.empina;
@@ -300,6 +310,24 @@ function tubosDa({ compleicao, roupa, estado }, base) {
     const eixo = sai ? Object.fromEntries(['de', 'ponta'].map((c) => [c, t[c].map((x, e) => x + sai * AFASTA_DO_POLEGAR[e])])) : {};
     return { ...t, ...eixo, secoes, ...(feridas.length ? { feridas } : {}) };
   });
+}
+/** A mão do estado: a que ele declara, como os de zumbi declaram a garra, ou a viva. O nome do estado não diz nada: 'cansado' é de um vivo. */
+export const maoDoEstado = (estado) => estado.mao ?? MAOS.viva;
+/* os anéis que o corpo de perto não tem: os dedos ficam no lugar deles. O de nome 'dedos' existe, mas é a membrana, com a forma da mão */
+const SO_DA_MAO_FECHADA = ['dedos-baixos', 'ponta-da-mao'];
+function semLugarDePerto({ estado, roupa }) {
+  const some = `não existe no corpo de perto, em que os dedos ficam no lugar dele`; const daMao = (q) => q.tubo === 'braco';
+  const f = estado.novos.feridas.findIndex((q) => daMao(q) && SO_DA_MAO_FECHADA.includes(q.ate)); if (f >= 0) return `camada 'estado', campo 'novos.feridas[${f}]': o anel '${estado.novos.feridas[f].ate}' ${some}; leve a ferida no máximo até 'dedos'`;
+  for (const p of roupa.pecas) for (const q of p.trechos) { const anel = daMao(q) && [q.de, q.ate].find((x) => SO_DA_MAO_FECHADA.includes(x)); if (anel) return `camada 'roupa', peça '${p.peca}': o anel '${anel}' ${some}; comece o trecho até 'dedos', e sem 'ate' ele cobre os dedos inteiros`; }
+  const meus = Object.keys(estado.soma.pontos.braco ?? {}), anel = meus.find((x) => SO_DA_MAO_FECHADA.includes(x)); if (anel) return `camada 'estado', campo 'soma.pontos.braco.${anel}': o anel '${anel}' ${some}; mude a mão em 'mao'`;
+  return meus.includes('dedos') ? `camada 'estado', campo 'soma.pontos.braco.dedos': de perto o anel 'dedos' é a membrana, com a forma da mão, e a parcela se perderia; mude a mão em 'mao'` : null;
+}
+/* os tubos da mão de dedos, cada um em `dePerto` do tubo que ele troca só no corpo contínuo de perto */
+function comAMaoDePerto(tubos, camadas, base) {
+  const fator = (r) => camadas.compleicao.regioes[r] * (camadas.estado.vezes.regioes[r] ?? 1), comDedos = baseComDedos(base, maoDoEstado(camadas.estado), fator('mao'), fator('polegar')); if (comDedos === base) return tubos;
+  /* a recusa vai no perfil, e só quem faz a malha de perto a lê: de longe e em partes a ficha serve */
+  const recusa = semLugarDePerto(camadas); if (recusa) return tubos.map((t) => (t.id === 'braco' ? { ...t, dePerto: { recusa } } : t));
+  const novos = tubosDa(camadas, comDedos); return tubos.map((t, k) => (comDedos.tubos[k] === base.tubos[k] ? t : { ...t, dePerto: ateOsRamos(novos[k]) }));
 }
 function relevosDa({ estado }, base) {
   const nomes = new Set(base.relevos.map((r) => r.nome));
@@ -327,20 +355,29 @@ export function montar(ficha, { base = corpoDeBase() } = {}) {
   const { camadas } = resolver(ficha);
   const { esqueleto } = PORTES[camadas.porte.altura];
   const rosto = rostoDa(camadas); rosto.altura = quatroCasas(pivoDaCabeca(camadas.porte.altura) + rosto.altura);
-  const perfil = { esqueleto, suaviza: base.suaviza, rosto, tubos: tubosDa(camadas, base), relevos: relevosDa(camadas, base) };
+  const perfil = { esqueleto, suaviza: base.suaviza, rosto, tubos: comAMaoDePerto(tubosDa(camadas, base), camadas, base), relevos: relevosDa(camadas, base) };
   return { perfil, cores: coresDa(camadas), esqueleto };
 }
 
 /* ---- a malha, e o que dizer quando ela não serve ---- */
 /* o corpo de base sem a boca do braço: a emenda de antes */
 const semABoca = () => { const base = corpoDeBase(); delete base.tubos.find((t) => t.id === 'braco').inicio.janela.boca; return base; };
+const semDedos = (perfil) => ({ ...perfil, tubos: perfil.tubos.map(({ dePerto: _, ...t }) => t) });
 /* a boca vale para a ficha inteira, de perto e de longe, e `ombro.js` diz quando */
 function baseDoOmbro(ficha) {
-  const com = (detalhe) => { const { perfil, esqueleto } = montar(ficha); return { malha: corpoDoPerfil(perfil, esqueleto, { transicao: 1, ossosPorVertice: 2, detalhe }), esqueleto }; };
+  /* com a mão fechada em qualquer versão: o ombro não depende dos dedos, e uma mão que não serve não pode tirar a boca dele */
+  const com = (detalhe) => { const { perfil, esqueleto } = montar(ficha); return { malha: corpoDoPerfil(semDedos(perfil), esqueleto, { transicao: 1, ossosPorVertice: 2, detalhe }), esqueleto }; };
   return ficaComABoca(JSON.stringify(ficha.camadas), com) ? corpoDeBase() : semABoca();
 }
-const gerar = (ficha, { nivel = 1, detalhe = 'perto', base, ...resto } = {}) => {
-  const { perfil, esqueleto } = montar(ficha, { base: base ?? (nivel === 0 ? corpoDeBase() : baseDoOmbro(ficha)) });
+/* a opção errada é de quem chama, e não da ficha: sai como `ErroDaFicha`, para `malhaDaFicha` não procurar o campo culpado */
+function conferirOpcoesDaMalha({ nivel = 1, base: _, dedos: __, ...resto }) {
+  if (nivel !== 0 && nivel !== 1) nao(`o nível ${nivel} não existe; use 0 (em partes) ou 1 (contínuo)`);
+  const defeito = defeitoDasOpcoes(resto, ['detalhe', 'transicao', 'ossosPorVertice', 'suaviza', 'feridasPintadas', 'imagem', 'troca']); if (defeito) nao(defeito);
+}
+const gerar = (ficha, { nivel = 1, detalhe = 'perto', base, dedos = true, ...resto } = {}) => {
+  const { perfil: inteiro, esqueleto } = montar(ficha, { base: base ?? (nivel === 0 ? corpoDeBase() : baseDoOmbro(ficha)) });
+  const perfil = dedos ? inteiro : semDedos(inteiro);
+  if (nivel !== 0 && detalhe === 'perto') { const t = perfil.tubos.find((q) => q.dePerto?.recusa); if (t) nao(t.dePerto.recusa); }
   return nivel === 0 ? corpoRigidoDoPerfil(perfil, esqueleto, { detalhe }) : corpoDoPerfil(perfil, esqueleto, { transicao: 1, ossosPorVertice: 2, detalhe, ...resto });
 };
 /* Cada coisa em que a ficha sai do comum, com o peso de quanto sai e como voltar. No estado, o comum é não fazer nada; na pessoa, o rosto de `PADRAO`,
@@ -391,13 +428,16 @@ function culpado(camadas, desvios, serve) {
 /**
  * A malha de uma ficha. Recusa a aberta, a que se atravessa em repouso, a de rosto fora do lugar e o que a ficha não admite, com a camada, o campo e o valor.
  * Não confere a deformação: os pisos das poses e o esticão do pescoço são de `conferirFicha`, em `conferencia.js`, que `guardar` exige.
+ * `dedos: false` faz a de perto com a mão fechada, que é a de longe, para comparar uma com a outra.
  * Achar o campo culpado gera até umas vinte malhas; `explica: false` devolve a recusa como o gerador a deu, para quem sorteia ou mexe em muitas fichas.
  */
 export function malhaDaFicha(ficha, { explica = true, ...opcoes } = {}) {
-  const r = resolver(ficha);
+  conferirOpcoesDaMalha(opcoes); const r = resolver(ficha);
   try { return gerar(r, opcoes); } catch (erro) {
     if (erro instanceof ErroDaFicha || !explica) throw erro;
     const serve = (camadas) => { try { gerar({ ...r, camadas }, opcoes); return true; } catch { return false; } };
+    /* a mão escrita na ficha não é desvio de medida de pessoa nem de estado: ou a do estado serve no lugar dela, ou a culpa é de outro campo */
+    if (r.camadas.estado.mao) { const { mao: _, ...estado } = r.camadas.estado; if (serve({ ...r.camadas, estado })) return nao(`camada 'estado', campo 'mao': a mão escrita na ficha não serve em '${r.id}'; abra os dedos ou afine-os, ou tire o campo para usar a do estado: ${erro.message}`); }
     const { nome } = r.camadas.estado; const vivo = resolverCamada('estado', 'vivo');
     const doEstado = nome !== 'vivo' && serve({ ...r.camadas, estado: vivo });
     const d = doEstado ? culpado(r.camadas, desviosDoEstado(r.camadas.estado), serve) : culpado({ ...r.camadas, estado: vivo }, desviosDaPessoa(r.camadas), serve);

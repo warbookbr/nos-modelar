@@ -69,7 +69,8 @@ writeFileSync(join(PROJETO, 'Assets/CoisaDoJogo.cs'), 'using UnityEngine;\npubli
 
 for (const id of ['a', 'b']) {
   gravar('v1', id, '1.0.0');
-  gravar('v11', id, '1.1.0', { colisores: [QUADRIL, ...COLISORES], anterior: '1.0.0' });
+  /* o pacote de antes das medidas: os clipes sem o campo */
+  gravar('v11', id, '1.1.0', { colisores: [QUADRIL, ...COLISORES], anterior: '1.0.0', estragar: (m) => m.clipes.forEach((c) => delete c.medidas) });
   gravar('v2', id, '2.0.0', { chapeu: false, colisores: [QUADRIL, ...COLISORES], anterior: '1.1.0', tabela: { ossos: { chapeu: null }, nos: { chapeu: null } } });
   gravar('v3', id, '3.0.0', { chapeu: false, longe: 'distante', colisores: [QUADRIL, ...COLISORES], anterior: '2.0.0', tabela: { niveis: { longe: 'distante' } } });
   gravar('v4', id, '4.0.0', { chapeu: false, longe: 'distante', colisores: [QUADRIL, ...COLISORES], anterior: '3.0.0', tabela: { clipes: { andando: 'correndo' }, eventos: { 'andando/passo': 'correndo/passo' } }, muda: correndo });

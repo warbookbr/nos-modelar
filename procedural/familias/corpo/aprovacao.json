@@ -14,7 +14,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:9621166f5f6b4c26039a8d0fb84a2a3fd77289fb35358f22f0b66536f3bd990a",
+        "hash": "sha256:8be0b41af0a04bcc662cc028bfc0d1fe4a14b295ca0a9d1008ba91f82a19a7a3",
         "medidas": []
       }
     },
@@ -33,7 +33,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:9621166f5f6b4c26039a8d0fb84a2a3fd77289fb35358f22f0b66536f3bd990a",
+        "hash": "sha256:8be0b41af0a04bcc662cc028bfc0d1fe4a14b295ca0a9d1008ba91f82a19a7a3",
         "medidas": []
       },
       "neutro-longe": {
@@ -69,7 +69,7 @@
           "ossosPorVertice": 2,
           "transicao": 1
         },
-        "hash": "sha256:745666b935d56d2ae35298c2dd4c7b6a88ccb92a369fc67f1223743ce8d7d713",
+        "hash": "sha256:6a89978b4fa7b215b910fd71f1337e66ed3480b9daff0d6581665e400a45786b",
         "medidas": []
       },
       "zumbi-longe": {

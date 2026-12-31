@@ -1,0 +1,17 @@
+[
+  {"corpo":"forma detalhada","data":"2026-12-29","notas":[6.5,6.5],"sha256":"15fc0d58d3735b24b5f95a47928dc202c228ad400a36dc36f393628d57644d35"},
+  {"corpo":"leve da forma detalhada","data":"2026-12-29","notas":[6,6],"sha256":"bf173b886cbf388ec9f6b0844a56c5466a48a2379737010e7aadc7c10bf80d7e","arquivo":"docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26/ancoras/leve.json.gz"},
+  {"corpo":"leve sem as normais","data":"2026-12-29","notas":[5.5,5.5],"sha256":"f2c0cbfb74126874ce71241114abae99cfb0299157388f6d960762990c9002eb"},
+  {"corpo":"gaiola remendada","data":"2026-12-29","notas":[4.5,5],"sha256":"ad67562d3c635d354b33b2294b204dd217b8ecd8352c85370776b6004d573928"},
+  {"corpo":"gaiola de partida","data":"2026-12-29","notas":[3.5,4],"sha256":"dce614d36e163dad00a196a1fd3ff3f1cccf695d0ba2aa19c59e6f9ef07e3f29","arquivo":"docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26/ancoras/gaiola-de-partida.json.gz"},
+  {"corpo":"leve da segunda forma","data":"2026-12-29","notas":[5,5],"sha256":"f83b52f2b6d206ee5fa5488680358b8c53c331e33b93c4ad4e34aed30d4914ee","desvio":-0.12},
+  {"corpo":"intermediário da segunda forma","data":"2026-12-29","notas":[5.5,5.5],"sha256":"7c8bbdd6d08e0772a6afca27dcf08faa6ff21806eac0e844b938a679ae015986","desvio":-0.12},
+  {"corpo":"segunda forma detalhada","data":"2026-12-29","notas":[6,6],"sha256":"c741f347de42a12b4cc456da6e10ae09e14c4cc3bc2d0c725d7087467bb0baf8","desvio":-0.12},
+  {"corpo":"leve da terceira forma","data":"2026-12-29","notas":[5.7,5.7],"sha256":"7c775c5b985f60b54451291c48c1fcf0effd0d3e07857389f4fa4c1645cad7b5","desvio":-0.7,"arquivo":"docs/modelar/banco-de-provas/corpo-por-nivel-2026-12-26/ancoras/leve-da-terceira-forma.json.gz"},
+  {"corpo":"intermediário da terceira forma","data":"2026-12-29","notas":[6.6,6.3],"sha256":"8b8ac06b9006fb83f7a7672c0478f923642cb6746648531546eff5db2dfc10d2","desvio":-0.7},
+  {"corpo":"terceira forma detalhada","data":"2026-12-29","notas":[7,6.6],"sha256":"fa8033a3fcb82504845531edb3dcdd805647e0b137523b8d8d7b5e979113740e","desvio":-0.7},
+  {"corpo":"quarta forma detalhada","data":"2026-12-29","notas":[7.5,7],"sha256":"6a30183d2c73d30164b69b692bfcb621dc185ab63377decd3af342d8b626ee1e","desvio":-0.9},
+  {"corpo":"intermediário da quarta forma","data":"2026-12-29","notas":[6.5,6],"sha256":"4af2147f41e48956fc917ebd0a6e5037a568d3a87d62941cc245090e20f4b4e0","desvio":-0.9},
+  {"corpo":"leve da quarta forma","data":"2026-12-29","notas":[5,5],"sha256":"9d25a34ae66dfb59e866814488bcc59181cb271806d7cb370fef6b6a00c32c59","desvio":-0.9},
+  {"corpo":"terceira forma detalhada com a prega","data":"2026-12-29","notas":[7,6.5],"sha256":"6fee724664d50a4ba660c0b816f7a0581231529c5b124ceee8513aea9980f7e5","desvio":-0.9}
+]

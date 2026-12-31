@@ -1,9 +1,9 @@
 /* trocar.mjs — a versão candidata de um clipe passa a ser a que vale: sai de `candidatos` para `adotados` em `procedural/movimentos/ajustes.json`, e a aprovação é
- * regravada com o dia em que a pessoa disse sim. Nada é escrito se um nome não tiver candidato ou se a medida recusar o clipe novo. */
+ * regravada com o dia em que a pessoa disse sim. Nada é escrito se um nome não tiver candidato ou se a medida ou a anatomia recusar o clipe novo. */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { aprovar, ARQUIVO, gravarAprovacao, lerAprovacao } from './aprovacao.mjs';
-import { escolher, medir, resolver } from './biblioteca.mjs';
+import { escolher, exigirSemRecusa, resolver } from './biblioteca.mjs';
 
 export const ARQUIVO_DOS_AJUSTES = 'procedural/movimentos/ajustes.json';
 /* um candidato por linha, para a diferença de um não mexer nos outros */
@@ -22,8 +22,7 @@ export function trocar(repo, nomes, pessoa, { ajustes = ARQUIVO_DOS_AJUSTES, apr
   const novo = { formato: a.formato, adotados: { ...a.adotados }, candidatos: { ...a.candidatos } };
   for (const id of ids) { novo.adotados[id] = novo.candidatos[id]; delete novo.candidatos[id]; }
   const resolvidas = resolver(escolher(ids), { ajustes: novo });
-  const recusadas = resolvidas.map(medir).filter((m) => m.recusas.length);
-  if (recusadas.length) throw new Error(`${recusadas.map((m) => `${m.id} (${m.recusas.join(', ')})`).join('; ')}: a medida recusa, e o que ela recusa não se aprova`);
+  exigirSemRecusa(resolvidas);
   const nova = aprovar(lerAprovacao(repo, aprovacao), resolvidas, pessoa);
   writeFileSync(join(repo, ajustes), serializarAjustes(novo));
   gravarAprovacao(repo, nova, aprovacao);

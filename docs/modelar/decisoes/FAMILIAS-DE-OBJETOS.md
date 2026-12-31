@@ -129,4 +129,4 @@ envasadora, rotuladora, seladora, embaladora.
 
 **Natureza**: plantas, árvores, rochas, terrenos.
 
-**Criaturas e personagens**: humanos, animais, criaturas. Antecipada pela pessoa em 2026-12-26 só para o que o plano [Corpo com ossos e movimento](PLANOS-ENCERRADOS.md) inclui, para o plano [Humanoides com variações](../planos/2026-12-26-humanoides-com-variacoes.md) e para os filhos do [motor de pessoas](../planos/rascunhos/2026-12-26-motor-de-pessoas.md).
+**Criaturas e personagens**: humanos, animais, criaturas. Antecipada pela pessoa em 2026-12-26 só para o que o plano [Corpo com ossos e movimento](PLANOS-ENCERRADOS.md) inclui, para o plano [Humanoides com variações](PLANOS-ENCERRADOS.md) e para os filhos do [motor de pessoas](../planos/rascunhos/2026-12-26-motor-de-pessoas.md); em 2026-12-29, também para os filhos de [outros corpos com ossos](../planos/rascunhos/2026-12-29-outros-corpos-com-ossos.md), um por vez.

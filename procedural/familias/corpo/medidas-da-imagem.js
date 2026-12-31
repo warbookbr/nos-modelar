@@ -8,7 +8,7 @@ export const PASSOS = 8192;
 /** Os pisos, medidos nos dois corpos com folga: a distância entre ilhas em pixels a 512, a parte da imagem que é da cabeça e a que tem uso, e a densidade de cada região em pixels por centímetro. */
 export const PISOS = Object.freeze({
   folga: 3, cabeca: 1 / 3, usado: 0.6,
-  densidade: Object.freeze({ rosto: 7, cabelo: 4.5, olho: 12, boca: 4.5, orelha: 5, dente: 4, tronco: 2, braco: 2, polegar: 2, perna: 2, 'peito-do-pe': 2, sola: 2, 'ponta-da-mao': 2, 'ponta-do-polegar': 2, 'ponta-do-pe': 2, ferida: 1.8, 'osso-da-ferida': 1.8 }),
+  densidade: Object.freeze({ rosto: 7, cabelo: 4.5, olho: 12, boca: 4.5, orelha: 5, dente: 4, tronco: 2, braco: 2, polegar: 2, perna: 2, 'peito-do-pe': 2, sola: 2, indicador: 3, medio: 3, anelar: 3, minimo: 3, 'ponta-do-polegar': 2, 'ponta-do-pe': 2, ferida: 1.8, 'osso-da-ferida': 1.8 }),
   /* o teto do esticão, a razão entre o lado mais e o menos comprido de um quadrado na pele: em metade da área da região e em nove décimos dela. O desenho das ilhas é o
      do corpo de base; o rosto muda com a pessoa, o fio do cabelo sai da cabeça, e o olho, a orelha, a boca e a ferida têm dobra que não abre sem esticar */
   estica: Object.freeze({ corpo: Object.freeze([1.3, 1.6]), rosto: Object.freeze([1.5, 2.8]), resto: Object.freeze([2.8, 7]) }),

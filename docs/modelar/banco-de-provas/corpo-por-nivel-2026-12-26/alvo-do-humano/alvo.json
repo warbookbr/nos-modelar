@@ -1,0 +1,2238 @@
+{
+ "o_que_e": "Medidas de hoje (vértices do corpo sem roupa de ../corpo-reprovado) e medidas-alvo do adulto de referência, em mm. Gerado por gera-alvo.mjs; não é formato do repositório.",
+ "base": {
+  "corpo": "homem adulto, 1,80 m, médio de 78 kg (IMC 24)",
+  "escala": 1.026,
+  "meioCaminho": 0.5,
+  "densidade": 1.05,
+  "fontes": {
+   "ansur": "Gordon et al. 2014, 2012 Anthropometric Survey of U.S. Army Personnel: Methods and Summary Statistics, NATICK/TR-15/007 (aprovado para divulgação pública, distribuição ilimitada); percentis lidos da tabela publicada em https://ergoassessment.cam/ansur-2-data-explorer/",
+   "prumo": "Clinical Evaluation of Spinal Coronal and Sagittal Balance in 584 Healthy Individuals, https://air.unimi.it/handle/2434/776981"
+  }
+ },
+ "massa": {
+  "magro": {
+   "litros": 47.3,
+   "kg": 50,
+   "imc": 15.33
+  },
+  "medio": {
+   "litros": 59.5,
+   "kg": 62,
+   "imc": 19.28
+  },
+  "forte": {
+   "litros": 71.2,
+   "kg": 75,
+   "imc": 23.07
+  },
+  "pesado": {
+   "litros": 87.1,
+   "kg": 91,
+   "imc": 28.23
+  }
+ },
+ "marcos": [
+  {
+   "nome": "topo da cabeça",
+   "hoje": 1799,
+   "alvo": 1800,
+   "desvio": -1,
+   "fonte": "porte"
+  },
+  {
+   "nome": "olho",
+   "hoje": 1681,
+   "alvo": 1682,
+   "desvio": -1,
+   "fonte": "ANSUR II eye height"
+  },
+  {
+   "nome": "queixo",
+   "hoje": 1574,
+   "alvo": 1563,
+   "desvio": 11,
+   "fonte": "derivada, ver a cabeça"
+  },
+  {
+   "nome": "base do pescoço atrás (C7)",
+   "hoje": 1536,
+   "alvo": 1556,
+   "desvio": -20,
+   "fonte": "ANSUR II cervicale height; hoje é a borda de trás do anel gola"
+  },
+  {
+   "nome": "fúrcula do esterno",
+   "hoje": 1501,
+   "alvo": 1474,
+   "desvio": 27,
+   "fonte": "ANSUR II suprasternale height; hoje é a borda da frente do anel gola"
+  },
+  {
+   "nome": "alto do ombro no acrômio (x = 200)",
+   "hoje": 1469,
+   "alvo": 1476,
+   "desvio": -7,
+   "fonte": "ANSUR II acromial height"
+  },
+  {
+   "nome": "junta do ombro (osso)",
+   "hoje": 1450,
+   "alvo": 1440,
+   "desvio": 10,
+   "fonte": "suposição: 35 a 40 mm abaixo do acrômio"
+  },
+  {
+   "nome": "axila",
+   "hoje": 1380,
+   "alvo": 1362,
+   "desvio": 18,
+   "fonte": "ANSUR II axilla height"
+  },
+  {
+   "nome": "mamilo",
+   "hoje": null,
+   "alvo": 1322,
+   "desvio": null,
+   "fonte": "ANSUR II chest height; hoje não há marco, e o relevo do peito está em 1330"
+  },
+  {
+   "nome": "décima costela",
+   "hoje": null,
+   "alvo": 1148,
+   "desvio": null,
+   "fonte": "ANSUR II tenth rib height"
+  },
+  {
+   "nome": "cintura mais fina",
+   "hoje": 1140,
+   "alvo": 1140,
+   "desvio": 0,
+   "fonte": "entre a décima costela e a crista; o anel cintura está em 1139"
+  },
+  {
+   "nome": "crista ilíaca",
+   "hoje": null,
+   "alvo": 1088,
+   "desvio": null,
+   "fonte": "ANSUR II iliocristale height; hoje não há marco"
+  },
+  {
+   "nome": "umbigo",
+   "hoje": null,
+   "alvo": 1082,
+   "desvio": null,
+   "fonte": "ANSUR II waist height (omphalion)"
+  },
+  {
+   "nome": "trocânter",
+   "hoje": 930,
+   "alvo": 922,
+   "desvio": 8,
+   "fonte": "ANSUR II trochanterion height; hoje é o pivô do quadril"
+  },
+  {
+   "nome": "nádega mais saliente",
+   "hoje": 900,
+   "alvo": 908,
+   "desvio": -8,
+   "fonte": "ANSUR II buttock height"
+  },
+  {
+   "nome": "virilha",
+   "hoje": 850,
+   "alvo": 867,
+   "desvio": -17,
+   "fonte": "ANSUR II crotch height"
+  },
+  {
+   "nome": "punho, braço abaixado",
+   "hoje": 898,
+   "alvo": 869,
+   "desvio": 29,
+   "fonte": "ANSUR II wrist height; hoje é o pivô da mão com o braço na vertical"
+  },
+  {
+   "nome": "joelho",
+   "hoje": 505,
+   "alvo": 504,
+   "desvio": 1,
+   "fonte": "ANSUR II lateral femoral epicondyle height; hoje é o pivô"
+  },
+  {
+   "nome": "tornozelo",
+   "hoje": 80,
+   "alvo": 75,
+   "desvio": 5,
+   "fonte": "ANSUR II lateral malleolus height; hoje é o pivô"
+  }
+ ],
+ "medidas": [
+  {
+   "nome": "cabeça, do queixo ao topo",
+   "hoje": {
+    "magro": 225,
+    "medio": 225,
+    "forte": 225,
+    "pesado": 225
+   },
+   "alvo": 237,
+   "faixa": [
+    229,
+    245
+   ],
+   "fonte": "derivada do ANSUR II (homem, 50º): olho ao topo 115 + mento-sélio 123 − 7 do sélio acima do olho = 231, vezes 1,0256; suposição nos 7 mm",
+   "desvioDoMedio": -12
+  },
+  {
+   "nome": "estatura em cabeças",
+   "hoje": {
+    "magro": 8,
+    "medio": 8,
+    "forte": 8,
+    "pesado": 8
+   },
+   "alvo": 7.59,
+   "faixa": [
+    7.3,
+    7.9
+   ],
+   "fonte": "a mesma derivação",
+   "desvioDoMedio": 0.41
+  },
+  {
+   "nome": "cabeça, largura do crânio acima da orelha",
+   "hoje": {
+    "magro": 145,
+    "medio": 145,
+    "forte": 145,
+    "pesado": 145
+   },
+   "alvo": 154,
+   "faixa": [
+    150,
+    160
+   ],
+   "fonte": "ANSUR II head breadth, homem 50º, sem escala (a cabeça quase não acompanha a estatura; suposição)",
+   "desvioDoMedio": -9
+  },
+  {
+   "nome": "cabeça, comprimento da testa à nuca",
+   "hoje": {
+    "magro": 192,
+    "medio": 192,
+    "forte": 192,
+    "pesado": 192
+   },
+   "alvo": 200,
+   "faixa": [
+    194,
+    206
+   ],
+   "fonte": "ANSUR II head length, homem 50º",
+   "desvioDoMedio": -8
+  },
+  {
+   "nome": "cabeça, circunferência",
+   "hoje": {
+    "magro": 559,
+    "medio": 559,
+    "forte": 559,
+    "pesado": 559
+   },
+   "alvo": 574,
+   "faixa": [
+    560,
+    590
+   ],
+   "fonte": "ANSUR II head circumference, homem 50º; a de hoje é o casco convexo no nível mais largo, com a orelha",
+   "desvioDoMedio": -15
+  },
+  {
+   "nome": "pescoço, circunferência (1540 mm)",
+   "hoje": {
+    "magro": 358,
+    "medio": 364,
+    "forte": 389,
+    "pesado": 389
+   },
+   "alvo": 387,
+   "faixa": [
+    370,
+    405
+   ],
+   "fonte": "ANSUR II neck circumference",
+   "desvioDoMedio": -23
+  },
+  {
+   "nome": "largura nos deltoides, braço abaixado",
+   "hoje": {
+    "magro": 515,
+    "medio": 527,
+    "forte": 545,
+    "pesado": 539
+   },
+   "alvo": 496,
+   "faixa": [
+    485,
+    525
+   ],
+   "fonte": "ANSUR II bideltoid breadth",
+   "desvioDoMedio": 31
+  },
+  {
+   "nome": "tórax, largura no mamilo (1320 mm)",
+   "hoje": {
+    "magro": 260,
+    "medio": 289,
+    "forte": 333,
+    "pesado": 347
+   },
+   "alvo": 282,
+   "faixa": [
+    275,
+    310
+   ],
+   "fonte": "ANSUR II chest breadth",
+   "desvioDoMedio": 7
+  },
+  {
+   "nome": "tórax, profundidade no mamilo (1320 mm)",
+   "hoje": {
+    "magro": 197,
+    "medio": 218,
+    "forte": 251,
+    "pesado": 267
+   },
+   "alvo": 238,
+   "faixa": [
+    228,
+    250
+   ],
+   "fonte": "ANSUR II chest depth",
+   "desvioDoMedio": -20
+  },
+  {
+   "nome": "tórax, circunferência (1320 mm)",
+   "hoje": {
+    "magro": 735,
+    "medio": 815,
+    "forte": 939,
+    "pesado": 992
+   },
+   "alvo": 1014,
+   "faixa": [
+    880,
+    1020
+   ],
+   "fonte": "ANSUR II chest circumference; a fita dá 24% mais que a elipse da largura e da profundidade do próprio ANSUR, e a malha fechada nessas duas chega a cerca de 880",
+   "desvioDoMedio": -199
+  },
+  {
+   "nome": "cintura no umbigo, largura (1080 mm)",
+   "hoje": {
+    "magro": 247,
+    "medio": 284,
+    "forte": 292,
+    "pesado": 380
+   },
+   "alvo": 306,
+   "faixa": [
+    292,
+    318
+   ],
+   "fonte": "ANSUR II waist breadth",
+   "desvioDoMedio": -22
+  },
+  {
+   "nome": "cintura no umbigo, profundidade (1080 mm)",
+   "hoje": {
+    "magro": 161,
+    "medio": 188,
+    "forte": 193,
+    "pesado": 303
+   },
+   "alvo": 216,
+   "faixa": [
+    200,
+    222
+   ],
+   "fonte": "ANSUR II waist depth",
+   "desvioDoMedio": -28
+  },
+  {
+   "nome": "cintura no umbigo, circunferência (1080 mm)",
+   "hoje": {
+    "magro": 644,
+    "medio": 745,
+    "forte": 765,
+    "pesado": 1101
+   },
+   "alvo": 874,
+   "faixa": [
+    840,
+    900
+   ],
+   "fonte": "ANSUR II waist circumference (omphalion)",
+   "desvioDoMedio": -129
+  },
+  {
+   "nome": "quadril, largura máxima (880 a 1000 mm)",
+   "hoje": {
+    "magro": 286,
+    "medio": 319,
+    "forte": 335,
+    "pesado": 376
+   },
+   "alvo": 334,
+   "faixa": [
+    322,
+    346
+   ],
+   "fonte": "ANSUR II hip breadth",
+   "desvioDoMedio": -15
+  },
+  {
+   "nome": "nádega, profundidade (920 mm)",
+   "hoje": {
+    "magro": 165,
+    "medio": 196,
+    "forte": 207,
+    "pesado": 260
+   },
+   "alvo": 231,
+   "faixa": [
+    218,
+    240
+   ],
+   "fonte": "ANSUR II buttock depth",
+   "desvioDoMedio": -35
+  },
+  {
+   "nome": "quadril, circunferência (920 mm)",
+   "hoje": {
+    "magro": 725,
+    "medio": 825,
+    "forte": 870,
+    "pesado": 1016
+   },
+   "alvo": 983,
+   "faixa": [
+    930,
+    1000
+   ],
+   "fonte": "ANSUR II buttock circumference",
+   "desvioDoMedio": -158
+  },
+  {
+   "nome": "coxa alta, circunferência (820 mm)",
+   "hoje": {
+    "magro": 428,
+    "medio": 515,
+    "forte": 560,
+    "pesado": 625
+   },
+   "alvo": 593,
+   "faixa": [
+    565,
+    615
+   ],
+   "fonte": "ANSUR II thigh circumference",
+   "desvioDoMedio": -78
+  },
+  {
+   "nome": "coxa baixa, circunferência (560 mm)",
+   "hoje": {
+    "magro": 309,
+    "medio": 355,
+    "forte": 396,
+    "pesado": 393
+   },
+   "alvo": 393,
+   "faixa": [
+    378,
+    405
+   ],
+   "fonte": "ANSUR II lower thigh circumference",
+   "desvioDoMedio": -38
+  },
+  {
+   "nome": "joelho, circunferência mínima (460 a 520 mm)",
+   "hoje": {
+    "magro": 305,
+    "medio": 338,
+    "forte": 358,
+    "pesado": 358
+   },
+   "alvo": 365,
+   "faixa": [
+    350,
+    385
+   ],
+   "fonte": "suposição: o ANSUR II público não traz o joelho; fica entre a coxa baixa e a panturrilha",
+   "desvioDoMedio": -27
+  },
+  {
+   "nome": "panturrilha, circunferência máxima",
+   "hoje": {
+    "magro": 317,
+    "medio": 365,
+    "forte": 416,
+    "pesado": 409
+   },
+   "alvo": 378,
+   "faixa": [
+    365,
+    392
+   ],
+   "fonte": "ANSUR II calf circumference",
+   "desvioDoMedio": -13
+  },
+  {
+   "nome": "tornozelo, circunferência mínima",
+   "hoje": {
+    "magro": 206,
+    "medio": 220,
+    "forte": 229,
+    "pesado": 229
+   },
+   "alvo": 223,
+   "faixa": [
+    212,
+    232
+   ],
+   "fonte": "ANSUR II ankle circumference",
+   "desvioDoMedio": -3
+  },
+  {
+   "nome": "braço no meio, circunferência (50% do osso)",
+   "hoje": {
+    "magro": 265,
+    "medio": 303,
+    "forte": 359,
+    "pesado": 342
+   },
+   "alvo": 315,
+   "faixa": [
+    300,
+    330
+   ],
+   "fonte": "ANSUR II biceps circumference, flexed, vezes 0,93 para o braço solto (suposição)",
+   "desvioDoMedio": -12
+  },
+  {
+   "nome": "cotovelo, circunferência (100% do osso)",
+   "hoje": {
+    "magro": 221,
+    "medio": 245,
+    "forte": 270,
+    "pesado": 265
+   },
+   "alvo": 268,
+   "faixa": [
+    258,
+    280
+   ],
+   "fonte": "suposição: o ANSUR II público não traz o cotovelo",
+   "desvioDoMedio": -23
+  },
+  {
+   "nome": "antebraço, circunferência máxima",
+   "hoje": {
+    "magro": 223,
+    "medio": 259,
+    "forte": 298,
+    "pesado": 285
+   },
+   "alvo": 288,
+   "faixa": [
+    278,
+    300
+   ],
+   "fonte": "ANSUR II forearm circumference, flexed, vezes 0,96 para o braço solto (suposição)",
+   "desvioDoMedio": -29
+  },
+  {
+   "nome": "punho, circunferência (90% do antebraço)",
+   "hoje": {
+    "magro": 143,
+    "medio": 167,
+    "forte": 192,
+    "pesado": 183
+   },
+   "alvo": 173,
+   "faixa": [
+    166,
+    181
+   ],
+   "fonte": "ANSUR II wrist circumference",
+   "desvioDoMedio": -6
+  },
+  {
+   "nome": "mão, comprimento do punho à ponta",
+   "hoje": {
+    "magro": 162,
+    "medio": 162,
+    "forte": 162,
+    "pesado": 162
+   },
+   "alvo": 198,
+   "faixa": [
+    185,
+    205
+   ],
+   "fonte": "ANSUR II hand length; a mão de hoje tem os dedos meio dobrados, o que tira até 8 mm",
+   "desvioDoMedio": -36
+  },
+  {
+   "nome": "mão, largura na base dos dedos",
+   "hoje": {
+    "magro": 73,
+    "medio": 76,
+    "forte": 80,
+    "pesado": 80
+   },
+   "alvo": 90,
+   "faixa": [
+    85,
+    95
+   ],
+   "fonte": "ANSUR II hand breadth",
+   "desvioDoMedio": -14
+  },
+  {
+   "nome": "pé, comprimento",
+   "hoje": {
+    "magro": 245,
+    "medio": 245,
+    "forte": 245,
+    "pesado": 245
+   },
+   "alvo": 278,
+   "faixa": [
+    265,
+    290
+   ],
+   "fonte": "ANSUR II foot length",
+   "desvioDoMedio": -33
+  },
+  {
+   "nome": "pé, largura",
+   "hoje": {
+    "magro": 90,
+    "medio": 94,
+    "forte": 94,
+    "pesado": 94
+   },
+   "alvo": 105,
+   "faixa": [
+    99,
+    110
+   ],
+   "fonte": "ANSUR II foot breadth horizontal",
+   "desvioDoMedio": -11
+  },
+  {
+   "nome": "ponta dos dedos ao chão, braço abaixado",
+   "hoje": {
+    "magro": 737,
+    "medio": 737,
+    "forte": 737,
+    "pesado": 737
+   },
+   "alvo": 671,
+   "faixa": [
+    640,
+    705
+   ],
+   "fonte": "ANSUR II, altura da ponta dos dedos em pé (tabela publicada)",
+   "desvioDoMedio": 66
+  },
+  {
+   "nome": "queda do alto do ombro, de x = 80 a x = 200, em graus",
+   "hoje": {
+    "magro": 22,
+    "medio": 21,
+    "forte": 19,
+    "pesado": 20
+   },
+   "alvo": 22,
+   "faixa": [
+    17,
+    27
+   ],
+   "fonte": "derivada do ANSUR II: cervical 1556, acrômio 1476, comprimento do ombro 154, meia largura biacromial 213 e raio da base do pescoço 70",
+   "desvioDoMedio": -1
+  },
+  {
+   "nome": "flecha da lombar: costas em 1140 mm à frente do ápice do tórax",
+   "hoje": {
+    "magro": 23,
+    "medio": 22,
+    "forte": 36,
+    "pesado": 17
+   },
+   "alvo": 36,
+   "faixa": [
+    25,
+    55
+   ],
+   "fonte": "distância ao prumo em L3, 39,9 ± 15 mm, em 584 pessoas sadias",
+   "desvioDoMedio": -14
+  },
+  {
+   "nome": "nádega atrás do ápice do tórax (negativo: à frente)",
+   "hoje": {
+    "magro": -13,
+    "medio": -7,
+    "forte": -16,
+    "pesado": -7
+   },
+   "alvo": 8,
+   "faixa": [
+    0,
+    25
+   ],
+   "fonte": "suposição: em pé contra a parede, nádega e escápula encostam",
+   "desvioDoMedio": -15
+  },
+  {
+   "nome": "razão largura nos deltoides / largura do quadril",
+   "hoje": {
+    "magro": 1.8,
+    "medio": 1.65,
+    "forte": 1.63,
+    "pesado": 1.43
+   },
+   "alvo": 1.48,
+   "faixa": [
+    1.42,
+    1.56
+   ],
+   "fonte": "ANSUR II, homem: 1,48 no 50º percentil, 1,49 no 5º e 1,47 no 95º",
+   "desvioDoMedio": 0.17
+  },
+  {
+   "nome": "razão coxa alta / panturrilha",
+   "hoje": {
+    "magro": 1.35,
+    "medio": 1.41,
+    "forte": 1.35,
+    "pesado": 1.53
+   },
+   "alvo": 1.57,
+   "faixa": [
+    1.48,
+    1.66
+   ],
+   "fonte": "ANSUR II, homem: 1,59 no 50º percentil, 1,54 no 5º e 1,63 no 95º",
+   "desvioDoMedio": -0.16
+  },
+  {
+   "nome": "razão antebraço máximo / punho",
+   "hoje": {
+    "magro": 1.56,
+    "medio": 1.55,
+    "forte": 1.55,
+    "pesado": 1.56
+   },
+   "alvo": 1.66,
+   "faixa": [
+    1.58,
+    1.78
+   ],
+   "fonte": "ANSUR II, homem: 1,76 no 50º percentil com o antebraço flexionado, vezes 0,96",
+   "desvioDoMedio": -0.11
+  }
+ ],
+ "perfil": [
+  {
+   "nivel": "nuca (1540)",
+   "y": 1540,
+   "alvoTras": -62,
+   "alvoFrente": 58,
+   "fonte": "atrás: 40 ± 17 mm à frente do prumo do ápice do tórax em C7 (584 pessoas sadias, air.unimi.it/handle/2434/776981); a frente fecha a circunferência do pescoço",
+   "hojeTras": -57,
+   "hojeFrente": 56,
+   "moveTras": -5,
+   "moveFrente": 2
+  },
+  {
+   "nivel": "ápice do tórax (1380)",
+   "y": 1380,
+   "alvoTras": -112,
+   "alvoFrente": 124,
+   "fonte": "referência do prumo; fica como está",
+   "hojeTras": -110,
+   "hojeFrente": 113,
+   "moveTras": -2,
+   "moveFrente": 11
+  },
+  {
+   "nivel": "mamilo (1320)",
+   "y": 1320,
+   "alvoTras": -108,
+   "alvoFrente": 128,
+   "fonte": "profundidade do tórax do ANSUR II, 238 no médio",
+   "hojeTras": -106,
+   "hojeFrente": 112,
+   "moveTras": -2,
+   "moveFrente": 16
+  },
+  {
+   "nivel": "costela baixa, T12 (1220)",
+   "y": 1220,
+   "alvoTras": -90,
+   "alvoFrente": 116,
+   "fonte": "atrás: 21 ± 15 mm à frente do prumo em T12 (mesmo estudo)",
+   "hojeTras": -94,
+   "hojeFrente": 100,
+   "moveTras": 4,
+   "moveFrente": 16
+  },
+  {
+   "nivel": "cintura, L3 (1140)",
+   "y": 1140,
+   "alvoTras": -76,
+   "alvoFrente": 116,
+   "fonte": "atrás: 40 ± 15 mm à frente do prumo em L3 (mesmo estudo), com 4 a 6 mm de músculo ao lado do sulco",
+   "hojeTras": -88,
+   "hojeFrente": 95,
+   "moveTras": 12,
+   "moveFrente": 21
+  },
+  {
+   "nivel": "umbigo (1080)",
+   "y": 1080,
+   "alvoTras": -82,
+   "alvoFrente": 124,
+   "fonte": "profundidade da cintura do ANSUR II, 211 no médio; ficou em 206 para a barriga não passar do peito (suposição)",
+   "hojeTras": -91,
+   "hojeFrente": 97,
+   "moveTras": 9,
+   "moveFrente": 27
+  },
+  {
+   "nivel": "sacro, S2 (1000)",
+   "y": 1000,
+   "alvoTras": -100,
+   "alvoFrente": 108,
+   "fonte": "atrás: 21 ± 17 mm à frente do prumo em S2 (mesmo estudo); fica como está",
+   "hojeTras": -97,
+   "hojeFrente": 97,
+   "moveTras": -3,
+   "moveFrente": 11
+  },
+  {
+   "nivel": "nádega (900)",
+   "y": 900,
+   "alvoTras": -120,
+   "alvoFrente": 105,
+   "fonte": "profundidade da nádega do ANSUR II, 231 no médio; a nádega encosta no mesmo plano do ápice do tórax ou passa dele (prova da parede; suposição nos 8 mm além)",
+   "hojeTras": -103,
+   "hojeFrente": 93,
+   "moveTras": -17,
+   "moveFrente": 12
+  }
+ ],
+ "aneis": [
+  {
+   "tubo": "tronco",
+   "ponto": "virilha",
+   "onde": "y 904",
+   "hoje": {
+    "largura": 150,
+    "frente": 92,
+    "tras": 112,
+    "quina": 2,
+    "circ": 799
+   },
+   "alvo": {
+    "quina": 2.5,
+    "largura": 160,
+    "frente": 103,
+    "tras": 118,
+    "circ": 891
+   },
+   "muda": {
+    "largura": 10,
+    "frente": 11,
+    "tras": 6
+   },
+   "como": "mover pontos; o contorno tronco-coxa precisa de âncora neste anel",
+   "fonte": "largura do quadril e profundidade da nádega do ANSUR II",
+   "obs": "a divisão das pernas soma 9 mm à largura; a nádega chega a −120 com o relevo do glúteo, que passa de 14 para 18 mm"
+  },
+  {
+   "tubo": "tronco",
+   "ponto": "quadril",
+   "onde": "y 984",
+   "hoje": {
+    "largura": 153,
+    "frente": 96,
+    "tras": 114,
+    "quina": 2,
+    "circ": 818
+   },
+   "alvo": {
+    "quina": 2.3,
+    "largura": 160,
+    "frente": 108,
+    "tras": 114,
+    "circ": 880
+   },
+   "muda": {
+    "largura": 7,
+    "frente": 12,
+    "tras": 0
+   },
+   "como": "mover pontos; o contorno tronco-coxa precisa de âncora neste anel",
+   "fonte": "entre o quadril e a cintura do ANSUR II",
+   "obs": "atrás a pele fica em −100, como hoje"
+  },
+  {
+   "tubo": "tronco",
+   "ponto": "cos",
+   "onde": "y 1044",
+   "hoje": {
+    "largura": 146,
+    "frente": 94,
+    "tras": 96,
+    "quina": 2,
+    "circ": 766
+   },
+   "alvo": {
+    "quina": 2.3,
+    "largura": 156,
+    "frente": 116,
+    "tras": 88,
+    "circ": 841
+   },
+   "muda": {
+    "largura": 10,
+    "frente": 22,
+    "tras": -8
+   },
+   "como": "mover pontos; o contorno tronco-coxa precisa de âncora neste anel",
+   "fonte": "interpolado entre os vizinhos",
+   "obs": "só existe de perto"
+  },
+  {
+   "tubo": "tronco",
+   "ponto": "barra-da-camisa",
+   "onde": "y 1065",
+   "hoje": {
+    "largura": 140,
+    "frente": 98,
+    "tras": 96,
+    "quina": 2,
+    "circ": 751
+   },
+   "alvo": {
+    "quina": 2.4,
+    "largura": 155,
+    "frente": 124,
+    "tras": 82,
+    "circ": 847
+   },
+   "muda": {
+    "largura": 15,
+    "frente": 26,
+    "tras": -14
+   },
+   "como": "mover pontos; o contorno tronco-coxa precisa de âncora neste anel",
+   "fonte": "cintura no umbigo do ANSUR II (largura 306, profundidade 211, circunferência 874 no médio)",
+   "obs": "o umbigo e a crista ficam 17 a 23 mm acima deste anel"
+  },
+  {
+   "tubo": "tronco",
+   "ponto": "cintura",
+   "onde": "y 1139",
+   "hoje": {
+    "largura": 137,
+    "frente": 95,
+    "tras": 88,
+    "quina": 2,
+    "circ": 725
+   },
+   "alvo": {
+    "quina": 2.3,
+    "largura": 148,
+    "frente": 116,
+    "tras": 76,
+    "circ": 796
+   },
+   "muda": {
+    "largura": 11,
+    "frente": 21,
+    "tras": -12
+   },
+   "como": "mover pontos; o contorno tronco-coxa precisa de âncora neste anel",
+   "fonte": "flecha da lombar de 40 ± 15 mm; largura um pouco abaixo da do umbigo (suposição)",
+   "obs": ""
+  },
+  {
+   "tubo": "tronco",
+   "ponto": "costela",
+   "onde": "y 1226",
+   "hoje": {
+    "largura": 144,
+    "frente": 100,
+    "tras": 94,
+    "quina": 2,
+    "circ": 764
+   },
+   "alvo": {
+    "quina": 2.4,
+    "largura": 150,
+    "frente": 116,
+    "tras": 90,
+    "circ": 829
+   },
+   "muda": {
+    "largura": 6,
+    "frente": 16,
+    "tras": -4
+   },
+   "como": "mover pontos; o contorno tronco-coxa precisa de âncora neste anel",
+   "fonte": "prumo em T12; largura do tórax do ANSUR II",
+   "obs": ""
+  },
+  {
+   "tubo": "tronco",
+   "ponto": "peito-baixo",
+   "onde": "y 1293",
+   "hoje": {
+    "largura": 154,
+    "frente": 110,
+    "tras": 104,
+    "quina": 2,
+    "circ": 827
+   },
+   "alvo": {
+    "quina": 2.5,
+    "largura": 152,
+    "frente": 124,
+    "tras": 104,
+    "circ": 874
+   },
+   "muda": {
+    "largura": -2,
+    "frente": 14,
+    "tras": 0
+   },
+   "como": "mover pontos",
+   "fonte": "profundidade do tórax do ANSUR II",
+   "obs": "só existe de perto; o relevo do peitoral soma 10 mm na frente em 1330"
+  },
+  {
+   "tubo": "tronco",
+   "ponto": "axila",
+   "onde": "y 1360",
+   "hoje": {
+    "largura": 160,
+    "frente": 114,
+    "tras": 110,
+    "quina": 2.3,
+    "circ": 883
+   },
+   "alvo": {
+    "quina": 2.6,
+    "largura": 166,
+    "frente": 122,
+    "tras": 112,
+    "circ": 938
+   },
+   "muda": {
+    "largura": 6,
+    "frente": 8,
+    "tras": 2
+   },
+   "como": "mover pontos",
+   "fonte": "largura do tórax do ANSUR II mais o grande dorsal (suposição nos 6 mm)",
+   "obs": "é anel da cava do ombro"
+  },
+  {
+   "tubo": "tronco",
+   "ponto": "peito-alto",
+   "onde": "y 1419",
+   "hoje": {
+    "largura": 152,
+    "frente": 103,
+    "tras": 110,
+    "quina": 2.3,
+    "circ": 839
+   },
+   "alvo": {
+    "quina": 2.3,
+    "largura": 156,
+    "frente": 108,
+    "tras": 112,
+    "circ": 863
+   },
+   "muda": {
+    "largura": 4,
+    "frente": 5,
+    "tras": 2
+   },
+   "como": "mover pontos",
+   "fonte": "interpolado",
+   "obs": "a cava do ombro o consome"
+  },
+  {
+   "tubo": "tronco",
+   "ponto": "alto-do-ombro",
+   "onde": "y 1488",
+   "hoje": {
+    "largura": 116,
+    "frente": 72,
+    "tras": 92,
+    "quina": 2,
+    "circ": 627
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 116,
+    "frente": 72,
+    "tras": 92,
+    "circ": 627
+   },
+   "muda": {
+    "largura": 0,
+    "frente": 0,
+    "tras": 0
+   },
+   "como": "fica",
+   "fonte": "a queda do ombro medida, 21 graus, está na faixa da derivada do ANSUR II, 22",
+   "obs": "é anel da cava do ombro"
+  },
+  {
+   "tubo": "tronco",
+   "ponto": "gola",
+   "onde": "y 1518",
+   "hoje": {
+    "largura": 74,
+    "frente": 50,
+    "tras": 66,
+    "quina": 2,
+    "circ": 417
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 80,
+    "frente": 54,
+    "tras": 68,
+    "circ": 445
+   },
+   "muda": {
+    "largura": 6,
+    "frente": 4,
+    "tras": 2
+   },
+   "como": "mover pontos: `empina` de −12 para −30, para a frente descer a 1480 e a nuca subir a 1550",
+   "fonte": "base do pescoço do ANSUR II (425 no médio); fúrcula em 1474 e C7 em 1556",
+   "obs": ""
+  },
+  {
+   "tubo": "tronco",
+   "ponto": "pescoco",
+   "onde": "y 1560",
+   "hoje": {
+    "largura": 56,
+    "frente": 48,
+    "tras": 60,
+    "quina": 2,
+    "circ": 346
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 62,
+    "frente": 52,
+    "tras": 58,
+    "circ": 368
+   },
+   "muda": {
+    "largura": 6,
+    "frente": 4,
+    "tras": -2
+   },
+   "como": "mover pontos; a largura vem de `pescoco.largura` da cabeça, hoje 100",
+   "fonte": "circunferência do pescoço do ANSUR II, 387 no médio",
+   "obs": "o deslocamento de 6 mm para a frente fica"
+  },
+  {
+   "tubo": "braco",
+   "ponto": "ombro",
+   "onde": "6 mm da junta",
+   "hoje": {
+    "largura": 50,
+    "frente": 57,
+    "tras": 59,
+    "quina": 2,
+    "circ": 340
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 50,
+    "frente": 57,
+    "tras": 59,
+    "circ": 340
+   },
+   "muda": {
+    "largura": 0,
+    "frente": 0,
+    "tras": 0
+   },
+   "como": "fica",
+   "fonte": "largura nos deltoides já está 27 mm acima do alvo",
+   "obs": "o raio deste anel é a unidade da cava"
+  },
+  {
+   "tubo": "braco",
+   "ponto": "deltoide",
+   "onde": "78 mm",
+   "hoje": {
+    "largura": 54,
+    "frente": 56,
+    "tras": 58,
+    "quina": 2,
+    "circ": 349
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 54,
+    "frente": 55,
+    "tras": 57,
+    "circ": 346
+   },
+   "muda": {
+    "largura": 0,
+    "frente": -1,
+    "tras": -1
+   },
+   "como": "mover pontos",
+   "fonte": "o maior contorno do braço fica no deltoide",
+   "obs": ""
+  },
+  {
+   "tubo": "braco",
+   "ponto": "boca-da-manga",
+   "onde": "136 mm",
+   "hoje": {
+    "largura": 48,
+    "frente": 50,
+    "tras": 51,
+    "quina": 2,
+    "circ": 309
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 47,
+    "frente": 50,
+    "tras": 50,
+    "circ": 305
+   },
+   "muda": {
+    "largura": -1,
+    "frente": 0,
+    "tras": -1
+   },
+   "como": "mover pontos",
+   "fonte": "a inserção do deltoide é o ponto mais fino entre ele e o bíceps (suposição de forma)",
+   "obs": ""
+  },
+  {
+   "tubo": "braco",
+   "ponto": "barra-da-manga",
+   "onde": "180 mm",
+   "hoje": {
+    "largura": 46,
+    "frente": 48,
+    "tras": 48,
+    "quina": 2,
+    "circ": 295
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 47,
+    "frente": 54,
+    "tras": 50,
+    "circ": 311
+   },
+   "muda": {
+    "largura": 1,
+    "frente": 6,
+    "tras": 2
+   },
+   "como": "mover pontos",
+   "fonte": "bíceps do ANSUR II: 338 flexionado no médio, 315 solto",
+   "obs": ""
+  },
+  {
+   "tubo": "braco",
+   "ponto": "braco-baixo",
+   "onde": "232 mm",
+   "hoje": {
+    "largura": 39,
+    "frente": 41,
+    "tras": 41,
+    "quina": 2,
+    "circ": 251
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 42,
+    "frente": 45,
+    "tras": 44,
+    "circ": 272
+   },
+   "muda": {
+    "largura": 3,
+    "frente": 4,
+    "tras": 3
+   },
+   "como": "mover pontos",
+   "fonte": "interpolado entre o bíceps e o cotovelo",
+   "obs": ""
+  },
+  {
+   "tubo": "braco",
+   "ponto": "cotovelo-alto",
+   "onde": "275 mm",
+   "hoje": {
+    "largura": 38,
+    "frente": 41,
+    "tras": 41,
+    "quina": 2,
+    "circ": 248
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 44,
+    "frente": 40,
+    "tras": 43,
+    "circ": 269
+   },
+   "muda": {
+    "largura": 6,
+    "frente": -1,
+    "tras": 2
+   },
+   "como": "mover pontos",
+   "fonte": "suposição: o cotovelo é mais largo no eixo da dobra que de frente para trás",
+   "obs": "mexe na dobra do cotovelo, que já recusa fichas a 130 graus"
+  },
+  {
+   "tubo": "braco",
+   "ponto": "cotovelo-baixo",
+   "onde": "14 mm do cotovelo",
+   "hoje": {
+    "largura": 38,
+    "frente": 41,
+    "tras": 41,
+    "quina": 2,
+    "circ": 248
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 44,
+    "frente": 41,
+    "tras": 42,
+    "circ": 269
+   },
+   "muda": {
+    "largura": 6,
+    "frente": 0,
+    "tras": 1
+   },
+   "como": "mover pontos",
+   "fonte": "a mesma suposição",
+   "obs": ""
+  },
+  {
+   "tubo": "braco",
+   "ponto": "antebraco",
+   "onde": "52 mm",
+   "hoje": {
+    "largura": 41,
+    "frente": 43,
+    "tras": 42,
+    "quina": 2,
+    "circ": 262
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 47,
+    "frente": 45,
+    "tras": 43,
+    "circ": 286
+   },
+   "muda": {
+    "largura": 6,
+    "frente": 2,
+    "tras": 1
+   },
+   "como": "mover pontos",
+   "fonte": "antebraço do ANSUR II: 300 flexionado no médio, 288 solto",
+   "obs": ""
+  },
+  {
+   "tubo": "braco",
+   "ponto": "antebraco-meio",
+   "onde": "144 mm",
+   "hoje": {
+    "largura": 34,
+    "frente": 38,
+    "tras": 37,
+    "quina": 2,
+    "circ": 225
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 39,
+    "frente": 39,
+    "tras": 38,
+    "circ": 243
+   },
+   "muda": {
+    "largura": 5,
+    "frente": 1,
+    "tras": 1
+   },
+   "como": "mover pontos",
+   "fonte": "interpolado",
+   "obs": "só existe de perto"
+  },
+  {
+   "tubo": "braco",
+   "ponto": "punho",
+   "onde": "236 mm",
+   "hoje": {
+    "largura": 24,
+    "frente": 30,
+    "tras": 29,
+    "quina": 2,
+    "circ": 169
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 23,
+    "frente": 32,
+    "tras": 31,
+    "circ": 172
+   },
+   "muda": {
+    "largura": -1,
+    "frente": 2,
+    "tras": 2
+   },
+   "como": "mover pontos",
+   "fonte": "punho do ANSUR II, 173 no médio",
+   "obs": ""
+  },
+  {
+   "tubo": "perna",
+   "ponto": "coxa-alta",
+   "onde": "y 862",
+   "hoje": {
+    "largura": 75,
+    "frente": 86,
+    "tras": 100,
+    "quina": 2,
+    "circ": 529
+   },
+   "alvo": {
+    "quina": 2.3,
+    "largura": 82,
+    "frente": 93,
+    "tras": 102,
+    "circ": 580
+   },
+   "muda": {
+    "largura": 7,
+    "frente": 7,
+    "tras": 2
+   },
+   "como": "mover pontos, com `desloca` de −5 para −10; é âncora do contorno e unidade da dobra do quadril",
+   "fonte": "coxa do ANSUR II, 593 no médio; as coxas se encostam no alto (suposição)",
+   "obs": ""
+  },
+  {
+   "tubo": "perna",
+   "ponto": "coxa",
+   "onde": "y 794",
+   "hoje": {
+    "largura": 75,
+    "frente": 85,
+    "tras": 92,
+    "quina": 2,
+    "circ": 515
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 80,
+    "frente": 92,
+    "tras": 96,
+    "circ": 548
+   },
+   "muda": {
+    "largura": 5,
+    "frente": 7,
+    "tras": 4
+   },
+   "como": "mover pontos, com `desloca` de −3 para −8",
+   "fonte": "interpolado",
+   "obs": "só existe de perto"
+  },
+  {
+   "tubo": "perna",
+   "ponto": "coxa-meio",
+   "onde": "y 675",
+   "hoje": {
+    "largura": 68,
+    "frente": 74,
+    "tras": 76,
+    "quina": 2,
+    "circ": 450
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 76,
+    "frente": 86,
+    "tras": 80,
+    "circ": 500
+   },
+   "muda": {
+    "largura": 8,
+    "frente": 12,
+    "tras": 4
+   },
+   "como": "mover pontos",
+   "fonte": "suposição: meio da coxa a 0,85 da coxa alta",
+   "obs": "só existe de perto"
+  },
+  {
+   "tubo": "perna",
+   "ponto": "coxa-baixa",
+   "onde": "y 577",
+   "hoje": {
+    "largura": 57,
+    "frente": 61,
+    "tras": 60,
+    "quina": 2,
+    "circ": 369
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 62,
+    "frente": 64,
+    "tras": 62,
+    "circ": 393
+   },
+   "muda": {
+    "largura": 5,
+    "frente": 3,
+    "tras": 2
+   },
+   "como": "mover pontos",
+   "fonte": "coxa baixa do ANSUR II, 393 no médio",
+   "obs": ""
+  },
+  {
+   "tubo": "perna",
+   "ponto": "joelho-alto",
+   "onde": "y 535",
+   "hoje": {
+    "largura": 53,
+    "frente": 59,
+    "tras": 54,
+    "quina": 2,
+    "circ": 344
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 55,
+    "frente": 60,
+    "tras": 55,
+    "circ": 354
+   },
+   "muda": {
+    "largura": 2,
+    "frente": 1,
+    "tras": 1
+   },
+   "como": "mover pontos, 2 mm; os quatro anéis do joelho mudam juntos",
+   "fonte": "suposição",
+   "obs": "junta consertada"
+  },
+  {
+   "tubo": "perna",
+   "ponto": "abaixo-do-joelho",
+   "onde": "y 433",
+   "hoje": {
+    "largura": 53,
+    "frente": 51,
+    "tras": 62,
+    "quina": 2,
+    "circ": 344
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 55,
+    "frente": 52,
+    "tras": 64,
+    "circ": 355
+   },
+   "muda": {
+    "largura": 2,
+    "frente": 1,
+    "tras": 2
+   },
+   "como": "mover pontos",
+   "fonte": "interpolado",
+   "obs": "só existe de perto"
+  },
+  {
+   "tubo": "perna",
+   "ponto": "panturrilha",
+   "onde": "y 352",
+   "hoje": {
+    "largura": 57,
+    "frente": 50,
+    "tras": 72,
+    "quina": 2,
+    "circ": 372
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 59,
+    "frente": 50,
+    "tras": 76,
+    "circ": 384
+   },
+   "muda": {
+    "largura": 2,
+    "frente": 0,
+    "tras": 4
+   },
+   "como": "mover pontos",
+   "fonte": "panturrilha do ANSUR II, 379 no médio",
+   "obs": ""
+  },
+  {
+   "tubo": "perna",
+   "ponto": "canela",
+   "onde": "y 208",
+   "hoje": {
+    "largura": 44,
+    "frente": 43,
+    "tras": 52,
+    "quina": 2,
+    "circ": 288
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 44,
+    "frente": 43,
+    "tras": 52,
+    "circ": 288
+   },
+   "muda": {
+    "largura": 0,
+    "frente": 0,
+    "tras": 0
+   },
+   "como": "fica",
+   "fonte": "sem medida publicada neste nível",
+   "obs": "só existe de perto"
+  },
+  {
+   "tubo": "perna",
+   "ponto": "barra-da-calca",
+   "onde": "y 140",
+   "hoje": {
+    "largura": 33,
+    "frente": 35,
+    "tras": 40,
+    "quina": 2,
+    "circ": 222
+   },
+   "alvo": {
+    "quina": 2,
+    "largura": 33,
+    "frente": 35,
+    "tras": 40,
+    "circ": 222
+   },
+   "muda": {
+    "largura": 0,
+    "frente": 0,
+    "tras": 0
+   },
+   "como": "fica",
+   "fonte": "tornozelo do ANSUR II, 223 no médio; hoje 220",
+   "obs": ""
+  }
+ ],
+ "compleicoes": [
+  {
+   "regiao": "pescoço",
+   "alvo": {
+    "magro": 0.95,
+    "forte": 1.1,
+    "soldadoMediano": 1.05,
+    "pesado": 1.17
+   },
+   "hoje": {
+    "magro": 0.98,
+    "forte": 1.07,
+    "pesado": 1.07
+   }
+  },
+  {
+   "regiao": "largura nos deltoides",
+   "alvo": {
+    "magro": 0.95,
+    "forte": 1.08,
+    "soldadoMediano": 1.05,
+    "pesado": 1.17
+   },
+   "hoje": {
+    "magro": 0.98,
+    "forte": 1.03,
+    "pesado": 1.02
+   }
+  },
+  {
+   "regiao": "tórax, largura",
+   "alvo": {
+    "magro": 0.95,
+    "forte": 1.08,
+    "soldadoMediano": 1.05,
+    "pesado": 1.16
+   },
+   "hoje": {
+    "magro": 0.9,
+    "forte": 1.15,
+    "pesado": 1.2
+   }
+  },
+  {
+   "regiao": "tórax, profundidade",
+   "alvo": {
+    "magro": 0.91,
+    "forte": 1.1,
+    "soldadoMediano": 1.09,
+    "pesado": 1.28
+   },
+   "hoje": {
+    "magro": 0.9,
+    "forte": 1.15,
+    "pesado": 1.22
+   }
+  },
+  {
+   "regiao": "tórax, circunferência",
+   "alvo": {
+    "magro": 0.93,
+    "forte": 1.12,
+    "soldadoMediano": 1.07,
+    "pesado": 1.22
+   },
+   "hoje": {
+    "magro": 0.9,
+    "forte": 1.15,
+    "pesado": 1.22
+   }
+  },
+  {
+   "regiao": "cintura, largura",
+   "alvo": {
+    "magro": 0.91,
+    "forte": 1.03,
+    "soldadoMediano": 1.09,
+    "pesado": 1.29
+   },
+   "hoje": {
+    "magro": 0.87,
+    "forte": 1.03,
+    "pesado": 1.34
+   }
+  },
+  {
+   "regiao": "cintura, profundidade",
+   "alvo": {
+    "magro": 0.89,
+    "forte": 1.02,
+    "soldadoMediano": 1.11,
+    "pesado": 1.42
+   },
+   "hoje": {
+    "magro": 0.86,
+    "forte": 1.03,
+    "pesado": 1.61
+   }
+  },
+  {
+   "regiao": "cintura, circunferência",
+   "alvo": {
+    "magro": 0.9,
+    "forte": 1.03,
+    "soldadoMediano": 1.1,
+    "pesado": 1.33
+   },
+   "hoje": {
+    "magro": 0.86,
+    "forte": 1.03,
+    "pesado": 1.48
+   }
+  },
+  {
+   "regiao": "quadril, largura",
+   "alvo": {
+    "magro": 0.94,
+    "forte": 1.03,
+    "soldadoMediano": 1.06,
+    "pesado": 1.19
+   },
+   "hoje": {
+    "magro": 0.9,
+    "forte": 1.05,
+    "pesado": 1.18
+   }
+  },
+  {
+   "regiao": "nádega, profundidade",
+   "alvo": {
+    "magro": 0.91,
+    "forte": 1.08,
+    "soldadoMediano": 1.09,
+    "pesado": 1.29
+   },
+   "hoje": {
+    "magro": 0.84,
+    "forte": 1.06,
+    "pesado": 1.33
+   }
+  },
+  {
+   "regiao": "quadril, circunferência",
+   "alvo": {
+    "magro": 0.94,
+    "forte": 1.05,
+    "soldadoMediano": 1.06,
+    "pesado": 1.2
+   },
+   "hoje": {
+    "magro": 0.88,
+    "forte": 1.05,
+    "pesado": 1.23
+   }
+  },
+  {
+   "regiao": "coxa alta",
+   "alvo": {
+    "magro": 0.92,
+    "forte": 1.12,
+    "soldadoMediano": 1.08,
+    "pesado": 1.25
+   },
+   "hoje": {
+    "magro": 0.83,
+    "forte": 1.09,
+    "pesado": 1.21
+   }
+  },
+  {
+   "regiao": "coxa baixa",
+   "alvo": {
+    "magro": 0.94,
+    "forte": 1.08,
+    "soldadoMediano": 1.06,
+    "pesado": 1.21
+   },
+   "hoje": {
+    "magro": 0.87,
+    "forte": 1.12,
+    "pesado": 1.11
+   }
+  },
+  {
+   "regiao": "panturrilha",
+   "alvo": {
+    "magro": 0.94,
+    "forte": 1.08,
+    "soldadoMediano": 1.06,
+    "pesado": 1.2
+   },
+   "hoje": {
+    "magro": 0.87,
+    "forte": 1.14,
+    "pesado": 1.12
+   }
+  },
+  {
+   "regiao": "tornozelo",
+   "alvo": {
+    "magro": 0.95,
+    "forte": 1.02,
+    "soldadoMediano": 1.05,
+    "pesado": 1.17
+   },
+   "hoje": {
+    "magro": 0.94,
+    "forte": 1.04,
+    "pesado": 1.04
+   }
+  },
+  {
+   "regiao": "braço",
+   "alvo": {
+    "magro": 0.92,
+    "forte": 1.18,
+    "soldadoMediano": 1.08,
+    "pesado": 1.27
+   },
+   "hoje": {
+    "magro": 0.87,
+    "forte": 1.18,
+    "pesado": 1.13
+   }
+  },
+  {
+   "regiao": "antebraço",
+   "alvo": {
+    "magro": 0.94,
+    "forte": 1.12,
+    "soldadoMediano": 1.06,
+    "pesado": 1.19
+   },
+   "hoje": {
+    "magro": 0.86,
+    "forte": 1.15,
+    "pesado": 1.1
+   }
+  },
+  {
+   "regiao": "punho",
+   "alvo": {
+    "magro": 0.96,
+    "forte": 1.03,
+    "soldadoMediano": 1.04,
+    "pesado": 1.13
+   },
+   "hoje": {
+    "magro": 0.86,
+    "forte": 1.15,
+    "pesado": 1.1
+   }
+  }
+ ],
+ "mulher": [
+  {
+   "medida": "estatura",
+   "homem": 1755,
+   "mulher": 1626,
+   "razaoNaMesmaEstatura": 1
+  },
+  {
+   "medida": "pescoco",
+   "homem": 395,
+   "mulher": 328,
+   "razaoNaMesmaEstatura": 0.896
+  },
+  {
+   "medida": "basePescoco",
+   "homem": 433,
+   "mulher": 370,
+   "razaoNaMesmaEstatura": 0.922
+  },
+  {
+   "medida": "bideltoide",
+   "homem": 509,
+   "mulher": 450,
+   "razaoNaMesmaEstatura": 0.954
+  },
+  {
+   "medida": "biacromial",
+   "homem": 415,
+   "mulher": 365,
+   "razaoNaMesmaEstatura": 0.949
+  },
+  {
+   "medida": "toraxCirc",
+   "homem": 1056,
+   "mulher": 940,
+   "razaoNaMesmaEstatura": 0.961
+  },
+  {
+   "medida": "toraxProf",
+   "homem": 253,
+   "mulher": 245,
+   "razaoNaMesmaEstatura": 1.045
+  },
+  {
+   "medida": "toraxLarg",
+   "homem": 289,
+   "mulher": 268,
+   "razaoNaMesmaEstatura": 1.001
+  },
+  {
+   "medida": "cinturaCirc",
+   "homem": 937,
+   "mulher": 852,
+   "razaoNaMesmaEstatura": 0.981
+  },
+  {
+   "medida": "cinturaProf",
+   "homem": 234,
+   "mulher": 209,
+   "razaoNaMesmaEstatura": 0.964
+  },
+  {
+   "medida": "cinturaLarg",
+   "homem": 325,
+   "mulher": 298,
+   "razaoNaMesmaEstatura": 0.99
+  },
+  {
+   "medida": "quadrilCirc",
+   "homem": 1017,
+   "mulher": 1018,
+   "razaoNaMesmaEstatura": 1.08
+  },
+  {
+   "medida": "quadrilLarg",
+   "homem": 344,
+   "mulher": 353,
+   "razaoNaMesmaEstatura": 1.108
+  },
+  {
+   "medida": "nadegaProf",
+   "homem": 246,
+   "mulher": 231,
+   "razaoNaMesmaEstatura": 1.014
+  },
+  {
+   "medida": "coxa",
+   "homem": 624,
+   "mulher": 613,
+   "razaoNaMesmaEstatura": 1.06
+  },
+  {
+   "medida": "coxaBaixa",
+   "homem": 408,
+   "mulher": 398,
+   "razaoNaMesmaEstatura": 1.053
+  },
+  {
+   "medida": "panturrilha",
+   "homem": 392,
+   "mulher": 372,
+   "razaoNaMesmaEstatura": 1.024
+  },
+  {
+   "medida": "tornozelo",
+   "homem": 228,
+   "mulher": 215,
+   "razaoNaMesmaEstatura": 1.018
+  },
+  {
+   "medida": "bicepsFlexionado",
+   "homem": 357,
+   "mulher": 304,
+   "razaoNaMesmaEstatura": 0.919
+  },
+  {
+   "medida": "antebracoFlexionado",
+   "homem": 310,
+   "mulher": 263,
+   "razaoNaMesmaEstatura": 0.916
+  },
+  {
+   "medida": "punho",
+   "homem": 176,
+   "mulher": 154,
+   "razaoNaMesmaEstatura": 0.944
+  },
+  {
+   "medida": "cabecaCirc",
+   "homem": 574,
+   "mulher": 560,
+   "razaoNaMesmaEstatura": 1.053
+  },
+  {
+   "medida": "cabecaComp",
+   "homem": 200,
+   "mulher": 190,
+   "razaoNaMesmaEstatura": 1.025
+  },
+  {
+   "medida": "cabecaLarg",
+   "homem": 154,
+   "mulher": 147,
+   "razaoNaMesmaEstatura": 1.03
+  },
+  {
+   "medida": "maoComp",
+   "homem": 193,
+   "mulher": 180,
+   "razaoNaMesmaEstatura": 1.007
+  },
+  {
+   "medida": "maoLarg",
+   "homem": 88,
+   "mulher": 78,
+   "razaoNaMesmaEstatura": 0.957
+  },
+  {
+   "medida": "peComp",
+   "homem": 271,
+   "mulher": 246,
+   "razaoNaMesmaEstatura": 0.98
+  },
+  {
+   "medida": "peLarg",
+   "homem": 102,
+   "mulher": 93,
+   "razaoNaMesmaEstatura": 0.984
+  }
+ ],
+ "conferencias": [
+  {
+   "nome": "estatura / cabeça do queixo ao topo",
+   "hoje": 8,
+   "faixa": [
+    7.3,
+    7.9
+   ],
+   "recusa": true
+  },
+  {
+   "nome": "largura nos deltoides (braço abaixado) / largura do quadril",
+   "hoje": 1.65,
+   "faixa": [
+    1.42,
+    1.56
+   ],
+   "faixaMulher": [
+    1.2,
+    1.34
+   ],
+   "recusa": true
+  },
+  {
+   "nome": "profundidade do tórax no mamilo / estatura",
+   "hoje": 0.121,
+   "faixa": [
+    0.125,
+    0.155
+   ],
+   "recusa": true
+  },
+  {
+   "nome": "flecha da lombar, mm por 1,80 m",
+   "hoje": 22,
+   "faixa": [
+    25,
+    55
+   ],
+   "recusa": true
+  },
+  {
+   "nome": "coxa alta / panturrilha",
+   "hoje": 1.41,
+   "faixa": [
+    1.48,
+    1.66
+   ],
+   "recusa": true
+  },
+  {
+   "nome": "IMC pelo volume a 1,05 kg/L",
+   "hoje": {
+    "magro": 15.3,
+    "medio": 19.3,
+    "forte": 23.1,
+    "pesado": 28.2
+   },
+   "faixa": {
+    "magro": [
+     18.5,
+     20.5
+    ],
+    "medio": [
+     22.5,
+     25
+    ],
+    "forte": [
+     25.5,
+     28.5
+    ],
+    "pesado": [
+     30,
+     36
+    ]
+   },
+   "recusa": true
+  },
+  {
+   "nome": "antebraço máximo / punho",
+   "hoje": 1.55,
+   "faixa": [
+    1.58,
+    1.78
+   ],
+   "recusa": false
+  },
+  {
+   "nome": "nádega atrás do ápice do tórax, mm",
+   "hoje": -7,
+   "faixa": [
+    0,
+    25
+   ],
+   "recusa": false
+  }
+ ],
+ "naoExprime": [
+  "compleição com fator único para largura, frente e trás do anel, faixa 0,75 a 1,3",
+  "seção igual para dentro e para fora do membro (uma largura só)",
+  "anel plano: linhas oblíquas só por relevo",
+  "sulcos da coluna, do esterno e da nádega em 16 lados convexos",
+  "distância entre as juntas e comprimento dos ossos, que são do esqueleto dos clipes",
+  "homem e mulher como escolha; cabeça e pescoço iguais nas quatro compleições"
+ ],
+ "ordem": [
+  "linha de base",
+  "meio do tronco e âncoras do contorno",
+  "bacia, nádega e coxa",
+  "perna abaixo do joelho",
+  "braço, do cotovelo ao deltoide",
+  "alto do tronco e pescoço",
+  "relevos",
+  "cabeça, mão e pé",
+  "compleições e mulher",
+  "anéis novos, se ainda preciso"
+ ],
+ "triangulos": {
+  "hojeDePerto": 3244,
+  "hojeDeLonge": 2136,
+  "teto": 3500,
+  "dedosDosPesMelhor": 304,
+  "dedosDosPesEconomico": 140,
+  "sobraComOsMelhores": -48,
+  "sobraComOsEconomicos": 116,
+  "anelNoTronco": 32,
+  "anelNoMembroOsDoisLados": 48,
+  "colunaNoTroncoPorPar": 44,
+  "ondeEstao": {
+   "cabeca": 800,
+   "maos": 504,
+   "pes": 336,
+   "pernas": 667,
+   "bracos": 480,
+   "tronco": 469
+  }
+ }
+}

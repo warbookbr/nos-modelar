@@ -1,0 +1,214 @@
+# Robô humanoide: o que se tentou
+
+Uma seção por rodada, com o que valeu e o que falta. Forma e movimento só são aprovados pela pessoa.
+
+## Fatias 1 e 2: palitos, blocos e movimentos, 2026-12-29
+
+- O giro dos 14 ossos de controle, repartido em 24 ossos, erra no pior caso 0,071 grau e 0,24 mm nos dois robôs.
+- O pé no ar ainda cai de ponta. Levantá-lo mais que 6 graus no controle passa do que dois motores no tornozelo explicam, e a repartição recusa.
+- O script de ensaio balançava o braço junto com a perna do mesmo lado, e nenhuma medida acusava. Há um teste para isso agora.
+- A caixa do plano, com 150 mm de altura, entrava 20 mm no motor do joelho. Ficou com 120 mm, com o fundo passando por cima do joelho.
+- Na virada, a mão entrava até 50 mm no joelho que passava. Os braços abrem 15 graus antes do primeiro passo. Só a medida de peça contra peça, da fatia 5, pega esse defeito.
+- O tronco inclinado 15 graus à frente não tira o peso de cima dos pés, porque parado o centro de massa fica atrás do meio da sola. O defeito plantado passou a ser a virada sem passar o peso para o pé de apoio.
+- As faixas da ficha, cada uma sozinha, aceitavam combinação sem peça. A leitura da ficha recusa agora esses cruzamentos.
+
+## Fatia 3: três desenhos, 2026-12-29
+
+Três críticos sem contexto, três ordens de letras, e um corpo humano em partes rígidas entre os desenhos.
+
+| Desenho | Crítico 1 | Crítico 2 | Crítico 3 | Média |
+|---|---|---|---|---|
+| A, conchas lisas | 6 | 6 | 6,5 | 6,2 |
+| B, estrutura à vista | 5 | 6 | 5 | 5,3 |
+| C, placas facetadas | 6 | 6,5 | 6 | 6,2 |
+| corpo humano plantado | 5 | 4,5 | 5 | 4,8 |
+
+Os três críticos leram os desenhos como robô que existe hoje, sem rosto nem símbolo, e reconheceram o corpo plantado como figura humana. O A foi preferido por dois deles e o C por um. Dois citaram, para o A, a mesma família de humanoides atuais de capacete liso com faixa, e por isso a cabeça precisa de traço próprio. O segundo caso plantado, de dois círculos no visor, não foi feito.
+
+Defeitos que os três apontaram em todos os desenhos, e que vêm do lugar dos motores:
+
+- ombro como disco preso por um toco, fora do tronco;
+- dois discos grandes para fora, atrás do quadril;
+- disco atrás do calcanhar, lido como roda;
+- cintura e pescoço como pinos finos e nus;
+- mão em pá, sem polegar legível.
+
+Na virada, dois motores do quadril entram 2,0 mm um no outro no primeiro robô e 4,6 mm no pesado. O teto de vértices é o que aperta: A e B passam de 5.300 dos 5.400.
+
+## Fatia 4: os blocos no jogo, 2026-12-29
+
+Com o desenho A, na Unity 6000.6.11f1 e no Blender 5.3.1. Em 37.056 posições de osso dos 8 clipes, o pior erro foi de 0,0009 mm e 0,0002 grau, e os três ossos no mesmo ponto não deram problema. O arquivo com o eixo do cotovelo trocado foi recusado pela comparação de ossos de `exportar.mjs`; o pacote sozinho o aceita. O desenho A tem 4.392 triângulos e 5.315 vértices e não serve ao celular.
+
+## Nível realista, primeira montagem, 2026-12-29
+
+Os motores mudaram de lugar antes da carcaça: o de abrir o quadril ficou centrado na junta, o de inclinar foi para dentro da bacia, nada sai mais de 45 mm para trás e não há disco atrás do calcanhar. O robô tem 56 ossos e 59.554 triângulos, com 0 pares se atravessando em 60 instantes de cada movimento.
+
+| Desenho | Crítico 1 | Crítico 2 | Média |
+|---|---|---|---|
+| realista | 7 | 7,5 | 7,3 |
+| A, conchas lisas | 4,5 | 5,5 | 5,0 |
+| C, placas facetadas | 4 | 4,5 | 4,3 |
+
+O realista tem 15 vezes mais triângulos que os outros dois, e parte da diferença vem disso. Nenhum crítico o leu como cópia, e os dois o puseram na família dos humanoides atuais. Um terceiro crítico, que o comparou com as referências da pessoa, deu 5,5 de proximidade e achou as costas parecidas demais com as da referência: caixa central com grelha embaixo e cabo duplo descendo até a cintura.
+
+Defeitos que mais se repetiram: bacia estreita, com vazio entre ela e as coxas; cintura fina; canela que afina em lâmina e cilindros aos lados do tornozelo; dedos finos num cacho preto; pescoço fino; ombro em bloco com tampa redonda.
+
+## Nível realista, segunda montagem, 2026-12-29
+
+O arranjo dos motores e os volumes grandes foram refeitos antes do detalhe: bacia com mesa sobre os quadris, motor de cintura de 117 mm, garfo reto na canela, ombro em garfo e pescoço de 80 mm. O robô tem 98.340 triângulos e 472 peças, com 0 pares se atravessando em 60 instantes de cada movimento e com cada junta 3 graus fora nas poses-chave. A conferência nova de peça solta, `realista.mjs conferir`, achou a ponte do ombro torcida e parafusos flutuando, que nenhuma medida anterior acusava.
+
+| Desenho | Crítico 1 | Crítico 2 | Média |
+|---|---|---|---|
+| segunda montagem | 7,1 | 7,2 | 7,2 |
+| primeira montagem | 6,9 | 6,8 | 6,9 |
+| A, conchas lisas | 3,8 | 4,2 | 4,0 |
+
+O ganho é de 0,3, dentro do que dois críticos divergem, com 65% mais triângulos: detalhe a mais não compensa volume errado. Contra as referências, a proximidade foi a 6, e a sequência de peças da perna ficou parecida demais com a delas.
+
+Defeitos que mais se repetiram: bacia em forma de taça, que não abraça os quadris; mão que não fecha na caixa, com o polegar afastado da palma; coxa e canela lisas; pés como solas baixas sob um tornozelo fino; pescoço de pinos miúdos.
+
+Na primeira chamada, os dois críticos receberam nomes no lugar dos caminhos das figuras e não julgaram nada; a mesma falha já tinha acontecido no corpo. O caminho das figuras passa a ser escrito por quem conduz, e o júri sem nota para o trabalho.
+
+## Nível realista, terceira montagem, 2026-12-29
+
+Pernas, braços e tronco foram redesenhados sobre a lista do júri anterior, com os mesmos 98.342 triângulos, 579 peças e 0 pares se atravessando. A conferência passou a olhar o vão sob os motores de girar, por onde o fundo aparecia através do membro, e o curso inteiro do pescoço.
+
+| Desenho | Crítico 1 | Crítico 2 | Média |
+|---|---|---|---|
+| terceira montagem | 7 | 6 | 6,5 |
+| segunda montagem | 6,6 | 6,7 | 6,7 |
+| primeira montagem | 6,3 | 6,3 | 6,3 |
+
+Empate com a segunda, e a proximidade das referências caiu de 6 para 5. Por região os críticos concordam mais do que na nota:
+
+| Região | Melhor | Por quê |
+|---|---|---|
+| cabeça e pescoço | terceira | visor largo com moldura, discos laterais, nenhum rosto |
+| mão e pega | terceira | falange cheia; ainda falta a palma encostar e o polegar se opor |
+| joelho, coxa e pé | terceira | motor escuro no joelho, placas na coxa, peito do pé |
+| peito | segunda | casca curva, na linguagem dos membros; as facetas planas da terceira leem como caixa dobrada |
+| costas | segunda e terceira | a segunda pela riqueza, a terceira pelo módulo integrado |
+| canela de frente | nenhuma | tábua reta com vão no garfo |
+| bacia | nenhuma | na primeira, pendurada; na segunda, taça; na terceira, bandeja |
+
+A bacia falhou três vezes pela mesma razão: era um volume pousado por cima de motores que giram. O eixo de inclinar a coxa é o primeiro da perna e corre de lado a lado, então o que gira em volta dele pode ser um barril de revolução, e a bacia, um arco concêntrico que o cobre com folga constante.
+
+## Nível realista, quarta e última montagem, 2026-12-29
+
+Bacia em dois arcos concêntricos ao eixo de inclinar a coxa, canela com panturrilha, pé em sapato contínuo, peito em cascas curvas, ombro em calota e seis materiais, com 97.774 triângulos, 491 peças e 0 pares se atravessando em 60 quadros por movimento. No pegar, a palma fica a 0,4 mm da caixa, os dedos a menos de 1,7 mm e o polegar a 1,8 mm, sem entrada.
+
+| Desenho | Crítico 1 | Crítico 2 | Média |
+|---|---|---|---|
+| quarta montagem | 6,6 | 6,2 | 6,4 |
+| segunda montagem | 6,3 | 6,4 | 6,4 |
+| terceira montagem | 6,5 | 5,8 | 6,2 |
+
+Empate de novo, e na proximidade das referências a quarta ficou em 5 contra 6 da segunda. Nenhuma parte foi lida como cópia. O laço de forma para aqui, porque duas rodadas seguidas trocaram um defeito por outro sem subir a nota. O voto por região, dos dois críticos:
+
+| Região | Crítico 1 | Crítico 2 |
+|---|---|---|
+| cabeça e pescoço | quarta | quarta, com diferença clara |
+| peito | quarta | quarta |
+| costas | segunda, com diferença clara | segunda, com diferença clara |
+| ombro e braço | terceira | segunda |
+| mão e pega | igual | igual |
+| cintura, bacia e quadril | segunda | segunda |
+| coxa e joelho | terceira | terceira |
+| canela | segunda | segunda, com diferença clara |
+| pé | igual | igual |
+| materiais | igual | segunda |
+
+- A bacia em arco cobre os motores, mas os dois a leram como saia; o topo preto da coxa leu como peça faltando, e a calota do ombro, como bola lisa.
+- Seis materiais lisos não bastaram para o júri ver metal, tinta e borracha como coisas diferentes: sem variação de brilho dentro da mesma peça, tudo lê como um plástico só.
+- A tampa do quadril batia 1,2 mm na carcaça no virar, e os 20 instantes iguais por movimento não passavam por ali. A conferência passou a incluir o instante em que cada junta chega ao fim do giro.
+- No pegar, o peso fica a 2 mm da borda dos pés, contra 11 na terceira. No medir, só o polegar encosta no medidor, porque o movimento o põe 39,5 mm abaixo da palma.
+
+## Nível realista, junção por região, 2026-12-30
+
+A pessoa pediu a junção das partes que os críticos preferiram: cabeça, pescoço, peito, mãos e pés da quarta, costas, bacia e canela da segunda, ombro, coxa e joelho da terceira. São 95.172 triângulos, 518 peças e 0 pares se atravessando em 60 quadros por movimento e no fim do giro de cada junta.
+
+| Desenho | Crítico 1 | Crítico 2 | Média |
+|---|---|---|---|
+| junção | 6,5 | 6,7 | 6,6 |
+| quarta montagem | 5,5 | 6,2 | 5,9 |
+| segunda montagem | 5,5 | 5,9 | 5,7 |
+
+É o primeiro ganho acima de meio ponto em três rodadas, e os dois críticos a puseram em primeiro. Contra as referências ficou em 5, com 4 da segunda na mesma folha, e nenhuma parte foi lida como cópia. O voto por região valeu mais do que a nota do conjunto: redesenhar o robô inteiro três vezes não rendeu, e escolher por região rendeu numa rodada.
+
+- O metal usinado saiu em tom de bronze e a pintura quase branca. Os três críticos estranharam um ou outro, e depois do júri a pintura voltou à prata e o usinado ficou neutro. O júri não viu essa mudança.
+- A conferência das emendas aceitava até 10 raios vazados e deixou passar uma fresta de 5 no quadril. O teste agora exige 0 em todas.
+- O motor de girar o quadril furava a carcaça do próprio osso desde a segunda montagem. Nenhuma medida compara peças do mesmo osso, porque as que se apoiam entram uma na outra de propósito; quem acha isso é o desenho de perto.
+- O peso no pegar passou de 2 para 8 mm dentro dos pés.
+- Continuam fracos: pé e tornozelo, cintura em pilha de anéis, canela lisa na frente e dedos em blocos.
+
+## Níveis de computador e celular, 2026-12-30
+
+Cada volume da junção foi refeito com poucas seções sobre as mesmas medidas, sem decimação automática.
+
+| Nível | Triângulos | Vértices | Materiais | Arquivo sem clipes | Nota |
+|---|---|---|---|---|---|
+| computador, de perto | 4.494 | 5.146 | 3 | 198.672 bytes | 6 e 6,2 |
+| celular, no tamanho da tela dele | 1.796 | 2.232 | 1 | 104.796 bytes | 6,3 |
+
+Na mesma folha o realista teve 8 e 7,8 e o desenho A, 4 e 4,5. Os críticos leram os níveis como o mesmo robô.
+
+- Os níveis passavam nos testes próprios e falhavam no contorno (2,83 pontos) e na folga de 17 motores, porque nenhum teste os comparava. `tools/corpo-robo/niveis.test.mjs` agora compara.
+- O contorno ficou em 1,50, no teto. Uma varredura com 12 rumos e 6 instantes por movimento achou 1,63, que o teste não olha.
+- O contato mudava com a amostra: 0 pares em 20 quadros e 0,4 mm de entrada em 4 ou 60. O fim do giro de cada junta entrou nos testes dos níveis.
+- Face virada para dentro só é achada pelo volume com sinal da peça, conferido no teste de cada nível.
+- Defeitos que ficaram: mão em luva com os dedos fundidos, manchas de luz em cunha nos antebraços, coxas e punhos, pé em cunha, peças que parecem soltas atrás da canela e na lombar, e quadril que some de frente no celular.
+
+### Rodada de acabamento dos dois níveis, 2026-12-30
+
+| Nível | Crítico 1 | Crítico 2 | Triângulos |
+|---|---|---|---|
+| computador, novo | 4,8 | 5,8 | 4.498 |
+| computador, anterior | 4,5 | 5 | 4.494 |
+| realista, na mesma folha | 7,4 | 7,5 | 95.172 |
+
+O nível novo ficou em primeiro entre os dois nas duas ordens, por diferença pequena, vinda dos dedos separados e da panturrilha. As notas não se comparam com as da folha anterior, que tinha o desenho A no lugar da versão velha.
+
+- As manchas de luz vinham das normais somadas por triângulo e pela área: mudavam com a diagonal do quadrilátero em até 81 graus. Contadas por quadrilátero e pelo ângulo do canto, nenhuma diagonal à vista tem quina. `realista-nivel-perto-luz.test.mjs` planta a conta antiga.
+- O contorno entre os níveis foi de 1,63 para 1,46 na varredura de 576 vistas, que agora é `npm run robo -- exportar gravar --varredura`. O teste olha as 11 piores.
+- No celular, pé claro, dedos pretos e disco preto no quadril perderam por 5,8 a 6 para a versão anterior. Pé, dedos e tampa voltaram às cores do nível de perto, e ficaram a gola e a panturrilha novas. O júri não viu essa última troca de cores.
+- A tampa do quadril menor que o motor mudava o contorno para 1,67 e soltava a peça; os testes recusaram.
+- De perto, o que falta a 4.498 triângulos é orçamento: facetas, saídas de ar e falanges não cabem.
+
+## Nível principal, 2026-12-30
+
+A pessoa aprovou a criação de um nível de 15 a 20 mil triângulos, para personagem principal visto de perto em computador.
+
+| Nível, na mesma folha | Crítico 1 | Crítico 2 | Triângulos |
+|---|---|---|---|
+| realista | 7,3 | 7,4 | 95.172 |
+| principal | 6,8 | 6,8 | 19.846 |
+| computador | 5 | 5,3 | 4.498 |
+
+Os dois críticos deram a mesma ordem, com as letras trocadas. De corpo inteiro o principal e o realista quase se confundem; a diferença aparece de perto, nos discos poligonais e nos parafusos que saíram.
+
+- Reduzir as peças do realista pelo desvio permitido não chegou ao teto: 49.700 triângulos com 0,8 mm. As três regiões foram refeitas com poucas seções sobre as mesmas medidas.
+- O contorno preto furava a tampa da coxa em 0,33 mm, e só o desenho mostrou, depois do júri. As duas peças são do mesmo osso, que nenhuma medida compara. `contornosQueFuram` agora acha o caso, e a tampa ganhou as colunas do contorno, com 16 triângulos a mais.
+- `contatoDasMaos` devolvia 0 quando nenhuma peça tinha o nome de ponta de dedo, que se lia como contato perfeito, com a ponta 0,32 mm dentro da caixa. Agora recusa.
+- `folgasDasFaces` media do meio dos vértices, que anda para o lado com chanfro, e acusou 5,4 mm a mais no quadril. Agora mede do meio dos extremos, e as 29 folgas são iguais às do realista.
+- Com cada junta 3 graus fora havia 6 pares de peças entrando, enquanto os testes das regiões davam tudo vazio. `realista-nivel-principal-inteiro.test.mjs` cobre as juntas onde houve entrada; a varredura de todas é só manual.
+- O pacote não aceita o nível: pediria 20.000 triângulos, 22.000 vértices e 4 materiais num perfil próprio. O arquivo passou na Unity com o teto elevado só na memória do ensaio, e no Blender, com osso a até 0,0038 mm.
+- Ainda não há medida para o motor que aparece através da carcaça do próprio osso.
+- Defeitos que ficaram: discos e joelhos poligonais, dedos em blocos com folga, pés lisos e um só cinza na carcaça.
+- O CI recusou o envio pelo tempo dos testes. `realista-contato.js` criava vetores novos em cada ponto levado de uma peça a outra; com a mudança de lugar em doze números, uma virada mede em 4,4 s em vez de 10,5, com os mesmos 1.319 pares e diferença de até 4e-10 mm. O contorno entre níveis caiu à metade, igual em 192 vistas.
+
+## Carcaça lisa, cintura, bacia, quadril e coxa, 2026-12-31
+
+Primeira região da carcaça pedida com as imagens novas. O robô inteiro fica com 96.942 triângulos, 503 peças e 0 pares se atravessando em 6 instantes por movimento, no fim do giro de cada junta e com cada junta 3 graus fora.
+
+| Desenho | Proximidade das referências, um crítico |
+|---|---|
+| lisa, antes da correção | 6 |
+| placas | 4 |
+
+O crítico leu a lisa como outro robô do mesmo tipo, e não como cópia. A nota é da montagem anterior à correção, e a corrigida ainda não passou por crítico.
+
+- A parte de cima da coxa é uma malha só, que se abre em volta do motor de abrir. Com ângulos diferentes abaixo e acima do corte, a face de fora ganhava uma linha horizontal; com os mesmos ângulos na altura toda, a linha some.
+- O anel do disco afundava na coxa quando a frente avançava abaixo dele, e os anéis dos motores saíam duplicados, um de cada carcaça. O primeiro só o desenho mostrou, e o segundo, o teste de nome repetido. `realista-lisa.test.mjs` cobre os dois.
+- A emenda da coxa lia como dois cilindros empilhados com vão de 3 mm e borda de 3. Com vão de 2 e borda de 1,2 lê como linha.
+- Fica diferente da referência a bacia estreita: com 170 mm entre os quadris, sobram 79 mm para a bacia entre as pernas. Alargar pede outra distância entre os quadris, que muda o esqueleto e todos os movimentos.
+- A cintura ainda aparece alta, porque o peito de placas acaba acima dela. Isso se resolve com o peito liso.

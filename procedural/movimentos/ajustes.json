@@ -9,5 +9,7 @@
     "golpe-b": {"bracos":{"braco.D":{"abre":[[0,0],[0.5,13],[1.3,13],[1.55,0]]}},"volta":{"de":0.64,"duracao":1.2}},
     "golpe-c": {"bracos":{"braco.E":{"gira":[[0,0],[0.45,8],[1.3,8],[1.6,0]]},"braco.D":{"gira":[[0,0],[0.45,8],[1.3,8],[1.6,0]]}},"volta":{"de":0.66,"duracao":1.2}}
   },
-  "candidatos": {}
+  "candidatos": {
+    "queda-a": {"poses":{"0.48":{"ombro.D":{"elevacao":-10}},"0.68":{"ombro.D":{"elevacao":-8},"braco.D":{"flexao":30,"abertura":-40},"antebraco.D":{"flexao":28}},"0.88":{"ombro.D":{"elevacao":-1},"braco.D":{"flexao":68,"abertura":-41,"torcao":18},"antebraco.D":{"flexao":23}},"1.14":{"ombro.D":{"elevacao":9.5},"braco.D":{"flexao":119,"abertura":-25,"torcao":24},"antebraco.D":{"flexao":32}},"1.28":{"ombro.D":{"elevacao":13.5},"braco.D":{"flexao":147,"abertura":-9,"torcao":32},"antebraco.D":{"flexao":31}},"1.38":{"ombro.D":{"elevacao":15},"braco.D":{"flexao":178,"abertura":-3,"torcao":40},"antebraco.D":{"flexao":17}},"1.52":{"braco.D":{"flexao":179,"abertura":-3},"antebraco.D":{"flexao":11}}}}
+  }
 }
