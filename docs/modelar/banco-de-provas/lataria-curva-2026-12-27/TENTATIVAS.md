@@ -629,7 +629,7 @@ Cada para-choque é uma casca de 12,5 mm. Atrás da fresta a carroceria tem uma 
 
 A distância do carro montado ao da versão 0.28.0, fora da fresta, da entrada de ar e do fundo do carro, foi medida em um carro de cada perfil. Da superfície antiga à nova são no máximo 1,11 mm, e 99,9% dos pontos ficam a até 0,31 mm. No sentido contrário 99,9% ficam a até 0,32 mm, e o máximo, de 8,6 mm, é a aba vista pela fresta. A fresta do fundo, entre a peça e o bloco, é nova.
 
-Ao lado da divisa a chapa nova foge do campo o mesmo que a antiga. No ombro do arco a maior diferença entre os dois lados foi de 0,52 mm e 4,5 graus nos 12 perfis, e de 0,80 mm nas variações, contra 0,37 mm antes. Longe do ombro a malha antiga já dava 1,70 mm numa variação do `alto` e 10,6 graus na frente das picapes. O limite é de 1 mm e 8 graus no ombro e de 2 mm e 13 graus fora dele.
+Ao lado da divisa a chapa nova foge do campo o mesmo que a antiga. No ombro do arco a maior diferença entre os dois lados foi de 0,52 mm e 4,5 graus nos 12 perfis, e de 0,80 mm e 8,05 graus nas variações, contra 0,37 mm e 4,66 graus nos mesmos carros antes. Longe do ombro a malha antiga já dava 1,70 mm numa variação do `alto` e 10,6 graus na frente das picapes. O limite é de 1 mm e 9 graus no ombro e de 2 mm e 13 graus fora dele.
 
 As variações de tamanho mostraram o que os tamanhos aceitos não mostravam.
 

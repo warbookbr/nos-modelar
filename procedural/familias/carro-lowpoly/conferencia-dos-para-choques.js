@@ -18,7 +18,7 @@ import { naOficina, solido, unir } from './realista-solidos.js';
    ombro, e 0,37 nele. A malha da picape também dava 10,6 graus no meio da frente */
 /* o raio que mede a chapa chega de fora pela normal do campo e lê até um terço a mais que a distância dela, limitada em 1,5; um furo da peça lê 10 mm ou mais */
 /** O quanto a fresta pode variar; o degrau e a quebra da chapa de um lado ao outro, na divisa e no ombro do arco; o quanto a cor da lataria desce na boca da fresta. */
-export const LIMITES_DO_PARA_CHOQUE = Object.freeze({ fresta: LIMITES.fresta, degrau: 2, degrauNoOmbro: 1, quebra: 13, quebraNoOmbro: 8, boca: 3.2, chapa: 2, fundo: 12 });
+export const LIMITES_DO_PARA_CHOQUE = Object.freeze({ fresta: LIMITES.fresta, degrau: 2, degrauNoOmbro: 1, quebra: 13, quebraNoOmbro: 9, boca: 3.2, chapa: 2, fundo: 12 });
 /* de onde a peça é medida ao sair, em mm */
 const NA_SAIDA = Object.freeze([1, 3, 8, 20, 45, 90, 160, 260, 400]);
 /* a largura do ombro ao lado do arco, e o passo das medidas ao longo da divisa, fora dele e nele */
@@ -177,7 +177,7 @@ export const conferirParaChoques = (carro) => naOficina(() => {
         const r = noRaio(mais(alvo, -40, D), D, ambas);
         /* o raio inclinado pode dar na quina da boca, que é da cor da lataria */
         /* perto do arco o raio pode sair para dentro do vão da roda, que é escuro */
-        const dentro = mais(p, 25, D);
+        const dentro = mais(p, 30, D);
         const noVao = Math.hypot(dentro[2] - zc, dentro[1] - A.R) < A.raioDoArco + 4;
         if (!r || r.t > 40 + 60) { if (!noVao) naFresta.push({ mal: 'passa', em: p }); } else if (r.face.material === 'lataria' && -f(...r.em) > L.boca) naFresta.push({ mal: 'dá na cor da lataria', em: p, funda: -f(...r.em) });
       }

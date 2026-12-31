@@ -96,7 +96,12 @@ const ASSENTAM = Object.freeze(['molduras', 'bancos', 'escapamento', 'lanternas'
 /* o dobro da área da menor face que a bancada aceita, em mm², numa parte de meia diagonal de 1 m */
 const FACE_SEM_AREA = 0.002;
 const espelhada = ({ vertices, triangulos, etiquetas }) => ({ vertices: vertices.map(([x, y, z]) => [-x, y, z]), triangulos: triangulos.map(([a, b, c]) => [a, c, b]), etiquetas });
-const naBancada = ({ vertices, triangulos }) => prepararSolido({ V: new Map(vertices.map((p, i) => [i, p.map((v) => v / 1000)])), F: new Map(triangulos.map((vs, id) => [id, { id, vs }])) });
+/* a carroceria se compara com uma dúzia de peças, e prepará-la leva mais que a conta */
+const preparadas = new WeakMap();
+const naBancada = (malha) => {
+  if (!preparadas.has(malha)) preparadas.set(malha, prepararSolido({ V: new Map(malha.vertices.map((p, i) => [i, p.map((v) => v / 1000)])), F: new Map(malha.triangulos.map((vs, id) => [id, { id, vs }])) }));
+  return preparadas.get(malha);
+};
 const quantoEntra = (a, daOutra) => 1000 * (atravessamentoDeSolidos(naBancada(a), daOutra, TOLERANCIA_DE_ENCOSTO_DA_PECA)?.profundidade ?? 0);
 /* a distância de um ponto à chapa, em mm */
 const ateOCampo = (f, p, h = 0.5) => f(...p) / Math.max(0.3, Math.hypot(...[0, 1, 2].map((k) => { const [a, b] = [[...p], [...p]]; a[k] += h; b[k] -= h; return f(...a) - f(...b); })) / (2 * h));
@@ -591,7 +596,9 @@ function montar(E, farol, comPortas, comInterior) {
   });
   /* duas peças de uma caixa de luz, cortadas uma pela outra, que prontas ainda ocupam o mesmo lugar saem de novo, com cuidado */
   const daParte = (parte) => corpos.flatMap((c, i) => (c.parte === parte ? [i] : []));
-  const seAtravessam = ([i, j]) => { const [a, b] = [i, j].map((k) => solido(leves[k], cor(corpos[k].parte))); return a.comum(b).pedacos().some((q) => q.volume() > 20 && grossuraDe(q) > SE_ATRAVESSAM); };
+  const solidos = new WeakMap();
+  const solidoPronto = (k) => { if (!solidos.has(leves[k])) solidos.set(leves[k], solido(leves[k], cor(corpos[k].parte))); return solidos.get(leves[k]); };
+  const seAtravessam = ([i, j]) => { const [a, b] = [i, j].map(solidoPronto); return a.comum(b).pedacos().some((q) => q.volume() > 20 && grossuraDe(q) > SE_ATRAVESSAM); };
   for (const par of [daParte('farois'), daParte('lanternas')]) {
     if (par.length !== 2 || !seAtravessam(par)) continue;
     for (const i of par) leves[i] = maisLeve(corpos[i], true);
