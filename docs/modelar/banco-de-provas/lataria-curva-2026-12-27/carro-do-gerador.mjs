@@ -23,6 +23,7 @@ import { conferirInterior } from '../../../../procedural/familias/carro-lowpoly/
 import { conferirPortas } from '../../../../procedural/familias/carro-lowpoly/conferencia-das-portas.js';
 import { conferirRealista } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-realista.js';
 import { conferirVao } from '../../../../procedural/familias/carro-lowpoly/conferencia-do-vao.js';
+import { conferirParaChoques } from '../../../../procedural/familias/carro-lowpoly/conferencia-dos-para-choques.js';
 import { carroRealistaDe, parametrosDoCarro } from '../../../../procedural/familias/carro-lowpoly/index.js';
 import { malhaDesmentida } from '../../../../procedural/familias/carro-lowpoly/provas-do-realista.mjs';
 import { abrir } from './folha.mjs';
@@ -97,7 +98,7 @@ if (fazer === 'medir') {
   const defeitos = [...lidas.defeitos];
   const resumo = { ...lidas.medidas };
   if (carro.esqueleto.cacamba) { const c = conferirCacamba(carro); defeitos.push(...c.defeitos); resumo.cacamba = c.medidas; }
-  if (carro.eixos) for (const conferir of [conferirPortas, conferirVao, ...(carro.usoDoInterior ? [conferirInterior] : [])]) { const c = conferir(carro); defeitos.push(...c.defeitos); Object.assign(resumo, c.medidas); }
+  if (carro.eixos) for (const conferir of [conferirPortas, conferirVao, conferirParaChoques, ...(carro.usoDoInterior ? [conferirInterior] : [])]) { const c = conferir(carro); defeitos.push(...c.defeitos); Object.assign(resumo, c.medidas); }
   defeitos.push(...malhaDesmentida(pedido, carro));
   console.log(JSON.stringify({ perfil, construcao, farol, medidas, triangulos: triangulos(carro), segundos: levou, defeitos }));
   if (!medidas.length) console.log(JSON.stringify(resumo, (_, v) => (typeof v === 'number' ? Math.round(v * 100) / 100 : v)));

@@ -25,7 +25,7 @@ const [DO_BLOCO, PERTO_DO_FUNDO] = [75, 26];
 /* a aba em volta do arco, e o quanto a fresta entra no vão da roda, para cortar também a borda virada dele */
 const [NO_ARCO, ENTRA_NO_ARCO] = [28, 12];
 /* o quanto a linha fica abaixo do alto do vão da roda, no mínimo: mais alta ela não cortaria a borda dele, e a peça não se soltaria */
-const ABAIXO_DO_ARCO = 14;
+const ABAIXO_DO_ARCO = 22;
 /* a travessa é uma barra reta, de face plana, `antes` mm atrás da casca no lugar em que ela mais recua: a meia altura e a parte da meia largura dela, e os dois apoios da casca que encostam
    nela. O contato é entre duas faces planas, e por isso não depende de quantos triângulos a casca perde */
 const TRAVESSA = Object.freeze({ meia: 42, larga: 0.6, antes: 6, apoio: [0.34, 0.5], borda: 8 });
@@ -34,6 +34,8 @@ const DO_REFORCO = 8;
 /* o passo dos pontos da linha, em mm, e a distância em que a direção do corte se tira da média das normais: a beira do ombro do arco vira 60 graus em 30 mm, e um corte que a
    seguisse ponto a ponto se cruzava antes de chegar à aba */
 const [PASSO_DA_LINHA, NA_MEDIA] = [5, 70];
+/* o quanto a direção do corte vira, no máximo, de uma seção à outra */
+const TORCE = Math.cos((2 * Math.PI) / 180);
 const cor = (material, liso = 30) => (liso ? { material, liso } : { material });
 
 /** As duas divisas: `{ dianteiro, traseiro }`, cada uma com `q`, 1 na frente e -1 atrás, o centro `zc` da roda, a altura `y` da linha, a do `fundo` do carro na ponta, a fundura `funda` em que a chapa se reparte, e o caminho
@@ -61,7 +63,11 @@ export function divisasDosParaChoques(E, C, alturas) {
 }
 /* a seção `perfil`, em [de través, para fora], ao longo de uma divisa */
 function aoLongo({ linha, direcoes }, C, perfil) {
-  const caminho = enxugar(linha, C.carro);
+  /* a seção torce com a direção do corte, e duas longe uma da outra deixavam a fresta 0,9 mm mais estreita de um lado do carro e 0,7 mais larga do outro */
+  const ficam = new Set(enxugar(linha, C.carro));
+  let ultima = null;
+  for (const p of linha) { const n = direcoes.get(p); if (ultima && n[0] * ultima[0] + n[1] * ultima[1] + n[2] * ultima[2] < TORCE) ficam.add(p); if (ficam.has(p)) ultima = n; }
+  const caminho = linha.filter((p) => ficam.has(p));
   const n = caminho.length;
   return porSecoes(caminho.map((p, i) => {
     const [a, b] = [caminho[Math.max(0, i - 1)], caminho[Math.min(n - 1, i + 1)]];

@@ -11,6 +11,7 @@ import { conferirCacamba } from './conferencia-da-cacamba.js';
 import { conferirInterior } from './conferencia-do-interior.js';
 import { conferirPortas } from './conferencia-das-portas.js';
 import { conferirVao } from './conferencia-do-vao.js';
+import { conferirParaChoques } from './conferencia-dos-para-choques.js';
 import { conferirRealista } from './conferencia-do-realista.js';
 import { carroRealistaDe, montagemDoCarro } from './index.js';
 import { TETO_DE_TRIANGULOS } from './realista-pedido.js';
@@ -67,7 +68,7 @@ export function carroDesmentido(pedido) {
   return [
     ...conferirRealista(carro).defeitos,
     ...conferirCacamba(carro).defeitos,
-    ...(carro.eixos ? [...conferirPortas(carro).defeitos, ...conferirVao(carro).defeitos] : []),
+    ...(carro.eixos ? [...conferirPortas(carro).defeitos, ...conferirVao(carro).defeitos, ...conferirParaChoques(carro).defeitos] : []),
     ...(carro.usoDoInterior ? [...conferirInterior(carro).defeitos, ...DE_DENTRO.filter((nome) => !nomes.has(nome) && !(nome === 'bancoDeTras' && carro.usoDoInterior.semBancoDeTras)).map((nome) => `falta na cabine: ${nome}`)] : []),
   ];
 }
