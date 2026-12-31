@@ -229,4 +229,21 @@ O crítico voltou a ler a lisa como outro robô do mesmo tipo. A nota é da mont
 - A placa dividia todo quadrado pela mesma diagonal, e no alto do ombro, onde as colunas se inclinam, um lado só ganhava dobras de sombra. `placa` ganhou `diagonalCurta`, desligada por padrão, e `realista-lisa-peito.test.mjs` compara a sombra dos dois lados.
 - A gola que cobria só a frente acabava em ponta e deixava ver um vão atrás. Agora dá a volta inteira.
 - A coluna da cintura ficou solta do peito por 1,7 mm, o que `conferir` achou; o travessão entra 6 mm no tronco.
-- Fica para a cabeça e o pescoço: a gola não sobe atrás e o disco claro do giro ainda aparece.
+
+## Carcaça lisa, cabeça, pescoço e gola, 2026-12-31
+
+Terceira região, antes dos braços, porque a pessoa apontou a cabeça como a maior diferença. O robô inteiro fica com cerca de 97.000 triângulos e 454 peças.
+
+| Desenho | Proximidade das referências, um crítico, só a cabeça e o pescoço |
+|---|---|
+| lisa, antes da correção | 6 |
+| placas | 3 |
+
+O crítico leu a lisa como outro robô do mesmo tipo com a luz âmbar e com a azul clara, que aproxima mais. A nota é da montagem anterior à correção.
+
+- O casco é um volume só, largo na aba e estreito no queixo. Com a aba quase horizontal sobre um bloco recuado, lia como boina; com a barriga subindo na diagonal do queixo até a ponta de trás, lê como casco.
+- Em borracha o casco perdia a forma; em preto com brilho, a curva aparece.
+- O contorno do rosto medido em linha reta fazia bico na lateral, onde a superfície vira. Medido sobre a curva da seção, não faz.
+- O vidro ondulava porque cada altura do casco tinha a frente escrita à mão; com a frente numa curva só, fica liso.
+- O pescoço de placas tem dois braços que saem da cabeça para fora. Na lisa a cabeça desce como língua entre duas faces do pescoço, que fica largo e fecha a fresta.
+- `conferir` achou a gola 0,4 mm dentro do anel do giro, uma fresta sob o queixo e o queixo 0,8 mm no pescoço com a cabeça toda baixa. `realista-lisa-cabeca.test.mjs` cobre os três.

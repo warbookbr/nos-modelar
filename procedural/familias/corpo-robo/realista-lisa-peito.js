@@ -1,6 +1,7 @@
 /* realista-lisa-peito.js — o tronco da carcaça lisa: uma casca clara só na frente, larga e quase reta até embaixo, com a mudança de plano num arco raso; os flancos recolhidos, com as
    tomadas e as luzes de estado; e as costas numa casca só, com a bateria embutida e as saídas de ar.
    Devolve peças `{ nome, osso, material, vertices, faces, normais }`, em mm no repouso, todas no osso do tronco. */
+import { GOLA_ATRAS, gola } from './realista-lisa-cabeca.js';
 import { loft, miolo, moldura } from './realista-tronco-casca.js';
 import { LADOS, aro, juntar, placa, porAltura, retangulo, revolucao } from './realista-tronco-pecas.js';
 
@@ -36,9 +37,9 @@ export function peitoLiso(f, a) {
   };
   const suave = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : t * t * (3 - 2 * t));
   um('peito', 'prata', placa(L, { onde, fora: (s, t) => FORA + 2.6 * suave((t - quebra + 0.012) / 0.03) * (1 - 0.8 * Math.abs(2 * s - 1) ** 6), te: [quebra - 0.012, quebra, quebra + 0.018], grossura: 9, borda: 4, n: 26, m: 15, diagonalCurta: true }));
-  /* a gola escura dá a volta por dentro do decote e da borda das costas e fecha o vão até o colar do pescoço */
-  const daGola = (u) => { const x = Math.abs(L.ponto(u, o + 40)[0]) / 87, frente = u < 0.25 || u > 0.75; return (frente ? decote(x) : o + 46) - 7; };
-  um('gola', 'borracha', placa(L, { volta: true, onde: (s, t) => { const de = daGola(s); return [s, de + (o + 51.5 - de) * t]; }, fora: FORA - 2.5, grossura: 6, borda: 2, n: 36, m: 1, degraus: 2 }));
+  /* a gola escura dá a volta por dentro do decote e da borda das costas e sobe até o giro do pescoço */
+  const daGola = (u) => { const x = Math.abs(L.ponto(u, o + 40)[0]) / 87, frente = u < 0.25 || u > 0.75; return (frente ? decote(0.82 * x) : o + 46 - 4 * x ** 4) - 7; };
+  um('gola', 'borracha', gola({ borda: (u, sobe) => L.afastado(u, Math.min(o + 51.5, daGola(u) + sobe), FORA - 2.5), raio: 44, topo: a.pescoco - a.folga, atras: GOLA_ATRAS }));
   /* o sensor do peito: uma janela deitada, estreita, logo abaixo da gola */
   const janela = (w, hh) => (s, t) => { const h = o - 6 + hh * (2 * t - 1); return [L.uDeX(w * (2 * s - 1), h), h]; };
   um('moldura-do-sensor', 'preto', placa(L, { onde: janela(15, 4.6), fora: FORA + 3.3, grossura: 5, borda: 1.6, n: 6, m: 1 }));

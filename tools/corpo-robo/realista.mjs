@@ -3,7 +3,7 @@
  *   node tools/corpo-robo/realista.mjs ver [pasta]            vistas inteiras, de perto por parte e dos movimentos; padrão: tmp/robo/realista
  *   node tools/corpo-robo/realista.mjs ferramentas [pasta]    um exemplo de cada ferramenta de superfície
  *   node tools/corpo-robo/realista.mjs conferir                 cada junta 3 graus para cada lado nas poses-chave, o curso do pescoço, casca solta por osso e vão nas emendas
- *   node tools/corpo-robo/realista.mjs comparar [pasta]       as duas carcaças lado a lado: inteiro, quadril e tronco de perto e poses
+ *   node tools/corpo-robo/realista.mjs comparar [pasta]       as duas carcaças lado a lado: inteiro, quadril, tronco e cabeça de perto e poses
  * `medir`, `ver` e `conferir` aceitam `--carcaca=lisa`; sem a opção vale a de placas.
  * As figuras do júri cego saem de `realista-juri.mjs`.
  * A página de movimento com o realista é `corpo-robo.mjs pagina`. */

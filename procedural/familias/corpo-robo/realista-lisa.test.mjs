@@ -27,12 +27,12 @@ const volume = ({ vertices: V, faces }) => faces.reduce((s, [a, b, c]) => {
   const [p, q, r] = [V[a], V[b], V[c]];
   return s + (p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0])) / 6;
 }, 0);
-/* as do peito ficam em `realista-lisa-peito.test.mjs` */
+/* as do peito ficam em `realista-lisa-peito.test.mjs`, e as da cabeça, em `realista-lisa-cabeca.test.mjs` */
 const DO_PEITO = /^(miolo-do-peito|peito|costas|gola|colar-do-ombro|(painel|tomadas|luzes)-do-flanco|tampas-das-tomadas|saida-de-ar|(vao|tampa|puxador|luz)-da-bateria|moldura-do-sensor|sensor-do-peito)(\.[ED])?$/;
 /* as peças que mudaram e as que chegam perto delas; o robô inteiro se mede por `npm run robo -- realista medir --carcaca=lisa` */
 const novas = new Set(robo.blocos.map((q) => q.nome)), antigas = new Map(placas.blocos.map((q) => [q.nome, JSON.stringify(q.vertices)]));
 const mudou = new Set([...novas].filter((n) => !DO_PEITO.test(n) && antigas.get(n) !== JSON.stringify(robo.blocos.find((q) => q.nome === n).vertices)));
-const daRegiao = (pecas) => pecas.filter((q) => mudou.has(q.nome) || /^(canela|bacia|quadril-inclinar|mao|(indicador|medio|anelar|minimo|polegar)-\d)(\.[ED])?$/.test(q.osso));
+const daRegiao = (pecas) => pecas.filter((q) => (mudou.has(q.nome) && !/^(cabeca|pescoco)$/.test(q.osso)) || /^(canela|bacia|quadril-inclinar|mao|(indicador|medio|anelar|minimo|polegar)-\d)(\.[ED])?$/.test(q.osso));
 /* o z mais à frente da peça na reta (x, y) */
 const frenteEm = (q, x, y) => q.faces.reduce((z, f) => {
   const [a, b, c] = f.map((i) => q.vertices[i]), d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
