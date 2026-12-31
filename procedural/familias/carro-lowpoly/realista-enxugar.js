@@ -382,6 +382,8 @@ export function semFacesFinas(malha, piso) {
   const corDe = (i) => etiquetas[i]?.material ?? etiquetas[i];
   const cores = (v) => [...new Set(de[v].map(corDe))];
   const direcao = (t) => { const n = vezes(sub(V[t[1]], V[t[0]]), sub(V[t[2]], V[t[0]])); const L = tamanho(n) || 1; return n.map((x) => x / L); };
+  /* na última passada a vizinha miúda, de até cem vezes o piso, pode virar: num nó de lâminas de menos de 1 mm nenhuma troca deixava todas como estavam, e a parte ficava sem medida */
+  let teima = false;
   const serve = (v, w, L) => {
     const dele = anel(w);
     if ([...anel(v)].filter((u) => dele.has(u)).length !== 2) return false;
@@ -393,7 +395,7 @@ export function semFacesFinas(malha, piso) {
       const nova = T[i].map((x) => (x === v ? w : x));
       /* a troca de mais de 2 mm só vale onde a malha é plana. A vizinha que também é fina só não pode piorar: a volta seguinte cuida dela */
       const era = areaDaFace(V, T[i]);
-      return areaDaFace(V, nova) > Math.min(piso, era) && escalar(direcao(nova), direcao(T[i])) > (era < 10 * piso ? 0 : L < 2 ? 0.98 : 0.9999);
+      return areaDaFace(V, nova) > Math.min(piso, era) && escalar(direcao(nova), direcao(T[i])) > (teima && era < 100 * piso ? -1.1 : era < 10 * piso ? 0 : L < 2 ? 0.98 : 0.9999);
     });
   };
   let tirou = false;
@@ -411,6 +413,6 @@ export function semFacesFinas(malha, piso) {
     }
     de[v] = [];
   };
-  do { tirou = false; T.forEach((_, i) => tirarFina(i)); } while (tirou);
+  for (teima of [false, true]) do { tirou = false; T.forEach((_, i) => tirarFina(i)); } while (tirou);
   return soDestas(malha, T, T.map((_, i) => i).filter((i) => vivo[i]));
 }

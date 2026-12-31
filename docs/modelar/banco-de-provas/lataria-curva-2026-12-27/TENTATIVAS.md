@@ -629,5 +629,21 @@ Cada para-choque é uma casca de 12,5 mm. Atrás da fresta a carroceria tem uma 
 
 A distância do carro montado ao da versão 0.28.0, fora da fresta, da entrada de ar e do fundo do carro, foi medida em um carro de cada perfil. Da superfície antiga à nova são no máximo 1,11 mm, e 99,9% dos pontos ficam a até 0,31 mm. No sentido contrário 99,9% ficam a até 0,32 mm, e o máximo, de 8,6 mm, é a aba vista pela fresta. A fresta do fundo, entre a peça e o bloco, é nova.
 
-Ao lado da divisa a chapa nova foge do campo o mesmo que a antiga. No ombro do arco a maior diferença entre os dois lados foi de 0,52 mm e 4,5 graus. Na frente das picapes a malha antiga já dava 1,05 mm e 10,6 graus, e por isso o limite fora do ombro é de 1,5 mm e 13 graus, contra 0,7 mm e 8 graus nele.
+Ao lado da divisa a chapa nova foge do campo o mesmo que a antiga. No ombro do arco a maior diferença entre os dois lados foi de 0,52 mm e 4,5 graus nos 12 perfis, e de 0,80 mm nas variações, contra 0,37 mm antes. Longe do ombro a malha antiga já dava 1,70 mm numa variação do `alto` e 10,6 graus na frente das picapes. O limite é de 1 mm e 8 graus no ombro e de 2 mm e 13 graus fora dele.
 
+As variações de tamanho mostraram o que os tamanhos aceitos não mostravam.
+
+| Achado | Causa | Conserto |
+| --- | --- | --- |
+| A chapa não se soltava na linha, no 9 do `compacto` e no 26 do `alto` | Dentro do vão da roda não há chapa, e a direção do corte tirada dali torcia a lâmina: sobrava uma língua na borda do arco. | Dentro do vão vale a direção do último ponto da chapa, e a linha segue 24 mm a mais. |
+| Peça em dois pedaços, e o reforço da placa dentro da carroceria, no 25, no 28 e no 37 do `compacto` | No carro baixo a linha desce com o arco, e a placa e o reforço dela passavam da divisa. | A placa da frente fica pelo menos 24 mm abaixo da divisa, e a carroceria abre lugar para o reforço. Nos 12 tamanhos aceitos ela não se move. |
+| Uma face da chapa virada para dentro, no 1 do `baixo` e no 29 do `alto` | O corte deixa um vértice de três faces com uma delas dobrada sobre as outras. | O vértice sai, e fica uma face só. |
+| Colunas, vidros, lanternas, escapamento, molduras, banco e garfo da dobradiça até 0,7 mm dentro de quem os segura | Cada peça perde triângulos por si. Já acontecia na 0.28.0. | O que ainda ocupa o lugar de quem segura sai da peça, medido nas malhas prontas. A mesma regra tirou a moldura da grade do `compacto` com farol de régua, que entrava 0,72 mm. |
+| A divisa de duas cores da porta andava 1,01 mm, no 2 do `grande` | A malha das duas chapas que a cortam era mais grossa nos sedãs. | Vale em todo perfil a malha fina que o SUV já usava. |
+| Banco de trás em três pedaços, no 26, 27, 35 e 37 do `compacto` | O vidro corta a ponta do apoio de cabeça. | A ponta solta, de até 14 cm³, sai, como já saía no SUV. |
+
+Antes da mudança foram medidas seis variações de cada um dos cinco sedãs, do hatch e das três picapes, com as conferências da 0.28.0: 14 das 54 tinham achado, todos nos sedãs e no hatch, e nenhum nas picapes.
+
+As assinaturas de `portas` e `interior` foram regravadas porque a carroceria mudou em todos esses carros e o para-choque é peça nova.
+
+@@FIM@@

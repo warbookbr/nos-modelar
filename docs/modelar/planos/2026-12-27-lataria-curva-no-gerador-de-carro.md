@@ -83,6 +83,8 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
    A pessoa viu a dupla alongada nos quatro estilos simples e o para-choque pintado no sedã, separado pela linha que o carro já tem embaixo dos faróis e das lanternas, com a parte de baixo do ombro do arco junto dele: "sim, aceito a dupla e pode construir os para-choques separados" (por: brigsd, 2026-12-30). Por dentro, na borda, a caçamba da dupla passa de 1.152 para 1.032 mm; os números de cima vão até a face de fora da tampa. Os para-choques separados são para todos os carros de lataria curva e vêm depois do acerto dos SUVs. O estilo brinquedo tem medidas de cabine próprias, encolhidas, e a dupla dele não mudou.
 
    Em 2026-12-31, na versão 0.28.0, os três SUVs passaram nas variações de tamanho com interior: 190 do `suv-longo`, 60 do `suv` e 60 do `suv-curto`, sem achado. `medir` e `vizinhos` cobram também o teto de triângulos e os contatos declarados. As 108 assinaturas e os 76 carros antigos não mudaram.
+
+   Ainda em 2026-12-31, na versão 0.29.0, os para-choques saíram como peças nas construções `portas` e `interior`, em todos os perfis e faróis, mostrados em [`para-choques-separados.png`](../banco-de-provas/lataria-curva-2026-12-27/para-choques-separados.png). As medidas estão em [`TENTATIVAS.md`](../banco-de-provas/lataria-curva-2026-12-27/TENTATIVAS.md), e a forma espera a palavra da pessoa.
 3. Os outros perfis, com o aceite e a assinatura.
 4. A skill, a prova com o agente novo e o fechamento.
 

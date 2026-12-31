@@ -17,7 +17,7 @@ import { contornosDoLado, cortesNaAltura, folgaDaPonta, repartir } from './reali
 import { foraDaFaixa, forroDaPorta, medidasDoInterior } from './realista-interior.js';
 import { encostarNaChapa, piorFace } from './realista-malha.js';
 import { eixosDasPortas } from './realista-portas.js';
-import { semFacesFinas, semMigalhas } from './realista-enxugar.js';
+import { semDobras, semFacesFinas, semMigalhas } from './realista-enxugar.js';
 import { PASSO_DA_MEDIDA, folgaDaEmenda } from './realista-luzes.js';
 import { placa } from './realista-pecas.js';
 import { quemNaoCabe } from './realista-pedido.js';
@@ -134,6 +134,20 @@ describe('as variações dos SUVs realistas', () => {
     expect(abertas(limpo)).toBe(0);
     expect(new Set(limpo.triangulos.flat()).size).toBe(limpo.vertices.length);
     expect(semFacesFinas(limpo, 0.016)).toBe(limpo);
+  });
+
+  it('a dobra da chapa, um vértice com uma face virada sobre as outras duas, some, e a malha segue fechada', () => {
+    /* a pirâmide de base repartida por um ponto fora dela: uma das três faces da base olha para dentro */
+    const lados = [[0, 3, 1], [1, 3, 2], [2, 3, 0]];
+    const de = (base, vertices) => { const triangulos = [...lados, ...base]; return { vertices, triangulos, etiquetas: triangulos.map(() => ({ material: 'lataria' })) }; };
+    const cantos = [[0, 0, 0], [40, 0, 0], [0, 40, 0], [10, 10, -30]];
+    const lisa = de([[0, 1, 2]], cantos);
+    const dobrada = de([[0, 1, 4], [1, 2, 4], [2, 0, 4]], [...cantos, [-6, 15, 0.1]]);
+    const limpa = semDobras(dobrada);
+    expect(limpa.triangulos).toHaveLength(4);
+    expect(abertas(limpa)).toBe(0);
+    expect(limpa.vertices).toHaveLength(4);
+    expect(semDobras(lisa)).toBe(lisa);
   });
 
   it('a borracha que sobra no meio do vão do vidro se vê, e a da junta e a do forro atrás dela não contam', () => {
