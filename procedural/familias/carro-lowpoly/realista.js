@@ -476,7 +476,7 @@ function montar(E, farol, comPortas, comInterior) {
       portaMalas: C.semTampa ? { y: M.prateleira - 1, z: M.parede } : null,
       forro: (nome, base, livre) => forroDaPorta(M, { ...livre, base, quem: nome === 'dianteira' ? M.frente : M.tras, yCintura: A.yCintura }),
     };
-    const separada = separarPortas({ lataria, daPorta, chapaA, interior, doLado, ladoDaCabine: C.ladoDaCabine, normalEm: (q) => normal(C.carro, q, 1), contornos, junta: JUNTA, A, borracha: C.semTampa ? 3.2 : 2.5, ...(comCuidado(E) ? { borrachaNoAlto: 7, malhaDoBatente: 0.7, malhaDaPintura: [0.8, 1.5] } : {}) });
+    const separada = separarPortas({ lataria, daPorta, chapaA, interior, doLado, ladoDaCabine: C.ladoDaCabine, normalEm: (q) => normal(C.carro, q, 1), contornos, junta: JUNTA, A, borracha: C.semTampa ? 3.2 : 2.5, malhaDaPintura: [0.8, 1.5], ...(comCuidado(E) ? { borrachaNoAlto: 7, malhaDoBatente: 0.7 } : {}) });
     ({ carroceria: lataria, eixos, vao } = separada);
     /* onde o alto da coluna de porta, ao abrir, chega à carroceria, ele acaba antes: o vidro inclinado o leva para dentro da fresta. Só recua o carro em que a folga falta */
     for (const c of corpos.filter((q) => q.parte === 'colunas' && q.nome.startsWith('coluna') && q.porta)) {
