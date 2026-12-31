@@ -593,4 +593,6 @@ A óptica do 11 e do 158, o vidro de trás do 59 e do 133, a coxa do 42 e a folg
 | Tirar a face fina uma de cada vez basta. | O 106, com três faces finas vizinhas. | Cada troca deixava a vizinha fina, e nenhuma era aceita. | A vizinha que já é fina só não pode piorar, e as voltas se repetem. |
 | A emenda mais estreita pode valer a menos de 0,5 mm do ponto medido. | A distância nos carros aceitos. | O `compacto` tem 0,40 e o `suv-longo`, 0,39: os dois mudariam. | O limite é 0,3 mm. |
 
-`AGUARDA`
+No código final, `vizinhos` em `interior` passou nos 190 do `suv-longo`, nos 60 do `suv` e nos 60 do `suv-curto` sem nenhum achado, e o carro mais pesado tem 249.762 triângulos. As 108 assinaturas e os 76 carros antigos são os mesmos. Foram vistos em imagem o 6, o 38 e o 109 do longo e o 9 e o 17 do curto.
+
+Sobra um achado antigo numa forma aceita: no `compacto` com farol de régua a moldura da grade entra 0,72 mm na lataria, e `medir compacto interior regua` agora o acusa. Tirá-lo muda três assinaturas, e por isso ficou como está. As variações dos outros perfis não foram medidas de novo com as conferências novas.
