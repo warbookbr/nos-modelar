@@ -85,6 +85,8 @@ O gerador faz o carro com lataria de chapa curva a partir do mesmo pedido de hoj
    Em 2026-12-31, na versão 0.28.0, os três SUVs passaram nas variações de tamanho com interior: 190 do `suv-longo`, 60 do `suv` e 60 do `suv-curto`, sem achado. `medir` e `vizinhos` cobram também o teto de triângulos e os contatos declarados. As 108 assinaturas e os 76 carros antigos não mudaram.
 
    Ainda em 2026-12-31, na versão 0.29.0, os para-choques saíram como peças nas construções `portas` e `interior`, em todos os perfis e faróis, mostrados em [`para-choques-separados.png`](../banco-de-provas/lataria-curva-2026-12-27/para-choques-separados.png). As medidas estão em [`TENTATIVAS.md`](../banco-de-provas/lataria-curva-2026-12-27/TENTATIVAS.md), e a forma espera a palavra da pessoa.
+
+   A pessoa viu os para-choques em `para-choques-separados.png`, em quatro carros, avisada de que o carro fechado continua uma peça só e de que a linha da frente do compacto desceu 12 mm: "sim, aceito os para-choques, confirmo o sedã e pode enviar" (por: brigsd, 2026-12-31). A mesma frase confirma a receita do sedã de base, cuja forma não mudou, e autoriza o envio.
 3. Os outros perfis, com o aceite e a assinatura.
 4. A skill, a prova com o agente novo e o fechamento.
 
