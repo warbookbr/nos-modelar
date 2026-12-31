@@ -2,47 +2,79 @@
    tem embaixo dos faróis e das lanternas. O da frente é o que está à frente do arco da roda e abaixo da linha; o de trás, o que está atrás do arco. A linha corta o ombro do
    arco na horizontal, e a parte de baixo dele vai com o para-choque. Fora da fresta nada muda: a peça e a carroceria são pedaços da mesma chapa.
 
-   Da chapa para dentro, em mm: a peça é uma casca de 12,5, a fresta tem 20 de fundo e, atrás dela, a carroceria tem uma aba escura a 15,5, embaixo da linha e em volta do
-   arco. Entre as abas a carroceria fica oca até o bloco da ponta, de paredes em pé, e uma travessa que nasce nele segura a peça. Por baixo a casca volta até o bloco e acaba nele com a
+   Da chapa para dentro, em mm: a peça é uma casca de 12,5, e a carroceria tem uma aba escura a 15,5, no fundo da fresta, embaixo da linha e em volta do
+   arco. Entre as abas a carroceria fica oca até o bloco da ponta, de paredes em pé, e uma travessa reta que nasce nele segura a peça, por dois apoios dela. Por baixo a casca volta até o bloco e acaba nele com a
    mesma fresta. A entrada de ar é uma caixa da peça, com as barras e a moldura, e a placa que encosta nela leva um reforço atrás. O escapamento sai do bloco, que é da
    carroceria. A peça sai para a frente, ou para trás, sem atravessar nada.
 
    Medidas em mm; [x lateral, y altura, z comprimento], frente em +z. Função pura e determinística. */
-import { noCaminho } from './realista-campo.js';
+import { noCaminho, normal } from './realista-campo.js';
 import { circulo, recuar } from './realista-contornos.js';
 import { LARGURA_DA_FRESTA } from './realista-portas.js';
-import { caixa, correr, enxugar, osDois, porSecoes, prisma, semLascas, unir } from './realista-solidos.js';
+import { caixa, enxugar, osDois, porSecoes, prisma, semLascas, unir } from './realista-solidos.js';
 
-/** A grossura da casca, a fundura da aba e a da fresta. */
-export const DO_PARA_CHOQUE = Object.freeze({ casca: 12.5, aba: 15.5, fresta: 20 });
-/* a lâmina que reparte a chapa corre no meio da fresta: a meia largura e o fundo dela, que passa da aba e não chega ao da fresta */
-const LAMINA = Object.freeze({ meia: 0.5, funda: 18.5 });
+/** A grossura da casca e a fundura da aba. */
+export const DO_PARA_CHOQUE = Object.freeze({ casca: 12.5, aba: 15.5 });
+/* a lâmina que reparte a chapa corre no meio da fresta: a meia largura dela, o quanto passa da aba e o quanto a fresta passa dela. Onde a chapa é côncava, como em cima do
+   para-choque do SUV, o nível do campo fica mais longe dela do que diz, e por isso a aba se mede pela normal, ponto a ponto da linha */
+const LAMINA = Object.freeze({ meia: 0.5, passa: 3, daFresta: 1.5 });
 /* até onde a chapa se reparte acima da linha, e o quanto o oco fica abaixo dela; na picape o piso da caçamba também o limita */
 const [ACIMA, ABAIXO, DO_PISO] = [26, 40, 22];
 /* o quanto o bloco fica para dentro da chapa, medida perto do fundo do carro, e a altura dessa medida */
 const [DO_BLOCO, PERTO_DO_FUNDO] = [75, 26];
 /* a aba em volta do arco, e o quanto a fresta entra no vão da roda, para cortar também a borda virada dele */
 const [NO_ARCO, ENTRA_NO_ARCO] = [28, 12];
-/* a travessa: a meia altura, a parte da meia largura que ela ocupa e o quanto ela entra na casca */
-const TRAVESSA = Object.freeze({ meia: 42, larga: 0.6, entra: 0.15 });
+/* o quanto a linha fica abaixo do alto do vão da roda, no mínimo: mais alta ela não cortaria a borda dele, e a peça não se soltaria */
+const ABAIXO_DO_ARCO = 14;
+/* a travessa é uma barra reta, de face plana, `antes` mm atrás da casca no lugar em que ela mais recua: a meia altura e a parte da meia largura dela, e os dois apoios da casca que encostam
+   nela. O contato é entre duas faces planas, e por isso não depende de quantos triângulos a casca perde */
+const TRAVESSA = Object.freeze({ meia: 42, larga: 0.6, antes: 6, apoio: [0.34, 0.5], borda: 8 });
 /* a folga entre um reforço da peça e o bloco */
 const DO_REFORCO = 8;
+/* o passo dos pontos da linha, em mm, e a distância em que a direção do corte se tira da média das normais: a beira do ombro do arco vira 60 graus em 30 mm, e um corte que a
+   seguisse ponto a ponto se cruzava antes de chegar à aba */
+const [PASSO_DA_LINHA, NA_MEDIA] = [5, 70];
 const cor = (material, liso = 30) => (liso ? { material, liso } : { material });
 
-/** As duas divisas: `{ dianteiro, traseiro }`, cada uma com `q`, 1 na frente e -1 atrás, o centro `zc` da roda, a altura `y` da linha, a do `fundo` do carro na ponta, e o caminho
+/** As duas divisas: `{ dianteiro, traseiro }`, cada uma com `q`, 1 na frente e -1 atrás, o centro `zc` da roda, a altura `y` da linha, a do `fundo` do carro na ponta, a fundura `funda` em que a chapa se reparte, e o caminho
     `linha` na chapa, da direita para a esquerda, que entra no vão das duas rodas. */
-export function divisasDosParaChoques(E, C, [yFrente, yTras], passo) {
+export function divisasDosParaChoques(E, C, alturas) {
   const { A } = E;
+  const [yFrente, yTras] = alturas.map((y) => Math.min(y, A.R + A.raioDoArco - ABAIXO_DO_ARCO));
   return Object.fromEntries([['dianteiro', 1, A.zD, yFrente, E.linhaFrente[0][1]], ['traseiro', -1, A.zT, yTras, E.linhaTraseira.at(-1)[1]]].map(([nome, q, zc, y, fundo]) => {
     const meia = [];
-    for (let g = 0; g <= Math.PI / 2; g += passo / 900) { const p = noCaminho(C.corpo, [2600 * Math.sin(g), y, zc + q * 2600 * Math.cos(g)], [0, y, zc], 0, 200); if (p && Math.hypot(p[2] - zc, y - A.R) > A.raioDoArco + 5) meia.push(p); }
+    for (let g = 0; g <= Math.PI / 2; g += PASSO_DA_LINHA / 900) { const p = noCaminho(C.corpo, [2600 * Math.sin(g), y, zc + q * 2600 * Math.cos(g)], [0, y, zc], 0, 200); if (p && Math.hypot(p[2] - zc, y - A.R) > A.raioDoArco + 3) meia.push(p); }
     for (const r of [A.raioDoArco, A.raioDoArco - ENTRA_NO_ARCO]) { const z = zc + q * Math.sqrt(r ** 2 - (y - A.R) ** 2); meia.push(noCaminho(C.corpo, [A.meiaLargura + 80, y, z], [0, y, z])); }
-    return [nome, { q, zc, y, fundo, linha: [...meia.slice(1).reverse().map(([x, h, z]) => [-x, h, z]), ...meia] }];
+    const doOutroLado = ([x, h, z]) => [-x, h, z];
+    const linha = [...meia.slice(1).reverse().map(doOutroLado), ...meia];
+    /* a direção do corte em cada ponto, e a fundura da aba nela */
+    const normais = linha.map((p) => normal(C.carro, p, 1));
+    const direcoes = new Map(linha.map((p) => {
+      const soma = [0, 0, 0];
+      linha.forEach((o, i) => { const peso = 1 - Math.hypot(...o.map((v, k) => v - p[k])) / NA_MEDIA; if (peso > 0) normais[i].forEach((v, k) => { soma[k] += peso * v; }); });
+      const L = Math.hypot(...soma);
+      return [p, soma.map((v) => v / L)];
+    }));
+    const ateAAba = (p) => { const n = direcoes.get(p); let d = DO_PARA_CHOQUE.aba; while (d < 40 && C.carro(...p.map((v, k) => v - d * n[k])) > -DO_PARA_CHOQUE.aba) d += 0.5; return d; };
+    return [nome, { q, zc, y, fundo, linha, direcoes, funda: Math.max(...meia.map(ateAAba)) + LAMINA.passa }];
   }));
 }
+/* a seção `perfil`, em [de través, para fora], ao longo de uma divisa */
+function aoLongo({ linha, direcoes }, C, perfil) {
+  const caminho = enxugar(linha, C.carro);
+  const n = caminho.length;
+  return porSecoes(caminho.map((p, i) => {
+    const [a, b] = [caminho[Math.max(0, i - 1)], caminho[Math.min(n - 1, i + 1)]];
+    const T = b.map((v, k) => v - a[k]);
+    const N = direcoes.get(p);
+    const B = [T[1] * N[2] - T[2] * N[1], T[2] * N[0] - T[0] * N[2], T[0] * N[1] - T[1] * N[0]];
+    const L = Math.hypot(...B);
+    return perfil.map(([de, para]) => p.map((v, k) => v + (B[k] / L) * de + N[k] * para));
+  }), cor('bolsao'));
+}
 
-/** A fresta de uma divisa, com o `perfil` das outras frestas do carro e o fundo desta. */
-export const frestaDaDivisa = ({ linha }, C, perfil) => correr(enxugar(linha, C.carro), C.carro, perfil, cor('bolsao'));
+/** A fresta de uma divisa, com o `perfil` das outras frestas do carro e a fundura desta. */
+export const frestaDaDivisa = (divisa, C, perfil) => { const fundo = Math.min(...perfil.map((p) => p[1])); return aoLongo(divisa, C, perfil.map(([a, b]) => [a, b === fundo ? -divisa.funda - LAMINA.daFresta : b])); };
 
 /** Separa os dois para-choques da `lataria`, já com a fresta das `divisas`. `chapaA(d, material, fino)` é a chapa `d` mm para dentro; `reforcos`, por nome, os sólidos que a peça ganha por
     trás, `{ m, entra }`, com `entra` em quem empurra o bloco. Devolve `{ carroceria, pecas: { dianteiro, traseiro } }`. */
@@ -57,7 +89,7 @@ export function separarParaChoques({ lataria, divisas, E, C, chapaA, reforcos })
     const zs = (a, b) => [a, b].sort((s, t) => s - t);
     const longe = q * 6000;
     const doArco = (r, material) => unir(osDois(prisma('lado', circulo(r, 96).map(([a, b]) => [zc + a, A.R + b]), [0.5 * X, X + 90], cor(material, 20))));
-    const lamina = correr(enxugar(d.linha, C.carro), C.carro, [[-LAMINA.meia, -LAMINA.funda], [LAMINA.meia, -LAMINA.funda], [LAMINA.meia, 9], [-LAMINA.meia, 9]], cor('bolsao'));
+    const lamina = aoLongo(d, C, [[-LAMINA.meia, -d.funda], [LAMINA.meia, -d.funda], [LAMINA.meia, 9], [-LAMINA.meia, 9]]);
     /* a chapa abaixo da linha, da pele para dentro até a aba: a lâmina e o vão da roda a soltam da que fica em cima */
     const embaixo = fora.comum(caixa([-X - 60, X + 60], [-60, y + ACIMA], zs(zc, longe), cor('bolsao', 0))).menos(aba).menos(doArco(A.raioDoArco - ENTRA_NO_ARCO + 3, 'bolsao')).menos(lamina).pedacos().reduce((a, b) => (b.caixa().min[1] < a.caixa().min[1] ? b : a));
     if (embaixo.caixa().max[1] > y + ACIMA / 2) throw new Error(`carro realista: a chapa do para-choque ${nome} não se soltou da de cima na linha dele`);
@@ -73,16 +105,20 @@ export function separarParaChoques({ lataria, divisas, E, C, chapaA, reforcos })
     const bloco = comLugar(emPe(DO_BLOCO, 'mascara'), DO_REFORCO);
     const blocoFolgado = comLugar(emPe(DO_BLOCO - LARGURA_DA_FRESTA, 'bolsao'), DO_REFORCO - LARGURA_DA_FRESTA);
     const teto = Math.min(y - ABAIXO, q < 0 && E.cacamba ? E.cacamba.piso - DO_PISO : Infinity);
-    const vao = aba.comum(caixa([-X - 60, X + 60], [-60, teto], zs(zc, longe), cor('bolsao', 0))).menos(doArco(A.raioDoArco + NO_ARCO, 'mascara')).mais(embaixo).menos(bloco);
-    const emVolta = daPeca.length ? unir(daPeca.map((r) => r.m)) : null;
-    /* a travessa encosta por trás na casca e no que a reforça, entre a entrada de ar e o teto do oco */
+    /* a travessa fica entre a entrada de ar e o teto do oco */
     const livre = [Math.max(fundo, ...daPeca.filter((r) => r.entra).map(({ m }) => m.caixa().max[1])) + DO_REFORCO + 2, teto - DO_REFORCO];
     const [yT, meia] = [(livre[0] + livre[1]) / 2, Math.min(TRAVESSA.meia, (livre[1] - livre[0]) / 2)];
-    const travessa = chapaA(DO_PARA_CHOQUE.casca, 'aro', 2).andar([0, 0, q * TRAVESSA.entra]).comum(caixa([-TRAVESSA.larga * X, TRAVESSA.larga * X], [yT - meia, yT + meia], zs(zc, longe), cor('aro', 0)));
-    vaos.push(vao.menos(emVolta ? travessa.menos(emVolta) : travessa));
-    let peca = lataria.comum(embaixo).menos(casca).menos(blocoFolgado);
-    if (emVolta) peca = peca.mais(lataria.comum(emVolta));
-    pecas[nome] = semLascas(peca);
+    const naCasca = (x, h) => noCaminho(C.corpo, [x, h, longe], [x, h, zc], -DO_PARA_CHOQUE.casca, 300)[2];
+    const zT = q * Math.min(...[0, 0.5, 1].flatMap((t) => [yT - meia, yT, yT + meia].map((h) => q * naCasca(t * TRAVESSA.larga * X, h)))) - q * TRAVESSA.antes;
+    const alturas = (d) => [yT - meia + d, yT + meia - d];
+    const apoios = unir(osDois(caixa(TRAVESSA.apoio.map((t) => t * X), alturas(TRAVESSA.borda), zs(zT, longe), cor('mascara', 0))));
+    const emVolta = unir([apoios, ...daPeca.map((r) => r.m)]);
+    const travessa = caixa([-TRAVESSA.larga * X, TRAVESSA.larga * X], alturas(0), zs(zc, zT), cor('aro', 0));
+    /* o oco vai até fora da chapa: se acabasse na aba, no mesmo lugar em que começa a parte de baixo dela, sobravam entre os dois folhas sem grossura */
+    const oco = fora.comum(caixa([-X - 60, X + 60], [-60, teto], zs(zc, longe), cor('bolsao', 0))).menos(doArco(A.raioDoArco + NO_ARCO, 'mascara'));
+    vaos.push(oco.mais(embaixo).menos(bloco).menos(daPeca.length ? travessa.menos(unir(daPeca.map((r) => r.m))) : travessa));
+    const peca = lataria.comum(embaixo).menos(casca).menos(blocoFolgado);
+    pecas[nome] = semLascas(peca.mais(lataria.comum(emVolta)));
   }
   return { carroceria: semLascas(lataria.menos(unir(vaos))), pecas };
 }

@@ -58,8 +58,9 @@ export function ateOTriangulo(p, a, b, c) {
 
 /** `{ vertices, triangulos, etiquetas }` enxuta. `normalEm(ponto, etiqueta)` dá a normal da superfície de origem num vértice, ou `null` quando ela vem
     das faces. `peloMeio` é o quanto o meio
-    de uma aresta nova pode se afastar das faces que saem, em mm. `girarMenos` é `{ em, giro }`: nos vértices em que `em(ponto)` vale, a face gira no máximo `giro` graus. */
-export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desvio = 0.1, reflexo = 1, giro = 9, normalEm = () => null, voltas = 30, peloMeio = Infinity, girarMenos = null } = {}) {
+    de uma aresta nova pode se afastar das faces que saem, em mm. `girarMenos` é `{ em, giro }`: nos vértices em que `em(ponto)` vale, a face gira no máximo `giro` graus. `escondida` é
+    `{ eh, reflexo, giro, desvio }`: as superfícies em que `eh(etiqueta)` vale só se veem com a peça vizinha fora do lugar, e nelas os três limites são estes; com `so`, só elas perdem triângulos. */
+export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desvio = 0.1, reflexo = 1, giro = 9, normalEm = () => null, voltas = 30, peloMeio = Infinity, girarMenos = null, escondida = null } = {}) {
   const etiquetas = [...deFora];
   const V = vertices.map((p) => [...p]);
   const T = triangulos.map((t) => [...t]);
@@ -106,10 +107,13 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
   guardadas.forEach((m, v) => { for (const [s, soma] of m) { const daOrigem = normalEm(V[v], etiquetas[s]); const L = tamanho(soma) || 1; const n = soma.map((x) => x / L); m.set(s, daOrigem ? (escalar(daOrigem, n) < 0 ? daOrigem.map((x) => -x) : daOrigem) : n); } });
 
   const erro = new Float64Array(V.length);
-  const [noReflexo, giroGeral, giroMenor] = [reflexo, giro, girarMenos?.giro ?? giro].map(graus);
+  const [noReflexo, giroGeral, giroMenor, reflexoEscondido, giroEscondido] = [reflexo, giro, girarMenos?.giro ?? giro, escondida?.reflexo ?? reflexo, escondida?.giro ?? giro].map(graus);
+  const ehEscondida = escondida && superficie.map((s) => escondida.eh(etiquetas[s]));
   const anel = (v) => { const s = []; for (const i of de[v]) for (const w of T[i]) if (w !== v && !s.includes(w)) s.push(w); return s; };
   /* o vértice `v` pode ir para `w`? Devolve a pior forma das faces que ficam, ou -1 */
   const cabe = (v, w, doAnel, antes) => {
+    const oculto = ehEscondida && de[v].every((i) => ehEscondida[i]); const atePode = oculto ? escondida.desvio : desvio;
+    if (escondida?.so && !oculto) return -1;
     const apertado = antes < LASCA; const naQuina = quinas[v]; const noGiro = girarMenos?.em(V[v]) ? giroMenor : giroGeral;
     /* a quina que não corre pelo vértice só sai como lasca */
     if (antes >= BOA && naQuina && (naQuina !== 2 || !marcadas.has(aresta(v, w)))) return -1;
@@ -143,7 +147,7 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
       if (outra === undefined || !marcadas.has(aresta(v, w)) || marcadas.has(aresta(w, outra))) return -1;
       const a = V[outra]; const b = alvo;
       const d = sub(b, a); const L = tamanho(d);
-      if (L < 1e-9 || erro[v] + tamanho(vezes(sub(dele, a), d)) / L > desvio) return -1;
+      if (L < 1e-9 || erro[v] + tamanho(vezes(sub(dele, a), d)) / L > atePode) return -1;
     }
     let pior = 1;
     /* a face nova mais perto do vértice em cada superfície, com a normal que a malha nova interpola ali */
@@ -162,7 +166,7 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
       const na = guardadas[t0].get(s); const nb = guardadas[t1].get(s); const nc = guardadas[t2].get(s);
       if (!na || !nb || !nc) return -1;
       const mx = na[0] + nb[0] + nc[0]; const my = na[1] + nb[1] + nc[1]; const mz = na[2] + nb[2] + nc[2];
-      if (mx * n[0] + my * n[1] + mz * n[2] < noGiro * Math.sqrt(mx * mx + my * my + mz * mz)) return -1;
+      if (mx * n[0] + my * n[1] + mz * n[2] < (ehEscondida?.[i] ? giroEscondido : noGiro) * Math.sqrt(mx * mx + my * my + mz * mz)) return -1;
       const [d, f] = ateOTriangulo(dele, a, b, c);
       const antiga = perto.find((x) => x.s === s);
       if (!antiga || d < antiga.d) {
@@ -175,15 +179,16 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
       anda = Math.max(anda, d);
       const m = guardadas[v].get(s);
       if (!m) return -1;
-      if (!apertado && escalar(n, m) < noReflexo * tamanho(n)) return -1;
+      if (!apertado && escalar(n, m) < (ehEscondida?.[s] ? reflexoEscondido : noReflexo) * tamanho(n)) return -1;
     }
-    if (erro[v] + anda > desvio) return -1;
+    if (erro[v] + anda > atePode) return -1;
     /* o meio de cada aresta nova, contra as faces que saem: numa tira de faces compridas o vértice da beira volta à face nova, e o meio dela não. Na chapa de fora
        quem cuida disso é a normal da origem; na recuada assenta o vidro, e com a folga da normal ele entrava 0,4 mm nela */
-    if (peloMeio < Infinity && de[v].some((i) => !etiquetas[i].campo || etiquetas[i].recuo)) for (const u of doAnel) {
+    const meioAte = oculto ? 2 * atePode : peloMeio;
+    if (meioAte < Infinity && de[v].some((i) => !etiquetas[i].campo || etiquetas[i].recuo)) for (const u of doAnel) {
       if (u === w || de[w].some((i) => T[i].includes(u))) continue;
       const m = [0, 1, 2].map((k) => (V[u][k] + alvo[k]) / 2);
-      if (!de[v].some((i) => ateOTriangulo(m, ...T[i].map((x) => V[x]))[0] <= peloMeio)) return -1;
+      if (!de[v].some((i) => ateOTriangulo(m, ...T[i].map((x) => V[x]))[0] <= meioAte)) return -1;
     }
     return pior;
   };
