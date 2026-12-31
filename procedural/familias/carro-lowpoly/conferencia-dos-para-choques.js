@@ -16,7 +16,7 @@ import { naOficina, solido, unir } from './realista-solidos.js';
 
 /* fora do ombro o degrau é o quanto a malha pode ficar longe do campo; a da picape, antes de a peça se separar, já dava 1,05 mm e 10,6 graus no meio da frente */
 /** O quanto a fresta pode variar; o degrau e a quebra da chapa de um lado ao outro, na divisa e no ombro do arco; o quanto a cor da lataria desce na boca da fresta. */
-export const LIMITES_DO_PARA_CHOQUE = Object.freeze({ fresta: LIMITES.fresta, degrau: LIMITES.longe, degrauNoOmbro: 0.7, quebra: 13, quebraNoOmbro: 8, boca: 3.2, chapa: 1, fundo: 12 });
+export const LIMITES_DO_PARA_CHOQUE = Object.freeze({ fresta: LIMITES.fresta, degrau: LIMITES.longe, degrauNoOmbro: 0.7, quebra: 13, quebraNoOmbro: 8, boca: 3.2, chapa: LIMITES.longe, fundo: 12 });
 /* de onde a peça é medida ao sair, em mm */
 const NA_SAIDA = Object.freeze([1, 3, 8, 20, 45, 90, 160, 260, 400]);
 /* a largura do ombro ao lado do arco, e o passo das medidas ao longo da divisa, fora dele e nele */
@@ -165,7 +165,9 @@ export const conferirParaChoques = (carro) => naOficina(() => {
       /* a parede é reta de 4 mm da chapa até a aba; a gota no meio dela mede os dois lados */
       const gota = mais(p, -6, n);
       const ate = (lista) => Math.min(45, ...lista.map(({ cantos }) => ateOTriangulo(gota, ...cantos)[0]));
-      larguras.push({ largura: ate(aqui) + ate(aliCima), em: p, noOmbro });
+      /* onde a linha da tampa ou a do capô chega à divisa o largo é das duas frestas */
+      const naOutraLinha = [-9, -6, -3, 0, 3, 6, 9].some((s) => { const r = noRaio(mais(mais(mais(p, LARGURA_DA_FRESTA / 2 + 5, b), s, t), 20, n), n.map((v) => -v), aliCima); return !r || r.t > 24; });
+      if (!naOutraLinha || noOmbro) larguras.push({ largura: ate(aqui) + ate(aliCima), em: p, noOmbro });
       for (const [deTraves, aoLongo] of INCLINADOS) {
         const [x, z] = [deTraves, aoLongo].map((g) => Math.tan((g * Math.PI) / 180));
         const D = um(n.map((v, k) => -v + x * b[k] + z * t[k]));

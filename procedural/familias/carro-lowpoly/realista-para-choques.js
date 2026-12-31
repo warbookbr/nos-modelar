@@ -20,6 +20,9 @@ export const DO_PARA_CHOQUE = Object.freeze({ casca: 12.5, aba: 15.5 });
 const LAMINA = Object.freeze({ meia: 0.5, passa: 3, daFresta: 1.5 });
 /* até onde a chapa se reparte acima da linha, e o quanto o oco fica abaixo dela; na picape o piso da caçamba também o limita */
 const [ACIMA, ABAIXO, DO_PISO] = [26, 40, 22];
+/* a chapa de 5 mm para fora, que fecha por fora a parte que se reparte, só vale nesta faixa abaixo da linha: numa variação do sedã grande ela dobrava embaixo do carro, e a peça
+   saía com dois furos de 30 mm */
+const NA_FAIXA = 30;
 /* o quanto o bloco fica para dentro da chapa, medida perto do fundo do carro, e a altura dessa medida */
 const [DO_BLOCO, PERTO_DO_FUNDO] = [75, 26];
 /* a aba em volta do arco, e o quanto a fresta entra no vão da roda, para cortar também a borda virada dele */
@@ -97,7 +100,8 @@ export function separarParaChoques({ lataria, divisas, E, C, chapaA, reforcos })
     const doArco = (r, material) => unir(osDois(prisma('lado', circulo(r, 96).map(([a, b]) => [zc + a, A.R + b]), [0.5 * X, X + 90], cor(material, 20))));
     const lamina = aoLongo(d, C, [[-LAMINA.meia, -d.funda], [LAMINA.meia, -d.funda], [LAMINA.meia, 9], [-LAMINA.meia, 9]]);
     /* a chapa abaixo da linha, da pele para dentro até a aba: a lâmina e o vão da roda a soltam da que fica em cima */
-    const embaixo = fora.comum(caixa([-X - 60, X + 60], [-60, y + ACIMA], zs(zc, longe), cor('bolsao', 0))).menos(aba).menos(doArco(A.raioDoArco - ENTRA_NO_ARCO + 3, 'bolsao')).menos(lamina).pedacos().reduce((a, b) => (b.caixa().min[1] < a.caixa().min[1] ? b : a));
+    const ate = (h) => caixa([-X - 60, X + 60], [-60, h], zs(zc, longe), cor('bolsao', 0));
+    const embaixo = fora.comum(ate(y + ACIMA)).mais(ate(y - NA_FAIXA)).menos(aba).menos(doArco(A.raioDoArco - ENTRA_NO_ARCO + 3, 'bolsao')).menos(lamina).pedacos().reduce((a, b) => (b.caixa().min[1] < a.caixa().min[1] ? b : a));
     if (embaixo.caixa().max[1] > y + ACIMA / 2) throw new Error(`carro realista: a chapa do para-choque ${nome} não se soltou da de cima na linha dele`);
     /* o bloco da ponta, em planta */
     const volta = [];
@@ -121,7 +125,7 @@ export function separarParaChoques({ lataria, divisas, E, C, chapaA, reforcos })
     const emVolta = unir([apoios, ...daPeca.map((r) => r.m)]);
     const travessa = caixa([-TRAVESSA.larga * X, TRAVESSA.larga * X], alturas(0), zs(zc, zT), cor('aro', 0));
     /* o oco vai até fora da chapa: se acabasse na aba, no mesmo lugar em que começa a parte de baixo dela, sobravam entre os dois folhas sem grossura */
-    const oco = fora.comum(caixa([-X - 60, X + 60], [-60, teto], zs(zc, longe), cor('bolsao', 0))).menos(doArco(A.raioDoArco + NO_ARCO, 'mascara'));
+    const oco = ate(teto).menos(doArco(A.raioDoArco + NO_ARCO, 'mascara'));
     vaos.push(oco.mais(embaixo).menos(bloco).menos(daPeca.length ? travessa.menos(unir(daPeca.map((r) => r.m))) : travessa));
     const peca = lataria.comum(embaixo).menos(casca).menos(blocoFolgado);
     pecas[nome] = semLascas(peca.mais(lataria.comum(emVolta)));

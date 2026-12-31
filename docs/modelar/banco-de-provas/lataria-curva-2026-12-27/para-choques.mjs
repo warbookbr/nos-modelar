@@ -24,7 +24,7 @@ for (const [perfil, nome] of CARROS) {
   await pagina.carregar('afastado', carro.corpos.map(afastado).map(paraAFolha));
   const f = (A.zFrente - A.zTras) / 4100;
   const meio = (A.zFrente + A.zTras) / 2;
-  const vista = (q) => ({ olho: [4300 * f, 1.5 * A.altura, meio + q * 5000 * f], alvo: [0, 0.4 * A.altura, meio], campo: 27, l: 1000, a: 640 });
+  const vista = (q) => ({ olho: [4300 * f, 1.5 * A.altura, meio + q * 5000 * f], alvo: [0, 0.4 * A.altura, meio], campo: 30, l: 1000, a: 640 });
   for (const [qual, q, legenda] of [['montado', 1, 'montado'], ['afastado', 1, 'peças afastadas, de frente'], ['afastado', -1, 'peças afastadas, de trás']]) imagens.push({ url: await pagina.desenhar(qual, vista(q)), legenda: `${nome}, ${legenda}` });
 }
 await pagina.montar(path.join(PASTA, 'para-choques-separados.png'), 'Para-choques como peças separadas', 3, imagens, 72);

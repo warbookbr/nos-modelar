@@ -342,6 +342,31 @@ export function semMigalhas(malha, semArea = 1e-4, semVolume = 0.01) {
   return soDestas(malha, triangulos, triangulos.map((_, i) => i).filter((i) => Math.abs(volume.get(raiz(triangulos[i][0]))) > semVolume));
 }
 
+/** A malha sem a dobra que os cortes deixam na chapa: um vértice de três faces, no plano dos três vizinhos, com uma das faces virada por cima das outras duas. Ele sai, e fica a face
+    dos três vizinhos. A malha que não tem nenhuma volta como veio. */
+export function semDobras(malha) {
+  const { vertices: V, triangulos, etiquetas } = malha;
+  const de = V.map(() => []);
+  triangulos.forEach((t, i) => { for (const v of t) de[v].push(i); });
+  const [T, vivo] = [triangulos.map((t) => [...t]), triangulos.map(() => true)];
+  const direcao = (t) => { const n = vezes(sub(V[t[1]], V[t[0]]), sub(V[t[2]], V[t[0]])); const L = tamanho(n) || 1; return n.map((x) => x / L); };
+  V.forEach((p, v) => {
+    const suas = de[v];
+    if (suas.length !== 3 || suas.some((i) => !vivo[i] || etiquetas[i].material !== etiquetas[suas[0]].material)) return;
+    const [a, b, c] = suas.map((i) => direcao(T[i]));
+    if (Math.min(escalar(a, b), escalar(b, c), escalar(c, a)) > -0.5) return;
+    const [x, y] = [0, 1].map((k) => T[suas[0]][(T[suas[0]].indexOf(v) + 1 + k) % 3]);
+    const z = [...new Set(suas.flatMap((i) => T[i]))].find((u) => u !== v && u !== x && u !== y);
+    const nova = [x, y, z];
+    if (z === undefined || Math.abs(escalar(direcao(nova), sub(p, V[x]))) > 0.05) return;
+    const [fica, ...saem] = suas;
+    T[fica] = nova;
+    for (const i of saem) vivo[i] = false;
+    de[z].push(fica);
+  });
+  return vivo.every(Boolean) ? malha : soDestas({ ...malha, triangulos: T }, T, T.map((_, i) => i).filter((i) => vivo[i]));
+}
+
 /** A malha sem face com o dobro da área até `piso`, em mm²: um canto da face vai para o vizinho mais perto que a tira sem virar as faces em volta. O enxugo já afasta os cantos
     uns centésimos de milímetro, e sobrava a face em que nenhum passo desses serve. A malha que não tem nenhuma volta como veio. */
 export function semFacesFinas(malha, piso) {

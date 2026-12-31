@@ -16,7 +16,7 @@ import { FUNDO_DA_LANTERNA, linhasDaCacamba, puxadorDaTampa, recorteDaCacamba } 
 import { campoDoCarro, noCaminho, normal } from './realista-campo.js';
 import { CANTO_DA_JANELA, arredondar, arredondarAberto, circulo, contornosDoLado, cortesNaAltura, encolher, entre, limparContorno, longeDaLinha, recuar, repartir } from './realista-contornos.js';
 import { TOLERANCIA_DE_ENCOSTO_DA_PECA, atravessamentoDeSolidos, prepararSolido } from '../../../src/autoria/contato-de-solidos.js';
-import { enxugarMalha, semFacesFinas, semMigalhas } from './realista-enxugar.js';
+import { enxugarMalha, semDobras, semFacesFinas, semMigalhas } from './realista-enxugar.js';
 import { CANTO_DO_BANCO, cabineDoInterior, forroDaPorta, medidasDoInterior, pecasDoInterior, pePorDentro } from './realista-interior.js';
 import { luzesDoRealista } from './realista-luzes.js';
 import { embrulhar, encostarNaChapa, piorFace } from './realista-malha.js';
@@ -577,7 +577,9 @@ function montar(E, farol, comPortas, comInterior) {
     if (!['carroceria', 'portas', 'paraChoques'].includes(c.parte)) return;
     const ruim = () => { const { giro, longe } = piorFace(leves[i], C.carro, daChapaDeFora); return giro > CHAPA_PRONTA.giro || longe > CHAPA_PRONTA.longe; };
     if (!ruim()) return;
-    leves[i] = maisLeve(c, false, 4);
+    leves[i] = semDobras(leves[i]);
+    if (!ruim()) return;
+    leves[i] = semDobras(maisLeve(c, false, 4));
     if (ruim()) leves[i] = encostarNaChapa(leves[i], C.carro, daChapaDeFora, CHAPA_PRONTA);
   });
   /* duas peças de uma caixa de luz, cortadas uma pela outra, que prontas ainda ocupam o mesmo lugar saem de novo, com cuidado */
@@ -624,12 +626,13 @@ function montar(E, farol, comPortas, comInterior) {
   /* a moldura da entrada de ar, em dois tamanhos do SUV curto, tinha uma lâmina de 250 mm rente ao pé do para-choque dentro da lataria, que nenhum cuidado no enxugo tira: ela sai */
   const daEntrada = corpos.findIndex((c) => c.nome === 'molduraDaEntradaDeAr');
   if (!comPortas && daEntrada >= 0 && entraNela(daEntrada)) { corpos[daEntrada].m = semLascas(corpos[daEntrada].m.menos(solido(leves[0], cor('molduras')))); leves[daEntrada] = maisLeve(corpos[daEntrada], true); }
-  /* com as peças separadas a mesma regra vale para as duas molduras, cada uma em quem a segura */
+  /* com as peças separadas a mesma regra vale para as duas molduras, cada uma em quem a segura, para o banco no piso e para o garfo da dobradiça ao lado da porta */
   if (comPortas) corpos.forEach((c, i) => {
-    if (c.parte !== 'molduras') return;
-    const dono = corpos.findIndex((o) => (c.paraChoque ? o.parte === 'paraChoques' && o.paraChoque === c.paraChoque : o.nome === 'carroceria'));
-    if (quantoEntra(leves[i], naBancada(leves[dono])) <= ENTRA_DEMAIS) return;
-    c.m = semLascas(c.m.menos(solido(leves[dono], cor('molduras'))));
+    const doGarfo = c.parte === 'dobradicas' && !c.porta;
+    if (!['molduras', 'bancos'].includes(c.parte) && !doGarfo) return;
+    const dono = corpos.findIndex((o) => (doGarfo ? o.parte === 'portas' && c.nome.toLowerCase().includes(o.porta) : c.paraChoque ? o.parte === 'paraChoques' && o.paraChoque === c.paraChoque : o.nome === 'carroceria'));
+    if (dono < 0 || quantoEntra(leves[i], naBancada(leves[dono])) <= ENTRA_DEMAIS) return;
+    c.m = semLascas(c.m.menos(solido(leves[dono], cor(c.parte))));
     leves[i] = maisLeve(c, true);
   });
   if (comPortas) corpos.forEach(({ parte, porta }, i) => {
