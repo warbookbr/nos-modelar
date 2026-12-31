@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 989,
+  "verificacoes": 990,
   "gates": 46,
-  "testes": 943,
-  "completas": 212,
+  "testes": 944,
+  "completas": 213,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1620,6 +1620,25 @@
     "teto": "24",
     "origem": "em 2026-12-30 o vizinho 7 do sedã alto quebrou, com um toco em pé de 61 mm tomado pela borda da janela",
     "prova": "procedural/familias/carro-lowpoly/realista-linhas.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-para-choques.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-para-choques.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "para-choque solto da linha, com a fresta mais larga de um lado, com degrau em cima do ombro do arco, com a cor da lataria ou um vazio dentro da fresta, ou preso atrás de uma peça do carro, sem ninguém acusar",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-para-choques.js",
+     "procedural/familias/carro-lowpoly/conferencia-dos-para-choques.js",
+     "procedural/familias/carro-lowpoly/realista.js"
+    ],
+    "camada": "lento",
+    "teto": "500",
+    "origem": "em 2026-12-31 os para-choques saíram da carroceria; no primeiro corte a fresta do SUV longo ia de 3,6 a 5,3 mm no ombro do arco, e nenhuma conferência a media",
+    "prova": "procedural/familias/carro-lowpoly/realista-para-choques.test.mjs"
    }
   },
   {
