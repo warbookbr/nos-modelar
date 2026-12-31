@@ -26,7 +26,7 @@ import { ondulacaoAtras } from './realista-ondulacao.js';
 
 /** Os limites. `encosto`, `cruzada` e `ruido` (mm³) têm a folga de duas peças que perdem triângulos cada uma por si; o resto é da forma. */
 export const LIMITES = Object.freeze({ onda: 0.8, dobra: 18, trocas: 0, longe: 1.5, foraDaChapa: 1, moldura: 3.5, placa: 2, encosto: 0.25, cruzada: 0.4, ruido: 20, pe: 8, lente: 0.15, fresta: 0.4, medida: 1, macaneta: 14, vidro: 15, vinco: 8, vincoDaQuina: 14, amassado: 2.5, ladoDoVidro: 2 });
-const DA_LATARIA = ['carroceria', 'portas'];
+const DA_LATARIA = ['carroceria', 'portas', 'paraChoques'];
 const PASSAM_DA_CHAPA = [...DA_LATARIA, 'macanetas', 'retrovisores', 'pesDosRetrovisores', 'espelhos', 'limpadores', 'escapamento', 'rodas'];
 const GRAU = 180 / Math.PI;
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];

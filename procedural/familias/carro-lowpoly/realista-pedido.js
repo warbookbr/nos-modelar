@@ -17,11 +17,11 @@ export const ehRealista = ({ detalhe }) => detalhe === 'realista';
 export const MATERIAL_DO_REALISTA = Object.freeze({
   carroceria: 'lataria', colunas: 'borracha', vidros: 'vidro', farois: 'mascara', lanternas: 'mascara', lentes: 'lenteClara', molduras: 'aro', barras: 'grade', macanetas: 'lataria',
   retrovisores: 'lataria', pesDosRetrovisores: 'paraChoque', espelhos: 'espelho', limpadores: 'grade', placas: 'placa', escapamento: 'aro', rodas: 'pneu',
-  portas: 'lataria', dobradicas: 'aro', bancos: 'couro', painel: 'plastico', comandos: 'comando', mostradores: 'mostrador', tapetes: 'carpete',
+  portas: 'lataria', dobradicas: 'aro', paraChoques: 'lataria', bancos: 'couro', painel: 'plastico', comandos: 'comando', mostradores: 'mostrador', tapetes: 'carpete',
 });
 /** O teto de triângulos de cada construção. */
 export const TETO_DE_TRIANGULOS = Object.freeze({ inteiro: 160_000, portas: 200_000, interior: 250_000 });
-const SO_COM_PORTAS = ['portas', 'dobradicas'];
+const SO_COM_PORTAS = ['portas', 'dobradicas', 'paraChoques'];
 const SO_COM_INTERIOR = ['bancos', 'painel', 'comandos', 'mostradores', 'tapetes'];
 const partesSem = (...fora) => Object.keys(MATERIAL_DO_REALISTA).filter((nome) => !fora.includes(nome));
 /** As partes de cada construção que sai. */

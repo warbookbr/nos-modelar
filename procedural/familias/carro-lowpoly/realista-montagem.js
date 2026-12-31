@@ -30,6 +30,10 @@ const CONTATOS_DAS_PORTAS = [
   ...CONTATOS.map((c) => (DA_PORTA.includes(c.par[0]) && c.par[1] === 'carroceria' ? { ...c, par: [c.par[0], 'portas'] } : c)),
   par('vidros', 'portas', 'o vidro de cada porta assenta no fundo do vão da janela dela, 2,5 mm atrás da chapa'),
   par('dobradicas', 'carroceria', 'o garfo de cada dobradiça nasce no suporte do batente'),
+  par('paraChoques', 'carroceria', 'cada para-choque assenta por trás na travessa que nasce no bloco da ponta da carroceria'),
+  par('molduras', 'paraChoques', 'a moldura da entrada de ar encosta na parede do recorte dela, no para-choque da frente'),
+  par('barras', 'paraChoques', 'cada barra da entrada de ar encosta por trás no fundo escuro dela, que é do para-choque da frente'),
+  par('placas', 'paraChoques', 'a placa da frente enche a cava rasa dela, no para-choque'),
   par('dobradicas', 'portas', 'a aba do olhal de cada dobradiça entra na chapa de dentro da porta'),
 ];
 /* o que assenta na cabine */
@@ -49,7 +53,7 @@ const FORMAS = Object.freeze({
   molduras: { furos: 2, corpos: 2 }, rodas: { furos: 4, corpos: 4 },
 });
 /* por porta: ela tem o vão da janela, e o olhal de cada uma das duas dobradiças, o furo do pino */
-const formasDasPortas = (n) => ({ portas: { furos: n, corpos: n }, dobradicas: { furos: 2 * n, corpos: 4 * n } });
+const formasDasPortas = (n) => ({ paraChoques: { furos: 0, corpos: 2 }, portas: { furos: n, corpos: n }, dobradicas: { furos: 2 * n, corpos: 4 * n } });
 const FORMAS_DO_INTERIOR = Object.freeze({ mostradores: { furos: 0, corpos: 3 }, tapetes: 'solido' });
 const CRITERIOS = [
   'onda, amassado ou dobra que ninguém pediu na lataria, vista pelo reflexo',
@@ -60,7 +64,8 @@ const CRITERIOS = [
   'peça pequena solta, enterrada ou diferente da do outro lado',
 ];
 
-const CRITERIOS_DAS_PORTAS = ['buraco no batente, na soleira ou na borda da porta que mostre o avesso', 'porta aberta que atravessa a lataria, a vizinha ou o retrovisor'];
+const CRITERIOS_DAS_PORTAS = ['buraco no batente, na soleira ou na borda da porta que mostre o avesso', 'porta aberta que atravessa a lataria, a vizinha ou o retrovisor',
+  'para-choque que não continua a chapa de cima dele, com mais atenção no ombro do arco', 'vazio, avesso ou cor da lataria à vista dentro da fresta do para-choque'];
 const CRITERIOS_DO_INTERIOR = ['cor da lataria à vista de quem está sentado, fora da borda do vão das portas', 'peça da cabine solta, atravessada na carroceria, no vidro ou na porta', 'banco, volante, painel ou pedal onde uma pessoa não senta nem alcança'];
 /* o que cada construção acrescenta à de antes */
 const DA_CONSTRUCAO = Object.freeze({
