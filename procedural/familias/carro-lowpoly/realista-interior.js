@@ -324,6 +324,8 @@ function banco(M, { quem, x, meia, abasDe, apoios, comprido, alto, afina, ...for
   };
 }
 
+/** No SUV a caixa da roda corta um canto do assento de trás, solto do resto, de até 25 cm³: o que é menor que isto, em mm³, sai do banco. */
+export const CANTO_DO_BANCO = 30_000;
 function bancos(M, cabine) {
   const tapete = caixa([-3000, 3000], [0, M.pe], [-6000, 6000], cor('comando', 0));
   const { frente, tras } = M;
@@ -358,7 +360,8 @@ function bancos(M, cabine) {
   /* com o vidro de trás quase em pé o encosto subia por trás dele, e o corte da cabine deixava o apoio de cabeça solto no ar: o encosto baixa até o banco sair inteiro */
   const feitoCom = (b) => unir([...b.solidos, caixao]).comum(cabine).menos(tapete);
   let bancoDeTras = feitoCom(deTras);
-  for (let alto = altoDeTras - 30; alto > 380 && bancoDeTras.pedacos().length > 1; alto -= 30) { deTras = deTrasCom(alto); bancoDeTras = feitoCom(deTras); }
+  const partido = (b) => b.pedacos().filter((q) => q.volume() > CANTO_DO_BANCO).length > 1;
+  for (let alto = altoDeTras - 30; alto > 380 && partido(bancoDeTras); alto -= 30) { deTras = deTrasCom(alto); bancoDeTras = feitoCom(deTras); }
   return { bancoDaFrente, bancoDeTras, costuras: { daFrente: daFrente.costuras, deTras: deTras.costuras } };
 }
 

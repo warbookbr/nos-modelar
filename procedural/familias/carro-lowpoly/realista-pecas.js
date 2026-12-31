@@ -80,7 +80,9 @@ export function limpadores(C, recuoDoVidro, { peEm, xPe }) {
 export function placa(C, q, y, meia) {
   const [mx, grossa] = [200, 5];
   const zEm = (x, yy) => noCaminho(C.corpo, [x, yy, q * 5000], [x, yy, 0], 0, 500)[2];
-  const fundo = Math.min(...[y - meia - 4, y + meia + 4].map((yy) => q * zEm(mx + 6, yy))) - 3;
+  /* a curva com que a tampa do SUV sai do para-choque afunda no meio da altura da placa: medido só nas duas pontas, o lugar mais fundo ficava fora da conta, e ela passava 2,3 mm da chapa */
+  const alturas = [y - meia - 4, ...[-0.8, -0.6, -0.4, -0.2, 0, 0.2, 0.4, 0.6, 0.8].map((t) => y + t * (meia + 4)), y + meia + 4];
+  const fundo = Math.min(...alturas.map((yy) => q * zEm(mx + 6, yy))) - 3;
   const ret = (d) => arredondar([[-mx - d, y - meia - d], [mx + d, y - meia - d], [mx + d, y + meia + d], [-mx - d, y + meia + d]], 8 + d, 4);
   const zs = (a, b) => [q * a, q * b].sort((s, t) => s - t);
   return { cava: prisma('frente', ret(6), zs(fundo, 6000), cor('lataria', 30)), placa: prisma('frente', ret(0), zs(fundo, fundo + grossa), cor('placa', 30)) };

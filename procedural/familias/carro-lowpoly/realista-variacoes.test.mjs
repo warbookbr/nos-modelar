@@ -1,24 +1,28 @@
 /* O que quebrava nas variações dos sedãs realistas e se mede sem fazer o carro: só o campo, os contornos, a disposição da cabine e uma peça de cada vez.
  * ---
- * defeito: cabine que sai pela traseira de tampa curta, para-lama que afunda a linha do ombro, linha da porta sobre a ponta da janela, apoio de braço curto que se vara, tamanho em que
+ * defeito: placa mais de 2 mm fora da chapa curva de trás do SUV, emenda da lente larga em cima do ponto medido, pedaço de malha fechado num ponto só, cabine que sai pela traseira de tampa curta, para-lama que afunda a linha do ombro, linha da porta sobre a ponta da janela, apoio de braço curto que se vara, tamanho em que
  *   ninguém cabe aceito calado, ou face que o corte tirou da chapa e ficou
- * escopo: [procedural/familias/carro-lowpoly/realista-campo.js, procedural/familias/carro-lowpoly/realista-contornos.js, procedural/familias/carro-lowpoly/realista-interior.js, procedural/familias/carro-lowpoly/realista-pedido.js, procedural/familias/carro-lowpoly/realista-malha.js]
+ * escopo: [procedural/familias/carro-lowpoly/realista-campo.js, procedural/familias/carro-lowpoly/realista-contornos.js, procedural/familias/carro-lowpoly/realista-interior.js, procedural/familias/carro-lowpoly/realista-pedido.js, procedural/familias/carro-lowpoly/realista-malha.js, procedural/familias/carro-lowpoly/realista-pecas.js, procedural/familias/carro-lowpoly/realista-luzes.js, procedural/familias/carro-lowpoly/realista-enxugar.js]
  * camada: rapido
  * teto: 24
  * origem: em 2026-12-30, de 40 variações de cada sedã, 24 a 37 tinham algum achado, e só os tamanhos aceitos eram conferidos
  * prova: procedural/familias/carro-lowpoly/realista-variacoes.test.mjs
  * --- */
 import { describe, expect, it } from 'vitest';
-import { afundamento } from './conferencia-do-realista.js';
+import { abertas, afundamento } from './conferencia-do-realista.js';
 import { esqueletoDaFamilia } from './contornos.js';
 import { parametrosDoCarro } from './index.js';
 import { campoDoCarro, noCaminho } from './realista-campo.js';
-import { contornosDoLado, cortesNaAltura, folgaDaPonta } from './realista-contornos.js';
+import { contornosDoLado, cortesNaAltura, folgaDaPonta, repartir } from './realista-contornos.js';
 import { foraDaFaixa, forroDaPorta, medidasDoInterior } from './realista-interior.js';
 import { encostarNaChapa, piorFace } from './realista-malha.js';
 import { eixosDasPortas } from './realista-portas.js';
+import { semFacesFinas, semMigalhas } from './realista-enxugar.js';
+import { PASSO_DA_MEDIDA, folgaDaEmenda } from './realista-luzes.js';
+import { placa } from './realista-pecas.js';
 import { quemNaoCabe } from './realista-pedido.js';
-import { caixa, naOficina } from './realista-solidos.js';
+import { caixa, malhaDe, naOficina } from './realista-solidos.js';
+import { noVaoDosVidros } from './realista-vista.js';
 import { vizinho } from './vizinhos-do-realista.mjs';
 
 const SEDAS = ['base', 'compacto', 'alto', 'baixo', 'grande'];
@@ -92,5 +96,54 @@ describe('as variações dos sedãs realistas', () => {
     const lados = new Map();
     for (const t of perto.triangulos) t.forEach((a, k) => { const c = `${a} ${t[(k + 1) % 3]}`; lados.set(c, (lados.get(c) ?? 0) + 1); });
     for (const [c, n] of lados) { expect(n).toBe(1); expect(lados.get(c.split(' ').reverse().join(' ')), c).toBe(1); }
+  });
+});
+
+/** O quanto a placa de trás passa da chapa, em mm. */
+function placaParaFora({ E, C }) {
+  const [y0, y1] = E.luzes.traseira.pecas.find((p) => !p.centro).y;
+  const { vertices } = naOficina(() => malhaDe(placa(C, -1, (y0 + y1) / 2, Math.min(62, (y1 - y0) / 2 - 8)).placa));
+  return Math.max(...vertices.map((p) => { const n = [0, 1, 2].map((k) => { const [a, b] = [[...p], [...p]]; a[k] += 0.5; b[k] -= 0.5; return C.carro(...a) - C.carro(...b); }); return C.carro(...p) / Math.max(0.3, Math.hypot(...n)); }));
+}
+
+describe('as variações dos SUVs realistas', () => {
+  it.each([['suv-longo', 13], ['suv-longo', 29], ['suv-curto', 47], ['suv', 41]])('a placa de trás de %s, no tamanho %i, fica rente à chapa curva', (perfil, n) => { expect(placaParaFora(vizinhoFeito(perfil, n))).toBeLessThan(2); });
+
+  it('a emenda da lente só estreita quando um ponto medido da volta cai em cima dela', () => {
+    const contorno = [[0, 0], [200, 0], [200, 90], [0, 90]];
+    const medidos = repartir(contorno, 6, true).filter((_, i) => i % PASSO_DA_MEDIDA === 0).map(([u]) => u).filter((u) => u > 20 && u < 180);
+    expect(folgaDaEmenda(contorno, medidos[0])).toBe(1);
+    expect(folgaDaEmenda(contorno, medidos[0] + 0.4)).toBe(1.4);
+  });
+
+  it('o pedaço que o corte fechou num ponto só sai da malha, e a malha sem ele volta como veio', () => {
+    const quatro = [[0, 1, 2], [0, 3, 1], [0, 2, 3], [1, 3, 2]];
+    const boa = { vertices: [[0, 0, 0], [10, 0, 0], [0, 10, 0], [0, 0, 10]], triangulos: quatro, etiquetas: quatro.map(() => 'chapa') };
+    const comMigalha = { vertices: [...Array.from({ length: 4 }, () => [5, 5, 5]), ...boa.vertices], triangulos: [...quatro, ...quatro.map((t) => t.map((v) => v + 4))], etiquetas: [...quatro.map(() => 'borracha'), ...boa.etiquetas] };
+    expect(semMigalhas(comMigalha)).toEqual(boa);
+    expect(semMigalhas(boa)).toBe(boa);
+  });
+
+  it('a face que a bancada recusa por falta de área some, e a malha segue fechada', () => {
+    /* um cubo de 10 mm com a face de cima repartida: um ponto a 0,0005 mm da aresta deixa uma face sem área que se veja */
+    const vertices = [[0, 0, 0], [10, 0, 0], [10, 0, 10], [0, 0, 10], [0, 10, 0], [10, 10, 0], [10, 10, 10], [0, 10, 10], [1, 10, 0.0005]];
+    const triangulos = [[0, 1, 2], [0, 2, 3], [0, 5, 1], [0, 4, 5], [1, 6, 2], [1, 5, 6], [2, 7, 3], [2, 6, 7], [3, 4, 0], [3, 7, 4], [4, 8, 5], [5, 8, 6], [6, 8, 7], [7, 8, 4]];
+    const cubo = { vertices, triangulos, etiquetas: triangulos.map(() => 'chapa') };
+    const limpo = semFacesFinas(cubo, 0.016);
+    expect(limpo.triangulos).toHaveLength(12);
+    expect(abertas(limpo)).toBe(0);
+    expect(new Set(limpo.triangulos.flat()).size).toBe(limpo.vertices.length);
+    expect(semFacesFinas(limpo, 0.016)).toBe(limpo);
+  });
+
+  it('a borracha que sobra no meio do vão do vidro se vê, e a da junta e a do forro atrás dela não contam', () => {
+    naOficina(() => {
+      const vidro = { nome: 'vidroTraseiro', parte: 'vidros', ...malhaDe(caixa([-500, 500], [0, 400], [0, 20])) };
+      const carro = (...m) => [vidro, { nome: 'carroceria', parte: 'carroceria', ...malhaDe(m.reduce((a, b) => a.mais(b))) }];
+      const junta = caixa([-500, -478], [0, 400], [-6, -0.1]);
+      const forro = caixa([-500, -440], [0, 400], [-90, -50]);
+      expect(noVaoDosVidros(carro(junta, forro))).toEqual([]);
+      expect(noVaoDosVidros(carro(junta, forro, caixa([52, 78], [102, 128], [-2, -0.1])))).toEqual([['vidroTraseiro', 625]]);
+    });
   });
 });

@@ -12,6 +12,14 @@ import { correr, extrudar, porSecoes, prisma, semLascas, solido, torno, unir } f
 
 /* a fresta em volta da lente e as profundidades, em mm: a lente, a máscara e o fundo da caixa */
 export const FRESTA_DA_LENTE = 3.2;
+/** De quantos em quantos pontos da volta a conferência mede a fresta. */
+export const PASSO_DA_MEDIDA = 5;
+/* o que cada pedaço da lente para antes da emenda. No ponto da volta que cai em cima da emenda, a lente mais perto está na quina de um pedaço, e a fresta ali chegava a
+   3,62 mm; no tamanho em que um ponto medido cai a menos de 0,3 mm da emenda ela sai mais estreita */
+const EMENDA = { folga: 1.4, estreita: 1, perto: 0.3 };
+const voltaDoContorno = (contorno) => repartir(contorno, 6, true);
+/** O que os pedaços da lente param antes da emenda em `u`. */
+export const folgaDaEmenda = (contorno, u) => (voltaDoContorno(contorno).some(([v], i) => i % PASSO_DA_MEDIDA === 0 && Math.abs(v - u) < EMENDA.perto) ? EMENDA.estreita : EMENDA.folga);
 const LENTE = 3;
 const MASCARA = 34;
 const FUNDO = 122;
@@ -77,7 +85,7 @@ export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTr
   /* o que toda opção tem: a abertura, a caixa com a parede e a máscara, e as lentes por pedaço do contorno */
   function montar(S, contorno, { optica, bocas = [], lentes, fundoDaMascara = MASCARA, nome }) {
     const inteiro = S.gomo(contorno, cor('mascara', 30));
-    const volta = repartir(contorno, 6, true).map(([u, y]) => S.naChapa(u, y));
+    const volta = voltaDoContorno(contorno).map(([u, y]) => S.naChapa(u, y));
     const w = FRESTA_DA_LENTE / 2;
     const sulco = correr(volta, C.corpo, [[-w, -8], [w, -8], [w, 10], [-w, 10]], cor('borracha', 30), true);
     const abertura = unir([inteiro, sulco]);
@@ -178,7 +186,7 @@ export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTr
     const [ui, uf] = [S.uX(S.xi), S.uZ(S.zLado(175))];
     const uD = S.uX(X - 98 * e);
     const contorno = arredondar([[ui, y(0)], [uf, y(0.05)], [uf, y(0.97)], [ui, y(0.95)]], [20, 24, 20, 20], 8);
-    const [claro, ambar] = repartirEm(contorno, uD, 1.4);
+    const [claro, ambar] = repartirEm(contorno, uD, folgaDaEmenda(contorno, uD));
     const xD = X - 98 * e;
     const x = (S.xi + xD) / 2;
     const r = Math.hypot((xD - S.xi) / 2, 0.47 * h) + 2;
@@ -222,8 +230,8 @@ export function luzesDoRealista(opcao, { E, C, yCapo, yParaChoque, yTampa, yDeTr
     const contorno = arredondar([[ui, y(0)], [uf, y(0.05)], [uf, y(0.97)], [ui, y(0.95)]], [20, 24, 20, 20], 8);
     const uD = S.uX(X - 84 * e);
     const uR = entre(ui, uD, 0.36);
-    const [resto, ambar] = repartirEm(contorno, uD, 1.4);
-    const [re, vermelho] = repartirEm(resto, uR, 1.4);
+    const [resto, ambar] = repartirEm(contorno, uD, folgaDaEmenda(contorno, uD));
+    const [re, vermelho] = repartirEm(resto, uR, folgaDaEmenda(contorno, uR));
     const fatia = (pedaco) => S.gomo(recuar(pedaco, PAREDE - 1), cor('refletor', 30));
     /* cada câmara tem o fundo canelado de um refletor e a lâmpada no meio dela */
     const optica = []; const bocas = [];

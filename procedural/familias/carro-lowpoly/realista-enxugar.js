@@ -58,8 +58,8 @@ export function ateOTriangulo(p, a, b, c) {
 
 /** `{ vertices, triangulos, etiquetas }` enxuta. `normalEm(ponto, etiqueta)` dá a normal da superfície de origem num vértice, ou `null` quando ela vem
     das faces. `peloMeio` é o quanto o meio
-    de uma aresta nova pode se afastar das faces que saem, em mm. */
-export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desvio = 0.1, reflexo = 1, giro = 9, normalEm = () => null, voltas = 30, peloMeio = Infinity } = {}) {
+    de uma aresta nova pode se afastar das faces que saem, em mm. `girarMenos` é `{ em, giro }`: nos vértices em que `em(ponto)` vale, a face gira no máximo `giro` graus. */
+export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desvio = 0.1, reflexo = 1, giro = 9, normalEm = () => null, voltas = 30, peloMeio = Infinity, girarMenos = null } = {}) {
   const etiquetas = [...deFora];
   const V = vertices.map((p) => [...p]);
   const T = triangulos.map((t) => [...t]);
@@ -106,11 +106,11 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
   guardadas.forEach((m, v) => { for (const [s, soma] of m) { const daOrigem = normalEm(V[v], etiquetas[s]); const L = tamanho(soma) || 1; const n = soma.map((x) => x / L); m.set(s, daOrigem ? (escalar(daOrigem, n) < 0 ? daOrigem.map((x) => -x) : daOrigem) : n); } });
 
   const erro = new Float64Array(V.length);
-  const [noReflexo, noGiro] = [graus(reflexo), graus(giro)];
+  const [noReflexo, giroGeral, giroMenor] = [reflexo, giro, girarMenos?.giro ?? giro].map(graus);
   const anel = (v) => { const s = []; for (const i of de[v]) for (const w of T[i]) if (w !== v && !s.includes(w)) s.push(w); return s; };
   /* o vértice `v` pode ir para `w`? Devolve a pior forma das faces que ficam, ou -1 */
   const cabe = (v, w, doAnel, antes) => {
-    const apertado = antes < LASCA; const naQuina = quinas[v];
+    const apertado = antes < LASCA; const naQuina = quinas[v]; const noGiro = girarMenos?.em(V[v]) ? giroMenor : giroGeral;
     /* a quina que não corre pelo vértice só sai como lasca */
     if (antes >= BOA && naQuina && (naQuina !== 2 || !marcadas.has(aresta(v, w)))) return -1;
     const dele = V[v];
@@ -312,4 +312,73 @@ export function enxugarMalha({ vertices, triangulos, etiquetas: deFora }, { desv
     saida.etiquetas.push(etiquetas[i]);
   });
   return saida;
+}
+
+/* o dobro da área de cada face, em mm² */
+const areaDaFace = (V, [a, b, c]) => tamanho(vezes(sub(V[b], V[a]), sub(V[c], V[a])));
+/* a malha só com as faces `ficam` e os vértices que elas usam */
+function soDestas(malha, triangulos, ficam) {
+  const novo = new Map(); const vertices = [];
+  const indice = (v) => { if (!novo.has(v)) { novo.set(v, vertices.length); vertices.push(malha.vertices[v]); } return novo.get(v); };
+  return { ...malha, triangulos: ficam.map((i) => triangulos[i].map(indice)), vertices, etiquetas: ficam.map((i) => malha.etiquetas[i]) };
+}
+
+/** A malha sem os pedaços soltos que o corte e o enxugo achataram num ponto ou num fio: a bancada recusa a peça que tem uma face sem área. A malha que não tem nenhum volta
+    como veio. `semArea` é o dobro da área da face que não tem nenhuma, em mm², e `semVolume`, o volume do pedaço que sai, em mm³. */
+export function semMigalhas(malha, semArea = 1e-4, semVolume = 0.01) {
+  const { vertices: V, triangulos } = malha;
+  if (!triangulos.some((t) => areaDaFace(V, t) < semArea)) return malha;
+  const pai = V.map((_, i) => i);
+  const raiz = (i) => { let r = i; while (pai[r] !== r) r = pai[r]; pai[i] = r; return r; };
+  for (const [a, b, c] of triangulos) { pai[raiz(a)] = raiz(b); pai[raiz(b)] = raiz(c); }
+  const volume = new Map();
+  /* contado a partir de um canto do próprio pedaço, para o tamanho do carro não entrar na conta */
+  for (const [a, b, c] of triangulos) { const r = raiz(a); const o = V[r]; volume.set(r, (volume.get(r) ?? 0) + escalar(sub(V[a], o), vezes(sub(V[b], o), sub(V[c], o))) / 6); }
+  return soDestas(malha, triangulos, triangulos.map((_, i) => i).filter((i) => Math.abs(volume.get(raiz(triangulos[i][0]))) > semVolume));
+}
+
+/** A malha sem face com o dobro da área até `piso`, em mm²: um canto da face vai para o vizinho mais perto que a tira sem virar as faces em volta. O enxugo já afasta os cantos
+    uns centésimos de milímetro, e sobrava a face em que nenhum passo desses serve. A malha que não tem nenhuma volta como veio. */
+export function semFacesFinas(malha, piso) {
+  const { vertices: V, etiquetas } = malha;
+  if (!malha.triangulos.some((t) => areaDaFace(V, t) <= piso)) return malha;
+  const T = malha.triangulos.map((t) => [...t]);
+  const vivo = T.map(() => true);
+  const de = V.map(() => []);
+  T.forEach((t, i) => { for (const v of t) de[v].push(i); });
+  const anel = (v) => new Set(de[v].flatMap((i) => T[i]).filter((u) => u !== v));
+  const corDe = (i) => etiquetas[i]?.material ?? etiquetas[i];
+  const cores = (v) => [...new Set(de[v].map(corDe))];
+  const direcao = (t) => { const n = vezes(sub(V[t[1]], V[t[0]]), sub(V[t[2]], V[t[0]])); const L = tamanho(n) || 1; return n.map((x) => x / L); };
+  const serve = (v, w, L) => {
+    const dele = anel(w);
+    if ([...anel(v)].filter((u) => dele.has(u)).length !== 2) return false;
+    /* na divisa de dois materiais o canto só anda ao longo dela */
+    const [a, b] = [cores(v), cores(w)];
+    if (a.length > 1 && (a.some((c) => !b.includes(c)) || new Set(de[v].filter((i) => T[i].includes(w)).map(corDe)).size < 2)) return false;
+    return de[v].every((i) => {
+      if (T[i].includes(w)) return true;
+      const nova = T[i].map((x) => (x === v ? w : x));
+      /* a troca de mais de 2 mm só vale onde a malha é plana. A vizinha que também é fina só não pode piorar: a volta seguinte cuida dela */
+      const era = areaDaFace(V, T[i]);
+      return areaDaFace(V, nova) > Math.min(piso, era) && escalar(direcao(nova), direcao(T[i])) > (era < 10 * piso ? 0 : L < 2 ? 0.98 : 0.9999);
+    });
+  };
+  let tirou = false;
+  const tirarFina = (i) => {
+    if (!vivo[i] || areaDaFace(V, T[i]) > piso) return;
+    const [a, b, c] = T[i];
+    const [troca] = [[a, b], [b, c], [c, a], [b, a], [c, b], [a, c]].map(([v, w]) => ({ v, w, L: tamanho(sub(V[v], V[w])) })).filter(({ L }) => L < 4).sort((p, q) => p.L - q.L).filter(({ v, w, L }) => serve(v, w, L));
+    if (!troca) return;
+    tirou = true;
+    const { v, w } = troca;
+    for (const k of de[v]) {
+      if (T[k].includes(w)) { vivo[k] = false; for (const x of T[k]) if (x !== v) de[x] = de[x].filter((j) => j !== k); continue; }
+      T[k] = T[k].map((x) => (x === v ? w : x));
+      de[w].push(k);
+    }
+    de[v] = [];
+  };
+  do { tirou = false; T.forEach((_, i) => tirarFina(i)); } while (tirou);
+  return soDestas(malha, T, T.map((_, i) => i).filter((i) => vivo[i]));
 }
