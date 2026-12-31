@@ -82,7 +82,7 @@ const ENTRA_DEMAIS = 0.4;
 const FACE_SEM_AREA = 0.002;
 const espelhada = ({ vertices, triangulos, etiquetas }) => ({ vertices: vertices.map(([x, y, z]) => [-x, y, z]), triangulos: triangulos.map(([a, b, c]) => [a, c, b]), etiquetas });
 const naBancada = ({ vertices, triangulos }) => prepararSolido({ V: new Map(vertices.map((p, i) => [i, p.map((v) => v / 1000)])), F: new Map(triangulos.map((vs, id) => [id, { id, vs }])) });
-const quantoEntra = (a, b) => 1000 * (atravessamentoDeSolidos(naBancada(a), naBancada(b), TOLERANCIA_DE_ENCOSTO_DA_PECA)?.profundidade ?? 0);
+const quantoEntra = (a, daOutra) => 1000 * (atravessamentoDeSolidos(naBancada(a), daOutra, TOLERANCIA_DE_ENCOSTO_DA_PECA)?.profundidade ?? 0);
 /* a distância de um ponto à chapa, em mm */
 const ateOCampo = (f, p, h = 0.5) => f(...p) / Math.max(0.3, Math.hypot(...[0, 1, 2].map((k) => { const [a, b] = [[...p], [...p]]; a[k] += h; b[k] -= h; return f(...a) - f(...b); })) / (2 * h));
 /* a normal da face que veio da chapa é a do campo dela; a das outras sai das faces */
@@ -568,15 +568,20 @@ function montar(E, farol, comPortas, comInterior) {
   };
   semFinas();
   /* cada peça perde triângulos por si, e a que assenta na vizinha acabava, em alguns tamanhos, mais funda nela do que a bancada aceita */
-  const entraDemais = (i, j) => (corpos[i].par ? [1, -1] : [1]).some((lado) => quantoEntra(lado > 0 ? leves[i] : espelhada(leves[i]), leves[j]) > ENTRA_DEMAIS);
-  const carroceria = corpos.findIndex((c) => c.nome === 'carroceria');
+  const carroceria = naBancada(leves[corpos.findIndex((c) => c.nome === 'carroceria')]);
+  const entraNela = (i) => (corpos[i].par ? [1, -1] : [1]).some((lado) => quantoEntra(lado > 0 ? leves[i] : espelhada(leves[i]), carroceria) > ENTRA_DEMAIS);
   const ponta = corpos.findIndex((c) => c.parte === 'escapamento');
-  if (entraDemais(ponta, carroceria)) { corpos[ponta].m = ponteira(C, E, xDentro).menos(inteira.andar([0, entra / 4, 0])); leves[ponta] = maisLeve(corpos[ponta], true); }
-  corpos.forEach((c, i) => { if (c.parte === 'vidros' && !(comPortas && c.porta) && entraDemais(i, carroceria)) leves[i] = maisLeve(c, 'mais'); });
+  if (entraNela(ponta)) { corpos[ponta].m = ponteira(C, E, xDentro).menos(inteira.andar([0, entra / 4, 0])); leves[ponta] = maisLeve(corpos[ponta], true); }
+  corpos.forEach((c, i) => {
+    if (c.nome === 'carroceria' || c.parte === 'escapamento' || (comPortas && c.porta)) return;
+    for (const cuidado of c.parte === 'vidros' ? ['mais'] : [true, 'mais']) { if (!entraNela(i)) return; leves[i] = maisLeve(c, cuidado); }
+    /* a moldura da entrada de ar, em dois tamanhos do SUV curto, tinha uma lâmina de 250 mm rente ao pé do para-choque dentro da lataria, que nenhum cuidado tira: ela sai */
+    if (entraNela(i)) { c.m = semLascas(c.m.menos(solido(leves[0], cor(c.parte)))); leves[i] = maisLeve(c, true); }
+  });
   if (comPortas) corpos.forEach(({ parte, porta }, i) => {
     if (parte !== 'vidros' || !porta) return;
     const dela = corpos.findIndex((c) => c.parte === 'portas' && c.porta === porta);
-    for (const [k, cuidado] of [[i, true], [dela, true], [i, 'mais']]) { if (quantoEntra(leves[i], leves[dela]) <= ENTRA_DEMAIS) break; leves[k] = maisLeve(corpos[k], cuidado); }
+    for (const [k, cuidado] of [[i, true], [dela, true], [i, 'mais']]) { if (quantoEntra(leves[i], naBancada(leves[dela])) <= ENTRA_DEMAIS) break; leves[k] = maisLeve(corpos[k], cuidado); }
   });
   semFinas();
   return { campo: C, contornos, linhasDasPortas, voltasDasLentes, chapa, eixos, vao, usoDoInterior, corpos: prontos() };

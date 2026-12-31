@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 988,
+  "verificacoes": 989,
   "gates": 46,
-  "testes": 942,
-  "completas": 211,
+  "testes": 943,
+  "completas": 212,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -2180,6 +2180,24 @@
     "teto": "500",
     "origem": "em 2026-12-30, de 60 variações do SUV longo 13 tinham achado, o SUV médio tinha 2 e o curto 3, e o teto de triângulos e os contatos declarados não eram cobrados nelas",
     "prova": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-atras.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-entrada.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-entrada.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "moldura da entrada de ar 0,548 mm dentro da lataria, numa lâmina de 250 mm rente ao pé do para-choque, com limite de 0,4",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-enxugar.js"
+    ],
+    "camada": "lento",
+    "teto": "500",
+    "origem": "em 2026-12-30, de 60 variações do SUV longo 13 tinham achado, o SUV médio tinha 2 e o curto 3, e o teto de triângulos e os contatos declarados não eram cobrados nelas",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-entrada.test.mjs"
    }
   },
   {

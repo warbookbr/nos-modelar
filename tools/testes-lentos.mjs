@@ -48,6 +48,7 @@ export const TESTES_LENTOS = [
   'procedural/familias/carro-lowpoly/realista-variacoes-baixos.test.mjs',
   'procedural/familias/carro-lowpoly/realista-variacoes-grandes.test.mjs',
   'procedural/familias/carro-lowpoly/realista-variacoes-suvs-atras.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-variacoes-suvs-entrada.test.mjs',
   'procedural/familias/carro-lowpoly/realista-variacoes-suvs-longos.test.mjs',
   'procedural/familias/carro-lowpoly/realista-variacoes-suvs-tampa.test.mjs',
   'procedural/familias/carro-lowpoly/realista-variacoes-suvs-vidros.test.mjs',
