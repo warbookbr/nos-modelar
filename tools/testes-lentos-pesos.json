@@ -7,6 +7,7 @@
   "modulos/textura/tests/metal-tecido.test.js": 9.9,
   "procedural/familias/carro-lowpoly/realista-hatch.test.mjs": 150,
   "procedural/familias/carro-lowpoly/realista-suv.test.mjs": 180,
+  "procedural/familias/carro-lowpoly/realista-para-choques.test.mjs": 245,
   "procedural/familias/carro-lowpoly/realista-portas-suv.test.mjs": 185,
   "procedural/familias/carro-lowpoly/realista-interior-suv.test.mjs": 285,
   "procedural/familias/carro-lowpoly/realista-suv-longo.test.mjs": 165,

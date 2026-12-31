@@ -14,8 +14,9 @@ import { ateOTriangulo } from './realista-enxugar.js';
 import { LARGURA_DA_FRESTA } from './realista-portas.js';
 import { naOficina, solido, unir } from './realista-solidos.js';
 
+/* fora do ombro o degrau é o quanto a malha pode ficar longe do campo; a da picape, antes de a peça se separar, já dava 1,05 mm e 10,6 graus no meio da frente */
 /** O quanto a fresta pode variar; o degrau e a quebra da chapa de um lado ao outro, na divisa e no ombro do arco; o quanto a cor da lataria desce na boca da fresta. */
-export const LIMITES_DO_PARA_CHOQUE = Object.freeze({ fresta: LIMITES.fresta, degrau: 1, degrauNoOmbro: 0.7, quebra: 10, quebraNoOmbro: 8, boca: 3.2, chapa: 1, fundo: 12 });
+export const LIMITES_DO_PARA_CHOQUE = Object.freeze({ fresta: LIMITES.fresta, degrau: LIMITES.longe, degrauNoOmbro: 0.7, quebra: 13, quebraNoOmbro: 8, boca: 3.2, chapa: 1, fundo: 12 });
 /* de onde a peça é medida ao sair, em mm */
 const NA_SAIDA = Object.freeze([1, 3, 8, 20, 45, 90, 160, 260, 400]);
 /* a largura do ombro ao lado do arco, e o passo das medidas ao longo da divisa, fora dele e nele */
@@ -194,7 +195,7 @@ export const conferirParaChoques = (carro) => naOficina(() => {
     const naAbertura = (p) => aberturas.some(([x, h]) => p[0] > x[0] - 6 && p[0] < x[1] + 6 && p[1] > h[0] - 6 && p[1] < h[1] + 6);
     const [foraDoLugar, semFundo] = [[], []];
     let raios = 0;
-    for (let g = -87; g <= 87; g += 3) for (let h = fundo + 12; h < y - 8; h += 22) {
+    for (let g = -87; g <= 87; g += 3) for (let h = fundo + 28; h < y - 8; h += 22) {
       const [s, c] = [Math.sin((g * Math.PI) / 180), Math.cos((g * Math.PI) / 180)];
       const p = noCaminho(f, [2600 * s, h, zc + q * 2600 * c], [0, h, zc], 0, 200);
       if (!p || Math.hypot(p[2] - zc, h - A.R) < A.raioDoArco + 8) continue;

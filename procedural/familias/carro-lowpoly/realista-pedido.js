@@ -1,8 +1,8 @@
 /* realista-pedido.js — o que o carro realista (`detalhe: 'realista'`) aceita do pedido, e o que cada opção dele traz: as partes e os
    materiais. O que ainda não sai é recusado com o motivo.
 
-   As escolhas dele são `farol`, um dos três desenhos de `realista-luzes.js`; `construcao`, como o carro se divide (`inteiro`, `portas` e
-   `interior`); e a abertura de cada porta, que só vale nas construções `portas` e `interior`. As escolhas do carro simples que só dizem a faceta de uma quina, como `ladosDoArco` e `ladosDoPneu`, não mudam nada aqui, porque as
+   As escolhas dele são `farol`, um dos três desenhos de `realista-luzes.js`; `construcao`, como o carro se divide (`inteiro`, uma peça só, e `portas` e
+   `interior`, com as portas e os dois para-choques em peças); e a abertura de cada porta, que só vale nas construções `portas` e `interior`. As escolhas do carro simples que só dizem a faceta de uma quina, como `ladosDoArco` e `ladosDoPneu`, não mudam nada aqui, porque as
    voltas são lisas. Função pura e determinística. */
 import { ErroChamadaDeFamilia } from '../../../src/autoria/chamar-familia.js';
 import { PEDE, conferirDetalhado } from './detalhado.js';

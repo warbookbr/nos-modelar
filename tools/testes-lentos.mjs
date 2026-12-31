@@ -38,6 +38,8 @@ export const TESTES_LENTOS = [
   'procedural/familias/carro-lowpoly/realista-portas-alto.test.mjs',
   'procedural/familias/carro-lowpoly/realista-portas-articulacao.test.mjs',
   'procedural/familias/carro-lowpoly/realista-portas-baixo.test.mjs',
+  /* 2026-12-31: os para-choques em peças, com o defeito plantado (mesmo plano) */
+  'procedural/familias/carro-lowpoly/realista-para-choques.test.mjs',
   'procedural/familias/carro-lowpoly/realista-portas-compacto.test.mjs',
   'procedural/familias/carro-lowpoly/realista-portas-grande.test.mjs',
   'procedural/familias/carro-lowpoly/realista.test.mjs',

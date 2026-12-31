@@ -60,7 +60,7 @@ describe('o pedido do carro realista', () => {
   });
   it('todo material de face tem cor na receita, e a montagem só cita partes que existem', () => {
     for (const farol of ['projetores', 'regua', 'refletor']) for (const construcao of ['inteiro', 'portas', 'interior']) for (const usa of materiaisDoRealista({ farol, construcao })) expect(MATERIAIS[usa]?.cor, usa).toMatch(/^#/);
-    const PORTAS = ['portas', 'dobradicas'];
+    const PORTAS = ['portas', 'dobradicas', 'paraChoques'];
     const INTERIOR = ['bancos', 'painel', 'comandos', 'mostradores', 'tapetes'];
     for (const [construcao, sem] of [['inteiro', [...PORTAS, ...INTERIOR]], ['portas', INTERIOR], ['interior', []]]) {
       const m = montagemDoCarro({ detalhe: 'realista', construcao });

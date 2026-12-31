@@ -8,7 +8,7 @@
    e determinística.
 
    A escolha `construcao` diz como o carro se divide. `inteiro` risca as portas na lataria, que é uma peça só; `portas` separa por essas linhas
-   as quatro portas e deixa a carroceria oca (`realista-portas.js`); `interior` faz o mesmo, com os vidros transparentes, a cabine forrada e o que
+   as quatro portas e deixa a carroceria oca (`realista-portas.js`), e tira dela os dois para-choques em peças (`realista-para-choques.js`); `interior` faz o mesmo, com os vidros transparentes, a cabine forrada e o que
    vai dentro dela (`realista-interior.js`). Saem também, no resultado, `contornos` (a linha de cada porta, os vãos
    dos vidros e o triângulo do retrovisor), `linhasDasPortas`, as mesmas linhas pousadas na chapa, e o campo, cujo nível `-d` é a chapa `d` mm para
    dentro. */
