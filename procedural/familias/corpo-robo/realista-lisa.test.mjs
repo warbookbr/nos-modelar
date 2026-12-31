@@ -1,6 +1,6 @@
-/* A carcaça lisa do nível realista: veste os mesmos ossos da de placas, fecha cada peça dentro da cota, não atravessa a vizinha agachada nem pegando a caixa, e deixa o disco do quadril à vista na volta inteira.
+/* A carcaça lisa do nível realista: veste os mesmos ossos da de placas, fecha cada peça dentro da cota e deixa o disco do quadril à vista na volta inteira.
  * ---
- * defeito: carcaça que muda osso ou motor comum, peça aberta, do avesso ou fora da cota, coxa que entra na bacia ou nos dedos, disco do quadril afundado na coxa, peça da cintura solta
+ * defeito: carcaça que muda osso ou motor comum, peça aberta, do avesso ou fora da cota, disco do quadril afundado na coxa, peça da cintura solta
  * escopo: [procedural/familias/corpo-robo/]
  * camada: rapido
  * teto: 12
@@ -13,7 +13,7 @@ import { ORCAMENTO } from './realista-arranjo.js';
 import { pecasSoltas, vaosNasEmendas } from './realista-conferencia.js';
 import { PARTES_LISAS } from './realista-lisa.js';
 import { mover } from './realista-solidos.js';
-import { contatoDoRealista, foraDoVolume, medirRealista, montarRealista } from './realista.js';
+import { foraDoVolume, montarRealista } from './realista.js';
 
 const ficha = JSON.parse(readFileSync(new URL('./fichas/realista.json', import.meta.url), 'utf8'));
 const robo = montarRealista(ficha, { carcaca: 'lisa' }), placas = montarRealista(ficha);
@@ -27,12 +27,6 @@ const volume = ({ vertices: V, faces }) => faces.reduce((s, [a, b, c]) => {
   const [p, q, r] = [V[a], V[b], V[c]];
   return s + (p[0] * (q[1] * r[2] - q[2] * r[1]) - p[1] * (q[0] * r[2] - q[2] * r[0]) + p[2] * (q[0] * r[1] - q[1] * r[0])) / 6;
 }, 0);
-/* as do peito ficam em `realista-lisa-peito.test.mjs`, e as da cabeça, em `realista-lisa-cabeca.test.mjs` */
-const DO_PEITO = /^(miolo-do-peito|peito|costas|gola|colar-do-ombro|(painel|tomadas|luzes)-do-flanco|tampas-das-tomadas|saida-de-ar|(vao|tampa|puxador|luz)-da-bateria|moldura-do-sensor|sensor-do-peito)(\.[ED])?$/;
-/* as peças que mudaram e as que chegam perto delas; o robô inteiro se mede por `npm run robo -- realista medir --carcaca=lisa` */
-const novas = new Set(robo.blocos.map((q) => q.nome)), antigas = new Map(placas.blocos.map((q) => [q.nome, JSON.stringify(q.vertices)]));
-const mudou = new Set([...novas].filter((n) => !DO_PEITO.test(n) && antigas.get(n) !== JSON.stringify(robo.blocos.find((q) => q.nome === n).vertices)));
-const daRegiao = (pecas) => pecas.filter((q) => (mudou.has(q.nome) && !/^(cabeca|pescoco)$/.test(q.osso)) || /^(canela|bacia|quadril-inclinar|mao|(indicador|medio|anelar|minimo|polegar)-\d)(\.[ED])?$/.test(q.osso));
 /* o z mais à frente da peça na reta (x, y) */
 const frenteEm = (q, x, y) => q.faces.reduce((z, f) => {
   const [a, b, c] = f.map((i) => q.vertices[i]), d = (b[1] - c[1]) * (a[0] - c[0]) + (c[0] - b[0]) * (a[1] - c[1]);
@@ -64,13 +58,6 @@ describe('a carcaça lisa', () => {
       expect(pecas.reduce((s, q) => s + q.faces.length, 0), nome).toBeLessThanOrEqual(ORCAMENTO[nome]);
       expect(foraDoVolume(ficha, robo.arranjo, nome, pecas), nome).toEqual([]);
     }
-  });
-
-  it('pegar passa nas medidas, e nem nele nem ao agachar uma peça entra noutra, e a coxa 4 mm para dentro bate', () => {
-    /* o pegar é o que deixa o peso mais perto da borda dos pés */
-    expect(medirRealista(robo, robo.movimentos.find((m) => m.id === 'pegar')).recusas).toEqual([]);
-    expect(contatoDoRealista(robo, { quadros: 3, parte: [1, 3], movimentos: ['agachar', 'pegar'], pecas: daRegiao(robo.blocos) })).toEqual([]);
-    expect(contatoDoRealista(robo, { quadros: 1, movimentos: ['parado'], pecas: daRegiao(com('quadril.E', [-4, 0, 0])) }).flatMap((x) => [x.a, x.b])).toContain('quadril.E');
   });
 
   it('o anel do disco aparece na volta inteira, e 1,5 mm mais fundo ele some em parte', () => {
