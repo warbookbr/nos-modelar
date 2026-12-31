@@ -582,12 +582,10 @@ function montar(E, farol, comPortas, comInterior) {
   const entraNela = (i) => (corpos[i].par ? [1, -1] : [1]).some((lado) => quantoEntra(lado > 0 ? leves[i] : espelhada(leves[i]), carroceria) > ENTRA_DEMAIS);
   const ponta = corpos.findIndex((c) => c.parte === 'escapamento');
   if (entraNela(ponta)) { corpos[ponta].m = ponteira(C, E, xDentro).menos(inteira.andar([0, entra / 4, 0])); leves[ponta] = maisLeve(corpos[ponta], true); }
-  corpos.forEach((c, i) => {
-    if (c.nome === 'carroceria' || c.parte === 'escapamento' || (comPortas && c.porta)) return;
-    for (const cuidado of c.parte === 'vidros' ? ['mais'] : [true, 'mais']) { if (!entraNela(i)) return; leves[i] = maisLeve(c, cuidado); }
-    /* a moldura da entrada de ar, em dois tamanhos do SUV curto, tinha uma lâmina de 250 mm rente ao pé do para-choque dentro da lataria, que nenhum cuidado tira: ela sai */
-    if (entraNela(i)) { c.m = semLascas(c.m.menos(solido(leves[0], cor(c.parte)))); leves[i] = maisLeve(c, true); }
-  });
+  corpos.forEach((c, i) => { if (c.parte === 'vidros' && !(comPortas && c.porta) && entraNela(i)) leves[i] = maisLeve(c, 'mais'); });
+  /* a moldura da entrada de ar, em dois tamanhos do SUV curto, tinha uma lâmina de 250 mm rente ao pé do para-choque dentro da lataria, que nenhum cuidado no enxugo tira: ela sai */
+  const daEntrada = corpos.findIndex((c) => c.nome === 'molduraDaEntradaDeAr');
+  if (daEntrada >= 0 && entraNela(daEntrada)) { corpos[daEntrada].m = semLascas(corpos[daEntrada].m.menos(solido(leves[0], cor('molduras')))); leves[daEntrada] = maisLeve(corpos[daEntrada], true); }
   if (comPortas) corpos.forEach(({ parte, porta }, i) => {
     if (parte !== 'vidros' || !porta) return;
     const dela = corpos.findIndex((c) => c.parte === 'portas' && c.porta === porta);
