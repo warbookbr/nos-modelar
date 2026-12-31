@@ -89,8 +89,8 @@ const doParaChoqueParaTras = ({ recuo }) => recuo === DO_PARA_CHOQUE.casca || re
 const ONDA_ATRAS = Object.freeze({ maxima: 2.3, giro: 2 });
 /* o quanto uma peça pronta pode entrar na vizinha em que assenta, em mm: a bancada recusa acima disto. O para-brisa do SUV curto já aceito entra 0,3994 */
 const ENTRA_DEMAIS = 0.4;
-/* o quanto o pé do banco se afasta do lado do piso quando nem o corte nem o cuidado bastam, em mm */
-const DO_LADO = 3;
+/* o quanto o pé do banco se afasta do lado do piso, e a beirada dele sobe da soleira, quando nem o corte nem o cuidado bastam, em mm */
+const [DO_LADO, SOBRE_A_SOLEIRA] = [3, 0.5];
 /* as partes que assentam na carroceria e perdem o que ainda ocupa o lugar dela */
 const ASSENTAM = Object.freeze(['molduras', 'bancos', 'escapamento', 'lanternas', 'farois', 'vidros']);
 /* o dobro da área da menor face que a bancada aceita, em mm², numa parte de meia diagonal de 1 m */
@@ -655,7 +655,7 @@ function montar(E, farol, comPortas, comInterior) {
     for (const cuidado of [true, 'mais']) { leves[i] = maisLeve(c, cuidado); if (!entraNoDono()) return; }
     if (c.parte !== 'bancos') return;
     /* o banco passa por cima da soleira com 1 mm de beirada, que o enxugo troca por uma rampa dentro dela: o pé dele se afasta dos lados */
-    c.m = semLascas([-1, 1].reduce((m, q) => m.menos(doDono.andar([q * DO_LADO, 0, 0])), c.m));
+    c.m = semLascas([-1, 1].reduce((m, q) => m.menos(doDono.andar([q * DO_LADO, SOBRE_A_SOLEIRA, 0])), c.m));
     leves[i] = maisLeve(c, 'mais');
   });
   semFinas();
