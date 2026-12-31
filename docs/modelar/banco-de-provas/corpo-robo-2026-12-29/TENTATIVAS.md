@@ -195,3 +195,20 @@ Os dois críticos deram a mesma ordem, com as letras trocadas. De corpo inteiro 
 - Ainda não há medida para o motor que aparece através da carcaça do próprio osso.
 - Defeitos que ficaram: discos e joelhos poligonais, dedos em blocos com folga, pés lisos e um só cinza na carcaça.
 - O CI recusou o envio pelo tempo dos testes. `realista-contato.js` criava vetores novos em cada ponto levado de uma peça a outra; com a mudança de lugar em doze números, uma virada mede em 4,4 s em vez de 10,5, com os mesmos 1.319 pares e diferença de até 4e-10 mm. O contorno entre níveis caiu à metade, igual em 192 vistas.
+
+## Carcaça lisa, cintura, bacia, quadril e coxa, 2026-12-31
+
+Primeira região da carcaça pedida com as imagens novas. O robô inteiro fica com 96.942 triângulos, 503 peças e 0 pares se atravessando em 6 instantes por movimento, no fim do giro de cada junta e com cada junta 3 graus fora.
+
+| Desenho | Proximidade das referências, um crítico |
+|---|---|
+| lisa, antes da correção | 6 |
+| placas | 4 |
+
+O crítico leu a lisa como outro robô do mesmo tipo, e não como cópia. A nota é da montagem anterior à correção, e a corrigida ainda não passou por crítico.
+
+- A parte de cima da coxa é uma malha só, que se abre em volta do motor de abrir. Com ângulos diferentes abaixo e acima do corte, a face de fora ganhava uma linha horizontal; com os mesmos ângulos na altura toda, a linha some.
+- O anel do disco afundava na coxa quando a frente avançava abaixo dele, e os anéis dos motores saíam duplicados, um de cada carcaça. O primeiro só o desenho mostrou, e o segundo, o teste de nome repetido. `realista-lisa.test.mjs` cobre os dois.
+- A emenda da coxa lia como dois cilindros empilhados com vão de 3 mm e borda de 3. Com vão de 2 e borda de 1,2 lê como linha.
+- Fica diferente da referência a bacia estreita: com 170 mm entre os quadris, sobram 79 mm para a bacia entre as pernas. Alargar pede outra distância entre os quadris, que muda o esqueleto e todos os movimentos.
+- A cintura ainda aparece alta, porque o peito de placas acaba acima dela. Isso se resolve com o peito liso.

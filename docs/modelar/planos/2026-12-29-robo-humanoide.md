@@ -159,6 +159,12 @@ O robô passa a nascer deste nível, e os de computador e celular derivam dele, 
 
 Ele só passa se vencer o desenho A no júri cego por mais de 0,5 e se nenhum crítico o ler como cópia de um produto. Passou nas três primeiras montagens. A quarta foi a última desta fatia e empatou com a segunda, em 6,4; o laço de forma parou. Em 2026-12-30 a pessoa escolheu juntar por região o que os críticos preferiram; a junção teve 6,6, contra 5,9 da quarta e 5,7 da segunda, e é dela que saem os níveis de computador e celular, com os 24 ossos comuns.
 
+### Carcaça lisa, pedida pela pessoa em 2026-12-31
+
+A pessoa entregou outras cinco imagens e pediu o robô mais próximo delas: membros em peças claras e contínuas, bacia e juntas escuras. As imagens ficam fora do repositório, porque uma delas traz um nome gravado. O corpo pode chegar perto nas proporções e no acabamento, e a cabeça segue o estilo com rosto fechado e desenho próprio; a regra de não copiar produto continua.
+
+A carcaça é uma opção sobre os mesmos ossos, `montarRealista(ficha, { carcaca: 'lisa' })`, e a de placas segue como padrão, com os níveis que saem dela. As regiões são feitas uma por vez, e a pessoa vê cada uma: cintura, bacia, quadril e coxa; peito e cintura alta; ombros e braços; mãos; cabeça e pescoço. A primeira está montada e espera a pessoa. `npm run robo -- realista comparar` desenha as duas lado a lado. Quando ela aprovar o conjunto, os níveis são refeitos sobre a lisa.
+
 ## Movimentos
 
 Os clipes são próprios, em `procedural/familias/corpo-robo/`. Da biblioteca da pessoa se reaproveitam a conta da marcha e das poses, o pé preso no chão e as medidas. Os clipes de pessoa e de zumbi não servem como estão, porque pousam o calcanhar, torcem o pé e balançam a bacia. O `andar-vivo` em escala entra só como comparação do crítico, sobre um palito com tornozelo de três eixos.

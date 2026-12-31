@@ -19,7 +19,7 @@ export const AJUDA = `npm run robo -- <comando> [argumentos]
   tira [pasta]            os quadros de cada movimento; padrão: tmp/movimento/robo
   ombro [pasta] [a b]     o primeiro robô parado com o ombro a <a> e a <b> mm (padrão: 980 e 1060)
   carcaca <medir|ver|juri> ...                    os três desenhos de carcaça
-  realista <medir|conferir|ver|ferramentas> ...   o nível realista
+  realista <medir|conferir|ver|comparar|ferramentas> ...  o nível realista; --carcaca=lisa troca a carcaça
   realista juri [pasta]                           as figuras do júri cego do realista; padrão: tmp/robo/juri
   principal <contar|pecas [região]|ver [pasta]>    o nível principal: triângulos por região e por peça, e o desenho ao lado do realista
   exportar <gravar|realista|principal|unity|blender> ...  os dois níveis (ou um desenho com --desenho=A), o realista e o principal até o programa de jogo

@@ -88,8 +88,8 @@ export async function desenharFolhas(folhas, grupos, pasta, { silhuetas = [], ma
 const vista = (grupoDe, w, h, alvo, meiaAltura, rumo, cima = 0, titulo = '') => ({ grupo: grupoDe, w, h, alvo, meiaAltura, rumo, cima, titulo });
 
 /** Vistas inteiras, de perto por parte e dos movimentos. */
-export async function ver(pasta) {
-  const robo = montarRealista(carregarFicha('realista'));
+export async function ver(pasta, carcaca) {
+  const robo = montarRealista(carregarFicha('realista'), { carcaca });
   const grupos = { parado: postas(robo) };
   for (const [nome, id, t] of [['andar', 'andar', 0.05], ['agachar', 'agachar', 0.5], ['pegar', 'pegar', 0.62], ['medir', 'medir', 0.5], ['virar', 'virar', 0.3]]) grupos[nome] = postas(robo, id, t);
   const P = (rumo, titulo) => vista('parado', 430, 780, [0, 650, 0], 690, rumo, 3, titulo);
@@ -100,6 +100,22 @@ export async function ver(pasta) {
     bracos: [perto([180, 780, 0], 340, [[0, 'frente'], [60, 'de fora'], [140, 'atrás']]), perto([170, 505, 10], 90, [[-90, 'palma'], [60, 'dorso'], [0, 'frente']])],
     tronco: [perto([0, 1050, 0], 280, [[0, 'frente'], [-40, 'três quartos'], [-90, 'lado'], [180, 'costas']])],
     movimentos: [[['andar', -90], ['andar', -35], ['agachar', -60], ['pegar', -45], ['medir', 35], ['virar', 0]].map(([g, rumo]) => vista(g, 380, 640, [0, 620, 80], 700, rumo, 6, g))],
+  }, grupos, pasta);
+}
+
+/** As duas carcaças lado a lado, no mesmo rumo: o corpo inteiro, o quadril de perto e as poses em que ele mais dobra. */
+export async function comparar(pasta) {
+  const ficha = carregarFicha('realista'), grupos = {};
+  for (const carcaca of ['placas', 'lisa']) {
+    const robo = montarRealista(ficha, { carcaca });
+    grupos[carcaca] = postas(robo);
+    for (const [id, t] of [['andar', 0.05], ['agachar', 0.5], ['pegar', 0.62]]) grupos[`${carcaca}-${id}`] = postas(robo, id, t);
+  }
+  const par = (w, h, alvo, meia, rumo, cima, titulo, pose = '') => ['placas', 'lisa'].map((c) => vista(`${c}${pose}`, w, h, alvo, meia, rumo, cima, `${c}: ${titulo}`));
+  return desenharFolhas({
+    'comparar-inteiro': [[...par(420, 760, [0, 650, 0], 690, 0, 3, 'frente'), ...par(420, 760, [0, 650, 0], 690, -35, 3, 'três quartos')], [...par(420, 760, [0, 650, 0], 690, -90, 3, 'lado'), ...par(420, 760, [0, 650, 0], 690, 180, 3, 'costas')]],
+    'comparar-quadril': [[...par(560, 700, [0, 640, 0], 270, 0, 4, 'frente'), ...par(560, 700, [0, 640, 0], 270, -35, 8, 'três quartos')], [...par(560, 700, [0, 640, 0], 270, -90, 4, 'lado'), ...par(560, 700, [0, 640, 0], 270, 150, 8, 'atrás')]],
+    'comparar-poses': [[...par(420, 640, [0, 620, 80], 700, -60, 6, 'andar', '-andar'), ...par(420, 640, [0, 620, 80], 700, -60, 6, 'agachar', '-agachar')], [...par(420, 640, [0, 620, 80], 700, -45, 6, 'pegar', '-pegar'), ...par(420, 640, [0, 620, 80], 700, 130, 6, 'pegar, de trás', '-pegar')]],
   }, grupos, pasta);
 }
 

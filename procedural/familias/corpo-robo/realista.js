@@ -7,11 +7,14 @@ import { arranjoDoRealista, pecasDosMotores } from './realista-arranjo.js';
 import { bracos } from './realista-bracos.js';
 import { pernas } from './realista-pernas.js';
 import { tronco } from './realista-tronco.js';
+import { PARTES_LISAS, arranjoLiso } from './realista-lisa.js';
 import { FOLGA_DA_PALMA, cena, malhaDoObjeto, medidorNoAlto, palmaNaCaixa, pesoNosPes, reservaDeCurso } from './medidas.js';
 import { LIMITE, entradas, entradasNoCorpo, instantesExtremos, prepararContato } from './realista-contato.js';
 import { montarRobo } from './robo.js';
 
 export const PARTES = Object.freeze({ pernas, bracos, tronco });
+/** As carcaças que vestem os mesmos ossos: `placas` é a de sempre e `lisa`, a de volumes contínuos. */
+export const CARCACAS = Object.freeze({ placas: { arranjo: arranjoDoRealista, partes: PARTES }, lisa: { arranjo: arranjoLiso, partes: PARTES_LISAS } });
 const EIXOS = new Map([[0, 'inclinar'], [1, 'girar']]);
 
 /** O esqueleto de motores com os ossos a mais no fim; os 24 primeiros não mudam. */
@@ -65,14 +68,15 @@ export const clipeComDedos = (mov, esqueleto) => (mov.palmas ? comMaoQueFecha(mo
 const cor = (q) => (q.motor ? 'motor' : q.nome.startsWith('sola') ? 'sola' : 'carcaca');
 
 /** As peças do realista: os motores e as três partes, cada uma num osso. */
-export function pecasDoRealista(ficha, motores, arranjo = arranjoDoRealista(ficha)) {
-  return [...pecasDosMotores(arranjo, motores.ossos.slice(0, 24)), ...Object.values(PARTES).flatMap((parte) => parte(ficha, arranjo))].map((q) => ({ ...q, cor: cor(q) }));
+export function pecasDoRealista(ficha, motores, arranjo = arranjoDoRealista(ficha), partes = PARTES) {
+  return [...pecasDosMotores(arranjo, motores.ossos.slice(0, 24)), ...Object.values(partes).flatMap((parte) => parte(ficha, arranjo))].map((q) => ({ ...q, cor: cor(q) }));
 }
 
-/** O robô realista, no formato de `montarRobo`: `motores` é o esqueleto estendido e `blocos` são as peças. Os clipes são os mesmos, sem os ossos a mais. */
-export function montarRealista(ficha) {
-  const robo = montarRobo(ficha), arranjo = arranjoDoRealista(ficha), motores = esqueletoRealista(robo.motores, arranjo);
-  return { ...robo, motores, arranjo, deMotores: robo.motores, blocos: pecasDoRealista(ficha, motores, arranjo), materiais: true };
+/** O robô realista, no formato de `montarRobo`: `motores` é o esqueleto estendido e `blocos` são as peças. Os clipes são os mesmos, sem os ossos a mais. `carcaca` é um nome de `CARCACAS`. */
+export function montarRealista(ficha, { carcaca = 'placas' } = {}) {
+  if (!Object.hasOwn(CARCACAS, carcaca)) throw new Error(`carcaça desconhecida "${carcaca}"; aceitas: ${Object.keys(CARCACAS).join(', ')}`);
+  const { partes, arranjo: arranjar } = CARCACAS[carcaca], robo = montarRobo(ficha), arranjo = arranjar(ficha), motores = esqueletoRealista(robo.motores, arranjo);
+  return { ...robo, motores, arranjo, deMotores: robo.motores, blocos: pecasDoRealista(ficha, motores, arranjo, partes), materiais: true };
 }
 
 /** As medidas dos movimentos que existem, sobre as peças do realista. A entrada de peça e de objeto é a de `realista-contato.js`. */
