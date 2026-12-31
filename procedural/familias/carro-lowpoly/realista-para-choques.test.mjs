@@ -31,6 +31,9 @@ it('a peça fora do lugar, com degrau no ombro ou em dois pedaços reprova', () 
   acusa(comPecas(c, { paraChoqueTraseiro: mexer(([x, y, z]) => [x, y, z - 3]) }), /difere [\d.]+ mm perto de .*, e o limite é 2$/);
   /* só a chapa perto do arco vai 1,6 mm para fora: na frente do carro nada muda */
   acusa(comPecas(c, { paraChoqueDianteiro: mexer(([x, y, z]) => (Math.abs(x) > 0.8 * A.meiaLargura && Math.hypot(z - A.zD, y - A.R) < A.raioDoArco + 75 ? [x + 1.6 * Math.sign(x), y, z] : [x, y, z])) }), /no ombro do arco, e o limite é 1$/);
+  /* a mesma chapa inclinada 10 graus embaixo da linha */
+  const yT = c.divisas.traseiro.y;
+  acusa(comPecas(c, { paraChoqueTraseiro: mexer(([x, y, z]) => (Math.abs(x) > 0.8 * A.meiaLargura && Math.hypot(z - A.zT, y - A.R) < A.raioDoArco + 75 ? [x - Math.sign(x) * 0.18 * (yT - y), y, z] : [x, y, z])) }), /graus perto de .*, no ombro do arco, e o limite é 8$/);
   acusa(comPecas(c, { paraChoqueTraseiro: (p) => { const k = p.vertices.length; const caixote = [[0, 0, 0], [30, 0, 0], [0, 30, 0], [0, 0, 30]].map(([x, y, z]) => [x, y + 900, z + A.zTras - 200]); return { ...p, vertices: [...p.vertices, ...caixote], triangulos: [...p.triangulos, [k, k + 2, k + 1], [k, k + 1, k + 3], [k, k + 3, k + 2], [k + 1, k + 2, k + 3]], etiquetas: [...p.etiquetas, ...Array(4).fill({ material: 'mascara' })] }; } }), /o traseiro tem 2 pedaço/);
   expect(conferirParaChoques({ ...c, corpos: c.corpos.filter((q) => q.nome !== 'paraChoqueTraseiro') }).defeitos).toEqual(['para-choque: há 0 peça(s) no traseiro, e devia haver uma']);
 }, TEMPO);

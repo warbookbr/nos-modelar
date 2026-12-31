@@ -629,7 +629,7 @@ Cada para-choque é uma casca de 12,5 mm. Atrás da fresta a carroceria tem uma 
 
 A distância do carro montado ao da versão 0.28.0, fora da fresta, da entrada de ar e do fundo do carro, foi medida em um carro de cada perfil. Da superfície antiga à nova são no máximo 1,11 mm, e 99,9% dos pontos ficam a até 0,31 mm. No sentido contrário 99,9% ficam a até 0,32 mm, e o máximo, de 8,6 mm, é a aba vista pela fresta. A fresta do fundo, entre a peça e o bloco, é nova.
 
-Ao lado da divisa a chapa nova foge do campo o mesmo que a antiga. No ombro do arco a maior diferença entre os dois lados foi de 0,52 mm e 4,5 graus nos 12 perfis, e de 0,80 mm e 8,05 graus nas variações, contra 0,37 mm e 4,66 graus nos mesmos carros antes. Longe do ombro a malha antiga já dava 1,70 mm numa variação do `alto` e 10,6 graus na frente das picapes. O limite é de 1 mm e 9 graus no ombro e de 2 mm e 13 graus fora dele.
+Ao lado da divisa a chapa nova foge do campo o mesmo que a antiga. No ombro do arco a maior diferença entre os dois lados foi de 0,52 mm e 4,5 graus nos 12 perfis, e de 0,80 mm nas variações, contra 0,37 mm antes. Numa variação do `suv` uma face de 5 mm no ombro foge 9,8 graus, e os lugares a 8 mm dela, 3,6; por isso ali só conta a quebra que dois lugares vizinhos mostram. Longe do ombro a malha antiga já dava 1,70 mm numa variação do `alto` e 10,6 graus na frente das picapes. O limite é de 1 mm e 8 graus no ombro e de 2 mm e 13 graus fora dele.
 
 As variações de tamanho mostraram o que os tamanhos aceitos não mostravam.
 
@@ -642,8 +642,11 @@ As variações de tamanho mostraram o que os tamanhos aceitos não mostravam.
 | A divisa de duas cores da porta andava 1,01 mm, no 2 do `grande` | A malha das duas chapas que a cortam era mais grossa nos sedãs. | Vale em todo perfil a malha fina que o SUV já usava. |
 | Banco de trás em três pedaços, no 26, 27, 35 e 37 do `compacto` | O vidro corta a ponta do apoio de cabeça. | A ponta solta, de até 14 cm³, sai, como já saía no SUV. |
 
+| Pé do banco de trás 0,45 mm dentro do lado do piso, no 20 do `alto` | O banco passa 1 mm por cima da soleira, e o enxugo troca a beirada por uma rampa. | Quando o corte não basta, o pé se afasta 3 mm dos lados e a beirada sobe 0,5 mm. |
+| A carroceria sem medida na bancada, no 9 da `picape` e no 14 do `suv-longo` | Um nó de lâminas de menos de 1 mm guardava uma face quase sem área que nenhuma troca aceita tirava. | Na última volta a vizinha miúda pode virar ou ficar fina, e sai na seguinte. |
+
 Antes da mudança foram medidas seis variações de cada um dos cinco sedãs, do hatch e das três picapes, com as conferências da 0.28.0: 14 das 54 tinham achado, todos nos sedãs e no hatch, e nenhum nas picapes.
 
-As assinaturas de `portas` e `interior` foram regravadas porque a carroceria mudou em todos esses carros e o para-choque é peça nova.
+Depois dela foram medidas 40 variações de cada um dos 12 perfis, em `interior`. A corrida andou junto com os últimos consertos, e os carros que acusavam foram feitos de novo no código final. Das 480 uma tem achado: no 29 do `base` a porta de trás fechada fica a 0,84 mm da borracha do vão, com 0,9 de mínimo. Na 0.28.0 ela encostava, com 0,00 mm. Baixar mais a borracha ali não mudou a medida, e o achado fica registrado.
 
-@@FIM@@
+Os 12 perfis aceitos passam nas duas construções e nos três faróis, sem achado e dentro dos tetos: de 158 a 200 mil triângulos em `portas` e de 199 a 250 mil em `interior`. As 36 assinaturas do `inteiro` e os 76 carros simples, detalhados, `brinquedo` e `minimo` não mudaram. As de `portas` e `interior` foram regravadas porque a carroceria mudou em todos esses carros e o para-choque é peça nova.

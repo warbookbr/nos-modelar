@@ -18,7 +18,7 @@ import { naOficina, solido, unir } from './realista-solidos.js';
    ombro, e 0,37 nele. A malha da picape também dava 10,6 graus no meio da frente */
 /* o raio que mede a chapa chega de fora pela normal do campo e lê até um terço a mais que a distância dela, limitada em 1,5; um furo da peça lê 10 mm ou mais */
 /** O quanto a fresta pode variar; o degrau e a quebra da chapa de um lado ao outro, na divisa e no ombro do arco; o quanto a cor da lataria desce na boca da fresta. */
-export const LIMITES_DO_PARA_CHOQUE = Object.freeze({ fresta: LIMITES.fresta, degrau: 2, degrauNoOmbro: 1, quebra: 13, quebraNoOmbro: 9, boca: 3.2, chapa: 2, fundo: 12 });
+export const LIMITES_DO_PARA_CHOQUE = Object.freeze({ fresta: LIMITES.fresta, degrau: 2, degrauNoOmbro: 1, quebra: 13, quebraNoOmbro: 8, boca: 3.2, chapa: 2, fundo: 12 });
 /* de onde a peça é medida ao sair, em mm */
 const NA_SAIDA = Object.freeze([1, 3, 8, 20, 45, 90, 160, 260, 400]);
 /* a largura do ombro ao lado do arco, e o passo das medidas ao longo da divisa, fora dele e nele */
@@ -63,6 +63,8 @@ const facesDe = (corpos, serve = null) => corpos.flatMap((c) => { const lisas = 
   return { cantos, material: c.etiquetas[i].material, corpo: c, lisas: lisas?.[i], de: [0, 1, 2].map((k) => Math.min(cantos[0][k], cantos[1][k], cantos[2][k])), ate: [0, 1, 2].map((k) => Math.max(cantos[0][k], cantos[1][k], cantos[2][k])) };
 }); });
 const pertoDe = (faces, p, r) => faces.filter(({ de, ate }) => de[0] < p[0] + r && ate[0] > p[0] - r && de[1] < p[1] + r && ate[1] > p[1] - r && de[2] < p[2] + r && ate[2] > p[2] - r);
+/* o raio que cai bem na aresta de duas faces, como no meio do carro, vale para as duas: pela conta exata ele às vezes escapava entre elas */
+const NA_ARESTA = 1e-7;
 /* a primeira face que o raio encontra */
 function noRaio(O, D, faces) {
   let achada = null;
@@ -74,10 +76,10 @@ function noRaio(O, D, faces) {
     if (Math.abs(det) < 1e-9) continue;
     const [sx, sy, sz] = [O[0] - a[0], O[1] - a[1], O[2] - a[2]];
     const s = (sx * px + sy * py + sz * pz) / det;
-    if (s < 0 || s > 1) continue;
+    if (s < -NA_ARESTA || s > 1 + NA_ARESTA) continue;
     const [qx, qy, qz] = [sy * uz - sz * uy, sz * ux - sx * uz, sx * uy - sy * ux];
     const r = (D[0] * qx + D[1] * qy + D[2] * qz) / det;
-    if (r < 0 || s + r > 1) continue;
+    if (r < -NA_ARESTA || s + r > 1 + NA_ARESTA) continue;
     const t = (vx * qx + vy * qy + vz * qz) / det;
     if (t > 0 && (!achada || t < achada.t)) achada = { t, face, s, r };
   }
@@ -125,7 +127,7 @@ export function chapaDosDoisLados(d, esqueleto, f, faces) {
       if (deCima?.fora || deBaixo?.fora) { lados.falta.push({ i, em: p }); continue; }
       if (!deCima || !deBaixo) continue;
       lados.degrau.push({ v: Math.abs(deCima.alto - deBaixo.alto), em: p, noOmbro });
-      lados.quebra.push({ v: Math.max(deCima.giro, deBaixo.giro, (Math.hypot(...deCima.foge.map((v, k) => v - deBaixo.foge[k])) * 180) / Math.PI), em: p, noOmbro });
+      lados.quebra.push({ i, ao, v: Math.max(deCima.giro, deBaixo.giro, (Math.hypot(...deCima.foge.map((v, k) => v - deBaixo.foge[k])) * 180) / Math.PI), em: p, noOmbro });
     }
   });
   return lados;
@@ -187,7 +189,9 @@ export const conferirParaChoques = (carro) => naOficina(() => {
     if (Math.abs(pior.largura - LARGURA_DA_FRESTA) > L.fresta) defeitos.push(`divisa: a fresta do para-choque ${nome} tem ${pior.largura.toFixed(2)} mm perto de ${lugar(pior.em)}${pior.noOmbro ? ', no ombro do arco' : ''}, e o pedido é ${LARGURA_DA_FRESTA}`);
     const daVolta = {};
     for (const qual of ['degrau', 'quebra']) for (const noOmbro of [false, true]) {
-      const m = lados[qual].filter((l) => l.noOmbro === noOmbro).reduce((x, l) => (l.v > x.v ? l : x), { v: 0 });
+      /* no ombro os lugares ficam a 8 mm um do outro: a quebra que um só mostra é de uma face miúda, e vale a que o vizinho dele também tem */
+      const quebraEm = (l) => Math.min(l.v, Math.max(0, ...lados.quebra.filter((o) => o.ao === l.ao && Math.abs(o.i - l.i) === 1).map((o) => o.v)));
+      const m = lados[qual].filter((l) => l.noOmbro === noOmbro).map((l) => (qual === 'quebra' && noOmbro ? { ...l, v: quebraEm(l) } : l)).reduce((x, l) => (l.v > x.v ? l : x), { v: 0 });
       const limite = L[`${qual}${noOmbro ? 'NoOmbro' : ''}`];
       daVolta[`${qual}${noOmbro ? 'NoOmbro' : ''}`] = m.v;
       if (m.v > limite) defeitos.push(`divisa: a chapa dos dois lados da fresta do para-choque ${nome} difere ${m.v.toFixed(2)} ${qual === 'degrau' ? 'mm' : 'graus'} perto de ${lugar(m.em)}${noOmbro ? ', no ombro do arco' : ''}, e o limite é ${limite}`);
