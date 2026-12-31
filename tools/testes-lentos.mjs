@@ -48,6 +48,7 @@ export const TESTES_LENTOS = [
   /* 2026-12-30: sete variações dos sedãs, feitas inteiras (plano da lataria curva) */
   'procedural/familias/carro-lowpoly/realista-variacoes-altos.test.mjs',
   'procedural/familias/carro-lowpoly/realista-variacoes-baixos.test.mjs',
+  'procedural/familias/carro-lowpoly/realista-variacoes-cabine.test.mjs',
   'procedural/familias/carro-lowpoly/realista-variacoes-grandes.test.mjs',
   'procedural/familias/carro-lowpoly/realista-variacoes-suvs-atras.test.mjs',
   'procedural/familias/carro-lowpoly/realista-variacoes-suvs-entrada.test.mjs',
