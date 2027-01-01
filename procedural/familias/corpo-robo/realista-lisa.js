@@ -1,5 +1,5 @@
 /* realista-lisa.js — a carcaça lisa do nível realista, opção declarada sobre os mesmos ossos: volumes contínuos e claros nos membros, com as juntas e a bacia escuras.
-   Cada região pronta troca as peças de mesmo lugar da carcaça de placas; o que ainda não tem desenho liso continua saindo da outra.
+   Cada região troca as peças de mesmo lugar da carcaça de placas; o cubo do tornozelo, a gola, as orelhas e os pinos do pé são os da outra.
    Contrato: `arranjoLiso(ficha)` é o arranjo com o motor da cintura mais estreito, e `PARTES_LISAS` tem as mesmas três partes de `PARTES`, em mm no repouso. */
 import { arranjoDoRealista } from './realista-arranjo.js';
 import { bracos } from './realista-bracos.js';
@@ -7,6 +7,7 @@ import { bracosLisos, SAEM_DOS_BRACOS } from './realista-lisa-bracos.js';
 import { cabecaLisa, GOLA_ATRAS, saiDaCabeca } from './realista-lisa-cabeca.js';
 import { cinturaLisa, SAEM_DA_CINTURA } from './realista-lisa-cintura.js';
 import { maosLisas, saiDaMao } from './realista-lisa-maos.js';
+import { canelasLisas, SAEM_DAS_PERNAS } from './realista-lisa-pernas.js';
 import { peitoLiso, SAEM_DO_PEITO } from './realista-lisa-peito.js';
 import { pernas } from './realista-pernas.js';
 import { quadrilLiso, SAEM_DO_QUADRIL } from './realista-lisa-quadril.js';
@@ -34,7 +35,7 @@ export function arranjoLiso(f) {
 
 const sem = (pecas, saem) => pecas.filter((q) => !saem.has(q.nome.replace(/\.[ED]$/, '')));
 export const PARTES_LISAS = Object.freeze({
-  pernas: (f, a) => [...sem(pernas(f, a), SAEM_DO_QUADRIL), ...quadrilLiso(f, a)],
+  pernas: (f, a) => [...sem(sem(pernas(f, a), SAEM_DO_QUADRIL), SAEM_DAS_PERNAS), ...quadrilLiso(f, a), ...canelasLisas(f, a)],
   bracos: (f, a) => [...sem(bracos(f, a), SAEM_DOS_BRACOS).filter((q) => !saiDaMao(q)), ...bracosLisos(f, a), ...maosLisas(f, a)],
   tronco: (f, a) => [...sem(sem(tronco(f, a), SAEM_DA_CINTURA), SAEM_DO_PEITO).filter((q) => !saiDaCabeca(q)), ...cinturaLisa(f, a), ...peitoLiso(f, a), ...cabecaLisa(f, a)],
 });

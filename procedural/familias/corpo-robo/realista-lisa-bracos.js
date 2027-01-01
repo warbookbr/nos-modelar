@@ -2,6 +2,7 @@
    do motor de girar, com uma tampa rente na frente e outra atrás. O braço desce da manga e abraça o motor do cotovelo por trás; o antebraço sai do anel escuro e afina até o punho, sem janela.
    Parafuso, cabo e conector ficam dentro. `bracosLisos(ficha, arranjo)` devolve peças `{ nome, osso, material, vertices, faces, normais }`, em mm no repouso, dos dois lados. */
 import { solido } from './carcaca-solidos.js';
+import { divisa, empilhar, espalhados, peleComVao, reta } from './realista-lisa-pele.js';
 import { densas } from './realista-bracos-pele.js';
 import { doisLados } from './realista-partes.js';
 import { perfil } from './realista-pernas-loft.js';
@@ -14,27 +15,8 @@ export const SAEM_DOS_BRACOS = new Set(['flange-do-ombro', 'ponte-do-ombro', 'fa
   'presilha-de-cima', 'presilha-de-baixo', 'face-do-cotovelo', 'aro-do-cotovelo', 'parafusos-do-motor', 'cubo-de-fora', 'parafusos-da-face', 'anel-do-antebraco', 'berco-do-cotovelo', 'parafusos-do-anel', 'antebraco', 'fundo-do-vao', 'conector-1', 'conector-2', 'capa-1', 'capa-2', 'cabo-1', 'cabo-2',
   'berco-dos-conectores', 'parafusos-do-vao', 'aro-do-punho']);
 
-const RAD = Math.PI / 180, POR_RADIANO = 30;
+const RAD = Math.PI / 180;
 const entre = (v, a, b) => Math.max(a, Math.min(b, v));
-/* o ponto em que `dentro(t)` deixa de valer, entre `a`, onde vale, e `b` */
-const divisa = (a, b, dentro) => { for (let i = 0; i < 30; i += 1) { const m = (a + b) / 2; if (dentro(m)) a = m; else b = m; } return a; };
-/* `n` pontos ao longo de `ponto(t)`, de `a` a `b`, mais juntos onde a curva dobra, para o canto cair no mesmo lugar em todos os anéis */
-function espalhados(ponto, a, b, n, fino = 120) {
-  const P = Array.from({ length: fino + 1 }, (_, i) => ponto(a + ((b - a) * i) / fino)), s = [0];
-  const lado = (i) => [P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]], dobra = (i) => { if (i < 2) return 0; const [p, q] = [lado(i - 1), lado(i)]; return Math.abs(Math.atan2(p[0] * q[1] - p[1] * q[0], p[0] * q[0] + p[1] * q[1])); };
-  for (let i = 1; i <= fino; i += 1) s.push(s[i - 1] + Math.hypot(...lado(i)) + POR_RADIANO * dobra(i));
-  let k = 1;
-  return Array.from({ length: n }, (_, j) => { const alvo = (s[fino] * j) / (n - 1); while (k < fino && s[k] < alvo) k += 1; const u = (alvo - s[k - 1]) / (s[k] - s[k - 1] || 1); return P[k - 1].map((v, e) => v + (P[k][e] - v) * u); });
-}
-const reta = (a, b, n) => Array.from({ length: n }, (_, i) => a.map((v, e) => v + ((b[e] - v) * i) / (n - 1)));
-/* os anéis `{ h, pontos: [[x, z]] }` numa malha fechada, com cada ponta em leque a partir de `meio` `[x, z]` */
-function empilhar(aneis, pe, alto, vinco = 40) {
-  const n = aneis[0].pontos.length, V = aneis.flatMap(({ h, pontos }) => pontos.map(([x, z]) => [x, h, z])), F = [], u = (aneis.length - 1) * n;
-  for (let k = 0; k + 1 < aneis.length; k += 1) for (let i = 0; i < n; i += 1) { const j = (i + 1) % n, p = k * n, q = p + n; F.push([p + i, p + j, q + j], [p + i, q + j, q + i]); }
-  const a = V.push([pe[0], aneis[0].h, pe[1]]) - 1, b = V.push([alto[0], aneis.at(-1).h, alto[1]]) - 1;
-  for (let i = 0; i < n; i += 1) { const j = (i + 1) % n; F.push([a, j, i], [b, u + i, u + j]); }
-  return solido(V, F, vinco);
-}
 
 export function bracosLisos(f, a) {
   const { p, folga: g, motores } = a, xo = p.ladoDoOmbro, Y = p.ombro, C = p.cotovelo, esquerdo = [];
@@ -113,22 +95,8 @@ function peleDoBraco({ x, C, topo, vao }) {
   const linhas = perfil([
     /* altura, dentro, fora, trás, frente, canto */
     [C - 20, 24.6, 23.6, 40.5, 20, 5], [C, 24.8, 23.8, 42.5, 20, 5], [C + 24, 24.8, 23.8, 42, 21, 4.4], [C + 48, 25.4, 24.8, 38.5, 26.5, 3.2], [C + 78, 28.5, 29.4, 35.4, 34, 2.3], [C + 112, 33, 35, 36, 38.6, 2.1], [topo - 24, 35.4, 36.6, 36.6, 38.6, 2], [topo, 36.2, 36.2, 36.2, 36.4, 2]]);
-  const K = 26, M = 7, base = C - 19, curva = C + 54;
-  const anel = (h, entra) => {
-    const [um, ua, vm, va, e] = linhas(h), v = { u: 0, v: 0, um: um - entra, ua: ua - entra, vm: vm - entra, va: va - entra, e }, em = (t) => naVolta(v, t), d = h - C;
-    const cortado = h < curva, teto = 0.88 * v.va;
-    const ate = !cortado ? teto : d >= vao ? teto * Math.sin(Math.min(1, (d - vao) / (curva - C - vao)) * 90 * RAD) : -Math.sqrt(Math.max(0, vao ** 2 - d ** 2)) - entra * 0.5;
-    const tr = divisa(-90, 90, (t) => em(t)[1] < ate), tl = -180 - divisa(-90, 90, (t) => em(180 - t)[1] < ate);
-    const tras = espalhados(em, tr, tl, K), frente = cortado ? reta(tras.at(-1), tras[0], M + 2) : espalhados(em, tl + 360, tr, M + 2);
-    return { h, pontos: [...tras, ...frente.slice(1, -1)].map(([u, w]) => [x + u, w]) };
-  };
-  const niveis = [[base, 2], [base + 0.6, 0.6], [base + 2, 0]];
-  for (let t = -18; t <= 82; t += 20) niveis.push([C + vao * Math.sin(t * RAD), 0]);
-  for (const d of [vao + 0.05, vao + 2, vao + 6, vao + 12, vao + 17]) niveis.push([C + d, 0]);
-  niveis.push([curva + 0.1, 0]);
-  for (let i = 1; i <= 6; i += 1) niveis.push([curva + ((topo - 2 - curva) * i) / 6, 0]);
-  niveis.push([topo - 0.6, 0.6], [topo, 2]);
-  return empilhar(niveis.map(([h, entra]) => anel(h, entra)), [x, -vao - 2], [x, 0], 60);
+  const secao = (h, entra) => { const [um, ua, vm, va, e] = linhas(h), v = { u: 0, v: 0, um: um - entra, ua: ua - entra, vm: vm - entra, va: va - entra, e }; return { em: (t) => naVolta(v, t), fundo: v.va }; };
+  return peleComVao({ x, C, vao, base: C - 19, curva: C + 54, topo, secao, fora: 26, aberto: 7 });
 }
 
 /* o berço: a seção oval que sobe do anel até a sela, no raio do motor do cotovelo; o topo acompanha `topo(z)` */

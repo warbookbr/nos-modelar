@@ -3,7 +3,8 @@
    Devolve peças `{ nome, osso, material, vertices, faces, normais }`, em mm no repouso, dos dois lados. */
 import { solido } from './carcaca-solidos.js';
 import { doisLados } from './realista-partes.js';
-import { malha, perfil } from './realista-pernas-loft.js';
+import { peleComVao } from './realista-lisa-pele.js';
+import { perfil } from './realista-pernas-loft.js';
 import { naVolta } from './realista-pernas-pecas.js';
 import { aro, casco, chapa, circulo, concha, juntar, parafuso, revolucao, tampa } from './realista-solidos.js';
 
@@ -19,7 +20,7 @@ const naCoxa = (v, t, d = 0) => naVolta(Math.sin(t * RAD) < -1e-9 ? { ...v, e: C
 
 export function quadrilLiso(f, a) {
   const { p, folga: g, motores } = a, x = p.ladoDoQuadril, Q = p.quadril;
-  const inclinar = motores['quadril-inclinar.E'], abrir = motores['quadril-abrir.E'], cintura = motores.tronco;
+  const inclinar = motores['quadril-inclinar.E'], abrir = motores['quadril-abrir.E'], cintura = motores.tronco, joelho = motores['canela.E'];
   const meio = [], esquerdo = [];
   const doMeio = (nome, material, q) => meio.push({ nome, osso: 'bacia', material, ...q });
   const um = (nome, osso, material, q) => esquerdo.push({ nome, osso: `${osso}.E`, material, ...q });
@@ -40,18 +41,21 @@ export function quadrilLiso(f, a) {
   doMeio('aletas-da-bacia', 'preto', juntar([0, 1, 2, 3].map((i) => chapa([[-19, Q - 15 + 12 * i], [19, Q - 15 + 12 * i], [19, Q - 9 + 12 * i], [-19, Q - 9 + 12 * i]], { eixo: 2, de: -60.2, ate: -52, borda: 1.8 }))));
   doMeio('parafusos-da-bacia', 'preto', juntar([-1, 1].flatMap((s) => [[46, Q + 76, 59], [33.5, Q + 6, 56]].map(([dx, y, z]) => parafuso({ centro: [s * dx, y, z], eixo: [0, 0, 1], raio: 2.6 })))));
 
-  /* ---- a coxa: a mesma volta do joelho ao quadril; acima do motor de abrir ela fecha em arco, em volta do eixo dele ---- */
+  /* ---- a coxa: a mesma volta do quadril até abaixo do joelho; acima do motor de abrir ela fecha em arco, em volta do eixo dele ---- */
   const J = p.joelho, corte = J + 184, folgaDoCorte = 2, raioDoArco = 50, alto = Q + 47, fundoDaCapa = -24;
   const linhas = perfil([
     /* altura, dentro, fora, trás, frente, canto */
-    [J + 40, 31.5, 31, 29, 35, 3], [J + 62, 33.5, 33.5, 33, 41, 2.8], [J + 100, 36, 38.5, 39, 47.5, 2.6], [J + 150, 37.8, 44, 44.5, 52.5, 2.6], [corte, 38.6, 47, 46.5, 54.4, 2.7],
+    [J - 28, 25, 24.8, 20, 47, 3.7], [J, 25.8, 25.6, 20, 50.5, 3.5], [J + 24, 26, 25.8, 22, 51.5, 3.3], [J + 46, 29.4, 29.2, 27, 50.5, 2.8], [J + 72, 33.2, 33.8, 34, 49.4, 2.7], [J + 100, 35.8, 37.8, 39, 49.4, 2.6], [J + 150, 37.8, 44, 44.5, 52.5, 2.6], [corte, 38.6, 47, 46.5, 54.4, 2.7],
     [Q - 80, 39.6, 50.4, 47, 55.2, 3], [Q - 43, 39.8, 52.4, 47, 55, 3.4], [Q, 41, 52.6, 46, 55, 3.8], [Q + 26, 41, 51.5, 45, 54.6, 4], [alto, 41, 50, 45, 47, 3.6],
   ]);
   const volta = (h, entra = 0) => {
     const [um_, ua, vm, va, e] = linhas(h), k = h > Q ? Math.sqrt(1 - ((h - Q) / raioDoArco) ** 2) : 1;
     return { u: x, v: 0, um: Math.max(3, um_ * k - entra), ua: Math.max(3, ua * k - entra), vm: vm - entra, va: va - entra, e };
   };
-  um('coxa', 'coxa', 'prata', malha({ de: J + 40, ate: corte - folgaDoCorte, passo: 21, borda: 1.2, secao: (h, entra) => Array.from({ length: 36 }, (_, i) => naCoxa(volta(h, entra), 10 * i)) }));
+  /* a frente desce sobre o joelho, e atrás a coxa se abre em curva: o tambor escuro fica à vista e a canela dobra */
+  um('coxa', 'coxa', 'prata', peleComVao({ x, C: J, vao: joelho.diametro / 2 - 0.4, base: J - 28, curva: J + 58, topo: corte - folgaDoCorte, fora: 28, aberto: 8, frente: true, borda: 1.2, passos: 5,
+    sobe: (u, h) => 9 * Math.min(1, Math.abs(u) / 24) ** 3 * Math.max(0, 1 - (h - J + 28) / 44) ** 2,
+    secao: (h, entra) => { const v = { ...volta(h, entra), u: 0 }; return { em: (t) => { const [u, w] = naCoxa(v, -t); return [u, -w]; }, fundo: v.vm }; } }));
   um('anel-da-coxa', 'coxa', 'borracha', revolucao([[36.6, corte - folgaDoCorte - 4], [36.6, corte - 0.8]], { centro: [x, 0, 0], eixo: [0, 1, 0], n: 36 }));
   um('quadril', 'quadril-abrir', 'prata', capaDoQuadril({ volta, corte, alto, Q, x, raio: abrir.diametro / 2 + g + 0.2, frente: abrir.espessura / 2 + g + 0.5, fundo: fundoDaCapa }));
   um('aro-da-tampa-do-quadril', 'quadril-abrir', 'preto', aro({ centro: [x + 3, Q - 2, 54.9], eixo: [0, 0, 1], raio: 28, dentro: 26.8, largura: 2, borda: 0.3, n: 32 }));
