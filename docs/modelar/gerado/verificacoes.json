@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 1007,
+  "verificacoes": 1009,
   "gates": 46,
-  "testes": 961,
-  "completas": 230,
+  "testes": 963,
+  "completas": 232,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1688,13 +1688,30 @@
    }
   },
   {
+   "id": "procedural/familias/corpo-robo/realista-lisa-bracos.test",
+   "caminho": "procedural/familias/corpo-robo/realista-lisa-bracos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "capa do ombro que bate no motor ou no flange antes, braço que trava o antebraço, tampa do ombro encoberta pela capa, peça do braço solta",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a quarta região da carcaça lisa, em 2027-01-01; a capa cobria metade da tampa do ombro, e os movimentos prontos não mostravam até onde a junta vai",
+    "prova": "procedural/familias/corpo-robo/realista-lisa-bracos.test.mjs, caso \"a tampa do ombro aparece na volta inteira, e 1,5 mm mais funda ela some em parte\""
+   }
+  },
+  {
    "id": "procedural/familias/corpo-robo/realista-lisa-cabeca.test",
    "caminho": "procedural/familias/corpo-robo/realista-lisa-cabeca.test.mjs",
    "tipo": "teste",
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "cabeça ou anel do giro que entra na gola, contorno de luz afundado na moldura, fresta entre a cabeça e o pescoço",
+    "defeito": "cabeça ou anel do giro que entra na gola, contorno de luz afundado na moldura, fresta entre a cabeça e o pescoço, peça que tapa a abertura do rosto",
     "escopo": [
      "procedural/familias/corpo-robo/"
     ],
@@ -1711,7 +1728,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "coxa ou bacia da carcaça lisa que entra na vizinha ou nos dedos ao agachar ou pegar, e movimento que passa a ser recusado com ela",
+    "defeito": "coxa ou bacia da carcaça lisa que entra na vizinha ou nos dedos ao agachar ou pegar",
     "escopo": [
      "procedural/familias/corpo-robo/"
     ],
@@ -1719,6 +1736,23 @@
     "teto": "12",
     "origem": "a carcaça lisa pedida pela pessoa em 2026-12-31, no plano do robô humanoide; saiu de `realista-lisa.test.mjs`, que passava do teto com vários testes ao mesmo tempo",
     "prova": "procedural/familias/corpo-robo/realista-lisa-movimentos.test.mjs, a coxa 4 mm para dentro como defeito"
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-lisa-pegar.test",
+   "caminho": "procedural/familias/corpo-robo/realista-lisa-pegar.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pele da carcaça lisa que muda a palma ou a sola e faz o movimento de pegar ser recusado",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a carcaça lisa pedida pela pessoa em 2026-12-31, no plano do robô humanoide; saiu de `realista-lisa-movimentos.test.mjs`, que passava do teto com vários testes ao mesmo tempo",
+    "prova": "procedural/familias/corpo-robo/realista-lisa-pegar.test.mjs, a palma esquerda 12 mm para fora como defeito"
    }
   },
   {

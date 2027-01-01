@@ -48,6 +48,23 @@ export function contatoNoCursoDoPescoco(robo, { passo = 5, pecas = robo.blocos }
   return [...pior.values()].sort((x, y) => y.mm - x.mm);
 }
 
+/** A faixa em graus em que a junta gira a partir do repouso sem nada bater, dentro do limite declarado, de `passo` em `passo`, com o primeiro par que bate de cada lado. */
+export function cursoLivre(robo, junta, { passo = 5, pecas = robo.blocos } = {}) {
+  const ossos = robo.motores.ossos, i = ossos.findIndex((o) => o.nome === junta), [eixo] = Object.values(ossos[i].eixos), [de, ate] = Object.values(ossos[i].limites)[0];
+  const ir = (limite) => {
+    for (let livre = 0; ; ) {
+      if (livre === limite) return { graus: limite, para: null };
+      const graus = limite < 0 ? Math.max(limite, livre - passo) : Math.min(limite, livre + passo), { prep, pior, contar } = medidaDeContato(robo, pecas);
+      const repouso = lerClipe(prep, { duracao: 1, repete: false, canais: [] }).postura(0), giros = [...repouso.giros];
+      giros[i] = compor(giros[i], giroNoEixo(eixo, graus * GRAU));
+      contar(i, { giros, translacoes: repouso.translacoes }, `${junta} ${graus}`);
+      if (pior.size) { const [x] = [...pior.values()].sort((m, n) => n.mm - m.mm); return { graus: livre, para: `${x.a} em ${x.b}` }; }
+      livre = graus;
+    }
+  };
+  return { de: ir(de), ate: ir(ate) };
+}
+
 /** Cada junta `graus` para cada lado nas poses-chave: a pior entrada por par de peças, só entre o que a junta move e o resto. */
 export function contatoComFolga(robo, { graus = DESVIO, poses = POSES_CHAVE, juntas = null, pecas = robo.blocos } = {}) {
   const ossos = robo.motores.ossos, { prep, preparadas, pior, contar } = medidaDeContato(robo, pecas);

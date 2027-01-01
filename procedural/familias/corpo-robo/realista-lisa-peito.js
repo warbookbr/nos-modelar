@@ -5,9 +5,9 @@ import { GOLA_ATRAS, gola } from './realista-lisa-cabeca.js';
 import { loft, miolo, moldura } from './realista-tronco-casca.js';
 import { LADOS, aro, juntar, placa, porAltura, retangulo, revolucao } from './realista-tronco-pecas.js';
 
-/* as peças do peito, dos flancos e das costas de placas que esta troca; o aro do ombro, o pescoço e a cabeça continuam */
+/* as peças do peito, dos flancos e das costas de placas que esta troca; o pescoço e a cabeça continuam */
 export const SAEM_DO_PEITO = new Set(['miolo-do-peito', 'peitoral', 'placa-das-claviculas', 'casca-das-costelas', 'ventre', 'ilharga', 'rebaixos-do-peito', 'parafusos-do-peito', 'flanco', 'tampa-de-servico', 'rebaixos-da-tampa', 'parafusos-da-tampa',
-  'tomada-de-carga', 'tampa-da-tomada', 'respiro-do-flanco', 'colar-do-ombro', 'omoplata', 'saida-de-ar', 'parafusos-da-omoplata', 'calha-das-costas', 'travessas-da-calha', 'aro-da-porta', 'porta-de-manutencao', 'dobradicas-da-porta', 'fecho-da-porta',
+  'tomada-de-carga', 'tampa-da-tomada', 'respiro-do-flanco', 'colar-do-ombro', 'aro-do-ombro', 'omoplata', 'saida-de-ar', 'parafusos-da-omoplata', 'calha-das-costas', 'travessas-da-calha', 'aro-da-porta', 'porta-de-manutencao', 'dobradicas-da-porta', 'fecho-da-porta',
   'conector-das-costas', 'tampa-do-conector', 'parafusos-do-conector', 'caixa-lombar', 'batente-da-caixa', 'tampa-da-caixa', 'puxador-da-caixa', 'parafusos-da-caixa', 'travas-da-caixa', 'tomada-da-caixa', 'cabo-da-bateria', 'prensa-do-cabo']);
 
 /** Quanto acima do ponto da cintura o tronco começa. */
@@ -78,8 +78,9 @@ function flanco(um, L, { s, c, o, base, naFrente, atras, motor }) {
   um(`tomadas-do-flanco.${lado}`, 'preto', juntar(tomadas.map((h) => placa(L, { onde: quadro(h, 16, 17), fora: 4.2, grossura: 4, borda: 2, n: 3, m: 3, degraus: 2 }))));
   um(`tampas-das-tomadas.${lado}`, 'borracha', juntar(tomadas.map((h) => placa(L, { onde: quadro(h, 12, 13), fora: 5.6, grossura: 4, borda: 2, n: 3, m: 3, degraus: 2 }))));
   um(`luzes-do-flanco.${lado}`, 'luz', juntar([-1.5, -0.5, 0.5, 1.5].map((i) => { const h = c + 126, u = s * uDeZ(L, 7 * i, h); return revolucao([[1.9, -1.5], [1.9, 0.6], [1.3, 1.1]], { centro: L.afastado(u, h, 3), eixo: L.normal(u, h), n: 10 }); })));
+  /* o colar claro do ombro cobre o motor de inclinar e para antes do giro da capa do braço */
   const [x, y, z] = motor.centro, r = motor.diametro / 2, borda = x + motor.espessura / 2;
-  um(`colar-do-ombro.${lado}`, 'borracha', aro({ centro: [s * (borda - 21), y, z], eixo: [1, 0, 0], raio: r + 4, dentro: r - 1, largura: 22, borda: 4, n: 32 }));
+  um(`colar-do-ombro.${lado}`, 'prata', revolucao([[r - 1, borda - 35], [r + 3.8, borda - 35], [r + 3.8, borda - 20], [r + 2.6, borda - 18.6], [r + 3.8, borda - 17.2], [r + 3.8, borda - 6], [r + 2.8, borda - 3.6], [r - 1, borda - 3.2]], { centro: [0, y, z], eixo: [s, 0, 0], n: 27, anel: true }));
 }
 /* a fração da volta, de 0 (frente) a 0,5 (costas), em que a superfície passa por `z` no lado +x */
 export function uDeZ(L, z, h) { let lo = 0, hi = 0.5; for (let i = 0; i < 26; i += 1) { const m = (lo + hi) / 2; if (L.ponto(m, h)[2] > z) lo = m; else hi = m; } return lo; }
