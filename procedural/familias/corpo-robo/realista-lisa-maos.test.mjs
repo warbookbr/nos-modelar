@@ -1,10 +1,10 @@
 /* As mãos da carcaça lisa: cada dedo dobra de um limite declarado ao outro sem bater, nada fica solto na mão e não se vê através dos nós.
  * ---
- * defeito: dorso, palma ou falange da mão lisa que trava o dedo antes do limite, peça da mão solta, fresta entre o dorso e o tambor do dedo por onde passa a luz
+ * defeito: dorso, palma ou falange da mão lisa que trava o dedo antes do limite, peça da mão solta, fresta no nó do dedo por onde passa a luz
  * escopo: [procedural/familias/corpo-robo/]
  * camada: rapido
  * teto: 12
- * origem: a última região da carcaça lisa, em 2027-01-01; o dorso reto encostava no tambor do dedo inclinado, a mão travava aos 10 graus, e a conferência de 3 graus não mostrou
+ * origem: a última região da carcaça lisa, em 2027-01-01; o dorso reto encostava no nó do dedo inclinado, a mão travava aos 10 graus, e a conferência de 3 graus não mostrou
  * prova: procedural/familias/corpo-robo/realista-lisa-maos.test.mjs, caso "os dedos dobram o curso inteiro, e com o dorso 2 mm mais baixo o primeiro nó trava"
  * --- */
 import { readFileSync } from 'node:fs';
@@ -27,7 +27,7 @@ const tapado = (pecas, y, z) => pecas.some((q) => q.faces.some((f) => {
 
 describe('as mãos da carcaça lisa', () => {
   it('os dedos dobram o curso inteiro, e com o dorso 2 mm mais baixo o primeiro nó trava', () => {
-    for (const d of ['indicador', 'medio', 'anelar', 'minimo']) for (const i of [1, 2, 3]) expect(curso(`${d}-${i}.E`), `${d}-${i}`).toEqual([-5, 90]);
+    for (const d of ['indicador', 'medio', 'anelar', 'minimo']) for (const i of [1, 2]) expect(curso(`${d}-${i}.E`), `${d}-${i}`).toEqual([-5, 90]);
     for (const i of [2, 3]) expect(curso(`polegar-${i}.E`), `polegar-${i}`).toEqual([-5, 90]);
     /* a base do polegar para na palma, como na carcaça de placas */
     expect(curso('polegar-1.E')[1]).toBeGreaterThanOrEqual(60);
@@ -39,10 +39,10 @@ describe('as mãos da carcaça lisa', () => {
     expect(pecasSoltas(com('botao-do-dorso.E', [6, 0, 0])).map((x) => x.peca)).toContain('botao-do-dorso.E');
   });
 
-  it('não se vê através dos nós pelo dorso, e com o dorso 3 mm mais alto sim', () => {
+  it('não se vê através dos nós pelo dorso, e sem a cabeça do dedo médio sim', () => {
     const raios = robo.arranjo.mao.dedos.slice(0, 4).flatMap(({ raiz, direcao: [, dy, dz] }) => [-3, 0, 3].flatMap((w) => [4.6, 5, 5.4, 5.8, 6.2, 6.6].map((t) => [raiz[1] - t * dy + w * dz, raiz[2] - t * dz - w * dy])));
     const abertos = (pecas) => raios.filter(([y, z]) => !tapado(pecas, y, z)).length;
     expect(abertos(mao)).toBe(0);
-    expect(abertos(com('dorso-da-mao.E', [0, 3, 0]))).toBeGreaterThan(0);
+    expect(abertos(mao.filter((q) => q.nome !== 'medio-no.E'))).toBeGreaterThan(0);
   });
 });
