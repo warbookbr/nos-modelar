@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 1063,
+  "verificacoes": 1064,
   "gates": 46,
-  "testes": 1017,
-  "completas": 286,
+  "testes": 1018,
+  "completas": 287,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -2886,6 +2886,23 @@
     "teto": "10",
     "origem": "a segunda região da carcaça lisa, em 2026-12-31; a dobra no alto do ombro só o desenho mostrou",
     "prova": "procedural/familias/corpo-robo/realista-lisa-peito.test.mjs, caso \"o peito e as costas têm a mesma sombra dos dois lados, e a placa inclinada com a diagonal fixa não tem\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-lisa-pernas.test",
+   "caminho": "procedural/familias/corpo-robo/realista-lisa-pernas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "coxa, canela ou pé da carcaça lisa que trava o joelho ou o tornozelo, peça da perna solta, peito do pé que passa por baixo da sola",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a canela e o pé da carcaça lisa, em 2027-01-01; a parede da coxa que desce na frente do joelho pode prender a canela, e a conferência de 3 graus fora da pose não percorre o giro",
+    "prova": "procedural/familias/corpo-robo/realista-lisa-pernas.test.mjs, caso \"o joelho dobra até 105 graus e o tornozelo o curso inteiro, e com a canela 6 mm mais alta o joelho trava\""
    }
   },
   {
