@@ -1,5 +1,5 @@
 {
-  "receita": "sha256:785ee67c2eba48d42120eaefd389fd90ea56b43644cbf1824fa339025f350555",
-  "por": "brigsd, 2026-12-27: \"sim, confirmo o sedã de base e pode enviar\"",
-  "motivo": "a receita passou a montar também o carro detalhado e ganhou os materiais do espelho, da placa e das outras peças dele, que o sedã de base não usa; os passos, a malha e as cores do sedã são idênticos aos da receita que a pessoa confirmou em 2026-12-26"
+  "receita": "sha256:92de5a5cb6f02cda0258521949f567d30d973f455134c602cf00cf957072b03d",
+  "por": "brigsd, 2026-12-31: \"sim, aceito os para-choques, confirmo o sedã e pode enviar\"",
+  "motivo": "a receita passou a montar também o carro de lataria curva e ganhou os materiais dele, que o sedã de base não usa; a malha (945 vértices e 1.818 faces) e as cores usadas pelo sedã são idênticas às da receita que a pessoa confirmou em 2026-12-27"
 }

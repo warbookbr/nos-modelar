@@ -15,8 +15,9 @@
    pedaços sairia com faces sem parte, e a aprovação reprova. */
 import { FORMATO_COMPOSICAO_PROCEDURAL } from '../../nucleo/entrada.js';
 import contrato from './familia.json' with { type: 'json' };
-import { NOME_DA_OPERACAO, PECA_DETALHADA } from './extensao.js';
+import { NOME_DA_OPERACAO, PECA_DETALHADA, PECA_REALISTA } from './extensao.js';
 import { PARTES_DO_DETALHADO } from './detalhado.js';
+import { ABERTURA_DA_PORTA, LISOS_DO_REALISTA, PARTES_DA_CONSTRUCAO, ehRealista, temPortas } from './realista-pedido.js';
 import { TODOS_OS_VIDROS, VIDROS } from './vidros.js';
 import { sha256Hex } from '../../nucleo/sha256.js';
 import { corposDaCabine } from './interior.js';
@@ -155,11 +156,15 @@ function composicao(detalhes = {}, carroceria = CARROCERIAS[0]) {
   });
 }
 
-/* as origens dos carros detalhados começam aqui, longe das que uma receita numera à mão */
+/* as origens dos carros detalhados e realistas começam aqui, longe das que uma receita numera à mão */
 const PRIMEIRA_ORIGEM = 1_000_000;
-/** A identidade da malha do carro detalhado, com que a composição e as seleções da receita citam as partes: sai dos parâmetros completos, para
+/* as escolhas que só o realista usa ficam fora da identidade dos outros, que é a de antes delas, e as aberturas, fora da de quem não tem porta em peça */
+const SO_DO_REALISTA = ['construcao', 'farol'];
+const DA_ABERTURA = Object.values(ABERTURA_DA_PORTA);
+const naIdentidade = (completos) => (nome) => (DA_ABERTURA.includes(nome) ? temPortas(completos) : ehRealista(completos) || !SO_DO_REALISTA.includes(nome));
+/** A identidade da malha do carro detalhado e do realista, com que a composição e as seleções da receita citam as partes: sai dos parâmetros completos, para
     dois carros diferentes caberem na mesma receita. Dois iguais pedem que a receita troque `argumentos.origemId` da segunda chamada. */
-export const origemDoDetalhado = (completos) => PRIMEIRA_ORIGEM + parseInt(sha256Hex(JSON.stringify(PARAMETROS_DA_FAMILIA.map((nome) => completos[nome]))).slice(0, 7), 16);
+export const origemDoCarro = (completos) => PRIMEIRA_ORIGEM + parseInt(sha256Hex(JSON.stringify(PARAMETROS_DA_FAMILIA.filter(naIdentidade(completos)).map((nome) => completos[nome]))).slice(0, 7), 16);
 const idDoDetalhado = (carroceria) => `${ID_DO_CARRO}${carroceria.id}-detalhado`;
 /** O id da composição do carro detalhado: a do carro fechado, ou a da cabine aberta de cada opção de `lugares`. */
 export const idDaComposicaoDetalhada = (E) => idDoDetalhado(E.cabineAberta ? carroceriaDoEsqueleto(E) : CARROCERIAS[0]);
@@ -182,8 +187,26 @@ function composicaoDetalhada(carroceria) {
 }
 const COMPOSICOES_DO_DETALHADO = CARROCERIAS.filter((c, k) => k === 0 || c.cabine).map(composicaoDetalhada);
 
+/** O id da composição do carro realista, por construção. */
+export const idDoRealista = ({ construcao }) => `${ID_DO_CARRO}-realista${construcao === 'inteiro' ? '' : `-${construcao}`}`;
+/* a composição do carro realista é a do detalhado com as partes dele, e mais dois passos, que deixam lisa a sombra da chapa e das voltas; só o refletor
+   de facetas fica de fora */
+const COMPOSICOES_DO_REALISTA = Object.entries(PARTES_DA_CONSTRUCAO).map(([construcao, partes]) => {
+  const base = composicaoDetalhada(CARROCERIAS[0]);
+  const daOrigem = (grupo) => ({ origem: { op: 'gruposDaExtensao', id: p('origemId'), grupo } });
+  return Object.freeze({
+    ...base, id: idDoRealista({ construcao }), versao: '1.0.0',
+    nos: [
+      { ...base.nos[0], argumentos: { ...base.nos[0].argumentos, peca: PECA_REALISTA } },
+      ...partes.map((parte) => ({ id: `parte-${hifens(parte)}`, operacao: 'parte', argumentos: { nome: parte, sel: daOrigem(parte) } })),
+      ...Object.entries(LISOS_DO_REALISTA).map(([grupo, angulo]) => ({ id: hifens(grupo), operacao: 'liso', argumentos: { angulo, sel: daOrigem(grupo) } })),
+      ...partes.map((parte) => ({ id: `solido-${hifens(parte)}`, operacao: 'solido', argumentos: { sel: { grupo: parte } } })),
+    ],
+  });
+});
+
 export const COMPOSICAO_DO_CARRO = composicao();
 /* por carroceria, uma composição por combinação dos detalhes à parte, na ordem binária deles: a primeira é a de antes da camada */
 export const COMPOSICOES = Object.freeze(CARROCERIAS.flatMap((carroceria, c) => Array.from({ length: 2 ** DETALHES_A_PARTE.length }, (_, k) => (c === 0 && k === 0
   ? COMPOSICAO_DO_CARRO
-  : composicao(Object.fromEntries(DETALHES_A_PARTE.map(({ chave }, i) => [chave, Boolean(k & (1 << i))])), carroceria)))).concat(COMPOSICOES_DO_DETALHADO));
+  : composicao(Object.fromEntries(DETALHES_A_PARTE.map(({ chave }, i) => [chave, Boolean(k & (1 << i))])), carroceria)))).concat(COMPOSICOES_DO_DETALHADO, COMPOSICOES_DO_REALISTA));

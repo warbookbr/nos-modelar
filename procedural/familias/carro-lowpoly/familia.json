@@ -1,7 +1,7 @@
 {
   "formato": "mecanifica.familia@1",
   "id": "carro-lowpoly",
-  "versao": "0.17.0",
+  "versao": "0.29.0",
   "nivel": "componente",
   "parametros": {
     "comprimento": {
@@ -399,9 +399,64 @@
       "tipo": "escolha",
       "opcoes": [
         "simples",
-        "detalhado"
+        "detalhado",
+        "realista"
       ],
       "padrao": "simples"
+    },
+    "construcao": {
+      "tipo": "escolha",
+      "opcoes": [
+        "inteiro",
+        "portas",
+        "interior"
+      ],
+      "padrao": "inteiro"
+    },
+    "farol": {
+      "tipo": "escolha",
+      "opcoes": [
+        "projetores",
+        "regua",
+        "refletor"
+      ],
+      "padrao": "projetores"
+    },
+    "aberturaDianteiraEsq": {
+      "tipo": "escolha",
+      "opcoes": [
+        "fechada",
+        "meia",
+        "aberta"
+      ],
+      "padrao": "fechada"
+    },
+    "aberturaDianteiraDir": {
+      "tipo": "escolha",
+      "opcoes": [
+        "fechada",
+        "meia",
+        "aberta"
+      ],
+      "padrao": "fechada"
+    },
+    "aberturaTraseiraEsq": {
+      "tipo": "escolha",
+      "opcoes": [
+        "fechada",
+        "meia",
+        "aberta"
+      ],
+      "padrao": "fechada"
+    },
+    "aberturaTraseiraDir": {
+      "tipo": "escolha",
+      "opcoes": [
+        "fechada",
+        "meia",
+        "aberta"
+      ],
+      "padrao": "fechada"
     }
   },
   "restricoes": [
@@ -1871,8 +1926,8 @@
         "alturaDaCauda": 0.93,
         "baseDoParaBrisa": 0.188,
         "inclinacaoDoParaBrisa": 47.6,
-        "comprimentoDoTeto": 0.259,
-        "fimDaEstufa": 0.1268,
+        "comprimentoDoTeto": 0.2835,
+        "fimDaEstufa": 0.0849,
         "afunilamentoDaEstufa": 200,
         "folgaDoArco": 0.15,
         "alturaDaSoleira": 0.7

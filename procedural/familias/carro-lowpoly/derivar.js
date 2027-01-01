@@ -6,8 +6,9 @@
    é a da combinação dos detalhes à parte (`idDaComposicao`), com as sementes deles: cada luz pelo raio que vem da ponta, no meio da parte
    dela na face. */
 import { esqueletoDaFamilia, yDoAltoDoVidro } from './contornos.js';
-import { conferirDetalhado, ehDetalhado } from './detalhado.js';
-import { idDaComposicaoDetalhada, origemDoDetalhado, carroceriaDoEsqueleto, DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, DIRECAO_DO_VIDRO_EM_PE, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaCabine, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
+import { ehDetalhado } from './detalhado.js';
+import { conferirPedido, ehRealista } from './realista-pedido.js';
+import { idDoRealista, idDaComposicaoDetalhada, origemDoCarro, carroceriaDoEsqueleto, DIRECAO_DA_FRESTA, DIRECAO_DO_PARA_CHOQUE, DIRECAO_DO_VIDRO, DIRECAO_DO_VIDRO_EM_PE, LADOS_DAS_FRESTAS, PARA_CHOQUES_DA_COMPOSICAO, RODAS, idDaComposicao, sementeDaCabine, sementeDaFresta, sementeDaLuz, sementeDaRoda, sementeDoParaChoque, sementeDoVidro } from './composicoes.js';
 import { LADOS } from './vidros.js';
 import { meioDoParaBrisa } from './cabine-aberta.js';
 import { raiosDoInterior } from './interior.js';
@@ -18,9 +19,11 @@ const FORA = 10;
 const meio = (pts, e) => (Math.min(...pts.map((q) => q[e])) + Math.max(...pts.map((q) => q[e]))) / 2;
 
 export function derivar(parametros, { estilo = 'atual' } = {}) {
-  const E = esqueletoDaFamilia(conferirDetalhado(parametros, estilo));
-  /* o detalhado não tem semente: a operação dá o grupo de cada parte, e a origem é a do carro */
-  if (ehDetalhado(parametros)) return { composicao: idDaComposicaoDetalhada(E), argumentos: { ...parametros, ...(estilo === 'atual' ? {} : { estilo }), origemId: origemDoDetalhado(parametros) } };
+  conferirPedido(parametros, estilo);
+  /* o realista e o detalhado não têm semente: a operação dá o grupo de cada parte, e a origem é a do carro */
+  if (ehRealista(parametros)) return { composicao: idDoRealista(parametros), argumentos: { ...parametros, origemId: origemDoCarro(parametros) } };
+  const E = esqueletoDaFamilia(parametros);
+  if (ehDetalhado(parametros)) return { composicao: idDaComposicaoDetalhada(E), argumentos: { ...parametros, ...(estilo === 'atual' ? {} : { estilo }), origemId: origemDoCarro(parametros) } };
   const { A } = E;
   const centros = { dianteiraEsq: [A.meiaBitola, A.zD], dianteiraDir: [-A.meiaBitola, A.zD], traseiraEsq: [A.meiaBitola, A.zT], traseiraDir: [-A.meiaBitola, A.zT] };
   const sementes = Object.fromEntries(RODAS.map((roda) => {

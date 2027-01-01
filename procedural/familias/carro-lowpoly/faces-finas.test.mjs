@@ -93,8 +93,8 @@ describe('as faces finas do carro low poly', () => {
         expect(estragos(antes, depois), rotulo).toEqual([]);
       }
     }
-    /* a que sobra é a da linha da cabine que cruza o arco de trás a 1,7 mm de um vértice dele; em 1.011 carros, são 6 com alguma */
-    expect(sobraram).toEqual([{ perfil: 'picape-dupla', comprimento: 5120, largura: 1730, altura: 1570 }]);
+    /* com a cabine da dupla de antes de 2026-12-30 sobrava uma nela, da linha da cabine que cruza o arco de trás a 1,7 mm de um vértice dele */
+    expect(sobraram).toEqual([]);
     /* o sorteio exercita o acerto */
     expect(deAntes).toBeGreaterThan(PERFIS.length);
   });

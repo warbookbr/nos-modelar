@@ -1,12 +1,14 @@
 # Exportar a receita para o nos, com a lista de pendências para a IA
 
-**Estado:** ativo
+**Estado:** rascunho
 
 **Núcleo:** não
 
 **Território:** `modulos/exportador-receita/`, `tools/modelar/exportar-receita.mjs`, `tools/modelar/exportar-receita.test.mjs`, `procedural/contrato-do-nos/`, `docs/modelar/banco-de-provas/exportar-receita-2026-12-21/`. A pasta do carro de base entra no território só na fatia 5 e só depois de o plano 2 do carro fechar, porque hoje é território dele.
 
 **Responsável:** a IA da sessão conduz, mede e decide o técnico de forma reversível; a pessoa aprova a forma do carro reescrito e qualquer crescimento do vocabulário do contrato. Aprovado e ativado pela pessoa em 2026-12-21: "sim, aprovo e pode reescrever o rumo do nos" (por: brigsd, 2026-12-21). As fatias 2 a 4 esperam a Fase 3 do `nos` (contrato v0 e executor de referência), que outra sessão conduz lá.
+
+**Pausa:** em 2027-01-01 o plano voltou a rascunho, com a fatia 1 feita, para dar vaga entre os seis ativos: "sim, pode pausar e enviar os carros" (por: brigsd, 2027-01-01). Volta a ativo, com o sim da pessoa, quando a Fase 3 do `nos` estiver pronta.
 
 **Repositório e base:** este repositório e o `brigsd/nos`. O contrato e o executor de referência são do `nos`, que é o consumidor (D-145 de lá); este repositório guarda a cópia assinada deles, no mesmo modelo das amostras assinadas que o `nos` já usa.
 
@@ -58,7 +60,7 @@ Uma pendência sem reescrita possível dentro do vocabulário, ou uma reescrita 
 
 ## Andamento
 
-Fatia 1, 2026-12-21: `npm run exportar:receita -- <peça> --leitura` classifica as operações em cabe direto, tradução automática e pendência. No carro de base, 62 operações e 1.666 triângulos: 22 cabem direto, 30 se traduzem e 10 são pendência, com todos os triângulos nelas, porque a operação da família `carroLowpoly` devolve a malha pronta e esconde as operações de dentro. A reescrita é da família, e não da receita; os números e a lista estão no [banco de provas](../banco-de-provas/exportar-receita-2026-12-21/README.md). As fatias 2 a 4 esperam a Fase 3 do `nos`.
+Fatia 1, 2026-12-21: `npm run exportar:receita -- <peça> --leitura` classifica as operações em cabe direto, tradução automática e pendência. No carro de base, 62 operações e 1.666 triângulos: 22 cabem direto, 30 se traduzem e 10 são pendência, com todos os triângulos nelas, porque a operação da família `carroLowpoly` devolve a malha pronta e esconde as operações de dentro. A reescrita é da família, e não da receita; os números e a lista estão no [banco de provas](../../banco-de-provas/exportar-receita-2026-12-21/README.md). As fatias 2 a 4 esperam a Fase 3 do `nos`.
 
 ## Fechamento
 

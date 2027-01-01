@@ -27,13 +27,15 @@ import { carroceriaDasVistas, solidoDoCarro } from './solido.js';
 const escolhas = escolhasDaFamilia(CONTRATO_LIDO);
 const TETO = 2000;
 /* As posições dos desenhos B e C de esbocos-lateral.png, em mm atrás da ponta do para-choque da frente, comprimidas de 5.061 a 4.900 mm como
-   as da simples; as alturas não se comprimem. */
+   as da simples; as alturas não se comprimem. Na dupla, a parede e o que a acompanha estão 120 mm atrás do desenho C, e a coluna do meio, 60: a
+   pessoa alongou a cabine dela em 2026-12-30. `CURTA` é a cabine de antes, em que cada recusa aparece sozinha. */
+const CURTA = { comprimentoDoTeto: 0.259, fimDaEstufa: 0.1268 };
 const COMUM = { rodaDaFrente: 914, rodaDeTras: 3780, comecoDaPorta: 1620, peDoParaBrisa: 1453, altoDoParaBrisa: 2075, bordaDaTampa: 4780, faceDeTras: 4825, yBorda: 1008, yDoOmbro: 897, yDaPorta: 1510, yDoArco: 731 };
 const CABINES = {
   'picape-estendida': { cabine: 'estendida', desenho: { ...COMUM, fimDaPorta: 2636, parede: 3139, linhaDaCabine: 3176, fimDaJanelaNoAlto: 2969, fimDaJanelaEmbaixo: 3037 } },
   'picape-dupla': {
     cabine: 'dupla',
-    desenho: { ...COMUM, fimDaPorta: 2558, parede: 3439, linhaDaCabine: 3475, fimDaJanelaNoAlto: 3240, fimDaJanelaEmbaixo: 3307, zDaPortaDeTras0: 3275, zDaPortaDeTras1: 3347, zDaPortaDeTras2: 3347, yDaPortaDeTras2: 791, zDaPortaDeTras3: 3267, yDaPortaDeTras3: 642, zDaPortaDeTras4: 3228, yDaPortaDeTras4: 319 },
+    desenho: { ...COMUM, fimDaPorta: 2618, parede: 3559, linhaDaCabine: 3595, fimDaJanelaNoAlto: 3360, fimDaJanelaEmbaixo: 3427, zDaPortaDeTras0: 3395, zDaPortaDeTras1: 3467, zDaPortaDeTras2: 3467, yDaPortaDeTras2: 791, zDaPortaDeTras3: 3267, yDaPortaDeTras3: 642, zDaPortaDeTras4: 3228, yDaPortaDeTras4: 319 },
   },
 };
 const recusa = (pedido) => { try { parametrosDoCarro(pedido); } catch (e) { return e; } return null; };
@@ -92,9 +94,9 @@ for (const [perfil, { cabine, desenho }] of Object.entries(CABINES)) describe(`a
     expect(parede).toBeGreaterThan(10);
     expect(parede).toBeLessThan(15);
     expect(foraDe(desenho)(s), JSON.stringify(posicoes(s))).toEqual([]);
-    /* defeitos plantados: o teto 60 mm mais comprido, a parede 60 mm mais atrás e a cabine simples */
+    /* defeitos plantados: o teto 60 mm mais comprido, a parede 34 mm fora do lugar e a cabine simples */
     expect(daParede(picape({ comprimentoDoTeto: s.esqueleto.p.comprimentoDoTeto + 0.0125 }))).toBeLessThan(parede - 3);
-    expect(foraDe(desenho)(picape({ fimDaEstufa: s.esqueleto.p.fimDaEstufa - 0.012 }))).toEqual(expect.arrayContaining(['parede', 'linhaDaCabine']));
+    expect(foraDe(desenho)(picape({ fimDaEstufa: s.esqueleto.p.fimDaEstufa + (dupla ? 0.012 : -0.012) }))).toEqual(expect.arrayContaining(['parede', 'linhaDaCabine']));
     expect(foraDe(desenho)(carroLowpoly({ perfil: 'picape' }))).toEqual(expect.arrayContaining(['parede', 'linhaDaCabine', 'fimDaJanelaNoAlto']));
   });
 
@@ -111,7 +113,7 @@ for (const [perfil, { cabine, desenho }] of Object.entries(CABINES)) describe(`a
     expect(Math.abs(linha.y - (dupla ? noCirculo : E.corpo[1][1]))).toBeLessThan(15);
     if (!dupla) { expect(Object.keys(E.portas)).toEqual(['dianteira']); return; }
     expect(daPortaAoArco(E)).toBeGreaterThan(1.1);
-    for (const pedido of [{ diametroPneu: 0.5 }, { diametroPneu: 0.36 }, { folgaDoArco: 0.25 }, { fimDaEstufa: 0.16 }, { fimDaEstufa: 0.09 }]) expect(daPortaAoArco(picape(pedido).esqueleto), JSON.stringify(pedido)).toBeGreaterThan(1.1);
+    for (const pedido of [{ diametroPneu: 0.5 }, { diametroPneu: 0.36 }, { folgaDoArco: 0.25 }, { ...CURTA, fimDaEstufa: 0.16 }, { fimDaEstufa: 0.09 }]) expect(daPortaAoArco(picape(pedido).esqueleto), JSON.stringify(pedido)).toBeGreaterThan(1.1);
     /* defeito plantado: a coluna que desce reta até o fundo, sem o recorte, com a parede 100 mm mais atrás */
     const reta = picape({ fimDaEstufa: 0.09 }).esqueleto.portas.traseira.filter((_, i) => ![3, 4, 5].includes(i));
     expect(daPortaAoArco({ ...E, portas: { traseira: [...reta.slice(0, -1), [reta.at(-2)[0], reta.at(-1)[1]], reta.at(-1)] } })).toBeLessThan(1.1);
@@ -134,7 +136,8 @@ for (const [perfil, { cabine, desenho }] of Object.entries(CABINES)) describe(`a
 
   it('cada extremo de faixa a partir do perfil fecha, com a caçamba aberta e sem furo, ou é recusado por restrição', () => {
     let construidos = 0;
-    for (const [nome, p] of Object.entries(CONTRATO_LIDO.parametros)) for (const valor of p.tipo === 'escolha' ? p.opcoes : [p.minimo, p.maximo]) {
+    /* o realista não sai deste sólido, e tem os testes dele, `realista-picape*.test.mjs` */
+    for (const [nome, p] of Object.entries(CONTRATO_LIDO.parametros)) for (const valor of p.tipo === 'escolha' ? p.opcoes.filter((o) => nome !== 'detalhe' || o !== 'realista') : [p.minimo, p.maximo]) {
       if (nome === 'perfilDaTraseira' || nome === 'cabine') continue;
       const rotulo = `${nome}=${valor}`;
       const erro = recusa({ perfil, [nome]: valor });
@@ -173,15 +176,15 @@ it('a conta de cada recusa da estendida e da dupla é a distância do esqueleto,
   const aInclinacao = ({ A, bordaT }) => { const v = bordaT[0] - A.zBaseTampa; return Math.min(v, Math.tan((42 * Math.PI) / 180) * (A.yBordaDoTeto - A.yBaseTampa) - v); };
   for (const [id, folga, nome, pedido] of [
     ['picape-estendida-cacamba-curta-demais', daFrente, 'fimDaEstufa', { perfil: 'picape-estendida', fimDaEstufa: 0.1872 }],
-    ['picape-dupla-cacamba-curta-demais', comprimento, 'fimDaEstufa', { perfil: 'picape-dupla', fimDaEstufa: -0.0038 }],
-    ['picape-dupla-volume-solto-da-parede', oVao, 'fimDaEstufa', { perfil: 'picape-dupla', fimDaEstufa: 0.189 }],
+    ['picape-dupla-cacamba-curta-demais', comprimento, 'fimDaEstufa', { perfil: 'picape-dupla', ...CURTA, fimDaEstufa: -0.0038 }],
+    ['picape-dupla-volume-solto-da-parede', oVao, 'fimDaEstufa', { perfil: 'picape-dupla', ...CURTA, fimDaEstufa: 0.189 }],
     ['picape-estendida-porta-contra-arco-da-frente', aPorta, 'baseDoParaBrisa', { perfil: 'picape-estendida', comprimentoDoTeto: 0.23, altura: 1953, baseDoParaBrisa: 0.1, fimDaEstufa: 0.24 }],
-    ['picape-dupla-porta-contra-arco-da-frente', aPorta, 'baseDoParaBrisa', { perfil: 'picape-dupla', entreEixos: 0.5, baseDoParaBrisa: 0.1 }],
+    ['picape-dupla-porta-contra-arco-da-frente', aPorta, 'baseDoParaBrisa', { perfil: 'picape-dupla', ...CURTA, entreEixos: 0.5, baseDoParaBrisa: 0.1 }],
     ['picape-estendida-janela-da-porta-estreita', aJanela, 'inclinacaoDoParaBrisa', { perfil: 'picape-estendida', inclinacaoDoParaBrisa: 64.25 }],
-    ['picape-dupla-janela-da-porta-estreita', aJanela, 'inclinacaoDoParaBrisa', { perfil: 'picape-dupla', inclinacaoDoParaBrisa: 60.9 }],
+    ['picape-dupla-janela-da-porta-estreita', aJanela, 'inclinacaoDoParaBrisa', { perfil: 'picape-dupla', ...CURTA, inclinacaoDoParaBrisa: 60.9 }],
     ['picape-estendida-janela-de-tras-estreita', aJanelaFixa, 'molduraDaJanela', { perfil: 'picape-estendida', molduraDaJanela: 77 }],
-    ['picape-dupla-porta-de-tras-estreita', aPortaDeTras, 'comprimentoDoTeto', { perfil: 'picape-dupla', inclinacaoDoParaBrisa: 45, comprimentoDoTeto: 0.15, molduraDaJanela: 102 }],
-    ['picape-parede-inclinada-ate-42-graus', aInclinacao, 'comprimentoDoTeto', { perfil: 'picape-dupla', inclinacaoDoParaBrisa: 23.2 }],
+    ['picape-dupla-porta-de-tras-estreita', aPortaDeTras, 'comprimentoDoTeto', { perfil: 'picape-dupla', ...CURTA, inclinacaoDoParaBrisa: 45, comprimentoDoTeto: 0.15, molduraDaJanela: 102 }],
+    ['picape-parede-inclinada-ate-42-graus', aInclinacao, 'comprimentoDoTeto', { perfil: 'picape-dupla', ...CURTA, inclinacaoDoParaBrisa: 23.2 }],
   ]) {
     const erro = recusa(pedido);
     const rotulo = `${id} ${JSON.stringify(pedido)}`;

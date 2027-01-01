@@ -1,12 +1,16 @@
 {
   "formato": "mecanifica.aprovacao-da-familia@1",
   "familia": "carro-lowpoly",
-  "versao": "0.17.0",
+  "versao": "0.29.0",
   "mecanica": {
-    "data": "2026-12-27",
+    "data": "2026-12-30",
     "pontos": {
       "medio": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -23,12 +27,14 @@
           "cantos": "reto",
           "comprimento": 4120,
           "comprimentoDoTeto": 0.297,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.437,
           "entreEixos": 0.617,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.161,
           "fresta": "vinco",
@@ -61,8 +67,40 @@
       }
     },
     "varredura": {
-      "sondas": 111,
+      "sondas": 130,
       "recusasDeclaradas": [
+        {
+          "ponto": "aberturaDianteiraDir=meia",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaDianteiraDir=aberta",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaDianteiraEsq=meia",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaDianteiraEsq=aberta",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaTraseiraDir=meia",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaTraseiraDir=aberta",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaTraseiraEsq=meia",
+          "restricao": "so-com-portas"
+        },
+        {
+          "ponto": "aberturaTraseiraEsq=aberta",
+          "restricao": "so-com-portas"
+        },
         {
           "ponto": "afunilamentoDaEstufa=69",
           "restricao": "para-brisa-dentro-da-estufa"
@@ -96,12 +134,28 @@
           "restricao": "teto-antes-do-vidro-traseiro"
         },
         {
+          "ponto": "construcao=portas",
+          "restricao": "so-no-realista"
+        },
+        {
+          "ponto": "construcao=interior",
+          "restricao": "so-no-realista"
+        },
+        {
           "ponto": "diametroPneu=0.55",
           "restricao": "porta-da-frente-atras-do-arco"
         },
         {
           "ponto": "entreEixos=0.72",
           "restricao": "arco-traseiro-longe-da-traseira"
+        },
+        {
+          "ponto": "farol=regua",
+          "restricao": "so-no-realista"
+        },
+        {
+          "ponto": "farol=refletor",
+          "restricao": "so-no-realista"
         },
         {
           "ponto": "fimDaEstufa=-0.296",
@@ -141,6 +195,10 @@
     "perfis": {
       "alto": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -157,12 +215,14 @@
           "cantos": "reto",
           "comprimento": 4600,
           "comprimentoDoTeto": 0.297,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.4,
           "entreEixos": 0.617,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.161,
           "fresta": "vinco",
@@ -195,6 +255,10 @@
       },
       "baixo": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -211,12 +275,14 @@
           "cantos": "reto",
           "comprimento": 4400,
           "comprimentoDoTeto": 0.297,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.52,
           "entreEixos": 0.617,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.12,
           "fresta": "vinco",
@@ -249,6 +315,10 @@
       },
       "base": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -265,12 +335,14 @@
           "cantos": "reto",
           "comprimento": 4120,
           "comprimentoDoTeto": 0.297,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.437,
           "entreEixos": 0.617,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.161,
           "fresta": "vinco",
@@ -303,6 +375,10 @@
       },
       "compacto": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -319,12 +395,14 @@
           "cantos": "reto",
           "comprimento": 3400,
           "comprimentoDoTeto": 0.32,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.4,
           "entreEixos": 0.66,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.161,
           "fresta": "vinco",
@@ -357,6 +435,10 @@
       },
       "conversivel": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -373,12 +455,14 @@
           "cantos": "reto",
           "comprimento": 4508,
           "comprimentoDoTeto": 0.297,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.46,
           "entreEixos": 0.5768,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.185,
           "fresta": "vinco",
@@ -411,6 +495,10 @@
       },
       "conversivel-compacto": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -427,12 +515,14 @@
           "cantos": "reto",
           "comprimento": 3981,
           "comprimentoDoTeto": 0.297,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.4286,
           "entreEixos": 0.6079,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.183,
           "fresta": "vinco",
@@ -465,6 +555,10 @@
       },
       "grande": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -481,12 +575,14 @@
           "cantos": "reto",
           "comprimento": 5200,
           "comprimentoDoTeto": 0.28,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.437,
           "entreEixos": 0.6,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.161,
           "fresta": "vinco",
@@ -519,6 +615,10 @@
       },
       "hatch": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -535,12 +635,14 @@
           "cantos": "reto",
           "comprimento": 3750,
           "comprimentoDoTeto": 0.44,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.42,
           "entreEixos": 0.65,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.194,
           "folgaDoArco": 0.161,
           "fresta": "vinco",
@@ -573,6 +675,10 @@
       },
       "minivan": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 173,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -589,12 +695,14 @@
           "cantos": "reto",
           "comprimento": 4600,
           "comprimentoDoTeto": 0.5666,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.3862,
           "entreEixos": 0.6041,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.18,
           "fresta": "vinco",
@@ -627,6 +735,10 @@
       },
       "perua": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -643,12 +755,14 @@
           "cantos": "reto",
           "comprimento": 4770,
           "comprimentoDoTeto": 0.4597,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.42,
           "entreEixos": 0.5911,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.296,
           "folgaDoArco": 0.161,
           "fresta": "vinco",
@@ -681,6 +795,10 @@
       },
       "picape": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 200,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -697,12 +815,14 @@
           "cantos": "reto",
           "comprimento": 4900,
           "comprimentoDoTeto": 0.143,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.425,
           "entreEixos": 0.5848,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.15,
           "fresta": "vinco",
@@ -735,6 +855,10 @@
       },
       "picape-dupla": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 200,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -750,14 +874,16 @@
           "cabine": "dupla",
           "cantos": "reto",
           "comprimento": 4900,
-          "comprimentoDoTeto": 0.259,
+          "comprimentoDoTeto": 0.2835,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.425,
           "entreEixos": 0.5848,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
-          "fimDaEstufa": 0.1268,
+          "farol": "projetores",
+          "fimDaEstufa": 0.0849,
           "folgaDoArco": 0.15,
           "fresta": "vinco",
           "inclinacaoDoParaBrisa": 47.6,
@@ -784,11 +910,15 @@
           "topoDoParaBrisa": "no-corte-das-portas",
           "topoDoVidroTraseiro": "no-corte-das-portas"
         },
-        "hash": "sha256:7c5f2585e83c08c5a7215c9519b7c51377bd543a4701167242e65f6f4c20bfdd",
+        "hash": "sha256:6959b82a9d4380fba1a469cbccc07a4ac14a4d899476efbcd401a9f112cfde5e",
         "medidas": []
       },
       "picape-estendida": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 200,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -805,12 +935,14 @@
           "cantos": "reto",
           "comprimento": 4900,
           "comprimentoDoTeto": 0.1996,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.425,
           "entreEixos": 0.5848,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": 0.231,
           "folgaDoArco": 0.15,
           "fresta": "vinco",
@@ -843,6 +975,10 @@
       },
       "roadster": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 175,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -859,12 +995,14 @@
           "cantos": "reto",
           "comprimento": 3935,
           "comprimentoDoTeto": 0.297,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.488,
           "entreEixos": 0.5922,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.183,
           "fresta": "vinco",
@@ -897,6 +1035,10 @@
       },
       "suv": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 165,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -913,12 +1055,14 @@
           "cantos": "reto",
           "comprimento": 4560,
           "comprimentoDoTeto": 0.4905,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.4353,
           "entreEixos": 0.5877,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.168,
           "fresta": "vinco",
@@ -951,6 +1095,10 @@
       },
       "suv-curto": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 165,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -967,12 +1115,14 @@
           "cantos": "reto",
           "comprimento": 3990,
           "comprimentoDoTeto": 0.5608,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.427,
           "entreEixos": 0.589,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.163,
           "fresta": "vinco",
@@ -1005,6 +1155,10 @@
       },
       "suv-longo": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 165,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -1021,12 +1175,14 @@
           "cantos": "reto",
           "comprimento": 4920,
           "comprimentoDoTeto": 0.5693,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.427,
           "entreEixos": 0.5793,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.163,
           "fresta": "vinco",
@@ -1059,6 +1215,10 @@
       },
       "van": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 176,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -1075,12 +1235,14 @@
           "cantos": "reto",
           "comprimento": 4920,
           "comprimentoDoTeto": 0.712,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.345,
           "entreEixos": 0.5894,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.174,
           "fresta": "vinco",
@@ -1113,6 +1275,10 @@
       },
       "van-furgao": {
         "parametros": {
+          "aberturaDianteiraDir": "fechada",
+          "aberturaDianteiraEsq": "fechada",
+          "aberturaTraseiraDir": "fechada",
+          "aberturaTraseiraEsq": "fechada",
           "afunilamentoDaEstufa": 176,
           "afunilamentoDaFrente": 0.08,
           "afunilamentoDaTraseira": 0.05,
@@ -1129,12 +1295,14 @@
           "cantos": "reto",
           "comprimento": 4920,
           "comprimentoDoTeto": 0.712,
+          "construcao": "inteiro",
           "detalhe": "simples",
           "diametroPneu": 0.345,
           "entreEixos": 0.5894,
           "escalaDaCabine": 1,
           "faceCentralDoTeto": 0.491,
           "farois": "dois-retangulares",
+          "farol": "projetores",
           "fimDaEstufa": -0.031,
           "folgaDoArco": 0.174,
           "fresta": "vinco",
@@ -1811,7 +1979,7 @@
         },
         {
           "ponto": "picape-dupla: altura=1100",
-          "restricao": "picape-parede-inclinada-ate-42-graus"
+          "restricao": "picape-dupla-cacamba-curta-demais"
         },
         {
           "ponto": "picape-dupla: altura=2100",
@@ -1820,6 +1988,10 @@
         {
           "ponto": "picape-dupla: alturaDaCintura=0.5",
           "restricao": "picape-parede-inclinada-ate-42-graus"
+        },
+        {
+          "ponto": "picape-dupla: alturaDaCintura=0.72",
+          "restricao": "picape-dupla-cacamba-curta-demais"
         },
         {
           "ponto": "picape-dupla: balancoDianteiro=0.26",
@@ -1839,7 +2011,7 @@
         },
         {
           "ponto": "picape-dupla: comprimentoDoTeto=0.13",
-          "restricao": "picape-parede-inclinada-ate-42-graus"
+          "restricao": "picape-dupla-cacamba-curta-demais"
         },
         {
           "ponto": "picape-dupla: comprimentoDoTeto=0.72",
@@ -1871,7 +2043,7 @@
         },
         {
           "ponto": "picape-dupla: inclinacaoDoParaBrisa=15",
-          "restricao": "picape-parede-inclinada-ate-42-graus"
+          "restricao": "picape-dupla-cacamba-curta-demais"
         },
         {
           "ponto": "picape-dupla: inclinacaoDoParaBrisa=65",
@@ -2374,7 +2546,7 @@
           "hash": "sha256:21b477e2893617526b5fbfdff55e460898e5d3b5c36d378e1f1b70aa2faae279"
         },
         "picape-dupla": {
-          "hash": "sha256:38cae176a5b248347dc074c98ae3479179638251eb65aed21919d96363a5631c"
+          "hash": "sha256:ee48ab773780a42380cbe780e4cd4b52a5ce6145ba5021e56ab45c2a8a67fbbe"
         },
         "picape-estendida": {
           "hash": "sha256:1aa392f1aa8e2b2a1e8b0dc4adef7c0403d59ddb137620fb3233b36c5fff608e"
@@ -2433,7 +2605,7 @@
           "hash": "sha256:1bf4f4294b70f3f5e505708e535cdda8157d850c4c4c5062c6fb462f5b6425dd"
         },
         "picape-dupla": {
-          "hash": "sha256:3bec172af1ff7e1eb612fdc9c09dc2ee0178a0b1a5ea947b24e4dae3f752e002"
+          "hash": "sha256:26f4d5812c43eb36ce48151693ca4eadbc94aa52f5310ff90b4f4047db478e7b"
         },
         "picape-estendida": {
           "hash": "sha256:5a721b74ce44a9e9ba4259968464ba1251c87277af1d925bceb1a768bcb3b000"
@@ -2461,7 +2633,7 @@
   },
   "critico": null,
   "pessoa": {
-    "data": "2026-12-26",
+    "data": "2026-12-30",
     "aprovou": true,
     "prancha": "docs/modelar/banco-de-provas/padrao-do-gerador-de-carro-2026-12-22/carro-lowpoly-perfis-prancha.png",
     "perfis": {
@@ -2490,7 +2662,7 @@
         "hash": "sha256:5912c61c44dd9e65da8faf0d5460c46ec4445e58d4d1d00b6840888b1b43fbe3"
       },
       "picape-dupla": {
-        "hash": "sha256:7c5f2585e83c08c5a7215c9519b7c51377bd543a4701167242e65f6f4c20bfdd"
+        "hash": "sha256:6959b82a9d4380fba1a469cbccc07a4ac14a4d899476efbcd401a9f112cfde5e"
       },
       "picape-estendida": {
         "hash": "sha256:4eb8761e66a0c9b6f7b12e7ce0e9f3fa395ee055ef80c0c1da0fc50c86140687"
@@ -2523,7 +2695,7 @@
         "hash": "sha256:91018fed2f2c8fc790fc2f76e9e676e31e8fa32885091d6fbeab0b7b3a29d9c3"
       }
     },
-    "observacao": "a pessoa viu os cinco tamanhos nas variantes da receita do carro de base, com a mesma geometria dos perfis; sobre o de base: \"sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia.\"; sobre o compacto, o grande, o baixo e o alto: \"sim, aceito os quatro tamanhos do carro\" (por: brigsd, 2026-12-22); o aceite vale para o formato geral; sobre o hatch: \"sim, aprovo a forma do hatch e pode encurtar os limites\"; sobre o canto reto corrigido no hatch, no compacto e no baixo (docs/modelar/banco-de-provas/hatch-lowpoly-2026-12-23/tres-quartos-antes-depois.png): \"sim, aceito o canto corrigido nos três e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/isometrica-traseira.png): \"sim, aprovo a forma da perua e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua de 4.770 mm, no lugar da de 4.200 (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/nova-tras.png): \"sim, aprovo a perua de 4,77 m e pode enviar\" (por: brigsd, 2026-12-24); sobre a ponta do para-choque de trás do hatch e do compacto (docs/modelar/banco-de-provas/para-choque-perto-do-arco-2026-12-24/de-perto.png): \"sim, aceito a nova ponta do para-choque e pode enviar\" (por: brigsd, 2026-12-24); sobre a roda nova nos sete perfis de antes (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/roda-antes-e-depois.png) e sobre as picapes simples, estendida e dupla, com o piso escuro da caçamba (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/simples-tras.png, estendida-tras.png e dupla-tras.png): \"sim, aceito as três picapes, a roda nova e o limite\" (por: brigsd, 2026-12-24) SUV, SUV longo e SUV curto, vistos em docs/modelar/banco-de-provas/suv-lowpoly-2026-12-25/suv-frente.png, suv-tras.png, suv-lateral.png e nas imagens irmãs dos outros dois: \"sim, aceito os três SUVs e o novo limite do teto\" (por: brigsd, 2026-12-25). Van, furgão de carga (com vidro atrás) e minivan, vistos em docs/modelar/banco-de-provas/van-lowpoly-2026-12-25/van-frente.png, van-tras.png, van-lateral.png, van-frontal.png e nas imagens irmãs dos outros dois: \"sim, aceito as três vans e os dois limites novos\" (por: brigsd, 2026-12-25). Conversível de quatro lugares, roadster e conversível compacto, vistos em docs/modelar/banco-de-provas/conversivel-lowpoly-2026-12-25/conversivel-frente.png, conversivel-tras.png, conversivel-lateral.png, conversivel-cima.png, conversivel-interior.png e nas imagens irmãs dos outros dois: \"sim, aceito os três conversíveis e o limite de 2.700\" (por: brigsd, 2026-12-26). Sedã de base, sedã grande, hatch e sedã baixo sem face fina, com a lataria andando até 1,24 mm, vistos em docs/modelar/banco-de-provas/faces-finas-do-carro-2026-12-26/antes-e-depois.png: \"sim, aceito os quatro e pode enviar\" (por: brigsd, 2026-12-26). Os 19 perfis nos estilos brinquedo e mínimo, vistos em docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/brinquedo-19.png e docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/minimo-19.png, e as picapes também de trás, com a janela pequena da simples, a janela estreita e a falta da faixa clara na estendida e a caçamba curta da dupla ditas antes: \"sim, aceito os dois estilos e pode fechar e enviar\" (por: brigsd, 2026-12-26). Os 19 perfis do estilo brinquedo com os cantos arredondados, as colunas pousadas na linha da faixa e a tira de lataria embaixo do vidro, vistos em docs/modelar/banco-de-provas/cantos-arredondados-2026-12-26/brinquedo-arredondado-19.png, docs/modelar/banco-de-provas/cantos-arredondados-2026-12-26/brinquedo-arredondado-tras.png e nas quatro folhas de encontros ampliados, com o degrau atrás do vidro, o fim do farol, da lanterna e do para-choque fora da linha do canto e a ponta do capô da van ditos antes: \"sim, aceito os 19 e pode enviar\" (por: brigsd, 2026-12-27).",
+    "observacao": "a pessoa viu os cinco tamanhos nas variantes da receita do carro de base, com a mesma geometria dos perfis; sobre o de base: \"sim, aceito a forma do carro de base. Só muda a cor dele para ficar igual a imagem de referencia.\"; sobre o compacto, o grande, o baixo e o alto: \"sim, aceito os quatro tamanhos do carro\" (por: brigsd, 2026-12-22); o aceite vale para o formato geral; sobre o hatch: \"sim, aprovo a forma do hatch e pode encurtar os limites\"; sobre o canto reto corrigido no hatch, no compacto e no baixo (docs/modelar/banco-de-provas/hatch-lowpoly-2026-12-23/tres-quartos-antes-depois.png): \"sim, aceito o canto corrigido nos três e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/isometrica-traseira.png): \"sim, aprovo a forma da perua e pode enviar\" (por: brigsd, 2026-12-23); sobre a perua de 4.770 mm, no lugar da de 4.200 (docs/modelar/banco-de-provas/perua-lowpoly-2026-12-23/nova-tras.png): \"sim, aprovo a perua de 4,77 m e pode enviar\" (por: brigsd, 2026-12-24); sobre a ponta do para-choque de trás do hatch e do compacto (docs/modelar/banco-de-provas/para-choque-perto-do-arco-2026-12-24/de-perto.png): \"sim, aceito a nova ponta do para-choque e pode enviar\" (por: brigsd, 2026-12-24); sobre a roda nova nos sete perfis de antes (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/roda-antes-e-depois.png) e sobre as picapes simples, estendida e dupla, com o piso escuro da caçamba (docs/modelar/banco-de-provas/picape-lowpoly-2026-12-24/simples-tras.png, estendida-tras.png e dupla-tras.png): \"sim, aceito as três picapes, a roda nova e o limite\" (por: brigsd, 2026-12-24) SUV, SUV longo e SUV curto, vistos em docs/modelar/banco-de-provas/suv-lowpoly-2026-12-25/suv-frente.png, suv-tras.png, suv-lateral.png e nas imagens irmãs dos outros dois: \"sim, aceito os três SUVs e o novo limite do teto\" (por: brigsd, 2026-12-25). Van, furgão de carga (com vidro atrás) e minivan, vistos em docs/modelar/banco-de-provas/van-lowpoly-2026-12-25/van-frente.png, van-tras.png, van-lateral.png, van-frontal.png e nas imagens irmãs dos outros dois: \"sim, aceito as três vans e os dois limites novos\" (por: brigsd, 2026-12-25). Conversível de quatro lugares, roadster e conversível compacto, vistos em docs/modelar/banco-de-provas/conversivel-lowpoly-2026-12-25/conversivel-frente.png, conversivel-tras.png, conversivel-lateral.png, conversivel-cima.png, conversivel-interior.png e nas imagens irmãs dos outros dois: \"sim, aceito os três conversíveis e o limite de 2.700\" (por: brigsd, 2026-12-26). Sedã de base, sedã grande, hatch e sedã baixo sem face fina, com a lataria andando até 1,24 mm, vistos em docs/modelar/banco-de-provas/faces-finas-do-carro-2026-12-26/antes-e-depois.png: \"sim, aceito os quatro e pode enviar\" (por: brigsd, 2026-12-26). Os 19 perfis nos estilos brinquedo e mínimo, vistos em docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/brinquedo-19.png e docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/minimo-19.png, e as picapes também de trás, com a janela pequena da simples, a janela estreita e a falta da faixa clara na estendida e a caçamba curta da dupla ditas antes: \"sim, aceito os dois estilos e pode fechar e enviar\" (por: brigsd, 2026-12-26). Os 19 perfis do estilo brinquedo com os cantos arredondados, as colunas pousadas na linha da faixa e a tira de lataria embaixo do vidro, vistos em docs/modelar/banco-de-provas/cantos-arredondados-2026-12-26/brinquedo-arredondado-19.png, docs/modelar/banco-de-provas/cantos-arredondados-2026-12-26/brinquedo-arredondado-tras.png e nas quatro folhas de encontros ampliados, com o degrau atrás do vidro, o fim do farol, da lanterna e do para-choque fora da linha do canto e a ponta do capô da van ditos antes: \"sim, aceito os 19 e pode enviar\" (por: brigsd, 2026-12-27). A picape de cabine dupla com 120 mm a mais de cabine, no estilo atual, no detalhado e no mínimo, vista em docs/modelar/banco-de-provas/lataria-curva-2026-12-27/dupla-alongada-estilos.png, com a do brinquedo, que não mudou: \"sim, aceito a dupla e pode construir os para-choques separados\" (por: brigsd, 2026-12-30).",
     "estilos": {
       "brinquedo": {
         "data": "2026-12-27",
@@ -2589,7 +2761,7 @@
         }
       },
       "detalhado": {
-        "data": "2026-12-27",
+        "data": "2026-12-30",
         "prancha": "docs/modelar/banco-de-provas/niveis-de-detalhe-do-carro-2026-12-27/detalhados-19-frente.png",
         "perfis": {
           "alto": {
@@ -2626,7 +2798,7 @@
             "hash": "sha256:21b477e2893617526b5fbfdff55e460898e5d3b5c36d378e1f1b70aa2faae279"
           },
           "picape-dupla": {
-            "hash": "sha256:38cae176a5b248347dc074c98ae3479179638251eb65aed21919d96363a5631c"
+            "hash": "sha256:ee48ab773780a42380cbe780e4cd4b52a5ce6145ba5021e56ab45c2a8a67fbbe"
           },
           "picape-estendida": {
             "hash": "sha256:1aa392f1aa8e2b2a1e8b0dc4adef7c0403d59ddb137620fb3233b36c5fff608e"
@@ -2652,7 +2824,7 @@
         }
       },
       "minimo": {
-        "data": "2026-12-26",
+        "data": "2026-12-30",
         "prancha": "docs/modelar/banco-de-provas/estilos-low-poly-2026-12-26/minimo-19.png",
         "perfis": {
           "alto": {
@@ -2689,7 +2861,7 @@
             "hash": "sha256:1bf4f4294b70f3f5e505708e535cdda8157d850c4c4c5062c6fb462f5b6425dd"
           },
           "picape-dupla": {
-            "hash": "sha256:3bec172af1ff7e1eb612fdc9c09dc2ee0178a0b1a5ea947b24e4dae3f752e002"
+            "hash": "sha256:26f4d5812c43eb36ce48151693ca4eadbc94aa52f5310ff90b4f4047db478e7b"
           },
           "picape-estendida": {
             "hash": "sha256:5a721b74ce44a9e9ba4259968464ba1251c87277af1d925bceb1a768bcb3b000"

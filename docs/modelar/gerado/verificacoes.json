@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 1005,
+  "verificacoes": 1058,
   "gates": 46,
-  "testes": 959,
-  "completas": 228,
+  "testes": 1012,
+  "completas": 281,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -910,6 +910,23 @@
    }
   },
   {
+   "id": "procedural/familias/carro-lowpoly/conferencia-da-distancia.test",
+   "caminho": "procedural/familias/carro-lowpoly/conferencia-da-distancia.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peneira que dá por longe quem se toca ou está dentro do outro, que perde o ângulo mais apertado, ou que muda a folga publicada",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/conferencia-da-distancia.js"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "em 2026-12-30 as conferências do carro realista passaram a chamar a Manifold só onde a peneira não descarta",
+    "prova": "procedural/familias/carro-lowpoly/conferencia-da-distancia.test.mjs"
+   }
+  },
+  {
    "id": "procedural/familias/carro-lowpoly/contornos.test",
    "caminho": "procedural/familias/carro-lowpoly/contornos.test.mjs",
    "tipo": "teste",
@@ -1299,6 +1316,1088 @@
     "teto": "40",
     "origem": "a quebra da tampa e a cunha da estufa sobre o porta-malas da rodada 4 do carro de base, como opções para a pessoa, 2026-12-20",
     "prova": "procedural/familias/carro-lowpoly/porta-malas.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-campo.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-campo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "parede do campo mudada sem o limite que diz até onde ela chega, com a chapa errada onde a conta dela se pulou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-campo.js"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "em 2026-12-30 o campo passou a pular contas, no mesmo dia em que outro ramo mudava a traseira do SUV no mesmo arquivo",
+    "prova": "procedural/familias/carro-lowpoly/realista-campo.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-hatch.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-hatch.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "maçaneta em cima da linha da porta, vidro de trás dobrado no pé, linha da porta que ondula por cima da roda, chapa ondulada, peça solta ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-contornos.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o hatch saiu com a maçaneta de trás a 1,3 mm da linha da porta e o vidro dobrado 30 graus no pé, e só a imagem os mostrou",
+    "prova": "procedural/familias/carro-lowpoly/realista-hatch.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-alto.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-alto.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, peça solta, costura torta, lataria à vista de quem está sentado, forro que bate ao abrir",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 cada perfil ganhou o arquivo dele, para o CI repartir o teste que levava 612 s",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-alto.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-baixo.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-baixo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, peça solta, costura torta, lataria à vista de quem está sentado, forro que bate ao abrir",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 cada perfil ganhou o arquivo dele, para o CI repartir o teste que levava 612 s",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-baixo.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-base.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-base.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, peça solta, costura torta, lataria à vista de quem está sentado, forro que bate ao abrir",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 cada perfil ganhou o arquivo dele, para o CI repartir o teste que levava 612 s",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-base.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-compacto.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-compacto.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, peça solta, costura torta, lataria à vista de quem está sentado, forro que bate ao abrir",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 cada perfil ganhou o arquivo dele, para o CI repartir o teste que levava 612 s",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-compacto.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-grande.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-grande.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, peça solta, costura torta, lataria à vista de quem está sentado, forro que bate ao abrir",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 cada perfil ganhou o arquivo dele, para o CI repartir o teste que levava 612 s",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-grande.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-hatch.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-hatch.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, peça solta, costura torta, lataria à vista de quem está sentado, forro que bate ao abrir",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o hatch passou a sair realista, depois do sedã",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-hatch.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-picape-dupla.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-picape-dupla.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, encosto na parede da caçamba, porta de trás sem banco, peça solta, costura torta, lataria à vista de",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-picape-dupla.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-picape-estendida.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-picape-estendida.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, encosto na parede da caçamba, porta de trás sem banco, peça solta, costura torta, lataria à vista de",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-picape-estendida.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-picape.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-picape.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, encosto na parede da caçamba, porta de trás sem banco, peça solta, costura torta, lataria à vista de",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-picape.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-suv-curto.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-suv-curto.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, peça solta, costura torta, lataria à vista de quem está sentado, forro que bate ao abrir",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o SUV passou a sair realista, depois do hatch",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-suv-curto.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-suv-longo.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-suv-longo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, peça solta, costura torta, lataria à vista de quem está sentado, forro que bate ao abrir",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o SUV passou a sair realista, depois do hatch",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-suv-longo.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior-suv.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior-suv.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "banco, volante, pedal ou painel fora do alcance ou atravessado, peça solta, costura torta, lataria à vista de quem está sentado, forro que bate ao abrir",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o SUV passou a sair realista, depois do hatch",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior-suv.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-interior.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-interior.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "conferência que deixa passar banco, volante, pedal ou painel fora do alcance ou dentro da carroceria, da porta ou do vidro, peça solta,",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/conferencia-do-interior.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 o plano da lataria curva chegou à construção com interior, depois da inteira e da de portas",
+    "prova": "procedural/familias/carro-lowpoly/realista-interior.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-linhas.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-linhas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "linha da porta que sai da lataria num tamanho que o contrato aceita: o carro com portas quebra ao ser feito, e o inteiro perde um pedaço da linha sem aviso",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-contornos.js",
+     "procedural/familias/carro-lowpoly/realista-campo.js"
+    ],
+    "camada": "lento",
+    "teto": "120",
+    "origem": "em 2026-12-30 o vizinho 7 do sedã alto quebrou, com um toco em pé de 61 mm tomado pela borda da janela",
+    "prova": "procedural/familias/carro-lowpoly/realista-linhas.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-para-choques.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-para-choques.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "para-choque solto da linha, com a fresta mais larga de um lado, com degrau em cima do ombro do arco, com a cor da lataria ou um vazio dentro da fresta, ou preso atrás de uma peça do carro, sem ninguém acusar",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-para-choques.js",
+     "procedural/familias/carro-lowpoly/conferencia-dos-para-choques.js",
+     "procedural/familias/carro-lowpoly/realista.js"
+    ],
+    "camada": "lento",
+    "teto": "500",
+    "origem": "em 2026-12-31 os para-choques saíram da carroceria; no primeiro corte a fresta do SUV longo ia de 3,6 a 5,3 mm no ombro do arco, e nenhuma conferência a media",
+    "prova": "procedural/familias/carro-lowpoly/realista-para-choques.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-pedido.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-pedido.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "construção ou perfil que ainda não sai aceito calado, escolha do realista aceita e ignorada no carro simples, identidade dos carros de",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-pedido.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/realista-enxugar.js",
+     "procedural/familias/carro-lowpoly/composicoes.js",
+     "procedural/pecas/carro-lowpoly-base/receita.js"
+    ],
+    "camada": "rapido",
+    "teto": "20",
+    "origem": "em 2026-12-28 o gerador passou a fazer o carro de chapa curva, só no sedã e só com as portas riscadas; no mesmo dia vieram as portas em peças",
+    "prova": "procedural/familias/carro-lowpoly/realista-pedido.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-picape-dupla.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-picape-dupla.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "caçamba tampada, furada, com o fundo à vista ou de borda sem espessura, tampa de trás amassada ou sem linha, chapa ondulada, peça solta ou cruzada, carro",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-cacamba.js",
+     "procedural/familias/carro-lowpoly/realista-campo.js",
+     "procedural/familias/carro-lowpoly/conferencia-da-cacamba.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-picape-dupla.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-picape-estendida.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-picape-estendida.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "caçamba tampada, furada, com o fundo à vista ou de borda sem espessura, tampa de trás amassada ou sem linha, chapa ondulada, peça solta ou cruzada, carro",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-cacamba.js",
+     "procedural/familias/carro-lowpoly/realista-campo.js",
+     "procedural/familias/carro-lowpoly/conferencia-da-cacamba.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-picape-estendida.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-picape.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-picape.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "caçamba tampada, furada, com o fundo à vista, de borda sem espessura ou de canto vivo, tampa de trás amassada ou sem linha, chapa ondulada, peça solta ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-cacamba.js",
+     "procedural/familias/carro-lowpoly/realista-campo.js",
+     "procedural/familias/carro-lowpoly/conferencia-da-cacamba.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-picape.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-alto.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-alto.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, ou contato e forma",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 cada perfil ganhou o arquivo dele, para o CI repartir o teste que levava 549 s",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-alto.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-articulacao.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-articulacao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que a conferência da família aceita e a régua de contato da montagem recusa, no curso dela ou com as outras abertas",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-articulacao.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 saiu de `realista-portas.test.mjs`, que levava 549 s, para o CI repartir",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-articulacao.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-baixo.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-baixo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, ou contato e forma",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 cada perfil ganhou o arquivo dele, para o CI repartir o teste que levava 549 s",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-baixo.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-compacto.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-compacto.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, ou contato e forma",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 cada perfil ganhou o arquivo dele, para o CI repartir o teste que levava 549 s",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-compacto.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-grande.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-grande.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, ou contato e forma",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 cada perfil ganhou o arquivo dele, para o CI repartir o teste que levava 549 s",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-grande.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-hatch.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-hatch.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, ou contato e forma",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o hatch passou a sair realista, depois do sedã",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-hatch.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-picape-dupla.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-picape-dupla.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, caçamba tampada ou furada, ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-cacamba.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js",
+     "procedural/familias/carro-lowpoly/conferencia-da-cacamba.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-picape-dupla.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-picape-estendida.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-picape-estendida.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, caçamba tampada ou furada, ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-cacamba.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js",
+     "procedural/familias/carro-lowpoly/conferencia-da-cacamba.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-picape-estendida.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-picape.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-picape.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, caçamba tampada ou furada, ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-cacamba.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js",
+     "procedural/familias/carro-lowpoly/conferencia-da-cacamba.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30 a picape passou a sair realista, depois dos SUVs",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-picape.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-suv-curto.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-suv-curto.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, ou contato e forma",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o SUV passou a sair realista, depois do hatch",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-suv-curto.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-suv-longo.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-suv-longo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, ou contato e forma",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o SUV passou a sair realista, depois do hatch",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-suv-longo.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas-suv.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas-suv.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria ou a vizinha em algum ângulo, folga abaixo de 0,9 mm, porta furada ou em pedaços, fresta desigual, ou contato e forma",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o SUV passou a sair realista, depois do hatch",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas-suv.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-portas.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-portas.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que atravessa a lataria, a vizinha ou o retrovisor em algum ângulo, dobradiça em lugar errado que a conferência deixa passar, porta",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/conferencia-das-portas.js",
+     "procedural/familias/carro-lowpoly/realista-articulacao.js",
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/extensao.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 a pessoa pediu as portas em peças, com o vidro nelas, para poderem abrir",
+    "prova": "procedural/familias/carro-lowpoly/realista-portas.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-receita-altos.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-receita-altos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "parte sem material ou fora do plano, contato e forma declarados que a malha desmente, peça atravessada, ou triângulos acima do teto",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/realista-pedido.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 os cinco perfis saíram do teste da superfície, que levava 233 s, para o CI repartir",
+    "prova": "procedural/familias/carro-lowpoly/realista-receita-altos.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-receita.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-receita.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "parte sem material ou fora do plano, contato e forma declarados que a malha desmente, peça atravessada, ou triângulos acima do teto",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-montagem.js",
+     "procedural/familias/carro-lowpoly/realista-pedido.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 os cinco perfis saíram do teste da superfície, que levava 233 s, para o CI repartir",
+    "prova": "procedural/familias/carro-lowpoly/realista-receita.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-suv-curto.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-suv-curto.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "maçaneta em cima da linha da porta, vidro de trás dobrado no pé, linha da porta que ondula por cima da roda, chapa ondulada, peça solta ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-contornos.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o SUV passou a sair realista, depois do hatch",
+    "prova": "procedural/familias/carro-lowpoly/realista-suv-curto.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-suv-longo.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-suv-longo.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "maçaneta em cima da linha da porta, vidro de trás dobrado no pé, linha da porta que ondula por cima da roda, chapa ondulada, peça solta ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-contornos.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o SUV passou a sair realista, depois do hatch",
+    "prova": "procedural/familias/carro-lowpoly/realista-suv-longo.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-suv.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-suv.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "maçaneta em cima da linha da porta, vidro de trás dobrado no pé, vinco de lado a lado na tampa, chapa de trás amassada na tampa ou na quina, linha da porta que ondula por cima da roda ou se cruza, chapa ondulada, peça solta ou",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-contornos.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 o SUV passou a sair realista, depois do hatch",
+    "prova": "procedural/familias/carro-lowpoly/realista-suv.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-vao.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-vao.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "coluna de porta vazada, por onde se vê o vidro ou a rua com a porta aberta, aba de batente solta como uma folha, ou faixa de outra cor em",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/conferencia-do-vao.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-29 a pessoa viu, com as portas abertas, algo que parecia ainda estar no lugar delas fechadas",
+    "prova": "procedural/familias/carro-lowpoly/realista-vao.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-altos.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-altos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta com furo de décimos no nicho da dobradiça, ou banco de trás dentro da parede da cabine, fora dos tamanhos aceitos",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/realista-malha.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30, de 40 variações de cada sedã, 24 a 37 tinham algum achado, e só os tamanhos aceitos eram conferidos",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-altos.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-baixos.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-baixos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "parede do vão que some, fita, miolo ou coluna de porta que raspam ao abrir, pé do retrovisor que encosta na porta, ou vidro que vira com o teto, fora dos tamanhos aceitos",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/realista-malha.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30, de 40 variações de cada sedã, 24 a 37 tinham algum achado, e só os tamanhos aceitos eram conferidos",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-baixos.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-cabine.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-cabine.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "costura do encosto cortada pela caixa da roda, ou pé do banco de trás dentro da parede da cabine, fora dos tamanhos aceitos",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/realista-malha.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30, de 40 variações de cada sedã, 24 a 37 tinham algum achado, e só os tamanhos aceitos eram conferidos",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-cabine.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-grandes.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-grandes.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "borracha que encosta na porta fechada, face da lataria a mais de 1,5 mm da chapa, ou moldura da grade fora dela, fora dos tamanhos aceitos",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/realista-malha.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-30, de 40 variações de cada sedã, 24 a 37 tinham algum achado, e só os tamanhos aceitos eram conferidos",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-grandes.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-atras.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-atras.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "vidro de trás 0,422 mm dentro da chapa, com limite de 0,4, ou face de 2,9 mm de comprido e sem área, com a qual os contatos da carroceria não se medem",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-enxugar.js"
+    ],
+    "camada": "lento",
+    "teto": "500",
+    "origem": "em 2026-12-30, de 60 variações do SUV longo 13 tinham achado, o SUV médio tinha 2 e o curto 3, e o teto de triângulos e os contatos declarados não eram cobrados nelas",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-atras.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-entrada.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-entrada.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "moldura da entrada de ar 0,548 mm dentro da lataria, numa lâmina de 250 mm rente ao pé do para-choque, com limite de 0,4",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-enxugar.js"
+    ],
+    "camada": "lento",
+    "teto": "500",
+    "origem": "em 2026-12-30, de 60 variações do SUV longo 13 tinham achado, o SUV médio tinha 2 e o curto 3, e o teto de triângulos e os contatos declarados não eram cobrados nelas",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-entrada.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-longos.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-longos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "porta que passa a 0,72 mm da borracha no pé da coluna do para-brisa, ponteira do escapamento funda demais na carroceria, ou borda da cor da lataria à vista por trás da coluna do meio",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-portas.js",
+     "procedural/familias/carro-lowpoly/realista-vista.js"
+    ],
+    "camada": "lento",
+    "teto": "500",
+    "origem": "em 2026-12-30, de 60 variações do SUV longo 13 tinham achado, o SUV médio tinha 2 e o curto 3, e o teto de triângulos e os contatos declarados não eram cobrados nelas",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-longos.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-tampa.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-tampa.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "chapa da tampa de trás em que a sombra volta 2,93 graus, com limite de 2,5, ou carroceria com face que a bancada recusa por falta de área",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-ondulacao.js",
+     "procedural/familias/carro-lowpoly/realista-enxugar.js"
+    ],
+    "camada": "lento",
+    "teto": "500",
+    "origem": "em 2026-12-30, de 60 variações do SUV longo 13 tinham achado, o SUV médio tinha 2 e o curto 3, e o teto de triângulos e os contatos declarados não eram cobrados nelas",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-tampa.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-vidros.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-vidros.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "vidro da janela 0,416 mm dentro da porta que o segura, com limite de 0,4, ou fresta de 3,62 mm onde o ponto medido cai na emenda de dois pedaços da lente",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-luzes.js",
+     "procedural/familias/carro-lowpoly/realista-enxugar.js"
+    ],
+    "camada": "lento",
+    "teto": "500",
+    "origem": "em 2026-12-30, de 60 variações do SUV longo 13 tinham achado, o SUV médio tinha 2 e o curto 3, e o teto de triângulos e os contatos declarados não eram cobrados nelas",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-suvs-vidros.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes-suvs.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes-suvs.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "carro acima do teto de triângulos ou contato que a receita declara e a malha desmente sem ninguém acusar, ou canto do banco cortado pela caixa da roda, solto no ar, ou ponta de borracha de até 30 mm no vão do vidro de trás do mesmo carro",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-enxugar.js",
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/realista-vista.js",
+     "procedural/familias/carro-lowpoly/provas-do-realista.mjs"
+    ],
+    "camada": "lento",
+    "teto": "500",
+    "origem": "em 2026-12-30, de 60 variações do SUV longo 13 tinham achado, o SUV médio tinha 2 e o curto 3, e o teto de triângulos e os contatos declarados não eram cobrados nelas",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes-suvs.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista-variacoes.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista-variacoes.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "placa mais de 2 mm fora da chapa curva de trás do SUV, emenda da lente larga em cima do ponto medido, pedaço de malha fechado num ponto só, cabine que sai pela traseira de tampa curta, para-lama que afunda a linha do ombro, linha da porta sobre a ponta da janela, apoio de braço curto que se vara, tamanho em que",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista-campo.js",
+     "procedural/familias/carro-lowpoly/realista-contornos.js",
+     "procedural/familias/carro-lowpoly/realista-interior.js",
+     "procedural/familias/carro-lowpoly/realista-pedido.js",
+     "procedural/familias/carro-lowpoly/realista-malha.js",
+     "procedural/familias/carro-lowpoly/realista-pecas.js",
+     "procedural/familias/carro-lowpoly/realista-luzes.js",
+     "procedural/familias/carro-lowpoly/realista-enxugar.js"
+    ],
+    "camada": "rapido",
+    "teto": "24",
+    "origem": "em 2026-12-30, de 40 variações de cada sedã, 24 a 37 tinham algum achado, e só os tamanhos aceitos eram conferidos",
+    "prova": "procedural/familias/carro-lowpoly/realista-variacoes.test.mjs"
+   }
+  },
+  {
+   "id": "procedural/familias/carro-lowpoly/realista.test",
+   "caminho": "procedural/familias/carro-lowpoly/realista.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "chapa ondulada, dobrada ou virada, linha de porta que muda de sentido, aresta aberta, peça solta, cruzada ou fora da chapa, pé do",
+    "escopo": [
+     "procedural/familias/carro-lowpoly/realista.js",
+     "procedural/familias/carro-lowpoly/realista-campo.js",
+     "procedural/familias/carro-lowpoly/realista-malha.js",
+     "procedural/familias/carro-lowpoly/realista-solidos.js",
+     "procedural/familias/carro-lowpoly/realista-contornos.js",
+     "procedural/familias/carro-lowpoly/realista-luzes.js",
+     "procedural/familias/carro-lowpoly/realista-pecas.js",
+     "procedural/familias/carro-lowpoly/realista-enxugar.js",
+     "procedural/familias/carro-lowpoly/conferencia-do-realista.js"
+    ],
+    "camada": "lento",
+    "teto": "600",
+    "origem": "em 2026-12-28 a pessoa aprovou o sedã de chapa curva por desenho, e o gerador passou a fazê-lo; as linhas das portas e o pé do retrovisor já tinham saído errados antes de haver medida",
+    "prova": "procedural/familias/carro-lowpoly/realista.test.mjs"
    }
   },
   {
