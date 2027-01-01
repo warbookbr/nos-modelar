@@ -1,14 +1,13 @@
-/* O nível principal no arquivo de jogo: dentro dos tetos do plano, numa malha, com os 56 ossos e os oito clipes, cada osso no lugar ao pegar, e os dedos na caixa ao pegar; o peso, a palma e o medidor ficam nos dois arquivos de medidas.
+/* O nível principal no arquivo de jogo: dentro dos tetos do plano, numa malha, com os 56 ossos e os oito clipes e cada osso no lugar ao pegar. Os dedos na caixa ficam em `principal-maos.test.mjs`; o peso, a palma e o medidor, nos arquivos de medidas.
  * ---
- * defeito: arquivo acima do teto de triângulos, vértices, materiais ou malhas; osso fora do lugar; dedo que entra na caixa ou não chega nela
+ * defeito: arquivo acima do teto de triângulos, vértices, materiais ou malhas; osso fora do lugar; folga de motor diferente da do realista
  * escopo: [tools/corpo-robo/, procedural/familias/corpo-robo/, modulos/exportador-gltf/]
  * camada: rapido
  * teto: 12
  * origem: o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30
- * prova: tools/corpo-robo/principal-arquivo.test.mjs, caso "as pontas dos dedos um quinto maiores são achadas dentro da caixa"
+ * prova: tools/corpo-robo/principal-arquivo.test.mjs, caso "um dedo 10 mm fora do lugar é recusado"
  * --- */
 import { describe, expect, it } from 'vitest';
-import { atende, contatoDasMaos } from '../../procedural/familias/corpo-robo/realista-bracos-contato.js';
 import { TETOS_DOS_NIVEIS, montarNivel } from '../../procedural/familias/corpo-robo/realista-niveis.js';
 import { montarRealista } from '../../procedural/familias/corpo-robo/realista.js';
 import { conferirArquivo, contagens, exportarRobo } from './exportar.mjs';
@@ -30,27 +29,14 @@ describe('o nível principal no arquivo de jogo', () => {
     expect(conferirArquivo(exportarRobo(so).bytes, so).recusas).toEqual([]);
   });
 
+  it('um dedo 10 mm fora do lugar é recusado', () => {
+    const so = { ...robo, movimentos: [pegar] }, ossos = robo.motores.ossos.map((o) => (o.nome === 'indicador-1.E' ? { ...o, pivo: [o.pivo[0] + 0.01, o.pivo[1], o.pivo[2]] } : o));
+    expect(conferirArquivo(exportarRobo(so).bytes, { ...so, motores: { ...so.motores, ossos } }).recusas).not.toEqual([]);
+  });
+
   it('tem em cada motor a mesma folga do realista, também onde o chanfro está de um lado só', () => {
     const { comparadas, diferentes, soDeUm } = compararFolgas(folgasDasFaces(montarRealista(carregarFicha('realista'))), folgasDasFaces(robo));
     expect(comparadas).toBeGreaterThan(20);
     expect({ diferentes, soDeUm }).toEqual({ diferentes: [], soDeUm: [] });
-  });
-
-  it('abraça a caixa com a palma, três pontas e o polegar, sem entrar nela', () => {
-    for (const q of Object.values(contatoDasMaos(robo, pegar))) expect(atende(q)).toMatchObject({ palma: true, pontas: true, polegar: true, entrada: true });
-  });
-
-  it('a mão sem peça com o nome de ponta é recusada, e não medida como contato', () => {
-    const blocos = robo.blocos.map((q) => ({ ...q, nome: q.nome.replace(/-ponta\./, '-borracha.') }));
-    expect(() => contatoDasMaos({ ...robo, blocos }, pegar, { instantes: 2 })).toThrow(/nenhuma peça de indicador/);
-  });
-
-  it('as pontas dos dedos um quinto maiores são achadas dentro da caixa', () => {
-    const blocos = robo.blocos.map((q) => {
-      if (!/-ponta\./.test(q.nome)) return q;
-      const meio = [0, 1, 2].map((e) => q.vertices.reduce((s, v) => s + v[e] / q.vertices.length, 0));
-      return { ...q, vertices: q.vertices.map((v) => v.map((x, e) => meio[e] + 1.2 * (x - meio[e]))) };
-    });
-    expect(Object.values(contatoDasMaos({ ...robo, blocos }, pegar)).map((q) => atende(q).entrada)).toContain(false);
   });
 });

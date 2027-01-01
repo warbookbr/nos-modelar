@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 1058,
+  "verificacoes": 1060,
   "gates": 46,
-  "testes": 1012,
-  "completas": 281,
+  "testes": 1014,
+  "completas": 283,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -2921,20 +2921,37 @@
    }
   },
   {
+   "id": "procedural/familias/corpo-robo/realista-niveis-celular.test",
+   "caminho": "procedural/familias/corpo-robo/realista-niveis-celular.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "nível acima do teto, peça aberta, solta ou acesa por trás, motor fora do lugar, peças de ossos diferentes num volume só, geração que muda de uma vez para outra",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "os níveis leves tirados da carcaça lisa em 2027-01-01, a pedido da pessoa; saiu de `realista-niveis.test.mjs`, que passou do teto no servidor",
+    "prova": "procedural/familias/corpo-robo/realista-niveis-celular.test.mjs, casos \"a saia da cintura 60 mm abaixo é achada\" e \"peças de ossos diferentes não viram um volume\""
+   }
+  },
+  {
    "id": "procedural/familias/corpo-robo/realista-niveis-principal.test",
    "caminho": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs",
    "tipo": "teste",
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "nível acima do teto, peça aberta, solta ou acesa por trás, motor fora do lugar, vão na emenda, peça de um osso dentro de outra",
+    "defeito": "nível acima do teto, peça aberta, solta ou acesa por trás, motor fora do lugar, vão na emenda",
     "escopo": [
      "procedural/familias/corpo-robo/"
     ],
     "camada": "rapido",
     "teto": "12",
     "origem": "o nível principal do robô humanoide, refeito sobre a carcaça lisa em 2027-01-01",
-    "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
+    "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"o travessão da cintura 140 mm para trás é achado\""
    }
   },
   {
@@ -2944,14 +2961,14 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "nível acima do teto, peça aberta, do avesso, solta ou acesa por trás, motor fora do lugar, vão na emenda, peças de ossos diferentes num volume só, geração que muda de uma vez para outra",
+    "defeito": "nível acima do teto, peça aberta, do avesso, solta ou acesa por trás, motor fora do lugar, vão na emenda",
     "escopo": [
      "procedural/familias/corpo-robo/"
     ],
     "camada": "rapido",
     "teto": "12",
     "origem": "os níveis leves tirados da carcaça lisa em 2027-01-01, a pedido da pessoa",
-    "prova": "procedural/familias/corpo-robo/realista-niveis.test.mjs, casos \"cada defeito plantado no nível de perto é achado\" e \"peças de ossos diferentes não viram um volume\""
+    "prova": "procedural/familias/corpo-robo/realista-niveis.test.mjs, caso \"cada defeito plantado no nível de perto é achado\""
    }
   },
   {
@@ -2968,7 +2985,7 @@
     "camada": "rapido",
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
-    "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
    }
   },
   {
@@ -2985,7 +3002,7 @@
     "camada": "rapido",
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento, e este em dois, para cada arquivo ficar abaixo do teto",
-    "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
    }
   },
   {
@@ -3002,7 +3019,7 @@
     "camada": "rapido",
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento, e este em dois, para cada arquivo ficar abaixo do teto",
-    "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
    }
   },
   {
@@ -3019,7 +3036,7 @@
     "camada": "rapido",
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
-    "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
    }
   },
   {
@@ -3036,7 +3053,7 @@
     "camada": "rapido",
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento, e este em dois, para cada arquivo ficar abaixo do teto",
-    "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
    }
   },
   {
@@ -3053,7 +3070,7 @@
     "camada": "rapido",
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento, e este em dois, para cada arquivo ficar abaixo do teto",
-    "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
    }
   },
   {
@@ -3070,7 +3087,7 @@
     "camada": "rapido",
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
-    "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
    }
   },
   {
@@ -3087,7 +3104,7 @@
     "camada": "rapido",
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto",
-    "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
    }
   },
   {
@@ -3104,7 +3121,7 @@
     "camada": "rapido",
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento, e este em dois, para cada arquivo ficar abaixo do teto",
-    "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
    }
   },
   {
@@ -3121,7 +3138,7 @@
     "camada": "rapido",
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento, e este em dois, para cada arquivo ficar abaixo do teto",
-    "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
+    "prova": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
    }
   },
   {
@@ -8831,7 +8848,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "arquivo acima do teto de triângulos, vértices, materiais ou malhas; osso fora do lugar; dedo que entra na caixa ou não chega nela",
+    "defeito": "arquivo acima do teto de triângulos, vértices, materiais ou malhas; osso fora do lugar; folga de motor diferente da do realista",
     "escopo": [
      "tools/corpo-robo/",
      "procedural/familias/corpo-robo/",
@@ -8840,7 +8857,24 @@
     "camada": "rapido",
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30",
-    "prova": "tools/corpo-robo/principal-arquivo.test.mjs, caso \"as pontas dos dedos um quinto maiores são achadas dentro da caixa\""
+    "prova": "tools/corpo-robo/principal-arquivo.test.mjs, caso \"um dedo 10 mm fora do lugar é recusado\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/principal-maos.test",
+   "caminho": "tools/corpo-robo/principal-maos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "dedo que entra na caixa ou não chega nela; ponta de dedo que muda de nome e deixa de ser medida",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível principal do robô humanoide; saiu de `principal-arquivo.test.mjs`, que passou do teto no servidor em 2027-01-01",
+    "prova": "tools/corpo-robo/principal-maos.test.mjs, caso \"as pontas dos dedos um quinto maiores são achadas dentro da caixa\""
    }
   },
   {

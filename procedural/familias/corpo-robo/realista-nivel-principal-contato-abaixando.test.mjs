@@ -5,7 +5,7 @@
  * camada: rapido
  * teto: 12
  * origem: o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto
- * prova: procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso "a canela 5 mm acima é achada dentro da coxa"
+ * prova: procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso "a canela 5 mm acima é achada dentro da coxa"
  * --- */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
@@ -17,5 +17,11 @@ const robo = montarNivel(JSON.parse(readFileSync(new URL('./fichas/realista.json
 describe('o nível principal ao agachar', () => {
   it('não tem peça dentro de outra', () => {
     expect(contatoDoNivel(robo, 'principal', { quadros: 1, extremos: true, movimentos: ['agachar'] })).toEqual([]);
+  });
+
+  it('a canela 5 mm acima é achada dentro da coxa', () => {
+    const pecas = robo.blocos.map((q) => (q.nome === 'canela.E' ? { ...q, vertices: q.vertices.map(([x, y, z]) => [x, y + 5, z]) } : q));
+    const achados = contatoDoNivel(robo, 'principal', { quadros: 1, extremos: true, movimentos: ['agachar'], pecas });
+    expect(achados.map((x) => `${x.a} ${x.b}`).join()).toMatch(/coxa\.E canela\.E/);
   });
 });

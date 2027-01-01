@@ -5,7 +5,7 @@
  * camada: rapido
  * teto: 12
  * origem: o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento para cada arquivo ficar abaixo do teto
- * prova: procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso "a canela 5 mm acima é achada dentro da coxa"
+ * prova: procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso "a canela 5 mm acima é achada dentro da coxa"
  * --- */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';

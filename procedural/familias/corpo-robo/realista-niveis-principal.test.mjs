@@ -1,15 +1,16 @@
 /* O nível principal do robô, tirado da carcaça lisa: tetos, 56 ossos, peças fechadas, motores no lugar, luz, nada solto e emendas sem vão. A peça contra peça nos movimentos fica em `realista-nivel-principal-contato-*`.
  * ---
- * defeito: nível acima do teto, peça aberta, solta ou acesa por trás, motor fora do lugar, vão na emenda, peça de um osso dentro de outra
+ * defeito: nível acima do teto, peça aberta, solta ou acesa por trás, motor fora do lugar, vão na emenda
  * escopo: [procedural/familias/corpo-robo/]
  * camada: rapido
  * teto: 12
  * origem: o nível principal do robô humanoide, refeito sobre a carcaça lisa em 2027-01-01
- * prova: procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso "a canela 5 mm acima é achada dentro da coxa"
+ * prova: procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso "o travessão da cintura 140 mm para trás é achado"
  * --- */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { conferirNivel, contatoDoNivel } from './realista-niveis-conferencia.js';
+import { pecasSoltas } from './realista-conferencia.js';
+import { conferirNivel } from './realista-niveis-conferencia.js';
 import { montarNivel } from './realista-niveis.js';
 import { montarRealista } from './realista.js';
 
@@ -20,9 +21,8 @@ describe('o nível principal', () => {
     expect(conferirNivel(robo, 'principal', montarRealista(ficha))).toEqual([]);
   });
 
-  it('a canela 5 mm acima é achada dentro da coxa', () => {
-    const pecas = robo.blocos.map((q) => (q.nome === 'canela.E' ? { ...q, vertices: q.vertices.map(([x, y, z]) => [x, y + 5, z]) } : q));
-    const achados = contatoDoNivel(robo, 'principal', { quadros: 1, extremos: true, movimentos: ['agachar'], pecas });
-    expect(achados.map((x) => `${x.a} ${x.b}`).join()).toMatch(/coxa\.E canela\.E/);
+  it('o travessão da cintura 140 mm para trás é achado', () => {
+    const pecas = robo.blocos.map((q) => (q.nome === 'travessao-da-cintura' ? { ...q, vertices: q.vertices.map(([x, y, z]) => [x, y, z - 140]) } : q));
+    expect(pecasSoltas(pecas.filter((q) => q.osso === 'tronco' || q.osso === 'bacia'), { encosto: 1.4 }).map((x) => x.peca)).toContain('travessao-da-cintura');
   });
 });

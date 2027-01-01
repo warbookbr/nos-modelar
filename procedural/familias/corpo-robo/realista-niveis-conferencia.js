@@ -21,11 +21,12 @@ const abertas = (q) => {
 const normalDa = (q, [a, b, c]) => cruz(menos(q.vertices[b], q.vertices[a]), menos(q.vertices[c], q.vertices[a]));
 const volume = (q) => q.faces.reduce((s, f) => s + escalar(q.vertices[f[0]], cruz(q.vertices[f[1]], q.vertices[f[2]])), 0) / 6;
 /* as peças com alguma face à vista, de mais de meio milímetro quadrado, acesa por trás */
+const ARVORES = new WeakMap(), arvoreDa = (q) => ARVORES.get(q) ?? ARVORES.set(q, dobradas(q)).get(q);
 const escuras = (pecas) => pecas.filter((q) => q.faces.some((f, i) => {
   const n = normalDa(q, f), u = unitario(n);
   if (Math.hypot(...n) < 1 || q.normais[i].every((l) => escalar(l, u) >= LUZ)) return false;
   const p = [0, 1, 2].map((e) => (q.vertices[f[0]][e] + q.vertices[f[1]][e] + q.vertices[f[2]][e]) / 3 + u[e] * 0.2);
-  return !pecas.some((o) => o !== q && (q.motor || o.osso === q.osso) && voltas(dobradas(o), p) !== 0);
+  return !pecas.some((o) => o !== q && (q.motor || o.osso === q.osso) && voltas(arvoreDa(o), p) !== 0);
 }));
 /* o disco tem as duas faces na espessura, o raio do motor e o meio no centro dele */
 const foraDoLugar = ({ vertices, motor: { eixo, centro, diametro, espessura } }) => {
