@@ -1728,7 +1728,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "dorso, palma ou falange da mão lisa que trava o dedo antes do limite, peça da mão solta, fresta no nó do dedo por onde passa a luz",
+    "defeito": "dorso, palma ou falange da mão lisa que trava o dedo antes do limite, peça da mão solta, fresta no nó do dedo por onde passa a luz, pose dos dedos que não alcança a caixa",
     "escopo": [
      "procedural/familias/corpo-robo/"
     ],

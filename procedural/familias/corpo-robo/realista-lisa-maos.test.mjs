@@ -1,6 +1,6 @@
 /* As mãos da carcaça lisa: cada dedo dobra de um limite declarado ao outro sem bater, nada fica solto na mão e não se vê através dos nós.
  * ---
- * defeito: dorso, palma ou falange da mão lisa que trava o dedo antes do limite, peça da mão solta, fresta no nó do dedo por onde passa a luz
+ * defeito: dorso, palma ou falange da mão lisa que trava o dedo antes do limite, peça da mão solta, fresta no nó do dedo por onde passa a luz, pose dos dedos que não alcança a caixa
  * escopo: [procedural/familias/corpo-robo/]
  * camada: rapido
  * teto: 12
@@ -9,6 +9,7 @@
  * --- */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { atende, contatoDasMaos } from './realista-bracos-contato.js';
 import { cursoLivre, pecasSoltas } from './realista-conferencia.js';
 import { mover } from './realista-solidos.js';
 import { montarRealista } from './realista.js';
@@ -44,5 +45,11 @@ describe('as mãos da carcaça lisa', () => {
     const abertos = (pecas) => raios.filter(([y, z]) => !tapado(pecas, y, z)).length;
     expect(abertos(mao)).toBe(0);
     expect(abertos(mao.filter((q) => !q.nome.startsWith('medio-no')))).toBeGreaterThan(0);
+  });
+
+  it('as duas mãos pegam a caixa com palma, pontas e polegar, e com ela 8 mm mais estreita não', () => {
+    const pegar = robo.movimentos.find((m) => m.id === 'pegar'), pegam = (o) => Object.values(contatoDasMaos(robo, pegar, { instantes: 3, ...o })).map((c) => Object.values(atende(c)).every(Boolean));
+    expect(pegam()).toEqual([true, true]);
+    expect(pegam({ objeto: (o) => ({ ...o, tamanho: [o.tamanho[0] - 8, ...o.tamanho.slice(1)] }) })).toEqual([false, false]);
   });
 });

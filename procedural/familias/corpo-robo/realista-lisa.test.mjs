@@ -43,8 +43,10 @@ const cobertos = (pecas) => {
 };
 
 describe('a carcaça lisa', () => {
-  it('veste os mesmos ossos, com os mesmos eixos de motor, e o nome errado é recusado', () => {
-    expect(robo.motores).toEqual(placas.motores);
+  it('veste os mesmos ossos, com os mesmos eixos de motor; só os quatro dedos têm direção própria, e o nome errado é recusado', () => {
+    /* dos quatro dedos muda só para onde apontam: nome, pai e limite são os mesmos, na mesma ordem */
+    const deDedo = (o) => /^(indicador|medio|anelar|minimo)-/.test(o.nome), contrato = (r) => ({ ...r.motores, ossos: r.motores.ossos.map((o) => (deDedo(o) ? { nome: o.nome, pai: o.pai, limites: o.limites } : o)) });
+    expect(contrato(robo)).toEqual(contrato(placas));
     const eixos = (r) => r.blocos.filter((q) => q.motor).map((q) => [q.nome, q.osso, q.motor.eixo, q.motor.centro]);
     expect(eixos(robo)).toEqual(eixos(placas));
     expect(() => montarRealista(ficha, { carcaca: 'liza' })).toThrow(/carcaça desconhecida "liza"/);

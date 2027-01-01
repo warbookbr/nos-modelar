@@ -16,8 +16,11 @@ export const MATERIAIS = Object.freeze({
 /* a cota de cada parte; a soma é o teto do robô inteiro */
 export const ORCAMENTO = Object.freeze({ motores: 16000, pernas: 32000, bracos: 32000, tronco: 20000 });
 
-/** A folga entre o motor e o que gira em volta dele é a `folgaDeGiro` da ficha. */
-export function arranjoDoRealista(f) {
+/* quanto cada um dos quatro dedos pende para trás, em graus, do indicador ao mínimo, e quanto a palma deles vira para trás: ao fechar, as pontas vão por baixo do que se pega */
+const PENDENTES = { graus: [10, 11, 12, 13], vira: 0.15 };
+
+/** A folga entre o motor e o que gira em volta dele é a `folgaDeGiro` da ficha. `leque` troca a direção dos quatro dedos: graus para trás de cada um, negativo para o lado do polegar. */
+export function arranjoDoRealista(f, { leque = PENDENTES } = {}) {
   const p = posicoesDaFicha(f), g = f.folgaDeGiro, x = p.ladoDoQuadril, xo = p.ladoDoOmbro;
   const m = (eixo, centro, diametro, espessura) => ({ eixo, centro, diametro, espessura });
   /* as razões sobre os três tamanhos da ficha */
@@ -62,8 +65,7 @@ export function arranjoDoRealista(f) {
     topo: p.punho - g, raiz: p.punho - g - 68, face: xo - f.palmaAoEixo, grossura: 21, meioFundo: 33,
     dedos: [['indicador', 23, [30, 21, 18]], ['medio', 6, [32, 23, 18]], ['anelar', -11, [30, 21, 18]], ['minimo', -28, [25, 18, 17]]].map(([nome, z, falanges]) => ({ nome, raiz: [xo - f.palmaAoEixo + 10, p.punho - g - 70, z], direcao: [0, -1, 0], falanges, secao: [13.5, 14.6] })),
   };
-  /* os quatro dedos caem um pouco para trás, abrindo do indicador ao mínimo, e a palma de cada um vira um pouco para trás: ao fechar, as pontas vão por baixo do que se pega */
-  for (const [i, graus] of [10, 11, 12, 13].entries()) Object.assign(mao.dedos[i], { direcao: [0, -Math.cos((graus * Math.PI) / 180), -Math.sin((graus * Math.PI) / 180)], normal: unitario([-1, 0, -0.15]) });
+  for (const [i, graus] of leque.graus.entries()) Object.assign(mao.dedos[i], { direcao: [0, -Math.cos((graus * Math.PI) / 180), -Math.sin((graus * Math.PI) / 180)], normal: unitario([-1, 0, -leque.vira]) });
   mao.dedos.push({ nome: 'polegar', raiz: [xo - f.palmaAoEixo + 11, p.punho - g - 44, mao.meioFundo + 7], direcao: unitario([0, -0.927, 0.375]), falanges: [27, 23, 24], secao: [14, 15.4], oposicao: 0.9 });
   for (const [L, s] of [['E', 1], ['D', -1]]) for (const d of mao.dedos) {
     let pai = `mao.${L}`, anda = 0;
