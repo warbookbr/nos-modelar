@@ -6,7 +6,7 @@ import { densas } from './realista-bracos-pele.js';
 import { doisLados } from './realista-partes.js';
 import { perfil } from './realista-pernas-loft.js';
 import { naVolta } from './realista-pernas-pecas.js';
-import { BORDA, LINHA, aro, chapa, circulo, concha, revolucao, tampa } from './realista-solidos.js';
+import { BORDA, LINHA, aro, chapa, circulo, concha, rente, revolucao } from './realista-solidos.js';
 
 /** As peças do ombro, do braço e do antebraço de placas que estas trocam; o punho e a mão continuam. */
 export const SAEM_DOS_BRACOS = new Set(['flange-do-ombro', 'ponte-do-ombro', 'faces-do-ombro', 'portinhola-do-ombro', 'parafusos-da-portinhola', ...['atras', 'frente'].flatMap((l) => ['anel', 'coroa', 'gaxeta', 'miolo', 'trava'].map((n) => `${n}-da-tampa-${l}`)),
@@ -50,7 +50,7 @@ export function bracosLisos(f, a) {
   for (const s of [-1, 1]) {
     const L = s < 0 ? 'atras' : 'frente', em = { centro: [xo, Y, s * (meia - 0.3)], eixo: [0, 0, s], n: 28 };
     um(`aro-da-tampa-do-ombro-${L}`, 'ombro-abrir', 'preto', aro({ ...em, raio: 25, dentro: 23.8, largura: 2, borda: 0.3 }));
-    um(`tampa-do-ombro-${L}`, 'ombro-abrir', 'prata', tampa({ ...em, raio: 23.8, altura: 0.9, borda: 0.7, sulco: 0 }));
+    um(`tampa-do-ombro-${L}`, 'ombro-abrir', 'prata', rente({ ...em, raio: 23.8, altura: 0.9 }));
   }
 
   /* ---- o braço ---- */
@@ -69,7 +69,7 @@ export function bracosLisos(f, a) {
   um('face-do-cotovelo', 'antebraco', 'prata', concha({ secoes: densas(capsula), borda: 2, lados: 22, passos: 1, vinco: 60 }));
   const daFace = { centro: [porFora + 13.8, C - 1, 0], eixo: [1, 0, 0], n: 28 };
   um('aro-da-tampa-do-cotovelo', 'antebraco', 'preto', aro({ ...daFace, raio: 19, dentro: 17.9, largura: 2, borda: 0.3 }));
-  um('tampa-de-fora-do-cotovelo', 'antebraco', 'prata', tampa({ ...daFace, raio: 17.9, altura: 0.9, borda: 0.7, sulco: 0 }));
+  um('tampa-de-fora-do-cotovelo', 'antebraco', 'prata', rente({ ...daFace, raio: 17.9, altura: 0.9 }));
   const anel = C - cotovelo.diametro / 2 - g - 3;
   um('anel-do-antebraco', 'antebraco', 'preto', revolucao([[29.5, -28], [30.6, -27], [30.6, -19.6], [28.6, -18.8], [28.6, -17.8], [30.6, -17], [30.6, -10.4], [28.6, -9.6], [28.6, -8.6], [30.6, -7.8], [30.6, -1.2], [29.5, 0]], { centro: [xo, anel, 0], eixo: [0, 1, 0], n: 26 }));
   um('berco-do-cotovelo', 'antebraco', 'prata', berco({ ca: xo + 3, a: 24.5, b: 26, de: anel - 1.5, topo: (z) => C - Math.sqrt(vao ** 2 - z ** 2) }));

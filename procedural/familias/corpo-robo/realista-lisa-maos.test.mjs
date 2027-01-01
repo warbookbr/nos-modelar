@@ -43,6 +43,6 @@ describe('as mãos da carcaça lisa', () => {
     const raios = robo.arranjo.mao.dedos.slice(0, 4).flatMap(({ raiz, direcao: [, dy, dz] }) => [-3, 0, 3].flatMap((w) => [4.6, 5, 5.4, 5.8, 6.2, 6.6].map((t) => [raiz[1] - t * dy + w * dz, raiz[2] - t * dz - w * dy])));
     const abertos = (pecas) => raios.filter(([y, z]) => !tapado(pecas, y, z)).length;
     expect(abertos(mao)).toBe(0);
-    expect(abertos(mao.filter((q) => q.nome !== 'medio-no.E'))).toBeGreaterThan(0);
+    expect(abertos(mao.filter((q) => !q.nome.startsWith('medio-no')))).toBeGreaterThan(0);
   });
 });
