@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 1009,
+  "verificacoes": 1010,
   "gates": 46,
-  "testes": 963,
-  "completas": 232,
+  "testes": 964,
+  "completas": 233,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -1719,6 +1719,23 @@
     "teto": "10",
     "origem": "a terceira região da carcaça lisa, em 2026-12-31; a gola entrava 0,4 mm no anel do giro, e pela fresta do pescoço se via o peito",
     "prova": "procedural/familias/corpo-robo/realista-lisa-cabeca.test.mjs, caso \"gira e inclina o curso inteiro sem encostar, e a gola 4 mm mais alta bate no giro\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-lisa-maos.test",
+   "caminho": "procedural/familias/corpo-robo/realista-lisa-maos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "dorso, palma ou falange da mão lisa que trava o dedo antes do limite, peça da mão solta, fresta entre o dorso e o tambor do dedo por onde passa a luz",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a última região da carcaça lisa, em 2027-01-01; o dorso reto encostava no tambor do dedo inclinado, a mão travava aos 10 graus, e a conferência de 3 graus não mostrou",
+    "prova": "procedural/familias/corpo-robo/realista-lisa-maos.test.mjs, caso \"os dedos dobram o curso inteiro, e com o dorso 2 mm mais baixo o primeiro nó trava\""
    }
   },
   {

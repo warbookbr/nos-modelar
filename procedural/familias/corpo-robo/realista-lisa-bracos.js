@@ -85,7 +85,7 @@ export function bracosLisos(f, a) {
  * largura `meioVao`, aberto para o lado do tronco até `dentro`, porque o flange passa entre as faces quando o braço abre.
  */
 function capaDoOmbro({ x, y, R, meia, pe, vao, meioVao, dentro }) {
-  const B = 14, K = 36, manga = (h) => 36.6 + 0.055 * (h - pe);
+  const B = 14, K = 36, DEGRAU = -42.5, manga = (h) => 36.6 + 0.055 * (h - pe);
   const sdf = (u, h, w) => {
     const q0 = Math.hypot(u, h) - (R - B), q1 = Math.abs(w) - (meia - B), disco = Math.min(Math.max(q0, q1), 0) + Math.hypot(Math.max(q0, 0), Math.max(q1, 0)) - B;
     const tubo = Math.max(Math.hypot(u, w) - manga(h), h + 36), k = 18, m = Math.max(k - Math.abs(disco - tubo), 0) / k;
@@ -94,15 +94,15 @@ function capaDoOmbro({ x, y, R, meia, pe, vao, meioVao, dentro }) {
   /* o ponto da superfície na altura `h`, no ângulo `t` a partir da frente, para o lado de fora */
   const em = (h, t, entra) => { const [s, c] = [Math.sin(t * RAD), Math.cos(t * RAD)], r = divisa(0, 70, (v) => sdf(v * s, h, v * c) < 0) - entra; return [r * s, r * c]; };
   const anel = (h, entra = 0) => {
-    /* até onde o vão entra: o cilindro do motor e, acima dele, a abertura por onde o flange passa; abaixo dele não há vão, e o lado de dentro recua em rampa, para o flange passar quando o braço fecha */
+    /* até onde o vão entra: o cilindro do motor e, acima dele, a abertura por onde o flange passa; abaixo dele a manga dá a volta inteira até `DEGRAU`, e dali ao vão o lado de dentro recua, para o flange passar */
     const aberto = h > -vao, corte = h < vao ? Math.sqrt(Math.max(0, vao ** 2 - h ** 2)) : -0.325 * h;
-    const zMax = em(h, 0, entra)[1], zb = Math.min(meioVao, zMax - 1.5), limite = Math.max(h < -46 ? -60 : dentro, -27 - 0.8 * Math.abs(h + vao)), daFace = Math.max(h < -46 ? -60 : dentro, limite - 3);
+    const zMax = em(h, 0, entra)[1], zb = Math.min(meioVao, zMax - 1.5), limite = h < DEGRAU ? -37.6 : Math.max(dentro, -27 - 0.8 * (h > -vao ? h + vao : 0)), daFace = h < DEGRAU ? -37.6 : Math.max(dentro, limite - 3);
     const ta = -divisa(0, 90, (t) => { const [u, w] = em(h, -t, entra); return u > daFace && w > zb + 0.8; });
     const fora = espalhados((t) => em(h, t, entra), ta, 180 - ta, K), [xe] = fora[0], xc = Math.max(corte, xe + 0.3);
     const porDentro = aberto ? [[xe, -zb], ...reta([xc, -zb], [xc, zb], 6), [xe, zb]] : [-1, -0.85, -0.55, -0.18, 0.18, 0.55, 0.85, 1].map((k) => { const w = k * zb; return [Math.max(Math.abs(k) === 1 ? daFace : limite, entra - divisa(0, 70, (v) => sdf(-v, h, w) < 0)), w]; });
-    return { h: y + h, pontos: [...fora, ...porDentro].map(([u, w]) => [x + u, w]) };
+    return { h: y + (h === DEGRAU ? h + 0.15 : h), pontos: [...fora, ...porDentro].map(([u, w]) => [x + u, w]) };
   };
-  const niveis = [[pe, 1.5], [pe + 0.45, 0.45], [pe + 1.5, 0], ...[pe + 8, pe + 14, -46, -42, -vao - 0.02, -vao + 0.05].map((h) => [h, 0])];
+  const niveis = [[pe, 1.5], [pe + 0.45, 0.45], [pe + 1.5, 0], ...[pe + 14, -46, DEGRAU - 0.01, DEGRAU, -vao - 0.02, -vao + 0.05].map((h) => [h, 0])];
   for (let t = -75; t <= 60; t += 15) niveis.push([vao * Math.sin(t * RAD), 0]);
   for (const h of [vao * 0.95, vao + 0.05, 41, 43.4, 45, 45.8]) niveis.push([h, 0]);
   return empilhar(niveis.map(([h, entra]) => anel(h, entra)), [x, 0], [x + 1, 0], 55);
