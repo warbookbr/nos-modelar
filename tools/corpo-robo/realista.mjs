@@ -4,7 +4,7 @@
  *   node tools/corpo-robo/realista.mjs ferramentas [pasta]    um exemplo de cada ferramenta de superfície
  *   node tools/corpo-robo/realista.mjs conferir                 cada junta 3 graus para cada lado nas poses-chave, o curso do pescoço, casca solta por osso e vão nas emendas
  *   node tools/corpo-robo/realista.mjs comparar [pasta]       as duas carcaças lado a lado: inteiro, quadril, tronco e cabeça de perto e poses
- * `medir`, `ver` e `conferir` aceitam `--carcaca=lisa`; sem a opção vale a de placas.
+ * `medir`, `ver` e `conferir` aceitam `--carcaca=placas`; sem a opção vale a lisa.
  * As figuras do júri cego saem de `realista-juri.mjs`.
  * A página de movimento com o realista é `corpo-robo.mjs pagina`. */
 import { pathToFileURL } from 'node:url';
@@ -19,9 +19,9 @@ import { carregarFicha } from './postura.mjs';
 const n = (x, casas = 1) => x.toFixed(casas).replace('.', ',');
 
 export async function rodar(args) {
-  const carcaca = args.find((a) => a.startsWith('--carcaca='))?.slice(10) ?? 'placas', [comando, ...resto] = args.filter((a) => !a.startsWith('--carcaca='));
+  const carcaca = args.find((a) => a.startsWith('--carcaca='))?.slice(10) ?? 'lisa', [comando, ...resto] = args.filter((a) => !a.startsWith('--carcaca='));
   if (!Object.hasOwn(CARCACAS, carcaca)) { console.error(`carcaça desconhecida "${carcaca}"; aceitas: ${Object.keys(CARCACAS).join(', ')}`); return 1; }
-  if (comando === 'ver') { await ver(resto[0] ?? (carcaca === 'placas' ? 'tmp/robo/realista' : `tmp/robo/realista-${carcaca}`), carcaca); return 0; }
+  if (comando === 'ver') { await ver(resto[0] ?? (carcaca === 'lisa' ? 'tmp/robo/realista' : `tmp/robo/realista-${carcaca}`), carcaca); return 0; }
   if (comando === 'comparar') { await comparar(resto[0] ?? 'tmp/robo/comparar'); return 0; }
   if (comando === 'ferramentas') { await ferramentas(resto[0] ?? 'tmp/robo/realista'); return 0; }
   if (comando === 'conferir') return conferir(carcaca);

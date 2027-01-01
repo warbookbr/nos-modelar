@@ -12,7 +12,7 @@ import { carregarFicha } from '../../../tools/corpo-robo/postura.mjs';
 import { atende, contatoDasMaos } from './realista-bracos-contato.js';
 import { comMaoRelaxada, montarRealista } from './realista.js';
 
-const robo = montarRealista(carregarFicha('realista')), pegar = robo.movimentos.find((m) => m.id === 'pegar');
+const robo = montarRealista(carregarFicha('realista'), { carcaca: 'placas' }), pegar = robo.movimentos.find((m) => m.id === 'pegar');
 
 describe('o contato das mãos do realista', () => {
   it('no pegar, a palma, três pontas e o polegar encostam sem entrar', () => {

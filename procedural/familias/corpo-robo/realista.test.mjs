@@ -16,7 +16,7 @@ import { PARTES, foraDoVolume, montarRealista } from './realista.js';
 import { montarRobo } from './robo.js';
 
 const ficha = JSON.parse(readFileSync(new URL('./fichas/realista.json', import.meta.url), 'utf8'));
-const robo = montarRealista(ficha);
+const robo = montarRealista(ficha, { carcaca: 'placas' });
 const abertas = (q) => {
   const n = new Map();
   for (const f of q.faces) f.forEach((a, k) => { const b = f[(k + 1) % 3]; n.set(`${a}:${b}`, (n.get(`${a}:${b}`) ?? 0) + 1); });
@@ -56,7 +56,7 @@ describe('o robô realista', () => {
     expect(Object.values(ORCAMENTO).reduce((s, v) => s + v, 0)).toBe(100000);
     expect(faces(robo.blocos.filter((q) => q.motor))).toBeLessThanOrEqual(ORCAMENTO.motores);
     for (const [nome, parte] of Object.entries(PARTES)) expect(faces(parte(ficha, robo.arranjo)), nome).toBeLessThanOrEqual(ORCAMENTO[nome]);
-    expect(JSON.stringify(montarRealista(ficha).blocos)).toBe(JSON.stringify(robo.blocos));
+    expect(JSON.stringify(montarRealista(ficha, { carcaca: 'placas' }).blocos)).toBe(JSON.stringify(robo.blocos));
   });
 
   it('cada parte fica na caixa de cada osso dela', () => {

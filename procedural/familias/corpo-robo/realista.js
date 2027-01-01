@@ -69,11 +69,11 @@ export function pecasDoRealista(ficha, motores, arranjo = arranjoDoRealista(fich
 }
 
 /** O robô realista, no formato de `montarRobo`: `motores` é o esqueleto estendido e `blocos` são as peças. Os clipes são os mesmos, sem os ossos a mais. `carcaca` é um nome de `CARCACAS`. */
-export function montarRealista(ficha, { carcaca = 'placas' } = {}) {
+export function montarRealista(ficha, { carcaca = 'lisa' } = {}) {
   if (!Object.hasOwn(CARCACAS, carcaca)) throw new Error(`carcaça desconhecida "${carcaca}"; aceitas: ${Object.keys(CARCACAS).join(', ')}`);
   const { partes, arranjo: arranjar } = CARCACAS[carcaca], robo = montarRobo(ficha), arranjo = arranjar(ficha), motores = esqueletoRealista(robo.motores, arranjo);
-  /* a carcaça com poses próprias dos dedos as leva em cada movimento, que é o que toda medida e toda vista recebem */
-  const movimentos = arranjo.dedos ? robo.movimentos.map((m) => ({ ...m, dedos: arranjo.dedos })) : robo.movimentos;
+  /* a carcaça com poses próprias dos dedos as leva em cada movimento, que é o que toda medida e toda vista recebem; copiado pelos descritores, porque as medidas do movimento são preguiçosas e a cópia simples as faria na hora */
+  const movimentos = arranjo.dedos ? robo.movimentos.map((m) => Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(m), dedos: { value: arranjo.dedos, enumerable: true } })) : robo.movimentos;
   return { ...robo, movimentos, motores, arranjo, deMotores: robo.motores, blocos: pecasDoRealista(ficha, motores, arranjo, partes), materiais: true };
 }
 

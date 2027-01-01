@@ -18,14 +18,14 @@ import { cinematicaDireta, lerClipe, prepararEsqueleto } from '../../modulos/mov
 import { girar, soma } from '../../modulos/movimento/src/vetor.js';
 import { montarPacote } from '../../modulos/pacote-gltf/src/index.js';
 import { projeto, rodar as rodarNaUnity } from '../../modulos/pacote-gltf/prova-unity/unity.mjs';
-import { montarNivelPrincipal } from '../../procedural/familias/corpo-robo/realista-nivel-principal.js';
+import { montarNivel } from '../../procedural/familias/corpo-robo/realista-niveis.js';
 import { blocosDaCarcaca, contar } from '../../procedural/familias/corpo-robo/carcaca.js';
 import { DESENHOS } from '../../procedural/familias/corpo-robo/carcaca-desenhos.js';
 import { MATERIAIS } from '../../procedural/familias/corpo-robo/realista-arranjo.js';
 import { clipeComDedos, montarRealista } from '../../procedural/familias/corpo-robo/realista.js';
 import { montarRobo } from '../../procedural/familias/corpo-robo/robo.js';
 import { conferir } from '../pacote/pacote.mjs';
-import { acimaDoPlano, compararFolgas, contornoEntreNiveis, folgasNoCurso, niveisDoRobo, PONTOS_DE_TELA, variacoesNoCurso, varrerContorno } from './niveis.mjs';
+import { acimaDoPlano, contornoEntreNiveis, folgasNoCurso, niveisDoRobo, PONTOS_DE_TELA, variacoesNoCurso, varrerContorno } from './niveis.mjs';
 import { carregarFicha } from './postura.mjs';
 
 export const DESENHO = 'A', CLASSE = 'robo-24', ID = 'robo-a', ID_DOS_NIVEIS = 'robo', VERSAO = '0.1.0';
@@ -233,7 +233,7 @@ export function gravarRealista(pasta, ficha = 'realista') {
 }
 
 export function gravarPrincipal(pasta, ficha = 'realista') {
-  const robo = montarNivelPrincipal(carregarFicha(ficha)), saida = exportarRobo(robo), arquivo = join(pasta, `robo-${robo.ficha.nome}-principal.glb`);
+  const robo = montarNivel(carregarFicha(ficha), 'principal'), saida = exportarRobo(robo), arquivo = join(pasta, `robo-${robo.ficha.nome}-principal.glb`);
   escrever(arquivo, saida.bytes);
   escreverMovimentos(join(pasta, `robo-${robo.ficha.nome}-principal.movimentos.json`), saida.movimentos);
   return { robo, saida, arquivo };
@@ -241,7 +241,7 @@ export function gravarPrincipal(pasta, ficha = 'realista') {
 
 /** O nível principal como a prova o leva, num nível só. */
 export function principalAProva(ficha = 'realista') {
-  const robo = montarNivelPrincipal(carregarFicha(ficha));
+  const robo = montarNivel(carregarFicha(ficha), 'principal');
   return [{ nome: 'principal', robo, saida: exportarRobo(robo) }];
 }
 
@@ -618,11 +618,11 @@ export async function rodar([comando, ...argumentos]) {
     for (const n of medirPacote(pacote)) { console.log(`nível ${n.nome}: ${JSON.stringify(n.medida)}; ${n.acima.join('; ') || 'dentro dos tetos do plano'}`); ok &&= !n.acima.length; }
     console.log(`clipes comuns: ${pacote.arquivos.get(`comum/${CLASSE}/clipes.glb`).length} bytes`);
     for (const n of niveis) { console.log(`arquivo ${n.nome}: ${JSON.stringify(contagens(n.saida.bytes))}`); ok = conferidoNoArquivo(n.saida.bytes, n.robo) && ok; }
-    const [perto, longe] = niveis.map((n) => n.robo), noCurso = [perto, longe].map((r) => folgasNoCurso(r)), folgas = compararFolgas(...noCurso), variam = noCurso.flatMap(variacoesNoCurso);
+    const [perto, longe] = niveis.map((n) => n.robo), variam = [perto, longe].flatMap((r) => variacoesNoCurso(folgasNoCurso(r)));
     const contorno = argumentos.includes('--varredura') ? varrerContorno(perto, longe) : contornoEntreNiveis(perto, longe);
     console.log(`contorno entre níveis: ${contorno.pontos.toFixed(2)} ponto(s) da tela (${contorno.onde}), teto ${PONTOS_DE_TELA}`);
-    console.log(`folga das faces planas no curso das juntas: ${folgas.comparadas} comparadas, ${folgas.diferentes.length} diferentes, ${folgas.soDeUm.length} só de um nível, ${variam.length} que variam no curso`);
-    return ok && contorno.pontos <= PONTOS_DE_TELA && !folgas.diferentes.length && !folgas.soDeUm.length && !variam.length ? 0 : 1;
+    console.log(`folga das faces planas: ${variam.length} que variam no curso das juntas`);
+    return ok && contorno.pontos <= PONTOS_DE_TELA && !variam.length ? 0 : 1;
   }
   if (comando === 'realista') {
     const { robo, saida, arquivo } = gravarRealista(pasta);

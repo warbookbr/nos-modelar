@@ -9,19 +9,19 @@
  * --- */
 import { describe, expect, it } from 'vitest';
 import { atende, contatoDasMaos } from '../../procedural/familias/corpo-robo/realista-bracos-contato.js';
-import { TETOS_DO_PRINCIPAL, montarNivelPrincipal } from '../../procedural/familias/corpo-robo/realista-nivel-principal.js';
+import { TETOS_DOS_NIVEIS, montarNivel } from '../../procedural/familias/corpo-robo/realista-niveis.js';
 import { montarRealista } from '../../procedural/familias/corpo-robo/realista.js';
 import { conferirArquivo, contagens, exportarRobo } from './exportar.mjs';
 import { compararFolgas, folgasDasFaces } from './niveis.mjs';
 import { carregarFicha } from './postura.mjs';
 
-const robo = montarNivelPrincipal(carregarFicha('realista'));
+const robo = montarNivel(carregarFicha('realista'), 'principal');
 const pegar = robo.movimentos.find((m) => m.id === 'pegar');
 
 describe('o nível principal no arquivo de jogo', () => {
   it('cabe nos tetos, numa malha, com os 56 ossos e os oito clipes', () => {
     const medida = contagens(exportarRobo(robo).bytes);
-    for (const [k, teto] of Object.entries(TETOS_DO_PRINCIPAL)) expect(medida[k], k).toBeLessThanOrEqual(teto);
+    for (const [k, teto] of Object.entries(TETOS_DOS_NIVEIS.principal)) expect(medida[k], k).toBeLessThanOrEqual(teto);
     expect(medida).toMatchObject({ ossos: 56, clipes: 8, malhas: 1 });
   });
 
@@ -41,13 +41,13 @@ describe('o nível principal no arquivo de jogo', () => {
   });
 
   it('a mão sem peça com o nome de ponta é recusada, e não medida como contato', () => {
-    const blocos = robo.blocos.map((q) => ({ ...q, nome: q.nome.replace(/-3-ponta\./, '-3-borracha.') }));
+    const blocos = robo.blocos.map((q) => ({ ...q, nome: q.nome.replace(/-ponta\./, '-borracha.') }));
     expect(() => contatoDasMaos({ ...robo, blocos }, pegar, { instantes: 2 })).toThrow(/nenhuma peça de indicador/);
   });
 
   it('as pontas dos dedos um quinto maiores são achadas dentro da caixa', () => {
     const blocos = robo.blocos.map((q) => {
-      if (!/-3-ponta\./.test(q.nome)) return q;
+      if (!/-ponta\./.test(q.nome)) return q;
       const meio = [0, 1, 2].map((e) => q.vertices.reduce((s, v) => s + v[e] / q.vertices.length, 0));
       return { ...q, vertices: q.vertices.map((v) => v.map((x, e) => meio[e] + 1.2 * (x - meio[e]))) };
     });

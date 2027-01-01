@@ -8,11 +8,11 @@
  * prova: tools/corpo-robo/principal-medidas-pegar.test.mjs, caso "a mão 10 mm para fora da caixa é recusada"
  * --- */
 import { describe, expect, it } from 'vitest';
-import { montarNivelPrincipal } from '../../procedural/familias/corpo-robo/realista-nivel-principal.js';
+import { montarNivel } from '../../procedural/familias/corpo-robo/realista-niveis.js';
 import { medirRealista } from '../../procedural/familias/corpo-robo/realista.js';
 import { carregarFicha } from './postura.mjs';
 
-const robo = montarNivelPrincipal(carregarFicha('realista'));
+const robo = montarNivel(carregarFicha('realista'), 'principal');
 const recusas = (ids, r = robo) => ids.flatMap((id) => medirRealista(r, r.movimentos.find((m) => m.id === id)).recusas);
 
 describe('as medidas do nível principal, ao pegar e ao virar', () => {

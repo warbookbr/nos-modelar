@@ -1,6 +1,5 @@
 /* carcaca-solidos.js — os sólidos fechados de que a carcaça é feita: seção de n lados, casca entre seções, peça extrudada, disco chanfrado e as normais por vinco. Milímetro. */
 import { cruz, escalar, menos, soma, unitario } from '../../../modulos/movimento/src/vetor.js';
-import { detalhe, grade, manter, coluna } from './realista-detalhe.js';
 
 const sinal = (x) => (x < 0 ? -1 : 1);
 const volume = (V, F) => F.reduce((s, [a, b, c]) => s + escalar(V[a], cruz(V[b], V[c])), 0) / 6;
@@ -8,8 +7,6 @@ const volume = (V, F) => F.reduce((s, [a, b, c]) => s + escalar(V[a], cruz(V[b],
 /** Fecha `{ vertices, faces }` com as faces viradas para fora e a normal por canto, lisa só entre faces que dobram até `vinco` graus. */
 export function solido(vertices, faces, vinco = 30) {
   const F = volume(vertices, faces) < 0 ? faces.map(([a, b, c]) => [a, c, b]) : faces;
-  const d = detalhe();
-  if (d?.normais) return { vertices, faces: F, normais: d.normais(vertices, F, Math.max(vinco, d.vinco ?? 0)) };
   const area = F.map(([a, b, c]) => cruz(menos(vertices[b], vertices[a]), menos(vertices[c], vertices[a]))), un = area.map((n) => unitario(n));
   const de = vertices.map(() => []);
   F.forEach((f, i) => f.forEach((v) => de[v].push(i)));
@@ -28,8 +25,7 @@ export function secao(lados, expoente, fase = 0) {
 }
 
 /** A casca entre seções de mesmo número de pontos, `[[x, y, z]...]` cada, tampada nas duas pontas. */
-export function casca(lista, vinco) {
-  const aneis = detalhe() ? grade(lista).aneis : lista;
+export function casca(aneis, vinco) {
   const n = aneis[0].length, V = aneis.flat(), F = [];
   for (let a = 0; a + 1 < aneis.length; a += 1) for (let i = 0; i < n; i += 1) {
     const j = (i + 1) % n, p = a * n, q = p + n;
@@ -72,12 +68,7 @@ export const espelhar = (s) => ({
 });
 
 /** Uma faixa curva entre duas folhas: `frente[k][i]` e `tras[k][i]`, com k a altura e i o ponto ao longo do arco. Fecha em cima, embaixo e nas duas pontas. */
-export function faixa(deFora, deDentro, vinco) {
-  let frente = deFora, tras = deDentro;
-  if (detalhe()) {
-    const colunas = manter([...frente, ...tras]), linhas = manter(colunas.flatMap((i) => [coluna(frente, i), coluna(tras, i)]));
-    [frente, tras] = [frente, tras].map((folha) => linhas.map((k) => colunas.map((i) => folha[k][i])));
-  }
+export function faixa(frente, tras, vinco) {
   const A = frente.length, n = frente[0].length, V = [...frente.flat(), ...tras.flat()], F = [], de = (folha, k, i) => folha * A * n + k * n + i;
   const quadra = (a, b, c, d) => F.push([a, b, c], [a, c, d]);
   for (let k = 0; k + 1 < A; k += 1) {

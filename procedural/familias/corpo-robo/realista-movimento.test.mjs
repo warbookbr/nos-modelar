@@ -14,7 +14,7 @@ import { mover } from './realista-solidos.js';
 import { contatoDoRealista, montarRealista } from './realista.js';
 
 const ficha = JSON.parse(readFileSync(new URL('./fichas/realista.json', import.meta.url), 'utf8'));
-const robo = montarRealista(ficha);
+const robo = montarRealista(ficha, { carcaca: 'placas' });
 
 describe('o robô realista em movimento', () => {
   it('nada atravessa em repouso, com a mão solta nem em instantes do andar, do virar e do agachar', () => {

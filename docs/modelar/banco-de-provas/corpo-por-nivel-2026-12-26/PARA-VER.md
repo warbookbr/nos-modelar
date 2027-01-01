@@ -17,4 +17,4 @@ Em 2026-12-29 ela pediu para o trabalho seguir sem revisão item a item. Nada da
 | Robô humanoide: sete movimentos em blocos | candidatos; a página sai de `npm run robo -- pagina` | se anda e trabalha como robô |
 | Robô humanoide realista | candidato: a junção por região que ela pediu em 2026-12-30, primeira no júri; a página sai de `npm run robo -- pagina`, no botão "só o realista" | se a forma fica assim; pés, cintura e dedos ainda podem melhorar |
 | Robô de computador e de celular | candidatos: `npm run robo -- exportar gravar` grava os dois; na Unity e no Blender | se as formas ficam assim |
-| Robô intermediário, para personagem principal em computador | candidato: `npm run robo -- exportar principal` grava o arquivo; `npm run robo -- principal ver` desenha ao lado do realista | se a forma fica assim |
+| Robô intermediário, para personagem principal em computador | candidato: `npm run robo -- exportar principal` grava o arquivo; `npm run robo -- leves ver` desenha ao lado do realista | se a forma fica assim |

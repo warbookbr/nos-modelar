@@ -5,17 +5,17 @@
  * camada: rapido
  * teto: 12
  * origem: o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento, e este em dois, para cada arquivo ficar abaixo do teto
- * prova: procedural/familias/corpo-robo/realista-nivel-principal-inteiro.test.mjs, caso "o aro do joelho alargado é achado dentro da canela"
+ * prova: procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso "a canela 5 mm acima é achada dentro da coxa"
  * --- */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { montarNivelPrincipal } from './realista-nivel-principal.js';
-import { contatoDoRealista } from './realista.js';
+import { montarNivel } from './realista-niveis.js';
+import { contatoDoNivel } from './realista-niveis-conferencia.js';
 
-const robo = montarNivelPrincipal(JSON.parse(readFileSync(new URL('./fichas/realista.json', import.meta.url), 'utf8')));
+const robo = montarNivel(JSON.parse(readFileSync(new URL('./fichas/realista.json', import.meta.url), 'utf8')), 'principal');
 
 describe('o nível principal ao virar, nos instantes pares', () => {
   it('não tem peça dentro de outra', () => {
-    expect(contatoDoRealista(robo, { quadros: 1, extremos: true, movimentos: ['virar'], parte: [0, 2] })).toEqual([]);
+    expect(contatoDoNivel(robo, 'principal', { quadros: 1, extremos: true, movimentos: ['virar'], parte: [0, 2] })).toEqual([]);
   });
 });

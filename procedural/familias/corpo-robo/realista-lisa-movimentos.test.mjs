@@ -13,7 +13,7 @@ import { mover } from './realista-solidos.js';
 import { contatoDoRealista, montarRealista } from './realista.js';
 
 const ficha = JSON.parse(readFileSync(new URL('./fichas/realista.json', import.meta.url), 'utf8'));
-const robo = montarRealista(ficha, { carcaca: 'lisa' }), placas = montarRealista(ficha);
+const robo = montarRealista(ficha, { carcaca: 'lisa' }), placas = montarRealista(ficha, { carcaca: 'placas' });
 const com = (nome, d) => robo.blocos.map((q) => (q.nome === nome ? { ...q, ...mover(q, d) } : q));
 /* as do peito ficam em `realista-lisa-peito.test.mjs`, as da cabeça, em `realista-lisa-cabeca.test.mjs`, e as do ombro e do braço, em `realista-lisa-bracos.test.mjs`; as da mão entram aqui, porque é ela que encosta na caixa */
 const DO_PEITO = /^(miolo-do-peito|peito|costas|gola|colar-do-ombro|(painel|tomadas|luzes)-do-flanco|tampas-das-tomadas|saida-de-ar|(vao|tampa|puxador|luz)-da-bateria|moldura-do-sensor|sensor-do-peito)(\.[ED])?$/;

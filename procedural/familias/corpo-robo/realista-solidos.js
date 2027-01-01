@@ -3,7 +3,6 @@
    O perfil varrido e a subdivisão do núcleo trabalham sobre a gaiola e a receita dele; aqui a peça é uma malha direta, e o que se reaproveita é a normal por vinco de `carcaca-solidos.js`. */
 import { cruz, escalar, menos, soma, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
 import { contorno as casco, solido } from './carcaca-solidos.js';
-import { detalhe, grade as gradeDeAneis, lados as ladosDe, manter, vincoDe } from './realista-detalhe.js';
 
 export { casco };
 const VINCO = 40;
@@ -91,9 +90,7 @@ function orelhas(p) {
 }
 
 /* anéis de mesmo número de pontos, ligados e tampados; `plano` é o contorno das tampas no plano, na ordem dos anéis */
-function fechar(lista, contornoPlano, vinco) {
-  let aneis = lista, plano = contornoPlano;
-  if (detalhe()) { const g = gradeDeAneis(aneis, { minimo: 3 }); aneis = g.aneis; plano = g.colunas.map((j) => plano[j]); }
+function fechar(aneis, plano, vinco) {
   const n = aneis[0].length, V = aneis.flat(), F = [], ante = area(plano) > 0;
   for (let a = 0; a + 1 < aneis.length; a += 1) for (let i = 0; i < n; i += 1) {
     const j = (i + 1) % n, p = a * n, q = p + n;
@@ -208,9 +205,8 @@ export function garfo({ centro, eixo = 0, raio, espessura, folga = 2.5, chapa: g
 
 /** O perfil `[[raio, altura]]` girado em torno de `eixo` por `centro`. Aberto, as pontas vão ao eixo; `anel` fecha o perfil sobre si (um aro). */
 export function revolucao(perfil, { centro = [0, 0, 0], eixo = [0, 1, 0], n = 0, anel = false, vinco = 35 } = {}) {
-  const R = Math.max(...perfil.map(([r]) => r)), N = ladosDe(R, n || Math.max(12, Math.min(40, Math.round(R * 0.8)))), B = base(eixo);
-  const todos = anel ? perfil : [[0, perfil[0][1]], ...perfil, [0, perfil.at(-1)[1]]].filter((p, i, l) => !i || Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) > 1e-6);
-  const pts = detalhe() ? manter([todos], { fechada: anel, minimo: 3 }).map((i) => todos[i]) : todos;
+  const R = Math.max(...perfil.map(([r]) => r)), N = n || Math.max(12, Math.min(40, Math.round(R * 0.8))), B = base(eixo);
+  const pts = anel ? perfil : [[0, perfil[0][1]], ...perfil, [0, perfil.at(-1)[1]]].filter((p, i, l) => !i || Math.hypot(p[0] - l[i - 1][0], p[1] - l[i - 1][1]) > 1e-6);
   const V = [], aneis = pts.map(([r, h]) => {
     if (r < 1e-6) { V.push(em(centro, B, 0, 0, h)); return V.length - 1; }
     return Array.from({ length: N }, (_, i) => { const t = (2 * Math.PI * i) / N; V.push(em(centro, B, r * Math.cos(t), r * Math.sin(t), h)); return V.length - 1; });
@@ -224,7 +220,7 @@ export function revolucao(perfil, { centro = [0, 0, 0], eixo = [0, 1, 0], n = 0,
       if (typeof b !== 'number') F.push([va(i), vb(j), vb(i)]);
     }
   }
-  return solido(V, F, vincoDe(N, vinco));
+  return solido(V, F, vinco);
 }
 
 /* o perfil de um disco de raio `r` entre `h0` e `h1` com as bordas redondas */
@@ -259,13 +255,13 @@ export function parafuso({ centro, eixo, raio = 2.8, saliencia = 0.7, n = 6 }) {
 export function cabo(pontos, raio, { lados = 8, passos = 6 } = {}) {
   const linha = curva(pontos, passos), t = linha.map((_, i) => unitario(menos(linha[Math.min(linha.length - 1, i + 1)], linha[Math.max(0, i - 1)])));
   let { u } = base(t[0]);
-  const n = ladosDe(raio, lados, 4);
+  const n = lados;
   const aneis = linha.map((p, i) => {
     /* o referencial anda com a linha sem torcer */
     u = unitario(menos(u, vezes(t[i], escalar(u, t[i])))); const v = cruz(t[i], u);
     return Array.from({ length: n }, (_, k) => { const g = (2 * Math.PI * k) / n; return soma(p, soma(vezes(u, raio * Math.cos(g)), vezes(v, raio * Math.sin(g)))); });
   });
-  return fechar(aneis, circulo([0, 0], raio, n), vincoDe(n, 50));
+  return fechar(aneis, circulo([0, 0], raio, n), 50);
 }
 
 /** A grade: `barras` hastes redondas paralelas a `cima`, numa largura, com a face para `eixo`. */

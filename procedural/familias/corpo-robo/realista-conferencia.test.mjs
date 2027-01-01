@@ -14,7 +14,7 @@ import { contatoComFolga, contatoNoCursoDoPescoco, pecasSoltas, vaosNasEmendas }
 import { montarRealista } from './realista.js';
 
 const ficha = JSON.parse(readFileSync(new URL('./fichas/realista.json', import.meta.url), 'utf8'));
-const robo = montarRealista(ficha);
+const robo = montarRealista(ficha, { carcaca: 'placas' });
 const com = (nome, d) => robo.blocos.map((q) => (q.nome === nome ? { ...q, ...mover(q, d) } : q));
 
 describe('as conferências do robô realista', () => {

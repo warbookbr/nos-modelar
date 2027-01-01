@@ -1,22 +1,21 @@
-/* niveis.mjs — os dois níveis de detalhe do robô realista e o que os compara: os tetos do plano, o contorno na distância da troca, a folga entre as faces planas dos motores e a
+/* niveis.mjs — os dois níveis do pacote do robô realista e o que os compara: os tetos do plano, o contorno na distância da troca, a folga entre as faces planas dos motores e a
  * peça contra peça. Sem arquivo e sem motor de jogo; o pacote e as provas são de `exportar.mjs`. Milímetro. */
 import { cinematicaDireta, lerClipe, prepararEsqueleto } from '../../modulos/movimento/src/cinematica.js';
 import { giroNoEixo, girar, menos, soma, vezes } from '../../modulos/movimento/src/vetor.js';
 import { FRACOES } from '../../modulos/pacote-gltf/src/index.js';
-import { montarNivelCelular } from '../../procedural/familias/corpo-robo/realista-nivel-celular.js';
-import { montarNivelPerto } from '../../procedural/familias/corpo-robo/realista-nivel-perto.js';
+import { TETOS_DOS_NIVEIS, montarNivel } from '../../procedural/familias/corpo-robo/realista-niveis.js';
 
 /* os nomes são os do pacote, que dá a cada um a fração da tela da troca; `superficie` é o material cujo metal e aspereza valem para todos, para o pacote os juntar num só */
 export const NIVEIS = Object.freeze([
-  { nome: 'perto', montar: montarNivelPerto, superficie: null },
-  { nome: 'longe', montar: montarNivelCelular, superficie: 'prata' },
+  { nome: 'perto', superficie: null },
+  { nome: 'longe', superficie: 'prata' },
 ]);
 /* os tetos da seção "Níveis de detalhe" do plano; os bytes são os do arquivo do nível no pacote, sem os clipes, e o nível de perto não tem teto próprio além do perfil */
 export const TETOS_DO_PLANO = Object.freeze({
-  perto: { triangulos: 4500, vertices: 5400, materiais: 3, malhas: 1, bytes: 1024 * 1024 },
-  longe: { triangulos: 1800, vertices: 2250, materiais: 1, malhas: 1, bytes: 150 * 1024 },
+  perto: { ...TETOS_DOS_NIVEIS.perto, bytes: 1024 * 1024 },
+  longe: { ...TETOS_DOS_NIVEIS.longe, materiais: 1, bytes: 150 * 1024 },
 });
-export const niveisDoRobo = (ficha) => NIVEIS.map(({ nome, montar, superficie }) => ({ nome, robo: { ...montar(ficha), superficie } }));
+export const niveisDoRobo = (ficha) => NIVEIS.map(({ nome, superficie }) => ({ nome, robo: { ...montarNivel(ficha, nome), superficie } }));
 
 /** O que passa do teto do plano; `medida` é a de `contagens`. */
 export const acimaDoPlano = (nome, medida) => Object.entries(TETOS_DO_PLANO[nome]).filter(([k, teto]) => medida[k] > teto).map(([k, teto]) => `${nome}: ${k} ${medida[k]} acima de ${teto}`);
@@ -189,7 +188,7 @@ export function variacoesNoCurso(folgas) {
   });
 }
 
-/** As faces cuja folga muda mais de `FOLGA_IGUAL` de um nível para o outro, e as que só um deles tem. */
+/** As faces cuja folga muda mais de `FOLGA_IGUAL` de um robô para o outro, e as que só um deles tem. Vale entre o realista e o principal; nos dois níveis do pacote a parede ao lado do disco anda até a flecha deles, e ali se confere o lugar do disco. */
 export function compararFolgas(a, b) {
   const diferentes = [], soDeUm = [];
   for (const k of [...new Set([...Object.keys(a), ...Object.keys(b)])].sort()) {
