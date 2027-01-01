@@ -14,8 +14,7 @@ import { montarRobo } from './robo.js';
 
 export const PARTES = Object.freeze({ pernas, bracos, tronco });
 /** As carcaças que vestem os mesmos ossos: `placas` é a de sempre e `lisa`, a de volumes contínuos. */
-export const CARCACAS = Object.freeze({ placas: { arranjo: arranjoDoRealista, partes: PARTES }, lisa: { arranjo: arranjoLiso, partes: PARTES_LISAS },
-  'lisa-vazada': { arranjo: (f) => ({ ...arranjoLiso(f), rosto: 'vazado' }), partes: PARTES_LISAS } });
+export const CARCACAS = Object.freeze({ placas: { arranjo: arranjoDoRealista, partes: PARTES }, lisa: { arranjo: arranjoLiso, partes: PARTES_LISAS } });
 const EIXOS = new Map([[0, 'inclinar'], [1, 'girar']]);
 
 /** O esqueleto de motores com os ossos a mais no fim; os 24 primeiros não mudam. */
