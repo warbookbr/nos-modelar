@@ -6,7 +6,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { cinematicaDireta, lerClipe, prepararEsqueleto } from '../../modulos/movimento/src/cinematica.js';
 import { girar, menos, soma, unitario, cruz, vezes } from '../../modulos/movimento/src/vetor.js';
 import { MATERIAIS } from '../../procedural/familias/corpo-robo/realista-arranjo.js';
-import { clipeComDedos, montarRealista } from '../../procedural/familias/corpo-robo/realista.js';
+import { comMaoRelaxada, clipeComDedos, montarRealista } from '../../procedural/familias/corpo-robo/realista.js';
 import * as S from '../../procedural/familias/corpo-robo/realista-solidos.js';
 import { cena, malhaDoObjeto } from '../../procedural/familias/corpo-robo/medidas.js';
 import { empacotar } from '../corpo/pagina.mjs';
@@ -87,10 +87,14 @@ export async function desenharFolhas(folhas, grupos, pasta, { silhuetas = [], ma
 
 const vista = (grupoDe, w, h, alvo, meiaAltura, rumo, cima = 0, titulo = '') => ({ grupo: grupoDe, w, h, alvo, meiaAltura, rumo, cima, titulo });
 
-/** Vistas inteiras, de perto por parte e dos movimentos. */
+/** As peças da mão esquerda sozinhas, com os dedos na pose `{ dedo: [graus por junta] }`. */
+export const maoSozinha = (robo, pose) => posicionar({ ...robo, blocos: robo.blocos.filter((q) => /^(mao|(indicador|medio|anelar|minimo|polegar)-\d)\.E$/.test(q.osso)) }, comMaoRelaxada({ duracao: 1, repete: false, canais: [] }, robo.motores, { E: pose }));
+const RETA = Object.fromEntries(['indicador', 'medio', 'anelar', 'minimo', 'polegar'].map((d) => [d, [0, 0, 0]])), CURVA = { indicador: [12, 18, 12], medio: [16, 22, 14], anelar: [20, 25, 16], minimo: [24, 28, 18], polegar: [10, 15, 12] };
+
+/** Vistas inteiras, de perto por parte, dos movimentos e da mão sozinha, em que se vê o que o braço e a coxa escondem. */
 export async function ver(pasta, carcaca) {
   const robo = montarRealista(carregarFicha('realista'), { carcaca });
-  const grupos = { parado: postas(robo) };
+  const grupos = { parado: postas(robo), reta: maoSozinha(robo, RETA), curva: maoSozinha(robo, CURVA) };
   for (const [nome, id, t] of [['andar', 'andar', 0.05], ['agachar', 'agachar', 0.5], ['pegar', 'pegar', 0.62], ['medir', 'medir', 0.5], ['virar', 'virar', 0.3]]) grupos[nome] = postas(robo, id, t);
   const P = (rumo, titulo) => vista('parado', 430, 780, [0, 650, 0], 690, rumo, 3, titulo);
   const perto = (alvo, meia, lista) => lista.map(([rumo, titulo, cima = 6]) => vista('parado', 560, 640, alvo, meia, rumo, cima, titulo));
@@ -99,6 +103,7 @@ export async function ver(pasta, carcaca) {
     pernas: [perto([0, 360, 0], 390, [[0, 'frente'], [-40, 'três quartos'], [-90, 'lado'], [150, 'atrás']])],
     bracos: [perto([180, 780, 0], 340, [[0, 'frente'], [60, 'de fora'], [140, 'atrás']]), perto([170, 505, 10], 90, [[-90, 'palma'], [60, 'dorso'], [0, 'frente']])],
     tronco: [perto([0, 1050, 0], 280, [[0, 'frente'], [-40, 'três quartos'], [-90, 'lado'], [180, 'costas']])],
+    mao: [[['reta', 90, 0, 'dorso'], ['reta', -90, 0, 'palma'], ['reta', 0, 0, 'lado do polegar']], [['curva', 50, 15, 'três quartos'], ['curva', -40, 10, 'palma, curva'], ['curva', 180, 5, 'atrás']]].map((l) => l.map(([g, rumo, cima, titulo]) => vista(g, 560, 700, [168, 500, 12], 84, rumo, cima, titulo))),
     movimentos: [[['andar', -90], ['andar', -35], ['agachar', -60], ['pegar', -45], ['medir', 35], ['virar', 0]].map(([g, rumo]) => vista(g, 380, 640, [0, 620, 80], 700, rumo, 6, g))],
   }, grupos, pasta);
 }
@@ -115,6 +120,8 @@ export async function comparar(pasta) {
   return desenharFolhas({
     'comparar-inteiro': [[...par(420, 760, [0, 650, 0], 690, 0, 3, 'frente'), ...par(420, 760, [0, 650, 0], 690, -35, 3, 'três quartos')], [...par(420, 760, [0, 650, 0], 690, -90, 3, 'lado'), ...par(420, 760, [0, 650, 0], 690, 180, 3, 'costas')]],
     'comparar-quadril': [[...par(560, 700, [0, 640, 0], 270, 0, 4, 'frente'), ...par(560, 700, [0, 640, 0], 270, -35, 8, 'três quartos')], [...par(560, 700, [0, 640, 0], 270, -90, 4, 'lado'), ...par(560, 700, [0, 640, 0], 270, 150, 8, 'atrás')]],
+    'comparar-cabeca': [[...par(560, 600, [0, 1175, 0], 150, 0, 3, 'frente'), ...par(560, 600, [0, 1175, 0], 150, -38, 8, 'três quartos')], [...par(560, 600, [0, 1175, 0], 150, -90, 3, 'lado'), ...par(560, 600, [0, 1175, 0], 150, 145, 12, 'atrás')]],
+    'comparar-tronco': [[...par(560, 700, [0, 1000, 0], 230, 0, 4, 'frente'), ...par(560, 700, [0, 1000, 0], 230, -35, 8, 'três quartos')], [...par(560, 700, [0, 1000, 0], 230, -90, 4, 'lado'), ...par(560, 700, [0, 1000, 0], 230, 160, 8, 'atrás')]],
     'comparar-poses': [[...par(420, 640, [0, 620, 80], 700, -60, 6, 'andar', '-andar'), ...par(420, 640, [0, 620, 80], 700, -60, 6, 'agachar', '-agachar')], [...par(420, 640, [0, 620, 80], 700, -45, 6, 'pegar', '-pegar'), ...par(420, 640, [0, 620, 80], 700, 130, 6, 'pegar, de trás', '-pegar')]],
   }, grupos, pasta);
 }

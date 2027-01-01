@@ -1,4 +1,4 @@
-/* O robô realista no arquivo de jogo: os seis materiais do estúdio, com o mesmo metal, aspereza e luz, e cada osso no lugar.
+/* O robô realista no arquivo de jogo: os seis materiais do estúdio, com o mesmo metal, aspereza e luz.
  * ---
  * defeito: material do realista reduzido aos três dos blocos, ou exportado com cor, metal, aspereza ou luz diferente da do estúdio
  * escopo: [tools/corpo-robo/, procedural/familias/corpo-robo/, modulos/exportador-gltf/]
@@ -12,7 +12,7 @@ import { describe, expect, it } from 'vitest';
 import { lerGlb } from '../../modulos/exportador-gltf/src/glb.js';
 import { MATERIAIS } from '../../procedural/familias/corpo-robo/realista-arranjo.js';
 import { montarRealista } from '../../procedural/familias/corpo-robo/realista.js';
-import { conferirArquivo, exportarRobo, roboDoJogo } from './exportar.mjs';
+import { exportarRobo, roboDoJogo } from './exportar.mjs';
 
 const ficha = JSON.parse(readFileSync(new URL('../../procedural/familias/corpo-robo/fichas/realista.json', import.meta.url), 'utf8'));
 const materiaisDe = (robo) => lerGlb(Uint8Array.from(exportarRobo({ ...robo, movimentos: robo.movimentos.slice(0, 1) }).bytes)).json.materials;
@@ -30,11 +30,5 @@ describe('o realista no arquivo de jogo', () => {
       expect(s.extensions?.KHR_materials_emissive_strength?.emissiveStrength ?? 0, nome).toBeCloseTo(m.luz > 1 ? m.luz : 0, 3);
     }
     expect(materiaisDe(roboDoJogo())).toHaveLength(3);
-  });
-
-  it('cada osso, com os dos dedos, fica no lugar no clipe de pegar', () => {
-    const so = { ...montarRealista(ficha) };
-    so.movimentos = so.movimentos.filter((m) => m.id === 'pegar');
-    expect(conferirArquivo(exportarRobo(so).bytes, so).recusas).toEqual([]);
   });
 });

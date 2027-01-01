@@ -212,3 +212,48 @@ O crítico leu a lisa como outro robô do mesmo tipo, e não como cópia. A nota
 - A emenda da coxa lia como dois cilindros empilhados com vão de 3 mm e borda de 3. Com vão de 2 e borda de 1,2 lê como linha.
 - Fica diferente da referência a bacia estreita: com 170 mm entre os quadris, sobram 79 mm para a bacia entre as pernas. Alargar pede outra distância entre os quadris, que muda o esqueleto e todos os movimentos.
 - A cintura ainda aparece alta, porque o peito de placas acaba acima dela. Isso se resolve com o peito liso.
+
+## Carcaça lisa, peito, flancos, costas e gola, 2026-12-31
+
+Segunda região. O robô inteiro fica com 97.128 triângulos e 477 peças.
+
+| Desenho | Proximidade das referências, um crítico, só o tronco |
+|---|---|
+| lisa, antes da correção | 5,5 |
+| placas | 3,5 |
+
+O crítico voltou a ler a lisa como outro robô do mesmo tipo. A nota é da montagem anterior à correção.
+
+- Com a base quase da largura do peito, o tronco lia como barril. A base foi de 160 para 136 mm e o vinco subiu 14 mm.
+- O flanco escuro lia como vão entre as cascas. Claro e rebaixado, com as tomadas maiores, lê como painel.
+- A placa dividia todo quadrado pela mesma diagonal, e no alto do ombro, onde as colunas se inclinam, um lado só ganhava dobras de sombra. `placa` ganhou `diagonalCurta`, desligada por padrão, e `realista-lisa-peito.test.mjs` compara a sombra dos dois lados.
+- A gola que cobria só a frente acabava em ponta e deixava ver um vão atrás. Agora dá a volta inteira.
+- A coluna da cintura ficou solta do peito por 1,7 mm, o que `conferir` achou; o travessão entra 6 mm no tronco.
+
+## Carcaça lisa, cabeça, pescoço e gola, 2026-12-31
+
+Terceira região, antes dos braços, porque a pessoa apontou a cabeça como a maior diferença. O robô inteiro fica com cerca de 97.000 triângulos e 454 peças.
+
+| Desenho | Proximidade das referências, um crítico, só a cabeça e o pescoço |
+|---|---|
+| lisa, antes da correção | 6 |
+| placas | 3 |
+
+O crítico leu a lisa como outro robô do mesmo tipo com a luz âmbar e com a azul clara, que aproxima mais. A nota é da montagem anterior à correção.
+
+- O casco é um volume só, largo na aba e estreito no queixo. Com a aba quase horizontal sobre um bloco recuado, lia como boina; com a barriga subindo na diagonal do queixo até a ponta de trás, lê como casco.
+- Em borracha o casco perdia a forma; em preto com brilho, a curva aparece.
+- O contorno do rosto medido em linha reta fazia bico na lateral, onde a superfície vira. Medido sobre a curva da seção, não faz.
+- O vidro ondulava porque cada altura do casco tinha a frente escrita à mão; com a frente numa curva só, fica liso.
+- O pescoço de placas tem dois braços que saem da cabeça para fora. Na lisa a cabeça desce como língua entre duas faces do pescoço, que fica largo e fecha a fresta.
+- `conferir` achou a gola 0,4 mm dentro do anel do giro, uma fresta sob o queixo e o queixo 0,8 mm no pescoço com a cabeça toda baixa. `realista-lisa-cabeca.test.mjs` cobre os três.
+- A pessoa lembrou que as referências têm o rosto vazado e pediu para comparar. A versão vazada, na época `--carcaca=lisa-vazada`, tira o vidro e a nuca, fecha a cúpula por baixo e leva a cabeça pelo queixo até o eixo. A parede de cada lado é um corte fechado por altura; feita com `placa`, a face de dentro, que ali é um leque escondido, aparecia amassada.
+- A pessoa ficou com a vazada, que passou a ser a cabeça da `lisa`. Entre a parede e a cúpula havia um degrau de sombra: o fundo plano da cúpula entrava na normal da barriga. O fundo agora é recuado atrás de uma beirada de 7 mm, e as pontas da parede mergulham na cúpula e no queixo.
+- Ombros e braços, em 2027-01-01. A capa do ombro é uma malha só, tirada de um disco de eixo z fundido na manga de eixo y, com o vão do motor aberto para o lado do tronco. Na primeira montagem a fusão estufava a face e cobria metade da tampa; a manga passou a começar 36 mm abaixo do eixo. Pontos com espaço igual ao longo da volta deixavam o canto enrugado, e agora eles se juntam onde a curva dobra.
+- O colar claro do ombro nasceu no osso que gira e batia no peito, no flanco e nas costas. Passou para o tronco, em volta do motor de inclinar, e o aro preto de placas saiu.
+- Os oito movimentos não levam as juntas ao fim do curso. `cursoLivre` mede a faixa a partir do repouso: o ombro abre 30 graus (20 na de placas) e o cotovelo dobra 120 (105), e o limite declarado na ficha é maior nos dois.
+- Mãos, em 2027-01-01. Com o tambor da junta preto, o dorso da mão virava faixas pretas e claras; o tambor passou a claro e o escuro ficou na palma, na ponta dos dedos, nos pinos e na base do polegar. O dorso de beirada reta encostava no tambor do dedo inclinado e a mão travava aos 10 graus, e a conferência de 3 graus fora da pose não mostrou; agora a beirada acompanha a inclinação de cada dedo e `realista-lisa-maos.test.mjs` percorre o curso inteiro. Um corpo de ponta plana junto do tambor deixa passar luz; a falange avança em volta dele do lado do dorso.
+- O recorte da capa do ombro em rampa deixava o motor de girar aparecer em cacos; virou um degrau logo abaixo do flange, com o mesmo curso.
+- Mão isolada, em 2027-01-01. A pessoa achou a mão estranha, e as folhas só a mostravam com o braço e a coxa; `robo -- realista ver` passou a ter a folha `mao`, com ela sozinha. Nessa vista apareceram o polegar solto da palma, os três gomos curtos por dedo e a almofada que parecia colada. Saíram o tambor e a almofada. A pessoa sugeriu junções como as da corrente de moto: cada dedo virou uma falange com duas placas e um pino em cada ponta, e uma ponta longa em curva. A junta 3 dos quatro dedos continua no esqueleto sem peça; no polegar as três giram peça.
+- Acabamento da mão, em 2027-01-01, com cinco pontos aceitos pela pessoa. A falange, que era corpo mais duas placas, virou uma malha só, com garfo nas duas pontas; a emenda com a cabeça da junta tinha abas enquanto seguia a altura de cada coluna e ficou reta com um recuo único. O amassado do dorso ao lado do indicador vinha do vale cruzando as colunas da malha; as colunas passaram a andar com as nervuras. O punho trocou a gola escura por um anel claro e estreito, a palma dos dedos ficou escura, e cada dedo tem as próprias medidas. Os eixos e os cursos não mudaram. Para caber no teto dos braços, as tampas do ombro e do cotovelo perderam a borda que não aparecia. O teste do pegar passou do teto porque as medidas levavam os vértices do robô inteiro a cada instante; agora só levam os da peça lida, e as medidas dos 16 movimentos saem idênticas em um sexto do tempo.
+- Direção dos dedos, em 2027-01-01. A pessoa perguntou se os dedos eram mesmo meio na vertical: os quatro pendiam de 10 a 13 graus para longe do polegar, inclinação posta para as pontas irem por baixo da caixa. Na carcaça lisa passaram a abrir em leque, -4, 0, 4 e 8 graus, com poses próprias achadas por varredura: as quatro pontas e o polegar ficam a menos de 2 mm da caixa sem entrar, e a ponta do polegar direito, que entrava 0,06 mm desde antes, saiu. Com o braço caído, a curva de descanso do médio e do anelar é limitada pela coxa. A de placas não muda. A pega da mão lisa não tinha teste de pontas e ganhou um em `realista-lisa-maos.test.mjs`.

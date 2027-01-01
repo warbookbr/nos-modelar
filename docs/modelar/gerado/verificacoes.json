@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 1056,
+  "verificacoes": 1063,
   "gates": 46,
-  "testes": 1010,
-  "completas": 279,
+  "testes": 1017,
+  "completas": 286,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -2787,13 +2787,115 @@
    }
   },
   {
+   "id": "procedural/familias/corpo-robo/realista-lisa-bracos.test",
+   "caminho": "procedural/familias/corpo-robo/realista-lisa-bracos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "capa do ombro que bate no motor ou no flange antes, braço que trava o antebraço, tampa do ombro encoberta pela capa, peça do braço solta",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a quarta região da carcaça lisa, em 2027-01-01; a capa cobria metade da tampa do ombro, e os movimentos prontos não mostravam até onde a junta vai",
+    "prova": "procedural/familias/corpo-robo/realista-lisa-bracos.test.mjs, caso \"a tampa do ombro aparece na volta inteira, e 1,5 mm mais funda ela some em parte\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-lisa-cabeca.test",
+   "caminho": "procedural/familias/corpo-robo/realista-lisa-cabeca.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "cabeça ou anel do giro que entra na gola, contorno de luz afundado na moldura, fresta entre a cabeça e o pescoço, peça que tapa a abertura do rosto",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "a terceira região da carcaça lisa, em 2026-12-31; a gola entrava 0,4 mm no anel do giro, e pela fresta do pescoço se via o peito",
+    "prova": "procedural/familias/corpo-robo/realista-lisa-cabeca.test.mjs, caso \"gira e inclina o curso inteiro sem encostar, e a gola 4 mm mais alta bate no giro\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-lisa-maos.test",
+   "caminho": "procedural/familias/corpo-robo/realista-lisa-maos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "dorso, palma ou falange da mão lisa que trava o dedo antes do limite, peça da mão solta, fresta no nó do dedo por onde passa a luz, pose dos dedos que não alcança a caixa",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a última região da carcaça lisa, em 2027-01-01; o dorso reto encostava no nó do dedo inclinado, a mão travava aos 10 graus, e a conferência de 3 graus não mostrou",
+    "prova": "procedural/familias/corpo-robo/realista-lisa-maos.test.mjs, caso \"os dedos dobram o curso inteiro, e com o dorso 2 mm mais baixo o primeiro nó trava\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-lisa-movimentos.test",
+   "caminho": "procedural/familias/corpo-robo/realista-lisa-movimentos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "coxa ou bacia da carcaça lisa que entra na vizinha ou nos dedos ao agachar ou pegar",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a carcaça lisa pedida pela pessoa em 2026-12-31, no plano do robô humanoide; saiu de `realista-lisa.test.mjs`, que passava do teto com vários testes ao mesmo tempo",
+    "prova": "procedural/familias/corpo-robo/realista-lisa-movimentos.test.mjs, a coxa 4 mm para dentro como defeito"
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-lisa-pegar.test",
+   "caminho": "procedural/familias/corpo-robo/realista-lisa-pegar.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "pele da carcaça lisa que muda a palma ou a sola e faz o movimento de pegar ser recusado",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a carcaça lisa pedida pela pessoa em 2026-12-31, no plano do robô humanoide; saiu de `realista-lisa-movimentos.test.mjs`, que passava do teto com vários testes ao mesmo tempo",
+    "prova": "procedural/familias/corpo-robo/realista-lisa-pegar.test.mjs, a palma esquerda 12 mm para fora como defeito"
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-lisa-peito.test",
+   "caminho": "procedural/familias/corpo-robo/realista-lisa-peito.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "peito ou flanco que entra no ombro ou no braço, dobra de sombra só num lado da casca",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "10",
+    "origem": "a segunda região da carcaça lisa, em 2026-12-31; a dobra no alto do ombro só o desenho mostrou",
+    "prova": "procedural/familias/corpo-robo/realista-lisa-peito.test.mjs, caso \"o peito e as costas têm a mesma sombra dos dois lados, e a placa inclinada com a diagonal fixa não tem\""
+   }
+  },
+  {
    "id": "procedural/familias/corpo-robo/realista-lisa.test",
    "caminho": "procedural/familias/corpo-robo/realista-lisa.test.mjs",
    "tipo": "teste",
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "carcaça que muda osso ou motor comum, peça aberta, do avesso ou fora da cota, coxa que entra na bacia ou nos dedos, disco do quadril afundado na coxa, cabo com a ponta no ar",
+    "defeito": "carcaça que muda osso ou motor comum, peça aberta, do avesso ou fora da cota, disco do quadril afundado na coxa, peça da cintura solta",
     "escopo": [
      "procedural/familias/corpo-robo/"
     ],
@@ -8662,6 +8764,25 @@
     "teto": "12",
     "origem": "a entrega da fatia 1 do plano do robô humanoide, 2026-12-29",
     "prova": "tools/corpo-robo/corpo-robo.test.mjs, caso \"a página é um arquivo só, com os dois robôs e os oito movimentos\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/exportar-realista-ossos.test",
+   "caminho": "tools/corpo-robo/exportar-realista-ossos.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "osso do realista exportado fora do lugar, sobretudo os dos dedos, que os blocos não têm",
+    "escopo": [
+     "tools/corpo-robo/",
+     "procedural/familias/corpo-robo/",
+     "modulos/exportador-gltf/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o nível realista do plano do robô humanoide; saiu de `exportar-realista.test.mjs`, que passava do teto com vários testes ao mesmo tempo",
+    "prova": "tools/corpo-robo/exportar-realista-ossos.test.mjs, o arquivo conferido contra o robô com um dedo 10 mm fora do lugar"
    }
   },
   {

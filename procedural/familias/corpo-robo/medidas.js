@@ -49,7 +49,8 @@ export function cena(robo, mov) {
     prep,
     em(t) {
       const corpo = cinematicaDireta(prep, leitor.postura(t));
-      const pecas = robo.blocos.map((p) => { const m = levar(robo, prep, corpo, p.osso); return { peca: p, giro: m.giro, vertices: p.vertices.map(m.ponto), ponto: m.ponto }; });
+      /* os vértices só são levados quando alguém os lê: o peso usa as solas e a palma usa as mãos, e levar o robô inteiro a cada instante era quase todo o tempo das medidas */
+      const pecas = robo.blocos.map((p) => { const m = levar(robo, prep, corpo, p.osso); let postos; return { peca: p, giro: m.giro, get vertices() { return (postos ??= p.vertices.map(m.ponto)); }, ponto: m.ponto }; });
       return { corpo, pecas, objetos: objetos.map((f) => f(t, corpo)) };
     },
   };

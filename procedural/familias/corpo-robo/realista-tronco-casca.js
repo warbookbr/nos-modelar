@@ -55,9 +55,10 @@ const comprimento = (f) => Array.from({ length: 9 }, (_, i) => f(i / 8)).reduce(
  * Uma placa sobre o loft `L`. `u0` e `u1` são as beiradas laterais (número ou função de `h`), `h0` e `h1` as de baixo e de cima (número ou função de `s`, de 0 a 1 entre u0 e u1).
  * Fora do anel, as costas da placa são um leque até o meio do contorno de dentro, escondido no corpo, para não gastar triângulo no que não se vê.
  * `onde` troca as beiradas por uma função `(s, t) => [u, h]`, e `se` e `te` são paradas a mais da malha.
+ * `diagonalCurta` divide cada quadrado da face pela diagonal menor: é para a placa cujas colunas se inclinam muito, em que a diagonal fixa deixa uma dobra só de um lado.
  * A face de fora fica a `fora` mm da superfície (número ou função de `s, t`) e a placa tem `grossura` mm. `volta` fecha a placa em anel. `n` e `m` são as divisões.
  */
-export function placa(L, { u0 = 0, u1 = 1, h0, h1, fora = 0, grossura = 6, borda = 3, n = 10, m = 8, volta = false, onde = null, se = [], te = [], degraus = 3 }) {
+export function placa(L, { u0 = 0, u1 = 1, h0, h1, fora = 0, grossura = 6, borda = 3, n = 10, m = 8, volta = false, onde = null, se = [], te = [], degraus = 3, diagonalCurta = false }) {
   const emST = onde ?? ((s, t) => {
     const base = valor(h0, s), topo = valor(h1, s), h = misto(base, topo, t);
     return [volta ? s : misto(valor(u0, h), valor(u1, h), s), h];
@@ -81,7 +82,8 @@ export function placa(L, { u0 = 0, u1 = 1, h0, h1, fora = 0, grossura = 6, borda
   const voltas = volta ? I : I - 1;
   for (let i = 0; i < voltas; i += 1) {
     for (let j = 0; j + 1 < J; j += 1) {
-      quadra(id(0, i, j), id(0, i + 1, j), id(0, i + 1, j + 1), id(0, i, j + 1));
+      const [a, b, c, d] = [id(0, i, j), id(0, i + 1, j), id(0, i + 1, j + 1), id(0, i, j + 1)], longe = (p, q) => Math.hypot(...menos(V[p], V[q]));
+      if (diagonalCurta && longe(b, d) < longe(a, c) - 1e-6) quadra(b, c, d, a); else quadra(a, b, c, d);
       if (volta) quadra(id(1, i + 1, j), id(1, i, j), id(1, i, j + 1), id(1, i + 1, j + 1));
     }
     quadra(id(1, i, 0), id(1, i + 1, 0), id(0, i + 1, 0), id(0, i, 0));

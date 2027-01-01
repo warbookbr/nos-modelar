@@ -5,6 +5,7 @@ import { validarEsqueleto } from '../../../modulos/movimento/src/validar.js';
 import { GRAU, arredondar, giroNoEixo } from '../../../modulos/movimento/src/vetor.js';
 import { arranjoDoRealista, pecasDosMotores } from './realista-arranjo.js';
 import { bracos } from './realista-bracos.js';
+import { DEDOS, SOLTA } from './realista-dedos.js';
 import { pernas } from './realista-pernas.js';
 import { tronco } from './realista-tronco.js';
 import { PARTES_LISAS, arranjoLiso } from './realista-lisa.js';
@@ -13,7 +14,7 @@ import { LIMITE, entradas, entradasNoCorpo, instantesExtremos, prepararContato }
 import { montarRobo } from './robo.js';
 
 export const PARTES = Object.freeze({ pernas, bracos, tronco });
-/** As carcaças que vestem os mesmos ossos: `placas` é a de sempre e `lisa`, a de volumes contínuos. */
+/** As carcaças que vestem os mesmos ossos: `placas` é a de sempre e `lisa`, a de volumes contínuos, com os quatro dedos em leque e as poses deles no arranjo. */
 export const CARCACAS = Object.freeze({ placas: { arranjo: arranjoDoRealista, partes: PARTES }, lisa: { arranjo: arranjoLiso, partes: PARTES_LISAS } });
 const EIXOS = new Map([[0, 'inclinar'], [1, 'girar']]);
 
@@ -28,14 +29,6 @@ export function esqueletoRealista(motores, arranjo) {
   });
 }
 
-/* quanto cada falange fecha com a mão solta, em graus: os dedos de trás fecham mais e o polegar encosta na mão */
-const SOLTA = { indicador: [10, 18, 14], medio: [14, 22, 16], anelar: [17, 25, 17], minimo: [20, 28, 19], polegar: [8, 14, 14] };
-
-/* a mão que leva o medidor: os dedos deitam sobre o topo dele e o polegar aperta por cima; a palma não o alcança, pelo lugar que o movimento dá a ele */
-export const SEGURA = { indicador: [55, 14, 0], medio: [55, 14, 0], anelar: [55, 15, 0], minimo: [40, 10, 0], polegar: [35, -4, 15] };
-
-/* as mãos na caixa: a palma fica no lado, os quatro dedos vão por baixo da borda de baixo e o polegar aperta a face da frente */
-export const ABRACA = { indicador: [-5, 56, 83], medio: [10, 88, 80], anelar: [54, 67, 32], minimo: [80, 57, 33], polegar: [0, 6, 87] };
 const FECHA_EM = 0.3;
 
 /* os dedos retos até o instante `de`, chegando à pose `FECHA_EM` segundos depois */
@@ -49,11 +42,11 @@ function comMaoQueFecha(clipe, esqueleto, de, pose) {
   return { ...clipe, canais: [...clipe.canais, ...canais] };
 }
 
-/** O clipe com a mão solta nos ossos dos dedos que ele não cita; `maos` troca a pose de um lado (`{ D: SEGURA }`). */
-export function comMaoRelaxada(clipe, esqueleto, maos = {}) {
+/** O clipe com a mão em `solta` nos ossos dos dedos que ele não cita; `maos` troca a pose de um lado (`{ D: pose }`). */
+export function comMaoRelaxada(clipe, esqueleto, maos = {}, solta = SOLTA) {
   const citados = new Set(clipe.canais.map((c) => c.osso));
   const canais = esqueleto.ossos.flatMap((o) => {
-    const [, dedo, i, lado] = o.nome.match(/^(\w+)-(\d)\.([ED])/) ?? [], pose = maos[lado] ?? SOLTA;
+    const [, dedo, i, lado] = o.nome.match(/^(\w+)-(\d)\.([ED])/) ?? [], pose = maos[lado] ?? solta;
     if (!pose[dedo] || citados.has(o.nome)) return [];
     const q = giroNoEixo(Object.values(o.eixos)[0], pose[dedo][i - 1] * GRAU).map((v) => arredondar(v));
     return [{ osso: o.nome, caminho: 'rotacao', interpolacao: 'linear', tempos: [0, clipe.duracao], valores: [q, q] }];
@@ -61,8 +54,11 @@ export function comMaoRelaxada(clipe, esqueleto, maos = {}) {
   return { ...clipe, canais: [...clipe.canais, ...canais] };
 }
 
-/** O clipe de um movimento com os dedos: no pegar ficam retos até as palmas apertarem e então abraçam a caixa, no medir a direita segura o medidor e no resto a mão fica solta. */
-export const clipeComDedos = (mov, esqueleto) => (mov.palmas ? comMaoQueFecha(mov.clipe, esqueleto, mov.palmas.de, ABRACA) : comMaoRelaxada(mov.clipe, esqueleto, mov.medicao ? { D: SEGURA } : {}));
+/** O clipe de um movimento com os dedos: no pegar ficam retos até as palmas apertarem e então abraçam a caixa, no medir a direita segura o medidor e no resto a mão fica solta. As poses são as que o movimento traz em `dedos`. */
+export function clipeComDedos(mov, esqueleto) {
+  const { solta, segura, abraca } = mov.dedos ?? DEDOS;
+  return mov.palmas ? comMaoQueFecha(mov.clipe, esqueleto, mov.palmas.de, abraca) : comMaoRelaxada(mov.clipe, esqueleto, mov.medicao ? { D: segura } : {}, solta);
+}
 
 /* o que as medidas leem: a cor diz a densidade e quem é a sola */
 const cor = (q) => (q.motor ? 'motor' : q.nome.startsWith('sola') ? 'sola' : 'carcaca');
@@ -76,7 +72,9 @@ export function pecasDoRealista(ficha, motores, arranjo = arranjoDoRealista(fich
 export function montarRealista(ficha, { carcaca = 'placas' } = {}) {
   if (!Object.hasOwn(CARCACAS, carcaca)) throw new Error(`carcaça desconhecida "${carcaca}"; aceitas: ${Object.keys(CARCACAS).join(', ')}`);
   const { partes, arranjo: arranjar } = CARCACAS[carcaca], robo = montarRobo(ficha), arranjo = arranjar(ficha), motores = esqueletoRealista(robo.motores, arranjo);
-  return { ...robo, motores, arranjo, deMotores: robo.motores, blocos: pecasDoRealista(ficha, motores, arranjo, partes), materiais: true };
+  /* a carcaça com poses próprias dos dedos as leva em cada movimento, que é o que toda medida e toda vista recebem */
+  const movimentos = arranjo.dedos ? robo.movimentos.map((m) => ({ ...m, dedos: arranjo.dedos })) : robo.movimentos;
+  return { ...robo, movimentos, motores, arranjo, deMotores: robo.motores, blocos: pecasDoRealista(ficha, motores, arranjo, partes), materiais: true };
 }
 
 /** As medidas dos movimentos que existem, sobre as peças do realista. A entrada de peça e de objeto é a de `realista-contato.js`. */
@@ -108,7 +106,7 @@ export function foraDoVolume(ficha, arranjo, nome, pecas = PARTES[nome](ficha, a
 export function contatoDoRealista(robo, { quadros = 20, extremos = false, movimentos = robo.movimentos.map((m) => m.id), pecas = robo.blocos, parte: [de, cada] = [0, 1] } = {}) {
   const prep = prepararEsqueleto(robo.motores), preparadas = prepararContato(robo.motores.ossos, pecas), pior = new Map();
   const juntar = (onde, lista) => { for (const x of lista) { const k = `${x.a} | ${x.b}`, antes = pior.get(k); if (!antes || x.mm > antes.mm) pior.set(k, { ...x, onde }); } };
-  const solto = lerClipe(prep, comMaoRelaxada({ duracao: 1, repete: false, canais: [] }, robo.motores));
+  const solto = lerClipe(prep, comMaoRelaxada({ duracao: 1, repete: false, canais: [] }, robo.motores, {}, robo.arranjo?.dedos?.solta));
   juntar('repouso', entradas(preparadas, prep, null));
   juntar('mão solta', entradas(preparadas, prep, solto.postura(0)));
   for (const id of movimentos) {
