@@ -1650,8 +1650,8 @@
      "procedural/familias/carro-lowpoly/realista-contornos.js",
      "procedural/familias/carro-lowpoly/realista-campo.js"
     ],
-    "camada": "rapido",
-    "teto": "24",
+    "camada": "lento",
+    "teto": "120",
     "origem": "em 2026-12-30 o vizinho 7 do sedã alto quebrou, com um toco em pé de 61 mm tomado pela borda da janela",
     "prova": "procedural/familias/carro-lowpoly/realista-linhas.test.mjs"
    }

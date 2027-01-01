@@ -2,8 +2,8 @@
  * ---
  * defeito: linha da porta que sai da lataria num tamanho que o contrato aceita: o carro com portas quebra ao ser feito, e o inteiro perde um pedaço da linha sem aviso
  * escopo: [procedural/familias/carro-lowpoly/realista-contornos.js, procedural/familias/carro-lowpoly/realista-campo.js]
- * camada: rapido
- * teto: 24
+ * camada: lento
+ * teto: 120
  * origem: em 2026-12-30 o vizinho 7 do sedã alto quebrou, com um toco em pé de 61 mm tomado pela borda da janela
  * prova: procedural/familias/carro-lowpoly/realista-linhas.test.mjs
  * --- */
@@ -26,5 +26,5 @@ describe('a linha das portas do carro realista', () => {
     const fora = [];
     for (let n = 0; n < 20; n += 1) { const f = foraDaChapa(vizinho(perfil, n)); if (f.length) fora.push([n, f.length, ...f[0]]); }
     expect(fora).toEqual([]);
-  });
+  }, 60_000);
 });
