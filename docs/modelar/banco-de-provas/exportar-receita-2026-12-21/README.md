@@ -1,6 +1,6 @@
 # Exportar a receita para o nos — as medidas
 
-Provas do plano [exportar a receita para o nos, com a lista de pendências para a IA](../../planos/2026-12-21-exportar-receita-para-o-nos.md).
+Provas do plano [exportar a receita para o nos, com a lista de pendências para a IA](../../planos/rascunhos/2026-12-21-exportar-receita-para-o-nos.md).
 
 ## Decisão Agent-First
 

@@ -84,7 +84,7 @@ robótico, e `npm run lugar -- <peça>` diz em que etapa cada uma está. Os gate
 vez por `npm run gates`, e `reguas:check` reprova quando a lista local e a do CI
 divergem.
 
-Planos ativos: <!-- planos-ativos:inicio -->[Exportar a receita para o nos, com a lista de pendências para a IA](docs/modelar/planos/2026-12-21-exportar-receita-para-o-nos.md), [Corpo e rosto por nível](docs/modelar/planos/2026-12-26-corpo-por-nivel.md), [Contrato da pessoa e lote de prova](docs/modelar/planos/2026-12-26-contrato-da-pessoa.md), [Pacote pronto para o jogo](docs/modelar/planos/2026-12-26-pacote-para-o-jogo.md), [Movimento de pessoa viva](docs/modelar/planos/2026-12-29-movimento-de-pessoa-viva.md), [Robô humanoide](docs/modelar/planos/2026-12-29-robo-humanoide.md) e [O gerador de carro faz lataria de chapa curva](docs/modelar/planos/2026-12-27-lataria-curva-no-gerador-de-carro.md).<!-- planos-ativos:fim -->
+Planos ativos: <!-- planos-ativos:inicio -->[Corpo e rosto por nível](docs/modelar/planos/2026-12-26-corpo-por-nivel.md), [Contrato da pessoa e lote de prova](docs/modelar/planos/2026-12-26-contrato-da-pessoa.md), [Pacote pronto para o jogo](docs/modelar/planos/2026-12-26-pacote-para-o-jogo.md), [Movimento de pessoa viva](docs/modelar/planos/2026-12-29-movimento-de-pessoa-viva.md), [Robô humanoide](docs/modelar/planos/2026-12-29-robo-humanoide.md) e [O gerador de carro faz lataria de chapa curva](docs/modelar/planos/2026-12-27-lataria-curva-no-gerador-de-carro.md).<!-- planos-ativos:fim -->
 
 Já fecharam [ajustes no núcleo dos veículos](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-30;
 Já fecharam [veículos de referência livre](./docs/modelar/decisoes/PLANOS-ENCERRADOS.md) em 2026-10-20; [objetos externos

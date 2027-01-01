@@ -1271,7 +1271,6 @@
 
 ## docs/modelar/planos/
 
-- `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
 - `2026-12-26-contrato-da-pessoa.md` — Contrato da pessoa e lote de prova
 - `2026-12-26-corpo-por-nivel.md` — Corpo e rosto por nível: o ombro primeiro, depois o corpo sem roupa
 - `2026-12-26-pacote-para-o-jogo.md` — Pacote pronto para o jogo
@@ -1332,6 +1331,7 @@
 - `2026-11-22-curva-paralela-na-rede.md` — Curva paralela na rede de curvas: os anéis em volta de um vão sem desenhar ponto a ponto
 - `2026-11-25-acabamento-hard-surface.md` — Acabamento de hard surface: chanfro e arredondamento em qualquer aresta, linhas de painel e recortes na casca
 - `2026-12-14-entrega-por-guia.md` — Entrega por guia: variantes intercambiáveis e limites lidos do guia
+- `2026-12-21-exportar-receita-para-o-nos.md` — Exportar a receita para o nos, com a lista de pendências para a IA
 - `2026-12-26-gerador-de-roupa.md` — Gerador de roupa
 - `2026-12-26-motor-de-pessoas.md` — Motor de pessoas: plano-raiz do corpo, esqueleto, roupa e pacote
 - `2026-12-29-outros-corpos-com-ossos.md` — Outros corpos com ossos: da ossada ao dragão
