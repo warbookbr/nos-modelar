@@ -15,6 +15,6 @@ Em 2026-12-29 ela pediu para o trabalho seguir sem revisão item a item. Nada da
 | Licença dos personagens | o repositório é MIT e o pacote grava "uso próprio, todos os direitos reservados"; os dois textos se contradizem | se os personagens são livres para todos ou reservados. Recomendamos reservar os personagens entregues, com licença própria na pasta deles, e deixar o código como está |
 | Público do jogo e sangue | nenhum plano diz a idade pretendida | a idade pretendida. Recomendamos sangue leve, que já se regula na ficha, e nenhum membro arrancado. Sem resposta, seguimos assim |
 | Robô humanoide: sete movimentos em blocos | candidatos; a página sai de `npm run robo -- pagina` | se anda e trabalha como robô |
-| Robô humanoide realista, de carcaça lisa | forma aceita em 2027-01-01; a página sai de `npm run robo -- pagina`, no botão "só o realista" | a cor da luz do rosto. Recomendamos manter o âmbar; a alternativa é o azul claro das imagens dela |
+| Robô humanoide realista, de carcaça lisa | forma aceita em 2027-01-01; a página sai de `npm run robo -- pagina`, no botão "só o realista" | nada; a luz do rosto fica âmbar ("Manter âmbar", 2027-01-02) |
 | Robô de computador e de celular | formas aceitas em 2027-01-01 ("Aprovar versões leves"); `npm run robo -- exportar gravar` grava os dois | nada |
 | Robô intermediário, para personagem principal em computador | forma aceita em 2027-01-01 ("Aprovar versões leves"); `npm run robo -- exportar principal` grava o arquivo | nada |
