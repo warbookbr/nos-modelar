@@ -218,17 +218,44 @@ export function contornosQueFuram(pecas, { passo = 2 } = {}) {
   });
 }
 
+/* pontos espalhados por um triângulo, com as quinas e as arestas: a ponta que fura é pequena, e no meio da face não se acha */
+const NA_FACE = Array.from({ length: 9 }, (_, i) => Array.from({ length: 9 - i }, (_, j) => [i / 8, j / 8])).flat();
+
 /** Quantos milímetros a gola aparece para trás da casca das costas, que a cobre: 0 quando ela fica toda por dentro. As duas são do mesmo osso, e a medida de contato não as compara. */
 export function golaPelasCostas(pecas) {
   const da = (nome) => { const q = pecas.find((x) => x.nome === nome); return q ? q.faces.map((f) => f.map((i) => q.vertices[i])) : []; };
   const costas = da('costas').map(([a, b, c]) => ({ a, u: menos(b, a), v: menos(c, a) })).map((t) => ({ ...t, det: t.u[0] * t.v[1] - t.v[0] * t.u[1] })).filter((t) => Math.abs(t.det) > 1e-9);
   const gola = da('gola'), baixo = Math.min(...gola.flat().map((v) => v[1])), altas = costas.filter((t) => t.a[1] + Math.max(0, t.u[1], t.v[1]) >= baixo);
   let mm = 0;
-  for (const [a, b, c] of gola) for (const [i, j] of [[1 / 3, 1 / 3], [0.1, 0.1], [0.8, 0.1], [0.1, 0.8], [0.45, 0.45], [0.05, 0.45], [0.45, 0.05]]) {
+  for (const [a, b, c] of gola) for (const [i, j] of NA_FACE) {
     const p = soma(a, soma(vezes(menos(b, a), i), vezes(menos(c, a), j)));
     /* a face mais de trás das costas na linha de visada que passa por p */
     const z = altas.flatMap((t) => { const [x, y] = menos(p, t.a), k = (x * t.v[1] - t.v[0] * y) / t.det, l = (t.u[0] * y - x * t.u[1]) / t.det; return k >= 0 && l >= 0 && k + l <= 1 ? [t.a[2] + k * t.u[2] + l * t.v[2]] : []; });
     if (z.length) mm = Math.max(mm, Math.min(...z) - p[2]);
   }
   return mm;
+}
+
+/** Os frisos escuros em volta das tampas redondas que outra peça do osso cobre: olhando pelo eixo, cada ponto da face de cima do anel tem de ser o primeiro que se vê. Devolve os pontos cobertos de cada um. */
+export function frisosCobertos(pecas, { alcance = 4 } = {}) {
+  return pecas.filter((q) => q.nome.startsWith('aro-da-tampa-')).flatMap((q) => {
+    const doOsso = pecas.filter((x) => x.osso === q.osso && x !== q), meio = vezes(q.vertices.reduce((s, v) => soma(s, v), [0, 0, 0]), 1 / q.vertices.length);
+    /* o eixo é a direção em que o anel é mais fino, e o lado de fora é o que se afasta do resto do osso */
+    const larguras = [0, 1, 2].map((e) => Math.max(...q.vertices.map((v) => v[e])) - Math.min(...q.vertices.map((v) => v[e]))), e = larguras.indexOf(Math.min(...larguras));
+    const todos = doOsso.flatMap((x) => x.vertices), centro = todos.reduce((s, v) => s + v[e], 0) / todos.length, lado = meio[e] >= centro ? 1 : -1, [a, b] = [0, 1, 2].filter((i) => i !== e);
+    const perto = doOsso.flatMap((x) => x.faces.map((f) => f.map((i) => x.vertices[i]))).filter((t) => [a, b].every((i) => Math.min(...t.map((v) => v[i])) < meio[i] + larguras[i] && Math.max(...t.map((v) => v[i])) > meio[i] - larguras[i]));
+    let pontos = 0, cobertos = 0;
+    for (const f of q.faces) {
+      const t = f.map((i) => q.vertices[i]), n = cruz(menos(t[1], t[0]), menos(t[2], t[0]));
+      if (n[e] * lado < 0.7 * Math.hypot(...n)) continue;
+      const p = vezes(soma(soma(t[0], t[1]), t[2]), 1 / 3); pontos += 1;
+      if (perto.some(([u, v, w]) => {
+        const d = (v[a] - u[a]) * (w[b] - u[b]) - (w[a] - u[a]) * (v[b] - u[b]);
+        if (Math.abs(d) < 1e-9) return false;
+        const i = ((p[a] - u[a]) * (w[b] - u[b]) - (w[a] - u[a]) * (p[b] - u[b])) / d, j = ((v[a] - u[a]) * (p[b] - u[b]) - (p[a] - u[a]) * (v[b] - u[b])) / d, acima = (u[e] + i * (v[e] - u[e]) + j * (w[e] - u[e]) - p[e]) * lado;
+        return i >= 0 && j >= 0 && i + j <= 1 && acima > 0.01 && acima < alcance;
+      })) cobertos += 1;
+    }
+    return cobertos || !pontos ? [{ peca: q.nome, pontos, cobertos }] : [];
+  });
 }
