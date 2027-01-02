@@ -5,7 +5,7 @@
 > projeção. `npm run mapa:check` (CI) falha se isto estiver velho ou se
 > algum arquivo-fonte estiver sem cabeçalho.
 
-3747 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
+3751 arquivos (código `.js .mjs .cjs .ts .tsx .html` + docs `.md`).
 
 ## (raiz)
 
@@ -879,6 +879,11 @@
 
 - `prova-memoria-do-sedan.mjs` — prova-memoria-do-sedan.mjs — a memória de execução na carroceria do sedã: o tempo e o neutro bit a bit. Uso, da raiz do repositório (cada modo leva de 3 a 4 …
 
+## docs/modelar/banco-de-provas/objetos-de-cenario-2027-01-02/
+
+- `README.md` — Objetos de cenário: a divisão em famílias e a linha de base
+- `medir.mjs` — medir.mjs — a linha de base dos objetos de cenário: em que leva e família cada um entra (`divisao.json`, ao lado), os seis limites da caixa em relação à orig…
+
 ## docs/modelar/banco-de-provas/opcoes-de-material-furgao-2026-12-03/
 
 - `README.md` — Opções de material do furgão: brancos, plásticos e aços de roda
@@ -1339,6 +1344,8 @@
 - `2026-12-26-gerador-de-roupa.md` — Gerador de roupa
 - `2026-12-26-motor-de-pessoas.md` — Motor de pessoas: plano-raiz do corpo, esqueleto, roupa e pacote
 - `2026-12-29-outros-corpos-com-ossos.md` — Outros corpos com ossos: da ossada ao dragão
+- `2027-01-02-conteudo-e-luz.md` — Conteúdo e luz: produtos, recipientes e luminárias por família
+- `2027-01-02-objetos-de-cenario.md` — Objetos de cenário: plano-raiz dos 271 objetos sem família
 
 ## docs/modelar/usar/
 

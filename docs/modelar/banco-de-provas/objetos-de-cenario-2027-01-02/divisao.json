@@ -1,0 +1,538 @@
+{
+ "1": {
+  "titulo": "Conteúdo e luz",
+  "familias": {
+   "aneis-empilhados": {
+    "nova": true,
+    "objetos": [
+     "jp-produto-lata",
+     "jp-latas",
+     "jp-produto-garrafa",
+     "jp-produto-pote",
+     "jp-produto-pao",
+     "jp-garrafao-agua",
+     "jp-panela",
+     "jp-tambores",
+     "jp-transformador",
+     "jp-caixa-dagua",
+     "jp-cones",
+     "jp-cestos-palha"
+    ]
+   },
+   "produto-de-bloco": {
+    "nova": true,
+    "objetos": [
+     "jp-produto-caixa",
+     "jp-produto-caixinha",
+     "jp-produto-forma",
+     "jp-produto-pacote",
+     "jp-produto-saco",
+     "jp-produto-baguete",
+     "jp-sacos-farinha",
+     "jp-pilha-caixas",
+     "jp-cesto-roupa"
+    ]
+   },
+   "hortalica": {
+    "nova": true,
+    "objetos": [
+     "jp-produto-fruta",
+     "jp-produto-melancia",
+     "jp-produto-repolho",
+     "jp-produto-macos",
+     "jp-produto-nabo"
+    ]
+   },
+   "luminaria-redonda": {
+    "nova": true,
+    "objetos": [
+     "jp-abajur",
+     "jp-lanterna",
+     "jp-luz-pendente",
+     "jp-luz-de-chao",
+     "jp-luz-teto",
+     "jp-luz-vermelha",
+     "jp-foco-cirurgico"
+    ]
+   },
+   "luminaria-reta": {
+    "nova": true,
+    "objetos": [
+     "jp-luminaria",
+     "jp-calha-luz",
+     "jp-lustre-linear",
+     "jp-luz-cobertura",
+     "jp-luz-embutida",
+     "jp-placa-luz"
+    ]
+   }
+  }
+ },
+ "2": {
+  "titulo": "Móveis pelas famílias que já existem",
+  "familias": {
+   "armario": {
+    "nova": false,
+    "objetos": [
+     "jp-bufe",
+     "jp-cantinho-cafe",
+     "jp-carrinho-medico",
+     "jp-carrinho-microfones",
+     "jp-balanca-bebe",
+     "jp-chopeira"
+    ]
+   },
+   "estante": {
+    "nova": false,
+    "objetos": [
+     "jp-baterias",
+     "jp-cestos-vestiario",
+     "jp-estante-tintas",
+     "jp-mangueiras-enroladas",
+     "jp-municao",
+     "jp-toalhas",
+     "jp-roupas-combate"
+    ]
+   },
+   "mesa": {
+    "nova": false,
+    "objetos": [
+     "jp-bancada-servico",
+     "jp-mesa-balanca",
+     "jp-mesa-cafe-longa",
+     "jp-mesa-moderna",
+     "jp-carteira",
+     "jp-instrumentos"
+    ]
+   },
+   "balcao": {
+    "nova": false,
+    "objetos": [
+     "jp-balcao-caixa",
+     "jp-balcao-correio",
+     "jp-balcao-janela",
+     "jp-balcao-restaurante",
+     "jp-vitrine-doces"
+    ]
+   }
+  }
+ },
+ "3": {
+  "titulo": "Móveis, portas e janelas que pedem ampliar família",
+  "familias": {
+   "armario": {
+    "nova": false,
+    "objetos": [
+     "jp-macaco-pecas",
+     "jp-aparador-cafe",
+     "jp-armario-correr",
+     "jp-armario-cozinha",
+     "jp-armario-de-armas",
+     "jp-armario-fraldas",
+     "jp-caixas-correio",
+     "jp-cofre",
+     "jp-estante-triagem",
+     "jp-geladeira",
+     "jp-geladeira-dupla",
+     "jp-geladeira-moderna",
+     "jp-geladeira-vitrine",
+     "jp-remedios-frios",
+     "jp-camara-fria"
+    ]
+   },
+   "estante": {
+    "nova": false,
+    "objetos": [
+     "jp-gondola",
+     "jp-nicho-banho",
+     "jp-pneus"
+    ]
+   },
+   "mesa": {
+    "nova": false,
+    "objetos": [
+     "jp-mesa-dobrar",
+     "jp-mesa-maid",
+     "jp-mesa-tatami",
+     "jp-banco",
+     "jp-banquinho",
+     "jp-mesa-chefe",
+     "jp-mesa-computador",
+     "jp-mesa-executiva",
+     "jp-mesa-radio",
+     "jp-bancada-laboratorio"
+    ]
+   },
+   "porta-e-vao": {
+    "nova": false,
+    "objetos": [
+     "jp-porta-cela-folha",
+     "jp-porta-correr",
+     "jp-porta-elevador",
+     "jp-janela-correr",
+     "jp-janela-moderna",
+     "jp-janela-panorama",
+     "jp-janela-ripada",
+     "jp-vitrine"
+    ]
+   },
+   "armario-de-colunas": {
+    "nova": true,
+    "objetos": [
+     "jp-tv-rack",
+     "jp-trocador"
+    ]
+   }
+  }
+ },
+ "4": {
+  "titulo": "Paredes, panos e placas",
+  "familias": {
+   "quadro": {
+    "nova": true,
+    "objetos": [
+     "jp-gravura",
+     "jp-quadro",
+     "jp-quadro-abstrato",
+     "jp-quadro-avisos",
+     "jp-quadro-bichinhos",
+     "jp-quadro-chaves",
+     "jp-quadro-frutas",
+     "jp-quadro-trio",
+     "jp-quadro-visao",
+     "jp-lousa-cardapio",
+     "jp-espelho-moderno",
+     "jp-espelho-barbeiro",
+     "jp-negatoscopio",
+     "jp-painel-ferramentas",
+     "jp-painel-andares",
+     "jp-tv-parede",
+     "jp-telao"
+    ]
+   },
+   "painel-de-pe": {
+    "nova": true,
+    "objetos": [
+     "jp-cardapio-bar-pe",
+     "jp-cardapio-pe",
+     "jp-biombo",
+     "jp-divisoria-cabine",
+     "jp-divisoria-vidro",
+     "jp-guiche",
+     "jp-quadro-do-caso"
+    ]
+   },
+   "regua-com-tiras": {
+    "nova": true,
+    "objetos": [
+     "jp-tiras-cardapio",
+     "jp-noren",
+     "jp-noren-porta",
+     "jp-persiana",
+     "jp-cortina-moderna",
+     "jp-bandeirinhas",
+     "jp-toalheiro",
+     "jp-trancas-alho",
+     "jp-correias"
+    ]
+   },
+   "placa-redonda": {
+    "nova": true,
+    "objetos": [
+     "jp-relogio",
+     "jp-emblema",
+     "jp-emblema-hospital"
+    ]
+   },
+   "tapete": {
+    "nova": true,
+    "objetos": [
+     "jp-tapete",
+     "jp-tapete-moderno"
+    ]
+   }
+  }
+ },
+ "5": {
+  "titulo": "Armações, postes e rodízios",
+  "familias": {
+   "carrinho": {
+    "nova": true,
+    "objetos": [
+     "jp-carrinho-malas",
+     "jp-gaiola-carga",
+     "jp-esteira-mecanico"
+    ]
+   },
+   "poste": {
+    "nova": true,
+    "objetos": [
+     "jp-poste",
+     "jp-poste-luz",
+     "jp-placa-haste",
+     "jp-antena",
+     "jp-bandeira"
+    ]
+   },
+   "grade": {
+    "nova": true,
+    "objetos": [
+     "jp-grade-cela",
+     "jp-escada-de-mao",
+     "jp-sacada",
+     "jp-barras-de-apoio"
+    ]
+   },
+   "arara": {
+    "nova": true,
+    "objetos": [
+     "jp-carreteis",
+     "jp-varal",
+     "jp-espadas-de-treino",
+     "jp-mangueiras-penduradas",
+     "jp-cortina-leito",
+     "jp-suporte-vassouras"
+    ]
+   },
+   "pedestal": {
+    "nova": true,
+    "objetos": [
+     "jp-suporte-soro",
+     "jp-monitor",
+     "jp-mesa-de-leito",
+     "jp-ventilador",
+     "jp-senhas",
+     "jp-balanca-medica",
+     "jp-raio-x-de-parede"
+    ]
+   },
+   "armario": {
+    "nova": false,
+    "objetos": [
+     "jp-desfibrilador"
+    ]
+   }
+  }
+ },
+ "6": {
+  "titulo": "Pias e banhos",
+  "familias": {
+   "pia": {
+    "nova": true,
+    "objetos": [
+     "jp-bancada-pia",
+     "jp-bancada-pia-curta",
+     "jp-lavatorio",
+     "jp-pia",
+     "jp-pia-banho-moderna",
+     "jp-pia-dupla",
+     "jp-pia-moderna",
+     "jp-pia-moderna-longa"
+    ]
+   },
+   "tanque-de-banho": {
+    "nova": true,
+    "objetos": [
+     "jp-banheira",
+     "jp-tanque-banho",
+     "jp-tanque-frio"
+    ]
+   },
+   "posto-de-lavar": {
+    "nova": true,
+    "objetos": [
+     "jp-lavar-ilha",
+     "jp-lavar-parede"
+    ]
+   }
+  }
+ },
+ "7": {
+  "titulo": "Loja e cozinha",
+  "familias": {
+   "expositor": {
+    "nova": true,
+    "objetos": [
+     "jp-banca-verduras",
+     "jp-ilha-frutas",
+     "jp-ilha-paes",
+     "jp-mesa-vitrine",
+     "jp-freezer"
+    ]
+   },
+   "camara-de-vidro": {
+    "nova": true,
+    "objetos": [
+     "jp-vitrine-bolos",
+     "jp-aquario",
+     "jp-garra",
+     "jp-garra-azul",
+     "jp-balcao-lanches"
+    ]
+   },
+   "aparelho-de-frente-reta": {
+    "nova": true,
+    "objetos": [
+     "jp-fogao",
+     "jp-fogao-moderno",
+     "jp-fogao-restaurante",
+     "jp-forno-padaria",
+     "jp-maquina-lavar"
+    ]
+   },
+   "aparelho-de-porta-redonda": {
+    "nova": true,
+    "objetos": [
+     "jp-lavadora",
+     "jp-secadora",
+     "jp-esterilizador",
+     "jp-condensadora"
+    ]
+   }
+  }
+ },
+ "8": {
+  "titulo": "Máquinas e peças de mão",
+  "familias": {
+   "armario": {
+    "nova": false,
+    "objetos": [
+     "jp-bomba",
+     "jp-calibrador",
+     "jp-troca-fichas",
+     "jp-purificador",
+     "jp-maquina-bebidas",
+     "jp-capsulas",
+     "jp-capsulas-azul"
+    ]
+   },
+   "corpo-com-testeira": {
+    "nova": true,
+    "objetos": [
+     "jp-caixa-eletronico",
+     "jp-danca",
+     "jp-tambor"
+    ]
+   },
+   "maquina-de-fliperama": {
+    "nova": true,
+    "objetos": [
+     "jp-fliper",
+     "jp-fliper-blocos",
+     "jp-fliper-luta",
+     "jp-corrida"
+    ]
+   },
+   "maleta": {
+    "nova": true,
+    "objetos": [
+     "jp-caixa-ferramentas",
+     "jp-kit-primeiros-socorros",
+     "jp-mochila",
+     "jp-radio"
+    ]
+   },
+   "lixeira": {
+    "nova": true,
+    "objetos": [
+     "jp-lixeiras",
+     "jp-lixeiras-coleta"
+    ]
+   },
+   "planta-em-vaso": {
+    "nova": true,
+    "objetos": [
+     "jp-bonsai",
+     "jp-planta-grande",
+     "jp-planta-interna",
+     "jp-vaso-planta"
+    ]
+   }
+  }
+ },
+ "9": {
+  "titulo": "Leitos e poltrona",
+  "familias": {
+   "leito-clinico": {
+    "nova": true,
+    "objetos": [
+     "jp-leito",
+     "jp-maca",
+     "jp-mesa-cirurgica",
+     "jp-mesa-de-parto",
+     "jp-mesa-de-raio-x"
+    ]
+   },
+   "estofado": {
+    "nova": false,
+    "objetos": [
+     "jp-cadeira-massagem"
+    ]
+   }
+  }
+ },
+ "carros": {
+  "titulo": "Carros, em plano à parte",
+  "familias": {
+   "carro-lowpoly": {
+    "nova": false,
+    "objetos": [
+     "jp-ambulancia",
+     "jp-carro",
+     "jp-carro-elevador",
+     "jp-viatura"
+    ]
+   }
+  }
+ },
+ "proprias": {
+  "titulo": "Peças próprias",
+  "familias": {
+   "peca-propria": {
+    "nova": false,
+    "objetos": [
+     "jp-altar",
+     "jp-ar-split",
+     "jp-armaduras-de-treino",
+     "jp-batedeira",
+     "jp-berco",
+     "jp-bicicleta",
+     "jp-bicicleta-de-treino",
+     "jp-bolas-de-treino",
+     "jp-cabine-fotos",
+     "jp-cadeira-barbeiro",
+     "jp-cadeira-concha",
+     "jp-cadeira-de-rodas",
+     "jp-cadeira-maid",
+     "jp-caixa-papelao",
+     "jp-caldeira",
+     "jp-caminhao-bomba",
+     "jp-caminhao-resgate",
+     "jp-casa-forte",
+     "jp-chuveiro",
+     "jp-cilindros-ar",
+     "jp-coifa",
+     "jp-compressor",
+     "jp-copiadora",
+     "jp-escudos",
+     "jp-extintor",
+     "jp-guincho-motor",
+     "jp-hoquei",
+     "jp-incubadora",
+     "jp-lavador-mangueira",
+     "jp-mancha-oleo",
+     "jp-mastro-barbeiro",
+     "jp-mesa-de-aco",
+     "jp-mictorio",
+     "jp-mobile-berco",
+     "jp-palco",
+     "jp-poltrona-amamentacao",
+     "jp-tablado-tatami",
+     "jp-tanque-agua-quente",
+     "jp-tomografo",
+     "jp-vaso-sanitario"
+    ]
+   }
+  }
+ }
+}
