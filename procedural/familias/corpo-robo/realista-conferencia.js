@@ -221,19 +221,66 @@ export function contornosQueFuram(pecas, { passo = 2 } = {}) {
 /* pontos espalhados por um triângulo, com as quinas e as arestas: a ponta que fura é pequena, e no meio da face não se acha */
 const NA_FACE = Array.from({ length: 9 }, (_, i) => Array.from({ length: 9 - i }, (_, j) => [i / 8, j / 8])).flat();
 
-/** Quantos milímetros a gola aparece para trás da casca das costas, que a cobre: 0 quando ela fica toda por dentro. As duas são do mesmo osso, e a medida de contato não as compara. */
-export function golaPelasCostas(pecas) {
-  const da = (nome) => { const q = pecas.find((x) => x.nome === nome); return q ? q.faces.map((f) => f.map((i) => q.vertices[i])) : []; };
-  const costas = da('costas').map(([a, b, c]) => ({ a, u: menos(b, a), v: menos(c, a) })).map((t) => ({ ...t, det: t.u[0] * t.v[1] - t.v[0] * t.u[1] })).filter((t) => Math.abs(t.det) > 1e-9);
-  const gola = da('gola'), baixo = Math.min(...gola.flat().map((v) => v[1])), altas = costas.filter((t) => t.a[1] + Math.max(0, t.u[1], t.v[1]) >= baixo);
+/* a folga da conta: o ponto que cai na aresta do meio das costas é das duas faces dela, e sem isto o arredondamento o tirava das duas */
+const NA_ARESTA = 1e-6;
+
+/* quantos milímetros a peça `dentro` passa da peça `capa` no sentido `sentido` do eixo `e`: 0 quando ela fica toda por baixo. Só conta onde a capa cobre a linha de visada */
+function passaDaCapa(pecas, dentro, capa, e, sentido) {
+  const da = (nome) => { const q = pecas.find((x) => x.nome === nome); return q ? q.faces.map((f) => f.map((i) => q.vertices[i])) : []; }, [x, y] = [0, 1, 2].filter((i) => i !== e);
+  const triangulos = da(capa).map(([a, b, c]) => ({ a, u: menos(b, a), v: menos(c, a) })).map((t) => ({ ...t, det: t.u[x] * t.v[y] - t.v[x] * t.u[y] })).filter((t) => Math.abs(t.det) > 1e-9);
   let mm = 0;
-  for (const [a, b, c] of gola) for (const [i, j] of NA_FACE) {
+  const faixa = (l, i) => [Math.min(...l.map((v) => v[i])), Math.max(...l.map((v) => v[i]))];
+  for (const t of triangulos) { const l = [t.a, soma(t.a, t.u), soma(t.a, t.v)]; t.caixa = [...faixa(l, x), ...faixa(l, y)]; }
+  for (const [a, b, c] of da(dentro)) {
+   const [x0, x1] = faixa([a, b, c], x), [y0, y1] = faixa([a, b, c], y), perto = triangulos.filter(({ caixa: [a0, a1, b0, b1] }) => a0 <= x1 + NA_ARESTA && a1 >= x0 - NA_ARESTA && b0 <= y1 + NA_ARESTA && b1 >= y0 - NA_ARESTA);
+   for (const [i, j] of NA_FACE) {
     const p = soma(a, soma(vezes(menos(b, a), i), vezes(menos(c, a), j)));
-    /* a face mais de trás das costas na linha de visada que passa por p */
-    const z = altas.flatMap((t) => { const [x, y] = menos(p, t.a), k = (x * t.v[1] - t.v[0] * y) / t.det, l = (t.u[0] * y - x * t.u[1]) / t.det; return k >= 0 && l >= 0 && k + l <= 1 ? [t.a[2] + k * t.u[2] + l * t.v[2]] : []; });
-    if (z.length) mm = Math.max(mm, Math.min(...z) - p[2]);
+    /* a face mais de fora da capa na linha de visada que passa por p */
+    let fora = -Infinity;
+    for (const t of perto) {
+      const X = p[x] - t.a[x], Y = p[y] - t.a[y], k = (X * t.v[y] - t.v[x] * Y) / t.det, l = (t.u[x] * Y - X * t.u[y]) / t.det;
+      if (k >= -NA_ARESTA && l >= -NA_ARESTA && k + l <= 1 + NA_ARESTA) fora = Math.max(fora, sentido * (t.a[e] + k * t.u[e] + l * t.v[e]));
+    }
+    if (fora > -Infinity) mm = Math.max(mm, sentido * p[e] - fora);
+   }
   }
   return mm;
+}
+/** Quantos milímetros a gola aparece para trás da casca das costas, que a cobre. As duas são do mesmo osso, e a medida de contato não as compara. */
+export const golaPelasCostas = (pecas) => passaDaCapa(pecas, 'gola', 'costas', 2, -1);
+/** Quantos milímetros o miolo escuro do peito aparece por cima da gola. */
+export const mioloPelaGola = (pecas) => passaDaCapa(pecas, 'miolo-do-peito', 'gola', 1, 1);
+
+/**
+ * Quanto a aresta de uma peça quebra de um trecho para o outro, em mm: a altura do triângulo que dois trechos seguidos dela fazem. Curva bem dividida dá décimos; a linha de poucos trechos,
+ * que aparece facetada no contorno, dá milímetros. Aresta é onde as faces dobram `dobra` graus ou mais, tenha ela luz lisa ou não. A quina de verdade, de `quina` graus ou mais, fica de fora,
+ * e `onde` diz em que pontos medir.
+ */
+export function quebraDaAresta(q, { dobra = 40, quina = 50, onde = () => true } = {}) {
+  const chave = (v) => v.map((x) => x.toFixed(3)).join(), lados = new Map(), vizinhos = new Map(), lugar = new Map(), limite = Math.cos((dobra * Math.PI) / 180);
+  for (const f of q.faces) {
+    const t = f.map((i) => q.vertices[i]), n = cruz(menos(t[1], t[0]), menos(t[2], t[0])), N = Math.hypot(...n);
+    if (N < 1e-9) continue;
+    t.forEach((v, k) => {
+      const [p, r] = [chave(v), chave(t[(k + 1) % 3])], id = p < r ? `${p}|${r}` : `${r}|${p}`, outro = lados.get(id), u = n.map((x) => x / N);
+      lugar.set(p, v);
+      if (!outro) lados.set(id, u);
+      else if (u[0] * outro[0] + u[1] * outro[1] + u[2] * outro[2] < limite) for (const [x, y] of [[p, r], [r, p]]) vizinhos.set(x, [...(vizinhos.get(x) ?? []), y]);
+    });
+  }
+  let pior = { mm: 0, em: null };
+  for (const [b, l] of vizinhos) if (l.length === 2 && onde(lugar.get(b))) {
+    const B = lugar.get(b), u = menos(B, lugar.get(l[0])), v = menos(lugar.get(l[1]), B), U = Math.hypot(...u), W = Math.hypot(...v), giro = Math.acos(Math.max(-1, Math.min(1, (u[0] * v[0] + u[1] * v[1] + u[2] * v[2]) / (U * W))));
+    const mm = (U * W * Math.sin(giro)) / Math.hypot(...soma(u, v));
+    if (giro < (quina * Math.PI) / 180 && mm > pior.mm) pior = { mm, em: B };
+  }
+  return pior;
+}
+
+/** As peças do peito cuja beirada, da cava para cima, quebra mais de `teto` mm no robô de 1,30 m: é onde o contorno aparece contra o fundo escuro. A emenda de cima do ombro, entre as duas cascas, fica de fora: ali só há o arredondado das pontas. */
+export function beiradasFacetadas(robo, { teto = 2 } = {}) {
+  const escala = robo.escala ?? 1, piso = robo.arranjo.p.ombro - 60 * escala;
+  return robo.blocos.filter((q) => ['peito', 'costas', 'gola'].includes(q.nome)).map((q) => ({ peca: q.nome, mm: quebraDaAresta(q, { onde: (v) => v[1] > piso && Math.abs(v[2]) > 4 * escala }).mm })).filter((x) => x.mm > teto * escala);
 }
 
 /** Os frisos escuros em volta das tampas redondas que outra peça do osso cobre: olhando pelo eixo, cada ponto da face de cima do anel tem de ser o primeiro que se vê. Devolve os pontos cobertos de cada um. */

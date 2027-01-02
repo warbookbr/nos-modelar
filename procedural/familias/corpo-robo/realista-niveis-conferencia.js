@@ -1,7 +1,7 @@
 /* realista-niveis-conferencia.js — o que cada nível leve tem de cumprir contra o robô de que saiu: os tetos, as peças fechadas e nos ossos certos, os motores no lugar, a luz do lado de fora, nada solto, as
  * emendas sem vão e nenhuma peça dentro de outra. O contorno entre os dois níveis do pacote se mede em `tools/corpo-robo/niveis.mjs`. Milímetro. */
 import { cruz, escalar, menos, unitario } from '../../../modulos/movimento/src/vetor.js';
-import { ENCOSTO, pecasSoltas, vaosNasEmendas, golaPelasCostas } from './realista-conferencia.js';
+import { ENCOSTO, pecasSoltas, vaosNasEmendas, golaPelasCostas, mioloPelaGola } from './realista-conferencia.js';
 import { LIMITE, perto, voltas } from './realista-contato.js';
 import { NIVEIS_LEVES, TETOS_DOS_NIVEIS, dobradas } from './realista-niveis.js';
 import { contatoDoRealista, verticesDoExportado } from './realista.js';
@@ -46,6 +46,7 @@ export function conferirNivel(robo, nome, cheio, pecas = robo.blocos) {
   achar('sem osso', pecas.filter((q) => !nomes.has(q.osso)).map((q) => q.nome));
   achar('aberta ou do avesso', pecas.filter((q) => abertas(q) || avesso(q)).map((q) => q.nome));
   achar('gola fura as costas', [golaPelasCostas(pecas)].filter((mm) => mm > 0).map((mm) => `${mm.toFixed(2)} mm`));
+  achar('miolo passa da gola', [mioloPelaGola(pecas)].filter((mm) => mm > 0).map((mm) => `${mm.toFixed(2)} mm`));
   achar('luz de trás', escuras(pecas, ENCOSTO * (robo.escala ?? 1)).map((q) => q.nome));
   const motores = new Map(pecas.filter((q) => q.motor).map((q) => [q.nome, q]));
   achar('motor fora do lugar', cheio.blocos.filter((q) => q.motor).filter((q) => { const m = motores.get(q.nome); return !m || m.osso !== q.osso || JSON.stringify(m.motor) !== JSON.stringify(q.motor) || foraDoLugar(m, robo.escala); }).map((q) => q.nome));

@@ -5,7 +5,7 @@
  * Cada linha de `NIVEIS_LEVES` declara `flecha`, o quanto a superfície pode se afastar, em mm, e `por`, a flecha de algumas peças; `fora`, as peças que saem; `juntos`, as que viram um volume só; `lados`, os de cada
  * motor; `quina`, o ângulo abaixo do qual a luz é contínua; e `dedos`, a pose fixa. Os nomes são expressões sobre o nome da peça sem o lado. Milímetro no repouso; o lado direito é o espelho do esquerdo. */
 import { cinematicaDireta, lerClipe, prepararEsqueleto } from '../../../modulos/movimento/src/cinematica.js';
-import { cruz, girar, menos, soma, unitario, vezes } from '../../../modulos/movimento/src/vetor.js';
+import { cruz, girar, menos, soma, unitario, vezes, escalar } from '../../../modulos/movimento/src/vetor.js';
 import { casca, espelhar } from './carcaca-solidos.js';
 import { arvore, perto, voltas } from './realista-contato.js';
 import { envolver, iluminar, reduzir } from './realista-reducao.js';
@@ -17,7 +17,7 @@ const QUATRO = ['indicador', 'medio', 'anelar', 'minimo'];
 const DUAS_FALANGES = { ...Object.fromEntries(QUATRO.flatMap((d) => [[`${d}-1`, `${d}-1`], [`${d}-2`, `${d}-2|${d}-2-ponta`]])), 'polegar-2': 'polegar-2', 'polegar-3': 'polegar-3|polegar-3-ponta' };
 const DEDO_INTEIRO = { ...Object.fromEntries(QUATRO.map((d) => [d, `${d}-1|${d}-2|${d}-2-ponta`])), polegar: 'polegar-[123]|polegar-3-ponta' };
 /* o que não se vê a partir de uns três metros */
-const MIUDO = 'pinos-.*|parafusos.*|pontos-da-coxa|botao-do-dorso|sensor-.*|emissor|lente.*|luz-da-bateria|luzes-.*|.*-por-baixo|.*-pinos|.*-almofada|.*-cabeca|.*-no|aro-d[ao]-tampa.*|tampa-de-fora-.*|tampa-do-(ombro|tornozelo|quadril).*|moldura-do-sensor|tomadas.*|tampas-.*|puxador.*|contorno-.*|aletas.*|mancal.*|moldura-de-tras.*|miolo-do-peito|placa-da-bacia|saida-de-ar|painel-do-flanco|modulo.*|testa|fundo-do-pescoco|anel-da-coxa';
+const MIUDO = 'pinos-.*|parafusos.*|pontos-da-coxa|botao-do-dorso|sensor-.*|emissor|lente.*|luz-da-bateria|luzes-.*|.*-por-baixo|.*-pinos|.*-almofada|.*-cabeca|.*-no|aro-d[ao]-tampa.*|tampa-de-fora-.*|tampa-do-(ombro|tornozelo|quadril).*|moldura-do-sensor|tomadas.*|tampas-.*|puxador.*|contorno-.*|aletas.*|mancal.*|moldura-de-tras.*|placa-da-bacia|saida-de-ar|painel-do-flanco|modulo.*|testa|fundo-do-pescoco|anel-da-coxa';
 
 /** Por motor, sem o lado: os lados do disco, `fase`, a volta do primeiro canto em partes de lado, para o canto não furar a carcaça, as faces com chanfro (-1 a de menor posição no eixo, 1 a de maior, no lado esquerdo) e o rego do meio da borda, onde o realista os deixa à vista. */
 const DISCOS_DO_PRINCIPAL = {
@@ -28,20 +28,20 @@ const DISCOS_DO_PRINCIPAL = {
 export const NIVEIS_LEVES = Object.freeze({
   principal: {
     ossos: 56, flecha: 0.8, quina: 32, materiais: { borracha: 'preto', vidro: 'preto' },
-    por: { 'polegar-.*': 0.28, 'canela|casco|peito|costas|capa-do-ombro|coxa|quadril': 0.7, [`(${QUATRO.join('|')}|polegar)-.*|aros-dos-motores|anel-do-braco`]: 0.34, 'colar-do-ombro|aro-.*|tampa-de-fora.*|tampa-do-(ombro|tornozelo|quadril).*|lente.*|camera|luz-do-rosto|moldura-do-rosto': 0.3 },
+    por: { 'polegar-.*': 0.28, 'canela|casco|capa-do-ombro|coxa|quadril': 0.7, 'peito|costas': 0.5, gola: 1.1, [`(${QUATRO.join('|')}|polegar)-.*|aros-dos-motores|anel-do-braco`]: 0.34, 'colar-do-ombro|aro-.*|tampa-de-fora.*|tampa-do-(ombro|tornozelo|quadril).*|lente.*|camera|luz-do-rosto|moldura-do-rosto': 0.3 },
     fora: '.*-pinos|pontos-da-coxa|parafusos.*', juntos: {}, lados: DISCOS_DO_PRINCIPAL,
   },
   perto: {
     ossos: 24, flecha: 2.7, quina: 45, materiais: { borracha: 'preto', vidro: 'preto', usinado: 'prata' },
-    por: { 'luz-do-rosto|moldura-do-rosto': 1.7, [`casco|vao-da-bateria|(${QUATRO.join('|')}|polegar).*|flange-do-quadril|aros-dos-motores`]: 2, gola: 2, 'saia-do-pescoco': 1, 'bacia|colar-do-ombro|anel-do-antebraco|sola|dorso-da-mao|lado-do-rosto|capa-do-ombro': 3.2, 'orelhas-do-pe': 3.4 },
-    fora: MIUDO, juntos: { ...DUAS_FALANGES, 'disco-da-cintura': 'disco-.*', pescoco: '(coluna|faces|giro)-do-pescoco' },
+    por: { 'luz-do-rosto|moldura-do-rosto': 1.7, [`casco|vao-da-bateria|(${QUATRO.join('|')}|polegar).*|flange-do-quadril|aros-dos-motores`]: 2, gola: 2.2, 'miolo-do-peito': 5, 'saia-do-pescoco': 1, 'bacia|colar-do-ombro|anel-do-antebraco|sola|dorso-da-mao|lado-do-rosto|capa-do-ombro': 3.2, 'orelhas-do-pe': 3.4 },
+    claro: 'miolo-do-peito', fora: MIUDO, juntos: { ...DUAS_FALANGES, 'disco-da-cintura': 'disco-.*', pescoco: '(coluna|faces|giro)-do-pescoco' },
     lados: { tronco: { n: 8 }, 'quadril-abrir': { n: 8 }, canela: { n: 10 }, antebraco: { n: 8 }, 'quadril-inclinar': { n: 6 }, 'ombro-abrir': { n: 6 }, braco: { n: 6 }, mao: { n: 6, fase: 0 }, coxa: { n: 6, fase: 0 }, resto: { n: 5 } },
     dedos: { indicador: [7, 19, 0], medio: [11, 23, 0], anelar: [14, 27, 0], minimo: [19, 32, 0], polegar: [0, 10, 15] },
   },
   longe: {
     ossos: 24, flecha: 7.4, quina: 70, materiais: { borracha: 'preto', vidro: 'preto', usinado: 'prata' },
-    por: { [`(${QUATRO.join('|')}|polegar).*`]: 3.2, 'flange-do-ombro|sola': 4.5, 'casco|peito|costas|lado-do-rosto': 5.5, 'capa-do-ombro': 6.4, quadril: 5.2, bacia: 8.5, gola: 9 },
-    fora: `${MIUDO}|moldura-.*|luz-.*|vao-.*|tampa-.*|camera|lingua.*|cubo.*|orelhas.*|aro-.*|aros-.*|berco.*|flange-do-quadril`,
+    por: { [`(${QUATRO.join('|')}|polegar).*`]: 3.2, 'flange-do-ombro|sola': 4.5, 'casco|lado-do-rosto': 5.5, 'peito|costas': 9, 'capa-do-ombro': 6.4, quadril: 5.2, bacia: 8.5, gola: 9, 'miolo-do-peito': 30 },
+    claro: 'miolo-do-peito', fora: `${MIUDO}|moldura-.*|luz-.*|vao-.*|tampa-.*|camera|lingua.*|cubo.*|orelhas.*|aro-.*|aros-.*|berco.*|flange-do-quadril`,
     juntos: { ...DEDO_INTEIRO, pescoco: '(coluna|faces|giro|saia)-do-pescoco|braco-do-queixo', 'colar-do-ombro': 'colar-do-ombro', 'disco-da-cintura': 'disco-.*|travessao-da-cintura', 'saia-da-cintura': 'saia-da-cintura', 'manga-do-punho': 'manga-do-punho', 'anel-do-antebraco': 'anel-do-antebraco' },
     lados: { tronco: { n: 6 }, canela: { n: 8 }, antebraco: { n: 6 }, 'quadril-abrir': { n: 6 }, 'ombro-inclinar': { n: 4 }, 'quadril-inclinar': { n: 4 }, pe: { n: 4 }, coxa: { n: 4 }, braco: { n: 4 }, 'ombro-abrir': { n: 4 }, mao: { n: 4 }, resto: { n: 5 } },
     dedos: { indicador: [3, 8, 0], medio: [11, 10, 0], anelar: [14, 20, 0], minimo: [19, 32, 0], polegar: [-4, 6, 8] },
@@ -90,6 +90,12 @@ function poupar(pecas) {
   });
 }
 
+/* o canto cuja luz ficou do lado oposto ao da face toma a direção dela: noutro porte a face que estava coberta pode aparecer, e a que vai de uma zona a outra do corpo gira mais que a luz */
+const aoLadoDaFace = (q) => ({ ...q, normais: q.faces.map((f, i) => {
+  const [a, b, c] = f.map((v) => q.vertices[v]), n = unitario(cruz(menos(b, a), menos(c, a)));
+  return q.normais[i].map((l) => (escalar(l, n) < 0 ? n : l));
+}) });
+
 /* as peças nos ossos do nível: a de um osso que ele não tem vai, na pose `dedos`, para o primeiro osso acima que ele tem */
 function nosOssos(cheio, motores, dedos) {
   const tem = new Set(motores.ossos.map((o) => o.nome)), prep = prepararEsqueleto(cheio.motores), de = (nome) => cheio.motores.ossos[prep.indice.get(nome)];
@@ -110,7 +116,7 @@ function juntarPecas(pecas, nome, quais) {
 }
 
 /** As peças do nível, cada uma num osso de `motores`, tiradas de `cheio`, o robô de `montarRealista`. */
-export function pecasDoNivel(cheio, motores, { flecha, quina, por, fora, juntos, lados, materiais, dedos }) {
+export function pecasDoNivel(cheio, motores, { flecha, quina, por, fora, juntos, lados, materiais, dedos, claro }) {
   const esquerdas = cheio.blocos.filter((q) => !q.nome.endsWith('.D') && !casa(fora, q)).map(nosOssos(cheio, motores, dedos));
   const pecas = Object.entries(juntos).reduce((l, [nome, quais]) => juntarPecas(l, nome, quais), esquerdas), arvores = new Map(pecas.map((q) => [q, dobradas(q)]));
   const prontas = pecas.flatMap((q) => {
@@ -122,7 +128,7 @@ export function pecasDoNivel(cheio, motores, { flecha, quina, por, fora, juntos,
     return [{ ...q, ...reduzir(q, Object.entries(por).find(([nomes]) => casa(nomes, q))?.[1] ?? flecha, { folga, quina }) }];
   });
   const direita = (q) => ({ ...q, ...espelhar(q), nome: q.nome.replace(/\.E$/, '.D'), osso: q.osso.replace(/\.E$/, '.D'), ...(q.motor ? { motor: cheio.blocos.find((o) => o.nome === q.nome.replace(/\.E$/, '.D')).motor } : {}) });
-  return poupar(prontas.flatMap((q) => (q.nome.endsWith('.E') ? [q, direita(q)] : [q]))).map((q) => ({ ...q, material: materiais[q.material] ?? q.material, cor: cor(q) }));
+  return poupar(prontas.flatMap((q) => (q.nome.endsWith('.E') ? [q, direita(q)] : [q]))).map((q) => ({ ...q, material: claro && casa(claro, q) ? 'prata' : materiais[q.material] ?? q.material, cor: cor(q) }));
 }
 
 /* A pose fixa serve ao braço caído e à caixa na mão, e no robô de referência o indicador fica rente a ela: nos outros portes os dedos fecham 15% menos, para não raspar. */
@@ -144,5 +150,5 @@ export function montarNivel(ficha, nome) {
   const porte = noModelo(ficha) ? null : porteDaFicha(ficha), desenho = porte ? montarRealista({ ...ficha, ...MODELO }) : cheio;
   /* o esqueleto de 24 ossos não tem os dos dedos, e a pose que o movimento traz para eles não faz nada */
   const motores = nivel.ossos === 24 ? cheio.deMotores : cheio.motores;
-  return { ...cheio, motores, blocos: porte ? noTeto(nome, desenho, { ...nivel, dedos: nivel.dedos && soltarMenos(porte, nivel.dedos, DEDOS_FIXOS) }).map((q) => pecaNoPorte(porte, q)) : noTeto(nome, cheio, nivel) };
+  return { ...cheio, motores, blocos: porte ? noTeto(nome, desenho, { ...nivel, dedos: nivel.dedos && soltarMenos(porte, nivel.dedos, DEDOS_FIXOS) }).map((q) => aoLadoDaFace(pecaNoPorte(porte, q))) : noTeto(nome, cheio, nivel) };
 }

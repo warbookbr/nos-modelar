@@ -139,7 +139,9 @@ export function gola({ borda, raio, topo, atras, espessura = 4, n = 44, m = 8 })
       const t = j / m, sobe = t ** 1.9;
       fora.push([A[0] + (B[0] - A[0]) * t, A[1] + (B[1] - A[1]) * sobe + atras * costas * Math.sin(Math.PI * Math.min(1, t / 0.86) ** 1.1) ** 1.2, A[2] + (B[2] - A[2]) * t]);
     }
-    anel.push([...fora, ...fora.slice().reverse().map(([x, y, z]) => [x * 0.985, y - espessura, z * 0.985])].map((p) => V.push(p) - 1));
+    /* o avesso fica escondido no corpo: bastam as pontas e dois pontos no meio */
+    const avesso = fora.filter((_, j) => [0, 1, Math.round(1 + m / 3), Math.round(1 + (2 * m) / 3), m + 1].includes(j));
+    anel.push([...fora, ...avesso.reverse().map(([x, y, z]) => [x * 0.985, y - espessura, z * 0.985])].map((p) => V.push(p) - 1));
   }
   const J = anel[0].length;
   for (let i = 0; i < n; i += 1) for (let j = 0; j < J; j += 1) {

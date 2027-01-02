@@ -50,6 +50,9 @@ function passos(largura, borda, n, degraus) {
 const com = (lista, extras) => [...lista, ...extras.filter((x) => !lista.some(([s]) => Math.abs(s - x) < 0.012)).map((x) => [x, 0])].sort((a, b) => a[0] - b[0]);
 const comprimento = (f) => Array.from({ length: 9 }, (_, i) => f(i / 8)).reduce((s, p, i, l) => (i ? s + Math.hypot(...menos(p, l[i - 1])) : 0), 0);
 
+/* a borda de três passos vira 46 graus no passo do meio: o vinco fica acima disso, senão a luz alterna entre lisa e dobrada de uma coluna para a outra */
+const VINCO_DA_PLACA = 54;
+
 /**
  * Uma placa sobre o loft `L`. `u0` e `u1` são as beiradas laterais (número ou função de `h`), `h0` e `h1` as de baixo e de cima (número ou função de `s`, de 0 a 1 entre u0 e u1).
  * Fora do anel, as costas da placa são um leque até o meio do contorno de dentro, escondido no corpo, para não gastar triângulo no que não se vê.
@@ -76,7 +79,9 @@ export function placa(L, { u0 = 0, u1 = 1, h0, h1, fora = 0, grossura = 6, borda
   for (let i = 0; i < voltas; i += 1) {
     for (let j = 0; j + 1 < J; j += 1) {
       const [a, b, c, d] = [id(0, i, j), id(0, i + 1, j), id(0, i + 1, j + 1), id(0, i, j + 1)], longe = (p, q) => Math.hypot(...menos(V[p], V[q]));
-      if (diagonalCurta && longe(b, d) < longe(a, c) - 1e-6) quadra(b, c, d, a); else quadra(a, b, c, d);
+      /* no canto as duas bordas redondas se cruzam: a diagonal sai dele, senão sobra ali um triângulo em pé */
+      const canto = !volta && Math.max(S[i][1], S[i + 1][1]) > 0 && Math.max(T[j][1], T[j + 1][1]) > 0;
+      if (canto ? i < I / 2 !== j < J / 2 : diagonalCurta && longe(b, d) < longe(a, c) - 1e-6) quadra(b, c, d, a); else quadra(a, b, c, d);
       if (volta) quadra(id(1, i + 1, j), id(1, i, j), id(1, i, j + 1), id(1, i + 1, j + 1));
     }
     quadra(id(1, i, 0), id(1, i + 1, 0), id(0, i + 1, 0), id(0, i, 0));
@@ -94,14 +99,14 @@ export function placa(L, { u0 = 0, u1 = 1, h0, h1, fora = 0, grossura = 6, borda
   }
   /* os pontos de dentro que o leque não usa saem da lista */
   const usados = [...new Set(F.flat())].sort((a, b) => a - b), novo = new Map(usados.map((k, i) => [k, i]));
-  return solido(usados.map((k) => V[k]), F.map((f) => f.map((k) => novo.get(k))), 46);
+  return solido(usados.map((k) => V[k]), F.map((f) => f.map((k) => novo.get(k))), VINCO_DA_PLACA);
 }
 
-/** O miolo inteiro do loft, fechado nas duas pontas, a `fora` mm da superfície e com as pontas arredondadas de raio `borda`. */
+/** O miolo inteiro do loft, fechado nas duas pontas, a `fora` mm da superfície (número ou função de `h`) e com as pontas arredondadas de raio `borda`. */
 export function miolo(L, { fora = 0, borda = 8, n = 40, m = 14, de = L.h0, ate = L.h1 }) {
   const b = Math.min(borda, (ate - de) * 0.3), q = [[0, 1], [0.29, 0.29], [1, 0]];
   const niveis = [...q.map(([a, e]) => [de + a * b, e]), ...Array.from({ length: m - 1 }, (_, i) => [de + b + ((ate - de - 2 * b) * (i + 1)) / m, 0]), ...q.slice().reverse().map(([a, e]) => [ate - a * b, e])];
-  const lista = niveis.map(([h, e]) => Array.from({ length: n }, (_, i) => L.afastado(i / n, h, fora - e * b)));
+  const lista = niveis.map(([h, e]) => Array.from({ length: n }, (_, i) => L.afastado(i / n, h, valor(fora, h) - e * b)));
   const V = lista.flat(), F = [], K = lista.length;
   n = lista[0].length;
   for (let k = 0; k + 1 < K; k += 1) for (let i = 0; i < n; i += 1) {
