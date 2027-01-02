@@ -3165,7 +3165,7 @@
    "nova": true,
    "completo": true,
    "cabecalho": {
-    "defeito": "robô de referência mudado pelo porte, escolha que dá ficha incoerente, motor fora do eixo ou oval, peça que entra noutra no porte novo, medida da ficha ignorada em silêncio",
+    "defeito": "robô de referência mudado pelo porte, escolha que dá ficha incoerente, motor fora do eixo ou oval, peça que entra noutra no porte novo, gola que fura as costas, medida da ficha ignorada em silêncio",
     "escopo": [
      "procedural/familias/corpo-robo/"
     ],

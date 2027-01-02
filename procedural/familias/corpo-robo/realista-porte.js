@@ -36,8 +36,8 @@ const faixa = (zonas) => (v) => {
   return v <= ate || !z ? s : s + (z[2] - s) * suave((v - ate) / (z[0] - ate));
 };
 
-/* o desvio que chega inteiro em 1 crescendo desde o meio do corpo, para a casca do tronco abrir por igual e não num degrau */
-const abre = (t) => { const u = Math.min(1, t); return u * (3 - u * u) / 2; };
+/* até onde vai a casca do tronco para o lado: até ali ela abre por igual, sem entortar o que leva desenhado, e dali para fora o motor do ombro só se desloca */
+const LADO_DA_CASCA = 108, abre = (l) => Math.min(1, l / LADO_DA_CASCA);
 
 /* a ficha diz o diâmetro dos motores e a altura; a espessura, a mão e o tronco acompanham: o que ela pedisse fora disso seria ignorado, e por isso é recusado */
 const TOLERANCIA = 0.05;
@@ -80,13 +80,13 @@ export function porteDaFicha(f) {
   /* o braço: o ombro com o motor de girar, o cotovelo e o punho com a mão inteira, que acompanha a altura do robô, como a caixa e o medidor que ela pega */
   const punho = zona(0, a.punho + 42, H, a.punho, b.punho), cotovelo = zona(a.cotovelo - 44, a.cotovelo + 42, M, a.cotovelo, b.cotovelo), ombro = zona(a.ombro - 76, a.ombro + 200, M, a.ombro, b.ombro);
   const yBraco = curva('braço', [punho, cotovelo, ombro]), sBraco = faixa([[punho[0], a.punho + 150, H], cotovelo, ombro]);
-  /* o meio do corpo: o quadril, a cintura, a altura dos ombros e a cabeça, que acompanha a altura do robô */
-  const cintura = zona(a.cintura - 13, a.cintura + 46, M, a.cintura, b.cintura), ombros = zona(a.ombro - 50, a.ombro + 42, M, a.ombro, b.ombro), cabeca = zona(a.ombro + 84, 1e4, H, MODELO.altura, f.altura);
+  /* o meio do corpo: o quadril, a cintura, a altura dos ombros até a borda da casca, onde a gola se apoia, e a cabeça, que acompanha a altura do robô */
+  const cintura = zona(a.cintura - 13, a.cintura + 46, M, a.cintura, b.cintura), ombros = zona(a.ombro - 50, a.ombro + 49, M, a.ombro, b.ombro), cabeca = zona(a.ombro + 71, 1e4, H, MODELO.altura, f.altura);
   const yMeio = curva('tronco', [zona(-1e4, quadril[1], G, a.quadril, b.quadril), cintura, ombros, cabeca]), sMeio = faixa([quadril, cintura, ombros, cabeca]);
   const desvio = (zonas) => faixa(zonas.map(([z, d]) => [z[0], z[1], d]));
   /* o que falta para o eixo do quadril e o do ombro caírem no lugar entra no miolo, antes de chegar à junta */
-  const dQuadril = desvio([[quadril, b.ladoDoQuadril - G * a.ladoDoQuadril], [cintura, 0]]), dOmbro = desvio([[cintura, 0], [ombros, b.ladoDoOmbro - M * a.ladoDoOmbro], [cabeca, 0]]);
-  const meio = ([x, y, z]) => { const l = Math.abs(x), s = sMeio(y), v = s * l + dQuadril(y) * suave(l / 40) + dOmbro(y) * abre(l / 95); return [x < 0 ? -v : v, yMeio(y), s * z]; };
+  const dQuadril = desvio([[quadril, b.ladoDoQuadril - G * a.ladoDoQuadril], [cintura, 0]]), dOmbro = desvio([[cintura, 0], [[a.cintura + 60, ombros[1]], b.ladoDoOmbro - M * a.ladoDoOmbro], [cabeca, 0]]);
+  const meio = ([x, y, z]) => { const l = Math.abs(x), s = sMeio(y), v = s * l + dQuadril(y) * suave(l / 40) + dOmbro(y) * abre(l); return [x < 0 ? -v : v, yMeio(y), s * z]; };
   const membro = (lado, X0, X1, altura, escala) => ([x, y, z]) => { const s = escala(y); return [lado * (X1 + s * (lado * x - X0)), altura(y), s * z]; };
   const pe = (lado) => ([x, y, z]) => [lado * (b.ladoDoQuadril + xPe(lado * x - a.ladoDoQuadril)), yPerna(y), zPe(z)];
   return {

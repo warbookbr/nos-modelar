@@ -1,6 +1,6 @@
 /* Um robô de outro porte sai só da ficha: as escolhas dão uma ficha coerente ou uma recusa que diz o que mudar, os motores ficam redondos e no eixo, e nada se atravessa.
  * ---
- * defeito: robô de referência mudado pelo porte, escolha que dá ficha incoerente, motor fora do eixo ou oval, peça que entra noutra no porte novo, medida da ficha ignorada em silêncio
+ * defeito: robô de referência mudado pelo porte, escolha que dá ficha incoerente, motor fora do eixo ou oval, peça que entra noutra no porte novo, gola que fura as costas, medida da ficha ignorada em silêncio
  * escopo: [procedural/familias/corpo-robo/]
  * camada: rapido
  * teto: 12
@@ -11,6 +11,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ErroDeFicha, lerFicha } from './ficha.js';
 import { ESCOLHAS, fichaDoPorte } from './ficha-do-porte.js';
+import { golaPelasCostas } from './realista-conferencia.js';
 import { noModelo, porteDaFicha } from './realista-porte.js';
 import { contatoDoRealista, montarRealista } from './realista.js';
 
@@ -51,6 +52,10 @@ describe('o robô pesado', () => {
     }
     const y = robo.blocos.flatMap((q) => q.vertices.map((v) => v[1]));
     expect(Math.abs(Math.max(...y) - Math.min(...y) - 1650)).toBeLessThan(3);
+  });
+  it('tem a gola por dentro das costas, e 3 mm para trás ela é achada', () => {
+    expect(golaPelasCostas(robo.blocos)).toBe(0);
+    expect(golaPelasCostas(robo.blocos.map((q) => (q.nome === 'gola' ? { ...q, vertices: q.vertices.map(([x, y, z]) => [x, y, z - 3]) } : q)))).toBeGreaterThan(0.5);
   });
   it('anda, pega e segura o medidor sem peça dentro de outra, e a mão 24 mm para dentro bate na coxa', () => {
     expect(contatoDoRealista(robo, { quadros: 2, movimentos: ['parado', 'andar', 'pegar', 'medir'] })).toEqual([]);

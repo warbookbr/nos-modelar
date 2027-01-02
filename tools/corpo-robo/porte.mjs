@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { Worker, isMainThread, parentPort, workerData } from 'node:worker_threads';
 import { ErroDeFicha } from '../../procedural/familias/corpo-robo/ficha.js';
 import { ESCOLHAS, fichaDoPorte } from '../../procedural/familias/corpo-robo/ficha-do-porte.js';
-import { ENCOSTO, pecasSoltas, vaosNasEmendas } from '../../procedural/familias/corpo-robo/realista-conferencia.js';
+import { ENCOSTO, golaPelasCostas, pecasSoltas, vaosNasEmendas } from '../../procedural/familias/corpo-robo/realista-conferencia.js';
 import { MODELO } from '../../procedural/familias/corpo-robo/realista-porte.js';
 import { conferirNivel, contatoDoNivel } from '../../procedural/familias/corpo-robo/realista-niveis-conferencia.js';
 import { NIVEIS_LEVES, montarNivel } from '../../procedural/familias/corpo-robo/realista-niveis.js';
@@ -39,6 +39,7 @@ const PARTES = {
     const robo = montarRealista(f);
     return [
       ...pecasSoltas(robo.blocos, { encosto: ENCOSTO * robo.escala }).map((x) => ({ falha: `${x.peca} solta, a ${x.mm.toFixed(2)} mm`, ajuste: DO_GERADOR })),
+      ...[golaPelasCostas(robo.blocos)].filter((mm) => mm > 0).map((mm) => ({ falha: `a gola fura as costas em ${mm.toFixed(2)} mm`, ajuste: DO_GERADOR })),
       ...vaosNasEmendas(robo, { largura: ENCOSTO }).filter((v) => v.vazados).map((v) => ({ falha: `vê-se através da emenda ${v.nome}, em ${v.vazados} raios`, ajuste: DO_GERADOR })),
       ...robo.movimentos.flatMap((m) => medirRealista(robo, m).recusas.map((r) => ({ falha: `movimento ${m.id}: ${r}`, ajuste: DO_MOVIMENTO[r] ?? DO_GERADOR }))),
     ];
