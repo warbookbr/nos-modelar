@@ -1,8 +1,8 @@
-/* jp-janela-correr — janela de correr de duas folhas com moldura saliente, peitoril e cortina atrás do vidro.
+/* jp-janela-correr — janela de correr de duas folhas com moldura saliente e peitoril.
  *
  * A moldura fica 60 mm à frente da parede; as folhas correm em dois planos, a da direita na frente.
  * Referencial: y para cima, x para a direita de quem olha de frente, a frente em +z. Medidas em milímetro na TABELA. */
-export const TABELA = { largura: 1700, altura: 1150, moldura: 70, saliencia: 60, folha: 45, peitoril_altura: 50, peitoril_saliencia: 120, vidro_z: 14, cortina: 200 };
+export const TABELA = { largura: 1700, altura: 1150, moldura: 70, saliencia: 60, folha: 45, peitoril_altura: 50, peitoril_saliencia: 120, vidro_z: 14 };
 
 export function derivar(T) {
   const h = T.largura / 2, b = T.moldura, p = T.saliencia, f = T.folha, y0 = T.peitoril_altura, y1 = T.altura;
@@ -19,17 +19,12 @@ export function derivar(T) {
     c(`folha${lado}A`, 'metal-escuro', x0, x0 + f, y0 + f, y1 - b - f, z, z + 16),
     c(`folha${lado}B`, 'metal-escuro', x1 - f, x1, y0 + f, y1 - b - f, z, z + 16),
   );
-  /* O vidro enche o quadro da folha; a faixa de fora é o mesmo vidro com a cortina clareando por trás. */
-  const vidro = (lado, x0, x1, xc, z) => {
-    const [ya, yb] = [y0 + f, y1 - b - f];
-    const meio = (nome, material, a, d) => lista.push(c(`vidro${lado}${nome}`, material, a, d, ya, yb, z + 4, z + 10));
-    if (xc < (x0 + x1) / 2) { meio('Cortina', 'vidro-cortina', x0 + f, xc); meio('Claro', 'vidro', xc, x1 - f); }
-    else { meio('Claro', 'vidro', x0 + f, xc); meio('Cortina', 'vidro-cortina', xc, x1 - f); }
-  };
+  /* O vidro enche o quadro da folha. */
+  const vidro = (lado, x0, x1, z) => lista.push(c(`vidro${lado}`, 'vidro', x0 + f, x1 - f, y0 + f, y1 - b - f, z + 4, z + 10));
   folha('Esq', -h + b, 20, T.vidro_z);
   folha('Dir', -20, h - b, T.vidro_z + 18);
-  vidro('Esq', -h + b, 20, -h + b + f + T.cortina, T.vidro_z);
-  vidro('Dir', -20, h - b, h - b - f - T.cortina, T.vidro_z + 18);
+  vidro('Esq', -h + b, 20, T.vidro_z);
+  vidro('Dir', -20, h - b, T.vidro_z + 18);
   return lista;
 }
 
@@ -77,17 +72,16 @@ const CONTATOS = derivar(TABELA).flatMap((a, i, todas) => todas.slice(i + 1).fla
 }));
 
 const receita = {
-  meta: { nome: 'jp-janela-correr', desc: 'janela de correr de duas folhas com moldura saliente, peitoril e cortina atrás do vidro' },
+  meta: { nome: 'jp-janela-correr', desc: 'janela de correr de duas folhas com moldura saliente e peitoril' },
   PARAMS: TABELA,
   MATERIAIS: {
     'metal-escuro': { tipo: 'liso', cor: '#4A4440' },
     'vidro': { tipo: 'liso', cor: '#8FB6C4' },
-    'vidro-cortina': { tipo: 'liso', cor: '#AFCBD1' },
     'metal-claro': { tipo: 'liso', cor: '#D9DAD5' },
   },
   TOPO: { origem: 'centro da base, encostada na parede em z 0; y para cima', frenteDaPeca: '+z' },
   PLANO: {
-    objeto: 'janela de correr de duas folhas com moldura saliente, peitoril e cortina atrás do vidro',
+    objeto: 'janela de correr de duas folhas com moldura saliente e peitoril',
     referencias: ['referencias/alvo.md'],
     escala: { medida: 'largura', milimetros: 1700 },
     partes: derivar(TABELA).map((c) => ({ nome: c.nome, forma: descreve(c), tecnica: c.chanfro ? 'chamferBox' : 'cubo' })),
