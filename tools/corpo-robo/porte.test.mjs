@@ -22,6 +22,6 @@ describe('o robô novo', () => {
     /* a perna passa da faixa das escolhas, como quem ajusta a ficha à mão */
     const torto = { ...fichaDoPorte({ nome: 'torto', altura: 1150, robustez: 1.1, bracos: 1.05 }), coxa: 283, canela: 283 };
     const ruim = await provar(torto, ['contato 1']);
-    expect(ruim.some((x) => /caixa/.test(x.falha) && /--bracos e --pernas/.test(x.ajuste))).toBe(true);
+    expect(ruim.some((x) => /caixa/.test(x.falha) && /--bracos, --pernas/.test(x.ajuste))).toBe(true);
   });
 });

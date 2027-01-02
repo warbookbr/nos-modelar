@@ -17,7 +17,8 @@ it('o de celular do pesado passa em tudo, e com o motor do joelho 2 mm fora ou a
   const ficha = JSON.parse(readFileSync(new URL('./fichas/pesado.json', import.meta.url), 'utf8')), robo = montarNivel(ficha, 'longe'), cheio = montarRealista(ficha);
   expect(conferirNivel(robo, 'longe', cheio)).toEqual([]);
   expect(robo.blocos.reduce((s, q) => s + q.faces.length, 0)).toBeLessThanOrEqual(TETOS_DOS_NIVEIS.longe.triangulos);
-  const com = (nome, muda) => conferirNivel(robo, 'longe', cheio, robo.blocos.map((q) => (q.nome === nome ? { ...q, ...muda(q) } : q))).join();
+  /* só os motores, ou só a gola: o resto já passou acima */
+  const com = (nome, muda) => conferirNivel(robo, 'longe', cheio, robo.blocos.filter((q) => q.nome === nome || (nome.startsWith('motor') && q.motor)).map((q) => (q.nome === nome ? { ...q, ...muda(q) } : q))).join();
   expect(com('motor-canela.E', (q) => ({ vertices: q.vertices.map(([x, y, z]) => [x, y + 2, z]) }))).toMatch(/motor fora do lugar: motor-canela.E/);
   expect(com('gola', (q) => ({ faces: q.faces.map(([a, b, c]) => [a, c, b]) }))).toMatch(/do avesso: gola/);
 });

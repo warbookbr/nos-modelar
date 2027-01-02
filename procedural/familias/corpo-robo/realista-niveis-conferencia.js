@@ -2,7 +2,7 @@
  * emendas sem vão e nenhuma peça dentro de outra. O contorno entre os dois níveis do pacote se mede em `tools/corpo-robo/niveis.mjs`. Milímetro. */
 import { cruz, escalar, menos, unitario } from '../../../modulos/movimento/src/vetor.js';
 import { ENCOSTO, pecasSoltas, vaosNasEmendas } from './realista-conferencia.js';
-import { LIMITE, voltas } from './realista-contato.js';
+import { LIMITE, perto, voltas } from './realista-contato.js';
 import { NIVEIS_LEVES, TETOS_DOS_NIVEIS, dobradas } from './realista-niveis.js';
 import { contatoDoRealista, verticesDoExportado } from './realista.js';
 
@@ -21,13 +21,13 @@ const abertas = (q) => {
 const normalDa = (q, [a, b, c]) => cruz(menos(q.vertices[b], q.vertices[a]), menos(q.vertices[c], q.vertices[a]));
 /* a soma das faces contra a luz dos cantos delas: negativa na peça do avesso. O volume não serve, porque numa tampa fina de poucos triângulos o fundo cruza o topo sem nada aparecer */
 const avesso = (q) => q.faces.reduce((s, f, i) => s + escalar(normalDa(q, f), q.normais[i].reduce((m, n) => m.map((v, e) => v + n[e]), [0, 0, 0])), 0) <= 0;
-/* as peças com alguma face à vista, de mais de meio milímetro quadrado, acesa por trás */
+/* as peças com alguma face à vista, de mais de meio milímetro quadrado, acesa por trás; a que está dentro de outra peça do osso, ou encostada nela, não se vê */
 const ARVORES = new WeakMap(), arvoreDa = (q) => ARVORES.get(q) ?? ARVORES.set(q, dobradas(q)).get(q);
 const escuras = (pecas) => pecas.filter((q) => q.faces.some((f, i) => {
   const n = normalDa(q, f), u = unitario(n);
   if (Math.hypot(...n) < 1 || q.normais[i].every((l) => escalar(l, u) >= LUZ)) return false;
   const p = [0, 1, 2].map((e) => (q.vertices[f[0]][e] + q.vertices[f[1]][e] + q.vertices[f[2]][e]) / 3 + u[e] * 0.2);
-  return !pecas.some((o) => o !== q && (q.motor || o.osso === q.osso) && voltas(arvoreDa(o), p) !== 0);
+  return !pecas.some((o) => o !== q && (q.motor || o.osso === q.osso) && (voltas(arvoreDa(o), p) !== 0 || perto(arvoreDa(o), p, ENCOSTO ** 2 * 1.001) <= ENCOSTO ** 2));
 }));
 /* o disco tem as duas faces na espessura, o raio do motor e o meio no centro dele */
 const foraDoLugar = ({ vertices, motor: { eixo, centro, diametro, espessura } }, escala = 1) => {
@@ -49,7 +49,7 @@ export function conferirNivel(robo, nome, cheio, pecas = robo.blocos) {
   const motores = new Map(pecas.filter((q) => q.motor).map((q) => [q.nome, q]));
   achar('motor fora do lugar', cheio.blocos.filter((q) => q.motor).filter((q) => { const m = motores.get(q.nome); return !m || m.osso !== q.osso || JSON.stringify(m.motor) !== JSON.stringify(q.motor) || foraDoLugar(m, robo.escala); }).map((q) => q.nome));
   achar('solta', pecasSoltas(pecas, { encosto: (ENCOSTO + flecha) * (robo.escala ?? 1) }).map((x) => x.peca));
-  if (VAZADOS[nome] !== Infinity) achar('vão', vaosNasEmendas(robo, { pecas }).filter((v) => v.vazados > VAZADOS[nome]).map((v) => `${v.nome} ${v.vazados}`));
+  if (VAZADOS[nome] !== Infinity) achar('vão', vaosNasEmendas(robo, { pecas, largura: ENCOSTO }).filter((v) => v.vazados > VAZADOS[nome]).map((v) => `${v.nome} ${v.vazados}`));
   return recusas;
 }
 

@@ -36,6 +36,9 @@ const faixa = (zonas) => (v) => {
   return v <= ate || !z ? s : s + (z[2] - s) * suave((v - ate) / (z[0] - ate));
 };
 
+/* o desvio que chega inteiro em 1 crescendo desde o meio do corpo, para a casca do tronco abrir por igual e não num degrau */
+const abre = (t) => { const u = Math.min(1, t); return u * (3 - u * u) / 2; };
+
 /* a ficha diz o diâmetro dos motores e a altura; a espessura, a mão e o tronco acompanham: o que ela pedisse fora disso seria ignorado, e por isso é recusado */
 const TOLERANCIA = 0.05;
 function acompanham(f, { G, M, H }) {
@@ -49,7 +52,7 @@ function acompanham(f, { G, M, H }) {
 /* o vão entre a palma e o lado da coxa com o braço caído: os dedos soltos fecham para dentro dele, e fecham menos quando ele encolhe. Abaixo do mínimo a mão raspa na perna */
 const MEIA_COXA = 47, VAO_DA_MAO = MODELO.meiaLarguraEntreOmbros - MODELO.palmaAoEixo - MODELO.distanciaEntreQuadris / 2 - MEIA_COXA, VAO_MINIMO = 3;
 /* ao virar, quanto mais largo o quadril para a altura das pernas, mais ele fecha; acima disto o suporte dele bate no motor de inclinar */
-const LARGURA_DO_QUADRIL = 0.297;
+const LARGURA_DO_QUADRIL = 0.285;
 const alturaDaMao = (f) => f.alturaDoOmbro - f.ombroAoPunho - f.alturaDoTornozelo - f.canela;
 function soltura(f, { G, H }) {
   const vao = f.meiaLarguraEntreOmbros - MODELO.palmaAoEixo * H - f.distanciaEntreQuadris / 2 - MEIA_COXA * G, q = f.distanciaEntreQuadris / alturaDoQuadril(f);
@@ -78,12 +81,12 @@ export function porteDaFicha(f) {
   const punho = zona(0, a.punho + 42, H, a.punho, b.punho), cotovelo = zona(a.cotovelo - 44, a.cotovelo + 42, M, a.cotovelo, b.cotovelo), ombro = zona(a.ombro - 76, a.ombro + 200, M, a.ombro, b.ombro);
   const yBraco = curva('braço', [punho, cotovelo, ombro]), sBraco = faixa([[punho[0], a.punho + 150, H], cotovelo, ombro]);
   /* o meio do corpo: o quadril, a cintura, a altura dos ombros e a cabeça, que acompanha a altura do robô */
-  const cintura = zona(a.cintura - 13, a.cintura + 68, M, a.cintura, b.cintura), ombros = zona(a.ombro - 50, a.ombro + 42, M, a.ombro, b.ombro), cabeca = zona(a.ombro + 84, 1e4, H, MODELO.altura, f.altura);
+  const cintura = zona(a.cintura - 13, a.cintura + 46, M, a.cintura, b.cintura), ombros = zona(a.ombro - 50, a.ombro + 42, M, a.ombro, b.ombro), cabeca = zona(a.ombro + 84, 1e4, H, MODELO.altura, f.altura);
   const yMeio = curva('tronco', [zona(-1e4, quadril[1], G, a.quadril, b.quadril), cintura, ombros, cabeca]), sMeio = faixa([quadril, cintura, ombros, cabeca]);
   const desvio = (zonas) => faixa(zonas.map(([z, d]) => [z[0], z[1], d]));
   /* o que falta para o eixo do quadril e o do ombro caírem no lugar entra no miolo, antes de chegar à junta */
   const dQuadril = desvio([[quadril, b.ladoDoQuadril - G * a.ladoDoQuadril], [cintura, 0]]), dOmbro = desvio([[cintura, 0], [ombros, b.ladoDoOmbro - M * a.ladoDoOmbro], [cabeca, 0]]);
-  const meio = ([x, y, z]) => { const l = Math.abs(x), s = sMeio(y), v = s * l + dQuadril(y) * suave(l / 40) + dOmbro(y) * suave((l - 50) / 45); return [x < 0 ? -v : v, yMeio(y), s * z]; };
+  const meio = ([x, y, z]) => { const l = Math.abs(x), s = sMeio(y), v = s * l + dQuadril(y) * suave(l / 40) + dOmbro(y) * abre(l / 95); return [x < 0 ? -v : v, yMeio(y), s * z]; };
   const membro = (lado, X0, X1, altura, escala) => ([x, y, z]) => { const s = escala(y); return [lado * (X1 + s * (lado * x - X0)), altura(y), s * z]; };
   const pe = (lado) => ([x, y, z]) => [lado * (b.ladoDoQuadril + xPe(lado * x - a.ladoDoQuadril)), yPerna(y), zPe(z)];
   return {
@@ -114,12 +117,15 @@ function motorLevado(leva, { eixo, centro, diametro, espessura, ...resto }) {
   return { ...resto, eixo, centro: c, diametro: lados[1][outro] - lados[0][outro], espessura: ate[eixo] - de[eixo] };
 }
 
+/** A pose solta dos dedos, fechada só até onde cabe entre a palma e a coxa deste porte, e no máximo `ate` dela. */
+export const soltarMenos = (porte, pose, ate = 1) => Object.fromEntries(Object.entries(pose).map(([dedo, graus]) => [dedo, graus.map((v) => v * Math.min(ate, porte.solta))]));
+
 /** O arranjo do modelo levado ao porte: motores, ossos a mais e as alturas que as conferências leem. */
 export function arranjoNoPorte(porte, f, { motores, extras, pescoco, cabeca, topoDoTronco, dedos, folga }) {
   const altura = (y) => porte.altura(y);
   return {
     p: posicoesDaFicha(f), folga: folga * porte.maior, escalas: porte.escalas,
-    dedos: dedos && { ...dedos, solta: Object.fromEntries(Object.entries(dedos.solta).map(([dedo, graus]) => [dedo, graus.map((v) => v * porte.solta)])) }, pescoco: altura(pescoco), cabeca: altura(cabeca), topoDoTronco: altura(topoDoTronco),
+    dedos: dedos && { ...dedos, solta: soltarMenos(porte, dedos.solta) }, pescoco: altura(pescoco), cabeca: altura(cabeca), topoDoTronco: altura(topoDoTronco),
     extras: extras.map((o) => ({ ...o, pivo: porte.levar(o.nome)(o.pivo) })),
     motores: Object.fromEntries(Object.entries(motores).map(([nome, m]) => [nome, motorLevado(porte.levar(PAI_DO_MOTOR(nome)), m)])),
   };

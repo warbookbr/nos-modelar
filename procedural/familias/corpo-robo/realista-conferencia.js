@@ -157,29 +157,31 @@ export function janelasDasEmendas({ arranjo }) {
     const q = motores[osso], k = osso === 'coxa.E' ? kq : osso === 'braco.E' ? ko : kp, meia = q.diametro / 2 - 6 * k;
     return [['de cima', 1], ['de baixo', -1]].map(([face, s]) => {
       const y = q.centro[1] + (s * q.espessura) / 2;
-      return { nome: `${osso} ${face}`, x: [q.centro[0] - meia, q.centro[0] + meia], y: [y - 4 * k, y + 4 * k], rumos: [0, 90] };
+      return { nome: `${osso} ${face}`, x: [q.centro[0] - meia, q.centro[0] + meia], y: [y - 4 * k, y + 4 * k], rumos: [0, 90], escala: k };
     });
   });
   return [
     ...giros,
-    { nome: 'pescoço', x: [-14 * kp, 14 * kp], y: [pescoco - 30 * kp, cabeca], rumos: [0, 35, 90] },
-    { nome: 'cintura', x: [-25 * kc, 25 * kc], y: [motores.tronco.centro[1] - 25 * kc, p.cintura + 90 * kc], rumos: [0, 35, 90] },
-    { nome: 'ombro', x: [inclinar.centro[0] - 15 * ko, p.ladoDoOmbro - 10 * ko], y: [p.ombro - 18 * ko, p.ombro + 18 * ko], rumos: [0, 180] },
-    { nome: 'quadril', x: [p.ladoDoQuadril - abrir.diametro / 2 - 12 * kq, p.ladoDoQuadril], y: [p.quadril - 18 * kq, p.quadril + 18 * kq], rumos: [0, 180] },
+    { nome: 'pescoço', x: [-14 * kp, 14 * kp], y: [pescoco - 30 * kp, cabeca], rumos: [0, 35, 90], escala: kp },
+    { nome: 'cintura', x: [-25 * kc, 25 * kc], y: [motores.tronco.centro[1] - 25 * kc, p.cintura + 90 * kc], rumos: [0, 35, 90], escala: kc },
+    { nome: 'ombro', x: [inclinar.centro[0] - 15 * ko, p.ladoDoOmbro - 10 * ko], y: [p.ombro - 18 * ko, p.ombro + 18 * ko], rumos: [0, 180], escala: ko },
+    { nome: 'quadril', x: [p.ladoDoQuadril - abrir.diametro / 2 - 12 * kq, p.ladoDoQuadril], y: [p.quadril - 18 * kq, p.quadril + 18 * kq], rumos: [0, 180], escala: kq },
   ];
 }
 
-/** Em cada emenda, no repouso, quantos raios de uma grade de `passo` mm atravessam o robô sem bater em nada. */
-export function vaosNasEmendas(robo, { pecas = robo.blocos, passo = 1.5 * (robo.escala ?? 1) } = {}) {
+/** Em cada emenda, no repouso, quantos raios de uma grade de `passo` mm atravessam o robô sem bater em nada. A grade cresce com a região, para os raios caírem nos mesmos lugares do desenho em todo porte. Com `largura`, o raio só conta quando os quatro vizinhos a meia largura dele também passam: a fresta mais estreita se acharia ou não por sorte da grade. */
+export function vaosNasEmendas(robo, { pecas = robo.blocos, passo = 1.5, largura = 0 } = {}) {
   const todas = arvore(pecas.flatMap((q) => q.faces.map((f) => f.map((i) => q.vertices[i]))));
-  return janelasDasEmendas(robo).map(({ nome, x, y, rumos }) => {
+  return janelasDasEmendas(robo).map(({ nome, x, y, rumos, escala }) => {
+    const anda = passo * escala;
     let raios = 0, vazados = 0;
     for (const rumo of rumos) {
       const d = [Math.sin(rumo * GRAU), 0, Math.cos(rumo * GRAU)], lado = [Math.cos(rumo * GRAU), 0, -Math.sin(rumo * GRAU)];
       const centro = [(x[0] + x[1]) / 2, 0, 0], meia = (x[1] - x[0]) / 2;
-      for (let u = -meia; u <= meia; u += passo) for (let h = y[0]; h <= y[1]; h += passo) {
-        const de = soma(soma(centro, vezes(lado, u + 0.013)), [0, h + 0.017, 0]);
-        raios += 1; if (!acerta(todas, soma(de, vezes(unitario(d), -600)), d)) vazados += 1;
+      for (let u = -meia; u <= meia; u += anda) for (let h = y[0]; h <= y[1]; h += anda) {
+        const de = soma(soma(centro, vezes(lado, u + 0.013 * escala)), [0, h + 0.017 * escala, 0]);
+        raios += 1; const passa = (x, y) => !acerta(todas, soma(soma(de, soma(vezes(lado, x), [0, y, 0])), vezes(unitario(d), -600)), d), meio = (largura * escala) / 2;
+        if (passa(0, 0) && (!meio || (passa(meio, 0) && passa(-meio, 0) && passa(0, meio) && passa(0, -meio)))) vazados += 1;
       }
     }
     return { nome, raios, vazados };

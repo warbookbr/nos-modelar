@@ -13,8 +13,8 @@ import { carregarFicha, fichaPedida } from './postura.mjs';
 
 export const AJUDA = `npm run robo -- <comando> [argumentos]
 
-  novo <nome> [--altura=1650 --robustez=1.2 ...]   grava a ficha de um robô novo; sem nome, lista as escolhas e as faixas
-  provar <ficha> [pasta]  confere o robô da ficha no nível realista e nos leves, diz o que ajustar e o desenha ao lado do de referência
+  novo <nome> [--altura=1650 --robustez=1.2 ...]   grava a ficha de um robô novo; --trocar escreve por cima; sem nome, lista as escolhas e as faixas
+  provar <ficha> [pasta] [--sem-imagem]  confere o robô da ficha no nível realista e nos leves, diz o que ajustar e o desenha ao lado do de referência
   medir [ficha...]        o esqueleto e os movimentos em blocos; ficha é "primeiro", "pesado" ou um arquivo .json
   pagina [saida.html]     a página de movimento, com os blocos e o realista; padrão: tmp/movimento/robo.html; com --ficha=, o robô dela andando ao lado do de referência
   desenhos [saida.html]   os desenhos de carcaça lado a lado, no primeiro robô; padrão: tmp/movimento/robo-desenhos.html
@@ -46,7 +46,7 @@ function linhas(robo) {
 
 export async function rodar(argumentos) {
   const [comando, ...resto] = argumentos;
-  if (comando === '--ajuda') { console.log(AJUDA); return 0; }
+  if (argumentos.some((a) => a === '--ajuda' || a === '--help')) { console.log(AJUDA); return 0; }
   if (comando === 'novo' || comando === 'provar') return (await import('./porte.mjs')).rodar(argumentos);
   if (comando === 'carcaca') return (await import('./carcaca.mjs')).rodar(resto);
   if (comando === 'realista' && resto[0] === 'juri') { await (await import('./realista-juri.mjs')).juri(resto[1] ?? 'tmp/robo/juri'); return 0; }

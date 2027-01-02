@@ -9,7 +9,7 @@ import { cruz, girar, menos, soma, unitario, vezes } from '../../../modulos/movi
 import { casca, espelhar } from './carcaca-solidos.js';
 import { arvore, perto, voltas } from './realista-contato.js';
 import { envolver, iluminar, reduzir } from './realista-reducao.js';
-import { MODELO, noModelo, pecaNoPorte, porteDaFicha } from './realista-porte.js';
+import { MODELO, noModelo, pecaNoPorte, porteDaFicha, soltarMenos } from './realista-porte.js';
 import { comMaoRelaxada, montarRealista } from './realista.js';
 
 /* as falanges que viram um volume: duas por dedo, ou uma só */
@@ -125,6 +125,17 @@ export function pecasDoNivel(cheio, motores, { flecha, quina, por, fora, juntos,
   return poupar(prontas.flatMap((q) => (q.nome.endsWith('.E') ? [q, direita(q)] : [q]))).map((q) => ({ ...q, material: materiais[q.material] ?? q.material, cor: cor(q) }));
 }
 
+/* A pose fixa serve ao braço caído e à caixa na mão, e no robô de referência o indicador fica rente a ela: nos outros portes os dedos fecham 15% menos, para não raspar. */
+const DEDOS_FIXOS = 0.85;
+/* A pose dos dedos fixos muda com o lugar que a mão tem, e com ela a conta de triângulos: quando passa do teto, a flecha cresce de 1 em 1% até caber. */
+function noTeto(nome, desenho, nivel, porte) {
+  const motores = nivel.ossos === 24 ? desenho.deMotores : desenho.motores, dedos = nivel.dedos && soltarMenos(porte, nivel.dedos, DEDOS_FIXOS);
+  for (let n = 0; ; n += 1) {
+    const pecas = pecasDoNivel(desenho, motores, { ...nivel, dedos, flecha: nivel.flecha * (1 + n / 100) });
+    if (n === 10 || pecas.reduce((s, q) => s + q.faces.length, 0) <= TETOS_DOS_NIVEIS[nome].triangulos) return pecas;
+  }
+}
+
 /** O robô no nível `nome` de `NIVEIS_LEVES`, no formato de `montarRealista`, que as medidas e o exportador aceitam. */
 export function montarNivel(ficha, nome) {
   if (!Object.hasOwn(NIVEIS_LEVES, nome)) throw new Error(`nível desconhecido "${nome}"; aceitos: ${Object.keys(NIVEIS_LEVES).join(', ')}`);
@@ -133,5 +144,5 @@ export function montarNivel(ficha, nome) {
   const porte = noModelo(ficha) ? null : porteDaFicha(ficha), desenho = porte ? montarRealista({ ...ficha, ...MODELO }) : cheio;
   /* o esqueleto de 24 ossos não tem os dos dedos, e a pose que o movimento traz para eles não faz nada */
   const motores = nivel.ossos === 24 ? cheio.deMotores : cheio.motores;
-  return { ...cheio, motores, blocos: porte ? pecasDoNivel(desenho, nivel.ossos === 24 ? desenho.deMotores : desenho.motores, nivel).map((q) => pecaNoPorte(porte, q)) : pecasDoNivel(cheio, motores, nivel) };
+  return { ...cheio, motores, blocos: porte ? noTeto(nome, desenho, nivel, porte).map((q) => pecaNoPorte(porte, q)) : pecasDoNivel(cheio, motores, nivel) };
 }
