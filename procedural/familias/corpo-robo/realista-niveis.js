@@ -28,19 +28,19 @@ const DISCOS_DO_PRINCIPAL = {
 export const NIVEIS_LEVES = Object.freeze({
   principal: {
     ossos: 56, flecha: 0.8, quina: 32, materiais: { borracha: 'preto', vidro: 'preto' },
-    por: { 'polegar-.*': 0.28, 'canela|casco|peito|costas|capa-do-ombro|coxa|quadril': 0.7, [`(${QUATRO.join('|')}|polegar)-.*|aros-dos-motores|anel-do-braco`]: 0.34, 'aro-.*|tampa-de-fora.*|tampa-do-(ombro|tornozelo|quadril).*|lente.*|camera|luz-do-rosto|moldura-do-rosto': 0.3 },
+    por: { 'polegar-.*': 0.28, 'canela|casco|peito|costas|capa-do-ombro|coxa|quadril': 0.7, [`(${QUATRO.join('|')}|polegar)-.*|aros-dos-motores|anel-do-braco`]: 0.34, 'colar-do-ombro|aro-.*|tampa-de-fora.*|tampa-do-(ombro|tornozelo|quadril).*|lente.*|camera|luz-do-rosto|moldura-do-rosto': 0.3 },
     fora: '.*-pinos|pontos-da-coxa|parafusos.*', juntos: {}, lados: DISCOS_DO_PRINCIPAL,
   },
   perto: {
     ossos: 24, flecha: 2.7, quina: 45, materiais: { borracha: 'preto', vidro: 'preto', usinado: 'prata' },
-    por: { 'luz-do-rosto|moldura-do-rosto': 1.7, [`casco|vao-da-bateria|(${QUATRO.join('|')}|polegar).*|flange-do-quadril|aros-dos-motores`]: 2, gola: 2, 'saia-do-pescoco': 1, 'bacia|colar-do-ombro|anel-do-antebraco|sola|dorso-da-mao|lado-do-rosto': 3.2, 'orelhas-do-pe': 3.4 },
+    por: { 'luz-do-rosto|moldura-do-rosto': 1.7, [`casco|vao-da-bateria|(${QUATRO.join('|')}|polegar).*|flange-do-quadril|aros-dos-motores`]: 2, gola: 2, 'saia-do-pescoco': 1, 'bacia|colar-do-ombro|anel-do-antebraco|sola|dorso-da-mao|lado-do-rosto|capa-do-ombro': 3.2, 'orelhas-do-pe': 3.4 },
     fora: MIUDO, juntos: { ...DUAS_FALANGES, 'disco-da-cintura': 'disco-.*', pescoco: '(coluna|faces|giro)-do-pescoco' },
     lados: { tronco: { n: 8 }, 'quadril-abrir': { n: 8 }, canela: { n: 10 }, antebraco: { n: 8 }, 'quadril-inclinar': { n: 6 }, 'ombro-abrir': { n: 6 }, braco: { n: 6 }, mao: { n: 6, fase: 0 }, coxa: { n: 6, fase: 0 }, resto: { n: 5 } },
     dedos: { indicador: [7, 19, 0], medio: [11, 23, 0], anelar: [14, 27, 0], minimo: [19, 32, 0], polegar: [0, 10, 15] },
   },
   longe: {
     ossos: 24, flecha: 7.4, quina: 70, materiais: { borracha: 'preto', vidro: 'preto', usinado: 'prata' },
-    por: { [`(${QUATRO.join('|')}|polegar).*`]: 3.2, 'flange-do-ombro|sola': 4.5, 'capa-do-ombro|casco|peito|costas|lado-do-rosto': 5.5, quadril: 5.2, bacia: 8.5, gola: 9 },
+    por: { [`(${QUATRO.join('|')}|polegar).*`]: 3.2, 'flange-do-ombro|sola': 4.5, 'casco|peito|costas|lado-do-rosto': 5.5, 'capa-do-ombro': 6.4, quadril: 5.2, bacia: 8.5, gola: 9 },
     fora: `${MIUDO}|moldura-.*|luz-.*|vao-.*|tampa-.*|camera|lingua.*|cubo.*|orelhas.*|aro-.*|aros-.*|berco.*|flange-do-quadril`,
     juntos: { ...DEDO_INTEIRO, pescoco: '(coluna|faces|giro|saia)-do-pescoco|braco-do-queixo', 'colar-do-ombro': 'colar-do-ombro', 'disco-da-cintura': 'disco-.*|travessao-da-cintura', 'saia-da-cintura': 'saia-da-cintura', 'manga-do-punho': 'manga-do-punho', 'anel-do-antebraco': 'anel-do-antebraco' },
     lados: { tronco: { n: 6 }, canela: { n: 8 }, antebraco: { n: 6 }, 'quadril-abrir': { n: 6 }, 'ombro-inclinar': { n: 4 }, 'quadril-inclinar': { n: 4 }, pe: { n: 4 }, coxa: { n: 4 }, braco: { n: 4 }, 'ombro-abrir': { n: 4 }, mao: { n: 4 }, resto: { n: 5 } },
@@ -128,10 +128,10 @@ export function pecasDoNivel(cheio, motores, { flecha, quina, por, fora, juntos,
 /* A pose fixa serve ao braço caído e à caixa na mão, e no robô de referência o indicador fica rente a ela: nos outros portes os dedos fecham 15% menos, para não raspar. */
 const DEDOS_FIXOS = 0.85;
 /* A pose dos dedos fixos muda com o lugar que a mão tem, e com ela a conta de triângulos: quando passa do teto, a flecha cresce de 1 em 1% até caber. */
-function noTeto(nome, desenho, nivel, porte) {
-  const motores = nivel.ossos === 24 ? desenho.deMotores : desenho.motores, dedos = nivel.dedos && soltarMenos(porte, nivel.dedos, DEDOS_FIXOS);
+function noTeto(nome, desenho, nivel) {
+  const motores = nivel.ossos === 24 ? desenho.deMotores : desenho.motores;
   for (let n = 0; ; n += 1) {
-    const pecas = pecasDoNivel(desenho, motores, { ...nivel, dedos, flecha: nivel.flecha * (1 + n / 100) });
+    const pecas = pecasDoNivel(desenho, motores, { ...nivel, flecha: nivel.flecha * (1 + n / 100) });
     if (n === 10 || pecas.reduce((s, q) => s + q.faces.length, 0) <= TETOS_DOS_NIVEIS[nome].triangulos) return pecas;
   }
 }
@@ -144,5 +144,5 @@ export function montarNivel(ficha, nome) {
   const porte = noModelo(ficha) ? null : porteDaFicha(ficha), desenho = porte ? montarRealista({ ...ficha, ...MODELO }) : cheio;
   /* o esqueleto de 24 ossos não tem os dos dedos, e a pose que o movimento traz para eles não faz nada */
   const motores = nivel.ossos === 24 ? cheio.deMotores : cheio.motores;
-  return { ...cheio, motores, blocos: porte ? noTeto(nome, desenho, nivel, porte).map((q) => pecaNoPorte(porte, q)) : pecasDoNivel(cheio, motores, nivel) };
+  return { ...cheio, motores, blocos: porte ? noTeto(nome, desenho, { ...nivel, dedos: nivel.dedos && soltarMenos(porte, nivel.dedos, DEDOS_FIXOS) }).map((q) => pecaNoPorte(porte, q)) : noTeto(nome, cheio, nivel) };
 }

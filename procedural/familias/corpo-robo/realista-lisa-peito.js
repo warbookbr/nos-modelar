@@ -39,7 +39,9 @@ export function peitoLiso(f, a) {
   um('peito', 'prata', placa(L, { onde, fora: (s, t) => FORA + 2.6 * suave((t - quebra + 0.012) / 0.03) * (1 - 0.8 * Math.abs(2 * s - 1) ** 6), te: [quebra - 0.012, quebra, quebra + 0.018], grossura: 9, borda: 4, n: 26, m: 15, diagonalCurta: true }));
   /* a gola escura dá a volta por dentro do decote e da borda das costas e sobe até o giro do pescoço */
   const daGola = (u) => { const x = Math.abs(L.ponto(u, o + 40)[0]) / 87, frente = u < 0.25 || u > 0.75; return (frente ? decote(0.82 * x) : o + 46 - 4 * x ** 4) - 7; };
-  um('gola', 'borracha', gola({ borda: (u, sobe) => L.afastado(u, Math.min(o + 51.5, daGola(u) + sobe), FORA - 2.5), raio: 44, topo: a.pescoco - a.folga, atras: GOLA_ATRAS }));
+  /* atrás ela vai mais fundo, no meio da casca, para não furar as costas onde elas viram para o lado; na frente fica rente ao decote, que é aberto */
+  const recuo = (u) => 2.5 + 5.5 * Math.min(1, Math.max(0, (0.25 - Math.abs(u - 0.5)) / 0.08 + 0.5));
+  um('gola', 'borracha', gola({ borda: (u, sobe) => L.afastado(u, Math.min(o + 51.5, daGola(u) + sobe), FORA - recuo(u)), raio: 44, topo: a.pescoco - a.folga, atras: GOLA_ATRAS }));
   /* o sensor do peito: uma janela deitada, estreita, logo abaixo da gola */
   const janela = (w, hh) => (s, t) => { const h = o - 6 + hh * (2 * t - 1); return [L.uDeX(w * (2 * s - 1), h), h]; };
   um('moldura-do-sensor', 'preto', placa(L, { onde: janela(15, 4.6), fora: FORA + 3.3, grossura: 5, borda: 1.6, n: 6, m: 1 }));
@@ -68,11 +70,11 @@ function bateria(um, L, c) {
   um('luz-da-bateria', 'luz', juntar([-1.5, -0.5, 0.5, 1.5].map((i) => { const u = L.uDeX(8 * i, centro - 26, true); return revolucao([[2, -1.5], [2, 0.5], [1.4, 1]], { centro: L.afastado(u, centro - 26, FORA + 2.4), eixo: L.normal(u, centro - 26), n: 10 }); })));
 }
 
-/* o flanco: o painel rebaixado entre as duas cascas, com duas tomadas tampadas e a fila de luzes entre elas, e o colar que leva o motor de ombro para fora */
+/* o flanco: o painel rebaixado entre as duas cascas, que sobe por trás do colar do ombro até em cima dele para não deixar buraco em volta, com duas tomadas tampadas e a fila de luzes entre elas, e o colar que leva o motor de ombro para fora */
 function flanco(um, L, { s, c, o, base, naFrente, atras, motor }) {
   const lado = s > 0 ? 'E' : 'D';
-  const onde = (a, t) => { const h = base + 5 + (o - 30 - base) * t, de = naFrente(h) - 0.012, ate = atras(h) + 0.012; return [s * (de + (ate - de) * a), h]; };
-  um(`painel-do-flanco.${lado}`, 'prata', placa(L, { onde, fora: 3, grossura: 6, borda: 1.5, n: 6, m: 8, degraus: 2 }));
+  const onde = (a, t) => { const h = base + 5 + (o + 15 - base) * t, de = naFrente(h) - 0.012, ate = atras(h) + 0.012; return [s * (de + (ate - de) * a), h]; };
+  um(`painel-do-flanco.${lado}`, 'prata', placa(L, { onde, fora: 3, grossura: 12, borda: 1.5, n: 6, m: 9, degraus: 2 }));
   const quadro = (h0, mz, mh) => (a, t) => { const h = h0 + mh * (2 * t - 1); return [s * uDeZ(L, mz * (1 - 2 * a), h), h]; };
   const tomadas = [c + 95, c + 157];
   um(`tomadas-do-flanco.${lado}`, 'preto', juntar(tomadas.map((h) => placa(L, { onde: quadro(h, 16, 17), fora: 4.2, grossura: 4, borda: 2, n: 3, m: 3, degraus: 2 }))));

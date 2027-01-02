@@ -1,6 +1,6 @@
 /* A carcaça lisa do nível realista: veste os mesmos ossos da de placas, fecha cada peça dentro da cota e deixa o disco do quadril à vista na volta inteira.
  * ---
- * defeito: carcaça que muda osso ou motor comum, peça aberta, do avesso ou fora da cota, disco do quadril afundado na coxa, peça da cintura solta
+ * defeito: carcaça que muda osso ou motor comum, peça aberta, do avesso ou fora da cota, disco do quadril afundado na coxa, friso de tampa coberto em parte, peça da cintura solta
  * escopo: [procedural/familias/corpo-robo/]
  * camada: rapido
  * teto: 12
@@ -10,7 +10,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ORCAMENTO } from './realista-arranjo.js';
-import { pecasSoltas, vaosNasEmendas } from './realista-conferencia.js';
+import { frisosCobertos, pecasSoltas, vaosNasEmendas } from './realista-conferencia.js';
 import { PARTES_LISAS } from './realista-lisa.js';
 import { mover } from './realista-solidos.js';
 import { foraDoVolume, montarRealista } from './realista.js';
@@ -65,6 +65,11 @@ describe('a carcaça lisa', () => {
   it('o anel do disco aparece na volta inteira, e 1,5 mm mais fundo ele some em parte', () => {
     expect(cobertos(robo.blocos)).toBe(0);
     expect(cobertos(com('aro-da-tampa-do-quadril.E', [0, 0, -1.5]))).toBeGreaterThan(0);
+  });
+
+  it('o friso de cada tampa redonda aparece na volta inteira, e o do ombro 0,6 mm mais fundo é coberto', () => {
+    expect(frisosCobertos(robo.blocos)).toEqual([]);
+    expect(frisosCobertos(com('aro-da-tampa-do-ombro-frente.E', [0, 0, -0.6])).map((x) => x.peca)).toEqual(['aro-da-tampa-do-ombro-frente.E']);
   });
 
   it('nada fica solto nem deixa ver através, e o travessão da cintura 140 mm fora do lugar é achado', () => {

@@ -53,9 +53,9 @@ describe('o robô pesado', () => {
     const y = robo.blocos.flatMap((q) => q.vertices.map((v) => v[1]));
     expect(Math.abs(Math.max(...y) - Math.min(...y) - 1650)).toBeLessThan(3);
   });
-  it('tem a gola por dentro das costas, e 3 mm para trás ela é achada', () => {
+  it('tem a gola por dentro das costas, e 16 mm para trás ela é achada', () => {
     expect(golaPelasCostas(robo.blocos)).toBe(0);
-    expect(golaPelasCostas(robo.blocos.map((q) => (q.nome === 'gola' ? { ...q, vertices: q.vertices.map(([x, y, z]) => [x, y, z - 3]) } : q)))).toBeGreaterThan(0.5);
+    expect(golaPelasCostas(robo.blocos.map((q) => (q.nome === 'gola' ? { ...q, vertices: q.vertices.map(([x, y, z]) => [x, y, z - 16]) } : q)))).toBeGreaterThan(0.5);
   });
   it('anda, pega e segura o medidor sem peça dentro de outra, e a mão 24 mm para dentro bate na coxa', () => {
     expect(contatoDoRealista(robo, { quadros: 2, movimentos: ['parado', 'andar', 'pegar', 'medir'] })).toEqual([]);
