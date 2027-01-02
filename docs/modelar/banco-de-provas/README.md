@@ -120,6 +120,7 @@ Evidência não governa trabalho novo. Cada linha do índice é o documento de e
 - [Navegação de receitas, 2026-11-05](navegacao-de-receitas-2026-11-05/README.md) — `navegacao-de-receitas-2026-11-05`
 - [Tentativas: o mesmo carro em mais de um nível de detalhe](niveis-de-detalhe-do-carro-2026-12-27/TENTATIVAS.md) — `niveis-de-detalhe-do-carro-2026-12-27`
 - `nucleo-para-receita-2026-11-14`
+- [Objetos de cenário: a divisão em famílias e a linha de base](objetos-de-cenario-2027-01-02/README.md) — `objetos-de-cenario-2027-01-02`
 - [Opções de material do furgão: brancos, plásticos e aços de roda](opcoes-de-material-furgao-2026-12-03/README.md) — `opcoes-de-material-furgao-2026-12-03`
 - [Operações repartidas entre núcleos: onde vai o tempo dentro do corte das aberturas](operacoes-repartidas-2026-11-26/README.md) — `operacoes-repartidas-2026-11-26`
 - [Organização dos documentos: o levantamento das decisões em vigor](organizacao-dos-documentos-2026-11-13/README.md) — `organizacao-dos-documentos-2026-11-13`
