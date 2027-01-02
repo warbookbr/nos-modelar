@@ -27,7 +27,7 @@ const DISCOS_DO_PRINCIPAL = {
 
 export const NIVEIS_LEVES = Object.freeze({
   principal: {
-    ossos: 56, flecha: 0.8, quina: 32, materiais: { borracha: 'preto', vidro: 'preto' },
+    ossos: 56, flecha: 0.84, quina: 32, materiais: { borracha: 'preto', vidro: 'preto' },
     por: { 'polegar-.*': 0.28, 'canela|casco|capa-do-ombro|coxa|quadril': 0.7, 'peito|costas': 0.5, gola: 1.1, [`(${QUATRO.join('|')}|polegar)-.*|aros-dos-motores|anel-do-braco`]: 0.34, 'colar-do-ombro|aro-.*|tampa-de-fora.*|tampa-do-(ombro|tornozelo|quadril).*|lente.*|camera|luz-do-rosto|moldura-do-rosto': 0.3 },
     fora: '.*-pinos|pontos-da-coxa|parafusos.*', juntos: {}, lados: DISCOS_DO_PRINCIPAL,
   },

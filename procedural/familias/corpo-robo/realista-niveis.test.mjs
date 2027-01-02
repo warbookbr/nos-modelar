@@ -15,7 +15,7 @@ import { montarRealista } from './realista.js';
 
 const ficha = JSON.parse(readFileSync(new URL('./fichas/realista.json', import.meta.url), 'utf8'));
 const cheio = montarRealista(ficha), perto = montarNivel(ficha, 'perto');
-const com = (nome, muda) => perto.blocos.map((q) => (q.nome === nome ? { ...q, ...muda(q) } : q)), andar = (d) => (q) => ({ vertices: q.vertices.map((v) => v.map((x, e) => x + d[e])) });
+const andar = (d) => (q) => ({ vertices: q.vertices.map((v) => v.map((x, e) => x + d[e])) });
 
 describe('o nível leve de perto', () => {
   it('cumpre os tetos e as regras de forma', () => {
@@ -23,12 +23,15 @@ describe('o nível leve de perto', () => {
   });
 
   it('cada defeito plantado no nível de perto é achado', () => {
-    const recusa = (pecas) => conferirNivel(perto, 'perto', cheio, pecas).join(' | ');
-    expect(recusa(com('motor-ombro-abrir.E', andar([0, 0, 2])))).toMatch(/motor fora do lugar: motor-ombro-abrir\.E/);
-    expect(recusa(com('peito', (q) => ({ faces: q.faces.slice(1), normais: q.normais.slice(1) })))).toMatch(/aberta ou do avesso: peito/);
-    expect(recusa(com('peito', (q) => ({ normais: q.normais.map((l) => l.map((n) => n.map((x) => -x))) })))).toMatch(/luz de trás: peito/);
-    expect(recusa(com('travessao-da-cintura', andar([0, 0, 140])))).toMatch(/solta: travessao-da-cintura/);
-    expect(recusa(perto.blocos.filter((q) => q.nome !== 'gola'))).toMatch(/vão: pescoço/);
-    expect(recusa([...perto.blocos, { ...perto.blocos.find((q) => q.nome === 'peito'), nome: 'peito-2' }])).toMatch(/triangulos \d+ acima de 4500/);
+    /* Duas conferências, com os defeitos em peças diferentes: cada uma custa quase um segundo. */
+    const recusa = (muda, mais = []) => conferirNivel(perto, 'perto', cheio, [...perto.blocos.filter((q) => muda[q.nome] !== null).map((q) => (muda[q.nome] ? { ...q, ...muda[q.nome](q) } : q)), ...mais]).join(' | ');
+    const mexido = recusa({ 'motor-ombro-abrir.E': andar([0, 0, 2]), 'travessao-da-cintura': andar([0, 0, 140]), peito: (q) => ({ normais: q.normais.map((l) => l.map((n) => n.map((x) => -x))) }) });
+    expect(mexido).toMatch(/motor fora do lugar: motor-ombro-abrir\.E/);
+    expect(mexido).toMatch(/luz de trás: peito/);
+    expect(mexido).toMatch(/solta: travessao-da-cintura/);
+    const faltando = recusa({ gola: null, peito: (q) => ({ faces: q.faces.slice(1), normais: q.normais.slice(1) }) }, [{ ...perto.blocos.find((q) => q.nome === 'casco'), nome: 'casco-2' }]);
+    expect(faltando).toMatch(/aberta ou do avesso: peito/);
+    expect(faltando).toMatch(/vão: pescoço/);
+    expect(faltando).toMatch(/triangulos \d+ acima de 4500/);
   });
 });
