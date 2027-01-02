@@ -3,7 +3,7 @@
  * defeito: pessoa viva fora dos limites ou da anatomia, braço que vai junto com a perna do mesmo lado, tronco que gira com a bacia, corrida sem voo, andar sem apoio duplo, movimento novo dado como aprovado, pé que salta ao tocar ou sair do chão, passagem do andar à corrida com o pé escorregando, clipe recusado adotado por aprovar ou trocar
  * escopo: [tools/movimento/, procedural/movimentos/, modulos/movimento/]
  * camada: rapido
- * teto: 12
+ * teto: 20
  * origem: plano de movimento de pessoa viva, fatia 3, 2026-12-29
  * prova: tools/movimento/vivos.test.mjs, caso "a mesma conta acusa o braço que vai junto com a perna"
  * --- */

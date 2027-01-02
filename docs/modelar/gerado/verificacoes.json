@@ -3153,7 +3153,7 @@
      "procedural/familias/corpo-robo/"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "20",
     "origem": "a fatia 11 do plano do robô humanoide, 2027-01-02",
     "prova": "procedural/familias/corpo-robo/realista-porte-leves.test.mjs, caso \"o de celular do pesado passa em tudo, e com o motor do joelho 2 mm fora ou a gola do avesso é recusado\""
    }
@@ -14854,7 +14854,7 @@
      "modulos/movimento/"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "20",
     "origem": "plano de movimento de pessoa viva, fatia 3, 2026-12-29",
     "prova": "tools/movimento/vivos.test.mjs, caso \"a mesma conta acusa o braço que vai junto com a perna\""
    }

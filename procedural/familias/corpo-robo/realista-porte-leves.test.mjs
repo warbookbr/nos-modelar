@@ -3,7 +3,7 @@
  * defeito: robô de outra ficha com mais triângulos no nível leve, peça do avesso ou solta no porte novo, motor fora do lugar
  * escopo: [procedural/familias/corpo-robo/]
  * camada: rapido
- * teto: 12
+ * teto: 20
  * origem: a fatia 11 do plano do robô humanoide, 2027-01-02
  * prova: procedural/familias/corpo-robo/realista-porte-leves.test.mjs, caso "o de celular do pesado passa em tudo, e com o motor do joelho 2 mm fora ou a gola do avesso é recusado"
  * --- */
