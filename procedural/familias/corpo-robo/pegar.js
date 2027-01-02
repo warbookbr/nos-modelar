@@ -13,7 +13,10 @@ const PEGOU = 1.55;
 /* a parte da extensão do braço que o pegar usa no máximo: com o ombro mais alto, o suporte sobe até o braço alcançar */
 export const ALCANCE_DO_PEGAR = 0.92;
 
-export const larguraDaCaixa = (f) => 2 * (f.meiaLarguraEntreOmbros - f.palmaAoEixo + CAIXA.sobra);
+/* A sobra inclina o braço, e o cotovelo que se estica com a caixa na mão muda essa inclinação: no braço curto ou grosso para a altura o antebraço encostaria na quina de cima. Nele a sobra, de 7 mm, cai em até 3,2.
+   O braço de 36% da altura com motor de 6% dela, que é o do robô de 1,30 m, leva a sobra inteira. */
+const sobraDaPalma = (f) => CAIXA.sobra - 2 * Math.min(1.6, Math.max(0, (0.36 - f.ombroAoPunho / f.altura) / 0.018) + Math.max(0, (f.motorMedio.diametro / f.altura - 0.06) / 0.012));
+export const larguraDaCaixa = (f) => 2 * (f.meiaLarguraEntreOmbros - f.palmaAoEixo + (sobraDaPalma(f) * f.altura) / 1300);
 
 export function pegar(ficha) {
   /* a caixa cresce com o robô; a largura sai dos ombros */

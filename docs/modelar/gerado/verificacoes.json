@@ -10,10 +10,10 @@
   "prova"
  ],
  "contagem": {
-  "verificacoes": 1060,
+  "verificacoes": 1063,
   "gates": 46,
-  "testes": 1014,
-  "completas": 283,
+  "testes": 1017,
+  "completas": 286,
   "pendentes": 777,
   "gatesPendentes": 0
  },
@@ -3139,6 +3139,40 @@
     "teto": "12",
     "origem": "o nível principal do robô humanoide, aprovado pela pessoa em 2026-12-30; repartido por movimento, e este em dois, para cada arquivo ficar abaixo do teto",
     "prova": "procedural/familias/corpo-robo/realista-nivel-principal-contato-abaixando.test.mjs, caso \"a canela 5 mm acima é achada dentro da coxa\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-porte-leves.test",
+   "caminho": "procedural/familias/corpo-robo/realista-porte-leves.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "robô de outra ficha com mais triângulos no nível leve, peça do avesso ou solta no porte novo, motor fora do lugar",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a fatia 11 do plano do robô humanoide, 2027-01-02",
+    "prova": "procedural/familias/corpo-robo/realista-porte-leves.test.mjs, caso \"o de celular do pesado passa em tudo, e com o motor do joelho 2 mm fora ou a gola do avesso é recusado\""
+   }
+  },
+  {
+   "id": "procedural/familias/corpo-robo/realista-porte.test",
+   "caminho": "procedural/familias/corpo-robo/realista-porte.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "robô de referência mudado pelo porte, escolha que dá ficha incoerente, motor fora do eixo ou oval, peça que entra noutra no porte novo, medida da ficha ignorada em silêncio",
+    "escopo": [
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "a fatia 11 do plano do robô humanoide, 2027-01-02",
+    "prova": "procedural/familias/corpo-robo/realista-porte.test.mjs, caso \"anda, pega e segura o medidor sem peça dentro de outra, e a mão 24 mm para dentro bate na coxa\""
    }
   },
   {
@@ -8839,6 +8873,24 @@
     "teto": "12",
     "origem": "os níveis de detalhe do plano do robô humanoide e a tabela de medidas dele",
     "prova": "tools/corpo-robo/niveis.test.mjs, casos \"o casco em malha própria e o celular sem a superfície única são recusados\", \"sem o ombro o contorno do celular se afasta\", \"a canela 12 mm para fora é achada nas piores vistas\" e \"o disco do pé 15 mm fora do eixo muda a folga no curso\""
+   }
+  },
+  {
+   "id": "tools/corpo-robo/porte.test",
+   "caminho": "tools/corpo-robo/porte.test.mjs",
+   "tipo": "teste",
+   "nova": true,
+   "completo": true,
+   "cabecalho": {
+    "defeito": "ficha ruim que passa na prova, recusa sem dizer o que mudar, par de peças com o conselho errado",
+    "escopo": [
+     "tools/corpo-robo/",
+     "procedural/familias/corpo-robo/"
+    ],
+    "camada": "rapido",
+    "teto": "12",
+    "origem": "o pedido da pessoa de facilitar robôs humanoides novos, 2027-01-02",
+    "prova": "tools/corpo-robo/porte.test.mjs, caso \"no braço e na perna compridos ao mesmo tempo, a prova acha os dedos na caixa e diz o que mudar\""
    }
   },
   {

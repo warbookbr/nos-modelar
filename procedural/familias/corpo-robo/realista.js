@@ -11,6 +11,7 @@ import { tronco } from './realista-tronco.js';
 import { PARTES_LISAS, arranjoLiso } from './realista-lisa.js';
 import { FOLGA_DA_PALMA, cena, malhaDoObjeto, medidorNoAlto, palmaNaCaixa, pesoNosPes, reservaDeCurso } from './medidas.js';
 import { LIMITE, entradas, entradasNoCorpo, instantesExtremos, prepararContato } from './realista-contato.js';
+import { MODELO, arranjoNoPorte, noModelo, pecaNoPorte, porteDaFicha } from './realista-porte.js';
 import { montarRobo } from './robo.js';
 
 export const PARTES = Object.freeze({ pernas, bracos, tronco });
@@ -68,13 +69,16 @@ export function pecasDoRealista(ficha, motores, arranjo = arranjoDoRealista(fich
   return [...pecasDosMotores(arranjo, motores.ossos.slice(0, 24)), ...Object.values(partes).flatMap((parte) => parte(ficha, arranjo))].map((q) => ({ ...q, cor: cor(q) }));
 }
 
-/** O robô realista, no formato de `montarRobo`: `motores` é o esqueleto estendido e `blocos` são as peças. Os clipes são os mesmos, sem os ossos a mais. `carcaca` é um nome de `CARCACAS`. */
+/** O robô realista, no formato de `montarRobo`: `escala` é quanto as folgas e os encostos cresceram do modelo à ficha; `motores` é o esqueleto estendido e `blocos` são as peças. Os clipes são os mesmos, sem os ossos a mais. `carcaca` é um nome de `CARCACAS`. */
 export function montarRealista(ficha, { carcaca = 'lisa' } = {}) {
   if (!Object.hasOwn(CARCACAS, carcaca)) throw new Error(`carcaça desconhecida "${carcaca}"; aceitas: ${Object.keys(CARCACAS).join(', ')}`);
-  const { partes, arranjo: arranjar } = CARCACAS[carcaca], robo = montarRobo(ficha), arranjo = arranjar(ficha), motores = esqueletoRealista(robo.motores, arranjo);
+  const { partes, arranjo: arranjar } = CARCACAS[carcaca], robo = montarRobo(ficha);
+  /* as peças são desenhadas nas medidas do modelo; outra ficha as leva ao porte dela */
+  const porte = noModelo(ficha) ? null : porteDaFicha(ficha), desenho = porte ? { ...ficha, ...MODELO } : ficha, doModelo = arranjar(desenho), arranjo = porte ? arranjoNoPorte(porte, ficha, doModelo) : doModelo;
+  const motores = esqueletoRealista(robo.motores, arranjo), pecas = pecasDoRealista(desenho, motores, doModelo, partes), blocos = porte ? pecas.map((q) => pecaNoPorte(porte, q)) : pecas;
   /* a carcaça com poses próprias dos dedos as leva em cada movimento, que é o que toda medida e toda vista recebem; copiado pelos descritores, porque as medidas do movimento são preguiçosas e a cópia simples as faria na hora */
   const movimentos = arranjo.dedos ? robo.movimentos.map((m) => Object.defineProperties({}, { ...Object.getOwnPropertyDescriptors(m), dedos: { value: arranjo.dedos, enumerable: true } })) : robo.movimentos;
-  return { ...robo, movimentos, motores, arranjo, deMotores: robo.motores, blocos: pecasDoRealista(ficha, motores, arranjo, partes), materiais: true };
+  return { ...robo, movimentos, motores, arranjo, escala: porte?.maior ?? 1, deMotores: robo.motores, blocos, materiais: true };
 }
 
 /** As medidas dos movimentos que existem, sobre as peças do realista. A entrada de peça e de objeto é a de `realista-contato.js`. */

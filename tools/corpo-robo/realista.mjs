@@ -4,33 +4,35 @@
  *   node tools/corpo-robo/realista.mjs ferramentas [pasta]    um exemplo de cada ferramenta de superfície
  *   node tools/corpo-robo/realista.mjs conferir                 cada junta 3 graus para cada lado nas poses-chave, o curso do pescoço, casca solta por osso e vão nas emendas
  *   node tools/corpo-robo/realista.mjs comparar [pasta]       as duas carcaças lado a lado: inteiro, quadril, tronco e cabeça de perto e poses
- * `medir`, `ver` e `conferir` aceitam `--carcaca=placas`; sem a opção vale a lisa.
+ * `medir`, `ver` e `conferir` aceitam `--carcaca=placas`, sem a qual vale a lisa, e `--ficha=<nome ou arquivo>`, sem a qual vale o robô de referência.
  * As figuras do júri cego saem de `realista-juri.mjs`.
  * A página de movimento com o realista é `corpo-robo.mjs pagina`. */
 import { pathToFileURL } from 'node:url';
 import { ORCAMENTO } from '../../procedural/familias/corpo-robo/realista-arranjo.js';
-import { contatoComFolga, contatoNoCursoDoPescoco, pecasSoltas, vaosNasEmendas } from '../../procedural/familias/corpo-robo/realista-conferencia.js';
+import { ENCOSTO, contatoComFolga, contatoNoCursoDoPescoco, pecasSoltas, vaosNasEmendas } from '../../procedural/familias/corpo-robo/realista-conferencia.js';
 import { folgasCurtas, prepararContato } from '../../procedural/familias/corpo-robo/realista-contato.js';
 import { CARCACAS, contatoDoRealista, foraDoVolume, medirRealista, montarRealista, verticesDoExportado } from '../../procedural/familias/corpo-robo/realista.js';
 import { contatoDasMaos } from '../../procedural/familias/corpo-robo/realista-bracos-contato.js';
 import { comparar, ferramentas, ver } from './realista-imagens.mjs';
-import { carregarFicha } from './postura.mjs';
+import { carregarFicha, fichaPedida } from './postura.mjs';
 
 const n = (x, casas = 1) => x.toFixed(casas).replace('.', ',');
 
-export async function rodar(args) {
+export async function rodar(argumentos) {
+  const [pedida, args] = fichaPedida(argumentos);
   const carcaca = args.find((a) => a.startsWith('--carcaca='))?.slice(10) ?? 'lisa', [comando, ...resto] = args.filter((a) => !a.startsWith('--carcaca='));
   if (!Object.hasOwn(CARCACAS, carcaca)) { console.error(`carcaça desconhecida "${carcaca}"; aceitas: ${Object.keys(CARCACAS).join(', ')}`); return 1; }
-  if (comando === 'ver') { await ver(resto[0] ?? (carcaca === 'lisa' ? 'tmp/robo/realista' : `tmp/robo/realista-${carcaca}`), carcaca); return 0; }
+  if (comando === 'ver') { await ver(resto[0] ?? (carcaca === 'lisa' ? `tmp/robo/${pedida.replace(/^.*\/|\.json$/g, '')}` : `tmp/robo/realista-${carcaca}`), carcaca, pedida); return 0; }
   if (comando === 'comparar') { await comparar(resto[0] ?? 'tmp/robo/comparar'); return 0; }
   if (comando === 'ferramentas') { await ferramentas(resto[0] ?? 'tmp/robo/realista'); return 0; }
-  if (comando === 'conferir') return conferir(carcaca);
+  if (comando === 'conferir') return conferir(carcaca, pedida);
   if (comando !== 'medir') { console.error(`comando desconhecido "${comando ?? ''}"; aceitos: medir, conferir, ver, comparar, ferramentas`); return 1; }
-  const ficha = carregarFicha('realista'), robo = montarRealista(ficha, { carcaca }), { partes } = CARCACAS[carcaca], faces = (l) => l.reduce((s, q) => s + q.faces.length, 0);
+  const ficha = carregarFicha(pedida), robo = montarRealista(ficha, { carcaca }), { partes } = CARCACAS[carcaca], faces = (l) => l.reduce((s, q) => s + q.faces.length, 0);
   console.log(`${robo.motores.ossos.length} ossos, ${robo.blocos.length} peças, ${faces(robo.blocos)} triângulos, ${verticesDoExportado(robo.blocos)} vértices`);
   console.log(`   motores: ${faces(robo.blocos.filter((q) => q.motor))} de ${ORCAMENTO.motores}`);
-  for (const [nome, parte] of Object.entries(partes)) console.log(`   ${nome}: ${faces(parte(ficha, robo.arranjo))} de ${ORCAMENTO[nome]}`);
-  for (const nome of Object.keys(partes)) for (const x of foraDoVolume(ficha, robo.arranjo, nome, partes[nome](ficha, robo.arranjo))) console.log(`   fora do volume de ${nome}: ${x.peca} por ${n(x.mm)} mm`);
+  /* as cotas de cada parte são as do desenho, nas medidas do robô de referência; no porte de outra ficha as peças são as mesmas */
+  if (robo.arranjo.volumes) for (const [nome, parte] of Object.entries(partes)) console.log(`   ${nome}: ${faces(parte(ficha, robo.arranjo))} de ${ORCAMENTO[nome]}`);
+  if (robo.arranjo.volumes) for (const nome of Object.keys(partes)) for (const x of foraDoVolume(ficha, robo.arranjo, nome, partes[nome](ficha, robo.arranjo))) console.log(`   fora do volume de ${nome}: ${x.peca} por ${n(x.mm)} mm`);
   for (const [nome, q] of Object.entries(robo.arranjo.motores).filter(([nome]) => !nome.endsWith('.D'))) console.log(`   motor ${nome}: eixo ${'xyz'[q.eixo]}, centro ${q.centro.map((v) => n(v)).join(' / ')}, diâmetro ${n(q.diametro)}, espessura ${n(q.espessura)}`);
   for (const mov of robo.movimentos) {
     const m = medirRealista(robo, mov);
@@ -46,11 +48,11 @@ export async function rodar(args) {
   return pares.length ? 1 : 0;
 }
 
-function conferir(carcaca) {
-  const robo = montarRealista(carregarFicha('realista'), { carcaca });
+function conferir(carcaca, pedida) {
+  const robo = montarRealista(carregarFicha(pedida), { carcaca });
   const vaos = vaosNasEmendas(robo);
   for (const v of vaos) console.log(`emenda ${v.nome}: ${v.vazados} de ${v.raios} raios atravessam`);
-  const soltas = pecasSoltas(robo.blocos);
+  const soltas = pecasSoltas(robo.blocos, { encosto: ENCOSTO * robo.escala });
   console.log(`${soltas.length} peças com casca solta no próprio osso`);
   for (const x of soltas) console.log(`   ${x.peca} (${x.osso}): ${x.cascas} casca(s), a ${n(x.mm)} mm`);
   const pares = contatoComFolga(robo);

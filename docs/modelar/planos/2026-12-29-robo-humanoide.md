@@ -102,9 +102,9 @@ O código lê só estes campos, e deles saem todas as posições da tabela do es
 | largura total | 430 mm, 33% | 29% a 40% | levantamento |
 | espessura do tronco | 210 mm, 16% | 15% a 20% | levantamento |
 | pé | 200 x 80 mm | 14% a 18% da altura no comprimento | proporção humana; a largura é suposição |
-| motor grande: quadril e joelho | 115 x 55 mm | 100 a 160 de diâmetro | levantamento até 123 |
-| motor médio: cintura, ombro, cotovelo e tornozelo | 80 x 46 mm | 78 a 120 | levantamento até 88 |
-| motor pequeno: punho | 55 x 50 mm | 46 a 80 | levantamento até 57 |
+| motor grande: quadril e joelho | 115 x 55 mm | 80 a 180 de diâmetro | levantamento até 123 |
+| motor médio: cintura, ombro, cotovelo e tornozelo | 80 x 46 mm | 62 a 140 | levantamento até 88 |
+| motor pequeno: punho | 55 x 50 mm | 40 a 80 | levantamento até 57 |
 | folga entre peças que giram | 4 mm | 3 a 6 | suposição |
 | folga entre placas paradas | 3 mm | 2 a 4 | suposição |
 | espessura à vista da carcaça | 3 mm | 2 a 14 | suposição |
@@ -281,6 +281,8 @@ Ainda em 2026-12-29 o nível realista ficou montado, com 59.554 triângulos, os 
 Em 2026-12-30 os dois níveis saíram da junção: 4.494 e 1.796 triângulos, em 198.672 e 104.796 bytes, com os oito clipes num arquivo comum de 478.404. O limite de 150 KB do celular passa a valer para o arquivo do nível, sem os clipes. Os dois passam na Unity e no Blender, com osso a até 0,0012 mm. De perto o nível de computador teve 6 e 6,2 e o de celular, 6,3; os críticos leram os dois como o mesmo robô. A rodada de acabamento separou os dedos, tirou as manchas de luz e levou o contorno a 1,46 em 576 vistas. A diferença de nota para o realista, perto de 2 pontos, vem do teto de triângulos. Por isso a pessoa aprovou no mesmo dia a criação do nível principal, de 15 a 20 mil, para personagem visto de perto em computador: saiu com 19.862 triângulos, 4 materiais e os dedos que dobram, e teve 6,8 dos dois críticos, contra 7,3 e 7,4 do realista na mesma folha. Sai avulso, por `npm run robo -- exportar principal`, porque passa dos tetos do pacote, e a forma espera a pessoa.
 
 Em 2027-01-01 a pessoa aprovou o conjunto da carcaça lisa, que passou a ser a padrão, e pediu os níveis leves com esse visual. Os três deixaram de ser desenhados à mão: saem do realista por redução de malha, com uma tabela por nível em `realista-niveis.js`, e acompanham qualquer mudança dele. O principal tem 19.866 triângulos; o de perto, 4.500; o de celular, 1.796, em 89.576 bytes. `npm run robo -- leves` confere os três, e o contorno muda até 1,33 ponto da tela na troca. Nos dois níveis de 24 ossos os dedos não dobram, e por isso entram até 23 mm no cabo do medidor; no principal não há contato. A parede ao lado do disco anda até a flecha do nível, e a igualdade de folga da seção "Níveis de detalhe" vale entre o realista e o principal; nos outros dois ficam iguais o eixo, o centro e as medidas de cada motor. A pessoa aprovou a forma dos três níveis no mesmo dia: "Aprovar versões leves". Em 2027-01-02 decidiu também que a luz do rosto fica âmbar: "Manter âmbar".
+
+Em 2027-01-02 a pessoa pediu o robô pesado com o visual aprovado e que o trabalho facilitasse fazer robôs humanoides em geral. As peças continuam desenhadas uma vez, nas medidas do robô de 1,30 m, e `realista-porte.js` as leva às de outra ficha. `ficha-do-porte.js` cria a ficha inteira pela altura, pela robustez e por quatro fatores, e recusa a combinação que não cabe dizendo o que mudar. Os comandos são `npm run robo -- novo` e `provar`, e a skill `modelar-robo-humanoide` diz como usá-los. O pesado sai de `novo pesado --altura=1650 --robustez=1.2`, passa em toda a prova e tem nos níveis leves os mesmos triângulos do primeiro, cujas peças saíram idênticas. A caixa e o medidor crescem com a altura, e a faixa dos motores acompanhou a das alturas. A adaptação mudou `.js`, e por isso o item 6 da saída se prova com um robô feito depois dela, só pela ficha. Da fatia 11 faltam o aceite da forma pela pessoa e a leitura do crítico no par lado a lado.
 
 ## Riscos e parada
 

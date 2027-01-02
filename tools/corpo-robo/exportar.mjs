@@ -26,7 +26,7 @@ import { clipeComDedos, montarRealista } from '../../procedural/familias/corpo-r
 import { montarRobo } from '../../procedural/familias/corpo-robo/robo.js';
 import { conferir } from '../pacote/pacote.mjs';
 import { acimaDoPlano, contornoEntreNiveis, folgasNoCurso, niveisDoRobo, PONTOS_DE_TELA, variacoesNoCurso, varrerContorno } from './niveis.mjs';
-import { carregarFicha } from './postura.mjs';
+import { carregarFicha, fichaPedida } from './postura.mjs';
 
 export const DESENHO = 'A', CLASSE = 'robo-24', ID = 'robo-a', ID_DOS_NIVEIS = 'robo', VERSAO = '0.1.0';
 /* os tetos do plano: altura em mm, lugar do osso em mm e giro do osso em graus */
@@ -218,11 +218,12 @@ export function gravar(pasta, ficha, desenho = DESENHO) {
 }
 
 export function gravarNiveis(pasta, ficha) {
-  const niveis = exportarNiveis(ficha), pacote = empacotarNiveis(niveis);
+  /* o pacote do robô de outra ficha leva o nome dela, para os dois caberem no mesmo jogo */
+  const niveis = exportarNiveis(ficha), { nome: de } = niveis[0].robo.ficha, id = de === 'realista' ? ID_DOS_NIVEIS : `${ID_DOS_NIVEIS}-${de}`, pacote = empacotarNiveis(niveis, { id });
   for (const { nome, robo, saida } of niveis) escrever(join(pasta, `robo-${robo.ficha.nome}-${nome}.glb`), saida.bytes);
   escreverMovimentos(join(pasta, `robo-${niveis[0].robo.ficha.nome}.movimentos.json`), niveis[0].saida.movimentos);
   gravarPacote(join(pasta, 'pacotes'), pacote);
-  return { niveis, pacote };
+  return { niveis, pacote, id };
 }
 
 export function gravarRealista(pasta, ficha = 'realista') {
@@ -590,7 +591,8 @@ export function provarNoBlender(pasta, desenho, niveis) {
   });
 }
 
-export async function rodar([comando, ...argumentos]) {
+export async function rodar(todos) {
+  const [ficha, [comando, ...argumentos]] = fichaPedida(todos);
   const desenho = argumentos.find((a) => a.startsWith('--desenho='))?.slice(10), resto = argumentos.filter((a) => !a.startsWith('--'));
   if (desenho && !DESENHOS[desenho]) { console.error(`desenho "${desenho}" não existe; há ${Object.keys(DESENHOS).join(', ')}`); return 1; }
   const pasta = resto[0] ?? 'tmp/movimento/robo-jogo';
@@ -613,9 +615,9 @@ export async function rodar([comando, ...argumentos]) {
     return conferidoNoArquivo(saida.bytes, robo) && ok ? 0 : 1;
   }
   if (comando === 'gravar') {
-    const { niveis, pacote } = gravarNiveis(pasta, resto[1]);
-    let ok = await conferido(ID_DOS_NIVEIS);
-    for (const n of medirPacote(pacote)) { console.log(`nível ${n.nome}: ${JSON.stringify(n.medida)}; ${n.acima.join('; ') || 'dentro dos tetos do plano'}`); ok &&= !n.acima.length; }
+    const { niveis, pacote, id } = gravarNiveis(pasta, resto[1] ?? ficha);
+    let ok = await conferido(id);
+    for (const n of medirPacote(pacote, id)) { console.log(`nível ${n.nome}: ${JSON.stringify(n.medida)}; ${n.acima.join('; ') || 'dentro dos tetos do plano'}`); ok &&= !n.acima.length; }
     console.log(`clipes comuns: ${pacote.arquivos.get(`comum/${CLASSE}/clipes.glb`).length} bytes`);
     for (const n of niveis) { console.log(`arquivo ${n.nome}: ${JSON.stringify(contagens(n.saida.bytes))}`); ok = conferidoNoArquivo(n.saida.bytes, n.robo) && ok; }
     const [perto, longe] = niveis.map((n) => n.robo), variam = [perto, longe].flatMap((r) => variacoesNoCurso(folgasNoCurso(r)));
@@ -625,12 +627,12 @@ export async function rodar([comando, ...argumentos]) {
     return ok && contorno.pontos <= PONTOS_DE_TELA && !variam.length ? 0 : 1;
   }
   if (comando === 'realista') {
-    const { robo, saida, arquivo } = gravarRealista(pasta);
+    const { robo, saida, arquivo } = gravarRealista(pasta, ficha);
     console.log(`${arquivo}: ${JSON.stringify(contagens(saida.bytes))}`);
     return conferidoNoArquivo(saida.bytes, robo) ? 0 : 1;
   }
   if (comando === 'principal') {
-    const { robo, saida, arquivo } = gravarPrincipal(pasta);
+    const { robo, saida, arquivo } = gravarPrincipal(pasta, ficha);
     console.log(`${arquivo}: ${JSON.stringify(contagens(saida.bytes))}`);
     try { empacotarRobo(saida); console.log('o pacote aceita no perfil computador'); } catch (e) { console.log(`o pacote recusa: ${e.message}`); }
     return conferidoNoArquivo(saida.bytes, robo) ? 0 : 1;

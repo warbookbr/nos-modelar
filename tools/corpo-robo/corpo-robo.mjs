@@ -9,12 +9,14 @@ import { montarRobo } from '../../procedural/familias/corpo-robo/robo.js';
 import { tiraDoMovimento, vistasParadas } from './imagens.mjs';
 import { vestir } from './carcaca-imagens.mjs';
 import { montarPagina } from './pagina.mjs';
-import { carregarFicha } from './postura.mjs';
+import { carregarFicha, fichaPedida } from './postura.mjs';
 
 export const AJUDA = `npm run robo -- <comando> [argumentos]
 
+  novo <nome> [--altura=1650 --robustez=1.2 ...]   grava a ficha de um robô novo; sem nome, lista as escolhas e as faixas
+  provar <ficha> [pasta]  confere o robô da ficha no nível realista e nos leves, diz o que ajustar e o desenha ao lado do de referência
   medir [ficha...]        o esqueleto e os movimentos em blocos; ficha é "primeiro", "pesado" ou um arquivo .json
-  pagina [saida.html]     a página de movimento, com os blocos e o realista; padrão: tmp/movimento/robo.html
+  pagina [saida.html]     a página de movimento, com os blocos e o realista; padrão: tmp/movimento/robo.html; com --ficha=, o robô dela andando ao lado do de referência
   desenhos [saida.html]   os desenhos de carcaça lado a lado, no primeiro robô; padrão: tmp/movimento/robo-desenhos.html
   tira [pasta]            os quadros de cada movimento; padrão: tmp/movimento/robo
   ombro [pasta] [a b]     o primeiro robô parado com o ombro a <a> e a <b> mm (padrão: 980 e 1060)
@@ -26,6 +28,7 @@ export const AJUDA = `npm run robo -- <comando> [argumentos]
       exportar principal [pasta]                  o nível principal (até 20.000 triângulos): .glb e movimentos.json, fora do pacote
       exportar blender principal [pasta]          a prova do Blender sobre o nível principal
       exportar gravar --varredura                 mede o contorno entre os níveis na varredura densa (12 rumos, 6 instantes por movimento; cerca de 1 min)
+  realista, leves e exportar aceitam --ficha=<nome ou arquivo>; sem ela vale o robô de referência, a ficha "realista"
   --ajuda                 esta mensagem`;
 
 const gravar = (arquivo, bytes) => { mkdirSync(dirname(arquivo), { recursive: true }); writeFileSync(arquivo, bytes); console.log(`${arquivo}: ${bytes.length} bytes`); };
@@ -44,6 +47,7 @@ function linhas(robo) {
 export async function rodar(argumentos) {
   const [comando, ...resto] = argumentos;
   if (comando === '--ajuda') { console.log(AJUDA); return 0; }
+  if (comando === 'novo' || comando === 'provar') return (await import('./porte.mjs')).rodar(argumentos);
   if (comando === 'carcaca') return (await import('./carcaca.mjs')).rodar(resto);
   if (comando === 'realista' && resto[0] === 'juri') { await (await import('./realista-juri.mjs')).juri(resto[1] ?? 'tmp/robo/juri'); return 0; }
   if (comando === 'realista') return (await import('./realista.mjs')).rodar(resto);
@@ -52,6 +56,12 @@ export async function rodar(argumentos) {
   if (comando === 'medir') { for (const nome of resto.length ? resto : ['primeiro', 'pesado']) console.log(linhas(montarRobo(carregarFicha(nome))).join('\n')); return 0; }
   const dois = () => ['primeiro', 'pesado'].map((nome) => montarRobo(carregarFicha(nome)));
   if (comando === 'pagina') {
+    const [pedida, [saida]] = fichaPedida(resto);
+    if (pedida !== 'realista') {
+      const novo = montarRealista(carregarFicha(pedida));
+      gravar(saida ?? `tmp/movimento/robo-${novo.ficha.nome}.html`, Buffer.from(await montarPagina([montarRealista(carregarFicha('realista')), novo], `À esquerda de quem olha de frente, o robô de referência; ao lado, o da ficha "${novo.ficha.nome}", de ${novo.ficha.altura} mm.`)));
+      return 0;
+    }
     const frase = 'Da esquerda para a direita: o primeiro robô em blocos, o pesado em blocos e o realista.';
     gravar(resto[0] ?? 'tmp/movimento/robo.html', Buffer.from(await montarPagina([...dois(), montarRealista(carregarFicha('realista'))], frase)));
     return 0;
@@ -76,7 +86,7 @@ export async function rodar(argumentos) {
     gravar(join(pasta, 'ombro.png'), vistasParadas(robos));
     return 0;
   }
-  console.error(`comando desconhecido "${comando ?? ''}"; aceitos: medir, pagina, desenhos, tira, ombro, carcaca, realista, leves, exportar (npm run robo -- --ajuda)`);
+  console.error(`comando desconhecido "${comando ?? ''}"; aceitos: novo, provar, medir, pagina, desenhos, tira, ombro, carcaca, realista, leves, exportar (npm run robo -- --ajuda)`);
   return 1;
 }
 

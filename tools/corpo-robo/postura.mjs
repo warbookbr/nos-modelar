@@ -9,6 +9,9 @@ export const FICHAS = new URL('../../procedural/familias/corpo-robo/fichas/', im
 /** A ficha de um nome das que a família traz, ou de um arquivo `.json`. */
 export const carregarFicha = (nome) => lerFicha(JSON.parse(readFileSync(nome.endsWith('.json') ? nome : new URL(`${nome}.json`, FICHAS), 'utf8')));
 
+/** Tira `--ficha=` dos argumentos: `[ficha, os outros]`; sem ela, a de referência. */
+export const fichaPedida = (args) => [args.find((a) => a.startsWith('--ficha='))?.slice(8) ?? 'realista', args.filter((a) => !a.startsWith('--ficha='))];
+
 /** Junta à malha uma caixa posta (`{ centro, giro, tamanho }`), com as faces chapadas. */
 export function somarObjeto(m, objeto, { dx = 0, dz = 0 } = {}) {
   const { vertices, faces } = malhaDoObjeto(objeto), base = m.V.length;

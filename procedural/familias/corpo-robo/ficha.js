@@ -62,7 +62,7 @@ export function lerFicha(f) {
   objeto(f.pe, 'pe', ['comprimento', 'largura']);
   daAltura('pe.comprimento', f.pe.comprimento, 0.14, 0.18);
   numero(f.pe.largura, 'pe.largura', 40, f.pe.comprimento);
-  for (const [k, min, max] of [['motorGrande', 100, 160], ['motorMedio', 78, 120], ['motorPequeno', 46, 80]]) {
+  for (const [k, min, max] of [['motorGrande', 80, 180], ['motorMedio', 62, 140], ['motorPequeno', 40, 80]]) {
     objeto(f[k], k, ['diametro', 'espessura']);
     numero(f[k].diametro, `${k}.diametro`, min, max);
     numero(f[k].espessura, `${k}.espessura`, 20, f[k].diametro);

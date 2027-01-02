@@ -9,6 +9,7 @@ import { cruz, girar, menos, soma, unitario, vezes } from '../../../modulos/movi
 import { casca, espelhar } from './carcaca-solidos.js';
 import { arvore, perto, voltas } from './realista-contato.js';
 import { envolver, iluminar, reduzir } from './realista-reducao.js';
+import { MODELO, noModelo, pecaNoPorte, porteDaFicha } from './realista-porte.js';
 import { comMaoRelaxada, montarRealista } from './realista.js';
 
 /* as falanges que viram um volume: duas por dedo, ou uma só */
@@ -127,8 +128,10 @@ export function pecasDoNivel(cheio, motores, { flecha, quina, por, fora, juntos,
 /** O robô no nível `nome` de `NIVEIS_LEVES`, no formato de `montarRealista`, que as medidas e o exportador aceitam. */
 export function montarNivel(ficha, nome) {
   if (!Object.hasOwn(NIVEIS_LEVES, nome)) throw new Error(`nível desconhecido "${nome}"; aceitos: ${Object.keys(NIVEIS_LEVES).join(', ')}`);
-  const nivel = NIVEIS_LEVES[nome], cheio = montarRealista(ficha, { carcaca: 'lisa' });
+  const nivel = NIVEIS_LEVES[nome], cheio = montarRealista(ficha);
+  /* a redução se faz uma vez, nas medidas em que as peças foram desenhadas, e o resultado vai ao porte da ficha: os triângulos são os mesmos em todo robô */
+  const porte = noModelo(ficha) ? null : porteDaFicha(ficha), desenho = porte ? montarRealista({ ...ficha, ...MODELO }) : cheio;
   /* o esqueleto de 24 ossos não tem os dos dedos, e a pose que o movimento traz para eles não faz nada */
   const motores = nivel.ossos === 24 ? cheio.deMotores : cheio.motores;
-  return { ...cheio, motores, blocos: pecasDoNivel(cheio, motores, nivel) };
+  return { ...cheio, motores, blocos: porte ? pecasDoNivel(desenho, nivel.ossos === 24 ? desenho.deMotores : desenho.motores, nivel).map((q) => pecaNoPorte(porte, q)) : pecasDoNivel(cheio, motores, nivel) };
 }

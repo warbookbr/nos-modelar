@@ -85,15 +85,17 @@ export async function desenharFolhas(folhas, grupos, pasta, { silhuetas = [], ma
   return saidas;
 }
 
-const vista = (grupoDe, w, h, alvo, meiaAltura, rumo, cima = 0, titulo = '') => ({ grupo: grupoDe, w, h, alvo, meiaAltura, rumo, cima, titulo });
+const janela = (grupoDe, w, h, alvo, meiaAltura, rumo, cima = 0, titulo = '') => ({ grupo: grupoDe, w, h, alvo, meiaAltura, rumo, cima, titulo });
 
 /** As peças da mão esquerda sozinhas, com os dedos na pose `{ dedo: [graus por junta] }`. */
 export const maoSozinha = (robo, pose) => posicionar({ ...robo, blocos: robo.blocos.filter((q) => /^(mao|(indicador|medio|anelar|minimo|polegar)-\d)\.E$/.test(q.osso)) }, comMaoRelaxada({ duracao: 1, repete: false, canais: [] }, robo.motores, { E: pose }));
 const RETA = Object.fromEntries(['indicador', 'medio', 'anelar', 'minimo', 'polegar'].map((d) => [d, [0, 0, 0]])), CURVA = { indicador: [12, 18, 12], medio: [16, 22, 14], anelar: [20, 25, 16], minimo: [24, 28, 18], polegar: [10, 15, 12] };
 
 /** Vistas inteiras, de perto por parte, dos movimentos e da mão sozinha, em que se vê o que o braço e a coxa escondem. */
-export async function ver(pasta, carcaca) {
-  const robo = montarRealista(carregarFicha('realista'), { carcaca });
+export async function ver(pasta, carcaca, ficha = 'realista') {
+  const robo = montarRealista(carregarFicha(ficha), { carcaca }), k = robo.ficha.altura / 1300;
+  /* as janelas são as do robô de referência, na altura deste */
+  const vista = (g, w, h, alvo, meia, ...resto) => janela(g, w, h, alvo.map((v) => v * k), meia * k, ...resto);
   const grupos = { parado: postas(robo), reta: maoSozinha(robo, RETA), curva: maoSozinha(robo, CURVA) };
   for (const [nome, id, t] of [['andar', 'andar', 0.05], ['agachar', 'agachar', 0.5], ['pegar', 'pegar', 0.62], ['medir', 'medir', 0.5], ['virar', 'virar', 0.3]]) grupos[nome] = postas(robo, id, t);
   const P = (rumo, titulo) => vista('parado', 430, 780, [0, 650, 0], 690, rumo, 3, titulo);
@@ -116,7 +118,7 @@ export async function comparar(pasta) {
     grupos[carcaca] = postas(robo);
     for (const [id, t] of [['andar', 0.05], ['agachar', 0.5], ['pegar', 0.62]]) grupos[`${carcaca}-${id}`] = postas(robo, id, t);
   }
-  const par = (w, h, alvo, meia, rumo, cima, titulo, pose = '') => ['placas', 'lisa'].map((c) => vista(`${c}${pose}`, w, h, alvo, meia, rumo, cima, `${c}: ${titulo}`));
+  const par = (w, h, alvo, meia, rumo, cima, titulo, pose = '') => ['placas', 'lisa'].map((c) => janela(`${c}${pose}`, w, h, alvo, meia, rumo, cima, `${c}: ${titulo}`));
   return desenharFolhas({
     'comparar-inteiro': [[...par(420, 760, [0, 650, 0], 690, 0, 3, 'frente'), ...par(420, 760, [0, 650, 0], 690, -35, 3, 'três quartos')], [...par(420, 760, [0, 650, 0], 690, -90, 3, 'lado'), ...par(420, 760, [0, 650, 0], 690, 180, 3, 'costas')]],
     'comparar-quadril': [[...par(560, 700, [0, 640, 0], 270, 0, 4, 'frente'), ...par(560, 700, [0, 640, 0], 270, -35, 8, 'três quartos')], [...par(560, 700, [0, 640, 0], 270, -90, 4, 'lado'), ...par(560, 700, [0, 640, 0], 270, 150, 8, 'atrás')]],
@@ -144,6 +146,6 @@ export async function ferramentas(pasta) {
     'normais com quina': [p(S.revolucao([[34, -30], [34, 10], [20, 30]], { n: 32 }))],
   };
   const grupos = Object.fromEntries(Object.entries(exemplos).map(([n, l]) => [n, l.map((q) => ({ ...q, vertices: q.vertices.map(([x, y, z]) => [x, y + 100, z]) }))]));
-  const celulas = Object.keys(exemplos).map((n) => vista(n, 360, 360, [0, 100, 0], 78, -35, 20, n));
+  const celulas = Object.keys(exemplos).map((n) => janela(n, 360, 360, [0, 100, 0], 78, -35, 20, n));
   return desenharFolhas({ ferramentas: [celulas.slice(0, 4), celulas.slice(4, 8), celulas.slice(8)] }, grupos, pasta);
 }
