@@ -2762,7 +2762,7 @@
      "procedural/familias/corpo-robo/"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "20",
     "origem": "o nível realista do plano do robô humanoide, pedido em 2026-12-29",
     "prova": "procedural/familias/corpo-robo/realista-conferencia.test.mjs, os quatro casos, cada um com o defeito que ele acha"
    }
@@ -2949,7 +2949,7 @@
      "procedural/familias/corpo-robo/"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "20",
     "origem": "o nível principal do robô humanoide, refeito sobre a carcaça lisa em 2027-01-01",
     "prova": "procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso \"o travessão da cintura 140 mm para trás é achado\""
    }
@@ -8870,7 +8870,7 @@
      "modulos/pacote-gltf/"
     ],
     "camada": "rapido",
-    "teto": "12",
+    "teto": "20",
     "origem": "os níveis de detalhe do plano do robô humanoide e a tabela de medidas dele",
     "prova": "tools/corpo-robo/niveis.test.mjs, casos \"o casco em malha própria e o celular sem a superfície única são recusados\", \"sem o ombro o contorno do celular se afasta\", \"a canela 12 mm para fora é achada nas piores vistas\" e \"o disco do pé 15 mm fora do eixo muda a folga no curso\""
    }

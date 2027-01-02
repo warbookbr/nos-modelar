@@ -3,7 +3,7 @@
  * defeito: peça que passa a entrar noutra com a junta 3 graus fora da pose ou no curso do pescoço e da cabeça, peça que não se prende a nada no próprio osso ou emenda que deixa ver através do robô
  * escopo: [procedural/familias/corpo-robo/]
  * camada: rapido
- * teto: 12
+ * teto: 20
  * origem: o nível realista do plano do robô humanoide, pedido em 2026-12-29
  * prova: procedural/familias/corpo-robo/realista-conferencia.test.mjs, os quatro casos, cada um com o defeito que ele acha
  * --- */

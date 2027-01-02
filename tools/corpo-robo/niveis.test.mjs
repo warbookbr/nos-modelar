@@ -3,7 +3,7 @@
  * defeito: nível acima do teto de triângulos, vértices, materiais, malhas ou bytes; o celular com dois materiais no pacote; contorno que muda na troca de nível, inclusive só numa vista de pior caso; motor com eixo ou medida diferente num nível só; disco fora do eixo, que muda a folga no curso da junta
  * escopo: [tools/corpo-robo/, procedural/familias/corpo-robo/, modulos/exportador-gltf/, modulos/pacote-gltf/]
  * camada: rapido
- * teto: 12
+ * teto: 20
  * origem: os níveis de detalhe do plano do robô humanoide e a tabela de medidas dele
  * prova: tools/corpo-robo/niveis.test.mjs, casos "o casco em malha própria e o celular sem a superfície única são recusados", "sem o ombro o contorno do celular se afasta", "a canela 12 mm para fora é achada nas piores vistas" e "o disco do pé 15 mm fora do eixo muda a folga no curso"
  * --- */

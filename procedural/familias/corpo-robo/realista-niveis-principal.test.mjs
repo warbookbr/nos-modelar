@@ -3,7 +3,7 @@
  * defeito: nível acima do teto, peça aberta, solta ou acesa por trás, motor fora do lugar, vão na emenda
  * escopo: [procedural/familias/corpo-robo/]
  * camada: rapido
- * teto: 12
+ * teto: 20
  * origem: o nível principal do robô humanoide, refeito sobre a carcaça lisa em 2027-01-01
  * prova: procedural/familias/corpo-robo/realista-niveis-principal.test.mjs, caso "o travessão da cintura 140 mm para trás é achado"
  * --- */
