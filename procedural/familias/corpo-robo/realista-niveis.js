@@ -142,10 +142,10 @@ function noTeto(nome, desenho, nivel) {
   }
 }
 
-/** O robô no nível `nome` de `NIVEIS_LEVES`, no formato de `montarRealista`, que as medidas e o exportador aceitam. */
-export function montarNivel(ficha, nome) {
+/** O robô no nível `nome` de `NIVEIS_LEVES`, no formato de `montarRealista`, que as medidas e o exportador aceitam; `cheio` é o completo da mesma ficha, para quem já o montou. */
+export function montarNivel(ficha, nome, cheio = montarRealista(ficha)) {
   if (!Object.hasOwn(NIVEIS_LEVES, nome)) throw new Error(`nível desconhecido "${nome}"; aceitos: ${Object.keys(NIVEIS_LEVES).join(', ')}`);
-  const nivel = NIVEIS_LEVES[nome], cheio = montarRealista(ficha);
+  const nivel = NIVEIS_LEVES[nome];
   /* a redução se faz uma vez, nas medidas em que as peças foram desenhadas, e o resultado vai ao porte da ficha: os triângulos são os mesmos em todo robô */
   const porte = noModelo(ficha) ? null : porteDaFicha(ficha), desenho = porte ? montarRealista({ ...ficha, ...MODELO }) : cheio;
   /* o esqueleto de 24 ossos não tem os dos dedos, e a pose que o movimento traz para eles não faz nada */

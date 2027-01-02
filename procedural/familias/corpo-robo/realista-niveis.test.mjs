@@ -14,7 +14,7 @@ import { montarNivel } from './realista-niveis.js';
 import { montarRealista } from './realista.js';
 
 const ficha = JSON.parse(readFileSync(new URL('./fichas/realista.json', import.meta.url), 'utf8'));
-const cheio = montarRealista(ficha), perto = montarNivel(ficha, 'perto');
+const cheio = montarRealista(ficha), perto = montarNivel(ficha, 'perto', cheio);
 const andar = (d) => (q) => ({ vertices: q.vertices.map((v) => v.map((x, e) => x + d[e])) });
 
 describe('o nível leve de perto', () => {

@@ -14,7 +14,7 @@ import { TETOS_DOS_NIVEIS, montarNivel } from './realista-niveis.js';
 import { montarRealista } from './realista.js';
 
 it('o de celular do pesado passa em tudo, e com o motor do joelho 2 mm fora ou a gola do avesso é recusado', () => {
-  const ficha = JSON.parse(readFileSync(new URL('./fichas/pesado.json', import.meta.url), 'utf8')), robo = montarNivel(ficha, 'longe'), cheio = montarRealista(ficha);
+  const ficha = JSON.parse(readFileSync(new URL('./fichas/pesado.json', import.meta.url), 'utf8')), cheio = montarRealista(ficha), robo = montarNivel(ficha, 'longe', cheio);
   expect(conferirNivel(robo, 'longe', cheio)).toEqual([]);
   expect(robo.blocos.reduce((s, q) => s + q.faces.length, 0)).toBeLessThanOrEqual(TETOS_DOS_NIVEIS.longe.triangulos);
   /* só os motores, ou só a gola: o resto já passou acima */

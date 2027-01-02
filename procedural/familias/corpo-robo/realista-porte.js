@@ -102,13 +102,14 @@ export function porteDaFicha(f) {
   };
 }
 
-/* a normal acompanha a superfície: pelo cofator da derivada da deformação em `p`, tirada por diferença */
+/* a normal acompanha a superfície: pelo cofator da derivada da deformação em `p`, tirada por diferença; o cofator serve a todas as faces do ponto */
 const PASSO = 1e-3;
-function normalEm(leva, p, n) {
+function cofatorEm(leva, p) {
   const [a, b, c] = [0, 1, 2].map((e) => { const mais = [...p], menos = [...p]; mais[e] += PASSO; menos[e] -= PASSO; const u = leva(mais), v = leva(menos); return u.map((x, i) => x - v[i]); });
-  const cof = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]], [x, y, z] = [cof(b, c), cof(c, a), cof(a, b)].map((l) => l.map((v) => v / PASSO ** 2));
-  return unitario([0, 1, 2].map((i) => x[i] * n[0] + y[i] * n[1] + z[i] * n[2]));
+  const cof = (u, v) => [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  return [cof(b, c), cof(c, a), cof(a, b)].map((l) => l.map((v) => v / PASSO ** 2));
 }
+const normalPelo = ([x, y, z], n) => unitario([0, 1, 2].map((i) => x[i] * n[0] + y[i] * n[1] + z[i] * n[2]));
 
 /* o disco depois da deformação: o meio das duas faces, a espessura entre elas e o diâmetro na escala dali */
 function motorLevado(leva, { eixo, centro, diametro, espessura, ...resto }) {
@@ -135,6 +136,6 @@ const PAI_DO_MOTOR = (nome) => (/^(tronco|quadril-inclinar)/.test(nome) ? 'bacia
 
 /** Uma peça do modelo no porte da ficha. */
 export function pecaNoPorte(porte, q) {
-  const leva = porte.levar(q.osso);
-  return { ...q, vertices: q.vertices.map(leva), normais: q.normais.map((l, i) => l.map((n, k) => normalEm(leva, q.vertices[q.faces[i][k]], n))), ...(q.motor ? { motor: motorLevado(leva, q.motor) } : {}) };
+  const leva = porte.levar(q.osso), cofatores = [], de = (v) => (cofatores[v] ??= cofatorEm(leva, q.vertices[v]));
+  return { ...q, vertices: q.vertices.map(leva), normais: q.normais.map((l, i) => l.map((n, k) => normalPelo(de(q.faces[i][k]), n))), ...(q.motor ? { motor: motorLevado(leva, q.motor) } : {}) };
 }

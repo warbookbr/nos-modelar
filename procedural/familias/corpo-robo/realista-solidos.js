@@ -44,14 +44,17 @@ const em = (c, { u, v, w }, a, b, h) => [0, 1, 2].map((e) => c[e] + u[e] * a + v
 /** O ponto e a normal para fora do retângulo de cantos redondos (meias medidas `a` e `b`, raio `r`), na fração `u` da volta, a partir de (a, 0), no sentido anti-horário. */
 export function noRetangulo(a, b, r, u) {
   const rr = Math.min(Math.max(r, 0.01), a, b), x = a - rr, y = b - rr, q = (Math.PI / 2) * rr;
-  /* os trechos: meio lado direito, canto, topo, canto, lado esquerdo, canto, baixo, canto, meio lado direito */
-  const trechos = [[y, (t) => [[a, t], [1, 0]]], [q, 0, x, y], [2 * x, (t) => [[x - t, b], [0, 1]]], [q, 1, -x, y], [2 * y, (t) => [[-a, y - t], [-1, 0]]], [q, 2, -x, -y], [2 * x, (t) => [[-x + t, -b], [0, -1]]], [q, 3, x, -y], [y, (t) => [[a, -y + t], [1, 0]]]];
-  let s = (((u % 1) + 1) % 1) * trechos.reduce((n, [c]) => n + c, 0);
-  for (const [c, f, cx, cy] of trechos) {
+  /* os trechos: meio lado direito, canto, topo, canto, lado esquerdo, canto, baixo, canto, meio lado direito; é a conta mais repetida do desenho, e só o trecho pedido se calcula */
+  const meio = 2 * x, lado = 2 * y;
+  let s = (((u % 1) + 1) % 1) * (y + q + meio + q + lado + q + meio + q + y);
+  for (let i = 0; i < 9; i += 1) {
+    const c = i % 2 ? q : i % 4 === 2 ? meio : i === 4 ? lado : y;
     if (s <= c + 1e-9) {
-      if (typeof f === 'function') return f(s);
-      const g = (Math.PI / 2) * (f + s / c), n = [Math.cos(g), Math.sin(g)];
-      return [[cx + rr * n[0], cy + rr * n[1]], n];
+      if (i % 2) {
+        const f = (i - 1) / 2, g = (Math.PI / 2) * (f + s / c), n = [Math.cos(g), Math.sin(g)];
+        return [[(f === 1 || f === 2 ? -x : x) + rr * n[0], (f < 2 ? y : -y) + rr * n[1]], n];
+      }
+      return i === 0 ? [[a, s], [1, 0]] : i === 2 ? [[x - s, b], [0, 1]] : i === 4 ? [[-a, y - s], [-1, 0]] : i === 6 ? [[-x + s, -b], [0, -1]] : [[a, -y + s], [1, 0]];
     }
     s -= c;
   }

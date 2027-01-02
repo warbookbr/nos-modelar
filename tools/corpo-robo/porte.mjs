@@ -34,7 +34,7 @@ const DO_MOVIMENTO = { medidor: 'o medidor não chega a 1 m: aumente --bracos', 
 const par = (onde) => (x) => ({ falha: `${onde}${x.a} entra ${x.mm.toFixed(2)} mm em ${x.b} (${x.onde})`, ajuste: conselho(x.a, x.b) });
 const FATIAS = 3;
 const PARTES = {
-  ...Object.fromEntries(Array.from({ length: FATIAS }, (_, i) => [`contato ${i + 1}`, (f) => contatoDoRealista(montarRealista(f), { quadros: 12, extremos: true, parte: [i, FATIAS] }).map(par(''))])),
+  ...Object.fromEntries(Array.from({ length: FATIAS }, (_, i) => [`contato ${i + 1}`, (f, movimentos) => contatoDoRealista(montarRealista(f), { quadros: 12, extremos: true, parte: [i, FATIAS], movimentos }).map(par(''))])),
   forma: (f) => {
     const robo = montarRealista(f);
     return [
@@ -48,17 +48,17 @@ const PARTES = {
     ];
   },
   ...Object.fromEntries(Object.keys(NIVEIS_LEVES).map((nome) => [`nível ${nome}`, (f) => {
-    const robo = montarNivel(f, nome);
-    return [...conferirNivel(robo, nome, montarRealista(f)).map((falha) => ({ falha: `nível ${nome}: ${falha}`, ajuste: DO_GERADOR })), ...contatoDoNivel(robo, nome, { quadros: 1, extremos: true }).map(par(`nível ${nome}: `))];
+    const cheio = montarRealista(f), robo = montarNivel(f, nome, cheio);
+    return [...conferirNivel(robo, nome, cheio).map((falha) => ({ falha: `nível ${nome}: ${falha}`, ajuste: DO_GERADOR })), ...contatoDoNivel(robo, nome, { quadros: 1, extremos: true }).map(par(`nível ${nome}: `))];
   }])),
 };
 export const NOMES_DAS_PARTES = Object.freeze(Object.keys(PARTES));
 
-/** As recusas de uma ficha, sem repetição, como `{ falha, ajuste }`; as partes andam juntas, uma por processador. */
-export async function provar(ficha, partes = NOMES_DAS_PARTES) {
+/** As recusas de uma ficha, sem repetição, como `{ falha, ajuste }`; as partes andam juntas, uma por processador. `movimentos` deixa o contato só neles; sem ele, são os oito. */
+export async function provar(ficha, partes = NOMES_DAS_PARTES, movimentos = undefined) {
   const fila = [...partes], achadas = new Map();
   const uma = (parte) => new Promise((certo, errado) => {
-    const w = new Worker(fileURLToPath(import.meta.url), { workerData: { provar: ficha, parte } });
+    const w = new Worker(fileURLToPath(import.meta.url), { workerData: { provar: ficha, parte, movimentos } });
     w.once('message', certo); w.once('error', errado); w.once('exit', () => errado(new Error(`a parte "${parte}" terminou sem resposta`)));
   });
   const operario = async () => { while (fila.length) for (const x of await uma(fila.shift())) achadas.set(x.falha.replace(/\.[ED]\b/g, '').replace(/ [\d.]+ mm.*$/, ''), x); };
@@ -137,4 +137,4 @@ export async function rodar([comando, ...args]) {
   } catch (e) { if (!(e instanceof ErroDeFicha)) throw e; console.error(e.message); return 1; }
 }
 
-if (!isMainThread && workerData?.provar) parentPort.postMessage(PARTES[workerData.parte](workerData.provar));
+if (!isMainThread && workerData?.provar) parentPort.postMessage(PARTES[workerData.parte](workerData.provar, workerData.movimentos));

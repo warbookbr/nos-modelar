@@ -21,7 +21,7 @@ describe('o robô novo', () => {
   it('no braço e na perna compridos ao mesmo tempo, a prova acha os dedos na caixa e diz o que mudar', async () => {
     /* a perna passa da faixa das escolhas, como quem ajusta a ficha à mão */
     const torto = { ...fichaDoPorte({ nome: 'torto', altura: 1150, robustez: 1.1, bracos: 1.05 }), coxa: 283, canela: 283 };
-    const ruim = await provar(torto, ['contato 1']);
+    const ruim = await provar(torto, ['contato 1'], ['pegar']);
     expect(ruim.some((x) => /caixa/.test(x.falha) && /--bracos, --pernas/.test(x.ajuste))).toBe(true);
   });
 });
