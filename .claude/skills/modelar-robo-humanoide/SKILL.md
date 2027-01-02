@@ -1,6 +1,6 @@
 ---
 name: modelar-robo-humanoide
-description: Faz um robô humanoide novo pelo gerador de robôs, com a altura e o porte pedidos, movimentos e níveis leves, sem mexer em código. Use ao receber pedido de robô com corpo de gente. Não use para pessoa, zumbi, bicho, robô com rodas nem braço de fábrica.
+description: Faz um robô humanoide novo pelo gerador de robôs, com a altura e o porte pedidos, movimentos e níveis leves, sem mexer em código. Use ao receber pedido de robô com corpo de gente. Não use para pessoa, bicho, robô com rodas nem braço de fábrica.
 tipo: skill
 assuntos: [modelagem]
 vigencia: vigente
